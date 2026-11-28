@@ -3,7 +3,22 @@
 -- Leaves vendor-named xai_* columns untouched.
 BEGIN;
 
--- 1. Update privilege escalation trigger before dropping legacy profile billing columns.
+-- 1. Update profile triggers before dropping legacy profile billing columns.
+CREATE OR REPLACE FUNCTION public.handle_new_user() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  INSERT INTO public.profiles (id, username)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'username', split_part(NEW.email, '@', 1))
+  )
+  ON CONFLICT (id) DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.prevent_privileged_profile_escalation() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'public'

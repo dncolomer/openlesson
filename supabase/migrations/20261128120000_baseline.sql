@@ -129,12 +129,10 @@ CREATE FUNCTION public.handle_new_user() RETURNS trigger
     SET search_path TO 'public'
     AS $$
 BEGIN
-  INSERT INTO public.profiles (id, username, plan, subscription_status)
+  INSERT INTO public.profiles (id, username)
   VALUES (
     NEW.id,
-    COALESCE(NEW.raw_user_meta_data->>'username', split_part(NEW.email, '@', 1)),
-    'inactive',
-    'inactive'
+    COALESCE(NEW.raw_user_meta_data->>'username', split_part(NEW.email, '@', 1))
   )
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;

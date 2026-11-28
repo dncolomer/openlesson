@@ -30,7 +30,7 @@ export const DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH =
   "/api/dashboard/knowledge-regions";
 
 const REGION_SELECT =
-  "id, workspace_id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
+  "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
 
 const FLOW_TABLE = "verify_flows";
 

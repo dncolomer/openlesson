@@ -18,6 +18,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
+      "server-only": path.resolve(__dirname, "tests/setup/server-only-noop.ts"),
       // Node ESM requires the .js extension; the Excalidraw package imports this path bare.
       "roughjs/bin/rough": path.resolve(__dirname, "node_modules/roughjs/bin/rough.js"),
     },

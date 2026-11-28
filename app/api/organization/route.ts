@@ -59,7 +59,7 @@ export async function GET() {
       id: string;
       username: string | null;
       is_org_admin: boolean;
-      created_at: string;
+      created_at: string | null;
       plan: string;
       subscription_status: string;
       email: string | null;
@@ -69,7 +69,7 @@ export async function GET() {
       token: string;
       used_by: string | null;
       used_at: string | null;
-      created_at: string;
+      created_at: string | null;
     }> = [];
     let guests: Array<{
       id: string;

@@ -48,7 +48,15 @@ export async function POST(request: Request) {
     const adminClient = getAdminClient();
 
     // Generate invites: store hash at rest; return plaintext once.
-    const pending: Array<{ plaintext: string; row: Record<string, unknown> }> = [];
+    const pending: Array<{
+      plaintext: string;
+      row: {
+        organization_id: string;
+        token: string;
+        token_hash: string;
+        created_by: string;
+      };
+    }> = [];
     for (let i = 0; i < inviteCount; i++) {
       const plaintext = createInviteToken();
       const tokenHash = hashInviteToken(plaintext);

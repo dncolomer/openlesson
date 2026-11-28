@@ -48,6 +48,7 @@ import {
 } from "@/lib/organization/org-backend-runtime";
 import { seededSimulationTree } from "@/lib/region-simulation";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import type { Json } from "@/lib/supabase/database.types";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 
 export const REGION_SIM_LEASE_MS = 65_000;
@@ -252,13 +253,13 @@ async function writeJob(job: RegionSimulationJobRow): Promise<RegionSimulationJo
       status: job.status,
       family: job.family,
       follow_up_job_id: job.follow_up_job_id,
-      plan: job.plan,
+      plan: job.plan as unknown as Json,
       plan_cursor: job.plan_cursor,
-      checkpoint: job.checkpoint,
+      checkpoint: job.checkpoint as unknown as Json,
       lease_owner: job.lease_owner,
       lease_until: job.lease_until,
-      progress: job.progress,
-      result: job.result,
+      progress: job.progress as unknown as Json,
+      result: job.result as unknown as Json,
       cost_usd: job.cost_usd,
       error: job.error,
       created_at: job.created_at,

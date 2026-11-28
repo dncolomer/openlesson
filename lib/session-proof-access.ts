@@ -181,13 +181,13 @@ export async function requireSessionProofAccess(
   const { data: session } = await admin
     .from("sessions")
     .select(
-      "id, user_id, kind, workspace_id, verify_flow_id, identity, metadata, organization_id",
+      "id, user_id, kind, verify_flow_id, identity, metadata, organization_id",
     )
     .eq("id", sessionId)
     .maybeSingle();
   if (!session) return jsonError(404, "Session not found");
 
-  const row = session as Record<string, unknown>;
+  const row = session as unknown as Record<string, unknown>;
   const flows = flowIdsFromSession(row);
   const workspaceId =
     (isProofWorkspaceId(requestedWorkspaceId) ? requestedWorkspaceId : null) || flows.workspaceId;

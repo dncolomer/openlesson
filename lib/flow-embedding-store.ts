@@ -4,6 +4,7 @@
  */
 
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import type { Json, TableInsert } from "@/lib/supabase/database.types";
 import {
   buildFlowEmbeddingRaw,
   isFlowEmbeddingVector,
@@ -228,7 +229,7 @@ export async function persistCompletedFlowEmbedding(
     return stored;
   }
   const supabase = createAdminClient();
-  const row: Record<string, unknown> = {
+  const row: TableInsert<"session_embeddings"> = {
     id: stored.id,
     owner_user_id: stored.owner_user_id || null,
     flow_kind: stored.flow_kind,
@@ -239,9 +240,9 @@ export async function persistCompletedFlowEmbedding(
     link_label: stored.link_label,
     embedding_model_id: stored.embedding_model_id,
     dim: stored.dim,
-    vector: stored.vector,
-    channel_vectors: stored.channel_vectors,
-    raw: stored.raw,
+    vector: stored.vector as unknown as Json,
+    channel_vectors: stored.channel_vectors as unknown as Json,
+    raw: stored.raw as unknown as Json,
     created_at: stored.created_at,
   };
   const { error } = await supabase.from("session_embeddings").insert(row);
@@ -265,7 +266,7 @@ export async function persistCompletedFlowEmbedding(
       }
       return stored;
     }
-    const retry = { ...row };
+    const retry: TableInsert<"session_embeddings"> = { ...row };
     const message = String(error.message);
     let dropped = false;
     if (message.includes("owner_user_id") && "owner_user_id" in retry) {

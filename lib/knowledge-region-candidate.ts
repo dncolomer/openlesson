@@ -398,7 +398,7 @@ export type LoadKnowledgeRegionCandidateResult =
   | { ok: false; status: 400 | 404; code: "not_found" | "validation_error"; message: string };
 
 const REGION_SELECT =
-  "id, workspace_id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
+  "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
 
 export async function loadKnowledgeRegionCandidate(
   input: {

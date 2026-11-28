@@ -32,6 +32,7 @@ import {
   type ProductFlowKind,
 } from "@/lib/product-flow";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import type { Json, TableInsert } from "@/lib/supabase/database.types";
 import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import { loadActiveOrganizationId } from "@/lib/organization/membership-store";
 import {
@@ -157,19 +158,19 @@ function knowledgeRegionWriteRow(input: {
   flowId: string | null;
   kind: ProductFlowKind;
   createdBy?: string;
-}): Record<string, unknown> {
+}): TableInsert<"knowledge_regions"> {
   return {
     owner_user_id: input.ownerUserId,
     name: input.spec.name,
     description: input.description,
     embedding_model_id: input.spec.embedding_model_id,
     dim: input.spec.dim,
-    centroid: input.spec.centroid,
+    centroid: input.spec.centroid as unknown as Json,
     cohort_cohesion: input.spec.cohort_cohesion,
     mean_radius: input.spec.mean_radius,
     cosine_threshold: input.spec.cosine_threshold,
     subject_count: input.spec.subject_count,
-    subjects: input.spec.subjects,
+    subjects: input.spec.subjects as unknown as Json,
     updated_at: new Date().toISOString(),
     ...(input.createdBy ? { created_by: input.createdBy } : {}),
     verify_flow_id: input.flowId,
@@ -1139,8 +1140,7 @@ export async function trashRegionSimulation(input: {
     const { data, error } = await supabase
       .from("knowledge_regions")
       .select("id, name")
-      .eq("owner_user_id", ownerUserId)
-      .eq("product", loaded.kind);
+      .eq("owner_user_id", ownerUserId);
     if (error) throw new Error(error.message);
     for (const row of data || []) {
       const id = String(row.id || "").trim();

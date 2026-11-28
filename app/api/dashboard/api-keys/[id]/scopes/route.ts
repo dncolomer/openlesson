@@ -73,15 +73,14 @@ export async function PATCH(
     }
 
     // ── Update scopes via service role (client UPDATE removed) ──
-    const now = new Date().toISOString();
     const admin = createAdminClient();
 
     const { data: updated, error: updateError } = await admin
       .from("agent_api_keys")
-      .update({ scopes: validatedScopes, updated_at: now })
+      .update({ scopes: validatedScopes })
       .eq("id", id)
       .eq("user_id", user.id)
-      .select("id, scopes, updated_at")
+      .select("id, scopes")
       .single();
 
     if (updateError || !updated) {
@@ -93,7 +92,6 @@ export async function PATCH(
       key: {
         id: updated.id,
         scopes: updated.scopes,
-        updated_at: updated.updated_at,
       },
     });
   } catch (err) {

@@ -10,6 +10,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import type { Json, TableInsert, TableUpdate } from "@/lib/supabase/database.types";
 import { hashPrivateToken } from "@/lib/verify-session-brief";
 import { flowCountdownMinutes } from "@/lib/flow-countdown";
 import { parseLearningModelSize } from "@/lib/learning-model";
@@ -333,7 +334,7 @@ async function persistCommand(
             parseFlowEnforcedChannels(mapped?.enforcedChannels),
           ),
           parseFlowCanvasCapture(mapped?.canvasCapture),
-        ),
+        ) as unknown as Json,
       })
       .select("id")
       .single();
@@ -374,7 +375,7 @@ async function persistCommand(
       projectedPolicy: previous.projectedPolicy ?? null,
       knowledgeRegionId: previous.knowledgeRegionId ?? null,
       answers,
-    };
+    } as unknown as Json;
     if (existing?.id) {
       const { error } = await supabase.from("sessions").update({ result }).eq("id", existing.id);
       if (error) throw new Error(error.message);
@@ -384,11 +385,14 @@ async function persistCommand(
         .select("owner_user_id")
         .eq("id", value.result.flowId)
         .maybeSingle();
+      if (!flow?.owner_user_id) {
+        throw new Error("Verification flow owner not found");
+      }
       const { error } = await supabase.from("sessions").insert({
         kind: "verify",
         problem: "Verify",
         status: "completed",
-        user_id: flow?.owner_user_id,
+        user_id: flow.owner_user_id,
         verify_flow_id: value.result.flowId,
         identity: value.result.identity,
         result,
@@ -399,6 +403,7 @@ async function persistCommand(
       const sessionId = existing?.id;
       const ownerUserId = existing?.user_id;
       await supabase.from("session_embeddings").insert({
+        id: randomUUID(),
         flow_kind: "verify",
         flow_id: value.result.flowId,
         run_id: sessionId || value.result.id,
@@ -406,8 +411,8 @@ async function persistCommand(
         source: value.result.source,
         embedding_model_id: "flowcfg-v1-d96",
         dim: value.result.embedding.length,
-        vector: value.result.embedding,
-        raw: { prompt: value.result.prompt, questionId: value.result.questionId },
+        vector: value.result.embedding as unknown as Json,
+        raw: { prompt: value.result.prompt, questionId: value.result.questionId } as unknown as Json,
         owner_user_id: ownerUserId || null,
         session_id: sessionId || null,
       });
@@ -464,8 +469,8 @@ async function writeVerificationFlow(
   return writeFlowRowWithOptionalColumns(
     (body) =>
       mode === "insert"
-        ? supabase.from("verify_flows").insert(body)
-        : supabase.from("verify_flows").update(body).eq("id", id),
+        ? supabase.from("verify_flows").insert(body as TableInsert<"verify_flows">)
+        : supabase.from("verify_flows").update(body as TableUpdate<"verify_flows">).eq("id", id),
     row,
     [
       "name",

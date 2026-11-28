@@ -62,6 +62,7 @@ export type Database = {
           organization_id?: string | null;
           guest_user_id?: string | null;
         };
+        Relationships: [];
       };
       credit_ledger: {
         Row: {
@@ -100,6 +101,7 @@ export type Database = {
           metadata?: Json;
           created_at?: string;
         };
+        Relationships: [];
       };
       embedding_models: {
         Row: {
@@ -126,6 +128,7 @@ export type Database = {
           dim?: number;
           created_at?: string;
         };
+        Relationships: [];
       };
       flow_links: {
         Row: {
@@ -155,6 +158,7 @@ export type Database = {
           label?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       knowledge_regions: {
         Row: {
@@ -217,6 +221,7 @@ export type Database = {
           verify_flow_id?: string | null;
           organization_id?: string | null;
         };
+        Relationships: [];
       };
       lti_context_regions: {
         Row: {
@@ -240,6 +245,7 @@ export type Database = {
           knowledge_region_id?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       lti_launches: {
         Row: {
@@ -293,6 +299,7 @@ export type Database = {
           instructor?: boolean;
           created_at?: string;
         };
+        Relationships: [];
       };
       lti_oidc_state: {
         Row: {
@@ -322,6 +329,7 @@ export type Database = {
           expires_at?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       lti_platforms: {
         Row: {
@@ -360,6 +368,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       lti_tool_keys: {
         Row: {
@@ -383,6 +392,7 @@ export type Database = {
           active?: boolean;
           created_at?: string;
         };
+        Relationships: [];
       };
       mcp_oauth_authorization_codes: {
         Row: {
@@ -427,6 +437,7 @@ export type Database = {
           used_at?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       mcp_oauth_clients: {
         Row: {
@@ -459,6 +470,7 @@ export type Database = {
           client_secret_hash?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       mcp_oauth_tokens: {
         Row: {
@@ -509,6 +521,7 @@ export type Database = {
           created_at?: string;
           last_used_at?: string | null;
         };
+        Relationships: [];
       };
       organization_guest_users: {
         Row: {
@@ -550,6 +563,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       organization_invites: {
         Row: {
@@ -582,6 +596,7 @@ export type Database = {
           created_at?: string | null;
           token_hash?: string | null;
         };
+        Relationships: [];
       };
       organization_members: {
         Row: {
@@ -602,6 +617,7 @@ export type Database = {
           is_org_admin?: boolean;
           created_at?: string;
         };
+        Relationships: [];
       };
       organizations: {
         Row: {
@@ -721,6 +737,7 @@ export type Database = {
           openrouter_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
         };
+        Relationships: [];
       };
       pending_checkouts: {
         Row: {
@@ -765,6 +782,7 @@ export type Database = {
           claimed_by?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       profiles: {
         Row: {
@@ -806,6 +824,7 @@ export type Database = {
           credit_balance?: number;
           workos_user_id?: string | null;
         };
+        Relationships: [];
       };
       proof_of_work: {
         Row: {
@@ -883,6 +902,7 @@ export type Database = {
           pow_model_version?: string;
           verify_flow_id?: string | null;
         };
+        Relationships: [];
       };
       protocol_settings: {
         Row: {
@@ -912,6 +932,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       region_simulation_jobs: {
         Row: {
@@ -974,6 +995,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       session_embeddings: {
         Row: {
@@ -1027,6 +1049,7 @@ export type Database = {
           channel_vectors?: Json;
           link_label?: string | null;
         };
+        Relationships: [];
       };
       sessions: {
         Row: {
@@ -1101,6 +1124,7 @@ export type Database = {
           access_mode?: string | null;
           guest_link?: Json;
         };
+        Relationships: [];
       };
       verify_flows: {
         Row: {
@@ -1169,6 +1193,7 @@ export type Database = {
           organization_id?: string | null;
           protocol_setting_id?: string | null;
         };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
@@ -1187,6 +1212,7 @@ export type Database = {
       };
     };
     Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 };
 

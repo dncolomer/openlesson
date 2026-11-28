@@ -10,10 +10,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
-import {
-  dispatchOrganizationSwitched,
-  rememberActiveOrganizationId,
-} from "@/lib/organization/active-organization-client";
+import { dispatchOrganizationSwitched } from "@/lib/organization/active-organization-client";
 import {
   visibleOrganizationMemberships,
   type OrganizationMembership,
@@ -172,7 +169,7 @@ function OrgSwitcher() {
           next[0]?.organizationId ||
           "";
         setActiveId(active);
-        if (active) rememberActiveOrganizationId(active);
+        if (active) dispatchOrganizationSwitched(active);
       } catch {
         // Switcher stays hidden until memberships load.
       }

@@ -3,7 +3,10 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canListAllOrganizations } from "@/lib/organization/membership";
-import { listOrganizationMemberships } from "@/lib/organization/membership-store";
+import {
+  listOrganizationMemberships,
+  loadActiveOrganizationId,
+} from "@/lib/organization/membership-store";
 
 export const runtime = "nodejs";
 
@@ -23,10 +26,13 @@ export async function GET() {
     const organizations = await listOrganizationMemberships(admin, user.id, {
       email: user.email,
     });
+    const activeOrganizationId = await loadActiveOrganizationId(admin, user.id, {
+      email: user.email,
+    });
 
     return NextResponse.json({
       organizations,
-      activeOrganizationId: profile?.organization_id ?? null,
+      activeOrganizationId,
       canListAll: canListAllOrganizations({
         isAdmin: profile?.is_admin === true,
         email: user.email,

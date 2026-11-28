@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeCustomAestheticEdit } from "@/lib/organization/custom-aesthetic-set";
 import { loadOrgAesthetics, saveOrgAesthetics } from "@/lib/organization/aesthetics-store";
@@ -9,24 +10,6 @@ import { syncDefaultProtocolSettingStyle } from "@/lib/organization/protocol-set
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
-
-type AestheticProfile = {
-  organization_id?: string | null;
-  is_org_admin?: boolean | null;
-};
-
-async function loadProfile(userId: string, supabase: SupabaseClient<Database>) {
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("organization_id, is_org_admin, is_admin")
-    .eq("id", userId)
-    .single();
-  if (error || !profile) return null;
-  return profile as AestheticProfile;
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,8 +20,17 @@ export async function POST(req: NextRequest) {
       reset?: unknown;
       canvas?: unknown;
     };
-    const profile = await loadProfile(auth.user.id, auth.supabase);
-    const guard = authorizeCustomAestheticEdit(profile);
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: auth.user.id,
+      email: auth.user.email,
+      body: body as Record<string, unknown>,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    const guard = authorizeCustomAestheticEdit({
+      organization_id: orgAccess.organizationId,
+      is_org_admin: orgAccess.isOrgAdmin,
+    });
     if (!guard.ok) return jsonError(guard.status, guard.error);
 
     const admin = createAdminClient();

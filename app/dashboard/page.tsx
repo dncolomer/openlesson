@@ -27,6 +27,7 @@ import {
   organizationIdJsonBody,
   withOrganizationId,
 } from "@/lib/organization/active-organization-client";
+import { ORGANIZATION_SWITCHED_EVENT } from "@/lib/organization/membership";
 
 interface AgentApiKey {
   id: string;
@@ -161,7 +162,11 @@ export default function DashboardPage() {
   const supabase = createClient();
 
   useEffect(() => {
-    loadData();
+    void loadData();
+    window.addEventListener(ORGANIZATION_SWITCHED_EVENT, loadData);
+    return () => {
+      window.removeEventListener(ORGANIZATION_SWITCHED_EVENT, loadData);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData intentionally runs on org/mount changes only
   }, []);
 
@@ -194,7 +199,7 @@ export default function DashboardPage() {
 
         // Load usage data
         try {
-          const usageRes = await fetch("/api/check-usage");
+          const usageRes = await fetch(withOrganizationId("/api/check-usage"));
           if (!usageRes.ok) {
             throw new Error(`HTTP ${usageRes.status}`);
           }
@@ -373,7 +378,9 @@ export default function DashboardPage() {
     setXaiUsageLoading(true);
     try {
       const res = await fetch(
-        `/api/organization/xai-usage?period=${encodeURIComponent(period)}`
+        withOrganizationId(
+          `/api/organization/xai-usage?period=${encodeURIComponent(period)}`,
+        ),
       );
       const data = await res.json();
       if (!res.ok && !data.apiKeyId) {

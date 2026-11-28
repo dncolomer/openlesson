@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   parseLogoPayload,
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const { user, supabase } = auth;
+    const { user } = auth;
 
     const body = await req.json().catch(() => ({}));
     const logo = parseLogoPayload(body);
@@ -22,24 +23,24 @@ export async function POST(req: NextRequest) {
       return jsonError(400, "logo.data and logo.mimeType are required");
     }
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("organization_id, is_org_admin, is_admin")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !profile?.organization_id) {
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: user.id,
+      email: user.email,
+      body: body as Record<string, unknown>,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return jsonError(404, "Organization not found");
     }
-
-    if (!profile.is_org_admin && !profile.is_admin) {
+    if (!orgAccess.isOrgAdmin) {
       return jsonError(403, "Only organization admins can update the logo");
     }
 
     const adminClient = createAdminClient();
     const result = await uploadOrganizationLogo(
       adminClient,
-      profile.organization_id,
+      orgAccess.organizationId,
       logo
     );
 

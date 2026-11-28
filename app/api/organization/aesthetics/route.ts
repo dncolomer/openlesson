@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   addCustomAestheticUrls,
@@ -17,38 +18,25 @@ import { EMPTY_SESSION_SIDEBAR_STYLE } from "@/lib/session-sidebar-style";
 
 export const runtime = "nodejs";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
-
-type AestheticProfile = {
-  organization_id?: string | null;
-  is_org_admin?: boolean | null;
-};
-
-async function loadProfile(userId: string, supabase: SupabaseClient<Database>) {
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("organization_id, is_org_admin, is_admin")
-    .eq("id", userId)
-    .single();
-  if (error || !profile) return null;
-  return profile as AestheticProfile;
-}
-
 function presentAesthetics(stored: { urls: string[]; style: typeof EMPTY_SESSION_SIDEBAR_STYLE }) {
   return { images: stored.urls, style: stored.style };
 }
 
 // GET /api/organization/aesthetics — current org set (empty means system defaults)
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const profile = await loadProfile(auth.user.id, auth.supabase);
-    if (!profile?.organization_id) {
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: auth.user.id,
+      email: auth.user.email,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return NextResponse.json(presentAesthetics({ urls: [], style: EMPTY_SESSION_SIDEBAR_STYLE }));
     }
-    const loaded = await loadOrgAesthetics(createAdminClient(), profile.organization_id);
+    const loaded = await loadOrgAesthetics(createAdminClient(), orgAccess.organizationId);
     if (!loaded.ok) return jsonError(500, "Failed to load custom aesthetics");
     return NextResponse.json(presentAesthetics(loaded.stored));
   } catch (error) {
@@ -69,8 +57,17 @@ export async function POST(req: NextRequest) {
       return jsonError(400, "images[].data and images[].mimeType are required");
     }
 
-    const profile = await loadProfile(auth.user.id, auth.supabase);
-    const guard = authorizeCustomAestheticEdit(profile);
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: auth.user.id,
+      email: auth.user.email,
+      body: body as Record<string, unknown>,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    const guard = authorizeCustomAestheticEdit({
+      organization_id: orgAccess.organizationId,
+      is_org_admin: orgAccess.isOrgAdmin,
+    });
     if (!guard.ok) return jsonError(guard.status, guard.error);
 
     const loaded = await loadOrgAesthetics(createAdminClient(), guard.organizationId);
@@ -135,8 +132,17 @@ export async function DELETE(req: NextRequest) {
       : "";
     if (!url) return jsonError(400, "url is required");
 
-    const profile = await loadProfile(auth.user.id, auth.supabase);
-    const guard = authorizeCustomAestheticEdit(profile);
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: auth.user.id,
+      email: auth.user.email,
+      body: body as Record<string, unknown>,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    const guard = authorizeCustomAestheticEdit({
+      organization_id: orgAccess.organizationId,
+      is_org_admin: orgAccess.isOrgAdmin,
+    });
     if (!guard.ok) return jsonError(guard.status, guard.error);
 
     const adminClient = createAdminClient();

@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { OrgUsageSummary } from "@/lib/plans";
 import { STARTER_CREDIT_GRANT } from "@/lib/credits/constants";
@@ -31,7 +32,7 @@ export async function POST() {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
@@ -58,6 +59,15 @@ export async function GET() {
       });
     }
 
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: user.id,
+      email: user.email,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    const organizationId = orgAccess.organizationId;
+    const isOrgAdmin = orgAccess.isOrgAdmin;
+
     const admin = createAdminClient();
     type CheckUsageOrgRow = {
       id: string;
@@ -73,13 +83,13 @@ export async function GET() {
     };
     let org: CheckUsageOrgRow | null = null;
 
-    if (profile.organization_id) {
+    if (organizationId) {
       const { data: orgRow } = await admin
         .from("organizations")
         .select(
           "id, name, kind, archived_at, xai_api_key_id, xai_api_key_name, xai_api_key_status, llm_backend, llm_provider, llm_base_url"
         )
-        .eq("id", profile.organization_id)
+        .eq("id", organizationId)
         .maybeSingle();
       org = (orgRow as CheckUsageOrgRow | null) ?? null;
     }
@@ -87,18 +97,18 @@ export async function GET() {
     const personalProofOfWorkCount = await countProofOfWorkSubmissions(supabase, user.id, null);
     let organizationSummary: OrgUsageSummary | null = null;
 
-    if (profile.organization_id) {
-      const memberIds = await listOrganizationMemberIds(admin, profile.organization_id);
+    if (organizationId) {
+      const memberIds = await listOrganizationMemberIds(admin, organizationId);
       const { count: guestCount } = await admin
         .from("organization_guest_users")
         .select("id", { count: "exact", head: true })
-        .eq("organization_id", profile.organization_id)
+        .eq("organization_id", organizationId)
         .eq("status", "active");
 
       organizationSummary = {
-        id: profile.organization_id,
+        id: organizationId,
         name: org?.name || "Organization",
-        isOrgAdmin: profile.is_org_admin === true,
+        isOrgAdmin,
         memberCount: memberIds.length,
         guestCount: guestCount ?? 0,
         used: personalProofOfWorkCount,

@@ -52,7 +52,7 @@ describe("Organization tab BYOK surface", () => {
     expect(dashboard).toContain('data-org-openrouter-api-key');
     expect(dashboard).toContain('data-org-llm-mode="platform"');
     expect(dashboard).toContain('data-org-backends-save');
-    expect(dashboard).toContain('fetch("/api/organization/backends"');
+    expect(dashboard).toContain('withOrganizationId("/api/organization/backends")');
     expect(dashboard).toContain('method: "PUT"');
     expect(dashboard).toContain("handleSaveBackends");
     expect(dashboard).toContain("openrouter:");
@@ -61,6 +61,7 @@ describe("Organization tab BYOK surface", () => {
     expect(dashboard).toContain('t("organization.blobBackendPlatform")');
 
     const route = read("app/api/organization/backends/route.ts");
+    expect(route).toContain("resolveDashboardOrgAccess");
     expect(route).toContain("authorizeOrgBackendEdit");
     expect(route).toContain("parseOrgBackendMutation");
     expect(route).toContain("applyOrgBackendMutation");

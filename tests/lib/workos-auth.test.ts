@@ -156,6 +156,7 @@ describe("WorkOS login and org surfaces", () => {
     expect(read("app/auth/workos/callback/route.ts")).toContain("exchangeWorkOsAuthorizationCode");
     expect(read("app/auth/workos/callback/route.ts")).toContain("bindWorkOsIdentityToSupabaseSession");
     expect(read("app/api/organization/workos/sso/route.ts")).toContain("createWorkOsSsoOnboarding");
+    expect(read("app/api/organization/workos/sso/route.ts")).toContain("resolveDashboardOrgAccess");
 
     const org = read("components/OrganizationDashboardTab.tsx");
     expect(org).toContain("data-org-workos-sso");

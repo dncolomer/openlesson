@@ -734,7 +734,7 @@ describe("custom aesthetic surfaces", () => {
       "ProtocolSettingsCanvasMock",
     );
     expect(styler).toContain("data-org-canvas-grid");
-    expect(hook).toContain('fetch("/api/organization/aesthetics"');
+    expect(hook).toContain('withOrganizationId("/api/organization/aesthetics")');
     expect(hook).toContain("/api/organization/protocol-settings");
     expect(hook).toContain("/style");
     expect(hook).toContain('method: "POST"');

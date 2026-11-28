@@ -84,6 +84,25 @@ describe("organization request targeting", () => {
     expect(readRepo("app/api/organization/route.ts")).toContain(
       "resolveDashboardOrganizationId",
     );
+    expect(readRepo("app/api/check-usage/route.ts")).toContain("resolveDashboardOrgAccess");
+    expect(readRepo("app/api/organization/backends/route.ts")).toContain(
+      "resolveDashboardOrgAccess",
+    );
+    expect(readRepo("app/api/organization/xai-usage/route.ts")).toContain(
+      "resolveDashboardOrgAccess",
+    );
+    expect(readRepo("app/api/organization/aesthetics/route.ts")).toContain(
+      "resolveDashboardOrgAccess",
+    );
+    expect(readRepo("app/api/organization/invites/route.ts")).toContain(
+      "resolveDashboardOrgAccess",
+    );
+    expect(readRepo("app/api/organization/logo/route.ts")).toContain(
+      "resolveDashboardOrgAccess",
+    );
+    expect(readRepo("lib/organization/dashboard-organization.ts")).toContain(
+      "resolveDashboardOrgAccess",
+    );
     expect(readRepo("app/api/dashboard/protocols/files/route.ts")).toContain(
       "resolveDashboardOrganizationId",
     );

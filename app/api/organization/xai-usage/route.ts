@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingPeriodStart } from "@/lib/usage-metrics";
 import {
@@ -68,7 +69,7 @@ export async function GET(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const { user, supabase } = auth;
+    const { user } = auth;
 
     if (!isXaiManagementConfigured()) {
       return NextResponse.json({
@@ -77,13 +78,13 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("organization_id")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !profile?.organization_id) {
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: user.id,
+      email: user.email,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return NextResponse.json(
         { available: false, error: "No organization on this account" },
         { status: 404 }
@@ -94,7 +95,7 @@ export async function GET(req: NextRequest) {
     const { data: org, error: orgError } = await admin
       .from("organizations")
       .select("id, name, xai_api_key_id, xai_api_key_name, xai_api_key_status")
-      .eq("id", profile.organization_id)
+      .eq("id", orgAccess.organizationId)
       .single();
 
     if (orgError || !org) {

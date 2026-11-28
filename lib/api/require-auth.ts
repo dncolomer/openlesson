@@ -37,13 +37,16 @@ export type CookieAuthenticatedRequest =
     }
   | { ok: false; response: NextResponse };
 
-async function bindOrgBackendsForUserId(userId: string | null | undefined) {
+async function bindOrgBackendsForUserId(
+  userId: string | null | undefined,
+  email?: string | null,
+) {
   try {
     const { createAdminClient } = await import("@/lib/supabase/admin");
     const { bindOrgBackendContextForUser } = await import(
       "@/lib/organization/org-backend-runtime"
     );
-    await bindOrgBackendContextForUser(createAdminClient(), userId);
+    await bindOrgBackendContextForUser(createAdminClient(), userId, { email });
   } catch (err) {
     console.error("[org-backends] request bind failed:", err);
   }
@@ -63,7 +66,7 @@ export async function requireAuthenticatedUser(): Promise<CookieAuthenticatedReq
     };
   }
 
-  await bindOrgBackendsForUserId(user.id);
+  await bindOrgBackendsForUserId(user.id, user.email);
 
   return {
     ok: true,

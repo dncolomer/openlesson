@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sealString } from "@/lib/crypto/seal";
 import {
@@ -14,26 +15,8 @@ import {
 
 export const runtime = "nodejs";
 
-type BackendProfile = {
-  organization_id?: string | null;
-  is_org_admin?: boolean | null;
-};
-
 const BACKEND_SELECT =
   "llm_backend, llm_provider, llm_base_url, llm_api_key_ciphertext, llm_api_key_last_four, llm_model, blob_backend, blob_provider, blob_base_url, blob_api_key_ciphertext, blob_api_key_last_four, openrouter_api_key_ciphertext, openrouter_api_key_last_four";
-
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
-
-async function loadProfile(userId: string, supabase: SupabaseClient<Database>) {
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("organization_id, is_org_admin")
-    .eq("id", userId)
-    .single();
-  if (error || !profile) return null;
-  return profile as BackendProfile;
-}
 
 async function loadStored(orgId: string): Promise<OrgBackendRecord | null> {
   const admin = createAdminClient();
@@ -46,15 +29,20 @@ async function loadStored(orgId: string): Promise<OrgBackendRecord | null> {
   return data as OrgBackendRecord;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const profile = await loadProfile(auth.user.id, auth.supabase);
-    if (!profile?.organization_id) {
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: auth.user.id,
+      email: auth.user.email,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return NextResponse.json({ backends: presentOrgBackends(null) });
     }
-    const stored = await loadStored(profile.organization_id);
+    const stored = await loadStored(orgAccess.organizationId);
     return NextResponse.json({ backends: presentOrgBackends(stored) });
   } catch (error) {
     console.error("Organization backends read error:", error);
@@ -71,8 +59,17 @@ export async function PUT(req: NextRequest) {
     const parsed = parseOrgBackendMutation(body);
     if (!parsed.ok) return jsonError(parsed.status, parsed.error);
 
-    const profile = await loadProfile(auth.user.id, auth.supabase);
-    const guard = authorizeOrgBackendEdit(profile);
+    const orgAccess = await resolveDashboardOrgAccess({
+      req,
+      userId: auth.user.id,
+      email: auth.user.email,
+      body: body && typeof body === "object" ? (body as Record<string, unknown>) : null,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    const guard = authorizeOrgBackendEdit({
+      organization_id: orgAccess.organizationId,
+      is_org_admin: orgAccess.isOrgAdmin,
+    });
     if (!guard.ok) return jsonError(guard.status, guard.error);
 
     const stored = await loadStored(guard.organizationId);

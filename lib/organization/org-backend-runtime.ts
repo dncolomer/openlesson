@@ -6,6 +6,7 @@ import { openSealedString } from "@/lib/crypto/seal";
 import { getPlatformChatConfig } from "@/lib/ai/chat";
 import { enterXaiContext, runWithXaiContext } from "@/lib/xai-context";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadActiveOrganizationId } from "@/lib/organization/membership-store";
 import {
   platformBlobConfigFromEnv,
   readOrgBackendStored,
@@ -163,6 +164,7 @@ export async function loadOpenRouterApiKeyForOwnerUser(
 export async function bindOrgBackendContextForUser(
   admin: SupabaseClient,
   userId: string | null | undefined,
+  options?: { email?: string | null },
 ): Promise<OrgBackendRuntime> {
   const id = String(userId || "").trim();
   if (!id) {
@@ -170,10 +172,6 @@ export async function bindOrgBackendContextForUser(
     bindOrgBackendRuntime(null, runtime);
     return runtime;
   }
-  const { data } = await admin
-    .from("profiles")
-    .select("organization_id")
-    .eq("id", id)
-    .maybeSingle();
-  return bindOrgBackendContext(admin, data?.organization_id);
+  const organizationId = await loadActiveOrganizationId(admin, id, options);
+  return bindOrgBackendContext(admin, organizationId);
 }

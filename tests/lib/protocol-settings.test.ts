@@ -192,7 +192,7 @@ describe("named protocol settings", () => {
       "handleApplyPreset",
     );
     expect(read("components/organization/use-org-protocol-style.ts")).toContain(
-      "JSON.stringify({ preset: presetId })",
+      "organizationIdJsonBody({ preset: presetId })",
     );
     expect(read("components/product-flow/product-flow-wizard.tsx")).toContain("ProtocolSettingSelect");
     expect(read("components/product-flow/product-flow-page.tsx")).toContain("ProtocolSettingSelect");

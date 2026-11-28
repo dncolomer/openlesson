@@ -9,7 +9,10 @@ import {
   fileToAestheticPayload,
   validateAestheticFile,
 } from "@/lib/organization/custom-aesthetics-client";
-import { withOrganizationId } from "@/lib/organization/active-organization-client";
+import {
+  organizationIdJsonBody,
+  withOrganizationId,
+} from "@/lib/organization/active-organization-client";
 import { ORGANIZATION_SWITCHED_EVENT } from "@/lib/organization/membership";
 import {
   applyProtocolStylePreset,
@@ -199,10 +202,10 @@ export function useOrgProtocolStyle() {
     setUploadingAesthetics(true);
     try {
       const images = await Promise.all(list.map((file) => fileToAestheticPayload(file)));
-      const res = await fetch("/api/organization/aesthetics", {
+      const res = await fetch(withOrganizationId("/api/organization/aesthetics"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ images }),
+        body: JSON.stringify(organizationIdJsonBody({ images })),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -222,10 +225,10 @@ export function useOrgProtocolStyle() {
         "";
       if (!nextUrl || protocolSettingLocked(selected)) return;
       setSidebarStyle((prev) => ({ ...prev, backgroundImage: nextUrl }));
-      const saved = await fetch(stylePath(selected?.id || "default"), {
+      const saved = await fetch(withOrganizationId(stylePath(selected?.id || "default")), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ backgroundImage: nextUrl }),
+        body: JSON.stringify(organizationIdJsonBody({ backgroundImage: nextUrl })),
       });
       const savedBody = await saved.json().catch(() => ({}));
       if (!saved.ok) {
@@ -245,10 +248,10 @@ export function useOrgProtocolStyle() {
   const handleRemoveAesthetic = async (url: string) => {
     setRemovingAestheticUrl(url);
     try {
-      const res = await fetch("/api/organization/aesthetics", {
+      const res = await fetch(withOrganizationId("/api/organization/aesthetics"), {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify(organizationIdJsonBody({ url })),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -273,10 +276,10 @@ export function useOrgProtocolStyle() {
     if (!prompt) return;
     setStylingSidebar(true);
     try {
-      const res = await fetch(stylePath(selected?.id || "default"), {
+      const res = await fetch(withOrganizationId(stylePath(selected?.id || "default")), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify(organizationIdJsonBody({ prompt })),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -307,10 +310,10 @@ export function useOrgProtocolStyle() {
     canvasSaveTimer.current = setTimeout(() => {
       void (async () => {
         try {
-          const res = await fetch(stylePath(selected?.id || "default"), {
+          const res = await fetch(withOrganizationId(stylePath(selected?.id || "default")), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ canvas: nextCanvas }),
+            body: JSON.stringify(organizationIdJsonBody({ canvas: nextCanvas })),
           });
           const data = await res.json().catch(() => ({}));
           if (gen !== canvasSaveGen.current) return;
@@ -334,10 +337,10 @@ export function useOrgProtocolStyle() {
     if (canvasSaveTimer.current) clearTimeout(canvasSaveTimer.current);
     void (async () => {
       try {
-        const res = await fetch(stylePath(selected?.id || "default"), {
+        const res = await fetch(withOrganizationId(stylePath(selected?.id || "default")), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ preset: presetId }),
+          body: JSON.stringify(organizationIdJsonBody({ preset: presetId })),
         });
         const data = await res.json().catch(() => ({}));
         if (gen !== canvasSaveGen.current) return;
@@ -359,10 +362,10 @@ export function useOrgProtocolStyle() {
     bumpCanvasSave();
     setStylingSidebar(true);
     try {
-      const res = await fetch(stylePath(selected?.id || "default"), {
+      const res = await fetch(withOrganizationId(stylePath(selected?.id || "default")), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reset: true }),
+        body: JSON.stringify(organizationIdJsonBody({ reset: true })),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -383,10 +386,10 @@ export function useOrgProtocolStyle() {
   const handleCreateSetting = async (name: string): Promise<ProtocolSettingRecord | null> => {
     setMutatingSettings(true);
     try {
-      const res = await fetch("/api/organization/protocol-settings", {
+      const res = await fetch(withOrganizationId("/api/organization/protocol-settings"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(organizationIdJsonBody({ name })),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -413,11 +416,14 @@ export function useOrgProtocolStyle() {
     if (!nextName) return;
     setMutatingSettings(true);
     try {
-      const res = await fetch(`/api/organization/protocol-settings/${encodeURIComponent(id)}`, {
+      const res = await fetch(
+        withOrganizationId(`/api/organization/protocol-settings/${encodeURIComponent(id)}`),
+        {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: nextName, style: sidebarStyle }),
-      });
+        body: JSON.stringify(organizationIdJsonBody({ name: nextName, style: sidebarStyle })),
+      },
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         alert(apiErrorMessage(data, t("organization.protocolSettingsSaveError")));
@@ -437,11 +443,14 @@ export function useOrgProtocolStyle() {
   const handleSetDefault = async (id: string) => {
     setMutatingSettings(true);
     try {
-      const res = await fetch(`/api/organization/protocol-settings/${encodeURIComponent(id)}`, {
+      const res = await fetch(
+        withOrganizationId(`/api/organization/protocol-settings/${encodeURIComponent(id)}`),
+        {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ is_default: true }),
-      });
+        body: JSON.stringify(organizationIdJsonBody({ is_default: true })),
+      },
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         alert(apiErrorMessage(data, t("organization.protocolSettingsSaveError")));
@@ -468,9 +477,10 @@ export function useOrgProtocolStyle() {
     if (!window.confirm(t("organization.protocolSettingsDeleteConfirm"))) return;
     setMutatingSettings(true);
     try {
-      const res = await fetch(`/api/organization/protocol-settings/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        withOrganizationId(`/api/organization/protocol-settings/${encodeURIComponent(id)}`),
+        { method: "DELETE" },
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         alert(apiErrorMessage(data, t("organization.protocolSettingsDeleteError")));

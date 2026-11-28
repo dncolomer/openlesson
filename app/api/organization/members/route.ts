@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
+import {
+  resolveDashboardOrgAccess,
+  resolveDashboardOrganizationId,
+} from "@/lib/organization/dashboard-organization";
 import {
   parseOrganizationMemberAdminFlag,
   wouldLeaveOrganizationWithoutAdmin,
@@ -100,40 +103,37 @@ export async function PATCH(request: NextRequest) {
 }
 
 // DELETE /api/organization/members - Remove a member from organization
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const { user, supabase } = auth;
+    const { user } = auth;
 
-    const { memberId } = await request.json();
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const memberId = memberIdFromBody(body);
 
     if (!memberId) {
       return jsonError(400, "Member ID required");
     }
 
-    const { data: requesterProfile, error: requesterError } = await supabase
-      .from("profiles")
-      .select("organization_id, is_org_admin")
-      .eq("id", user.id)
-      .single();
-
-    if (requesterError || !requesterProfile) {
-      return jsonError(404, "Profile not found");
-    }
-
-    if (!requesterProfile.organization_id) {
+    const orgAccess = await resolveDashboardOrgAccess({
+      req: request,
+      userId: user.id,
+      email: user.email,
+      body,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return jsonError(400, "You don't belong to an organization");
     }
-
-    if (!requesterProfile.is_org_admin) {
+    if (!orgAccess.isOrgAdmin) {
       return jsonError(403, "Only org admins can remove members");
     }
 
     const adminClient = getAdminClient();
     const memberRows = await listOrganizationMemberRows(
       adminClient,
-      requesterProfile.organization_id,
+      orgAccess.organizationId,
     );
     const target = memberRows.find((row) => row.userId === memberId);
 
@@ -152,7 +152,7 @@ export async function DELETE(request: Request) {
     await removeOrganizationMembership(
       adminClient,
       memberId,
-      requesterProfile.organization_id,
+      orgAccess.organizationId,
     );
 
     return NextResponse.json({ success: true });

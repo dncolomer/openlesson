@@ -150,10 +150,10 @@ export function OrganizationDashboardTab() {
   const handleGenerateInvites = async () => {
     setGeneratingInvites(true);
     try {
-      const res = await fetch("/api/organization/invites", {
+      const res = await fetch(withOrganizationId("/api/organization/invites"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ count: inviteCount }),
+        body: JSON.stringify(organizationIdJsonBody({ count: inviteCount })),
       });
 
       const data = await res.json();
@@ -177,10 +177,10 @@ export function OrganizationDashboardTab() {
     if (!confirm(t("organization.revokeConfirm"))) return;
 
     try {
-      const res = await fetch("/api/organization/invites", {
+      const res = await fetch(withOrganizationId("/api/organization/invites"), {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ inviteId }),
+        body: JSON.stringify(organizationIdJsonBody({ inviteId })),
       });
 
       if (!res.ok) {
@@ -241,10 +241,10 @@ export function OrganizationDashboardTab() {
 
     setRemovingMember(memberId);
     try {
-      const res = await fetch("/api/organization/members", {
+      const res = await fetch(withOrganizationId("/api/organization/members"), {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ memberId }),
+        body: JSON.stringify(organizationIdJsonBody({ memberId })),
       });
 
       const data = await res.json();
@@ -300,10 +300,10 @@ export function OrganizationDashboardTab() {
     setUploadingLogo(true);
     try {
       const logo = await fileToLogoPayload(file);
-      const res = await fetch("/api/organization/logo", {
+      const res = await fetch(withOrganizationId("/api/organization/logo"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ logo }),
+        body: JSON.stringify(organizationIdJsonBody({ logo })),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -322,28 +322,30 @@ export function OrganizationDashboardTab() {
   const handleSaveBackends = async () => {
     setSavingBackends(true);
     try {
-      const res = await fetch("/api/organization/backends", {
+      const res = await fetch(withOrganizationId("/api/organization/backends"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          llm: {
-            mode: llmMode,
-            provider: llmProvider,
-            baseUrl: llmBaseUrl,
-            apiKey: llmApiKey,
-            model: llmModel,
-          },
-          blob: {
-            mode: blobMode,
-            provider: blobProvider,
-            baseUrl: blobBaseUrl,
-            apiKey: blobApiKey,
-          },
-          openrouter: {
-            apiKey: openrouterApiKey,
-            clearKey: openrouterClearKey,
-          },
-        }),
+        body: JSON.stringify(
+          organizationIdJsonBody({
+            llm: {
+              mode: llmMode,
+              provider: llmProvider,
+              baseUrl: llmBaseUrl,
+              apiKey: llmApiKey,
+              model: llmModel,
+            },
+            blob: {
+              mode: blobMode,
+              provider: blobProvider,
+              baseUrl: blobBaseUrl,
+              apiKey: blobApiKey,
+            },
+            openrouter: {
+              apiKey: openrouterApiKey,
+              clearKey: openrouterClearKey,
+            },
+          }),
+        ),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -362,7 +364,11 @@ export function OrganizationDashboardTab() {
   const handleOpenSsoPortal = async () => {
     setSsoLoading(true);
     try {
-      const res = await fetch("/api/organization/workos/sso", { method: "POST" });
+      const res = await fetch(withOrganizationId("/api/organization/workos/sso"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(organizationIdJsonBody()),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         alert(errorMessageFromBody(data, t("organization.ssoError")));

@@ -160,6 +160,7 @@ describe("organization membership", () => {
     const membershipsApi = readRepo("app/api/organization/memberships/route.ts");
     expect(membershipsApi).toContain("listOrganizationMemberships");
     expect(membershipsApi).toContain("canListAllOrganizations");
+    expect(membershipsApi).toContain("loadActiveOrganizationId");
 
     const switchApi = readRepo("app/api/organization/switch/route.ts");
     expect(switchApi).toContain("switchActiveOrganization");
@@ -181,6 +182,10 @@ describe("organization membership", () => {
     expect(readRepo("components/organization/use-org-protocol-style.ts")).toContain(
       'withOrganizationId("/api/organization")',
     );
+    expect(readRepo("app/dashboard/page.tsx")).toContain(
+      'withOrganizationId("/api/check-usage")',
+    );
+    expect(readRepo("app/dashboard/page.tsx")).toContain("ORGANIZATION_SWITCHED_EVENT");
     expect(ORGANIZATION_SWITCHED_EVENT).toBe("openlesson:organization-switched");
 
     const protocolOrg = readRepo(

@@ -10,7 +10,10 @@ import {
   parseOrganizationIdFromRequest,
   assertAccessibleOrganizationId,
 } from "@/lib/organization/request-organization";
-import { loadActiveOrganizationId } from "@/lib/organization/membership-store";
+import {
+  loadActiveOrganizationId,
+  userIsOrgAdminForOrganization,
+} from "@/lib/organization/membership-store";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function resolveDashboardOrganizationId(input: {
@@ -44,4 +47,28 @@ export async function resolveDashboardOrganizationId(input: {
     }
     throw error;
   }
+}
+
+/** Request org, else active/membership org, plus org-admin for that org. */
+export async function resolveDashboardOrgAccess(input: {
+  req: NextRequest;
+  userId: string;
+  email?: string | null;
+  body?: Record<string, unknown> | null;
+}): Promise<
+  | { ok: true; organizationId: string | null; isOrgAdmin: boolean }
+  | { ok: false; response: ReturnType<typeof jsonError> }
+> {
+  const resolved = await resolveDashboardOrganizationId(input);
+  if (!resolved.ok) return resolved;
+  const organizationId = resolved.organizationId;
+  if (!organizationId) {
+    return { ok: true, organizationId: null, isOrgAdmin: false };
+  }
+  const isOrgAdmin = await userIsOrgAdminForOrganization(createAdminClient(), {
+    userId: input.userId,
+    organizationId,
+    email: input.email,
+  });
+  return { ok: true, organizationId, isOrgAdmin };
 }

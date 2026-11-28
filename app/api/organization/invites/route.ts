@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
+import { resolveDashboardOrgAccess } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   createInviteToken,
@@ -15,32 +16,28 @@ function getAdminClient() {
 }
 
 // POST /api/organization/invites - Create invite token(s) (org admin only)
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const { user, supabase } = auth;
+    const { user } = auth;
 
-    // Get user's profile
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("organization_id, is_org_admin")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !profile) {
-      return jsonError(404, "Profile not found");
-    }
-
-    if (!profile.organization_id) {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const orgAccess = await resolveDashboardOrgAccess({
+      req: request,
+      userId: user.id,
+      email: user.email,
+      body,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return jsonError(400, "You don't belong to an organization");
     }
-
-    if (!profile.is_org_admin) {
+    if (!orgAccess.isOrgAdmin) {
       return jsonError(403, "Only org admins can create invites");
     }
 
-    const { count = 1 } = await request.json();
+    const count = typeof body.count === "number" ? body.count : 1;
 
     // Limit to max 50 invites at once
     const inviteCount = Math.min(Math.max(1, count), 50);
@@ -63,7 +60,7 @@ export async function POST(request: Request) {
       pending.push({
         plaintext,
         row: {
-          organization_id: profile.organization_id,
+          organization_id: orgAccess.organizationId,
           token: inviteTokenStoragePlaceholder(tokenHash),
           token_hash: tokenHash,
           created_by: user.id,
@@ -102,32 +99,28 @@ export async function POST(request: Request) {
 }
 
 // DELETE /api/organization/invites - Revoke an unused invite (org admin only)
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const { user, supabase } = auth;
+    const { user } = auth;
 
-    // Get user's profile
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("organization_id, is_org_admin")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !profile) {
-      return jsonError(404, "Profile not found");
-    }
-
-    if (!profile.organization_id) {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const orgAccess = await resolveDashboardOrgAccess({
+      req: request,
+      userId: user.id,
+      email: user.email,
+      body,
+    });
+    if (!orgAccess.ok) return orgAccess.response;
+    if (!orgAccess.organizationId) {
       return jsonError(400, "You don't belong to an organization");
     }
-
-    if (!profile.is_org_admin) {
+    if (!orgAccess.isOrgAdmin) {
       return jsonError(403, "Only org admins can revoke invites");
     }
 
-    const { inviteId } = await request.json();
+    const inviteId = body.inviteId;
 
     if (!inviteId) {
       return jsonError(400, "Invite ID required");
@@ -140,7 +133,7 @@ export async function DELETE(request: Request) {
       .from("organization_invites")
       .delete()
       .eq("id", inviteId)
-      .eq("organization_id", profile.organization_id)
+      .eq("organization_id", orgAccess.organizationId)
       .is("used_by", null);
 
     if (error) {

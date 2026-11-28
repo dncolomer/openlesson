@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      - name: Check API / MCP / OpenAPI / skill.md parity
+        run: npm run check:api-docs
+
       - name: Check locale parity
         run: npm run check:locales
 

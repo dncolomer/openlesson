@@ -5,7 +5,7 @@
  * every N canvas actions as a BlobStore document. It never enters embeddings.
  */
 
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas-scene";
 import { ileWorkCanvasMermaidDocument } from "@/lib/work-canvas/work-canvas-mermaid";
 

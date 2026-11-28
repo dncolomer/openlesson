@@ -9,7 +9,7 @@ import {
   emptyIlePowTypeCounts,
   ilePowCounterTotal,
   type IlePowTypeCounts,
-} from "@/lib/learn-pow-counters";
+} from "@/lib/session-pow-counters";
 
 export const ILE_POW_EXPENSE_MIN = 1;
 export const ILE_POW_EXPENSE_MAX = 5;
@@ -110,7 +110,7 @@ export function ilePowAdditionalWorkRemaining(input: {
   return extras;
 }
 
-/** Default gather floors at expense 3 — keep in lockstep with lib/learn-gather-resources.ts. */
+/** Default gather floors at expense 3 — keep in lockstep with lib/session-gather-resources.ts. */
 const GATHER_MIN_TOTAL_AT_DEFAULT = 3;
 const GATHER_MIN_TOOL_AT_DEFAULT = 2;
 const GATHER_CONSUME_TOOL_AT_DEFAULT = 2;

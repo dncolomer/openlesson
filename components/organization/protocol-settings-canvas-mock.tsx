@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { SessionCommandBridgeProvider } from "@/components/session-view/session-command-bridge";
 import { SessionDataCard } from "@/components/session-view/session-data-card";
 import { SessionGuidePanel } from "@/components/session-view/session-guide-panel";
-import { SessionTopicCard } from "@/components/session-view/learn-work-dock-bar";
+import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
 import { SessionWorkSurface } from "@/components/session-view/session-work-surface";
 import { FALLBACK_AESTHETIC_IMAGES } from "@/lib/aesthetics";
 import { protocolSettingsPreviewScene } from "@/lib/organization/protocol-settings-preview";

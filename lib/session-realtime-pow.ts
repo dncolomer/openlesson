@@ -8,7 +8,7 @@ import {
   scoreIleEegChunk,
   type IleBufferedToolEvent,
   type IleProofOfWorkUploadItem,
-} from "@/lib/learn-evidence-buffer";
+} from "@/lib/session-evidence-buffer";
 import {
   isRetiredIleWorkToolName,
   mapExcalidrawToolToIlePow,

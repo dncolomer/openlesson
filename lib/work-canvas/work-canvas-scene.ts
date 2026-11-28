@@ -11,7 +11,7 @@ import {
   ileChapterCanvasInitialScene,
   readIleFocusedChapterWorkspace,
   resolveIleChapterContextKey,
-} from "@/lib/learn-session-global-context";
+} from "@/lib/session-global-context";
 import {
   ILE_XAI_CANVAS_SHAPE_TYPES,
   type IleXaiCanvasShapeType,

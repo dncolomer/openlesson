@@ -1,5 +1,5 @@
 import { assertNoPersonMedia } from "@/lib/behavior-capture";
-import type { IleBufferedScreenshot, IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleBufferedScreenshot, IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 import type { WorkspaceProofOfWorkType } from "@/lib/pow-api/proof-of-work";
 
 /** TAP Learning captures a subset of the shared stored types (no video). */

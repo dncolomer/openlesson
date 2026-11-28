@@ -30,7 +30,7 @@ import {
 } from "@/lib/work-canvas/work-canvas";
 import { behaviorBoardSampler } from "@/lib/behavior-capture-pointer";
 import { recordCommandAttempt } from "@/lib/behavior-capture-house";
-import { syncIleDictatedTextOnWorkCanvas } from "@/lib/work-canvas/learn-canvas-dictate";
+import { syncIleDictatedTextOnWorkCanvas } from "@/lib/work-canvas/work-canvas-dictate";
 import type { IleWorkCanvasPowCollector, IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 import type { SessionPolicyInference } from "@/lib/session-policy-infer";
 import {

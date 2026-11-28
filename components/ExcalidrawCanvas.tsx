@@ -7,7 +7,7 @@ import {
   useEffect,
 } from "react";
 import { useI18n } from "@/lib/i18n";
-import { bindIleSurfaceEditorEvents, bindIleSurfaceWheelZoom } from "@/lib/learn-compact-window";
+import { bindIleSurfaceEditorEvents, bindIleSurfaceWheelZoom } from "@/lib/session-compact-window";
 import { ILE_CANVAS_TIMER_RESET_LOADING_MS } from "@/lib/work-canvas/work-canvas-timer";
 import {
   ILE_WORK_CANVAS_AUTO_LAYOUT_SHORTCUT,
@@ -30,7 +30,7 @@ import { CanvasThinkingChips } from "@/components/excalidraw-canvas/canvas-think
 import {
   IleExcalidrawErrorBoundary,
   IleExcalidrawMount,
-} from "@/components/excalidraw-canvas/learn-excalidraw-mount";
+} from "@/components/excalidraw-canvas/work-canvas-excalidraw-mount";
 import { openCanvasScene, sanitizeSceneData } from "@/components/excalidraw-canvas/sanitize-scene";
 import {
   acknowledgeIleWorkCanvasXaiNotes,
@@ -90,7 +90,7 @@ import {
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
 import "@excalidraw/excalidraw/index.css";
-import "@/app/learn-excalidraw-theme.css";
+import "@/app/work-canvas-excalidraw-theme.css";
 
 export interface ExcalidrawCanvasProps {
   initialData?: string;

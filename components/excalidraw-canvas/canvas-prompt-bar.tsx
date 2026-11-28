@@ -13,7 +13,7 @@ import {
   serializeIleCommandDock,
   type IleCommandDockMode,
   type IleCommandDockState,
-} from "@/lib/learn-command-dock";
+} from "@/lib/work-canvas-command-dock";
 import {
   filterIleWorkCanvasCommands,
   ileCanvasCommandDraft,
@@ -22,8 +22,8 @@ import {
   type IleWorkCanvasCommandId,
 } from "@/lib/work-canvas/work-canvas-commands";
 import type { IleWorkCanvasElement } from "@/lib/work-canvas/work-canvas";
-import { IleCanvasDictateButton } from "@/components/session-view/learn-canvas-dictate-button";
-import { IleCanvasPointerButton } from "@/components/session-view/learn-canvas-pointer-button";
+import { IleCanvasDictateButton } from "@/components/session-view/work-canvas-dictate-button";
+import { IleCanvasPointerButton } from "@/components/session-view/work-canvas-pointer-button";
 import { usePublishSessionCanvasCommands } from "@/components/session-view/session-command-bridge";
 import { usePublishSessionMarkDraft } from "@/components/session-view/session-policy-context";
 import type { SessionMarkMode } from "@/lib/session-marks";

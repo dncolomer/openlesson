@@ -46,7 +46,7 @@ describe("graph diamond marks", () => {
 
   it("draws SVG diamonds on the science explorer and Unsys seed graph", () => {
     const scene = read("components/science/LearningModelScene.tsx");
-    const graph = read("components/WorkspaceUnsysSeedGraph.tsx");
+    const graph = read("components/ProtocolUnsysSeedGraph.tsx");
     expect(scene).toContain("graphDiamondEdge");
     expect(scene).toContain("graphDiamondPointsAttr");
     expect(scene).toContain("data-explorer-diamond");
@@ -54,8 +54,8 @@ describe("graph diamond marks", () => {
     expect(graph).toContain("graphDiamondEdge");
     expect(graph).toContain("data-author-unsys-diamond");
     expect(graph).not.toContain("rotate-45");
-    const modal = read("components/session-view/learn-hidden-states-modal.tsx");
-    expect(modal).toContain("WorkspaceUnsysSeedGraph");
+    const modal = read("components/session-view/session-hidden-states-modal.tsx");
+    expect(modal).toContain("ProtocolUnsysSeedGraph");
     expect(modal).not.toContain("SessionBranchFieldMap");
     expect(modal).toContain("visitedIds={visitedIds}");
     expect(modal).toContain("pulseHere");

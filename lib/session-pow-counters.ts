@@ -6,7 +6,7 @@ import {
   normalizeProofOfWorkType,
 } from "@/lib/pow-api/proof-of-work";
 import { isExcludedFromSnapshotPoW } from "@/lib/pow-api/pow-quality";
-import { ILE_TRACE_TOOL_NAME } from "@/lib/learn-thought-traces";
+import { ILE_TRACE_TOOL_NAME } from "@/lib/session-thought-traces";
 import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session/verify-session-traces";
 
 export const ILE_POW_COUNTER_TYPES = ["tool", "screen", "video", "eeg"] as const;

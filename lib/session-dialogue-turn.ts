@@ -3,7 +3,7 @@
  * TAP keeps both comic avatars.
  */
 
-import { classifyIleHeliosTrigger } from "@/lib/learn-helios-trigger";
+import { classifyIleHeliosTrigger } from "@/lib/session-helios-trigger";
 
 export type HeliosTurnModeLike = "idle" | "responding" | "interruption" | string;
 

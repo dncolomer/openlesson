@@ -11,7 +11,7 @@ import {
   nextIleStartTipIndex,
   shuffleIleStartTipIds,
   type IleStartTipId,
-} from "@/lib/learn-pregame-settings";
+} from "@/lib/session-pregame-settings";
 import { sessionFieldLoadProgress } from "@/lib/session-field-gate";
 
 export function IleStartLoading({

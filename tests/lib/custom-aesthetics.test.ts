@@ -19,7 +19,7 @@ import {
   sessionTopicCardStill,
   ORG_CUSTOM_AESTHETIC_PACKAGE_ID,
 } from "@/lib/aesthetics";
-import { SessionTopicCard } from "@/components/session-view/learn-work-dock-bar";
+import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
 import {
   addCustomAestheticUrls,
   authorizeCustomAestheticEdit,

@@ -1,5 +1,5 @@
 import type { AestheticPackage } from "@/lib/aesthetics";
-import type { IleSessionMode } from "@/lib/learn-mode";
+import type { IleSessionMode } from "@/lib/session-mode";
 import type { SessionPlan } from "@/lib/domain/types";
 import type { SpokenLocale } from "@/lib/tutoring-languages";
 import type { PowParticipantIdentity } from "@/lib/session-participant-identity";

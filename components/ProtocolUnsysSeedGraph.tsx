@@ -61,7 +61,7 @@ function pricedEdges(model: SessionBranchModel) {
   }));
 }
 
-export function WorkspaceUnsysSeedGraph({
+export function ProtocolUnsysSeedGraph({
   model,
   focusId,
   disabled = false,

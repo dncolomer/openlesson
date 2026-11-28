@@ -408,17 +408,17 @@ describe("session guide panel", () => {
       renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "verification" })),
     ).not.toContain("data-session-harness-hidden-states");
     const modal = readFileSync(
-      join(ROOT, "components/session-view/learn-hidden-states-modal.tsx"),
+      join(ROOT, "components/session-view/session-hidden-states-modal.tsx"),
       "utf8",
     );
     expect(modal).toContain("DialogFrame");
     expect(modal).toContain('testId="learn-hidden-states"');
     expect(modal).toContain("learnVisitedHiddenStateIds");
-    expect(modal).toContain("WorkspaceUnsysSeedGraph");
+    expect(modal).toContain("ProtocolUnsysSeedGraph");
     expect(modal).not.toContain("SessionBranchFieldMap");
     expect(modal).toContain("visitedIds={visitedIds}");
     expect(modal).toContain("loadedIds={loadedIds}");
-    expect(modal).toContain("LearnHiddenStatesTree");
+    expect(modal).toContain("SessionHiddenStatesTree");
     expect(modal).toContain("sessionBranchCheapestTransition");
     expect(modal).toContain("data-learn-hidden-states-transition");
     expect(modal).toContain("LEARN_HIDDEN_STATES_SUGGESTION_LABEL");

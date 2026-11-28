@@ -6,7 +6,7 @@ import {
   buildIleThoughtMemoryRecord,
   normalizeIleFormingText,
   type IleThoughtMemoryRecord,
-} from "@/lib/learn-context-auto-stash";
+} from "@/lib/session-context-auto-stash";
 import { decideSpokenCaptureKeyAction } from "@/lib/spoken-thought-shortcut";
 import { recordSpeech } from "@/lib/behavior-capture-house";
 import {

@@ -34,7 +34,7 @@ export { ILE_XAI_LOADING_CUSTOM_DATA_KEY, ILE_XAI_LOADING_TEXT };
 import {
   buildIleCanvasUploadItem,
   buildIleExcalidrawToolUploadItem,
-} from "@/lib/learn-realtime-pow";
+} from "@/lib/session-realtime-pow";
 import {
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasAskPowEvent,
@@ -43,12 +43,12 @@ import {
   ileWorkCanvasElementContentFingerprint,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { textToBase64 } from "@/lib/learn-proof-of-work-client";
+import { textToBase64 } from "@/lib/session-proof-of-work-client";
 import {
   tapSessionRuntimePaths,
   type TapProductKind,
 } from "@/lib/verify-session/verify-session-runtime";
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 
 export {
   applyIleXaiReplyToWorkCanvas as applyTapXaiReplyToWorkCanvas,

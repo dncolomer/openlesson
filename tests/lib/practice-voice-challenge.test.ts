@@ -35,7 +35,7 @@ import {
   prepareBriefingStep,
   scoredTapBriefingStep,
 } from "@/lib/practice-voice-challenge";
-import { applyIlePregameDifficultyPreset } from "@/lib/learn-pregame-settings";
+import { applyIlePregameDifficultyPreset } from "@/lib/session-pregame-settings";
 
 const ROOT = join(__dirname, "../..");
 

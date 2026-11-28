@@ -9,9 +9,9 @@ import {
   TAP_DIALOGUE_AVATAR_SIZE_CLASS,
   ileHeliosThinkingLine,
   resolveIleDialogueTurn,
-} from "@/lib/learn-dialogue-turn";
+} from "@/lib/session-dialogue-turn";
 import { HeliosMarkdown } from "@/components/thought-ui/HeliosMarkdown";
-import type { IleWordBoxMenuAction } from "@/lib/learn-word-boxes";
+import type { IleWordBoxMenuAction } from "@/lib/work-canvas-word-boxes";
 
 export type HeliosTurnMode = "idle" | "responding" | "interruption";
 

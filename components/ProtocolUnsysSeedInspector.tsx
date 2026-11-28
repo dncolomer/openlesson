@@ -8,7 +8,7 @@ const FIELD_CLASS =
 const ACTION_CLASS =
   "rounded-none border border-white/20 px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-neutral-200 hover:border-white/40 disabled:opacity-40";
 
-export function WorkspaceUnsysSeedInspector({
+export function ProtocolUnsysSeedInspector({
   model,
   focusId,
   disabled = false,

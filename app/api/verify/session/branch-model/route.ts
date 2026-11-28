@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { guardSessionRoute } from "@/lib/api/require-auth";
 import { entryQueryParamsFromBody } from "@/lib/guest-link-access";
-import { exactProblemOpeningWork } from "@/lib/learn-opening-work";
+import { exactProblemOpeningWork } from "@/lib/session-opening-work";
 import {
   flowOpeningCanvasHasContent,
   parseFlowOpeningCanvasScene,

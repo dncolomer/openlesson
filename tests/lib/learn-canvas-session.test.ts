@@ -11,7 +11,7 @@ import {
   applyIlePregameDifficultyPreset,
   applyIlePregamePreset,
   clampIlePregameKnobs,
-} from "@/lib/learn-pregame-settings";
+} from "@/lib/session-pregame-settings";
 import {
   capIleSessionChapters,
   clampIleSessionChapterCount,
@@ -21,7 +21,7 @@ import {
   ileBlockSessionOpenWorkIds,
   ileChaptersMarkedDoneForInsightGoal,
   ileInsightGoalBlocksWork,
-} from "@/lib/learn-canvas-session";
+} from "@/lib/work-canvas-session";
 import { tmpdir } from "node:os";
 
 const SCRATCH =

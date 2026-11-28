@@ -167,7 +167,7 @@ describe("named protocol settings", () => {
     expect(mock).not.toContain("sessionMarkMode");
     expect(editor).toContain("urls={brandStill}");
     expect(mock).toContain("image={brandStill || null}");
-    expect(read("components/session-view/learn-work-dock-bar.tsx")).not.toContain(
+    expect(read("components/session-view/work-canvas-dock-bar.tsx")).not.toContain(
       "data-session-topic-card-title",
     );
     expect(mock).toContain("key={brandStill || \"system\"}");

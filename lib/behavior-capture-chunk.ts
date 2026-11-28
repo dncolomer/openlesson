@@ -4,7 +4,7 @@ import {
   isDroppableBehaviorStream,
   type ClosedBehaviorChunk,
 } from "@/lib/behavior-capture";
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 
 /** Open JSONL stays under this; rotate before the 10 MB PoW cap. */
 export const BEHAVIOR_OPEN_CHUNK_MAX_BYTES = 200 * 1024;

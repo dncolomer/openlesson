@@ -12,7 +12,7 @@ import {
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
 import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
-import { LearnElapsedTimer, SessionTopicCardTimerProvider } from "@/components/session-view/learn-work-dock-bar";
+import { SessionElapsedTimer, SessionTopicCardTimerProvider } from "@/components/session-view/work-canvas-dock-bar";
 
 const SECTION_LABEL = {
   signals: "Data",
@@ -142,7 +142,7 @@ export function SessionSidebar({
         <SessionTopicCardTimerProvider
           timer={
             mode === "ile" ? (
-              <LearnElapsedTimer startedAt={elapsedStartedAt} />
+              <SessionElapsedTimer startedAt={elapsedStartedAt} />
             ) : showClock ? (
               <div
                 data-session-sidebar-clock

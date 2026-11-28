@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import {
-  LearnHiddenStatesButton,
-  LearnHiddenStatesModal,
-} from "@/components/session-view/learn-hidden-states-modal";
+  SessionHiddenStatesButton,
+  SessionHiddenStatesModal,
+} from "@/components/session-view/session-hidden-states-modal";
 import {
   useSessionFieldReveal,
   useSessionPolicyInferences,
@@ -47,8 +47,8 @@ export function SessionHarnessPanel({
       </p>
       {showHiddenStates ? (
         <div className="shrink-0 border-t border-white/20 px-3 py-2">
-          <LearnHiddenStatesButton onClick={() => setHiddenStatesOpen(true)} />
-          <LearnHiddenStatesModal
+          <SessionHiddenStatesButton onClick={() => setHiddenStatesOpen(true)} />
+          <SessionHiddenStatesModal
             open={hiddenStatesOpen}
             onClose={() => setHiddenStatesOpen(false)}
           />

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SessionSidebar } from "@/components/session-view/session-sidebar";
 import { openSessionBranchQuestions, type SessionBranchModel } from "@/lib/session-branch-model";
-import { sessionSidebarTopic } from "@/components/session-view/learn-work-dock-bar";
+import { sessionSidebarTopic } from "@/components/session-view/work-canvas-dock-bar";
 import {
   learnSessionFieldInput,
   planSessionBranchPrepare,

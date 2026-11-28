@@ -17,9 +17,9 @@ import {
   splitIleTurnWords,
   type IleWordBoxMenuAction,
   type IleWordBoxPointerState,
-} from "@/lib/learn-word-boxes";
+} from "@/lib/work-canvas-word-boxes";
 
-export function LearnWordBoxText({
+export function WorkCanvasWordBoxText({
   text,
   onOpenTool,
   className,

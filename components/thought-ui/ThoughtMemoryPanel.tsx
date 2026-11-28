@@ -12,7 +12,7 @@ import {
   beginEditSelectedThoughts,
   submitEditedThoughtSelection,
   submitSelectedThoughts,
-} from "@/lib/learn-last-stash";
+} from "@/lib/session-last-stash";
 import { cn } from "@/lib/utils";
 
 export interface ThoughtMemoryEntry {

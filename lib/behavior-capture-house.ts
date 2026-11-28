@@ -1,6 +1,6 @@
 import { quantizeCoord } from "@/lib/behavior-capture";
 import { behaviorBoardSampler } from "@/lib/behavior-capture-pointer";
-import { speechBehaviorFields } from "@/lib/learn-thought-traces";
+import { speechBehaviorFields } from "@/lib/session-thought-traces";
 
 const MAX_LASER_POINTS = 32;
 

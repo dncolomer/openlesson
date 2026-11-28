@@ -8,7 +8,7 @@
  * File bodies are size-capped so large workspaces do not blow prompt budgets.
  */
 
-import { buildExternalUrlJitBiasSnippet } from "@/lib/workspace-external-resources";
+import { buildExternalUrlJitBiasSnippet } from "@/lib/external-resource-context";
 
 export const PROMPT_FILE_EXCERPT_MAX_CHARS = 2_400;
 export const PROMPT_FILE_EXCERPT_MAX_FILES = 6;

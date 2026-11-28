@@ -9,7 +9,7 @@ import {
 import {
   ILE_CANVAS_POINTER_LABEL,
   ILE_CANVAS_POINTER_TOOLTIP,
-} from "@/lib/learn-work-canvas-laser-gestures";
+} from "@/lib/work-canvas-laser-gestures";
 
 export function IleCanvasPointerButton({
   active,

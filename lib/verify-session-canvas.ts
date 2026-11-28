@@ -2,7 +2,7 @@
  * TAP conversational Work canvas: one session-scoped Excalidraw board.
  * Reuses TAP Learning scene apply / pull / PoW units — TAP does not fork Excalidraw.
  */
-import { buildIleWorkCanvasAskUserMessage } from "@/lib/learn-work-canvas-prompts";
+import { buildIleWorkCanvasAskUserMessage } from "@/lib/work-canvas-prompts";
 import {
   applyIleXaiReplyToWorkCanvas,
   applyIleXaiTurnToWorkCanvas,
@@ -27,7 +27,7 @@ import {
   type IleWorkCanvasFiles,
   type IleWorkCanvasScene,
   type IleXaiCanvasTurnPayload,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import { seedPreparedOpeningCanvas } from "@/lib/flow-opening-canvas";
 
 export { ILE_XAI_LOADING_CUSTOM_DATA_KEY, ILE_XAI_LOADING_TEXT };
@@ -42,7 +42,7 @@ import {
   classifyIleWorkCanvasSceneDiff,
   ileWorkCanvasElementContentFingerprint,
   type IleWorkCanvasPowEvent,
-} from "@/lib/learn-work-canvas-pow";
+} from "@/lib/work-canvas-pow";
 import { textToBase64 } from "@/lib/learn-proof-of-work-client";
 import {
   tapSessionRuntimePaths,

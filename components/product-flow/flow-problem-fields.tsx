@@ -23,7 +23,7 @@ import {
   PROTOCOL_CHALLENGE_LABEL,
   type FlowAuthoringSource,
 } from "@/lib/product-flow";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 
 function AuthorSection({
   label,

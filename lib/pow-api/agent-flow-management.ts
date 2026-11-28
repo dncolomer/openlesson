@@ -38,7 +38,7 @@ import {
   type FlowCanvasCapture,
 } from "@/lib/flow-canvas-capture";
 import { parseFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 import {
   flowUnsysSeedFromModel,
   serializeFlowUnsysSeed,

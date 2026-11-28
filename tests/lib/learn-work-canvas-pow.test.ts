@@ -13,7 +13,7 @@ import {
   ileWorkCanvasQuickActionPrompt,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import {
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasAskPowEvent,
@@ -29,7 +29,7 @@ import {
   mapExcalidrawToolToCanvasPow,
   shouldLogIleSidebarToolSwitch,
   type IleWorkCanvasPowEvent,
-} from "@/lib/learn-work-canvas-pow";
+} from "@/lib/work-canvas-pow";
 import {
   buildIleCanvasUploadItem,
   buildIleExcalidrawToolUploadItem,

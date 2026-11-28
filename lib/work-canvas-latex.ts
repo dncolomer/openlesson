@@ -3,7 +3,7 @@
  * is parsed here and rendered with KaTeX in an overlay.
  */
 import katex from "katex";
-import type { IleWorkCanvasElement } from "@/lib/learn-work-canvas-scene";
+import type { IleWorkCanvasElement } from "@/lib/work-canvas-scene";
 
 export const ILE_WORK_CANVAS_LATEX_OVERLAY = "ile-work-canvas-latex";
 

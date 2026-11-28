@@ -29,7 +29,7 @@ import {
 } from "@/lib/flow-unsys-seed";
 
 import { flowOpeningCanvasHasContent } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import {

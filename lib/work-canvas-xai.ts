@@ -11,17 +11,17 @@ import {
   fanIleWorkCanvasLabeledNodes,
   replaceIleWorkCanvasSelection,
   type IleWorkCanvasAskKind,
-} from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-commands";
 import {
   buildIleWorkCanvasClearOverlapsUserMessage,
   ileWorkCanvasSelectionSummary,
   ileWorkCanvasWithDomainPrefix,
   ileWorkCanvasXaiToolsInstruction,
-} from "@/lib/learn-work-canvas-prompts";
+} from "@/lib/work-canvas-prompts";
 import {
   ILE_WORK_CANVAS_OVERLAP_GAP,
   ileWorkCanvasNormalizedRect,
-} from "@/lib/learn-work-canvas-geometry";
+} from "@/lib/work-canvas-geometry";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   ileWorkCanvasNoteLabel,
@@ -42,21 +42,21 @@ import {
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas-scene";
-import { withIleWorkCanvasAutoLayout } from "@/lib/learn-work-canvas-chrome";
+} from "@/lib/work-canvas-scene";
+import { withIleWorkCanvasAutoLayout } from "@/lib/work-canvas-chrome";
 import {
   ileWorkCanvasEmptyNearbyOrigin,
   ileWorkCanvasXaiNoteElements,
   mergeIleXaiTurnOntoLiveWorkCanvas,
   placeTurn,
   settleIleWorkCanvasIncoming,
-} from "@/lib/learn-work-canvas-place";
+} from "@/lib/work-canvas-place";
 import { CANVAS_ASK_MODEL, CANVAS_COMMAND_MODEL } from "@/lib/xai-models";
 import {
   extractJsonObject,
   ileWorkCanvasCommandProse,
   parseIleXaiCanvasTurn,
-} from "@/lib/learn-work-canvas-xai-parse";
+} from "@/lib/work-canvas-xai-parse";
 
 export const ILE_COMPRESS_WORK_LABEL = "Compress work";
 export const ILE_COMPRESS_WORK_LOADING_LABEL = "Compressing work";

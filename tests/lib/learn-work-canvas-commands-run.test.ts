@@ -22,7 +22,7 @@ import {
   ILE_WORK_CANVAS_FAN_BRACKET_KEY,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import { readExcalidrawSurface } from "../helpers/surface-source";
 
 const ROOT = join(__dirname, "../..");

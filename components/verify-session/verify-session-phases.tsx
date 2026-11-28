@@ -75,8 +75,8 @@ import {
   tapWorkCanvasShouldAcceptSceneUpdate,
   uploadTapWorkCanvasPow,
 } from "@/lib/verify-session-canvas";
-import type { IleWorkCanvasPowEvent } from "@/lib/learn-work-canvas-pow";
-import { buildIleWorkCanvasCommandUserMessage } from "@/lib/learn-work-canvas-prompts";
+import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas-pow";
+import { buildIleWorkCanvasCommandUserMessage } from "@/lib/work-canvas-prompts";
 import {
   ileWorkCanvasLiveApply,
   type IleWorkCanvasAskKind,
@@ -84,7 +84,7 @@ import {
   type IleWorkCanvasFiles,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import type { MutableRefObject } from "react";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

@@ -13,8 +13,8 @@ import {
   sessionCanvasCapture,
   withCanvasCaptureMetadata,
 } from "@/lib/flow-canvas-capture";
-import { ileWorkCanvasMermaid, ileWorkCanvasMermaidDocument } from "@/lib/learn-work-canvas-mermaid";
-import { serializeIleWorkCanvasScene } from "@/lib/learn-work-canvas-scene";
+import { ileWorkCanvasMermaid, ileWorkCanvasMermaidDocument } from "@/lib/work-canvas-mermaid";
+import { serializeIleWorkCanvasScene } from "@/lib/work-canvas-scene";
 import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
 import { storedRecordFileKind } from "@/lib/behavior-record";
 import { acceptProductFlowPublish, emptyProductFlowDraft } from "@/lib/product-flow";

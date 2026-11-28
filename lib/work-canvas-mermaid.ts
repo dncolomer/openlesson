@@ -7,8 +7,8 @@ import {
   serializeIleWorkCanvasScene,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas-scene";
-import { ileWorkCanvasCompactListing } from "@/lib/learn-work-canvas-xai";
+} from "@/lib/work-canvas-scene";
+import { ileWorkCanvasCompactListing } from "@/lib/work-canvas-xai";
 
 function skipChrome(el: IleWorkCanvasElement): boolean {
   const part = el.customData?.[BOARD_INSTRUCTION_NOTE_KEY];

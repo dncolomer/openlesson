@@ -5,7 +5,7 @@ import {
   type IleWorkCanvasElement,
   type IleWorkCanvasFiles,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 
 export type LiveExcalidrawAppState = IleWorkCanvasAppState & {
   width?: number;

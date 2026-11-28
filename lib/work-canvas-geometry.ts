@@ -1,7 +1,7 @@
 /**
  * Axis-aligned work-canvas rectangles, including stroke points.
  */
-import type { IleWorkCanvasElement } from "@/lib/learn-work-canvas-scene";
+import type { IleWorkCanvasElement } from "@/lib/work-canvas-scene";
 
 export const ILE_WORK_CANVAS_OVERLAP_GAP = 16;
 

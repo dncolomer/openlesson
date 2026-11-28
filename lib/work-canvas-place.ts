@@ -9,7 +9,7 @@ import {
   ileWorkCanvasRectsOverlap,
   type IleWorkCanvasRect,
   type IleWorkCanvasRectSource,
-} from "@/lib/learn-work-canvas-geometry";
+} from "@/lib/work-canvas-geometry";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   BOARD_INSTRUCTION_NOTE_LABEL,
@@ -36,7 +36,7 @@ import {
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
   type IleXaiCanvasTurnPayload,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 import {
   ILE_XAI_LOADING_BOX_HEIGHT,
   ILE_XAI_LOADING_BOX_WIDTH,
@@ -44,11 +44,11 @@ import {
   ILE_XAI_LOADING_GAP,
   isIleXaiLoadingElement,
   withIleWorkCanvasAutoLayout,
-} from "@/lib/learn-work-canvas-chrome";
+} from "@/lib/work-canvas-chrome";
 import {
   ileXaiReplyIsCanvasJson,
   parseIleXaiCanvasTurn,
-} from "@/lib/learn-work-canvas-xai-parse";
+} from "@/lib/work-canvas-xai-parse";
 
 /** Rectangle host for an XAI/harness caption, or the caption itself when unbound. */
 export function ileWorkCanvasHostForCaption(

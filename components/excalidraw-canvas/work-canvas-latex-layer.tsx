@@ -2,7 +2,7 @@
 
 import "katex/dist/katex.min.css";
 import type { MutableRefObject } from "react";
-import { ILE_WORK_CANVAS_LATEX_OVERLAY, type IleWorkCanvasLatexTarget } from "@/lib/learn-work-canvas-latex";
+import { ILE_WORK_CANVAS_LATEX_OVERLAY, type IleWorkCanvasLatexTarget } from "@/lib/work-canvas-latex";
 
 export function WorkCanvasLatexLayer({
   items,

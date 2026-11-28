@@ -5,8 +5,8 @@ import {
   ileWorkCanvasLatexTargets,
   ileWorkCanvasTextHasLatex,
   ileWorkCanvasUnescapeLatex,
-} from "@/lib/learn-work-canvas-latex";
-import { ileWorkCanvasXaiToolsInstruction } from "@/lib/learn-work-canvas-prompts";
+} from "@/lib/work-canvas-latex";
+import { ileWorkCanvasXaiToolsInstruction } from "@/lib/work-canvas-prompts";
 import { readExcalidrawSurface } from "../helpers/surface-source";
 
 describe("Work canvas LaTeX", () => {

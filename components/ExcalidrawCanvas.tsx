@@ -8,12 +8,12 @@ import {
 } from "react";
 import { useI18n } from "@/lib/i18n";
 import { bindIleSurfaceEditorEvents, bindIleSurfaceWheelZoom } from "@/lib/learn-compact-window";
-import { ILE_CANVAS_TIMER_RESET_LOADING_MS } from "@/lib/learn-work-canvas-timer";
+import { ILE_CANVAS_TIMER_RESET_LOADING_MS } from "@/lib/work-canvas-timer";
 import {
   ILE_WORK_CANVAS_AUTO_LAYOUT_SHORTCUT,
   ileWorkCanvasCommandByShortcut,
   ileWorkCanvasCommandShortcutKeyFromEvent,
-} from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-commands";
 import { CanvasPromptBar } from "@/components/excalidraw-canvas/canvas-prompt-bar";
 import {
   usePublishSessionProof,
@@ -61,12 +61,12 @@ import {
   type IleWorkCanvasFiles,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import {
   IleWorkCanvasPowCollector,
   ileWorkCanvasGestureBusy,
   type IleWorkCanvasPowEvent,
-} from "@/lib/learn-work-canvas-pow";
+} from "@/lib/work-canvas-pow";
 import {
   commitScene,
   exportWorkCanvasPngDataUrl,

@@ -17,7 +17,7 @@ import {
   wrapIleWorkCanvasText,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 
 export const ILE_CANVAS_DICTATE_LABEL = "dictate";
 export const ILE_CANVAS_DICTATE_STOP_LABEL = "stop";

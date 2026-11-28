@@ -21,7 +21,7 @@ import {
   type FlowCanvasCapture,
 } from "@/lib/flow-canvas-capture";
 import { parseFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
 import { parseSessionSidebarStyle, type SessionSidebarStyle } from "@/lib/session-sidebar-style";
 import { SessionSidebarStyleOverride } from "@/lib/use-session-sidebar-style";

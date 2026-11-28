@@ -10,7 +10,7 @@ import {
 import {
   ileWorkCanvasPersistSignature,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 
 export function FlowOpeningCanvasPreview({
   scene,

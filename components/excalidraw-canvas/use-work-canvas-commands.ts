@@ -27,11 +27,11 @@ import {
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import { behaviorBoardSampler } from "@/lib/behavior-capture-pointer";
 import { recordCommandAttempt } from "@/lib/behavior-capture-house";
 import { syncIleDictatedTextOnWorkCanvas } from "@/lib/learn-canvas-dictate";
-import type { IleWorkCanvasPowCollector, IleWorkCanvasPowEvent } from "@/lib/learn-work-canvas-pow";
+import type { IleWorkCanvasPowCollector, IleWorkCanvasPowEvent } from "@/lib/work-canvas-pow";
 import type { SessionPolicyInference } from "@/lib/session-policy-infer";
 import {
   commitScene,

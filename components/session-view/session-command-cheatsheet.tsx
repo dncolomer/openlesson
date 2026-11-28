@@ -11,12 +11,12 @@ import {
   ileWorkCanvasCommandShortcutAppleLabel,
   ileWorkCanvasCommandsFor,
   type IleWorkCanvasCommandId,
-} from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-commands";
 import {
   ILE_CANVAS_POINTER_LABEL,
   ILE_CANVAS_POINTER_SHORTCUT,
   ILE_CANVAS_POINTER_TOOLTIP,
-} from "@/lib/learn-work-canvas-laser-gestures";
+} from "@/lib/work-canvas-laser-gestures";
 import type { SessionGuideId } from "@/lib/session-instructions";
 
 export function SessionCommandCheatsheet({

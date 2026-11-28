@@ -9,8 +9,8 @@ import {
   sampleBoardAppState,
   sessionMountsBehaviorPointer,
 } from "@/lib/behavior-capture-pointer";
-import { classifyIleWorkCanvasSceneDiff } from "@/lib/learn-work-canvas-pow";
-import { emptyIleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import { classifyIleWorkCanvasSceneDiff } from "@/lib/work-canvas-pow";
+import { emptyIleWorkCanvasScene } from "@/lib/work-canvas";
 
 const ROOT = join(__dirname, "../..");
 

@@ -6,7 +6,7 @@ import { stripLearnerFacingWrappers } from "@/lib/session-format-wrapper";
 import {
   ILE_WORK_CANVAS_OVERLAP_GAP,
   ileWorkCanvasNormalizedRect,
-} from "@/lib/learn-work-canvas-geometry";
+} from "@/lib/work-canvas-geometry";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   ileWorkCanvasNoteLabel,
@@ -22,14 +22,14 @@ import {
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas-scene";
-import { withIleWorkCanvasAutoLayout } from "@/lib/learn-work-canvas-chrome";
+} from "@/lib/work-canvas-scene";
+import { withIleWorkCanvasAutoLayout } from "@/lib/work-canvas-chrome";
 import {
   ileWorkCanvasEmptyNearbyOriginWithReserved,
   ileWorkCanvasXaiNoteElements,
   placeTurn,
   settleIleWorkCanvasIncoming,
-} from "@/lib/learn-work-canvas-place";
+} from "@/lib/work-canvas-place";
 
 export const ILE_SELECTIVE_COMPRESSION_LABEL = "Compress";
 export { ILE_WORK_CANVAS_OVERLAP_GAP };

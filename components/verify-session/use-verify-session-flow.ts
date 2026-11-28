@@ -30,7 +30,7 @@ import {
   type IleWorkCanvasElement,
   type IleWorkCanvasScene as TapWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import { parseTapXaiCanvasTurn, serializeTapWorkCanvasScene } from "@/lib/verify-session-canvas";
 import { postWorkspaceFlowEmbedding } from "@/lib/flow-embedding-client";
 import type { SessionPolicySnapshot } from "@/components/session-view/session-policy-context";

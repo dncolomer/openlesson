@@ -15,7 +15,7 @@ import {
   ILE_CANVAS_TIMER_SECONDS_CEILING,
   ILE_CANVAS_TIMER_SECONDS_DEFAULT,
   clampIleCanvasTimerSeconds,
-} from "@/lib/learn-work-canvas-timer";
+} from "@/lib/work-canvas-timer";
 import {
   ILE_POW_EXPENSE_DEFAULT,
   clampIlePowExpense,

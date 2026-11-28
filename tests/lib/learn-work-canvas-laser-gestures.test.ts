@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertToExcalidrawElements } from "@/lib/learn-work-canvas";
+import { convertToExcalidrawElements } from "@/lib/work-canvas";
 import {
   classifyLaserStroke,
   emptyLaserGestureSession,
@@ -10,7 +10,7 @@ import {
   laserGestureTargetAt,
   LASER_DOUBLE_LINE_MS,
   type LaserStroke,
-} from "@/lib/learn-work-canvas-laser-gestures";
+} from "@/lib/work-canvas-laser-gestures";
 
 function stroke(points: Array<[number, number]>): LaserStroke {
   return points.map(([x, y], i) => ({ x, y, t: i * 16 }));

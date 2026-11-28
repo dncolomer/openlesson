@@ -11,7 +11,7 @@ import {
   parseGenerateProblemOnOpen,
 } from "@/lib/product-flow";
 import { parseFlowOpeningCanvasSceneForKind } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 import { nextFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import {

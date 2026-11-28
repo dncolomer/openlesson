@@ -10,7 +10,7 @@ import {
   authoringOpeningCanvasScene,
   serializeFlowOpeningCanvasScene,
 } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 import {
   parseSessionCanvasStyle,
   parseSessionSidebarStyle,

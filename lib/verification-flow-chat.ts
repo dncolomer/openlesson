@@ -12,7 +12,7 @@ import { tapWorkCanvasTurnContextMessage } from "@/lib/verify-session-canvas";
 import {
   ileWorkCanvasXaiNeedsBoardContext,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 
 export function buildVerificationFlowChatSystemPrompt(topic: string): string {
   const subject = topic.trim() || "this topic";

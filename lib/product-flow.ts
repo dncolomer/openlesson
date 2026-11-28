@@ -31,7 +31,7 @@ import {
   parseFlowOpeningCanvasScene,
   productFlowPublishTopicFromOpeningCanvas,
 } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 
 export const PROTOCOL_PRODUCT_NAME = "Embeddable Knowledge Verification Protocols" as const;
 export const PROTOCOL_CHALLENGE_LABEL = "The Protocol Challenge" as const;

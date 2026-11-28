@@ -11,7 +11,7 @@ import {
   BOARD_INSTRUCTION_NOTE_KEY,
   BOARD_INSTRUCTION_NOTE_LABEL,
   BOARD_INSTRUCTION_NOTE_HEADER_HEIGHT,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import {
   applyTapAssistantTurnsToWorkCanvas,
   applyTapHeliosReplyToWorkCanvas,
@@ -45,7 +45,7 @@ import {
   ileWorkCanvasXaiToolsInstruction,
   mapExcalidrawToolToIlePow,
   wrapIleWorkCanvasText,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import { tmpdir } from "node:os";
 import { readTapScoreSurface } from "@/tests/helpers/surface-source";
 import { serializeFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";

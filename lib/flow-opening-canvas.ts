@@ -10,7 +10,7 @@ import {
   type IleWorkCanvasAppState,
   type IleWorkCanvasChrome,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 
 export const FLOW_OPENING_CANVAS_LABEL = "Manually prepare the canvas";
 

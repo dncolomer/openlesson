@@ -12,7 +12,7 @@ import {
   emptySessionPolicySnapshot,
   type SessionPolicySnapshot,
 } from "@/components/session-view/session-policy-context";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas";
 import {
   THOUGHT_CONTEXT_AUTO_STASH_MAX_CHARS,
   shouldAutoStashOnContextFull,

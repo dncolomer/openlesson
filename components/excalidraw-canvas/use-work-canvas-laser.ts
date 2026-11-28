@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 import type { LiveExcalidrawAPI } from "@/components/excalidraw-canvas/excalidraw-api";
-import type { IleWorkCanvasCommandId, IleWorkCanvasElement } from "@/lib/learn-work-canvas";
+import type { IleWorkCanvasCommandId, IleWorkCanvasElement } from "@/lib/work-canvas";
 import {
   classifyLaserStroke,
   emptyLaserGestureSession,
   finishLaserStroke,
   flushPendingLaserGesture,
   type LaserStroke,
-} from "@/lib/learn-work-canvas-laser-gestures";
+} from "@/lib/work-canvas-laser-gestures";
 import { recordCommandAttempt, recordLaserStroke } from "@/lib/behavior-capture-house";
 
 type LaserPointerPayload = {

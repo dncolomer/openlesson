@@ -3,16 +3,16 @@
  * Pure scene-diff classifier + upload-item builder so hosts do not fork
  * `tool_name` / `tool_action` and tests do not mount Excalidraw.
  */
-import { ILE_EXCALIDRAW_POW_TOOLS } from "@/lib/learn-work-canvas-prompts";
+import { ILE_EXCALIDRAW_POW_TOOLS } from "@/lib/work-canvas-prompts";
 import {
   ileWorkCanvasHasLiveElements,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 import {
   ileWorkCanvasPointerBusy,
   ileWorkCanvasZoomValue,
-} from "@/lib/learn-work-canvas-chrome";
+} from "@/lib/work-canvas-chrome";
 import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
 
 export const ILE_WORK_CANVAS_POW_TOOL_NAME = "canvas" as const;

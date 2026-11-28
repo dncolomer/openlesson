@@ -32,7 +32,7 @@ import {
   ileWorkCanvasXaiMaxTokens,
   ileWorkCanvasXaiModel,
   ileWorkCanvasXaiNeedsBoardContext,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

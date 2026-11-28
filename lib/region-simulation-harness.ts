@@ -6,8 +6,8 @@
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import type { OpenRouterChatResult, OpenRouterMessage, OpenRouterTool } from "@/lib/ai/openrouter";
 import { openRouterChatCompletions, openRouterUserHash } from "@/lib/ai/openrouter";
-import type { IleWorkCanvasScene, IleWorkCanvasSkeleton } from "@/lib/learn-work-canvas-scene";
-import { serializeIleWorkCanvasScene } from "@/lib/learn-work-canvas-scene";
+import type { IleWorkCanvasScene, IleWorkCanvasSkeleton } from "@/lib/work-canvas-scene";
+import { serializeIleWorkCanvasScene } from "@/lib/work-canvas-scene";
 import {
   applyBoardOp,
   advanceOpenRouterClock,

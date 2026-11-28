@@ -18,7 +18,7 @@ import {
   ileWorkCanvasViewportToHost,
   ileWorkCanvasZoomValue,
   type IleWorkCanvasElement,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import type { LiveExcalidrawAPI, LiveExcalidrawAppState } from "@/components/excalidraw-canvas/excalidraw-api";
 
 export type WorkCanvasThinkingChip = {

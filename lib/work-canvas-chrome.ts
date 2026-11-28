@@ -6,7 +6,7 @@ import {
   ileWorkCanvasNormalizedRect,
   ileWorkCanvasPositiveAreaOverlap,
   ileWorkCanvasRectsOverlap,
-} from "@/lib/learn-work-canvas-geometry";
+} from "@/lib/work-canvas-geometry";
 import {
   ILE_AUTO_LAYOUT_APP_STATE_KEY,
   ILE_XAI_LOADING_CUSTOM_DATA_KEY,
@@ -17,7 +17,7 @@ import {
   type IleWorkCanvasAppState,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 
 export function ileWorkCanvasAutoLayoutEnabled(
   appState: IleWorkCanvasAppState | null | undefined,

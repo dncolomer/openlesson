@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ILE_WORK_CANVAS_RETIRED_COMMAND_POW_IDS } from "@/lib/learn-work-canvas-pow";
+import { ILE_WORK_CANVAS_RETIRED_COMMAND_POW_IDS } from "@/lib/work-canvas-pow";
 import {
   applyBoardOp,
   compactScreenPow,

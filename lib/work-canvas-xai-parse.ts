@@ -9,7 +9,7 @@ import {
   normalizeExtraSkeletons,
   type IleWorkCanvasSkeleton,
   type IleXaiCanvasTurnPayload,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 
 const ILE_XAI_REPLY_TEXT_KEYS = [
   "text",

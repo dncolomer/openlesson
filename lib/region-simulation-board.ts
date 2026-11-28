@@ -6,20 +6,20 @@
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import {
   breakdownIleWorkCanvasSelection,
-} from "@/lib/learn-work-canvas-commands";
-import { placeTurn } from "@/lib/learn-work-canvas-place";
+} from "@/lib/work-canvas-commands";
+import { placeTurn } from "@/lib/work-canvas-place";
 import {
   classifyIleWorkCanvasSceneDiff,
   ILE_WORK_CANVAS_RETIRED_COMMAND_POW_IDS,
   ILE_WORK_CANVAS_POW_TOOL_NAME,
   type IleWorkCanvasPowEvent,
-} from "@/lib/learn-work-canvas-pow";
+} from "@/lib/work-canvas-pow";
 import {
   emptyIleWorkCanvasScene,
   serializeIleWorkCanvasScene,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 import {
   BOARD_CLOCK_START_MS,
   nextBoardClockMs,

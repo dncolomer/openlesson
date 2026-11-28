@@ -12,15 +12,15 @@ export {
   formatIleWorkCanvasTimer,
   ileWorkCanvasTimerExpired,
   ileWorkCanvasTimerRemainingSeconds,
-} from "@/lib/learn-work-canvas-timer";
-export { ileWorkCanvasElementRect } from "@/lib/learn-work-canvas-geometry";
+} from "@/lib/work-canvas-timer";
+export { ileWorkCanvasElementRect } from "@/lib/work-canvas-geometry";
 export {
   ileWorkCanvasMarkRect,
   ileWorkCanvasNormalizedRect,
   ileWorkCanvasPositiveAreaOverlap,
   ileWorkCanvasRectsOverlap,
-} from "@/lib/learn-work-canvas-geometry";
-export type { IleWorkCanvasRect } from "@/lib/learn-work-canvas-geometry";
+} from "@/lib/work-canvas-geometry";
+export type { IleWorkCanvasRect } from "@/lib/work-canvas-geometry";
 export {
   ILE_SELECTIVE_COMPRESSION_LABEL,
   ILE_WORK_CANVAS_AUTO_LAYOUT_LABEL,
@@ -41,8 +41,8 @@ export {
   ileWorkCanvasCommandsFor,
   ILE_WORK_CANVAS_OVERLAP_GAP,
   ileWorkCanvasPlacedHarnessNext,
-} from "@/lib/learn-work-canvas-commands";
-export type { IleWorkCanvasAskKind, IleWorkCanvasCommandId } from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-commands";
+export type { IleWorkCanvasAskKind, IleWorkCanvasCommandId } from "@/lib/work-canvas-commands";
 export {
   ILE_COMPRESS_WORK_PROMPT,
   ILE_EXCALIDRAW_POW_TOOLS,
@@ -62,12 +62,12 @@ export {
   ileWorkCanvasSelectionSummary,
   ileWorkCanvasWorkspaceFromChatBody,
   ileWorkCanvasXaiToolsInstruction,
-} from "@/lib/learn-work-canvas-prompts";
+} from "@/lib/work-canvas-prompts";
 export type {
   IleExcalidrawPowTool,
   IleWorkCanvasWorkspaceInput,
   IleXaiCanvasShapeType,
-} from "@/lib/learn-work-canvas-prompts";
+} from "@/lib/work-canvas-prompts";
 
 export {
   ILE_XAI_CANVAS_CUSTOM_DATA_KEY,
@@ -133,11 +133,11 @@ export {
   pickIleWorkCanvasTurnScene,
   ileWorkCanvasScenesFromWorkspaces,
   ileWorkCanvasSceneForTurn,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 export {
   mapExcalidrawToolToIlePow,
   isRetiredIleWorkToolName,
-} from "@/lib/learn-work-canvas-pow";
+} from "@/lib/work-canvas-pow";
 export type {
   IleWorkCanvasAppState,
   IleWorkCanvasFiles,
@@ -148,7 +148,7 @@ export type {
   IleWorkCanvasSceneByChapter,
   IleWorkCanvasTurnScenePickInput,
   IleWorkCanvasTurnScenePick,
-} from "@/lib/learn-work-canvas-scene";
+} from "@/lib/work-canvas-scene";
 
 export {
   placeTurn,
@@ -173,8 +173,8 @@ export {
   ileWorkCanvasXaiNoteElements,
   ileWorkCanvasXaiNoteSkeletons,
   acknowledgeIleWorkCanvasXaiNotes,
-} from "@/lib/learn-work-canvas-place";
-export type { IleWorkCanvasPlacementOptions } from "@/lib/learn-work-canvas-place";
+} from "@/lib/work-canvas-place";
+export type { IleWorkCanvasPlacementOptions } from "@/lib/work-canvas-place";
 
 export {
   ILE_WORK_CANVAS_VIEWPORT_OPTS,
@@ -232,12 +232,12 @@ export {
   ileWorkCanvasDragThinkingOrigin,
   ileWorkCanvasThinkingOverlayStyle,
   ileWorkCanvasThinkingOccupancy,
-} from "@/lib/learn-work-canvas-chrome";
+} from "@/lib/work-canvas-chrome";
 export type {
   IleWorkCanvasViewportAppState,
   IleWorkCanvasHostRect,
   IleLearnMoreFollowOffset,
-} from "@/lib/learn-work-canvas-chrome";
+} from "@/lib/work-canvas-chrome";
 
 export {
   ileXaiReplyIsCanvasJson,
@@ -245,7 +245,7 @@ export {
   ileSessionChatCanvasReply,
   ileWorkCanvasAskFromSessionChat,
   ileWorkCanvasCommandProse,
-} from "@/lib/learn-work-canvas-xai-parse";
+} from "@/lib/work-canvas-xai-parse";
 export {
   ILE_COMPRESS_WORK_LABEL,
   ILE_COMPRESS_WORK_LOADING_LABEL,
@@ -277,11 +277,11 @@ export {
   clearIleWorkCanvasSelectionOverlaps,
   runIleWorkCanvasClearOverlaps,
   ileWorkCanvasAddedElementIds,
-} from "@/lib/learn-work-canvas-xai";
+} from "@/lib/work-canvas-xai";
 export type {
   IleWorkCanvasQuickActionId,
   IleWorkCanvasClearOverlapsResult,
-} from "@/lib/learn-work-canvas-xai";
+} from "@/lib/work-canvas-xai";
 export {
   ileWorkCanvasSplitTextChunks,
   ileWorkCanvasSplitTextTarget,
@@ -293,11 +293,11 @@ export {
   removeIleWorkCanvasSelection,
   replaceIleWorkCanvasSelection,
   runIleWorkCanvasCommand,
-} from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-commands";
 export type {
   IleWorkCanvasCommandAsk,
   IleWorkCanvasCommandRun,
-} from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-commands";
 export {
   classifyLaserStroke,
   emptyLaserGestureSession,
@@ -311,7 +311,7 @@ export {
   ILE_CANVAS_POINTER_TOOLTIP,
   ileWorkCanvasPointerToolActive,
   ileWorkCanvasPointerNextTool,
-} from "@/lib/learn-work-canvas-laser-gestures";
+} from "@/lib/work-canvas-laser-gestures";
 export type {
   LaserGestureCommand,
   LaserGestureFire,
@@ -319,4 +319,4 @@ export type {
   LaserPoint,
   LaserStroke,
   LaserStrokeKind,
-} from "@/lib/learn-work-canvas-laser-gestures";
+} from "@/lib/work-canvas-laser-gestures";

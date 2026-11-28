@@ -6,9 +6,9 @@
 import {
   ileWorkCanvasNormalizedRect,
   type IleWorkCanvasRect,
-} from "@/lib/learn-work-canvas-geometry";
-import { BOARD_INSTRUCTION_NOTE_KEY, type IleWorkCanvasElement } from "@/lib/learn-work-canvas-scene";
-import type { IleWorkCanvasCommandId } from "@/lib/learn-work-canvas-commands";
+} from "@/lib/work-canvas-geometry";
+import { BOARD_INSTRUCTION_NOTE_KEY, type IleWorkCanvasElement } from "@/lib/work-canvas-scene";
+import type { IleWorkCanvasCommandId } from "@/lib/work-canvas-commands";
 
 export type LaserPoint = { x: number; y: number; t?: number };
 export type LaserStroke = LaserPoint[];

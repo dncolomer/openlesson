@@ -6,8 +6,8 @@
  */
 
 import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
-import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas-scene";
-import { ileWorkCanvasMermaidDocument } from "@/lib/learn-work-canvas-mermaid";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas-scene";
+import { ileWorkCanvasMermaidDocument } from "@/lib/work-canvas-mermaid";
 
 export const FLOW_CANVAS_CAPTURE_EVERY_MIN = 2;
 export const FLOW_CANVAS_CAPTURE_EVERY_MAX = 48;

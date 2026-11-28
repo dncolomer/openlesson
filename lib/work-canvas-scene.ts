@@ -15,7 +15,7 @@ import {
 import {
   ILE_XAI_CANVAS_SHAPE_TYPES,
   type IleXaiCanvasShapeType,
-} from "@/lib/learn-work-canvas-prompts";
+} from "@/lib/work-canvas-prompts";
 
 export const ILE_XAI_CANVAS_CUSTOM_DATA_KEY = "ileXaiTurn" as const;
 export const ILE_XAI_LOADING_CUSTOM_DATA_KEY = "ileXaiLoading" as const;

@@ -26,22 +26,22 @@ import {
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   ileWorkCanvasViewportCenter,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import {
   ILE_WORK_CANVAS_DICTATE_ACTION,
   IleWorkCanvasPowCollector,
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasDictatePowEvent,
-} from "@/lib/learn-work-canvas-pow";
+} from "@/lib/work-canvas-pow";
 import {
   ileCanvasSlashBarOpen,
   ileCanvasSlashKeyOpensBar,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import {
   convertToExcalidrawElements,
   ileWorkCanvasElementRect,
   ileWorkCanvasRectsOverlap,
-} from "@/lib/learn-work-canvas";
+} from "@/lib/work-canvas";
 import { tmpdir } from "node:os";
 
 const ROOT = join(__dirname, "../..");

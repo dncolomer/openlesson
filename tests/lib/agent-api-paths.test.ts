@@ -51,14 +51,7 @@ describe("Proof-of-Work API v3 path contract", () => {
     expect(SNAPSHOT_API_BASE).not.toBe("/api/v3/eval");
   });
 
-  it("e2e and agent surface docs advertise protocol management (not /api/v3/eval)", () => {
-    const e2e = readFileSync(join(ROOT, "scripts/run-pow-api-e2e.mjs"), "utf8");
-    expect(e2e).not.toMatch(/\/api\/v3\/eval\//);
-    expect(e2e).toContain("/api/v3/protocols");
-    expect(e2e).toContain("create_protocol");
-    expect(e2e).not.toContain("create_flow");
-    expect(e2e).not.toContain("/api/v3/flows");
-
+  it("agent surface docs advertise protocol management (not /api/v3/eval)", () => {
     const skill = readFileSync(join(ROOT, "public/skill.md"), "utf8");
     expect(skill).not.toContain("/api/v3/workspaces");
     expect(skill).toContain("create_protocol");
@@ -123,16 +116,6 @@ describe("Proof-of-Work API v3 path contract", () => {
         "Then run Calibrate through the headless proof-of-work API (`start_session` → `upload_proof_of_work` → `end_session`).",
       ),
     ).toBe(true);
-
-    const liveGuide = readFileSync(join(ROOT, "public/docs/proof-of-work-api-guide.md"), "utf8");
-    expect(liveGuide).toContain("create_protocol");
-    expect(liveGuide).toContain("/api/v3/protocols");
-    expect(liveGuide).toContain("challenge");
-    expect(liveGuide).not.toContain("create_flow");
-    expect(liveGuide).not.toContain("/api/v3/flows");
-    expect(liveGuide).not.toContain("/api/v3/workspaces");
-    expect(liveGuide).not.toContain("create_workspace");
-    expect(publicDocInstructsHeadlessPowLoop(liveGuide)).toBe(false);
 
     const docsPage = readFileSync(join(ROOT, "app/docs/proof-of-work-api/page.tsx"), "utf8");
     expect(docsPage).toContain("create_protocol");

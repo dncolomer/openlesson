@@ -388,7 +388,7 @@ describe("org OpenRouter gate", () => {
       expect(source).toContain("OPENROUTER_ORG_KEY_MISSING");
     }
     expect(
-      readFileSync(join(__dirname, "../../lib/region-simulation-jobs.ts"), "utf8"),
+      readFileSync(join(__dirname, "../../lib/regions/region-simulation-jobs.ts"), "utf8"),
     ).toContain("loadOpenRouterApiKeyForOwnerUser");
   });
 });

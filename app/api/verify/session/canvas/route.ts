@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/tap-score-session-auth";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-workspace-proof-of-work";
-import { countWorkspaceProofOfWorkForPlan } from "@/lib/pow-api/workspace-proof-of-work";
-import { withProofOfWorkApiResponse } from "@/lib/pow-api/predictive-interruption";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
@@ -96,26 +94,7 @@ export async function POST(req: NextRequest) {
       },
     );
 
-    const proofOfWorkCount = await countWorkspaceProofOfWorkForPlan(
-      access.supabase,
-      access.workspaceId,
-    );
-
-    return NextResponse.json(
-      await withProofOfWorkApiResponse(
-        { canvas: row },
-        {
-          endpoint: "upload_tap_canvas",
-          workspace_id: access.workspaceId,
-          block_id: blockId || access.blockId,
-          proof_of_work_artifacts: proofOfWorkCount,
-          tool_name: toolName,
-          artifact_summary: `TAP Work canvas ${toolName}/${toolAction}`,
-          artifact_metadata: metadata,
-        },
-      ),
-      { status: 201 },
-    );
+    return NextResponse.json({ canvas: row, interruption: null }, { status: 201 });
   } catch (error) {
     console.error("[workspace-tap-score/canvas] Error:", error);
     const message = error instanceof Error ? error.message : "Internal server error";

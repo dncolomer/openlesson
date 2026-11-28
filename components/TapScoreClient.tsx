@@ -6,14 +6,12 @@ import { getIlePostSessionPath } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/client";
 import { type HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
 import { useAestheticPackages } from "@/components/session-view/use-aesthetic-packages";
-import { useTapPredictiveInterruption } from "@/lib/useTapPredictiveInterruption";
 import { useTapIdleProofOfWork } from "@/lib/useTapIdleProofOfWork";
 import { useTapSpeechProofOfWork } from "@/lib/useTapSpeechProofOfWork";
 import {
   emptySessionPolicySnapshot,
   type SessionPolicySnapshot,
 } from "@/components/session-view/session-policy-context";
-import type { ProofOfWorkApiInterruption } from "@/lib/pow-api/predictive-interruption";
 import type { IleWorkCanvasScene } from "@/lib/learn-work-canvas";
 import {
   THOUGHT_CONTEXT_AUTO_STASH_MAX_CHARS,
@@ -313,49 +311,6 @@ export function TapScoreClient({
     [],
   );
 
-  const {
-    applyInterruption,
-    clearPendingInterruption,
-    clearPendingSilenceInterruption,
-  } = useTapPredictiveInterruption(
-    useCallback(({ message }) => {
-      const assistant: ChatMessage = {
-        id: `int_${Date.now()}`,
-        role: "assistant",
-        content: message,
-        at: new Date().toISOString(),
-      };
-      setMessages((current) => [...current, assistant]);
-      setHeliosTurnMode("interruption");
-    }, []),
-    getFormingThought,
-  );
-
-  const handlePowInterruption = useCallback(
-    (
-      interruption: ProofOfWorkApiInterruption | undefined,
-      origin: "idle" | "speech" | "other" = "other",
-    ) => {
-      if (interruption === undefined) return;
-      applyInterruption(interruption, { origin });
-    },
-    [applyInterruption],
-  );
-
-  const handleIdleInterruption = useCallback(
-    (interruption: ProofOfWorkApiInterruption) => {
-      handlePowInterruption(interruption, "idle");
-    },
-    [handlePowInterruption],
-  );
-
-  const handleSpeechInterruption = useCallback(
-    (interruption: ProofOfWorkApiInterruption) => {
-      handlePowInterruption(interruption, "speech");
-    },
-    [handlePowInterruption],
-  );
-
   const idlePowContext = useMemo(
     () => ({
       workspaceId,
@@ -376,27 +331,16 @@ export function TapScoreClient({
   } = useTapSpeechProofOfWork(
     phase === "live" && enforcedChannels.audio,
     idlePowContext,
-    handleSpeechInterruption,
   );
 
   useEffect(() => {
     isTranscriptionActiveRef.current = isTranscriptionActive;
-    // Cancel silence-scheduled interventions once the learner starts speaking again.
-    if (isTranscriptionActive) {
-      clearPendingSilenceInterruption();
-    }
-  }, [isTranscriptionActive, clearPendingSilenceInterruption]);
-
-  useEffect(() => {
-    if (normalize(crystallizableText)) {
-      clearPendingSilenceInterruption();
-    }
-  }, [crystallizableText, clearPendingSilenceInterruption]);
+  }, [isTranscriptionActive]);
 
   const { bumpUserActivity, resetIdleTracking } = useTapIdleProofOfWork(
     phase === "live",
     idlePowContext,
-    handleIdleInterruption,
+    undefined,
     { speechText: crystallizableText, isTranscriptionActive },
   );
 
@@ -433,13 +377,12 @@ export function TapScoreClient({
         })),
       })
         .then(async (response) => {
-          const payload = await response.json();
           if (!response.ok) return;
-          handlePowInterruption(payload.interruption ?? null);
+          await response.json().catch(() => null);
         })
         .catch(() => {});
     },
-    [workspaceId, blockId, sessionId, privateToken, handlePowInterruption, kind],
+    [workspaceId, blockId, sessionId, privateToken, kind],
   );
 
   const tapThoughtSpeech = useSessionThoughtInterface({
@@ -486,7 +429,6 @@ export function TapScoreClient({
     setSentThoughtIds(new Set());
     setEditingTranscription(null);
     setHeliosTurnMode("idle");
-    clearPendingInterruption();
     resetIdleTracking();
     resetSpeechTracking();
     setStartedAt(null);
@@ -500,7 +442,7 @@ export function TapScoreClient({
     setTranscriptSilenceMs(0);
     setSessionEndedImpure(false);
     autoStashInFlightRef.current = false;
-  }, [dialogueStorageKey, clearPendingInterruption, resetIdleTracking, resetSpeechTracking]);
+  }, [dialogueStorageKey, resetIdleTracking, resetSpeechTracking]);
 
   useEffect(() => {
     if (phase !== "briefing") return;
@@ -836,7 +778,7 @@ export function TapScoreClient({
     resolvedWorkspaceId, dialogueStorageKey, phase, router, entryQueryParamsRef, tapSessionIdRef,
     isEndingRef,
     autoStashInFlightRef, tapThoughtSpeech, logTapTrace, bumpUserActivity,
-    handlePowInterruption, clearPendingInterruption, resetIdleTracking, resetSpeechTracking,
+    resetIdleTracking, resetSpeechTracking,
     flushSpeechSegment, flushFinalBuffer, clearTranscriptionDisplay,
     workCanvasSceneRef,
     apply: applyTapSession,

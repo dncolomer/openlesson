@@ -7,9 +7,7 @@ import {
   buildTutoringIdleOutcome,
   resolveTutoringContext,
 } from "@/lib/tutoring-runtime";
-import { countWorkspaceProofOfWorkForPlan } from "@/lib/pow-api/workspace-proof-of-work";
-import { withProofOfWorkApiResponse } from "@/lib/pow-api/predictive-interruption";
-import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
+import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
 
@@ -103,24 +101,7 @@ export async function POST(req: NextRequest) {
       },
     );
 
-    const proofOfWorkCount = await countWorkspaceProofOfWorkForPlan(access.supabase, access.workspaceId);
-
-    return NextResponse.json(
-      await withProofOfWorkApiResponse(
-        { idle: row },
-        {
-          endpoint: "upload_tap_idle",
-          workspace_id: access.workspaceId,
-          block_id: blockId || access.blockId,
-          proof_of_work_artifacts: proofOfWorkCount,
-          tool_name: TAP_IDLE_TOOL_NAME,
-          idle_duration_ms: idleDurationMs,
-          artifact_summary: `No learner action for ${Math.round(idleDurationMs / 1000)}s${hasPendingTranscription ? " (transcription pending)" : ""}`,
-          artifact_metadata: metadata,
-        },
-      ),
-      { status: 201 },
-    );
+    return NextResponse.json({ idle: row, interruption: null }, { status: 201 });
   } catch (error) {
     console.error("[workspace-tap-score/idle] Error:", error);
     const message = error instanceof Error ? error.message : "Internal server error";

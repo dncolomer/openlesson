@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import type { ProofOfWorkApiInterruption } from "@/lib/pow-api/predictive-interruption";
 import { TAP_IDLE_POW_INTERVAL_MS } from "@/lib/tap-idle-proof-of-work";
 import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 import { ILE_POW_API_PATHS, TAP_POW_API_PATHS } from "@/lib/session-pow-api-paths";
@@ -21,7 +20,7 @@ export interface TapIdleProofOfWorkOptions {
 export function useTapIdleProofOfWork(
   enabled: boolean,
   context: SessionPowContext,
-  onInterruption: (interruption: ProofOfWorkApiInterruption) => void,
+  onInterruption?: (interruption: null) => void,
   options: TapIdleProofOfWorkOptions = {},
   idleApiPath: string = TAP_POW_API_PATHS.idle,
 ) {
@@ -113,9 +112,7 @@ export function useTapIdleProofOfWork(
           console.warn(`[tap-idle-pow] Idle PoW upload failed (${posted.status})`);
           return;
         }
-        onInterruptionRef.current(
-          (posted.payload.interruption as ProofOfWorkApiInterruption) ?? null,
-        );
+        onInterruptionRef.current?.(null);
       } catch (err) {
         console.warn("[tap-idle-pow] Idle PoW network error:", err);
       } finally {

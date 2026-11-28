@@ -18,10 +18,8 @@ import {
   buildTapChatExchangePayload,
   TAP_CHAT_TOOL_NAME,
 } from "@/lib/tap-score-traces";
-import { countWorkspaceProofOfWorkForPlan } from "@/lib/pow-api/workspace-proof-of-work";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
 import { updateGuestSession } from "@/lib/guest-session-tables";
-import { withProofOfWorkApiResponse } from "@/lib/pow-api/predictive-interruption";
 import { buildTapInProgressPatch } from "@/lib/tap-started-at";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
@@ -221,34 +219,17 @@ export async function POST(req: NextRequest) {
         console.error("[workspace-tap-score/chat] PoW upload failed:", err);
         return jsonError(502, err instanceof Error ? err.message : "Failed to store proof of work");
       }
-
-      proofOfWorkCount = await countWorkspaceProofOfWorkForPlan(access.supabase, access.workspaceId);
     }
 
     return NextResponse.json(
-      await withProofOfWorkApiResponse(
-        canvasReply
-          ? {
-              message: canvasReply.message || heliosReply,
-              canvasElements: canvasReply.canvasElements,
-              raw: canvasReply.raw,
-            }
-          : { message: heliosReply },
-        {
-          endpoint: "upload_tap_chat",
-          workspace_id: workspaceId,
-          block_id: blockId,
-          proof_of_work_artifacts: proofOfWorkCount,
-          tool_name: TAP_CHAT_TOOL_NAME,
-          artifact_summary: latestThought
-            ? `Learner: "${latestThought.slice(0, 400)}" → Helios: "${heliosReply.slice(0, 400)}"`
-            : `Helios: "${heliosReply.slice(0, 500)}"`,
-          artifact_metadata: {
-            learner_thought: latestThought || null,
-            helios_reply: heliosReply,
-          },
-        },
-      ),
+      canvasReply
+        ? {
+            message: canvasReply.message || heliosReply,
+            canvasElements: canvasReply.canvasElements,
+            raw: canvasReply.raw,
+            interruption: null,
+          }
+        : { message: heliosReply, interruption: null },
     );
   } catch (error) {
     console.error("[workspace-tap-score/chat] Error:", error);

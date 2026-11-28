@@ -24,7 +24,6 @@ import {
 import type { TapStartingTopic } from "@/lib/tap-score";
 import type { TapPostSessionMode } from "@/lib/pow-api/tap-link-config";
 import type { HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
-import type { ProofOfWorkApiInterruption } from "@/lib/pow-api/predictive-interruption";
 import { postIleSessionChat } from "@/lib/session-chat-client";
 import {
   ileWorkCanvasAskFromSessionChat,
@@ -99,11 +98,6 @@ export type TapScoreSession = {
     timestampMs?: number;
   }) => void;
   bumpUserActivity: () => void;
-  handlePowInterruption: (
-    interruption: ProofOfWorkApiInterruption | undefined,
-    origin?: "idle" | "speech" | "other",
-  ) => void;
-  clearPendingInterruption: () => void;
   resetIdleTracking: () => void;
   resetSpeechTracking: () => void;
   flushSpeechSegment: () => void;
@@ -285,7 +279,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
       if (!response.ok) throw new Error(errorMessageFromBody(payload, "Could not get Verify response"));
       const assistant: ChatMessage = { id: `a_${Date.now()}`, role: "assistant", content: payload.message, at: new Date().toISOString() };
       s.apply({ messages: (current) => [...current, assistant] });
-      s.handlePowInterruption(payload.interruption ?? null);
     } catch (err) {
       s.apply({ error: err instanceof Error ? err.message : "Could not get Verify response" });
     } finally {
@@ -320,7 +313,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
       errorMessage: chat.errorMessage,
     });
     if (!chat.ok) throw new Error(asked.text || chat.errorMessage || "Could not get Verify response");
-    s.handlePowInterruption((chat.data.interruption as ProofOfWorkApiInterruption | undefined) ?? null);
     const content = asked.text.trim() || String(chat.data.message || "").trim() || "No reply";
     const parsed = parseTapXaiCanvasTurn(asked.raw || content);
     return {
@@ -350,7 +342,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
     const s = current();
 
     s.isEndingRef.current = false;
-    s.clearPendingInterruption();
     s.resetIdleTracking();
     s.resetSpeechTracking();
     s.apply({ heliosTurnMode: "idle" });
@@ -508,7 +499,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
     s.apply({ remainingSeconds: 0 });
     s.apply({ liveMinutes: s.minutes });
     s.autoStashInFlightRef.current = false;
-    s.clearPendingInterruption();
     s.resetIdleTracking();
     s.resetSpeechTracking();
     clearDialogueMessages(s.dialogueStorageKey);
@@ -522,7 +512,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
     s.isEndingRef.current = true;
     const impure = options?.impure === true;
     s.apply({ sessionEndedImpure: impure });
-    s.clearPendingInterruption();
     s.flushSpeechSegment();
     s.resetIdleTracking();
     s.resetSpeechTracking();

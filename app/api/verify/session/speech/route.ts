@@ -7,8 +7,6 @@ import {
   buildTutoringSpeechOutcome,
   resolveTutoringContext,
 } from "@/lib/tutoring-runtime";
-import { countWorkspaceProofOfWorkForPlan } from "@/lib/pow-api/workspace-proof-of-work";
-import { withProofOfWorkApiResponse } from "@/lib/pow-api/predictive-interruption";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
@@ -113,27 +111,7 @@ export async function POST(req: NextRequest) {
       },
     );
 
-    const proofOfWorkCount = await countWorkspaceProofOfWorkForPlan(access.supabase, access.workspaceId);
-
-    return NextResponse.json(
-      await withProofOfWorkApiResponse(
-        { speech: row },
-        {
-          endpoint: "upload_tap_speech",
-          workspace_id: access.workspaceId,
-          block_id: blockId || access.blockId,
-          proof_of_work_artifacts: proofOfWorkCount,
-          tool_name: TAP_SPEECH_TOOL_NAME,
-          tap_action: `speech_${event}`,
-          speech_transcript: transcriptSnapshot || null,
-          artifact_summary: transcriptSnapshot
-            ? `Speech ${event} (${segmentDurationMs ?? "?"}ms): "${transcriptSnapshot.slice(0, 500)}"`
-            : `Speech segment ${event}${segmentDurationMs ? ` after ${segmentDurationMs}ms` : ""}`,
-          artifact_metadata: metadata,
-        },
-      ),
-      { status: 201 },
-    );
+    return NextResponse.json({ speech: row, interruption: null }, { status: 201 });
   } catch (error) {
     console.error("[workspace-tap-score/speech] Error:", error);
     const message = error instanceof Error ? error.message : "Internal server error";

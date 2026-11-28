@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ProofOfWorkApiInterruption } from "@/lib/pow-api/predictive-interruption";
 import { TAP_SPEECH_SEGMENT_GAP_MS } from "@/lib/tap-speech-proof-of-work";
 import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 import { ILE_POW_API_PATHS, TAP_POW_API_PATHS } from "@/lib/session-pow-api-paths";
@@ -10,7 +9,7 @@ import { postTutoringSpeech } from "@/lib/tutoring-client";
 export function useTapSpeechProofOfWork(
   enabled: boolean,
   context: SessionPowContext,
-  onInterruption: (interruption: ProofOfWorkApiInterruption) => void,
+  onInterruption?: (interruption: null) => void,
   speechApiPath: string = TAP_POW_API_PATHS.speech,
 ) {
   const [isTranscriptionActive, setIsTranscriptionActive] = useState(false);
@@ -85,9 +84,7 @@ export function useTapSpeechProofOfWork(
               `[tap-speech-pow] Speech PoW upload failed (${posted.status}) for speech_${current.event}`,
             );
           } else {
-            onInterruptionRef.current(
-              (posted.payload.interruption as ProofOfWorkApiInterruption) ?? null,
-            );
+            onInterruptionRef.current?.(null);
           }
           if (pendingEventRef.current) {
             nextToSend = pendingEventRef.current;

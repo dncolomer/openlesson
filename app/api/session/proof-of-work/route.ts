@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-workspace-proof-of-work";
-import { countWorkspaceProofOfWorkForPlan } from "@/lib/pow-api/workspace-proof-of-work";
-import { withProofOfWorkApiResponse } from "@/lib/pow-api/predictive-interruption";
-import { resolvePowInterruptionContext } from "@/lib/pow-interruption-resolver";
 import { stampSourceLinkMetadata } from "@/lib/guest-link-access";
 import {
   requireSessionProofAccess,
@@ -71,44 +68,16 @@ export async function POST(req: NextRequest) {
       },
     );
 
-    const proofOfWorkCount = await countWorkspaceProofOfWorkForPlan(
-      access.supabase,
-      workspaceId || "",
+    return NextResponse.json(
+      {
+        proof_of_work: {
+          ...row,
+          type: row.type,
+        },
+        interruption: null,
+      },
+      { status: 201 },
     );
-
-    const interruptionContext = resolvePowInterruptionContext({
-      workspaceId: workspaceId || "",
-      blockId: typeof body.block_id === "string" ? body.block_id : null,
-      toolName,
-      toolAction,
-      proofOfWorkCount,
-      artifact_summary: toolName ? `${toolName}${toolAction ? `:${toolAction}` : ""}` : null,
-      artifact_metadata: metadata,
-      idle_duration_ms:
-        typeof metadata.idle_duration_ms === "number" ? metadata.idle_duration_ms : null,
-      speech_transcript:
-        typeof metadata.transcript_snapshot === "string" ? metadata.transcript_snapshot : null,
-    });
-
-    const payload = interruptionContext
-      ? await withProofOfWorkApiResponse(
-          {
-            proof_of_work: {
-              ...row,
-              type: row.type,
-            },
-          },
-          interruptionContext,
-        )
-      : {
-          proof_of_work: {
-            ...row,
-            type: row.type,
-          },
-          interruption: null,
-        };
-
-    return NextResponse.json(payload, { status: 201 });
   } catch (error) {
     console.error("[session/proof-of-work] Error:", error);
     return jsonError(500, error instanceof Error ? error.message : "Failed to upload proof of work");

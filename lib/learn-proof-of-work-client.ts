@@ -1,5 +1,4 @@
 import { assertNoPersonMedia } from "@/lib/behavior-capture";
-import type { ProofOfWorkApiInterruption } from "@/lib/pow-api/predictive-interruption";
 import type { IleBufferedScreenshot, IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
 import type { WorkspaceProofOfWorkType } from "@/lib/pow-api/workspace-proof-of-work";
 
@@ -31,7 +30,7 @@ export interface UploadIleProofOfWorkResult {
   ok: boolean;
   error?: string;
   proof_of_work?: Record<string, unknown>;
-  interruption?: ProofOfWorkApiInterruption;
+  interruption?: null;
 }
 
 export function textToBase64(text: string): string {

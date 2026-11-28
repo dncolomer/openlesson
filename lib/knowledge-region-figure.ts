@@ -20,6 +20,76 @@ import {
   type StudioEmbeddingOrigin,
 } from "@/lib/region-simulation";
 
+import {
+  KNOWLEDGE_REGION_MAP_CENTER,
+  KNOWLEDGE_REGION_MAP_RADIUS,
+  KNOWLEDGE_REGION_MAP_SIZE,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_FIT,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_MIN,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_MAX,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_STEP,
+  KNOWLEDGE_REGION_FIGURE_FOCUS_PAD,
+  KNOWLEDGE_REGION_FIGURE_FOCUS_MIN_SPAN,
+  KNOWLEDGE_REGION_FIGURE_LABEL_PAD,
+  KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS,
+  KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT,
+  clampKnowledgeRegionFigureZoom,
+  knowledgeRegionFigureZoomIn,
+  knowledgeRegionFigureZoomOut,
+  clampKnowledgeRegionFigurePan,
+  knowledgeRegionFigureViewBox,
+  knowledgeRegionFigureFocusOnPoints,
+  knowledgeRegionFigureLabelScale,
+  knowledgeRegionFigureLabelTransform,
+  knowledgeRegionFigureOverviewLabels,
+  knowledgeRegionFigureShowSegmentLabel,
+  knowledgeRegionFigureLabelOffset,
+  knowledgeRegionFigureStepLabelOffset,
+} from "@/lib/knowledge-region-figure-viewport";
+import {
+  blobPathFromPoints,
+  convexHull,
+  densityContourPaths,
+  densityContourRings,
+  diamondGlyphPoints,
+  knowledgeRegionPolarGrid,
+  type KnowledgeRegionPolarGrid,
+} from "@/lib/knowledge-region-figure-geometry";
+
+export {
+  KNOWLEDGE_REGION_MAP_CENTER,
+  KNOWLEDGE_REGION_MAP_RADIUS,
+  KNOWLEDGE_REGION_MAP_SIZE,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_FIT,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_MIN,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_MAX,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_STEP,
+  KNOWLEDGE_REGION_FIGURE_FOCUS_PAD,
+  KNOWLEDGE_REGION_FIGURE_FOCUS_MIN_SPAN,
+  KNOWLEDGE_REGION_FIGURE_LABEL_PAD,
+  KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS,
+  KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT,
+  clampKnowledgeRegionFigureZoom,
+  knowledgeRegionFigureZoomIn,
+  knowledgeRegionFigureZoomOut,
+  clampKnowledgeRegionFigurePan,
+  knowledgeRegionFigureViewBox,
+  knowledgeRegionFigureFocusOnPoints,
+  knowledgeRegionFigureLabelScale,
+  knowledgeRegionFigureLabelTransform,
+  knowledgeRegionFigureOverviewLabels,
+  knowledgeRegionFigureShowSegmentLabel,
+  knowledgeRegionFigureLabelOffset,
+  knowledgeRegionFigureStepLabelOffset,
+  blobPathFromPoints,
+  convexHull,
+  densityContourPaths,
+  densityContourRings,
+  diamondGlyphPoints,
+  knowledgeRegionPolarGrid,
+  type KnowledgeRegionPolarGrid,
+};
+
 export const KNOWLEDGE_REGION_CLUSTER_COLORS = [
   "#b7d6f4",
   "#6ea8de",
@@ -29,10 +99,6 @@ export const KNOWLEDGE_REGION_CLUSTER_COLORS = [
 export const KNOWLEDGE_REGION_ANALYSIS_FILL = "#cbb8a0";
 
 export type KnowledgeRegionPointKind = "simulated" | "cohort" | "analysis" | "ai_use";
-
-export const KNOWLEDGE_REGION_MAP_SIZE = 480;
-export const KNOWLEDGE_REGION_MAP_CENTER = { x: 240, y: 240 };
-export const KNOWLEDGE_REGION_MAP_RADIUS = 208;
 
 export type KnowledgeRegionGlyphKind =
   | "filled-circle"
@@ -86,163 +152,6 @@ export function parseKnowledgeRegionFigureMode(value: unknown): KnowledgeRegionF
   if (value === "ai_use") return "ai_use";
   if (value === "ai_use-path") return "ai_use-path";
   return "individual";
-}
-
-export const KNOWLEDGE_REGION_FIGURE_ZOOM_FIT = 1;
-export const KNOWLEDGE_REGION_FIGURE_ZOOM_MIN = 1;
-export const KNOWLEDGE_REGION_FIGURE_ZOOM_MAX = 16;
-export const KNOWLEDGE_REGION_FIGURE_ZOOM_STEP = 1.25;
-export const KNOWLEDGE_REGION_FIGURE_FOCUS_PAD = 1.4;
-export const KNOWLEDGE_REGION_FIGURE_FOCUS_MIN_SPAN = 12;
-export const KNOWLEDGE_REGION_FIGURE_LABEL_PAD = 8;
-export const KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS = 4.2;
-export const KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT = 40;
-
-export function clampKnowledgeRegionFigureZoom(value: unknown): number {
-  const zoom = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(zoom) || zoom <= 0) return KNOWLEDGE_REGION_FIGURE_ZOOM_FIT;
-  return Math.min(
-    KNOWLEDGE_REGION_FIGURE_ZOOM_MAX,
-    Math.max(KNOWLEDGE_REGION_FIGURE_ZOOM_MIN, zoom),
-  );
-}
-
-export function knowledgeRegionFigureZoomIn(zoom: unknown): number {
-  return clampKnowledgeRegionFigureZoom(
-    clampKnowledgeRegionFigureZoom(zoom) * KNOWLEDGE_REGION_FIGURE_ZOOM_STEP,
-  );
-}
-
-export function knowledgeRegionFigureZoomOut(zoom: unknown): number {
-  return clampKnowledgeRegionFigureZoom(
-    clampKnowledgeRegionFigureZoom(zoom) / KNOWLEDGE_REGION_FIGURE_ZOOM_STEP,
-  );
-}
-
-export function clampKnowledgeRegionFigurePan(
-  pan: unknown,
-  size: number,
-  zoom: unknown,
-): number {
-  const value = typeof pan === "number" ? pan : Number(pan);
-  const map = Number.isFinite(size) && size > 0 ? size : KNOWLEDGE_REGION_MAP_SIZE;
-  const visible = map / clampKnowledgeRegionFigureZoom(zoom);
-  const max = (map - visible) / 2;
-  if (!Number.isFinite(value)) return 0;
-  if (max <= 0) return 0;
-  return Math.max(-max, Math.min(max, value));
-}
-
-export function knowledgeRegionFigureViewBox(input: {
-  size?: number;
-  zoom?: unknown;
-  panX?: unknown;
-  panY?: unknown;
-}): { x: number; y: number; width: number; height: number; value: string } {
-  const size =
-    Number.isFinite(input.size) && (input.size as number) > 0
-      ? (input.size as number)
-      : KNOWLEDGE_REGION_MAP_SIZE;
-  const zoom = clampKnowledgeRegionFigureZoom(input.zoom);
-  const width = size / zoom;
-  const height = size / zoom;
-  const x = (size - width) / 2 + clampKnowledgeRegionFigurePan(input.panX, size, zoom);
-  const y = (size - height) / 2 + clampKnowledgeRegionFigurePan(input.panY, size, zoom);
-  return { x, y, width, height, value: `${x} ${y} ${width} ${height}` };
-}
-
-export function knowledgeRegionFigureFocusOnPoints(
-  points: readonly { x: number; y: number }[],
-  size = KNOWLEDGE_REGION_MAP_SIZE,
-): { zoom: number; panX: number; panY: number } {
-  const map = Number.isFinite(size) && size > 0 ? size : KNOWLEDGE_REGION_MAP_SIZE;
-  const valid = points.filter(
-    (point) => Number.isFinite(point.x) && Number.isFinite(point.y),
-  );
-  if (!valid.length) {
-    return { zoom: KNOWLEDGE_REGION_FIGURE_ZOOM_FIT, panX: 0, panY: 0 };
-  }
-  let minX = valid[0]!.x;
-  let minY = valid[0]!.y;
-  let maxX = valid[0]!.x;
-  let maxY = valid[0]!.y;
-  for (const point of valid) {
-    minX = Math.min(minX, point.x);
-    minY = Math.min(minY, point.y);
-    maxX = Math.max(maxX, point.x);
-    maxY = Math.max(maxY, point.y);
-  }
-  const span = Math.max(
-    maxX - minX,
-    maxY - minY,
-    KNOWLEDGE_REGION_FIGURE_FOCUS_MIN_SPAN,
-  );
-  const box = span * KNOWLEDGE_REGION_FIGURE_FOCUS_PAD;
-  const zoom = clampKnowledgeRegionFigureZoom(map / box);
-  const panX = clampKnowledgeRegionFigurePan((minX + maxX) / 2 - map / 2, map, zoom);
-  const panY = clampKnowledgeRegionFigurePan((minY + maxY) / 2 - map / 2, map, zoom);
-  return { zoom, panX, panY };
-}
-
-export function knowledgeRegionFigureLabelScale(zoom: unknown): number {
-  return 1 / clampKnowledgeRegionFigureZoom(zoom);
-}
-
-export function knowledgeRegionFigureLabelTransform(
-  x: number,
-  y: number,
-  zoom: unknown,
-): string {
-  return `translate(${x} ${y}) scale(${knowledgeRegionFigureLabelScale(zoom)})`;
-}
-
-export function knowledgeRegionFigureOverviewLabels(zoom: unknown): boolean {
-  return clampKnowledgeRegionFigureZoom(zoom) <= KNOWLEDGE_REGION_FIGURE_ZOOM_FIT;
-}
-
-export function knowledgeRegionFigureShowSegmentLabel(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  zoom: unknown,
-): boolean {
-  const screen = Math.hypot(x2 - x1, y2 - y1) * clampKnowledgeRegionFigureZoom(zoom);
-  return screen >= KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT;
-}
-
-export function knowledgeRegionFigureLabelOffset(
-  zoom: unknown,
-  mapRadius = KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS,
-  pad = KNOWLEDGE_REGION_FIGURE_LABEL_PAD,
-): number {
-  return mapRadius * clampKnowledgeRegionFigureZoom(zoom) + pad;
-}
-
-export function knowledgeRegionFigureStepLabelOffset(
-  step: { x: number; y: number; index: number },
-  steps: readonly { x: number; y: number }[],
-  zoom: unknown,
-): { x: number; y: number } {
-  const reach = knowledgeRegionFigureLabelOffset(zoom);
-  const i = Math.max(0, step.index - 1);
-  const prev = steps[i - 1];
-  const next = steps[i + 1];
-  let dx = 0;
-  let dy = -1;
-  if (prev && next) {
-    dx = next.x - prev.x;
-    dy = next.y - prev.y;
-  } else if (next) {
-    dx = next.x - step.x;
-    dy = next.y - step.y;
-  } else if (prev) {
-    dx = step.x - prev.x;
-    dy = step.y - prev.y;
-  }
-  const len = Math.hypot(dx, dy) || 1;
-  const side = step.index % 2 === 0 ? -1 : 1;
-  return { x: (-dy / len) * reach * side, y: (dx / len) * reach * side };
 }
 
 export function knowledgeRegionIdentityKey(point: {
@@ -352,14 +261,6 @@ export type KnowledgeRegionFigureLegendItem = {
   color: string;
   toggle: "cluster" | "simulated" | "cohort" | "analysis" | "ai_use" | null;
   on: boolean;
-};
-
-export type KnowledgeRegionPolarGrid = {
-  cx: number;
-  cy: number;
-  radius: number;
-  rings: number[];
-  spokes: Array<{ x1: number; y1: number; x2: number; y2: number }>;
 };
 
 export type KnowledgeRegionQuadrantSection = {
@@ -662,237 +563,6 @@ export function presentKnowledgeRegionClusterDistances(input: {
 export function knowledgeRegionClusterColor(index: number): string {
   const palette = KNOWLEDGE_REGION_CLUSTER_COLORS;
   return palette[((index % palette.length) + palette.length) % palette.length]!;
-}
-
-export function knowledgeRegionPolarGrid(input?: {
-  cx?: number;
-  cy?: number;
-  radius?: number;
-  rings?: number;
-  spokes?: number;
-}): KnowledgeRegionPolarGrid {
-  const cx = input?.cx ?? KNOWLEDGE_REGION_MAP_CENTER.x;
-  const cy = input?.cy ?? KNOWLEDGE_REGION_MAP_CENTER.y;
-  const radius = input?.radius ?? KNOWLEDGE_REGION_MAP_RADIUS;
-  const ringCount = Math.max(2, Math.round(input?.rings ?? 5));
-  const spokeCount = Math.max(4, Math.round(input?.spokes ?? 12));
-  const rings: number[] = [];
-  for (let i = 1; i <= ringCount; i += 1) rings.push((radius * i) / ringCount);
-  const spokes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-  for (let i = 0; i < spokeCount; i += 1) {
-    const angle = (Math.PI * 2 * i) / spokeCount;
-    spokes.push({
-      x1: cx,
-      y1: cy,
-      x2: cx + Math.cos(angle) * radius,
-      y2: cy + Math.sin(angle) * radius,
-    });
-  }
-  return { cx, cy, radius, rings, spokes };
-}
-
-export function convexHull(
-  points: readonly { x: number; y: number }[],
-): { x: number; y: number }[] {
-  const unique = [...points]
-    .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
-    .sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
-  if (unique.length <= 1) return unique.map((point) => ({ ...point }));
-  const cross = (
-    o: { x: number; y: number },
-    a: { x: number; y: number },
-    b: { x: number; y: number },
-  ) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const lower: { x: number; y: number }[] = [];
-  for (const point of unique) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, point) <= 0) {
-      lower.pop();
-    }
-    lower.push(point);
-  }
-  const upper: { x: number; y: number }[] = [];
-  for (let i = unique.length - 1; i >= 0; i -= 1) {
-    const point = unique[i]!;
-    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, point) <= 0) {
-      upper.pop();
-    }
-    upper.push(point);
-  }
-  lower.pop();
-  upper.pop();
-  return [...lower, ...upper];
-}
-
-function inflatePolygon(
-  points: readonly { x: number; y: number }[],
-  pad: number,
-  miterLimit = 2.2,
-): { x: number; y: number }[] {
-  if (points.length === 0) return [];
-  if (points.length === 1) return [{ x: points[0]!.x, y: points[0]!.y }];
-  const n = points.length;
-  const origin = meanPoint(points);
-  const out: { x: number; y: number }[] = [];
-  for (let i = 0; i < n; i += 1) {
-    const prev = points[(i + n - 1) % n]!;
-    const curr = points[i]!;
-    const next = points[(i + 1) % n]!;
-    const e1x = curr.x - prev.x;
-    const e1y = curr.y - prev.y;
-    const e2x = next.x - curr.x;
-    const e2y = next.y - curr.y;
-    const l1 = Math.hypot(e1x, e1y) || 1;
-    const l2 = Math.hypot(e2x, e2y) || 1;
-    let nx = -e1y / l1 + -e2y / l2;
-    let ny = e1x / l1 + e2x / l2;
-    const nl = Math.hypot(nx, ny) || 1;
-    nx /= nl;
-    ny /= nl;
-    const awayX = curr.x - origin.x;
-    const awayY = curr.y - origin.y;
-    if (nx * awayX + ny * awayY < 0) {
-      nx = -nx;
-      ny = -ny;
-    }
-    const n1x = -e1y / l1;
-    const n1y = e1x / l1;
-    const cos = Math.max(0.38, Math.abs(n1x * nx + n1y * ny));
-    const miter = Math.min(pad * miterLimit, pad / cos);
-    out.push({ x: curr.x + nx * miter, y: curr.y + ny * miter });
-  }
-  return out;
-}
-
-function ellipsePath(cx: number, cy: number, rx: number, ry: number, rotation: number): string {
-  const major = Math.max(rx, ry + 4);
-  const minor = Math.min(rx, ry);
-  const cr = Math.cos(rotation);
-  const sr = Math.sin(rotation);
-  const dx = cr * major;
-  const dy = sr * major;
-  const deg = (rotation * 180) / Math.PI;
-  return `M ${(cx - dx).toFixed(2)} ${(cy - dy).toFixed(2)} A ${major.toFixed(2)} ${minor.toFixed(2)} ${deg.toFixed(2)} 0 1 ${(cx + dx).toFixed(2)} ${(cy + dy).toFixed(2)} A ${major.toFixed(2)} ${minor.toFixed(2)} ${deg.toFixed(2)} 0 1 ${(cx - dx).toFixed(2)} ${(cy - dy).toFixed(2)} Z`;
-}
-
-function smoothClosedPath(points: readonly { x: number; y: number }[]): string {
-  if (!points.length) return "";
-  if (points.length === 1) return ellipsePath(points[0]!.x, points[0]!.y, 22, 15, 0.32);
-  if (points.length === 2) {
-    const a = points[0]!;
-    const b = points[1]!;
-    const span = Math.hypot(b.x - a.x, b.y - a.y);
-    return ellipsePath(
-      (a.x + b.x) / 2,
-      (a.y + b.y) / 2,
-      span / 2 + Math.min(14, span * 0.4 + 8),
-      Math.min(12, span * 0.28 + 7),
-      Math.atan2(b.y - a.y, b.x - a.x),
-    );
-  }
-  const n = points.length;
-  const at = (i: number) => points[(i + n) % n]!;
-  let d = `M ${at(0).x.toFixed(2)} ${at(0).y.toFixed(2)}`;
-  for (let i = 0; i < n; i += 1) {
-    const p0 = at(i - 1);
-    const p1 = at(i);
-    const p2 = at(i + 1);
-    const p3 = at(i + 2);
-    const c1x = p1.x + (p2.x - p0.x) / 6;
-    const c1y = p1.y + (p2.y - p0.y) / 6;
-    const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.y) / 6;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-  }
-  return `${d} Z`;
-}
-
-function clusterSpan(points: readonly { x: number; y: number }[]): number {
-  const origin = meanPoint(points);
-  return points.reduce(
-    (max, point) => Math.max(max, Math.hypot(point.x - origin.x, point.y - origin.y)),
-    0,
-  );
-}
-
-export function blobPathFromPoints(
-  points: readonly { x: number; y: number }[],
-  pad = 16,
-): string {
-  const usable = points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
-  if (!usable.length) return "";
-  if (usable.length <= 2) return smoothClosedPath(usable);
-  const span = clusterSpan(usable);
-  const limited = Math.min(pad, Math.max(6, span * 0.32 + 6));
-  return smoothClosedPath(inflatePolygon(convexHull(usable), limited));
-}
-
-function scaleRingToward(
-  points: readonly { x: number; y: number }[],
-  origin: { x: number; y: number },
-  scale: number,
-): { x: number; y: number }[] {
-  return points.map((point) => ({
-    x: origin.x + (point.x - origin.x) * scale,
-    y: origin.y + (point.y - origin.y) * scale,
-  }));
-}
-
-export function densityContourRings(
-  points: readonly { x: number; y: number }[],
-  layers = 3,
-): { x: number; y: number }[][] {
-  const usable = points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
-  if (!usable.length) return [];
-  const count = Math.max(2, Math.min(3, Math.round(layers)));
-  const origin = meanPoint(usable);
-  const span = clusterSpan(usable);
-  let outer: { x: number; y: number }[];
-  if (usable.length === 1) {
-    const p = usable[0]!;
-    outer = [
-      { x: p.x + 20, y: p.y },
-      { x: p.x, y: p.y + 14 },
-      { x: p.x - 20, y: p.y },
-      { x: p.x, y: p.y - 14 },
-    ];
-  } else if (usable.length === 2) {
-    const a = usable[0]!;
-    const b = usable[1]!;
-    const mx = (a.x + b.x) / 2;
-    const my = (a.y + b.y) / 2;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const px = -uy;
-    const py = ux;
-    const major = len / 2 + Math.min(12, span * 0.4 + 7);
-    const minor = Math.min(11, span * 0.3 + 6);
-    outer = [
-      { x: mx + ux * major, y: my + uy * major },
-      { x: mx + px * minor, y: my + py * minor },
-      { x: mx - ux * major, y: my - uy * major },
-      { x: mx - px * minor, y: my - py * minor },
-    ];
-  } else {
-    const pad = Math.min(14, Math.max(7, span * 0.28 + 6));
-    outer = inflatePolygon(convexHull(usable), pad);
-  }
-  return Array.from({ length: count }, (_, i) =>
-    scaleRingToward(outer, origin, 1 - (i / (count - 1)) * 0.58),
-  );
-}
-
-export function densityContourPaths(
-  points: readonly { x: number; y: number }[],
-  layers = 3,
-): string[] {
-  return densityContourRings(points, layers).map((ring) => smoothClosedPath(ring));
-}
-
-export function diamondGlyphPoints(cx: number, cy: number, r: number): string {
-  return `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`;
 }
 
 export function knowledgeRegionGlyphForPoint(

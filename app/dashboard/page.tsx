@@ -10,7 +10,6 @@ import { dashboardUsesAgenticKeys } from "@/lib/dashboard-agent-access";
 import { OrganizationDashboardTab } from "@/components/OrganizationDashboardTab";
 import { ProtocolSettingsTab } from "@/components/organization/protocol-settings-tab";
 import { DashboardAtmosphere } from "@/components/dashboard/dashboard-atmosphere";
-import { DashboardConfigTab } from "@/components/dashboard/dashboard-config-tab";
 import { DashboardHomeTab } from "@/components/dashboard/dashboard-home-tab";
 import { DashboardIntegrationsTab } from "@/components/dashboard/dashboard-integrations-tab";
 import { DashboardFlowsTab } from "@/components/dashboard/dashboard-flows-tab";
@@ -159,12 +158,6 @@ export default function DashboardPage() {
   const [keyCopied, setKeyCopied] = useState(false);
   const [mcpCopiedField, setMcpCopiedField] = useState<string | null>(null);
 
-  // AI Provider info
-  const [providerInfo, setProviderInfo] = useState<{
-    defaultModel: string;
-    hasXAIKey: boolean;
-  } | null>(null);
-
   const supabase = createClient();
 
   useEffect(() => {
@@ -196,19 +189,6 @@ export default function DashboardPage() {
           plan: profile.plan || "inactive",
           isAdmin: profile.is_admin || false,
         });
-      }
-
-      // Load AI provider info (for admin config tab)
-      if (profile?.is_admin) {
-        try {
-          const provRes = await fetch("/api/ai-provider");
-          if (provRes.ok) {
-            const provData = await provRes.json();
-            setProviderInfo(provData);
-          }
-        } catch (e) {
-          console.error("Failed to fetch AI provider info:", e);
-        }
       }
 
         // Load usage data
@@ -581,14 +561,6 @@ export default function DashboardPage() {
             usageCardClass={usageCardClass}
             usageLabelClass={usageLabelClass}
             usesAgenticV2Keys={usesAgenticV2Keys}
-          />
-        )}
-
-        {/* Configuration Tab */}
-        {activeTab === "config" && (
-          <DashboardConfigTab
-            providerInfo={providerInfo}
-            t={t}
           />
         )}
 

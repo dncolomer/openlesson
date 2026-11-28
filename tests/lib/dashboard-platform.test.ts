@@ -61,7 +61,7 @@ describe("dashboard nav", () => {
     expect(parseDashboardTab("organization")).toBe("organization");
     expect(parseDashboardTab("protocol_settings")).toBe("protocol_settings");
     expect(parseDashboardTab("integrations")).toBe("integrations");
-    expect(parseDashboardTab("config")).toBe("config");
+    expect(parseDashboardTab("config")).toBe("home");
     // Legacy/retired aliases no longer redirect to another tab; they default to Home
     expect(parseDashboardTab("learning")).toBe("home");
     expect(parseDashboardTab("verification")).toBe("home");

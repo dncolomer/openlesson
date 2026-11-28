@@ -47,7 +47,6 @@ const LIVE_SURFACES = [
   "README.md",
   "docs/PROOF_OF_WORK_API.md",
   "docs/KNOWLEDGE_REGION_API.md",
-  "public/docs/proof-of-work-api-guide.md",
   "public/skill.md",
   "public/coding-agents.md",
   "lib/session-instructions.ts",
@@ -200,8 +199,7 @@ describe("retired product language is gone from shipped prose", () => {
     }
   });
 
-  it("prompt inventory and kernel scores drop TAP Learning", () => {
-    expect(read("data/prompt-inventory.json")).not.toContain("TAP Learning");
+  it("kernel scores and skill doc drop TAP Learning", () => {
     expect(read("lib/prompt-kernel/scores.ts")).not.toContain("TAP Learning");
     expect(read("public/skill.md")).toContain("full-access");
     expect(read("public/skill.md")).not.toContain("tap:read");

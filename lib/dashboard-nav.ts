@@ -13,7 +13,6 @@ export const DASHBOARD_TABS = [
   "organization",
   "protocol_settings",
   "integrations",
-  "config",
 ] as const;
 
 export type DashboardTab = (typeof DASHBOARD_TABS)[number];
@@ -161,6 +160,5 @@ export function dashboardFrameLabel(tab: DashboardTab): string {
   if (tab === "protocol_settings") return "Protocol Settings";
   if (tab === "integrations") return "Integrations";
   if (tab === "usage") return "Usage";
-  if (tab === "config") return "Config";
   return "Home";
 }

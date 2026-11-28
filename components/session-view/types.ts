@@ -29,7 +29,6 @@ export type HelpPreviousLayout = {
 };
 
 export type IlePromptMaterials = {
-  workspaceId: string | null;
   workspaceTitle: string | null;
   workspaceGoal: string | null;
   rootTopic: string | null;

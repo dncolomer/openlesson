@@ -7,7 +7,7 @@ import type {
   BlockLocalContextInput,
   PromptBlockInventoryItem,
   WorkspaceFileContextItem,
-} from "@/lib/prompt-workspace-context";
+} from "@/lib/prompt-session-context";
 
 export type SessionViewTranslate = (
   key: string,

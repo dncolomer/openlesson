@@ -8,11 +8,11 @@ import {
   type TapSystem2Action,
   type TapTraceType,
 } from "@/lib/tap-score-traces";
-import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-workspace-proof-of-work";
+import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
 import { storedTraceFamily, storedTraceToolAction } from "@/lib/pow-trace-family";
-import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
+import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;

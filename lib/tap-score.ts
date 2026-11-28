@@ -13,7 +13,7 @@ import {
   parseBlockLocalContext,
   type PromptBlockInventoryItem,
   type PromptWorkspaceContextInput,
-} from "@/lib/prompt-workspace-context";
+} from "@/lib/prompt-session-context";
 import { withConversationLanguageInstruction } from "@/lib/tutoring-languages";
 import { buildGuestLinkUrl } from "@/lib/guest-link-access";
 import { stripSessionFormatWrapper } from "@/lib/session-format-wrapper";

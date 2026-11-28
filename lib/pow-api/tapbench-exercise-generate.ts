@@ -20,7 +20,7 @@ import {
   type PromptBlockInventoryItem,
   type PromptExternalResourceItem,
   type WorkspaceFileContextItem,
-} from "@/lib/prompt-workspace-context";
+} from "@/lib/prompt-session-context";
 import { singleDrillWarmupPrompt } from "@/lib/exercise-tap";
 import {
   buildDomainExerciseAuthorSystemPrompt,

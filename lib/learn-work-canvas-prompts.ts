@@ -6,7 +6,7 @@ import {
   assemblePromptWorkspaceContext,
   type PromptWorkspaceContext,
   type PromptWorkspaceContextInput,
-} from "@/lib/prompt-workspace-context";
+} from "@/lib/prompt-session-context";
 import type { IleWorkCanvasElement, IleWorkCanvasScene } from "@/lib/learn-work-canvas-scene";
 import type { IleWorkCanvasAskKind } from "@/lib/learn-work-canvas-commands";
 

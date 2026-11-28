@@ -13,19 +13,19 @@ import {
   resolveTapSessionAccess,
   tapProofSessionId,
 } from "@/lib/tap-score-session-auth";
-import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-workspace-proof-of-work";
+import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import {
   buildTapChatExchangePayload,
   TAP_CHAT_TOOL_NAME,
 } from "@/lib/tap-score-traces";
-import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
+import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 import { updateGuestSession } from "@/lib/guest-session-tables";
 import { buildTapInProgressPatch } from "@/lib/tap-started-at";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
 import { withConversationLanguageInstruction } from "@/lib/tutoring-languages";
 import { tapWorkCanvasTurnContextMessage } from "@/lib/tap-work-canvas";
-import { assemblePromptWorkspaceContext } from "@/lib/prompt-workspace-context";
+import { assemblePromptWorkspaceContext } from "@/lib/prompt-session-context";
 import {
   ileSessionChatCanvasReply,
   ileWorkCanvasXaiFetchTimeout,

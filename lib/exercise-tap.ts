@@ -26,7 +26,7 @@ import {
   type PromptWorkspaceContext,
   type PromptWorkspaceContextInput,
   type WorkspaceFileContextItem,
-} from "@/lib/prompt-workspace-context";
+} from "@/lib/prompt-session-context";
 export type { TapInteractionKind };
 
 export interface ExerciseSubmittedThought {

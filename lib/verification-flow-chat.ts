@@ -7,7 +7,7 @@ import {
   TAP_SELECTIVE_THOUGHT_OVERLAY,
   TAP_SURFACE,
 } from "@/lib/prompt-kernel/surfaces/tap";
-import { assemblePromptWorkspaceContext } from "@/lib/prompt-workspace-context";
+import { assemblePromptWorkspaceContext } from "@/lib/prompt-session-context";
 import { tapWorkCanvasTurnContextMessage } from "@/lib/tap-work-canvas";
 import {
   ileWorkCanvasXaiNeedsBoardContext,

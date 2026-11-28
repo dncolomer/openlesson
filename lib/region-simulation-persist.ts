@@ -9,7 +9,7 @@ import { POW_MODEL_VERSION } from "@/lib/core-data-model";
 import { isUuid } from "@/lib/domain/types";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
-import { insertWorkspaceProofOfWorkRow } from "@/lib/pow-api/workspace-proof-of-work";
+import { insertWorkspaceProofOfWorkRow } from "@/lib/pow-api/proof-of-work";
 import { REGION_SIMULATION_SOURCE } from "@/lib/region-simulation";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { FlowKind } from "@/lib/flow-embedding";

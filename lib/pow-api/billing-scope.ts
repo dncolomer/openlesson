@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isUuid } from "@/lib/domain/types";
-import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-workspace-proof-of-work";
+import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-proof-of-work";
 
 export function isProofWorkspaceId(value: string | null | undefined): value is string {
   return typeof value === "string" && isUuid(value.trim());

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/tap-score-session-auth";
-import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-workspace-proof-of-work";
+import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { TAP_IDLE_TOOL_NAME } from "@/lib/tap-idle-proof-of-work";
 import {
   buildTutoringIdleOutcome,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/tutoring-runtime";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
-import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
+import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;

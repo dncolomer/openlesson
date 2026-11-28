@@ -9,7 +9,7 @@ import { canSubmitProofOfWork, type UserProfile } from "@/lib/plans";
 import {
   mapUploadWorkspaceProofOfWorkError,
   UsageLimitReachedError,
-} from "@/lib/pow-api/upload-workspace-proof-of-work";
+} from "@/lib/pow-api/upload-proof-of-work";
 import { assertCanSubmitProofOfWork } from "@/lib/usage-enforcement";
 
 const ROOT = join(__dirname, "../..");
@@ -50,7 +50,7 @@ describe("upload PoW usage-limit → 402 mapping (REST catch path)", () => {
       ),
     ).toBe(false);
     const helper = readFileSync(
-      join(ROOT, "lib/pow-api/upload-workspace-proof-of-work.ts"),
+      join(ROOT, "lib/pow-api/upload-proof-of-work.ts"),
       "utf8",
     );
     expect(helper).toMatch(/export function mapUploadWorkspaceProofOfWorkError/);

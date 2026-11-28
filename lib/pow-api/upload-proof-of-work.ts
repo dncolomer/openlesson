@@ -3,7 +3,7 @@ import {
   checkProofOfWorkSchema,
   defaultProofOfWorkFileName,
   insertWorkspaceProofOfWorkRow,
-} from "./workspace-proof-of-work";
+} from "./proof-of-work";
 import { createdByApiKeyId } from "./auth";
 import type { AuthContext } from "./types";
 import { deleteFileFromXAI } from "@/lib/xai-files";
@@ -14,7 +14,7 @@ import {
 } from "@/lib/usage-enforcement";
 import type { ErrorCode } from "./types";
 import { uploadOrgScopedXaiFile } from "@/lib/organization/org-xai-files";
-import { isProofWorkspaceId } from "./billing-workspace";
+import { isProofWorkspaceId } from "./billing-scope";
 
 function isUuid(value: string | null | undefined): value is string {
   return isProofWorkspaceId(value);

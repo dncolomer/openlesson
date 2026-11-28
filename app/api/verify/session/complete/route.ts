@@ -8,7 +8,7 @@ import {
   flagTapSessionProofOfWorkPractice,
   TAP_TRANSCRIPT_TOOL_NAME,
 } from "@/lib/tap-score-traces";
-import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-workspace-proof-of-work";
+import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import type { AuthContext } from "@/lib/pow-api/types";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
 import {
@@ -22,7 +22,7 @@ import {
   storedCalibrateVerifyWrite,
   updateGuestSession,
 } from "@/lib/guest-session-tables";
-import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-workspace";
+import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

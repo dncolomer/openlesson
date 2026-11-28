@@ -10,7 +10,7 @@ import {
   requireSessionProofAccess,
   sessionProofAccessFromBody,
 } from "@/lib/session-proof-access";
-import { isProofWorkspaceId } from "@/lib/pow-api/billing-workspace";
+import { isProofWorkspaceId } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";
 

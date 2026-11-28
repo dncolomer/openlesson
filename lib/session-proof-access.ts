@@ -14,9 +14,9 @@ import { entryQueryParamsFromBody, type EntryQueryParams } from "@/lib/guest-lin
 import {
   loadBillingWorkspaceForProof,
   isProofWorkspaceId,
-} from "@/lib/pow-api/billing-workspace";
+} from "@/lib/pow-api/billing-scope";
 import type { AuthContext } from "@/lib/pow-api/types";
-import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-workspace-proof-of-work";
+import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-proof-of-work";
 import type { FlowKind } from "@/lib/flow-embedding";
 import { flowLinkLabelFromMetadata } from "@/lib/flow-links";
 

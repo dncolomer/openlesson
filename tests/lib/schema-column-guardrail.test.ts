@@ -34,10 +34,10 @@ function parseBaselineTableColumns(sql: string): Map<string, Set<string>> {
 }
 
 const ACTIVE_CORE_FILES = [
-  "lib/pow-api/workspace-proof-of-work.ts",
-  "lib/pow-api/upload-workspace-proof-of-work.ts",
+  "lib/pow-api/proof-of-work.ts",
+  "lib/pow-api/upload-proof-of-work.ts",
   "lib/pow-api/anonymous-tap-guest.ts",
-  "lib/pow-api/resolve-workspace-guest.ts",
+  "lib/pow-api/session-guest.ts",
   "lib/guest-link-query-guest.ts",
   "lib/guest-session-tables.ts",
   "lib/tap-score-session-auth.ts",

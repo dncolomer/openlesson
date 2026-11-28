@@ -326,10 +326,10 @@ export function buildIleProjectChapterExercisePrompt(input: {
   workspaceTitle?: string | null;
   workspaceGoal?: string | null;
   notes?: string | null;
-  files?: import("@/lib/prompt-workspace-context").WorkspaceFileContextItem[] | null;
-  blocks?: import("@/lib/prompt-workspace-context").PromptBlockInventoryItem[] | null;
+  files?: import("@/lib/prompt-session-context").WorkspaceFileContextItem[] | null;
+  blocks?: import("@/lib/prompt-session-context").PromptBlockInventoryItem[] | null;
   focusedBlockId?: string | null;
-  blockLocalContext?: import("@/lib/prompt-workspace-context").BlockLocalContextInput | null;
+  blockLocalContext?: import("@/lib/prompt-session-context").BlockLocalContextInput | null;
   unusableCells?: Array<{ row: number; col: number }> | null;
 }): string {
   const chapter = String(input.chapterDescription || "").trim();

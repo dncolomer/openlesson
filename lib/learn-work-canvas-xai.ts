@@ -5,7 +5,7 @@ import { stripLearnerFacingWrappers } from "@/lib/session-format-wrapper";
 import {
   type PromptWorkspaceContext,
   type PromptWorkspaceContextInput,
-} from "@/lib/prompt-workspace-context";
+} from "@/lib/prompt-session-context";
 import {
   expandIleWorkCanvasCommandSelection,
   fanIleWorkCanvasLabeledNodes,

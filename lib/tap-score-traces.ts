@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { queryWorkspaceProofOfWorkRows } from "@/lib/pow-api/workspace-proof-of-work";
+import { queryWorkspaceProofOfWorkRows } from "@/lib/pow-api/proof-of-work";
 import { withPracticePoWData } from "@/lib/tap-practice";
 
 export const TAP_TRACE_TOOL_NAME = "thought-trace";

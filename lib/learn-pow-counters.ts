@@ -5,7 +5,7 @@
 import {
   normalizeProofOfWorkType,
   type WorkspaceProofOfWorkType,
-} from "@/lib/pow-api/workspace-proof-of-work";
+} from "@/lib/pow-api/proof-of-work";
 import { isExcludedFromSnapshotPoW } from "@/lib/pow-api/pow-quality";
 import { ILE_TRACE_TOOL_NAME } from "@/lib/learn-thought-traces";
 import { TAP_TRACE_TOOL_NAME } from "@/lib/tap-score-traces";

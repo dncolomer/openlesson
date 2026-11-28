@@ -40,7 +40,6 @@ import {
   sortDashboardFlowsByCreatedAt,
   type DashboardRecentFlow,
 } from "@/lib/dashboard-home";
-import { workspaceCreateModeFromQuery } from "@/lib/workspace-create-modes";
 import {
   acceptProductFlowPublish,
   emptyProductFlowDraft,
@@ -779,9 +778,6 @@ describe("dashboard platform surface", () => {
 
 describe("workspace create query mode", () => {
   it("retired workspace create routes are removed", () => {
-    expect(workspaceCreateModeFromQuery("knowledge_region")).toBeNull();
-    expect(workspaceCreateModeFromQuery("calibration")).toBeNull();
-    expect(workspaceCreateModeFromQuery("blank")).toBe("blank");
     expect(existsSync(join(ROOT, "app/workspace/[[...slug]]/page.tsx"))).toBe(false);
   });
 });

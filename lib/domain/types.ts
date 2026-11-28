@@ -1,8 +1,9 @@
 // Domain types and pure helpers (no I/O).
 // Import from here when you need types without pulling persistence modules.
 
-import type { BlockPracticeOptions } from "@/lib/block-practice-options";
 import type { SimulationCollection } from "@/lib/workspace-simulation-collection";
+
+export type BlockPracticeOptions = Record<string, unknown>;
 
 export type ToolName = "chat" | "chapters" | "canvas" | "notebook" | "thought-history" | "grokipedia" | "dantes" | "exercise" | "reading" | "help" | "data-input" | "logs" | "goals" | "probe" | "session_plan" | "thought-trace";
 

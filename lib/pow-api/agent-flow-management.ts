@@ -4,7 +4,6 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { MAP_BLOCK_COLUMN, normalizeMapBlock, serializeMapBlock } from "@/lib/block-kind";
 import {
   acceptProtocolPublish,
   emptyProtocolDraft,
@@ -63,7 +62,6 @@ import {
   runVerificationCommand,
 } from "@/lib/verification-flow-repository";
 import type { AuthContext } from "./types";
-import { listWorkspaceBlocks, loadManagedWorkspace } from "./workspace-management";
 
 export type PresentedAgentProtocol = {
   id: string;
@@ -611,44 +609,4 @@ export async function deleteAgentFlow(
 ): Promise<{ deleted: true; protocol_id: string; flow_id: string }> {
   const result = await deleteAgentProtocol(auth, flowId, organizationId);
   return { ...result, flow_id: result.protocol_id };
-}
-
-export async function linkAgentFlowToBlock(
-  supabase: SupabaseClient,
-  auth: AuthContext,
-  workspaceId: string,
-  flowId: string,
-  blockId: string,
-): Promise<{
-  protocol: PresentedAgentProtocol;
-  flow: PresentedAgentProtocol;
-  block_id: string;
-  map_block: Record<string, unknown>;
-}> {
-  const workspace = await loadManagedWorkspace(supabase, auth, workspaceId);
-  if (!workspace) throw new Error("Workspace not found.");
-  const flow = await getAgentProtocol(undefined, flowId, ownerUserId(auth));
-  if (!flow) throw new Error("Protocol not found.");
-  const blockIdTrim = String(blockId || "").trim();
-  if (!blockIdTrim) throw new Error("block_id is required.");
-  const blocks = await listWorkspaceBlocks(supabase, workspaceId);
-  const block = blocks.find((row) => String(row.id) === blockIdTrim);
-  if (!block) throw new Error("Block not found in this workspace.");
-  const href = verificationFlowPublicPath(flow.public_token);
-  const mapBlock = normalizeMapBlock({
-    kind: "verification",
-    flowId: flow.id,
-    flowPublicToken: flow.public_token,
-    flowHref: href,
-    attachments: [],
-  });
-  const serialized = serializeMapBlock(mapBlock);
-  if (!serialized) throw new Error("Failed to serialize map block.");
-  const { error } = await supabase
-    .from("blocks")
-    .update({ [MAP_BLOCK_COLUMN]: serialized })
-    .eq("id", blockIdTrim)
-    .eq("workspace_id", workspaceId);
-  if (error) throw new Error(error.message);
-  return { protocol: flow, flow, block_id: blockIdTrim, map_block: serialized };
 }

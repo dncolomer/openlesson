@@ -1,14 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ApiKeyScope, AuthContext } from "../types";
 import { hasScope } from "../auth";
-import { canAccessAgentWorkspace } from "../workspace-access";
-import {
-  buildContinuousEvaluationMcpPolicy,
-  buildIntegrationSurfaces,
-  buildUncertainSystemsScopeForWorkspace,
-  recommendIntegrationActions,
-} from "../integration-discovery";
-import type { InterruptionContext } from "../predictive-interruption";
 
 export const MCP_PROOF_OF_WORK_PROTOCOL_VERSION = "2025-03-26";
 export const MCP_PROOF_OF_WORK_SERVER_NAME = "uncertain-systems";
@@ -32,15 +24,12 @@ Retrieve data with get_knowledge_region (clusters and samples), get_knowledge_re
 
 Proof of work is recorded in the product UI.
 
-Authorize with Authorization: Bearer <api_key or OAuth token> on POST /api/mcp.
-
-API Metered plan required (error code api_plan_required).`;
+Authorize with Authorization: Bearer <api_key or OAuth token> on POST /api/mcp.`;
 
 export { MCP_EVIDENCE_TOOLS } from "./evidence-tools";
 
 export type McpProofOfWorkToolContext = {
   auth: AuthContext;
-   
   supabase: SupabaseClient<any>;
   origin: string;
 };
@@ -53,7 +42,7 @@ export function textToolResult(value: unknown) {
 
 export async function evidenceToolResult(
   value: Record<string, unknown>,
-  _interruptionContext?: InterruptionContext,
+  _meta?: { endpoint?: string },
 ) {
   return textToolResult(value);
 }
@@ -74,107 +63,3 @@ export function requireScope(scopes: ApiKeyScope[], scope: ApiKeyScope) {
     throw new Error(`This tool requires the ${scope} scope on your API key or OAuth token.`);
   }
 }
-
-export function withProgressGuidance<T extends Record<string, unknown>>(
-  payload: T,
-  options: {
-    origin: string;
-    workspaceId: string;
-    counts: {
-      proof_of_work_artifacts: number;
-      blocks: number;
-    };
-    workspaceGoal?: string | null;
-    workspaceTitle?: string;
-    workspace_kind?: unknown;
-  }
-): T & {
-  uncertain_systems_scope: Record<string, unknown>;
-  integration_surfaces: ReturnType<typeof buildIntegrationSurfaces>;
-  continuous_evaluation_mcp: ReturnType<typeof buildContinuousEvaluationMcpPolicy>;
-  recommended_next_actions: ReturnType<typeof recommendIntegrationActions>;
-} {
-  return {
-    ...payload,
-    uncertain_systems_scope: buildUncertainSystemsScopeForWorkspace({
-      workspaceTitle: options.workspaceTitle || "workspace",
-      workspaceGoal: options.workspaceGoal,
-      blockCount: options.counts.blocks,
-      proofOfWorkCount: options.counts.proof_of_work_artifacts,
-    }),
-    integration_surfaces: buildIntegrationSurfaces(options.origin),
-    continuous_evaluation_mcp: buildContinuousEvaluationMcpPolicy(
-      options.workspaceId,
-      options.origin,
-      options.counts
-    ),
-    recommended_next_actions: recommendIntegrationActions({
-      proof_of_work_artifacts: options.counts.proof_of_work_artifacts,
-      blocks: options.counts.blocks,
-      has_workspace_goal: Boolean(options.workspaceGoal?.trim()),
-      workspace_kind: options.workspace_kind,
-    }),
-  };
-}
-
-export type WorkspaceRow = {
-  id: string;
-  user_id: string | null;
-  organization_id: string | null;
-  guest_user_id: string | null;
-  title: string | null;
-  root_topic: string | null;
-  description: string | null;
-  notes: string | null;
-  workspace_goal: string | null;
-  evaluation_mode?: string | null;
-  protocol_config?: unknown;
-  external_refs?: unknown;
-  status: string | null;
-  created_at?: string;
-  updated_at?: string;
-  workspace_kind?: string | null;
-};
-
-export async function loadWorkspace(
-  supabase: McpProofOfWorkToolContext["supabase"],
-  auth: AuthContext,
-  workspaceId: string
-): Promise<WorkspaceRow> {
-  const { data: workspace, error } = await supabase
-    .from("workspaces")
-    .select(
-      "id, user_id, organization_id, guest_user_id, title, root_topic, description, notes, evaluation_mode, protocol_config, external_refs, status, created_at, updated_at, workspace_kind"
-    )
-    .eq("id", workspaceId)
-    .single();
-
-  const row = workspace as WorkspaceRow | null;
-  if (error || !row || !canAccessAgentWorkspace(auth, row)) {
-    throw new Error("Workspace not found.");
-  }
-
-  return {
-    ...row,
-    workspace_goal: row.description?.trim() || row.notes?.trim() || row.title || row.root_topic || null,
-  };
-}
-
-export async function assertBlockInWorkspace(
-  supabase: McpProofOfWorkToolContext["supabase"],
-  workspaceId: string,
-  blockId: string
-) {
-  const { data: block } = await supabase
-    .from("blocks")
-    .select("id")
-    .eq("id", blockId)
-    .eq("workspace_id", workspaceId)
-    .single();
-  if (!block) throw new Error("Block not found in this workspace.");
-}
-
-export function tapLinkIdArg(args: Record<string, unknown>) {
-  return stringArg(args, "tap_link_id");
-}
-

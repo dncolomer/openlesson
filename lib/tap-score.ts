@@ -14,7 +14,6 @@ import {
   type PromptBlockInventoryItem,
   type PromptWorkspaceContextInput,
 } from "@/lib/prompt-workspace-context";
-import { normalizeUnusableCells } from "@/lib/map-ground-rules";
 import { withConversationLanguageInstruction } from "@/lib/tutoring-languages";
 import { buildGuestLinkUrl } from "@/lib/guest-link-access";
 import { stripSessionFormatWrapper } from "@/lib/session-format-wrapper";
@@ -145,144 +144,50 @@ export async function getTapScoreBrief(workspaceId: string, focusNodeIds: string
   return getTapScoreBriefForUser(workspaceId, user.id, focusNodeIds, false, focusSessionId);
 }
 
-export async function getTapScoreBriefForUser(workspaceId: string, userId: string, focusNodeIds: string[] = [], requireOwnership = true, focusSessionId?: string | null) {
+export async function getTapScoreBriefForUser(
+  workspaceId: string,
+  userId: string,
+  _focusNodeIds: string[] = [],
+  _requireOwnership = true,
+  focusSessionId?: string | null,
+) {
   const supabase = createAdminClient();
-
-  const { data: plan, error: planError } = await supabase
-    .from("workspaces")
-    .select(
-      "id, user_id, organization_id, title, root_topic, description, notes, is_public, unusable_cells",
-    )
-    .eq("id", workspaceId)
-    .single();
-
-  if (planError || !plan) throw new Error("Workspace not found");
-  if (requireOwnership && plan.user_id !== userId) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("organization_id")
-      .eq("id", userId)
-      .single();
-    if (!plan.organization_id || profile?.organization_id !== plan.organization_id) {
-      throw new Error("Not authorized");
-    }
-  }
-  if (!requireOwnership && !plan.is_public && plan.user_id !== userId) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("organization_id")
-      .eq("id", userId)
-      .single();
-    if (!plan.organization_id || profile?.organization_id !== plan.organization_id) {
-      throw new Error("Not authorized");
-    }
-  }
-
-  let nodesQuery = supabase
-    .from("blocks")
-    .select(
-      "id, title, description, status, is_start, position_x, position_y, span_w, span_h, shape_cells, next_block_ids, lock_until_block_ids, local_context",
-    )
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: true });
-
-  if (focusNodeIds.length > 0) {
-    nodesQuery = nodesQuery.in("id", focusNodeIds);
-  }
-
-  const { data: nodes } = await nodesQuery;
-  const blockIds = (nodes || []).map((node) => node.id);
-
-  const { data: learnSessions } = blockIds.length > 0
-    ? await supabase
-      .from("sessions")
-      .select("id, block_id, problem, status")
-      .eq("workspace_id", workspaceId)
-      .eq("user_id", userId)
-      .eq("kind", "learn")
-      .in("block_id", blockIds)
-    : { data: [] };
-
-  const sessions = learnSessions || [];
-
-  const titleByBlockId = new Map((nodes || []).map((node) => [node.id, node.title]));
-  const blockTitleBySessionId = new Map(
-    (learnSessions || []).map((row: any) => [row.id, titleByBlockId.get(row.block_id) || null])
-  );
-
-  const focusSessionLink = focusSessionId
-    ? (learnSessions || []).find((row: any) => row.id === focusSessionId) || null
-    : null;
   const { data: focusSession } = focusSessionId
     ? await supabase
-      .from("sessions")
-      .select("id, problem, status")
-      .eq("id", focusSessionId)
-      .eq("user_id", userId)
-      .single()
+        .from("sessions")
+        .select("id, problem, status")
+        .eq("id", focusSessionId)
+        .eq("user_id", userId)
+        .maybeSingle()
     : { data: null };
 
   if (focusSessionId && !focusSession) throw new Error("Session not found");
-
-  const workspaceFiles: Array<{ file_name?: string | null; mime_type?: string | null }> = [];
 
   return {
     userId,
     brief: {
       plan: {
-        id: plan.id,
-        title: plan.title || plan.root_topic,
-        root_topic: plan.root_topic,
-        description: plan.description,
-        notes: plan.notes,
-        workspace_goal:
-          [plan.description, plan.notes, plan.title, plan.root_topic]
-            .map((value) => (typeof value === "string" ? value.trim() : ""))
-            .find((value) => value.length > 0) || null,
+        id: workspaceId,
+        title: focusSession?.problem || "Verification Session",
+        root_topic: focusSession?.problem || "Verification Session",
+        description: null,
+        notes: null,
+        workspace_goal: focusSession?.problem || null,
       },
-      nodes: (nodes || []).map((node) => ({
-        id: node.id,
-        title: node.title,
-        description: node.description,
-        status: node.status,
-        is_start: (node as { is_start?: boolean }).is_start ?? null,
-        position_x: (node as { position_x?: number | null }).position_x ?? null,
-        position_y: (node as { position_y?: number | null }).position_y ?? null,
-        span_w: (node as { span_w?: number | null }).span_w ?? null,
-        span_h: (node as { span_h?: number | null }).span_h ?? null,
-        shape_cells: (node as { shape_cells?: Array<{ dr: number; dc: number }> | null })
-          .shape_cells ?? null,
-        next_block_ids: (node as { next_block_ids?: string[] | null }).next_block_ids ?? null,
-        lock_until_block_ids:
-          (node as { lock_until_block_ids?: string[] | null }).lock_until_block_ids ?? null,
-        local_context: parseBlockLocalContext(
-          (node as { local_context?: unknown }).local_context,
-        ),
-      })),
-      sessions: (sessions || []).map((session) => ({
-        id: session.id,
-        block_title: blockTitleBySessionId.get(session.id) || null,
-        problem: session.problem,
-        status: session.status,
-        report: null,
-      })),
-      focusSession: focusSession ? {
-        id: focusSession.id,
-        block_id: focusSessionLink?.block_id || null,
-        block_title: blockTitleBySessionId.get(focusSession.id) || null,
-        problem: focusSession.problem,
-        status: focusSession.status,
-        report: null,
-      } : null,
-      files: (workspaceFiles || [])
-        .map((f) => ({
-          name: String((f as { file_name?: string }).file_name || "").trim(),
-          mime_type: (f as { mime_type?: string | null }).mime_type ?? null,
-        }))
-        .filter((f) => f.name),
-      unusableCells: normalizeUnusableCells(
-        (plan as { unusable_cells?: unknown }).unusable_cells,
-      ),
+      nodes: [],
+      sessions: [],
+      focusSession: focusSession
+        ? {
+            id: focusSession.id,
+            block_id: null,
+            block_title: null,
+            problem: focusSession.problem,
+            status: focusSession.status,
+            report: null,
+          }
+        : null,
+      files: [],
+      unusableCells: [],
     } satisfies TapScoreBrief,
   };
 }

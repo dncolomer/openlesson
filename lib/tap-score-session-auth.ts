@@ -9,10 +9,6 @@ import {
 import type { TapPostSessionMode } from "@/lib/pow-api/tap-link-config";
 import type { EntryQueryParams } from "@/lib/guest-link-access";
 import { resolveGuestForLinkQueryParams } from "@/lib/guest-link-query-guest";
-import {
-  isGuestLinkRevoked,
-  TAP_LINK_REVOKED_MESSAGE,
-} from "@/lib/pow-api/invalidate-guest-links";
 import { createAnonymousTapGuest } from "@/lib/pow-api/anonymous-tap-guest";
 import { resolveGuestLinkAttribution } from "@/lib/session-participant-identity";
 import {
@@ -23,6 +19,11 @@ import {
   type CalibrateVerifyTable,
 } from "@/lib/guest-session-tables";
 import { UNIFIED_SESSIONS_TABLE } from "@/lib/unified-sessions";
+
+const TAP_LINK_REVOKED_MESSAGE = "This session link has been revoked";
+function isGuestLinkRevoked(status: string | null | undefined): boolean {
+  return String(status || "").trim().toLowerCase() === "revoked";
+}
 
 export interface ResolvedTapSessionContext {
   supabase: ReturnType<typeof createAdminClient>;

@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   checkProofOfWorkSchema,
@@ -15,14 +14,6 @@ import {
 } from "@/lib/usage-enforcement";
 import type { ErrorCode } from "./types";
 import { uploadOrgScopedXaiFile } from "@/lib/organization/org-xai-files";
-import {
-  buildPrivacyMetadata,
-  lintOpaquePayload,
-  normalizeEvaluationMode,
-  parseWorkspaceEvaluationMeta,
-  redactOpaqueFileName,
-  sanitizeOpaqueMetadata,
-} from "./opaque-evaluation";
 import { isProofWorkspaceId } from "./billing-workspace";
 
 function isUuid(value: string | null | undefined): value is string {
@@ -121,9 +112,7 @@ export type UploadWorkspaceProofOfWorkResult = {
     tool_action?: string | null;
     metadata?: unknown;
   };
-  evaluation_mode: "semantic" | "opaque";
-  privacy?: ReturnType<typeof buildPrivacyMetadata>;
-  plaintext_lint?: { passed: boolean; violations: string[] };
+  evaluation_mode: "semantic";
 };
 
 export async function uploadWorkspaceProofOfWork(
@@ -133,9 +122,7 @@ export async function uploadWorkspaceProofOfWork(
   input: UploadWorkspaceProofOfWorkInput
 ): Promise<UploadWorkspaceProofOfWorkResult["proof_of_work"] & {
   _upload_meta?: {
-    evaluation_mode: "semantic" | "opaque";
-    privacy?: ReturnType<typeof buildPrivacyMetadata>;
-    plaintext_lint?: { passed: boolean; violations: string[] };
+    evaluation_mode: "semantic";
   };
 }> {
   const schema = checkProofOfWorkSchema({
@@ -178,25 +165,12 @@ export async function uploadWorkspaceProofOfWork(
     if (!session) throw new Error("session_id not found");
   }
 
-  const evalMeta = parseWorkspaceEvaluationMeta(workspace);
-  const isOpaque = normalizeEvaluationMode(workspace.evaluation_mode) === "opaque";
   const rawMetadata =
     input.metadata && typeof input.metadata === "object" && !Array.isArray(input.metadata)
       ? input.metadata
       : {};
-  const allowPlaintext = isOpaque && rawMetadata.allow_plaintext === true;
 
-  if (isOpaque && evidenceType === "tool") {
-    const lint = lintOpaquePayload(fileBytes.toString("utf8"), { allowPlaintext });
-    if (!lint.passed) {
-      throw new Error(`Opaque mode plaintext lint failed: ${lint.violations.join(", ")}`);
-    }
-  }
-
-  const artifactId = randomUUID();
-  const fileName = isOpaque
-    ? redactOpaqueFileName(artifactId)
-    : defaultProofOfWorkFileName(evidenceType, input.file_name);
+  const fileName = defaultProofOfWorkFileName(evidenceType, input.file_name);
 
   const { session_id: resolvedSessionId, metadata: sessionMeta } = await resolveProofOfWorkSession(
     supabase,
@@ -208,10 +182,7 @@ export async function uploadWorkspaceProofOfWork(
     ? input.session_id || null
     : resolvedSessionId;
   const finalSessionId = isUuid(finalSessionIdRaw) ? finalSessionIdRaw : null;
-  const metadataBase = input.require_existing_session ? rawMetadata : sessionMeta;
-  const metadata = isOpaque
-    ? sanitizeOpaqueMetadata(metadataBase, allowPlaintext)
-    : metadataBase;
+  const metadata = input.require_existing_session ? rawMetadata : sessionMeta;
 
   const organizationId = await resolveOrganizationId(
     supabase,
@@ -280,33 +251,25 @@ export async function uploadWorkspaceProofOfWork(
   // Attach non-enumerable meta for agent response builders without breaking callers that spread row.
   Object.defineProperty(proof_of_work, "_upload_meta", {
     value: {
-      evaluation_mode: evalMeta.evaluation_mode,
-      privacy: isOpaque ? buildPrivacyMetadata(evalMeta) : undefined,
-      plaintext_lint: isOpaque ? { passed: true, violations: [] as string[] } : undefined,
+      evaluation_mode: "semantic" as const,
     },
     enumerable: false,
   });
 
   return proof_of_work as typeof proof_of_work & {
     _upload_meta: {
-      evaluation_mode: "semantic" | "opaque";
-      privacy?: ReturnType<typeof buildPrivacyMetadata>;
-      plaintext_lint?: { passed: boolean; violations: string[] };
+      evaluation_mode: "semantic";
     };
   };
 }
 
 /** Extract opaque/eval metadata attached by uploadWorkspaceProofOfWork. */
-export function getUploadProofOfWorkMeta(
-  row: { _upload_meta?: UploadWorkspaceProofOfWorkResult extends never ? never : {
-    evaluation_mode: "semantic" | "opaque";
-    privacy?: ReturnType<typeof buildPrivacyMetadata>;
-    plaintext_lint?: { passed: boolean; violations: string[] };
-  } }
-): {
-  evaluation_mode: "semantic" | "opaque";
-  privacy?: ReturnType<typeof buildPrivacyMetadata>;
-  plaintext_lint?: { passed: boolean; violations: string[] };
+export function getUploadProofOfWorkMeta(row: {
+  _upload_meta?: {
+    evaluation_mode: "semantic";
+  };
+}): {
+  evaluation_mode: "semantic";
 } {
   return (
     row._upload_meta || {

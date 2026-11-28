@@ -15,13 +15,6 @@ import {
   STASH_API_BASE,
   WORKSPACE_API_BASE,
 } from "@/lib/api/agent-api-paths";
-import {
-  buildIntegrationSkillApiPath,
-  buildPerformanceApiPath,
-  buildProofOfWorkSchemaApiPath,
-  buildProofOfWorkUploadApiPath as buildUpload,
-} from "@/lib/pow-api/proof-of-work-integration";
-import { buildVerticalScoreReportContract } from "@/lib/pow-api/performance-report";
 import { buildIntegrationSurfaces } from "@/lib/pow-api/integration-discovery";
 
 const ROOT = join(__dirname, "../..");
@@ -127,22 +120,8 @@ describe("Proof-of-Work API v3 path contract", () => {
     expect(publicDocInstructsHeadlessPowLoop(docsPage)).toBe(false);
   });
 
-  it("shipped path builders use pow sessions for capture and end_session for performance", () => {
+  it("integration surfaces advertise /api/v3/protocols", () => {
     const base = "https://example.com";
-    expect(buildUpload("ws-1", base)).toBe(
-      "https://example.com/api/v3/pow/workspaces/ws-1/sessions/{session_id}/proof-of-work",
-    );
-    expect(buildProofOfWorkSchemaApiPath("ws-1", base)).toContain("/api/v3/pow/");
-    expect(buildIntegrationSkillApiPath("ws-1", base)).toContain("/api/v3/workspaces/");
-    expect(buildPerformanceApiPath("ws-1", base)).toBe(
-      "https://example.com/api/v3/pow/workspaces/ws-1/sessions/{session_id}/end",
-    );
-
-    for (const vertical of ["verification", "augmentation", "optimization"] as const) {
-      const contract = buildVerticalScoreReportContract(vertical, base);
-      expect(contract.endpoint_pattern).not.toContain("/api/v2/");
-    }
-
     const surfaces = buildIntegrationSurfaces(base);
     const rest = surfaces.find((s) => s.transport === "rest");
     expect(rest?.entrypoint).toContain("/api/v3/protocols");

@@ -21,7 +21,6 @@ import {
   clampIlePowExpense,
   type IlePowExpenseLevel,
 } from "@/lib/learn-pow-spend";
-import { MAP_TYPE_LIBRARY_BY_ID } from "@/lib/map-type-library";
 import {
   ILE_SILENCE_LOCK_MINUTES_DEFAULT,
   clampIleSilenceLockMinutes,
@@ -379,20 +378,6 @@ export function ilePregameMatchingPresetId(
     }
   }
   return null;
-}
-
-export function ileMapTypeSessionExplanation(input: {
-  id?: string | null;
-  description?: string | null;
-  playRule?: string | null;
-  useWhen?: string | null;
-}): { shape: string; playRule: string; useWhen: string } {
-  const id = String(input.id ?? "").trim();
-  const lib = id ? MAP_TYPE_LIBRARY_BY_ID[id] : undefined;
-  const shape = String(input.description ?? lib?.description ?? "").trim();
-  const playRule = String(input.playRule ?? lib?.playRule ?? "").trim();
-  const useWhen = String(input.useWhen ?? lib?.useWhen ?? "").trim();
-  return { shape, playRule, useWhen };
 }
 
 export const ILE_START_TIP_IDS = [

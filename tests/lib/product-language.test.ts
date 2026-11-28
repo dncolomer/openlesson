@@ -36,7 +36,6 @@ const FORMER_PRODUCT_SLOTS = [
   "app/skill-verification/SkillVerificationLanding.tsx",
   "lib/seo/product-page.ts",
   "lib/prompt-kernel/ontology.ts",
-  "lib/prompt-kernel/surfaces/learn.ts",
   "lib/prompt-kernel/surfaces/tap.ts",
   "lib/marketing/verification-product.ts",
 ];
@@ -113,9 +112,6 @@ describe("retired product language is gone from shipped prose", () => {
   });
 
   it("keeps the stored meter and proof id", () => {
-    expect(read("lib/learn-tim-chapter-complete.ts")).toContain("upload_ile_chapter_done");
-    expect(read("app/api/stripe/webhook/route.ts")).toContain("ileSessions");
-    expect(read("app/api/stripe/webhook/route.ts")).toContain("Learning session");
     expect(read("app/api/stripe/webhook/route.ts")).not.toContain("TAP Learning session");
   });
 

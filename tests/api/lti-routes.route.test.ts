@@ -24,7 +24,7 @@ describe("LTI 1.3 route resilience", () => {
     expect(launch.status).toBeGreaterThanOrEqual(400);
     expect(launch.status).toBeLessThan(500);
 
-    const me = await GET_LTI_ME(new NextRequest("http://localhost/api/lti/me"));
+    const me = await GET_LTI_ME();
     expect(me.status).toBe(401);
   });
 });

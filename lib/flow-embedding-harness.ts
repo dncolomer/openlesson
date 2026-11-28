@@ -10,7 +10,6 @@ import {
   recoverFlowEmbeddingRaw,
   vectorsMatch,
   type FlowEmbeddingChannel,
-  type FlowEmbeddingRaw,
 } from "@/lib/flow-embedding";
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import {

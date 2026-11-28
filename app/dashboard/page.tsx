@@ -133,7 +133,7 @@ export default function DashboardPage() {
       createdAt: string;
     }>;
   } | null>(null);
-  const [loadingUsage, setLoadingUsage] = useState(false);
+  const [loadingUsage, _setLoadingUsage] = useState(false);
 
   type XaiPeriodPreset = "7d" | "30d" | "90d" | "billing";
   type XaiUsageState = {
@@ -281,7 +281,7 @@ export default function DashboardPage() {
   };
 
   // Prefer org-resolved plan from /api/check-usage (usageData), not demoted profiles.plan
-  const effectivePlan = usageData?.plan || user?.plan || "inactive";
+  const _effectivePlan = usageData?.plan || user?.plan || "inactive";
   const usesAgenticV2Keys = dashboardUsesAgenticKeys({
     usagePlan: usageData?.plan,
     canUseAgentApi: usageData?.canUseAgentApi,
@@ -441,7 +441,7 @@ export default function DashboardPage() {
     return Math.min((used / limit) * 100, 100);
   }
 
-  const formatDuration = (ms: number) => {
+  const _formatDuration = (ms: number) => {
     const mins = Math.floor(ms / 60000);
     const secs = Math.floor((ms % 60000) / 1000);
     return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;

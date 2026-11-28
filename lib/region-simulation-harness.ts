@@ -162,7 +162,7 @@ function restoreRuntime(checkpoint: AiUseCheckpoint, seed: string, flowKind: Reg
 
 function commandToOp(
   args: Record<string, unknown>,
-  flowKind: RegionSimFlowKind,
+  _flowKind: RegionSimFlowKind,
 ): BoardOp | { error: string } {
   const id = String(args.id || "").trim();
   const text = String(args.text || "").trim();

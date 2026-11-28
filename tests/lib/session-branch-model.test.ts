@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { readExcalidrawSurface } from "../helpers/surface-source";
 import { describe, expect, it } from "vitest";
 import {

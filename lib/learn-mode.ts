@@ -9,7 +9,6 @@ import {
   buildExercisePromptText,
   demoteExerciseSubmissionToStash,
   emptyExerciseDualLists,
-  isAlreadyFramedExercisePrompt,
   promoteExerciseStashToSubmission,
   stashExerciseSpeech,
   submitExerciseSpeechDirect,

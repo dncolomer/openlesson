@@ -89,7 +89,6 @@ export function useWorkCanvasCommands(input: {
     projectThinkingChip,
     upsertThinkingChip,
     removeThinkingChip,
-    harnessSuggestionRef,
     sessionBranchRef,
     commandText,
     setCommandText,

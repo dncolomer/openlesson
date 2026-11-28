@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveExercisePromptAfterIntro } from "@/lib/exercise-tap";
-import { resolveTapShellFromSession } from "@/lib/exercise-tap";
 import { readTapScoreSurface } from "@/tests/helpers/surface-source";
 
 const ROOT = join(__dirname, "../..");

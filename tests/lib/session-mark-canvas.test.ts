@@ -15,7 +15,6 @@ import {
   recommendSessionBranchAction,
   type SessionBranchModel,
 } from "@/lib/session-branch-model";
-import type { SessionMarkButtonId } from "@/lib/session-marks";
 
 function marks(): IleWorkCanvasElement[] {
   const [box, note, aside] = convertIleWorkCanvasSkeletons(

@@ -275,7 +275,7 @@ function DialogueSplitComic({
       ? "responding"
       : "idle";
   const isHeliosResponding = heliosVisualMode === "responding";
-  const isHeliosTurn = isSending || isHeliosInterruption;
+  const _isHeliosTurn = isSending || isHeliosInterruption;
   const isLearnerTurn = !isSending && !isHeliosInterruption;
   // Show the learner bubble only while Helios is responding; clear it when the turn returns to the user.
   const hasUserBubble = isSending && (userLines.length > 0 || !!emptyUserTurnText);

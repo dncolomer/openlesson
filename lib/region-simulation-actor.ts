@@ -27,7 +27,6 @@ import {
 import { sessionHarnessExploreLine } from "@/lib/session-harness";
 import {
   sessionBranchById,
-  sessionBranchInferCandidates,
   type SessionBranchModel,
 } from "@/lib/session-branch-model";
 

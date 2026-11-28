@@ -104,7 +104,7 @@ export function FlowProblemFields({
   onClearOpeningCanvas,
   generateProblemOnOpen = false,
   onGenerateProblemOnOpenChange,
-  flowName = "",
+  flowName: _flowName = "",
   problemReadOnly = false,
   layout = "stack",
   aside = null,

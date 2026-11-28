@@ -13,7 +13,6 @@ import {
   ILE_SILENCE_LOCK_MINUTES_MIN,
   PRACTICE_VOICE_CHALLENGE_LOCAL_SKIP,
   PRACTICE_VOICE_CHALLENGE_SCRIPT,
-  PRACTICE_VOICE_CHALLENGE_UNCHECKED,
   TAP_VOICE_CHALLENGE_SENTENCE_TWO,
   TAP_VOICE_CHALLENGE_SCRIPT,
   advanceIleSilenceClock,
@@ -29,17 +28,12 @@ import {
   ileWorkspaceStartAllowed,
   judgeVoiceChallengeReading,
   latchVoiceChallengePass,
-  mergeVoiceChallengeHeard,
-  voiceChallengeFillRatio,
   voiceChallengeReadMarks,
   nextIleSilenceLock,
   practiceVoiceChallengeLocalSkipAllowed,
   practiceVoiceChallengeTranscriptPasses,
   prepareBriefingStep,
-  releaseVoiceChallengeStartLatch,
-  retryVoiceChallenge,
   scoredTapBriefingStep,
-  voiceChallengeStartSucceeded,
 } from "@/lib/practice-voice-challenge";
 import { applyIlePregameDifficultyPreset } from "@/lib/learn-pregame-settings";
 

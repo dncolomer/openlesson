@@ -16,7 +16,7 @@ import { DEFAULT_API_KEY_SCOPES, parseRequestedApiKeyScopes } from "@/lib/pow-ap
 import type { ApiKeyScope } from "@/lib/pow-api/types";
 
 const MAX_KEYS_PER_USER = 10;
-const DEFAULT_SCOPES: ApiKeyScope[] = DEFAULT_API_KEY_SCOPES;
+const _DEFAULT_SCOPES: ApiKeyScope[] = DEFAULT_API_KEY_SCOPES;
 const DEFAULT_RATE_LIMIT = 120;
 
 // ─── GET: List all API keys for the authenticated user ──────────────

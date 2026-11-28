@@ -66,7 +66,7 @@ describe("work-canvas command buttons actually mutate the board", () => {
     expect(applyLocal).not.toContain("scrollToContent");
     const guide = readFileSync(join(ROOT, "components/session-view/session-guide-panel.tsx"), "utf8");
     expect(guide).toContain("bridge.run(command.id)");
-    for (const command of ILE_WORK_CANVAS_COMMANDS) {
+    for (const _command of ILE_WORK_CANVAS_COMMANDS) {
       expect(guide).toContain(`data-session-command={command.id}`);
     }
   });

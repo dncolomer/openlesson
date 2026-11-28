@@ -85,7 +85,6 @@ export function CanvasPromptBar({
   viewModeEnabled,
   writeDictatedText,
   onDictateActive,
-  selectedCanvasElements,
   autoLayoutEnabled = false,
   onToggleAutoLayout,
   pointerActive = false,

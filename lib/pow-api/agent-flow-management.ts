@@ -3,7 +3,6 @@
  * as cookie `/api/dashboard/protocols`.
  */
 
-import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   acceptProtocolPublish,
   emptyProtocolDraft,
@@ -52,7 +51,6 @@ import {
   parseProtocolLaunchIdentity,
   verificationFlowLaunchPath,
   verificationFlowLaunchUrl,
-  verificationFlowPublicPath,
 } from "@/lib/verification-flow";
 import {
   getVerificationFlowById,

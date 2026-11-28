@@ -1,4 +1,3 @@
-import type { NextRequest } from "next/server";
 import type { ApiKeyScope } from "../types";
 import { DEFAULT_API_KEY_SCOPES } from "../scopes";
 

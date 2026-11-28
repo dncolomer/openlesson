@@ -13,7 +13,6 @@ import {
   emptyProductFlowDraft,
 } from "@/lib/product-flow";
 import { serializeFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import { OPTIONAL_FLOW_ENFORCED_CHANNELS } from "@/lib/flow-channels";
 
 const ROOT = join(__dirname, "../..");
 

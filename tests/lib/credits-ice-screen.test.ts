@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { InsufficientCreditsIceScreen } from "@/components/credits/InsufficientCreditsIceScreen";
 import {
-  INSUFFICIENT_CREDITS_COPY,
   insufficientCreditsPricingHref,
   insufficientCreditsRegisterHref,
   isBrowserNetworkFetchError,

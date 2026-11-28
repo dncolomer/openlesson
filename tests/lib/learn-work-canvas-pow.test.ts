@@ -10,7 +10,6 @@ import {
   convertToExcalidrawElements,
   emptyIleWorkCanvasScene,
   ILE_WORK_CANVAS_COMMANDS,
-  ileWorkCanvasQuickActionPrompt,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
 } from "@/lib/work-canvas";
@@ -60,7 +59,7 @@ function writeScratch(name: string, body: string) {
   writeFileSync(join(SCRATCH, name), body, "utf8");
 }
 
-function read(rel: string) {
+function _read(rel: string) {
   if (rel === "components/ExcalidrawCanvas.tsx") return readExcalidrawSurface();
   const path = join(ROOT, rel);
   expect(existsSync(path), `missing ${rel}`).toBe(true);

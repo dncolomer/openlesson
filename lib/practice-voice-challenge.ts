@@ -62,10 +62,10 @@ export const ILE_SILENCE_LOCK_MINUTES_LABEL = "Silence before a rest";
 export const ILE_SILENCE_LOCK_MINUTES_DESC =
   "Minutes of silence before the session locks. This cannot be turned off.";
 
-const SPEAK_OUT_LOUD = /speak(?:ing)? (?:your|my|their) thinking out loud/;
-const WHOLE_TIME = /(?:the )?whole time|all the time/;
-const RAW_SIGNAL = /raw thinking signal/;
-const BASELINE_ATTENTION = /baseline attention/;
+const _SPEAK_OUT_LOUD = /speak(?:ing)? (?:your|my|their) thinking out loud/;
+const _WHOLE_TIME = /(?:the )?whole time|all the time/;
+const _RAW_SIGNAL = /raw thinking signal/;
+const _BASELINE_ATTENTION = /baseline attention/;
 
 function normalizeChallengeTranscript(transcript: string): string {
   return transcript

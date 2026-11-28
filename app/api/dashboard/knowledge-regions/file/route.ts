@@ -9,7 +9,6 @@ import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-org
 import {
   getOrgScopedFileContentResponse,
   organizationIdFromSession,
-  organizationIdFromWorkspace,
 } from "@/lib/organization/org-xai-files";
 import { createAdminClient } from "@/lib/supabase/admin";
 

@@ -160,7 +160,7 @@ export async function POST(req: NextRequest) {
 
     const heliosReply = response.data;
     const canvasReply = canvasAsk ? ileSessionChatCanvasReply(String(heliosReply)) : null;
-    const proofOfWorkCount = 0;
+    const _proofOfWorkCount = 0;
 
     // Fail closed: when a TAP session is in play, PoW must be recorded or we error.
     if (access.tapSessionId) {

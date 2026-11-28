@@ -28,7 +28,7 @@ export function SectionHeading({
   eyebrow,
   title,
   id,
-  mark = true,
+  mark: _mark = true,
 }: {
   eyebrow: string;
   title: string;

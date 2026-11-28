@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   createFlowLink,
@@ -21,7 +20,7 @@ import {
 } from "@/lib/verification-flow-repository";
 import { knowledgeRegionPointKind } from "@/lib/knowledge-region-figure";
 
-const root = join(__dirname, "../..");
+const _root = join(__dirname, "../..");
 
 describe("flow link labels", () => {
   beforeEach(() => {

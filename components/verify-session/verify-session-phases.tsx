@@ -563,8 +563,8 @@ export function TapScorePhases(props: {
     verificationToken,
     entryQueryParams,
   });
-  const verificationTitle = verificationField.chapterTitle || "This topic";
-  const verificationBrief = verificationField.chapterBrief || "";
+  const _verificationTitle = verificationField.chapterTitle || "This topic";
+  const _verificationBrief = verificationField.chapterBrief || "";
   const verificationFieldKey = (tapSessionId || sessionId || verificationToken || "session").trim();
   const policyScore = policyScoreFromSnapshot(props.policyRef?.current);
 

@@ -5,10 +5,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SessionFieldLoader } from "@/components/session-view/session-field-gate";
 import {
-  formatPolicyScoreFigure,
-  SessionPolicyScoreResult,
-} from "@/components/session-view/session-policy-score-result";
-import {
   SessionPolicyProvider,
   useSessionMarkCanvasEffects,
 } from "@/components/session-view/session-policy-context";
@@ -41,7 +37,6 @@ import {
   sessionFieldLoadProgress,
 } from "@/lib/session-field-gate";
 import {
-  policyScoreFromSnapshot,
   policyScoreFromUnknown,
   scorePolicySequence,
   sessionPolicySnapshot,

@@ -2,7 +2,6 @@
  * TAP + TAP Learning desktop gate: smartphone detection + MobileBlockScreen wiring.
  */
 import { describe, expect, it } from "vitest";
-import { readSessionViewSurface } from "@/tests/helpers/surface-source";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {

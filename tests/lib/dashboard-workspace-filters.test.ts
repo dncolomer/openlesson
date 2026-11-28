@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readDashboardSurface } from "../helpers/surface-source";
 import {
   DASHBOARD_WORKSPACE_LIST_FILTERS,
   DASHBOARD_WORKSPACE_TYPE_FILTERS,

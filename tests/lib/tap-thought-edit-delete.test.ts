@@ -7,13 +7,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { emptyExerciseDualLists, stashExerciseSpeech } from "@/lib/exercise-tap";
-import { readTapScoreSurface } from "@/tests/helpers/surface-source";
 import {
-  TAP_IM_DONE_CONFIRM_BODY,
-  TAP_IM_DONE_CONFIRM_CANCEL,
-  TAP_IM_DONE_CONFIRM_CONFIRM,
-  TAP_IM_DONE_CONFIRM_TITLE,
-  TAP_SEE_EDIT_PREVIOUS_THOUGHTS_LABEL,
   applyTapExerciseThoughtDelete,
   applyTapExerciseThoughtEdit,
   applyTapThoughtLocalDelete,
@@ -35,7 +29,7 @@ function read(rel: string) {
   return readFileSync(path, "utf8");
 }
 
-function writeScratch(name: string, body: string) {
+function _writeScratch(name: string, body: string) {
   mkdirSync(SCRATCH, { recursive: true });
   writeFileSync(join(SCRATCH, name), body, "utf8");
 }

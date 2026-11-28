@@ -527,7 +527,7 @@ export function SessionDataCard({
     video: onEnableVideo,
     screen: onEnableScreen,
   };
-  const disable: Record<SessionDataTab, (() => void) | undefined> = {
+  const _disable: Record<SessionDataTab, (() => void) | undefined> = {
     audio: onDisableAudio,
     muse: onDisableMuse,
     video: onDisableVideo,

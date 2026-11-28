@@ -18,7 +18,6 @@ import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-proof-of-work-server";
 import { MCP_PROOF_OF_WORK_TOOL_CATALOG } from "@/lib/pow-api/mcp-proof-of-work-catalog";
 import {
   AGENT_TOOL_SURFACE,
-  PLAN_GATE_ERROR_CODE,
   agentToolNames,
 } from "@/lib/pow-api/agent-tool-surface";
 import {
@@ -27,7 +26,6 @@ import {
   TAP_LINK_MIN_MINUTES,
   normalizeTapLinkMinutes,
 } from "@/lib/pow-api/tap-link-config";
-import { toErrorCode } from "@/lib/pow-api/types";
 
 const ROOT = join(__dirname, "../..");
 
@@ -51,11 +49,11 @@ describe("lib/pow-api package path (renamed from agent-v2)", () => {
   });
 });
 
-function collectRouteTs(dir: string, acc: string[] = []): string[] {
+function _collectRouteTs(dir: string, acc: string[] = []): string[] {
   if (!existsSync(dir)) return acc;
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) collectRouteTs(p, acc);
+    if (statSync(p).isDirectory()) _collectRouteTs(p, acc);
     else if (name === "route.ts") acc.push(p);
   }
   return acc;

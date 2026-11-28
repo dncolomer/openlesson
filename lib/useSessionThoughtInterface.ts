@@ -109,7 +109,7 @@ function normalize(text: string) {
 }
 
 /** Errors that end a turn but should not surface as permanent mic failures. */
-const BENIGN_SPEECH_RECOGNITION_ERRORS = new Set(["aborted", "no-speech"]);
+const _BENIGN_SPEECH_RECOGNITION_ERRORS = new Set(["aborted", "no-speech"]);
 
 /** Chrome often ends a long session with `network`. Back off instead of a 280ms loop. */
 const TRANSIENT_SPEECH_RECOGNITION_ERRORS = new Set(["network", "aborted", "no-speech"]);
@@ -593,7 +593,7 @@ export function useSessionThoughtInterface({
     restartLiveSpeechRecognition(speechBindings);
   }, [speechBindings]);
 
-  function clearTranscriptionBuffers() {
+  function _clearTranscriptionBuffers() {
     clearTranscriptionDisplay();
     restartSpeechRecognitionSession();
   }
@@ -603,7 +603,7 @@ export function useSessionThoughtInterface({
     speechResultsLengthRef.current = 0;
   }
 
-  function speechResultStartIndex(event: SpeechRecognitionEventLike) {
+  function _speechResultStartIndex(event: SpeechRecognitionEventLike) {
     const consumed = consumedResultsIndexRef.current;
     const { resultIndex, results } = event;
     const sessionReset =
@@ -613,7 +613,7 @@ export function useSessionThoughtInterface({
     return Math.max(resultIndex, consumedResultsIndexRef.current);
   }
 
-  function flushFinalBuffer() {
+  function _flushFinalBuffer() {
     const text = normalize(finalBufferRef.current.join(" "));
     finalBufferRef.current = [];
     crystallizableTextRef.current = "";

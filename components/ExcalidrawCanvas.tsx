@@ -172,7 +172,6 @@ export interface ExcalidrawCanvasProps {
  * XAI apply, and center-on-open stay one implementation.
  */
 export function ExcalidrawCanvas({
-  initialData,
   initialSceneData,
   onCanvasChange,
   onSceneChange,

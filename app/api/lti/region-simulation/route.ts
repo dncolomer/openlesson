@@ -60,7 +60,7 @@ async function realSessionCountForFlow(input: {
   return results.filter((row) => row.source !== "skill" || Boolean(row.identity)).length;
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const auth = await requireInstructorOwner();
     if ("error" in auth) return auth.error;

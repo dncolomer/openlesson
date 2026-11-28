@@ -12,7 +12,6 @@ import {
   ILE_SUBMIT_SELECTION_LABEL,
   beginEditSelectedThoughts,
   combineSelectedThoughtText,
-  openOlderThoughtsSurface,
   selectLastStashedThought,
   submitEditedThoughtSelection,
   submitLastStashedThought,

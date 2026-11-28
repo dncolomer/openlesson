@@ -10,7 +10,7 @@ import {
   flushPendingLaserGesture,
   type LaserStroke,
 } from "@/lib/work-canvas-laser-gestures";
-import { recordCommandAttempt, recordLaserStroke } from "@/lib/behavior-capture-house";
+import { recordLaserStroke } from "@/lib/behavior-capture-house";
 
 type LaserPointerPayload = {
   pointer: { x: number; y: number; tool: "pointer" | "laser" };

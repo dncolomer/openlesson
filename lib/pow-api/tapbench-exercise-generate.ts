@@ -24,7 +24,6 @@ import {
 import { singleDrillWarmupPrompt } from "@/lib/exercise-tap";
 import {
   buildDomainExerciseAuthorSystemPrompt,
-  buildTapbenchExerciseFallback,
   ensureExercisePrefix,
   isInventYourOwnExerciseMeta,
   isLowQualityTapbenchExercise,

@@ -26,7 +26,6 @@ export type DashboardUsageTabProps = {
 export function DashboardUsageTab({
     handleXaiPeriodChange,
     loadingUsage,
-    planDisplayName,
     planPriceLabel,
     setDashboardTab,
     t,

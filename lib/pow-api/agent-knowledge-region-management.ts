@@ -33,7 +33,6 @@ import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import {
   getOrgScopedFileContentResponse,
   organizationIdFromUser,
-  organizationIdFromWorkspace,
 } from "@/lib/organization/org-xai-files";
 import { loadOpenRouterApiKeyForOwnerUser } from "@/lib/organization/org-backend-runtime";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";

@@ -4,7 +4,6 @@
  */
 import {
   normalizeProofOfWorkType,
-  type WorkspaceProofOfWorkType,
 } from "@/lib/pow-api/proof-of-work";
 import { isExcludedFromSnapshotPoW } from "@/lib/pow-api/pow-quality";
 import { ILE_TRACE_TOOL_NAME } from "@/lib/learn-thought-traces";

@@ -53,7 +53,7 @@ function CheckoutButton({
 }
 
 function PricingPageContent() {
-  const { user, needsPlan, loadingPlan, handleCheckout, currentPlan } = usePricingCheckout();
+  const { user, needsPlan, loadingPlan, handleCheckout } = usePricingCheckout();
 
   return (
     <main

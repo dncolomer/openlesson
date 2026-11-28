@@ -23,7 +23,6 @@ import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
   hydrateSessionBranchModel,
   type SessionBranchModel,
-  type SessionBranchStatus,
 } from "@/lib/session-branch-model";
 
 import {

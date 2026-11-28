@@ -143,7 +143,7 @@ export default async function PrivateTapSessionPage({ params, searchParams, flow
     assignedUserId: (session.assigned_user_id as string | null) ?? null,
   });
 
-  const shell = resolveTapShellFromSession({
+  const _shell = resolveTapShellFromSession({
     interaction_kind: session.interaction_kind,
     session_shell: session.session_shell,
     entry_query_params: session.entry_query_params,

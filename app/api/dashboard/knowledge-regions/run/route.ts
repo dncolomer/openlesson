@@ -22,7 +22,7 @@ import {
   type DataStudioInspectPayload,
 } from "@/lib/knowledge-region-view";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
-import { getOrgScopedFileContentResponse, organizationIdFromUser, organizationIdFromWorkspace } from "@/lib/organization/org-xai-files";
+import { getOrgScopedFileContentResponse, organizationIdFromUser } from "@/lib/organization/org-xai-files";
 import { applyProofOfWorkRunIdFilter } from "@/lib/region-simulation-persist";
 import { createAdminClient } from "@/lib/supabase/admin";
 

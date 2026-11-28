@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { readDashboardSurface, readRepo } from "../helpers/surface-source";
 import {
   dashboardKnowledgeRegionCreateHref,
   dashboardKnowledgeRegionHref,
@@ -9,7 +6,6 @@ import {
 } from "@/lib/dashboard-knowledge-regions";
 import {
   knowledgeRegionCreateOffersFlowSelect,
-  productFlowNewPath,
   productRegionEditPath,
   productRegionNewPath,
   productRegionPagePath,

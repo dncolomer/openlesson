@@ -233,7 +233,7 @@ export function TapScoreClient({
   const [workspaceTitle] = useState(initialSession?.workspaceTitle || "Workspace");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [thoughts, setThoughts] = useState<Thought[]>([]);
-  const [interimText, setInterimText] = useState("");
+  const [_interimText, setInterimText] = useState("");
   const [crystallizableText, setCrystallizableText] = useState("");
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
@@ -303,7 +303,7 @@ export function TapScoreClient({
 
   const isTranscriptionActiveRef = useRef(false);
 
-  const getFormingThought = useCallback(
+  const _getFormingThought = useCallback(
     () => ({
       hasPendingTranscription: Boolean(normalize(crystallizableTextRef.current)),
       isTranscriptionActive: isTranscriptionActiveRef.current,

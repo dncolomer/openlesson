@@ -3,13 +3,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readDashboardSurface, readRepo } from "../helpers/surface-source";
 import {
-  FREE_DASHBOARD_TAB_IDS,
   FREE_WEEKLY_SESSION_LIMIT,
-  canStartFreeSession,
   clampDashboardTabForAccess,
   dashboardNavGroupsForAccess,
-  formatFreeWeekReset,
-  freeWeeklySessionLimitMessage,
   isFreeTierAllowedPath,
   isPaidOnlyWorkspaceKind,
   presentFreeWeeklySessionQuota,

@@ -86,7 +86,7 @@ describe("pitch-web HTML presenter", () => {
   });
 
   it("does not enforce legacy subscription redirects in middleware", () => {
-    const middleware = read("middleware.ts");
+    const middleware = read("proxy.ts");
     expect(middleware).not.toContain("/pricing?required=1");
     expect(PITCH_WEB_PATH.startsWith("/pitch")).toBe(true);
   });

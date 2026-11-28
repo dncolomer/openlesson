@@ -43,7 +43,7 @@ describe("flow-named session URLs", () => {
     const nextConfig = read("next.config.ts");
     expect(nextConfig).not.toContain("/tap/session/:token");
     expect(nextConfig).not.toContain("/calibrate/session/:token");
-    const mw = read("middleware.ts");
+    const mw = read("proxy.ts");
     expect(mw).not.toContain('"/calibrate/session"');
     expect(mw).not.toContain('"/tap/session"');
     expect(mw).toContain('"/verify/session"');

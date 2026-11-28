@@ -72,7 +72,7 @@ describe("free tier dashboard and paths", () => {
 
 describe("free tier surfaces", () => {
   it("opens Free signup, dashboard, and weekly session gates", () => {
-    const middleware = readRepo("middleware.ts");
+    const middleware = readRepo("proxy.ts");
     expect(middleware).toContain("isFreeTierAllowedPath");
     expect(middleware).not.toContain("Paid checkout (session_id) or organization invite signup only.");
     expect(middleware).toContain('new URL("/dashboard", request.url)');

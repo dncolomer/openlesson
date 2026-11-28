@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/observability/logger";
 import { jsonError } from "@/lib/api-error-envelope";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe/client";
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
 
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!webhookSecret) {
-    console.error("STRIPE_WEBHOOK_SECRET is not configured");
+    logger.error("stripe.webhook.secret_missing");
     return jsonError(500, "Webhook not configured");
   }
 
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
   try {
     event = getStripe().webhooks.constructEvent(body, signature, webhookSecret);
   } catch (err) {
-    console.error("Webhook signature verification failed:", err);
+    logger.warn("stripe.webhook.signature_invalid", { err });
     return jsonError(400, "Invalid signature");
   }
 
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
       const priceType = session.metadata?.price_type || "";
 
       if (!isCreditPackSkuId(priceType)) {
-        console.info("Ignoring non-credit-pack Stripe checkout:", session.id, priceType);
+        logger.info("stripe.webhook.ignored_non_credit_checkout", { sessionId: session.id, priceType });
         return NextResponse.json({ received: true });
       }
 
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error("Webhook processing error:", error);
+    logger.error("stripe.webhook.processing_failed", { error });
     return jsonError(500, "Webhook processing failed");
   }
 }

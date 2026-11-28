@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/observability/logger";
 import { jsonError } from "@/lib/api-error-envelope";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
@@ -113,7 +114,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ speech: row, interruption: null }, { status: 201 });
   } catch (error) {
-    console.error("[workspace-tap-score/speech] Error:", error);
+    logger.error("verify.session.speech.error", { error });
     const message = error instanceof Error ? error.message : "Internal server error";
     return jsonError(500, message);
   }

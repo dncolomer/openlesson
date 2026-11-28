@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/observability/logger";
 import { jsonError } from "@/lib/api-error-envelope";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
 import {
@@ -142,7 +143,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ trace: row, interruption: null }, { status: 201 });
   } catch (error) {
-    console.error("[workspace-tap-score/trace] Error:", error);
+    logger.error("verify.session.trace.error", { error });
     const message = error instanceof Error ? error.message : "Internal server error";
     return jsonError(500, message);
   }

@@ -3,15 +3,22 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isFreeTierAllowedPath } from "@/lib/free-tier";
 
 export async function proxy(request: NextRequest) {
+  const requestId = request.headers.get("x-request-id")?.trim() || crypto.randomUUID();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-request-id", requestId);
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   // Skip middleware if Supabase is not configured
   if (!supabaseUrl || !supabaseAnonKey) {
-    return NextResponse.next();
+    const res = NextResponse.next({ request: { headers: requestHeaders } });
+    res.headers.set("x-request-id", requestId);
+    return res;
   }
 
-  let supabaseResponse = NextResponse.next({ request });
+  let supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } });
+  supabaseResponse.headers.set("x-request-id", requestId);
 
   const supabase = createServerClient(
     supabaseUrl,
@@ -25,7 +32,8 @@ export async function proxy(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
-          supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } });
+          supabaseResponse.headers.set("x-request-id", requestId);
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           );

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { sessionGuestTokensFromBody } from "@/lib/api/require-auth";
 
 const ROOT = join(__dirname, "../..");
 
@@ -27,13 +26,5 @@ describe("session-scoped PoW and embeddings", () => {
     const embedClient = read("lib/flow-embedding-client.ts");
     expect(embedClient).toContain("/api/session/embed");
     expect(embedClient).not.toContain("/api/workspace/flow-embeddings");
-  });
-
-  it("extracts guest tokens cleanly without AYCL token", () => {
-    expect(sessionGuestTokensFromBody({ ayclToken: "legacy", ileToken: "t1", solveToken: "s1" })).toEqual({
-      ayclToken: null,
-      ileToken: "t1",
-      solveToken: "s1",
-    });
   });
 });

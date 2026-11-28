@@ -26,7 +26,6 @@ import {
   startBillableFlowSession,
   unmeteredCreateLeavesBalance,
 } from "@/lib/credits";
-import { billedUserIdForIleLinkSession } from "@/lib/learn-link-auth";
 
 describe("credit constants", () => {
   it("ships a positive starter grant and a positive per-session cost", () => {
@@ -191,30 +190,6 @@ describe("guest vs signed-in billed account", () => {
     expect((await store.load("runner-1")).balance).toBe(STARTER_CREDIT_GRANT);
   });
 
-  it("bills the owner for an anonymous Learn-link start and the runner when signed in", () => {
-    expect(
-      billedUserIdForIleLinkSession({
-        assignedUserId: null,
-        cookieRunnerUserId: null,
-        ownerUserId: "owner-1",
-      }),
-    ).toBe("owner-1");
-    expect(
-      billedUserIdForIleLinkSession({
-        assignedUserId: null,
-        cookieRunnerUserId: "runner-1",
-        ownerUserId: "owner-1",
-      }),
-    ).toBe("runner-1");
-    expect(
-      billedUserIdForIleLinkSession({
-        assignedUserId: "assigned-1",
-        cookieRunnerUserId: "runner-1",
-        ownerUserId: "owner-1",
-      }),
-    ).toBe("assigned-1");
-  });
-
   it("bills the signed-in runner when they have an account", async () => {
     expect(
       billedUserIdForSession({ runnerUserId: "runner-1", ownerUserId: "owner-1" }),
@@ -240,17 +215,12 @@ describe("session-start routes debit shipped credits", () => {
   it("wires verification starts onto the debit helper", () => {
     const root = join(__dirname, "../..");
     const files = [
-      "lib/learn-link-auth.ts",
       "lib/verification-flow-repository.ts",
     ];
     for (const rel of files) {
       const src = readFileSync(join(root, rel), "utf8");
       expect(src).toMatch(/rejectIfInsufficientSessionCredits|debitClaimedFlowSession/);
     }
-    const learnLink = readFileSync(join(root, "lib/learn-link-auth.ts"), "utf8");
-    expect(learnLink).toContain("debitClaimedFlowSession");
-    expect(learnLink).toContain("refundClaimedFlowSession");
-    expect(learnLink).toContain("billedUserIdForIleLinkSession");
     const startFlow = readFileSync(join(root, "lib/credits/claim-charge.ts"), "utf8");
     expect(startFlow).toContain("chargeFlowSessionOrThrow");
     const supabaseStore = readFileSync(join(root, "lib/credits/supabase-store.ts"), "utf8");

@@ -9,7 +9,6 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getVerificationFlowById } from "@/lib/verification-flow-repository";
-import { resolveIleLinkSessionAccess } from "@/lib/learn-link-auth";
 import { resolveTapSessionAccess } from "@/lib/tap-score-session-auth";
 import { entryQueryParamsFromBody, type EntryQueryParams } from "@/lib/guest-link-access";
 import {
@@ -126,49 +125,9 @@ export async function requireSessionProofAccess(
 ): Promise<SessionProofAccess | NextResponse> {
   const sessionId = text(input.sessionId) || null;
   const tapSessionId = text(input.tapSessionId) || null;
-  const ileToken = text(input.ileToken);
   const privateToken = text(input.privateToken);
   const requestedWorkspaceId = text(input.workspaceId);
   const entryQueryParams = input.entryQueryParams ?? {};
-
-  if (ileToken) {
-    if (!sessionId) return jsonError(400, "sessionId is required");
-    const ile = await resolveIleLinkSessionAccess(ileToken, sessionId, entryQueryParams);
-    if ("error" in ile) return jsonError(ile.status, ile.error);
-    const workspaceId = isProofWorkspaceId(ile.workspaceId) ? ile.workspaceId : null;
-    const participantUserId = ile.assignedUserId;
-    const participantGuestUserId = ile.assignedUserId ? null : ile.guestUserId;
-    if (!participantUserId && !participantGuestUserId) {
-      return jsonError(500, "Learn guest participant is not provisioned", "guest_missing");
-    }
-    const ownerUserId = text(ile.ownerUserId);
-    const billingUserId = ownerUserId || participantUserId;
-    if (!billingUserId) return jsonError(500, "Workspace owner is missing");
-    const workspace = await loadBillingWorkspaceForProof(ile.supabase, {
-      workspaceId,
-      ownerUserId,
-      organizationId: null,
-    });
-    return {
-      supabase: ile.supabase,
-      auth: authFromParticipant({
-        userId: participantUserId,
-        guestUserId: participantGuestUserId,
-        organizationId: workspace.organization_id,
-        keyId: "ile-link",
-      }),
-      billingUserId,
-      ownerUserId: ownerUserId || billingUserId,
-      workspace: { ...workspace, user_id: workspace.user_id || ownerUserId },
-      workspaceId,
-      sessionId,
-      tapSessionId: null,
-      flowKind: "learn",
-      flowId: null,
-      identity: null,
-      ileLinkId: ile.linkId,
-    };
-  }
 
   if (privateToken || tapSessionId) {
     const access = await resolveTapSessionAccess({

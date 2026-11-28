@@ -66,9 +66,6 @@ export async function POST(request: NextRequest) {
       if ("error" in access) return jsonError(access.status, access.error);
     } else {
       const auth = await guardSessionRoute(plan.sessionId, {
-        ayclToken: null,
-        ileToken: null,
-        solveToken: null,
         requireSessionId: true,
       });
       if (!auth.ok) return auth.response;

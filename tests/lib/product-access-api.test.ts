@@ -17,11 +17,6 @@ vi.mock("@/lib/supabase/admin", () => ({
   })),
 }));
 
-vi.mock("@/lib/aycl-session-auth", () => ({
-  resolveAyclAccess: vi.fn(),
-  resolveAyclSessionAccess: vi.fn(),
-}));
-
 import {
   classifyApiErrorEnvelope,
   errorMessageFromBody,

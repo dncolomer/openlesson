@@ -15,10 +15,6 @@ import {
   PROTOCOL_API_BASE,
   type PublicAgentApiFamily,
 } from "@/lib/api/agent-api-paths";
-import {
-  agentToolFeature,
-  workspaceSupportsFeature,
-} from "@/lib/workspace-capabilities";
 import type { ApiKeyScope } from "./types";
 
 export type AgentToolSurfaceEntry = {
@@ -262,12 +258,8 @@ export function isKnowledgeLinkMintToolName(name: string): boolean {
   return (KNOWLEDGE_LINK_MINT_TOOL_NAMES as readonly string[]).includes(name);
 }
 
-export function agentToolSurfaceForWorkspace(kind: unknown): AgentToolSurfaceEntry[] {
-  return AGENT_TOOL_SURFACE.filter((tool) => {
-    const feature = agentToolFeature(tool.name);
-    if (!feature) return true;
-    return workspaceSupportsFeature(kind, feature);
-  });
+export function agentToolSurfaceForWorkspace(_kind?: unknown): AgentToolSurfaceEntry[] {
+  return [...AGENT_TOOL_SURFACE];
 }
 
 export function skillDocumentedToolsForWorkspace(kind: unknown): AgentToolSurfaceEntry[] {

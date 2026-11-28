@@ -9,10 +9,12 @@ import {
   uploadOrganizationLogo,
 } from "@/lib/organization/upload-logo";
 import { presentOrganizationRow } from "@/lib/organization/org-backends";
+import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import {
   listOrganizationMemberIds,
   listOrganizationMemberRows,
   upsertOrganizationMembership,
+  userIsOrgAdminForOrganization,
 } from "@/lib/organization/membership-store";
 
 export const runtime = "nodejs";
@@ -22,39 +24,40 @@ function getAdminClient() {
 }
 
 // GET /api/organization - Get current user's organization details
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const { user, supabase } = auth;
+    const { user } = auth;
 
-    // Get user's profile with organization
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("organization_id, is_org_admin")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !profile) {
-      return jsonError(404, "Profile not found");
-    }
-
-    if (!profile.organization_id) {
+    const resolved = await resolveDashboardOrganizationId({
+      req,
+      userId: user.id,
+      email: user.email,
+    });
+    if (!resolved.ok) return resolved.response;
+    const organizationId = resolved.organizationId;
+    if (!organizationId) {
       return NextResponse.json({ organization: null, is_org_admin: false });
     }
 
     const adminClient = getAdminClient();
 
-    // Get organization
     const { data: organization, error: orgError } = await adminClient
       .from("organizations")
       .select("*")
-      .eq("id", profile.organization_id)
+      .eq("id", organizationId)
       .single();
 
     if (orgError || !organization) {
       return jsonError(404, "Organization not found");
     }
+
+    const isOrgAdmin = await userIsOrgAdminForOrganization(adminClient, {
+      userId: user.id,
+      organizationId,
+      email: user.email,
+    });
 
     // Get members if user is org admin
     let members: Array<{
@@ -82,10 +85,10 @@ export async function GET() {
       created_at: string;
     }> = [];
 
-    if (profile.is_org_admin) {
+    if (isOrgAdmin) {
       const memberRows = await listOrganizationMemberRows(
         adminClient,
-        profile.organization_id,
+        organizationId,
       );
       const memberIds = memberRows.map((row) => row.userId);
       const adminByUserId = new Map(
@@ -131,7 +134,7 @@ export async function GET() {
       const { data: invitesData } = await adminClient
         .from("organization_invites")
         .select("id, token, used_by, used_at, created_at")
-        .eq("organization_id", profile.organization_id)
+        .eq("organization_id", organizationId)
         .order("created_at", { ascending: false });
 
       invites = invitesData || [];
@@ -139,7 +142,7 @@ export async function GET() {
       const { data: guestData } = await adminClient
         .from("organization_guest_users")
         .select("id, email, status, claimed_by_user_id, claimed_at, created_at")
-        .eq("organization_id", profile.organization_id)
+        .eq("organization_id", organizationId)
         .order("created_at", { ascending: false });
 
       guests = guestData || [];
@@ -152,7 +155,7 @@ export async function GET() {
     return NextResponse.json({
       organization: publicOrganization,
       backends: publicOrganization.backends,
-      is_org_admin: profile.is_org_admin,
+      is_org_admin: isOrgAdmin,
       members,
       invites,
       guests,

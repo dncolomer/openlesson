@@ -26,7 +26,9 @@ export async function resolveDashboardOrganizationId(input: {
   const requested = parseOrganizationIdFromRequest(input.req, input.body);
   const fallback = requested
     ? null
-    : await loadActiveOrganizationId(admin, input.userId);
+    : await loadActiveOrganizationId(admin, input.userId, {
+        email: input.email,
+      });
   const organizationId = requested || fallback;
   if (!organizationId) return { ok: true, organizationId: null };
   try {

@@ -81,6 +81,9 @@ describe("organization request targeting", () => {
     expect(readRepo("app/api/dashboard/api-keys/route.ts")).toContain(
       "resolveDashboardOrganizationId",
     );
+    expect(readRepo("app/api/organization/route.ts")).toContain(
+      "resolveDashboardOrganizationId",
+    );
     expect(readRepo("app/api/dashboard/protocols/files/route.ts")).toContain(
       "resolveDashboardOrganizationId",
     );

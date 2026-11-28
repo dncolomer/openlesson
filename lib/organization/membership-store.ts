@@ -33,6 +33,7 @@ function presentMembership(
 export async function loadActiveOrganizationId(
   admin: SupabaseClient,
   userId: string,
+  options?: { email?: string | null },
 ): Promise<string | null> {
   const id = String(userId || "").trim();
   if (!id) return null;
@@ -43,7 +44,17 @@ export async function loadActiveOrganizationId(
     .maybeSingle();
   if (error || !data) return null;
   const organizationId = String(data.organization_id || "").trim();
-  return organizationId || null;
+  if (organizationId) return organizationId;
+
+  const memberships = await listOrganizationMemberships(admin, id, options);
+  const fallback = memberships[0]?.organizationId ?? null;
+  if (!fallback) return null;
+  try {
+    await switchActiveOrganization(admin, id, fallback, options);
+  } catch (err) {
+    console.error("[organization] failed to persist active organization fallback:", err);
+  }
+  return fallback;
 }
 
 /** True when the user is a member, the active profile org, or a platform admin. */

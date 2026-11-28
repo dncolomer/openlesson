@@ -9,6 +9,7 @@ import {
   fileToAestheticPayload,
   validateAestheticFile,
 } from "@/lib/organization/custom-aesthetics-client";
+import { withOrganizationId } from "@/lib/organization/active-organization-client";
 import { ORGANIZATION_SWITCHED_EVENT } from "@/lib/organization/membership";
 import {
   applyProtocolStylePreset,
@@ -134,7 +135,7 @@ export function useOrgProtocolStyle() {
         return;
       }
 
-      const res = await fetch("/api/organization");
+      const res = await fetch(withOrganizationId("/api/organization"));
       const data = await res.json();
 
       if (!res.ok) {
@@ -154,7 +155,7 @@ export function useOrgProtocolStyle() {
         return;
       }
 
-      const listed = await fetch("/api/organization/protocol-settings");
+      const listed = await fetch(withOrganizationId("/api/organization/protocol-settings"));
       const listedBody = await listed.json().catch(() => ({}));
       if (!listed.ok) {
         const fallback = parseSessionSidebarStyle(data.organization?.sidebar_style);

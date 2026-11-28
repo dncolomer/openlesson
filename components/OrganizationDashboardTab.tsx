@@ -116,7 +116,7 @@ export function OrganizationDashboardTab() {
 
       setCurrentUserId(user.id);
 
-      const res = await fetch("/api/organization");
+      const res = await fetch(withOrganizationId("/api/organization"));
       const data = await res.json();
 
       if (!res.ok) {

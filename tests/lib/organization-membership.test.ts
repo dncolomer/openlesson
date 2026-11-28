@@ -120,6 +120,9 @@ describe("organization membership", () => {
 
     const orgRoute = readRepo("app/api/organization/route.ts");
     expect(orgRoute).toContain("listOrganizationMemberRows");
+    expect(orgRoute).toContain("resolveDashboardOrganizationId");
+    expect(orgRoute).toContain("userIsOrgAdminForOrganization");
+    expect(orgRoute).toContain("export async function GET(req: NextRequest)");
     expect(orgRoute).not.toContain(
       "You already belong to a multi-member organization. Leave it before creating another.",
     );
@@ -134,6 +137,9 @@ describe("organization membership", () => {
 
     const store = readRepo("lib/organization/membership-store.ts");
     expect(store).toContain("export async function setOrganizationMemberRole");
+    expect(store).toContain("export async function loadActiveOrganizationId");
+    expect(store).toContain("listOrganizationMemberships");
+    expect(store).toContain("switchActiveOrganization");
 
     const orgTab = [
       readRepo("components/OrganizationDashboardTab.tsx"),
@@ -168,6 +174,12 @@ describe("organization membership", () => {
     );
     expect(readRepo("components/OrganizationDashboardTab.tsx")).toContain(
       "ORGANIZATION_SWITCHED_EVENT",
+    );
+    expect(readRepo("components/OrganizationDashboardTab.tsx")).toContain(
+      'withOrganizationId("/api/organization")',
+    );
+    expect(readRepo("components/organization/use-org-protocol-style.ts")).toContain(
+      'withOrganizationId("/api/organization")',
     );
     expect(ORGANIZATION_SWITCHED_EVENT).toBe("openlesson:organization-switched");
 

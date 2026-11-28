@@ -14,10 +14,9 @@ function deriveKey(secret: string): Buffer {
  * Never prefer service role when a dedicated secret is configured.
  */
 export function resolveSealSecrets(): string[] {
-  const dedicated = [
-    process.env.XAI_ORG_KEY_ENCRYPTION_SECRET,
-    process.env.ORG_SECRETS_ENCRYPTION_KEY,
-  ].filter((s): s is string => typeof s === "string" && s.length > 0);
+  const dedicated = [process.env.ORG_SECRETS_ENCRYPTION_KEY].filter(
+    (s): s is string => typeof s === "string" && s.length > 0,
+  );
 
   // Deduplicate while preserving order
   const seen = new Set<string>();
@@ -41,7 +40,7 @@ function getSealSecret(): string {
   const secrets = resolveSealSecrets();
   if (secrets.length === 0) {
     throw new Error(
-      "Missing encryption secret: set XAI_ORG_KEY_ENCRYPTION_SECRET (or ORG_SECRETS_ENCRYPTION_KEY)"
+      "Missing encryption secret: set ORG_SECRETS_ENCRYPTION_KEY"
     );
   }
   return secrets[0];
@@ -72,7 +71,7 @@ export function openSealedString(sealed: string, secret?: string): string {
   const secrets = resolveSealSecrets();
   if (secrets.length === 0) {
     throw new Error(
-      "Missing encryption secret: set XAI_ORG_KEY_ENCRYPTION_SECRET (or ORG_SECRETS_ENCRYPTION_KEY)"
+      "Missing encryption secret: set ORG_SECRETS_ENCRYPTION_KEY"
     );
   }
 

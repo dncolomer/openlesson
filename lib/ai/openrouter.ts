@@ -118,14 +118,15 @@ export function openRouterJobMaxUsd(): number {
 let warnedHashSecretFallback = false;
 
 function openRouterHashSecret(): string {
-  const dedicated = [
-    process.env.XAI_ORG_KEY_ENCRYPTION_SECRET,
-    process.env.ORG_SECRETS_ENCRYPTION_KEY,
-  ].find((value) => typeof value === "string" && value.trim());
+  const dedicated =
+    typeof process.env.ORG_SECRETS_ENCRYPTION_KEY === "string" &&
+    process.env.ORG_SECRETS_ENCRYPTION_KEY.trim()
+      ? process.env.ORG_SECRETS_ENCRYPTION_KEY.trim()
+      : "";
   if (!dedicated && process.env.NODE_ENV === "production" && !warnedHashSecretFallback) {
     warnedHashSecretFallback = true;
     console.warn(
-      "[openrouter] XAI_ORG_KEY_ENCRYPTION_SECRET / ORG_SECRETS_ENCRYPTION_KEY unset; using fallback user hash secret.",
+      "[openrouter] ORG_SECRETS_ENCRYPTION_KEY unset; using fallback user hash secret.",
     );
   }
   return String(dedicated || "openlesson").slice(0, 32);

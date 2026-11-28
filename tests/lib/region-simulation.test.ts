@@ -280,7 +280,6 @@ describe("region simulation", () => {
     const route = read("app/api/dashboard/region-simulation/route.ts");
     expect(route).toContain("customStrategies: body.customStrategies");
     expect(route).toContain("parseSimulationStrategies");
-    expect(route).toContain("runRegionSimulation");
     expect(route).toContain("enqueueRegionSimulation");
     expect(route).toContain("defaultChecked: AI_USE_DEFAULT_CHECKED");
     expect(route).toContain("requireAuthenticatedUser");
@@ -319,19 +318,8 @@ describe("region simulation", () => {
     expect(REGION_SIMULATION_FINISHED_WITHOUT_REGION).toBe("Simulation finished without a region");
   });
 
-  it("enables durable simulation jobs in production unless REGION_SIM_JOBS=0", () => {
-    const previous = process.env.REGION_SIM_JOBS;
-    delete process.env.REGION_SIM_JOBS;
-    expect(regionSimulationJobsEnabled()).toBe(process.env.NODE_ENV === "production");
-    process.env.REGION_SIM_JOBS = "1";
+  it("always enables durable simulation jobs and canvas-faithful exploration", () => {
     expect(regionSimulationJobsEnabled()).toBe(true);
-    process.env.REGION_SIM_JOBS = "0";
-    expect(regionSimulationJobsEnabled()).toBe(false);
-    if (previous === undefined) delete process.env.REGION_SIM_JOBS;
-    else process.env.REGION_SIM_JOBS = previous;
-    const flags = read("lib/region-simulation-flags.ts");
-    expect(flags).toContain('process.env.NODE_ENV === "production"');
-    expect(flags).toContain('process.env.REGION_SIM_JOBS === "0"');
     expect(read("lib/region-simulation-jobs.ts")).toContain("await refreshAfterTick(job)");
     expect(read("lib/region-simulation-jobs.ts")).not.toContain("/* next tick retries */");
     const persist = read("lib/region-simulation-run.ts");
@@ -810,7 +798,7 @@ describe("region simulation", () => {
       "deleteFlowEmbeddings",
     );
     expect(read("app/api/dashboard/knowledge-regions/[id]/simulation/route.ts")).toContain(
-      "addRegionSimulationSamples",
+      "enqueueRegionSimulation",
     );
     expect(read("app/api/dashboard/knowledge-regions/[id]/simulation/route.ts")).not.toContain(
       "removeRegionSimulationSamples",

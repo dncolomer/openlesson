@@ -17,17 +17,13 @@ import {
   parseSimulationStrategiesWithRecovered,
   regionSimulationFlowIds,
 } from "@/lib/region-simulation";
-import {
-  addRegionSimulationSamples,
-  problemsForSimulationFlow,
-} from "@/lib/region-simulation-run";
+import { problemsForSimulationFlow } from "@/lib/region-simulation-run";
 import { clampSamplesPerAiUse, parseAiUseCatalogIds } from "@/lib/region-simulation-ai-use-catalog";
 import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
 import {
   loadOpenRouterApiKeyForOrganization,
   loadOpenRouterApiKeyForOwnerUser,
 } from "@/lib/organization/org-backend-runtime";
-import { regionSimulationJobsEnabled } from "@/lib/region-simulation-flags";
 import {
   enqueueRegionSimulation,
   jobsPublicPayload,
@@ -224,50 +220,37 @@ export async function POST(
       requestedFlowIds,
     });
     if (!flows.length) return jsonError(400, "Select at least one flow");
-    if (regionSimulationJobsEnabled()) {
-      if (strategies.length) {
-        const job = await enqueueRegionSimulation({
-          ownerUserId: loaded.regionOwnerUserId,
-          organizationId: loaded.organizationId,
-          family: "exploration",
-          name: loaded.name,
-          kind: "verification",
-          flows: aiUseCatalogIds.length ? flows.slice(0, 1) : flows,
-          strategies,
-          samplesPerStrategy: clampSamplesPerStrategy(body.samplesPerStrategy),
-          regionId: id,
-          followUp: aiUseCatalogIds.length
-            ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
-            : null,
-        });
-        const ticked = await tickRegionSimulationJob(job.id);
-        return NextResponse.json(jobsPublicPayload(ticked.job));
-      }
+    if (strategies.length) {
       const job = await enqueueRegionSimulation({
         ownerUserId: loaded.regionOwnerUserId,
         organizationId: loaded.organizationId,
-        family: "ai_use",
+        family: "exploration",
         name: loaded.name,
         kind: "verification",
-        flows: flows.slice(0, 1),
-        catalogIds: aiUseCatalogIds,
-        samplesPerAiUse,
+        flows: aiUseCatalogIds.length ? flows.slice(0, 1) : flows,
+        strategies,
+        samplesPerStrategy: clampSamplesPerStrategy(body.samplesPerStrategy),
         regionId: id,
+        followUp: aiUseCatalogIds.length
+          ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
+          : null,
       });
       const ticked = await tickRegionSimulationJob(job.id);
       return NextResponse.json(jobsPublicPayload(ticked.job));
     }
-    if (!strategies.length) return jsonError(400, "Select at least one exploration strategy");
-    const result = await addRegionSimulationSamples({
+    const job = await enqueueRegionSimulation({
       ownerUserId: loaded.regionOwnerUserId,
-      regionId: id,
+      organizationId: loaded.organizationId,
+      family: "ai_use",
       name: loaded.name,
       kind: "verification",
-      flows,
-      strategies,
-      samplesPerStrategy: clampSamplesPerStrategy(body.samplesPerStrategy),
+      flows: flows.slice(0, 1),
+      catalogIds: aiUseCatalogIds,
+      samplesPerAiUse,
+      regionId: id,
     });
-    return NextResponse.json(result);
+    const ticked = await tickRegionSimulationJob(job.id);
+    return NextResponse.json(jobsPublicPayload(ticked.job));
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to add simulated samples";

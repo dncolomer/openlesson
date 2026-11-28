@@ -29,7 +29,7 @@ describe("sealString / openSealedString", () => {
   });
 
   it("prefers dedicated secret over service role for sealing", () => {
-    process.env.XAI_ORG_KEY_ENCRYPTION_SECRET = "dedicated-secret-value";
+    process.env.ORG_SECRETS_ENCRYPTION_KEY = "dedicated-secret-value";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key-value";
     const secrets = resolveSealSecrets();
     expect(secrets[0]).toBe("dedicated-secret-value");
@@ -41,7 +41,7 @@ describe("sealString / openSealedString", () => {
   });
 
   it("opens legacy payloads sealed with service-role fallback when dedicated fails", () => {
-    process.env.XAI_ORG_KEY_ENCRYPTION_SECRET = "new-dedicated";
+    process.env.ORG_SECRETS_ENCRYPTION_KEY = "new-dedicated";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "legacy-service-role";
     const legacy = sealString("old-payload", "legacy-service-role");
     expect(openSealedString(legacy)).toBe("old-payload");

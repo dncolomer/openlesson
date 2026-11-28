@@ -36,8 +36,7 @@ import {
   loadOpenRouterApiKeyForOrganization,
   loadOpenRouterApiKeyForOwnerUser,
 } from "@/lib/organization/org-backend-runtime";
-import { regionSimulationJobsEnabled } from "@/lib/region-simulation-flags";
-import { problemsForSimulationFlow, runRegionSimulation } from "@/lib/region-simulation-run";
+import { problemsForSimulationFlow } from "@/lib/region-simulation-run";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import {
   getVerificationFlowById,
@@ -205,63 +204,26 @@ export async function POST(req: NextRequest) {
       flows.push(flow);
     }
 
-    if (regionSimulationJobsEnabled()) {
-      const job = await enqueueRegionSimulation({
-        ownerUserId: auth.user.id,
-        organizationId,
-        family: "exploration",
-        name,
-        kind: "verification",
-        flows,
-        strategies,
-        samplesPerStrategy,
-        includeHumanData,
-        followUp: aiUseCatalogIds.length
-          ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
-          : null,
-      });
-      const ticked = await tickRegionSimulationJob(job.id);
-      return NextResponse.json({
-        ...jobsPublicPayload(ticked.job),
-        explorationJobId: job.id,
-        aiUseJobId: ticked.followUpJobId,
-        pendingAiUseCatalogIds: aiUseCatalogIds,
-      });
-    }
-
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      async start(controller) {
-        const send = (payload: Record<string, unknown>) => {
-          controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
-        };
-        try {
-          const result = await runRegionSimulation({
-            ownerUserId: auth.user.id,
-            organizationId,
-            name,
-            kind: "verification",
-            flows,
-            strategies,
-            samplesPerStrategy,
-            includeHumanData,
-            onProgress: (progress) => send({ type: "progress", progress }),
-          });
-          send({ type: "result", ...result });
-          controller.close();
-        } catch (error) {
-          const message =
-            error instanceof Error ? error.message : "Failed to run simulation";
-          send({ type: "error", error: message });
-          controller.close();
-        }
-      },
+    const job = await enqueueRegionSimulation({
+      ownerUserId: auth.user.id,
+      organizationId,
+      family: "exploration",
+      name,
+      kind: "verification",
+      flows,
+      strategies,
+      samplesPerStrategy,
+      includeHumanData,
+      followUp: aiUseCatalogIds.length
+        ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
+        : null,
     });
-    return new NextResponse(stream, {
-      headers: {
-        "Content-Type": "application/x-ndjson",
-        "Cache-Control": "no-cache",
-      },
+    const ticked = await tickRegionSimulationJob(job.id);
+    return NextResponse.json({
+      ...jobsPublicPayload(ticked.job),
+      explorationJobId: job.id,
+      aiUseJobId: ticked.followUpJobId,
+      pendingAiUseCatalogIds: aiUseCatalogIds,
     });
   } catch (error) {
     const message =

@@ -1,6 +1,6 @@
 /**
  * Flow Problem artifacts: org-scoped xAI Files, pointers stored on the flow.
- * Dashboard flows often have no workspace_id — resolve org from the owner.
+ * Resolves organization from the owner.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";

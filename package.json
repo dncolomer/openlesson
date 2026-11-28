@@ -16,6 +16,7 @@
     "dev:local:reset": "node scripts/local-dev/dev-local.mjs --reset",
     "dev:local:stop": "node scripts/local-dev/dev-local.mjs --stop",
     "e2e:local": "node scripts/local-dev/e2e-local.mjs",
+    "test:rls": "node scripts/local-dev/test-rls-isolation.mjs",
     "db:check-parity": "node scripts/local-dev/check-schema-parity.mjs",
     "build": "next build",
     "start": "next start",

@@ -99,6 +99,15 @@ jobs:
           LOCAL_PG_PASSWORD: e2e_pass
         run: npm run db:check-parity
 
+      - name: Run PG16 RLS isolation & trigger security tests
+        env:
+          LOCAL_PG_HOST: 127.0.0.1
+          LOCAL_PG_PORT: "5432"
+          LOCAL_PG_USER: e2e_user
+          LOCAL_PG_PASSWORD: e2e_pass
+          LOCAL_PG_DB: openlesson_clean
+        run: npm run test:rls
+
       - name: Build production app
         env:
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:3099

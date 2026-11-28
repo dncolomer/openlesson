@@ -22,7 +22,7 @@ import {
   overlayToSessionBranchModel,
   walkSequenceNumbers,
   type KnowledgeRegionUncertaintyModelRender,
-} from "@/lib/knowledge-region-unsys";
+} from "@/lib/knowledge-region-unsys-paths";
 
 type InspectTab = "distances" | "path" | "record" | "unsys";
 

@@ -14,7 +14,7 @@ import {
 import { recoverFlowEmbeddingRaw } from "@/lib/flow-embedding";
 import type { RegionCentroidInput } from "@/lib/knowledge-config";
 import { l2Distance } from "@/lib/knowledge-config/math";
-import { flowLinkDefinesReference, flowLinkIsAiUse, normalizeFlowLinkLabel } from "@/lib/flow-links";
+import { flowLinkDefinesReference, flowLinkIsAiUse, normalizeFlowLinkLabel } from "@/lib/flow-link-labels";
 import {
   isAiUseIdentity,
   type StudioEmbeddingOrigin,

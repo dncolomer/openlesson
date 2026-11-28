@@ -1,3 +1,8 @@
+import type {
+  SessionBranchModel,
+  SessionBranchStatus,
+} from "@/lib/session-branch-model";
+
 export const DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH =
   "/api/dashboard/knowledge-regions";
 
@@ -45,6 +50,43 @@ export type KnowledgeRegionUncertaintyModelRender = {
   };
   overlay: UnsysWalkOverlay;
 };
+
+export function walkSequenceNumbers(walk: readonly string[] | null | undefined): Map<string, number> {
+  const numbers = new Map<string, number>();
+  let n = 0;
+  for (const raw of walk ?? []) {
+    const id = typeof raw === "string" ? raw.trim() : "";
+    if (!id || numbers.has(id)) continue;
+    n += 1;
+    numbers.set(id, n);
+  }
+  return numbers;
+}
+
+export function overlayToSessionBranchModel(
+  overlay: UnsysWalkOverlay | null | undefined,
+): SessionBranchModel | null {
+  if (!overlay?.hidden_states.length) return null;
+  const branches = overlay.hidden_states.map((state) => ({
+    id: state.id,
+    parentId: state.parent_id,
+    title: state.title,
+    question: state.question,
+    territory: state.territory,
+    observation: state.observation,
+    depth: state.depth,
+    status: "open" as SessionBranchStatus,
+    edges: state.edges.map((edge) => ({ toId: edge.to_id, price: edge.price })),
+  }));
+  return {
+    chapterTitle: overlay.chapter_title,
+    rootId: overlay.root_id || branches[0]!.id,
+    focusId: overlay.root_id || branches[0]!.id,
+    step: 0,
+    branches,
+    boardNotes: [],
+  };
+}
 
 export function dashboardKnowledgeRegionUncertaintyModelPath(
   regionId: string,

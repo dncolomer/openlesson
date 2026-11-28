@@ -6,10 +6,21 @@
 
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { FLOW_LINKS_TABLE } from "@/lib/core-tables";
+import {
+  flowLinkDefinesReference,
+  flowLinkIsAiUse,
+  flowLinkLabelKind,
+  normalizeFlowLinkLabel,
+} from "@/lib/flow-link-labels";
+export {
+  flowLinkDefinesReference,
+  flowLinkIsAiUse,
+  flowLinkLabelKind,
+  normalizeFlowLinkLabel,
+};
 export type FlowLinkKind = "verification";
 
 const FLOW_LINKS_GLOBAL = "__openlessonFlowLinksStore";
-const FLOW_LINK_LABEL_MAX = 40;
 
 export type FlowLink = {
   id: string;
@@ -63,36 +74,6 @@ async function resolveBackend(): Promise<"supabase" | "memory"> {
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
-}
-
-export function normalizeFlowLinkLabel(value: unknown): string | null {
-  const label = String(value ?? "")
-    .trim()
-    .replace(/\s+/g, " ");
-  if (!label) return null;
-  return label.slice(0, FLOW_LINK_LABEL_MAX);
-}
-
-export function flowLinkLabelKind(
-  label: string | null | undefined,
-): "test" | "reference" | "ai_use" | "custom" {
-  const normalized = normalizeFlowLinkLabel(label);
-  if (!normalized || normalized.toLowerCase() === "test") return "test";
-  if (normalized.toLowerCase() === "reference") return "reference";
-  if (normalized.toLowerCase() === "ai-use" || normalized.toLowerCase() === "ai_use") {
-    return "ai_use";
-  }
-  return "custom";
-}
-
-/** Non-test labels (reference and any custom tag) are Reference, not Test. */
-export function flowLinkDefinesReference(label: string | null | undefined): boolean {
-  const kind = flowLinkLabelKind(label);
-  return kind !== "test" && kind !== "ai_use";
-}
-
-export function flowLinkIsAiUse(label: string | null | undefined): boolean {
-  return flowLinkLabelKind(label) === "ai_use";
 }
 
 export function flowLinkPublicPath(_kindOrToken: string, token?: string): string {

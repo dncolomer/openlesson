@@ -5,7 +5,6 @@
 
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import {
-  appendIleWorkCanvasFocusNote,
   breakdownIleWorkCanvasSelection,
 } from "@/lib/learn-work-canvas-commands";
 import { placeTurn } from "@/lib/learn-work-canvas-place";
@@ -29,7 +28,7 @@ import {
 import { REGION_SIMULATION_SOURCE } from "@/lib/region-simulation";
 import { SESSION_POLICY_INFER_INTERVAL_MS } from "@/lib/session-policy-infer";
 
-export type RegionSimFlowKind = "verify" | "learn";
+export type RegionSimFlowKind = "verify";
 
 export type BoardOp =
   | { type: "draw"; text: string; x?: number; y?: number }
@@ -138,7 +137,7 @@ export function applyBoardOp(runtime: BoardRuntime, op: BoardOp): { ok: boolean;
     bumpClock(runtime, "commit");
     return { ok: true };
   }
-  if ((op.type === "focus_note" || op.type === "next_note") && runtime.flowKind !== "learn") {
+  if (op.type === "focus_note" || op.type === "next_note") {
     return { ok: false, reason: "learn_only" };
   }
   const before = serializeIleWorkCanvasScene(runtime.scene);
@@ -176,15 +175,6 @@ export function applyBoardOp(runtime: BoardRuntime, op: BoardOp): { ok: boolean;
     const result = breakdownIleWorkCanvasSelection(runtime.scene, selectedElements(runtime.scene));
     runtime.scene = result.scene;
     if (!result.split) return { ok: false, reason: "breakdown_noop" };
-  } else if (op.type === "focus_note") {
-    runtime.scene = appendIleWorkCanvasFocusNote(runtime.scene, op.text, "focus").scene;
-  } else if (op.type === "next_note") {
-    runtime.scene = appendIleWorkCanvasFocusNote(
-      runtime.scene,
-      op.text,
-      "next",
-      op.hiddenStateId,
-    ).scene;
   } else if (op.type === "replace") {
     if (!op.text && !(op.skeletons && op.skeletons.length)) {
       return { ok: false, reason: "rewrite_args" };

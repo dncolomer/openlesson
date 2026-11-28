@@ -42,8 +42,6 @@ describe("region simulation board runtime", () => {
       ok: false,
       reason: "rewrite_args",
     });
-    const learn = createBoardRuntime({ seed: "seed-c", flowKind: "learn" });
-    expect(applyBoardOp(learn, { type: "focus_note", text: "Focus here" }).ok).toBe(true);
   });
 
   it("uses typed gaps and a 20s dwell increment", () => {

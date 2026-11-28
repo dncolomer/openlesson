@@ -80,18 +80,6 @@ export function pickExplorationOp(input: {
     };
   }
   if (prefer === "lineage") {
-    if (input.flowKind === "learn") {
-      if (input.step === 0) return { type: "focus_note", text: hidQuestion };
-      if (input.step === 1) {
-        const next = sessionHarnessExploreLine({ model: input.model });
-        return {
-          type: "next_note",
-          text: next.text,
-          hiddenStateId: next.toId,
-        };
-      }
-      return "commit";
-    }
     if (input.step >= 2) return "commit";
     return {
       type: "draw",

@@ -168,20 +168,6 @@ function commandToOp(
   const text = String(args.text || "").trim();
   const skeletons = Array.isArray(args.elements) ? (args.elements as IleWorkCanvasSkeleton[]) : undefined;
   if (id === "breakdown") return { type: "breakdown" };
-  if (id === "focus" || id === "focus_note") {
-    if (flowKind !== "learn") return { error: "learn_only" };
-    if (!text) return { error: "text_required" };
-    return { type: "focus_note", text };
-  }
-  if (id === "next" || id === "next_note") {
-    if (flowKind !== "learn") return { error: "learn_only" };
-    if (!text) return { error: "text_required" };
-    return {
-      type: "next_note",
-      text,
-      hiddenStateId: String(args.hiddenStateId || "").trim() || null,
-    };
-  }
   if (id === "simplify" || id === "refactor" || id === "replace") {
     if (!text && !skeletons?.length) return { error: "text_or_elements_required" };
     return { type: "replace", ids: [], text: text || undefined, skeletons };

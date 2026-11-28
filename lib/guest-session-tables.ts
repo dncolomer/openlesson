@@ -142,8 +142,6 @@ export async function findCalibrateOrVerifySessionByToken(
   publicToken?: string | null,
   select?: string,
 ): Promise<{ table: CalibrateVerifyTable; session: Record<string, unknown> } | null> {
-  const calibrate = await findCalibrateSessionByToken(supabase, tokenHash, publicToken, select);
-  if (calibrate) return { table: CALIBRATE_SESSIONS_TABLE, session: calibrate };
   const verify = await findVerifySessionByToken(supabase, tokenHash, publicToken, select);
   if (verify) return { table: VERIFY_SESSIONS_TABLE, session: verify };
   return null;
@@ -256,8 +254,6 @@ export async function findCalibrateOrVerifySessionById(
   id: string,
   select?: string,
 ): Promise<{ table: CalibrateVerifyTable; session: Record<string, unknown> } | null> {
-  const calibrate = await findGuestSessionOnTable(supabase, CALIBRATE_SESSIONS_TABLE, { id, select });
-  if (calibrate) return { table: CALIBRATE_SESSIONS_TABLE, session: calibrate };
   const verify = await findGuestSessionOnTable(supabase, VERIFY_SESSIONS_TABLE, { id, select });
   if (verify) return { table: VERIFY_SESSIONS_TABLE, session: verify };
   return null;

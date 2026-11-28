@@ -38,7 +38,6 @@ async function embeddingRow(input: {
   });
   return {
     id: input.id,
-    workspace_id: "ws-1",
     owner_user_id: "me",
     flow_kind: input.flowKind || "verify",
     flow_id: input.flowId ?? "flow-a",

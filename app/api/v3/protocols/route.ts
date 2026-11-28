@@ -28,10 +28,8 @@ export async function GET(req: NextRequest) {
       "Only knowledge verification protocols are supported",
     );
   }
-  const workspaceId = url.searchParams.get("workspace_id") || undefined;
   const protocols = await listAgentProtocols({
     ownerUserId,
-    workspaceId,
     organizationId: org.organizationId,
   });
   return NextResponse.json({ protocols });

@@ -149,9 +149,7 @@ export function TapScorePhases(props: {
   onEditThought: (thought: Thought, nextText: string) => void;
   onDeleteThought: (thought: Thought) => void;
   thoughtHistory: Thought[];
-  workspaceId?: string;
   onBackToWorkspace?: () => void;
-  blockId?: string;
   sessionId?: string;
   resultsError: string;
   sessionEndedImpure: boolean;
@@ -238,9 +236,7 @@ export function TapScorePhases(props: {
     onEditThought,
     onDeleteThought,
     thoughtHistory,
-    workspaceId,
     onBackToWorkspace,
-    blockId,
     sessionId,
     resultsError,
     sessionEndedImpure,
@@ -474,8 +470,6 @@ export function TapScorePhases(props: {
         });
         if (!item) continue;
         void uploadTapWorkCanvasPow({
-          workspaceId,
-          blockId,
           sessionId,
           privateToken,
           tapSessionId,
@@ -494,8 +488,6 @@ export function TapScorePhases(props: {
         stats,
       );
       void uploadTapWorkCanvasPow({
-        workspaceId,
-        blockId,
         sessionId,
         privateToken,
         tapSessionId,
@@ -506,13 +498,11 @@ export function TapScorePhases(props: {
       });
     },
     [
-      blockId,
       entryQueryParams,
       kind,
       privateToken,
       sessionId,
       tapSessionId,
-      workspaceId,
     ],
   );
 
@@ -557,8 +547,6 @@ export function TapScorePhases(props: {
     topicId: startingTopicId,
     sessionId,
     tapSessionId,
-    workspaceId,
-    blockId,
     privateToken,
     verificationToken,
     entryQueryParams,
@@ -826,8 +814,6 @@ export function TapScorePhases(props: {
                       className="flex h-full min-h-0 max-h-full flex-col overflow-hidden"
                       listClassName="pr-1"
                       thoughts={thoughtHistory}
-                      workspaceId={workspaceId}
-                      blockId={blockId}
                       sessionId={sessionId}
                       insightSurface="tap"
                       allowInsightGeneration={false}

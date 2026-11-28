@@ -62,7 +62,6 @@ export async function GET(req: NextRequest) {
             id: row.id,
             name: (row as { name?: unknown }).name,
             title: row.topic,
-            workspaceId: null,
             workspaceTitle: productFlowOwnerTitle(),
             createdAt: row.created_at,
             publicToken: row.public_token,

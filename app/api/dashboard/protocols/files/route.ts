@@ -23,7 +23,6 @@ export async function POST(req: NextRequest) {
       body,
     });
     if (!org.ok) return org.response;
-    const workspaceId = String(body.workspaceId ?? body.workspace_id ?? "").trim();
     const fileName = String(body.fileName ?? body.file_name ?? body.name ?? "").trim();
     const mimeType = String(body.mimeType ?? body.mime_type ?? "");
     const data = String(body.data ?? body.base64 ?? "");
@@ -35,7 +34,6 @@ export async function POST(req: NextRequest) {
         mimeType,
         data,
         userId: auth.user.id,
-        workspaceId,
         supabase: auth.supabase,
       });
     } catch (err) {

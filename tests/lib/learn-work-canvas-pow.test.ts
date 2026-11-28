@@ -568,7 +568,6 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
       expect(tapParsed.prompt).toBe(prompt);
       expect(tapParsed.command_id).toBe(commandId);
       const post = buildTapWorkCanvasPowPostBody({
-        workspaceId: "ws",
         tapSessionId: "session-1",
         item: tapItem!,
       });

@@ -36,7 +36,6 @@ function jsonBytes(value: unknown): Uint8Array {
 
 export async function persistRegionSimulationProof(input: {
   ownerUserId: string;
-  workspaceId?: string | null;
   runId: string;
   family: "exploration" | "ai_use";
   pow: readonly FlowPowRow[];
@@ -95,7 +94,6 @@ export async function persistRegionSimulationProof(input: {
 
 export async function persistRegionSimulationSample(input: {
   ownerUserId: string;
-  workspaceId?: string | null;
   flowKind: FlowKind;
   flowId: string;
   runId: string;
@@ -108,7 +106,6 @@ export async function persistRegionSimulationSample(input: {
 }): Promise<StoredFlowEmbedding> {
   const stored = await persistCompletedFlowEmbedding({
     ownerUserId: input.ownerUserId,
-    workspaceId: input.workspaceId || undefined,
     flowKind: input.flowKind,
     flowId: input.flowId,
     runId: input.runId,
@@ -123,7 +120,6 @@ export async function persistRegionSimulationSample(input: {
   try {
     await persistRegionSimulationProof({
       ownerUserId: input.ownerUserId,
-      workspaceId: input.workspaceId,
       runId: input.runId,
       family: input.family,
       pow: input.pow,

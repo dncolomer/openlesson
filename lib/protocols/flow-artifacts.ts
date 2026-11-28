@@ -196,7 +196,6 @@ async function fileToBase64(file: File): Promise<string> {
 
 export async function uploadFlowArtifact(input: {
   file: File;
-  workspaceId?: string | null;
 }): Promise<FlowArtifact> {
   const mimeType = normalizeFlowArtifactMime(input.file.name, input.file.type);
   if (!isFlowArtifactAllowedMimeType(mimeType)) {
@@ -206,7 +205,6 @@ export async function uploadFlowArtifact(input: {
     throw new Error("File is too large (10 MB).");
   }
   const data = await fileToBase64(input.file);
-  const workspaceId = String(input.workspaceId || "").trim();
   const res = await fetch(FLOW_ARTIFACTS_PATH, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -215,7 +213,6 @@ export async function uploadFlowArtifact(input: {
         fileName: input.file.name,
         mimeType,
         data,
-        ...(workspaceId ? { workspaceId } : {}),
       }),
     ),
   });

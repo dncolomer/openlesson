@@ -6,9 +6,7 @@ import type { WorkspaceProofOfWorkType } from "@/lib/pow-api/proof-of-work";
 export type IleProofOfWorkCaptureType = Extract<WorkspaceProofOfWorkType, "tool" | "screen" | "eeg">;
 
 export interface UploadIleProofOfWorkInput {
-  workspaceId?: string;
   sessionId: string;
-  solveToken?: string;
   type: IleProofOfWorkCaptureType;
   mime_type: string;
   data: string;
@@ -20,8 +18,6 @@ export interface UploadIleProofOfWorkInput {
   band_powers?: Record<string, number> | null;
   device_name?: string | null;
   sample_count?: number | null;
-  /** Shareable TAP Learning guest link token so unauthenticated guests can upload PoW. */
-  ileToken?: string;
   /** Share URL query params for param-scoped guest identity. */
   entryQueryParams?: Record<string, string | string[]>;
 }
@@ -57,10 +53,7 @@ export async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export async function flagIleSessionProofOfWorkImpure(input: {
-  workspaceId?: string;
   sessionId: string;
-  ileToken?: string;
-  solveToken?: string;
   entryQueryParams?: Record<string, string | string[]>;
 }): Promise<{ ok: boolean; updated?: number; error?: string }> {
   try {
@@ -68,10 +61,7 @@ export async function flagIleSessionProofOfWorkImpure(input: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
         session_id: input.sessionId,
-        ...(input.ileToken ? { ileToken: input.ileToken } : {}),
-        ...(input.solveToken ? { solveToken: input.solveToken } : {}),
         ...(input.entryQueryParams && Object.keys(input.entryQueryParams).length > 0
           ? { entryQueryParams: input.entryQueryParams }
           : {}),
@@ -96,15 +86,13 @@ export async function uploadIleProofOfWork(
       proof_of_work_type: input.type,
       fileName: input.file_name,
     });
-    const { sessionId, ileToken, solveToken, entryQueryParams, ...rest } = input;
+    const { sessionId, entryQueryParams, ...rest } = input;
     const res = await fetch("/api/session/proof-of-work", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...rest,
         session_id: sessionId,
-        ...(ileToken ? { ileToken } : {}),
-        ...(solveToken ? { solveToken } : {}),
         ...(entryQueryParams && Object.keys(entryQueryParams).length > 0
           ? { entryQueryParams }
           : {}),
@@ -125,12 +113,9 @@ export async function uploadIleProofOfWork(
 }
 
 export async function uploadIleEvidenceItem(
-  workspaceId: string | undefined,
   sessionId: string,
   item: IleProofOfWorkUploadItem,
-  ileToken?: string,
   entryQueryParams?: Record<string, string | string[]>,
-  solveToken?: string,
 ): Promise<UploadIleProofOfWorkResult> {
   assertNoPersonMedia({
     mimeType: item.mimeType,
@@ -139,7 +124,6 @@ export async function uploadIleEvidenceItem(
     fileName: item.fileName,
   });
   return uploadIleProofOfWork({
-    workspaceId,
     sessionId,
     type: item.kind,
     mime_type: item.mimeType,
@@ -152,23 +136,17 @@ export async function uploadIleEvidenceItem(
     band_powers: item.bandPowers,
     device_name: item.deviceName,
     sample_count: item.sampleCount,
-    ...(ileToken ? { ileToken } : {}),
-    ...(solveToken ? { solveToken } : {}),
     ...(entryQueryParams ? { entryQueryParams } : {}),
   });
 }
 
 export async function uploadIleScreenshot(
-  workspaceId: string | undefined,
   sessionId: string,
   screenshot: IleBufferedScreenshot,
-  ileToken?: string,
   entryQueryParams?: Record<string, string | string[]>,
-  solveToken?: string,
 ): Promise<UploadIleProofOfWorkResult> {
   const mime = screenshot.blob.type || "image/png";
   return uploadIleProofOfWork({
-    workspaceId,
     sessionId,
     type: "screen",
     mime_type: mime,
@@ -176,8 +154,6 @@ export async function uploadIleScreenshot(
     file_name: `ile-screen-${screenshot.timestampMs}.png`,
     timestamp_ms: screenshot.timestampMs,
     metadata: { size: screenshot.blob.size },
-    ...(ileToken ? { ileToken } : {}),
-    ...(solveToken ? { solveToken } : {}),
     ...(entryQueryParams ? { entryQueryParams } : {}),
   });
 }

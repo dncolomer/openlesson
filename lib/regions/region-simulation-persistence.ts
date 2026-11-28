@@ -9,7 +9,6 @@ const supabaseConfigured = isSupabaseAdminConfigured;
 
 export function knowledgeRegionWriteRow(input: {
   ownerUserId: string;
-  workspaceId: string | null;
   description: string;
   spec: CustomVerificationModelSpec;
   flowId: string | null;
@@ -37,7 +36,6 @@ export function knowledgeRegionWriteRow(input: {
 export async function persistKnowledgeRegion(input: {
   id?: string | null;
   ownerUserId: string;
-  workspaceId: string | null;
   name: string;
   description: string;
   spec: CustomVerificationModelSpec;

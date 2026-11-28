@@ -109,7 +109,6 @@ describe("presentKnowledgeRegionUncertaintyModel", () => {
     });
     return {
       id: "obs-1",
-      workspace_id: "ws-1",
       owner_user_id: "me",
       flow_kind: "verify",
       flow_id: "flow-a",

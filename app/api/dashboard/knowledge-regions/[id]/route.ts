@@ -89,7 +89,6 @@ export async function GET(
     });
     const embeddings: DataStudioEmbeddingRow[] = stored.map((item) => ({
       id: item.id,
-      workspace_id: item.workspace_id,
       owner_user_id: item.owner_user_id,
       flow_kind: item.flow_kind,
       flow_id: item.flow_id,
@@ -120,7 +119,6 @@ export async function GET(
       region: presented,
       details,
       regionPath: dashboardKnowledgeRegionHref(presented.id),
-      workspaceId: presented.workspaceId,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load knowledge region";

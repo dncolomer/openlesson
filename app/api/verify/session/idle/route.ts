@@ -23,8 +23,6 @@ export async function POST(req: NextRequest) {
     if (!parsed.ok) return parsed.response;
     const body = parsed.data;
     const privateToken = body.privateToken ? String(body.privateToken) : "";
-    const workspaceId = body.workspaceId ? String(body.workspaceId) : "";
-    const blockId = body.blockId ? String(body.blockId) : null;
     const focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const tapSessionId = String(body.tapSessionId || "");
     const practice = isTapPracticeRequest(body.practice);
@@ -39,9 +37,7 @@ export async function POST(req: NextRequest) {
 
     const access = await resolveTapSessionAccess({
       privateToken,
-      workspaceId,
       tapSessionId,
-      blockId,
       focusSessionId,
       entryQueryParams: entryQueryParamsFromBody(body as Record<string, unknown>),
     });
@@ -55,9 +51,7 @@ export async function POST(req: NextRequest) {
           product: "tap",
           modality: practice ? "solo" : "dialog",
           authKind: "tap",
-          workspaceId: access.workspaceId,
           sessionId: access.tapSessionId,
-          blockId: blockId || access.blockId,
         }),
         {
           idleDurationMs,
@@ -92,11 +86,9 @@ export async function POST(req: NextRequest) {
       authContextFromTapAccess(access, "tap-idle"),
       workspace,
       {
-        workspaceId: access.workspaceId,
         type: "tool",
         mime_type: "application/json",
         data: base64,
-        block_id: blockId || access.blockId,
         session_id: tapProofSessionId(access, focusSessionId),
         file_name: fileName,
         timestamp_ms: timestampMs,

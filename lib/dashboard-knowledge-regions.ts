@@ -24,7 +24,6 @@ export type DashboardKnowledgeRegion = {
   id: string;
   name: string;
   description: string | null;
-  workspaceId: string;
   workspaceTitle: string;
   subjectCount: number;
   createdAt: string;
@@ -47,7 +46,6 @@ export function presentDashboardKnowledgeRegions(
     id?: unknown;
     name?: unknown;
     description?: unknown;
-    workspace_id?: unknown;
     owner_user_id?: unknown;
     subject_count?: unknown;
     created_at?: unknown;
@@ -72,7 +70,6 @@ export function presentDashboardKnowledgeRegions(
         typeof region.description === "string" && region.description.trim()
           ? region.description.trim()
           : null,
-      workspaceId: String(region.workspace_id || "").trim(),
       workspaceTitle: productFlowOwnerTitle(),
       subjectCount: Number.isFinite(subjectCount) ? subjectCount : 0,
       createdAt: String(region.created_at || ""),

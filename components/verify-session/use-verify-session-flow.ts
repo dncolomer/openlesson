@@ -44,8 +44,6 @@ export type TapScoreSession = {
   isSending: boolean;
   sentThoughtIds: Set<string>;
   messages: ChatMessage[];
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   privateToken?: string;
   conversationLanguage: string;
@@ -54,7 +52,6 @@ export type TapScoreSession = {
   startedAt: number | null;
   postSession: TapPostSessionMode;
   configuredRedirectUrl: string | null;
-  resolvedWorkspaceId?: string;
   dialogueStorageKey: string;
   phase: Phase;
   router: AppRouterInstance;
@@ -189,8 +186,6 @@ async function postVerificationCanvasAsk(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      workspaceId: s.workspaceId,
-      blockId: s.blockId,
       sessionId: s.sessionId,
       privateToken: s.privateToken,
       entryQueryParams: s.entryQueryParamsRef.current,
@@ -262,8 +257,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          workspaceId: s.workspaceId,
-          blockId: s.blockId,
           sessionId: s.sessionId,
           privateToken: s.privateToken,
           entryQueryParams: s.entryQueryParamsRef.current,
@@ -382,8 +375,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
               topicId: topic?.id ?? null,
               sessionId: s.sessionId,
               tapSessionId: s.tapSessionIdRef.current,
-              workspaceId: s.workspaceId,
-              blockId: s.blockId,
               privateToken: s.privateToken,
               verificationToken: s.verificationToken,
               entryQueryParams: s.entryQueryParamsRef.current,
@@ -412,8 +403,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
         started = true;
       } else {
       const { ok, payload } = await postTutoringSessionStart({
-        workspaceId: s.workspaceId,
-        blockId: s.blockId,
         sessionId: s.sessionId,
         privateToken: s.privateToken,
         entryQueryParams: s.entryQueryParamsRef.current,
@@ -441,8 +430,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
             topicId: topic?.id ?? null,
             sessionId: s.sessionId,
             tapSessionId: s.tapSessionIdRef.current,
-            workspaceId: s.workspaceId,
-            blockId: s.blockId,
             privateToken: s.privateToken,
             verificationToken: s.verificationToken,
             entryQueryParams: s.entryQueryParamsRef.current,
@@ -531,7 +518,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
         .filter(Boolean)
         .join("\n\n");
       await postWorkspaceFlowEmbedding({
-        workspaceId: s.workspaceId,
         flowKind: "verify",
         runId: s.tapSessionIdRef.current || s.sessionId || null,
         source: "runner",
@@ -583,8 +569,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
           ? transcript
           : [{ role: "assistant", text: "Verify session", at: new Date().toISOString() }];
       const { ok, payload } = await postTutoringSessionComplete({
-        workspaceId: s.workspaceId,
-        blockId: s.blockId,
         sessionId: s.sessionId,
         privateToken: s.privateToken,
         entryQueryParams: s.entryQueryParamsRef.current,
@@ -626,12 +610,7 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
         window.location.href = resolvedRedirectUrl;
         return;
       }
-      const targetWorkspaceId = payload.workspaceId || s.resolvedWorkspaceId;
-      if (targetWorkspaceId) {
-        s.router.push(getIlePostSessionPath({ metadata: { workspace_id: String(targetWorkspaceId) } }));
-        return;
-      }
-      s.router.push("/dashboard");
+      s.router.push(getIlePostSessionPath());
     } catch (err) {
       s.apply({ error: err instanceof Error ? err.message : "Could not save Verify session" });
       s.apply({ phase: "error" });

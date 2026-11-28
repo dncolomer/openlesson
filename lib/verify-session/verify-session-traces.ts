@@ -15,8 +15,6 @@ export interface TapTranscriptEntry {
 export interface TapTranscriptPayload {
   type: "uncertain_systems_tap_transcript";
   tap_session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   session_id?: string | null;
   transcript: TapTranscriptEntry[];
   duration_seconds: number;
@@ -33,8 +31,6 @@ export interface TapTranscriptPayload {
 
 export function buildTapTranscriptPayload(input: {
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   transcript: TapTranscriptEntry[];
   durationSeconds: number;
@@ -47,8 +43,6 @@ export function buildTapTranscriptPayload(input: {
   let base: TapTranscriptPayload = {
     type: "uncertain_systems_tap_transcript",
     tap_session_id: input.tapSessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     session_id: input.focusSessionId ?? null,
     transcript: input.transcript,
     duration_seconds: input.durationSeconds,
@@ -81,8 +75,6 @@ export type TapSystem2Action = "send" | "skip" | "select" | "deselect" | "resend
 export interface TapChatExchangePayload {
   type: "uncertain_systems_tap_chat_exchange";
   tap_session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   focus_session_id?: string | null;
   learner_thought: string;
   helios_reply: string;
@@ -92,8 +84,6 @@ export interface TapChatExchangePayload {
 
 export function buildTapChatExchangePayload(input: {
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   learnerThought: string;
   heliosReply: string;
@@ -103,8 +93,6 @@ export function buildTapChatExchangePayload(input: {
   return {
     type: "uncertain_systems_tap_chat_exchange",
     tap_session_id: input.tapSessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     focus_session_id: input.focusSessionId ?? null,
     learner_thought: input.learnerThought,
     helios_reply: input.heliosReply,
@@ -118,8 +106,6 @@ export interface TapThoughtTracePayload {
   trace_type: TapTraceType;
   action: TapSystem1Action | TapSystem2Action;
   tap_session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   focus_session_id?: string | null;
   thought_id?: string;
   thought_ids?: string[];
@@ -142,8 +128,6 @@ export function buildTapThoughtTracePayload(input: {
   traceType: TapTraceType;
   action: TapSystem1Action | TapSystem2Action;
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   thoughtId?: string;
   thoughtIds?: string[];
@@ -159,8 +143,6 @@ export function buildTapThoughtTracePayload(input: {
     trace_type: input.traceType,
     action: input.action,
     tap_session_id: input.tapSessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     focus_session_id: input.focusSessionId ?? null,
     thought_id: input.thoughtId,
     thought_ids: input.thoughtIds,
@@ -176,7 +158,6 @@ export function buildTapThoughtTracePayload(input: {
 export async function fetchTapSessionTraces(
   supabase: SupabaseClient,
   tapSessionId: string,
-  _workspaceId?: string,
 ): Promise<TapTraceEvidenceRow[]> {
   const { data, error } = await queryWorkspaceProofOfWorkRows<TapTraceEvidenceRow>(
     supabase
@@ -197,10 +178,9 @@ export async function fetchTapSessionTraces(
  */
 export async function flagTapSessionProofOfWorkImpure(
   supabase: SupabaseClient,
-  workspaceId: string,
   tapSessionId: string,
 ): Promise<number> {
-  return patchTapSessionProofOfWorkMetadata(supabase, workspaceId, tapSessionId, {
+  return patchTapSessionProofOfWorkMetadata(supabase, tapSessionId, {
     quality: "impure",
     impure: true,
     session_quality: "impure",
@@ -210,12 +190,10 @@ export async function flagTapSessionProofOfWorkImpure(
 /** Ensure every session PoW row carries Practice PoW flags in metadata. */
 export async function flagTapSessionProofOfWorkPractice(
   supabase: SupabaseClient,
-  workspaceId: string,
   tapSessionId: string,
 ): Promise<number> {
   return patchTapSessionProofOfWorkMetadata(
     supabase,
-    workspaceId,
     tapSessionId,
     withPracticePoWData({}),
   );
@@ -223,7 +201,6 @@ export async function flagTapSessionProofOfWorkPractice(
 
 async function patchTapSessionProofOfWorkMetadata(
   supabase: SupabaseClient,
-  _workspaceId: string,
   tapSessionId: string,
   patch: Record<string, unknown>,
 ): Promise<number> {

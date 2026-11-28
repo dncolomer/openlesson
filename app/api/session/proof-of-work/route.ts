@@ -39,18 +39,14 @@ export async function POST(req: NextRequest) {
     const metadata = access.ileLinkId
       ? stampSourceLinkMetadata(rawMetadata, { kind: "verify", linkId: access.ileLinkId })
       : rawMetadata;
-    const workspaceId = access.workspaceId;
-
     const row = await uploadWorkspaceProofOfWork(
       access.supabase,
       access.auth,
       access.workspace,
       {
-        workspaceId,
         type: typeof body.type === "string" ? body.type : "tool",
         mime_type: typeof body.mime_type === "string" ? body.mime_type : "application/json",
         data: base64,
-        block_id: typeof body.block_id === "string" ? body.block_id : null,
         session_id: sessionId,
         file_name: typeof body.file_name === "string" ? body.file_name : undefined,
         timestamp_ms: typeof body.timestamp_ms === "number" ? body.timestamp_ms : Date.now(),

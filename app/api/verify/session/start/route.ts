@@ -27,8 +27,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const privateToken = body.privateToken ? String(body.privateToken) : "";
-    const workspaceId = body.workspaceId ? String(body.workspaceId) : "";
-    const blockId = body.blockId ? String(body.blockId) : null;
     const focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const practice = isTapPracticeRequest(body.practice);
     const minutes = resolveTapLiveMinutes({
@@ -49,9 +47,7 @@ export async function POST(req: NextRequest) {
 
     const access = await resolveTapSessionAccess({
       privateToken,
-      workspaceId,
       tapSessionId,
-      blockId,
       focusSessionId,
       entryQueryParams: entryQueryParamsFromBody(body as Record<string, unknown>),
     });
@@ -59,7 +55,7 @@ export async function POST(req: NextRequest) {
       return jsonError(access.status, access.error);
     }
 
-    const focusNodeIds = blockId ? [blockId] : access.blockId ? [access.blockId] : [];
+    const focusNodeIds: string[] = [];
     const resolvedFocusSessionId = focusSessionId || access.focusSessionId;
     // Brief as workspace owner; insert/PoW keep access.userId for participant attribution.
     const { brief } = await loadTapScoreBriefForAccess(
@@ -89,8 +85,7 @@ export async function POST(req: NextRequest) {
     const focusedForSeed =
       brief.nodes.length === 1
         ? brief.nodes[0]
-        : brief.nodes.find((n) => n.id === (blockId || access.blockId)) ||
-          brief.nodes.find((n) => n.is_start) ||
+        : brief.nodes.find((n) => n.is_start) ||
           brief.nodes[0] ||
           null;
     const seedTitle = String(focusedForSeed?.title || brief.plan.title || "Topic").trim();
@@ -166,7 +161,6 @@ export async function POST(req: NextRequest) {
         analysis: {},
         overall_score: null,
         marker_scores: [],
-        block_id: blockId || access.blockId,
         session_id: focusSessionId || access.focusSessionId,
       });
 
@@ -190,7 +184,6 @@ export async function POST(req: NextRequest) {
         access.supabase,
         {
           user_id: access.userId,
-          block_id: blockId,
           session_id: focusSessionId,
           requested_duration_seconds: requestedDurationSeconds,
           status: "in_progress",

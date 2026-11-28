@@ -88,14 +88,12 @@ export async function GET(req: NextRequest) {
     const { data, error } = await query;
     if (error) {
       return NextResponse.json({
-        workspaceId: null,
         runId: runId || null,
         pow: [],
         transcripts: [],
         speech: [],
         record: emptyRecord(),
       } satisfies Pick<DataStudioInspectPayload, "pow" | "transcripts" | "speech" | "record"> & {
-        workspaceId: string | null;
         runId: string | null;
       });
     }
@@ -116,8 +114,7 @@ export async function GET(req: NextRequest) {
       bodies,
       filePath: DASHBOARD_KNOWLEDGE_REGION_FILE_PATH,
     });
-      return NextResponse.json({
-        workspaceId: null,
+    return NextResponse.json({
       runId: runId || null,
       pow,
       transcripts: extractStudioTranscripts(pow),

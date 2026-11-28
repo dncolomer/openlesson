@@ -193,7 +193,6 @@ async function studioRow(input: {
   });
   return {
     id: input.id,
-    workspace_id: input.workspaceId ?? "ws-1",
     flow_kind: input.flowKind ?? "verify",
     flow_id: input.flowId ?? "flow-a",
     run_id: input.runId ?? "run-1",

@@ -195,32 +195,27 @@ describe("policy score against the prepared tree", () => {
     const speech = await verificationProofEmbedding({
       prompt,
       source: "runner",
-      workspaceId: "ws-policy",
       policy: { model, sequence: lowest },
     });
     const otherSequence = await verificationProofEmbedding({
       prompt,
       source: "runner",
-      workspaceId: "ws-policy",
       policy: { model, sequence: higher },
     });
     const canvas = await verificationProofEmbedding({
       prompt,
       source: "skill",
-      workspaceId: "ws-policy",
       policy: { model, sequence: lowest },
     });
     const speechText = await verificationProofEmbedding({
       prompt,
       source: "runner",
-      workspaceId: "ws-policy",
       policy: { model, sequence: lowest },
       channel: "path_text",
     });
     const canvasText = await verificationProofEmbedding({
       prompt,
       source: "skill",
-      workspaceId: "ws-policy",
       policy: { model, sequence: lowest },
       channel: "path_text",
     });
@@ -235,19 +230,16 @@ describe("policy score against the prepared tree", () => {
     const low = await verificationProofEmbedding({
       prompt,
       source: "runner",
-      workspaceId: "flow-policy",
       policy: { model, sequence: lowest },
     });
     const high = await verificationProofEmbedding({
       prompt,
       source: "runner",
-      workspaceId: "flow-policy",
       policy: { model, sequence: higher },
     });
     const promptOnly = await verificationProofEmbedding({
       prompt,
       source: "runner",
-      workspaceId: "flow-policy",
     });
     expect(low).toHaveLength(96);
     expect(low).not.toEqual(high);
@@ -286,7 +278,6 @@ describe("policy score against the prepared tree", () => {
     };
     const created = applyVerificationCommand(emptyVerificationState(), {
       type: "create",
-      workspaceId: "ws-verify",
       topic: "Continuity",
       id: "flow-policy",
       publicToken: "token-policy",

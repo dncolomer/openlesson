@@ -27,8 +27,6 @@ function formatThoughtTime(timestamp: number) {
 
 interface ThoughtMemoryPanelProps<T extends ThoughtMemoryEntry = ThoughtMemoryEntry> {
   thoughts: T[];
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   className?: string;
   listClassName?: string;

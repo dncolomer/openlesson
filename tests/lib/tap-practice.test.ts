@@ -55,7 +55,6 @@ describe("tap-practice pure helpers", () => {
   it("buildTapTranscriptPayload embeds practice flags when practice=true", () => {
     const pure = buildTapTranscriptPayload({
       tapSessionId: "t1",
-      workspaceId: "w1",
       transcript: [{ role: "assistant", text: "hi" }],
       durationSeconds: 60,
     });
@@ -63,7 +62,6 @@ describe("tap-practice pure helpers", () => {
 
     const practice = buildTapTranscriptPayload({
       tapSessionId: "t1",
-      workspaceId: "w1",
       transcript: [{ role: "assistant", text: "hi" }],
       durationSeconds: 60,
       practice: true,
@@ -75,7 +73,6 @@ describe("tap-practice pure helpers", () => {
   it("practice + impure still keeps Practice PoW flags (early stop or invalidated)", () => {
     const both = buildTapTranscriptPayload({
       tapSessionId: "t1",
-      workspaceId: "w1",
       transcript: [{ role: "assistant", text: "hi" }],
       durationSeconds: 12,
       practice: true,

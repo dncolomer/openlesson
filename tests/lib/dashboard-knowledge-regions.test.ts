@@ -59,7 +59,6 @@ describe("dashboard knowledge regions", () => {
       id: "r-v",
       name: "Limits",
       description: null,
-      workspaceId: "",
       workspaceTitle: "Protocols",
       subjectCount: 4,
       createdAt: "2026-05-02",

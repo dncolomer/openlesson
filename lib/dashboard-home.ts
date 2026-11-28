@@ -9,7 +9,6 @@ export type DashboardRecentFlow = {
   id: string;
   name: string;
   title: string;
-  workspaceId: string;
   workspaceTitle: string;
   createdAt: string;
   publicPath: string;
@@ -58,7 +57,6 @@ export function presentDashboardRecentFlow(input: {
   id: unknown;
   name?: unknown;
   title?: unknown;
-  workspaceId?: unknown;
   workspaceTitle?: unknown;
   createdAt?: unknown;
   publicToken?: unknown;
@@ -68,7 +66,6 @@ export function presentDashboardRecentFlow(input: {
 }): DashboardRecentFlow | null {
   const id = String(input.id || "").trim();
   if (!id) return null;
-  const workspaceId = String(input.workspaceId || "").trim();
   const token = String(input.publicToken || "").trim();
   const publicPath = verificationFlowPublicPath(token);
   const name = flowDisplayName({
@@ -81,7 +78,6 @@ export function presentDashboardRecentFlow(input: {
     id,
     name,
     title: name,
-    workspaceId,
     workspaceTitle: String(input.workspaceTitle || "").trim() || "Workspace",
     createdAt: String(input.createdAt || ""),
     publicPath: token ? publicPath : protocolPath,

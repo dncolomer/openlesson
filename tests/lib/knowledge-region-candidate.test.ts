@@ -61,7 +61,6 @@ async function stored(input: {
   });
   return {
     id: input.id,
-    workspace_id: "ws-1",
     owner_user_id: "me",
     flow_kind: "verify",
     flow_id: input.flowId ?? "flow-a",

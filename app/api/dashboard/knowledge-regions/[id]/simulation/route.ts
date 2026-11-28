@@ -44,7 +44,6 @@ async function ownedSimulationFlow(
 ): Promise<{
   id: string;
   name: string;
-  workspaceId: string | null;
   problems: string[];
   answersModelSeed?: unknown;
 } | null> {
@@ -56,7 +55,6 @@ async function ownedSimulationFlow(
   return {
     id: flow.id,
     name: flow.name,
-    workspaceId: flow.workspaceId || null,
     problems: problemsForSimulationFlow(flow),
     answersModelSeed: flow.answersModelSeed ?? null,
   };
@@ -89,7 +87,7 @@ async function flowsForRegion(input: {
   parentName: string;
   clusters: readonly { name?: unknown; description?: unknown; embedding_model_id?: unknown }[];
   requestedFlowIds?: string[];
-}): Promise<Array<{ id: string; name: string; workspaceId: string | null; problems: string[] }>> {
+}): Promise<Array<{ id: string; name: string; problems: string[] }>> {
   let embeddings: Awaited<ReturnType<typeof listFlowEmbeddingsForOwner>> = [];
   try {
     embeddings = await listFlowEmbeddingsForOwner({

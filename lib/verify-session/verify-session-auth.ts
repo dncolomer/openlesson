@@ -1,8 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  getTapScoreBrief,
-  getTapScoreBriefForUser,
   hashPrivateToken,
   type TapScoreBrief,
 } from "@/lib/verify-session/verify-session-brief";
@@ -25,18 +23,16 @@ function isGuestLinkRevoked(status: string | null | undefined): boolean {
 
 export interface ResolvedTapSessionContext {
   supabase: ReturnType<typeof createAdminClient>;
-  workspaceId: string;
   /** Participant for PoW / attribution (assigned user, null for guest, owner otherwise). */
   userId: string | null;
   guestUserId: string | null;
   assignedUserId: string | null;
   /**
-   * Workspace owner (session.user_id || workspace.user_id).
+   * Session owner (session.user_id).
    * Use for TAP brief / ownership-scoped content — not guest or assignee.
    */
   workspaceOwnerUserId: string | null;
   organizationId: string | null;
-  blockId: string | null;
   focusSessionId: string | null;
   tapSessionId: string;
   postSession: TapPostSessionMode;
@@ -143,45 +139,29 @@ export function tapProofSessionId(access: {
 
 export async function loadTapScoreBriefForAccess(
   access: {
-    workspaceId: string;
     workspaceOwnerUserId?: string | null;
     userId?: string | null;
   },
-  focusNodeIds: string[] = [],
-  focusSessionId?: string | null
+  _focusNodeIds: string[] = [],
+  _focusSessionId?: string | null
 ) {
-  const workspaceId = String(access.workspaceId || "").trim();
   const briefUserId = selectTapBriefUserId(access);
-  if (!workspaceId) {
-    const brief: TapScoreBrief = {
-      plan: { id: "", title: "Session", root_topic: "Session", description: null, notes: null, workspace_goal: null },
-      nodes: [],
-      sessions: [],
-      files: [],
-      unusableCells: [],
-    };
-    return {
-      userId: briefUserId || access.userId || "",
-      brief,
-    };
-  }
-  if (briefUserId) {
-    return getTapScoreBriefForUser(
-      workspaceId,
-      briefUserId,
-      focusNodeIds,
-      true,
-      focusSessionId
-    );
-  }
-  return getTapScoreBrief(workspaceId, focusNodeIds, focusSessionId);
+  const brief: TapScoreBrief = {
+    plan: { id: "", title: "Session", root_topic: "Session", description: null, notes: null, workspace_goal: null },
+    nodes: [],
+    sessions: [],
+    files: [],
+    unusableCells: [],
+  };
+  return {
+    userId: briefUserId || access.userId || "",
+    brief,
+  };
 }
 
 export async function resolveTapSessionAccess(input: {
   privateToken?: string;
-  workspaceId?: string;
   tapSessionId?: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   /** URL query params from the share link — select param-scoped guest subject. */
   entryQueryParams?: EntryQueryParams | null;
@@ -221,19 +201,16 @@ export async function resolveTapSessionAccess(input: {
 
     const sessionRow = session as {
       id: string;
-      workspace_id: string;
       user_id: string | null;
       guest_user_id: string | null;
       assigned_user_id: string | null;
       organization_id: string | null;
-      block_id: string | null;
       session_id: string | null;
       post_session?: string | null;
       redirect_url?: string | null;
       completion_webhook_url?: string | null;
       workspaces?: { user_id?: string } | Array<{ user_id?: string }> | null;
     };
-    // participantAuthFromSession rejects workspaces: null — coerce to undefined.
     const sessionForAuth = {
       ...sessionRow,
       workspaces: sessionRow.workspaces ?? undefined,
@@ -246,7 +223,6 @@ export async function resolveTapSessionAccess(input: {
       const resolved = await resolveGuestForLinkQueryParams(supabase, {
         linkKind: "verify",
         linkId: sessionRow.id,
-        workspaceId: sessionRow.workspace_id,
         organizationId: sessionRow.organization_id,
         ownerUserId: workspaceOwnerUserId,
         baseGuestUserId: sessionRow.guest_user_id,
@@ -257,10 +233,8 @@ export async function resolveTapSessionAccess(input: {
       // Guest share links must always have a guest subject — never owner.
       if (!guestUserId) {
         const created = await createAnonymousTapGuest(supabase, {
-          workspaceId: sessionRow.workspace_id,
           organizationId: sessionRow.organization_id,
           createdByUserId: workspaceOwnerUserId,
-          guestType: "anonymous_tap_link",
         });
         guestUserId = created.id;
         await supabase
@@ -281,13 +255,11 @@ export async function resolveTapSessionAccess(input: {
 
     return {
       supabase,
-      workspaceId: sessionRow.workspace_id,
       userId: attribution.userId,
       guestUserId: attribution.guestUserId,
       assignedUserId: participant.assignedUserId,
       workspaceOwnerUserId,
       organizationId: sessionRow.organization_id || null,
-      blockId: sessionRow.block_id || null,
       focusSessionId: sessionRow.session_id || null,
       tapSessionId: sessionRow.id,
       postSession: (sessionRow.post_session as TapPostSessionMode) || "redirect_workspace",
@@ -297,24 +269,13 @@ export async function resolveTapSessionAccess(input: {
     };
   }
 
-  const workspaceId = input.workspaceId?.trim() || "";
-  if (!workspaceId && !tapSessionId) return { error: "workspaceId is required", status: 400 };
+  if (!tapSessionId) return { error: "tapSessionId is required", status: 400 };
 
   const authSupabase = await createClient();
   const {
     data: { user },
   } = await authSupabase.auth.getUser();
   if (!user) return { error: "Not authenticated", status: 401 };
-
-  if (workspaceId) {
-    try {
-      await getTapScoreBrief(workspaceId, input.blockId ? [input.blockId] : [], input.focusSessionId || null);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Not authorized";
-      const status = message === "Not authenticated" ? 401 : message === "Not authorized" ? 403 : 404;
-      return { error: message, status };
-    }
-  }
 
   const supabase = createAdminClient();
   let existingSession: Record<string, unknown> | null = null;
@@ -326,7 +287,7 @@ export async function resolveTapSessionAccess(input: {
       TAP_SESSION_SELECT_NO_JOIN,
     );
 
-    if (!session || (workspaceId && session.workspace_id !== workspaceId)) {
+    if (!session) {
       return { error: "Session not found", status: 404 };
     }
     if (session.assigned_user_id && session.assigned_user_id !== user.id) {
@@ -338,8 +299,6 @@ export async function resolveTapSessionAccess(input: {
     existingSession = session;
   }
 
-  const resolvedWorkspaceId =
-    workspaceId || String(existingSession?.workspace_id || "").trim();
   const { data: profileRow } = await supabase
     .from("profiles")
     .select("organization_id")
@@ -348,7 +307,6 @@ export async function resolveTapSessionAccess(input: {
 
   return {
     supabase,
-    workspaceId: resolvedWorkspaceId,
     userId: user.id,
     guestUserId: null,
     assignedUserId: existingSession?.assigned_user_id?.toString() || null,
@@ -357,7 +315,6 @@ export async function resolveTapSessionAccess(input: {
       existingSession?.organization_id?.toString() ||
       profileRow?.organization_id ||
       null,
-    blockId: input.blockId || existingSession?.block_id?.toString() || null,
     focusSessionId: input.focusSessionId || existingSession?.session_id?.toString() || null,
     tapSessionId: tapSessionId || "",
     postSession: (existingSession?.post_session as TapPostSessionMode) || "redirect_workspace",

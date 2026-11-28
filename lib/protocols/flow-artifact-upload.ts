@@ -7,7 +7,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   organizationIdFromUser,
-  organizationIdFromWorkspace,
   uploadOrgScopedXaiFile,
 } from "@/lib/organization/org-xai-files";
 import {
@@ -28,7 +27,6 @@ export type UploadFlowArtifactInput = {
   mimeType?: string;
   data: string;
   userId: string;
-  workspaceId?: string | null;
   supabase?: SupabaseClient;
 };
 
@@ -48,17 +46,13 @@ export async function uploadFlowArtifactBytes(
     throw new Error("File is too large (10 MB).");
   }
   const supabase = input.supabase ?? createAdminClient();
-  const workspaceId = String(input.workspaceId || "").trim();
-  const organizationId =
-    (workspaceId ? await organizationIdFromWorkspace(supabase, workspaceId) : null) ||
-    (await organizationIdFromUser(supabase, input.userId));
+  const organizationId = await organizationIdFromUser(supabase, input.userId);
 
   const uploaded = await uploadOrgScopedXaiFile(fileName, mimeType, data, {
     organizationId,
     collectionFields: {
       user_id: input.userId,
       kind: "flow_artifact",
-      ...(workspaceId ? { workspace_id: workspaceId } : {}),
     },
   });
   const xaiFileId = uploaded.file_id;
@@ -75,7 +69,6 @@ export async function resolveFlowArtifactsFromBody(input: {
   artifacts?: unknown;
   files?: unknown;
   userId: string;
-  workspaceId?: string | null;
   supabase?: SupabaseClient;
 }): Promise<FlowArtifact[]> {
   const pointers = parseFlowArtifacts(input.artifacts);
@@ -90,7 +83,6 @@ export async function resolveFlowArtifactsFromBody(input: {
         mimeType: file.mimeType,
         data: file.data,
         userId: input.userId,
-        workspaceId: input.workspaceId,
         supabase: input.supabase,
       }),
     );

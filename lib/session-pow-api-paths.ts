@@ -32,11 +32,8 @@ export const ILE_POW_API_PATHS = {
 } as const;
 
 export interface SessionPowContext {
-  workspaceId?: string;
   sessionId?: string | null;
-  blockId?: string;
   privateToken?: string;
-  solveToken?: string;
   tapSessionId?: string | null;
   /** Share-link query params for param-scoped guest identity. */
   entryQueryParams?: Record<string, string | string[]>;

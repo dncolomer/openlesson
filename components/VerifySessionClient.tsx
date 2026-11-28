@@ -99,8 +99,6 @@ import {
 } from "@/lib/verify-session/verify-session-thought-memory";
 
 interface TapScoreClientProps {
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   privateToken?: string;
   initialSession?: TapInitialSession;
@@ -140,8 +138,6 @@ export function resolveTapShowEndSession(input: {
 }
 
 export function TapScoreClient({
-  workspaceId,
-  blockId,
   sessionId,
   privateToken,
   initialSession,
@@ -263,7 +259,6 @@ export function TapScoreClient({
   const [tapSessionId, setTapSessionId] = useState<string | null>(initialSession?.id ?? null);
   const tapSessionIdRef = useRef<string | null>(initialSession?.id ?? null);
   const workCanvasSceneRef = useRef<IleWorkCanvasScene | null>(null);
-  const resolvedWorkspaceId = workspaceId || initialSession?.workspace_id || undefined;
   const [sessionPurity, setSessionPurity] = useState(TAP_SESSION_PURITY_MAX);
   const [transcriptSilenceMs, setTranscriptSilenceMs] = useState(0);
   const [sessionEndedImpure, setSessionEndedImpure] = useState(false);
@@ -313,14 +308,12 @@ export function TapScoreClient({
 
   const idlePowContext = useMemo(
     () => ({
-      workspaceId,
-      blockId,
       sessionId,
       privateToken,
       tapSessionId,
       entryQueryParams,
     }),
-    [workspaceId, blockId, sessionId, privateToken, tapSessionId, entryQueryParams],
+    [sessionId, privateToken, tapSessionId, entryQueryParams],
   );
 
   const {
@@ -367,8 +360,6 @@ export function TapScoreClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(tapTracePayload({
-          workspaceId,
-          blockId,
           sessionId,
           privateToken,
           tapSessionId: activeTapSessionId,
@@ -382,7 +373,7 @@ export function TapScoreClient({
         })
         .catch(() => {});
     },
-    [workspaceId, blockId, sessionId, privateToken, kind],
+    [sessionId, privateToken, kind],
   );
 
   const tapThoughtSpeech = useSessionThoughtInterface({
@@ -403,8 +394,8 @@ export function TapScoreClient({
   });
 
   const dialogueStorageKey = useMemo(
-    () => getDialogueStorageKey({ workspaceId, sessionId, blockId, privateToken }),
-    [workspaceId, sessionId, blockId, privateToken],
+    () => getDialogueStorageKey({ sessionId, privateToken }),
+    [sessionId, privateToken],
   );
 
   const lastAssistantTurn = useMemo(() => {
@@ -462,11 +453,9 @@ export function TapScoreClient({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            workspaceId,
-            blockId,
             sessionId,
             privateToken,
-          entryQueryParams: entryQueryParamsRef.current,
+            entryQueryParams: entryQueryParamsRef.current,
             minutes,
             tapSessionId: tapSessionIdRef.current,
             conversationLanguage,
@@ -485,7 +474,7 @@ export function TapScoreClient({
     return () => {
       cancelled = true;
     };
-  }, [phase, workspaceId, blockId, sessionId, privateToken, minutes, conversationLanguage, presetStartingTopics, kind]);
+  }, [phase, sessionId, privateToken, minutes, conversationLanguage, presetStartingTopics, kind]);
 
   const stashedThoughts = useMemo(
     () => thoughts.filter((thought) => !memoryThoughtIds.has(thought.id) && !sentThoughtIds.has(thought.id)),
@@ -776,9 +765,9 @@ export function TapScoreClient({
   const {
     sendThought, sendCanvasAsk, sendCurrentTranscription, retryMicrophone, startSession, endSession,
   } = useTapScoreSession({
-    isSending, sentThoughtIds, messages, workspaceId, blockId, sessionId, privateToken,
+    isSending, sentThoughtIds, messages, sessionId, privateToken,
     conversationLanguage, liveMinutes, minutes, startedAt, postSession, configuredRedirectUrl,
-    resolvedWorkspaceId, dialogueStorageKey, phase, router, entryQueryParamsRef, tapSessionIdRef,
+    dialogueStorageKey, phase, router, entryQueryParamsRef, tapSessionIdRef,
     isEndingRef,
     autoStashInFlightRef, tapThoughtSpeech, logTapTrace, bumpUserActivity,
     resetIdleTracking, resetSpeechTracking,
@@ -882,12 +871,8 @@ export function TapScoreClient({
   }, [holdSilenceForWait]);
 
   const onBackToWorkspace = useCallback(() => {
-    if (resolvedWorkspaceId) {
-      router.push(getIlePostSessionPath({ metadata: { workspace_id: resolvedWorkspaceId } }));
-      return;
-    }
-    router.push("/dashboard");
-  }, [resolvedWorkspaceId, router]);
+    router.push(getIlePostSessionPath());
+  }, [router]);
 
   if (isMobile) {
     return (
@@ -959,11 +944,9 @@ export function TapScoreClient({
       onEditThought={editStashedThought}
       onDeleteThought={deleteStashedThought}
       thoughtHistory={thoughtHistory}
-      workspaceId={workspaceId}
       onBackToWorkspace={
-        resolvedWorkspaceId && !privateToken && !localOpening ? onBackToWorkspace : undefined
+        !privateToken && !localOpening ? onBackToWorkspace : undefined
       }
-      blockId={blockId}
       sessionId={sessionId}
       resultsError={resultsError}
       sessionEndedImpure={sessionEndedImpure}

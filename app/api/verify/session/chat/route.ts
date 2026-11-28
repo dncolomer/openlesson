@@ -41,11 +41,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const privateToken = body.privateToken ? String(body.privateToken) : "";
-    let workspaceId = String(body.workspaceId || "");
     let mode = "curious" as TapScoreMode;
     let minutes = Number(body.minutes || 15);
-    let focusNodeIds = Array.isArray(body.focusNodeIds) ? body.focusNodeIds.filter(Boolean) : [];
-    const blockId = body.blockId ? String(body.blockId) : null;
+    const focusNodeIds = Array.isArray(body.focusNodeIds) ? body.focusNodeIds.filter(Boolean) : [];
     let focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const tapSessionId = body.tapSessionId ? String(body.tapSessionId) : "";
     const practice = isTapPracticeRequest(body.practice);
@@ -66,9 +64,7 @@ export async function POST(req: NextRequest) {
     // Always resolve access first (enforces assigned_user_id when present).
     const access = await resolveTapSessionAccess({
       privateToken: privateToken || undefined,
-      workspaceId: workspaceId || undefined,
       tapSessionId: tapSessionId || undefined,
-      blockId,
       focusSessionId,
       entryQueryParams: entryQueryParamsFromBody(body as Record<string, unknown>),
     });
@@ -77,17 +73,12 @@ export async function POST(req: NextRequest) {
       return jsonError(access.status, access.error);
     }
 
-    workspaceId = access.workspaceId;
     focusSessionId = access.focusSessionId;
-    if (access.blockId && !focusNodeIds.includes(access.blockId)) {
-      focusNodeIds = [access.blockId, ...focusNodeIds];
-    }
 
     const existing = access.existingSession as {
       status?: string | null;
       started_at?: string | null;
       requested_duration_seconds?: number | null;
-      focus_block_ids?: string[] | null;
       session_id?: string | null;
     } | null;
 
@@ -97,13 +88,8 @@ export async function POST(req: NextRequest) {
 
       mode = "curious";
       minutes = Math.max(1, Math.round((existing?.requested_duration_seconds || 900) / 60));
-      if (Array.isArray(existing?.focus_block_ids) && existing!.focus_block_ids!.length > 0) {
-        focusNodeIds = existing!.focus_block_ids as string[];
-      }
       if (existing?.session_id) focusSessionId = existing.session_id;
     }
-
-    if (blockId && !focusNodeIds.includes(blockId)) focusNodeIds = [blockId, ...focusNodeIds];
 
     // Shared brief loader: owner for guest/assigned private links (not participant userId).
     // PoW insert below uses access.userId / access.guestUserId for attribution.
@@ -134,7 +120,7 @@ export async function POST(req: NextRequest) {
         ? `\n\n${tapWorkCanvasTurnContextMessage(body.workCanvasScene, {
             workspace: assemblePromptWorkspaceContext(
               tapScoreBriefToPromptWorkspaceInput(brief, {
-                focusedBlockId: blockId || access.blockId,
+                focusedBlockId: null,
               }),
             ),
             kind: canvasAskKind,
@@ -168,8 +154,6 @@ export async function POST(req: NextRequest) {
       const payload = stampPoWPracticeFlag(
         buildTapChatExchangePayload({
           tapSessionId: access.tapSessionId,
-          workspaceId: access.workspaceId,
-          blockId: blockId || access.blockId,
           focusSessionId: focusSessionId || access.focusSessionId,
           learnerThought: latestThought,
           heliosReply,
@@ -202,11 +186,9 @@ export async function POST(req: NextRequest) {
           authContextFromTapAccess(access, "tap-chat"),
           workspace,
           {
-            workspaceId: access.workspaceId,
             type: "tool",
             mime_type: "application/json",
             data: base64,
-            block_id: blockId || access.blockId,
             session_id: tapProofSessionId(access, focusSessionId),
             file_name: fileName,
             timestamp_ms: timestampMs,

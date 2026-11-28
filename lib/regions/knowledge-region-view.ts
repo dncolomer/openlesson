@@ -69,7 +69,6 @@ export function dataStudioSpaceLabel(space: DataStudioSpace | string): string {
 
 export type DataStudioEmbeddingRow = {
   id: string;
-  workspace_id?: string | null;
   flow_kind?: FlowKind | string | null;
   flow_id?: string | null;
   run_id?: string | null;
@@ -85,7 +84,6 @@ export type DataStudioEmbeddingRow = {
   user_id?: string | null;
   is_play_copy?: boolean | null;
   owner_user_id?: string | null;
-  original_workspace_id?: string | null;
   workspace_title?: string | null;
 };
 
@@ -98,7 +96,6 @@ export type DataStudioFilter = {
   runId?: string | null;
   /** Multi-select. Empty = all runs. Combined with `runId` when both are set. */
   runIds?: readonly string[] | null;
-  workspaceId?: string | null;
 };
 
 export type StudioSelectOption = {
@@ -122,7 +119,6 @@ export type DataStudioInspectPayload = {
   flow_id: string | null;
   run_id: string | null;
   flow_kind: string | null;
-  workspace_id: string | null;
   workspace_title: string | null;
   source: string | null;
   origin: StudioEmbeddingOrigin;
@@ -256,13 +252,11 @@ export function filterStudioEmbeddings(
 ): DataStudioEmbeddingRow[] {
   const flowIds = studioFilterFlowIds(filter);
   const runIds = studioFilterRunIds(filter);
-  const workspaceId = text(filter.workspaceId);
   const flowSet = flowIds.length ? new Set(flowIds) : null;
   const runSet = runIds.length ? new Set(runIds) : null;
   return rows.filter((row) => {
     if (flowSet && !flowSet.has(text(row.flow_id))) return false;
     if (runSet && !runSet.has(text(row.run_id))) return false;
-    if (workspaceId && text(row.workspace_id) !== workspaceId) return false;
     return true;
   });
 }
@@ -476,7 +470,6 @@ export function inspectStudioEmbedding(
       flow_id: text(row.flow_id) || null,
       run_id: text(row.run_id) || null,
       flow_kind: text(row.flow_kind) || recovered?.flowKind || null,
-      workspace_id: text(row.workspace_id) || null,
       workspace_title: text(row.workspace_title) || null,
       source: text(row.source) || null,
       origin: studioEmbeddingOrigin(row),

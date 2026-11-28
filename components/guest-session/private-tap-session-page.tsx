@@ -84,7 +84,6 @@ export default async function PrivateTapSessionPage({ params, searchParams }: Pa
         const resolved = await resolveGuestForLinkQueryParams(supabase, {
           linkKind: "verify",
           linkId: session.id,
-          workspaceId: String(session.workspace_id),
           organizationId: (session.organization_id as string | null) ?? null,
           ownerUserId,
           baseGuestUserId: resolvedGuestUserId,
@@ -125,10 +124,8 @@ export default async function PrivateTapSessionPage({ params, searchParams }: Pa
     },
   });
   const clientProps = {
-    workspaceId: String(session.workspace_id),
     privateToken: token,
     sessionId: (session.session_id as string) || undefined,
-    blockId: (session.block_id as string) || undefined,
     initialSession,
     showEndSession,
     entryQueryParams: entryParams,

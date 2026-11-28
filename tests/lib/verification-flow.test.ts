@@ -32,7 +32,6 @@ describe("verification flow owner_user_id", () => {
     expect(created.ok).toBe(true);
     if (!created.ok || !created.flow) return;
     expect(created.flow.ownerUserId).toBe("user-1");
-    expect(created.flow.workspaceId).toBe("");
     expect(created.flow.publicToken).toBe("owner-token");
 
     const hijack = applyVerificationCommand(created.state, {

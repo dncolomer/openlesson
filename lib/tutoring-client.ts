@@ -19,10 +19,8 @@ import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 export type TutoringClientAuth = {
   product?: "ile" | "tap";
   modality?: "dialog" | "solo";
-  authKind?: "cookie" | "ile" | "aycl" | "tap" | "solve";
-  workspaceId: string;
+  authKind?: "cookie" | "ile" | "aycl" | "tap";
   sessionId: string;
-  blockId?: string | null;
 };
 
 export type TutoringPostResult = {
@@ -53,9 +51,7 @@ export function tutoringSpeechRequestBody(
   const outcome = buildTutoringSpeechOutcome(ctx, speech);
   return {
     ...extra,
-    workspaceId: ctx.workspaceId,
     sessionId: ctx.sessionId,
-    blockId: ctx.blockId,
     event: speech.event,
     segmentDurationMs: speech.segmentDurationMs,
     transcriptSnapshot: speech.transcriptSnapshot,
@@ -76,9 +72,7 @@ export function tutoringIdleRequestBody(
   const outcome = buildTutoringIdleOutcome(ctx, idle);
   return {
     ...extra,
-    workspaceId: ctx.workspaceId,
     sessionId: ctx.sessionId,
-    blockId: ctx.blockId,
     idleDurationMs: idle.idleDurationMs,
     hasPendingTranscription: idle.hasPendingTranscription,
     timestampMs: idle.timestampMs ?? Date.now(),
@@ -97,20 +91,14 @@ export function tutoringContextFromPow(
     product: extras?.product ?? "tap",
     modality: extras?.modality ?? (context.practice === true ? "solo" : "dialog"),
     authKind: extras?.authKind ?? "tap",
-    workspaceId: String(context.workspaceId || ""),
     sessionId: String(context.tapSessionId || context.sessionId || ""),
-    blockId: context.blockId ?? null,
   };
 }
 
 export function powAuthFields(context: SessionPowContext): Record<string, unknown> {
   return {
-    workspaceId: context.workspaceId,
-    blockId: context.blockId,
     sessionId: context.sessionId,
     privateToken: context.privateToken,
-    ileToken: context.privateToken,
-    solveToken: context.solveToken,
     tapSessionId: context.tapSessionId,
     entryQueryParams: context.entryQueryParams,
     practice: context.practice === true,

@@ -64,7 +64,6 @@ describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
       {
         linkKind: "verify",
         linkId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-        workspaceId: "aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff",
         organizationId: null,
         ownerUserId: "aaaaaaaa-bbbb-4ccc-8ddd-111111111111",
         baseGuestUserId: "base-guest",
@@ -82,7 +81,6 @@ describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
     const params = { candidate_id: "99" };
     const fp = fingerprintEntryQueryParams(params);
     const linkId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
-    const workspaceId = "aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff";
     const expectedEmail = linkQueryGuestEmail("verify", linkId, fp);
 
     const supabase = {
@@ -115,7 +113,6 @@ describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
     const result = await resolveGuestForLinkQueryParams(supabase as never, {
       linkKind: "verify",
       linkId,
-      workspaceId,
       organizationId: null,
       ownerUserId: "aaaaaaaa-bbbb-4ccc-8ddd-111111111111",
       baseGuestUserId: "base-guest",

@@ -95,7 +95,6 @@ export function FlowProblemFields({
   onProblemChange,
   artifacts,
   onArtifactsChange,
-  workspaceId,
   exactProblemOnCanvas = false,
   onExactProblemOnCanvasChange,
   openingCanvasPrepared = false,
@@ -113,7 +112,6 @@ export function FlowProblemFields({
   onProblemChange: (value: string) => void;
   artifacts: FlowArtifact[];
   onArtifactsChange: (next: FlowArtifact[]) => void;
-  workspaceId?: string | null;
   exactProblemOnCanvas?: boolean;
   onExactProblemOnCanvasChange?: (value: boolean) => void;
   openingCanvasPrepared?: boolean;
@@ -157,7 +155,7 @@ export function FlowProblemFields({
       const next = artifacts.slice();
       for (const file of Array.from(list)) {
         if (next.length >= FLOW_ARTIFACT_MAX_COUNT) break;
-        next.push(await uploadFlowArtifact({ file, workspaceId }));
+        next.push(await uploadFlowArtifact({ file }));
       }
       onArtifactsChange(next);
       setPicked("artifacts");

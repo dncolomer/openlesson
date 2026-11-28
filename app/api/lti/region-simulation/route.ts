@@ -128,7 +128,6 @@ export async function POST(req: NextRequest) {
     const flows: Array<{
       id: string;
       name: string;
-      workspaceId: string | null;
       problems: string[];
       answersModelSeed?: unknown;
     }> = [];
@@ -138,7 +137,6 @@ export async function POST(req: NextRequest) {
       flows.push({
         id: flow.id,
         name: flow.name,
-        workspaceId: flow.workspaceId || null,
         problems: problemsForSimulationFlow(flow),
         answersModelSeed: flow.answersModelSeed ?? null,
       });

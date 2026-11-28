@@ -16,7 +16,6 @@ export type TapInitialSession = {
   id?: string | null;
   guest_user_id?: string | null;
   assigned_user_id?: string | null;
-  workspace_id?: string | null;
   requested_duration_seconds?: number | null;
   post_session?: TapPostSessionMode | null;
   redirect_url?: string | null;
@@ -90,21 +89,16 @@ export function pickTapBackgroundImage(
 }
 
 export function getDialogueStorageKey({
-  workspaceId,
   sessionId,
-  blockId,
   privateToken,
 }: {
-  workspaceId?: string;
   sessionId?: string;
-  blockId?: string;
   privateToken?: string;
 }) {
   return [
     "uncertain-systems",
     "tap-dialogue",
-    workspaceId || "workspace",
-    privateToken || sessionId || blockId || "session",
+    privateToken || sessionId || "session",
   ].join(":");
 }
 

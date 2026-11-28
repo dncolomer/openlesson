@@ -60,7 +60,6 @@ async function loadOwnedFlow(
   | {
       ok: true;
       ownerUserId: string;
-      workspaceId: string;
       flow: Record<string, unknown>;
       origin: string;
     }
@@ -89,7 +88,6 @@ async function loadOwnedFlow(
     return {
       ok: true,
       ownerUserId: auth.user.id,
-      workspaceId: flow.workspaceId,
       flow,
       origin: req.nextUrl.origin,
     };
@@ -170,7 +168,6 @@ export async function POST(
       const removed = await runVerificationCommand({
         type: "remove",
         ownerUserId: loaded.ownerUserId,
-        workspaceId: loaded.workspaceId,
         flowId: id,
       });
       if (!removed.ok) return jsonError(400, removed.reason);
@@ -231,7 +228,6 @@ export async function POST(
     const updated = await runVerificationCommand({
       type: "update",
       ownerUserId: loaded.ownerUserId,
-      workspaceId: loaded.workspaceId,
       flowId: id,
       name: typeof body.name === "string" ? body.name : undefined,
       topic: problem,

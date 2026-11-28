@@ -14,7 +14,6 @@ describe("public verification PoW session minting & error visibility", () => {
   it("mints sessionId and privateToken when claiming a public verification flow identity", async () => {
     const created = await runVerificationCommand({
       type: "create",
-      workspaceId: "ws-public-pow-test",
       ownerUserId: "user-public-pow-test",
       topic: "Explain gradient descent",
     });
@@ -92,7 +91,6 @@ describe("public verification PoW session minting & error visibility", () => {
     };
 
     const guest = await createAnonymousTapGuest(supabase as never, {
-      workspaceId: "",
       organizationId: null,
       createdByUserId: "22222222-2222-4222-8222-222222222222",
     });

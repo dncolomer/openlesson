@@ -277,15 +277,14 @@ export function KnowledgeRegionPage({
   }, [details, selectedSample]);
 
   useEffect(() => {
-    if (!selectedSample?.workspace_id && !selectedSample?.run_id) {
+    if (!selectedSample?.run_id) {
       setRunPow([]);
       setRunRecord(null);
       return;
     }
     let cancelled = false;
     const params = new URLSearchParams();
-    if (selectedSample.workspace_id) params.set("workspaceId", selectedSample.workspace_id);
-    if (selectedSample.run_id) params.set("runId", selectedSample.run_id);
+    params.set("runId", selectedSample.run_id);
     void fetch(withOrganizationId(`${DASHBOARD_KNOWLEDGE_REGION_RUN_PATH}?${params.toString()}`))
       .then(async (response) => {
         const body = (await response.json().catch(() => ({}))) as {
@@ -306,7 +305,7 @@ export function KnowledgeRegionPage({
     return () => {
       cancelled = true;
     };
-  }, [selectedSample?.id, selectedSample?.run_id, selectedSample?.workspace_id]);
+  }, [selectedSample?.id, selectedSample?.run_id]);
 
   useEffect(() => {
     if (!details?.id || !selectedSample) {

@@ -747,7 +747,6 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
     "everyActions": 8
   },
   "public_token": "vf_…",
-  "workspace_id": null,
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "protocol_setting_id": null,
@@ -916,7 +915,6 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
-  "workspace_id": "ws_…",
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -952,7 +950,6 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "workspace_id": "ws_…",
       "source": "simulated",
       "cluster_id": "cluster_…",
       "strategy_id": "exploit-heavy",
@@ -1169,7 +1166,6 @@ Presented knowledge verification protocol.
     "everyActions": 8
   },
   "public_token": "vf_…",
-  "workspace_id": null,
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "protocol_setting_id": null,
@@ -1208,7 +1204,6 @@ Presented knowledge verification protocol.
         "everyActions": 8
       },
       "public_token": "vf_…",
-      "workspace_id": null,
       "owner_user_id": "user_…",
       "organization_id": "00000000-0000-0000-0000-000000000000",
       "protocol_setting_id": null,
@@ -1347,7 +1342,6 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
 - `canvas_capture.enabled` (optional, boolean)
 - `canvas_capture.every_actions` (optional, integer, min 2, max 48)
-- `workspace_id` (optional, string)
 
 **Input JSON Schema**
 
@@ -1522,9 +1516,6 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
         }
       },
       "additionalProperties": false
-    },
-    "workspace_id": {
-      "type": "string"
     }
   },
   "additionalProperties": false,
@@ -1648,7 +1639,6 @@ Presented knowledge verification protocol.
     "everyActions": 8
   },
   "public_token": "vf_…",
-  "workspace_id": null,
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "protocol_setting_id": null,
@@ -1686,7 +1676,6 @@ Presented knowledge verification protocol.
       "everyActions": 8
     },
     "public_token": "vf_…",
-    "workspace_id": null,
     "owner_user_id": "user_…",
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "protocol_setting_id": null,
@@ -1817,7 +1806,6 @@ Upload a Protocol Challenge context file (PDF, text, image). REST: POST /api/v3/
 - `file_name` (optional, string)
 - `mime_type` (optional, string)
 - `data` (required, string · Base64 file bytes.)
-- `workspace_id` (optional, string)
 
 **Input JSON Schema**
 
@@ -1841,9 +1829,6 @@ Upload a Protocol Challenge context file (PDF, text, image). REST: POST /api/v3/
     "data": {
       "type": "string",
       "description": "Base64 file bytes."
-    },
-    "workspace_id": {
-      "type": "string"
     }
   },
   "required": [
@@ -2311,7 +2296,6 @@ Presented knowledge verification protocol.
     "everyActions": 8
   },
   "public_token": "vf_…",
-  "workspace_id": null,
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "protocol_setting_id": null,
@@ -2349,7 +2333,6 @@ Presented knowledge verification protocol.
       "everyActions": 8
     },
     "public_token": "vf_…",
-    "workspace_id": null,
     "owner_user_id": "user_…",
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "protocol_setting_id": null,
@@ -2625,7 +2608,6 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
 - `canvas_capture.enabled` (optional, boolean)
 - `canvas_capture.every_actions` (optional, integer, min 2, max 48)
-- `workspace_id` (optional, string)
 
 **Input JSON Schema**
 
@@ -2803,9 +2785,6 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
         }
       },
       "additionalProperties": false
-    },
-    "workspace_id": {
-      "type": "string"
     }
   },
   "required": [
@@ -2930,7 +2909,6 @@ Presented knowledge verification protocol.
     "everyActions": 8
   },
   "public_token": "vf_…",
-  "workspace_id": null,
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "protocol_setting_id": null,
@@ -2968,7 +2946,6 @@ Presented knowledge verification protocol.
       "everyActions": 8
     },
     "public_token": "vf_…",
-    "workspace_id": null,
     "owner_user_id": "user_…",
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "protocol_setting_id": null,
@@ -3200,7 +3177,6 @@ Region with clusters, strategies, and samples. No vectors.
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
-  "workspace_id": "ws_…",
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -3236,7 +3212,6 @@ Region with clusters, strategies, and samples. No vectors.
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "workspace_id": "ws_…",
       "source": "simulated",
       "cluster_id": "cluster_…",
       "strategy_id": "exploit-heavy",
@@ -3255,7 +3230,6 @@ Region with clusters, strategies, and samples. No vectors.
       "id": "22222222-2222-2222-2222-222222222222",
       "name": "Linear systems region",
       "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
-      "workspace_id": "ws_…",
       "subject_count": 1,
       "created_at": "2026-11-27T00:00:00.000Z"
     }
@@ -3914,7 +3888,6 @@ Region with clusters, strategies, and samples. No vectors.
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
-  "workspace_id": "ws_…",
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -3950,7 +3923,6 @@ Region with clusters, strategies, and samples. No vectors.
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "workspace_id": "ws_…",
       "source": "simulated",
       "cluster_id": "cluster_…",
       "strategy_id": "exploit-heavy",
@@ -3969,7 +3941,6 @@ Region with clusters, strategies, and samples. No vectors.
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
-  "workspace_id": "ws_…",
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -4005,7 +3976,6 @@ Region with clusters, strategies, and samples. No vectors.
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "workspace_id": "ws_…",
       "source": "simulated",
       "cluster_id": "cluster_…",
       "strategy_id": "exploit-heavy",
@@ -4134,7 +4104,6 @@ Rename a knowledge region. REST: PATCH /api/v3/knowledge-regions/{knowledge_regi
   "id": "22222222-2222-2222-2222-222222222222",
   "name": "Linear systems region",
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
-  "workspace_id": "ws_…",
   "subject_count": 1,
   "created_at": "2026-11-27T00:00:00.000Z"
 }

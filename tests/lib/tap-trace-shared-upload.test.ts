@@ -57,13 +57,11 @@ describe("TAP thought traces use the shared Files uploader", () => {
     });
     vi.mocked(resolveTapSessionAccess).mockResolvedValue({
       supabase: supabase as never,
-      workspaceId: "ws-1",
       userId: "user-1",
       guestUserId: null,
       assignedUserId: null,
       workspaceOwnerUserId: "user-1",
       organizationId: null,
-      blockId: null,
       focusSessionId: null,
       tapSessionId: "tap-1",
       postSession: "redirect_workspace",

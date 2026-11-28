@@ -9,8 +9,6 @@ export interface TapSpeechSegmentPayload {
   type: "uncertain_systems_tap_speech_segment";
   event: TapSpeechSegmentEvent;
   tap_session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   focus_session_id?: string | null;
   segment_duration_ms?: number;
   transcript_snapshot?: string;
@@ -21,8 +19,6 @@ export interface TapSpeechSegmentPayload {
 export function buildTapSpeechSegmentPayload(input: {
   event: TapSpeechSegmentEvent;
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   segmentDurationMs?: number;
   transcriptSnapshot?: string;
@@ -33,8 +29,6 @@ export function buildTapSpeechSegmentPayload(input: {
     type: "uncertain_systems_tap_speech_segment",
     event: input.event,
     tap_session_id: input.tapSessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     focus_session_id: input.focusSessionId ?? null,
     segment_duration_ms:
       input.event === "stop" && typeof input.segmentDurationMs === "number"

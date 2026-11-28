@@ -293,8 +293,6 @@ export function tapWorkCanvasAskUserMessage(
 }
 
 export function buildTapWorkCanvasPowPostBody(input: {
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   privateToken?: string;
   tapSessionId?: string | null;
@@ -303,8 +301,6 @@ export function buildTapWorkCanvasPowPostBody(input: {
   item: IleProofOfWorkUploadItem;
 }) {
   return {
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
     sessionId: input.sessionId,
     privateToken: input.privateToken,
     tapSessionId: input.tapSessionId,
@@ -321,8 +317,6 @@ export function buildTapWorkCanvasPowPostBody(input: {
 }
 
 export async function uploadTapWorkCanvasPow(input: {
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   privateToken?: string;
   tapSessionId?: string | null;

@@ -28,7 +28,6 @@ describe("public verification flow routes (/api/verification-flow/public/[token]
   it("serves public metadata, mints sessionId+privateToken on claim, and persists results embedding", async () => {
     const created = await runVerificationCommand({
       type: "create",
-      workspaceId: "ws-pub-route",
       ownerUserId: "owner-pub-route",
       topic: "Explain eigenvectors geometrically.",
     });

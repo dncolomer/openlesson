@@ -17,7 +17,6 @@ import {
 export type ResolveLinkQueryGuestInput = {
   linkKind: GuestLinkKind;
   linkId: string;
-  workspaceId: string;
   organizationId: string | null;
   ownerUserId: string;
   /** Guest provisioned on the link at create time (used when params are empty). */

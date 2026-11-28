@@ -24,8 +24,6 @@ export interface IleThoughtTracePayload {
   trace_type: IleTraceType;
   action: IleSystem1Action | IleSystem2Action;
   session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   thought_id?: string;
   thought_ids?: string[];
   chain_id?: string;
@@ -39,8 +37,6 @@ export interface IleThoughtTracePayload {
 export interface IleChatExchangePayload {
   type: "uncertain_systems_ile_chat_exchange";
   session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   learner_thought: string;
   helios_reply: string;
   timestamp_ms: number;
@@ -49,8 +45,6 @@ export interface IleChatExchangePayload {
 
 export function buildIleChatExchangePayload(input: {
   sessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   learnerThought: string;
   heliosReply: string;
   timestampMs?: number;
@@ -59,8 +53,6 @@ export function buildIleChatExchangePayload(input: {
   return {
     type: "uncertain_systems_ile_chat_exchange",
     session_id: input.sessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     learner_thought: input.learnerThought,
     helios_reply: input.heliosReply,
     timestamp_ms: timestampMs,
@@ -71,8 +63,6 @@ export function buildIleChatExchangePayload(input: {
 export interface IleIdleHeartbeatPayload {
   type: "uncertain_systems_ile_idle_heartbeat";
   session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   idle_duration_ms: number;
   has_pending_transcription: boolean;
   timestamp_ms: number;
@@ -81,8 +71,6 @@ export interface IleIdleHeartbeatPayload {
 
 export function buildIleIdleHeartbeatPayload(input: {
   sessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   idleDurationMs: number;
   hasPendingTranscription?: boolean;
   timestampMs?: number;
@@ -91,8 +79,6 @@ export function buildIleIdleHeartbeatPayload(input: {
   return {
     type: "uncertain_systems_ile_idle_heartbeat",
     session_id: input.sessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     idle_duration_ms: Math.max(0, Math.trunc(input.idleDurationMs)),
     has_pending_transcription: Boolean(input.hasPendingTranscription),
     timestamp_ms: timestampMs,
@@ -105,8 +91,6 @@ export type IleTabUnfocusReason = "tab_hidden" | "window_blur";
 export interface IleTabUnfocusPayload {
   type: "uncertain_systems_ile_tab_unfocus";
   session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   reason: IleTabUnfocusReason;
   timestamp_ms: number;
   at: string;
@@ -116,8 +100,6 @@ export function ileTabUnfocusPowFromFocusEvent(input: {
   type: "visibilitychange" | "blur";
   hidden?: boolean;
   sessionId?: string;
-  workspaceId?: string;
-  blockId?: string | null;
   timestampMs?: number;
 }): {
   toolName: typeof ILE_TAB_UNFOCUS_TOOL_NAME;
@@ -136,8 +118,6 @@ export function ileTabUnfocusPowFromFocusEvent(input: {
     payload: {
       type: "uncertain_systems_ile_tab_unfocus",
       session_id: String(input.sessionId || ""),
-      workspace_id: String(input.workspaceId || ""),
-      block_id: input.blockId ?? null,
       reason,
       timestamp_ms: timestampMs,
       at: new Date(timestampMs).toISOString(),
@@ -151,8 +131,6 @@ export interface IleSpeechSegmentPayload {
   type: "uncertain_systems_ile_speech_segment";
   event: IleSpeechSegmentEvent;
   session_id: string;
-  workspace_id: string;
-  block_id?: string | null;
   segment_duration_ms?: number;
   transcript_snapshot?: string;
   timestamp_ms: number;
@@ -187,8 +165,6 @@ export function speechBehaviorFields(input: {
 export function buildIleSpeechSegmentPayload(input: {
   event: IleSpeechSegmentEvent;
   sessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   segmentDurationMs?: number;
   transcriptSnapshot?: string;
   timestampMs?: number;
@@ -198,8 +174,6 @@ export function buildIleSpeechSegmentPayload(input: {
     type: "uncertain_systems_ile_speech_segment",
     event: input.event,
     session_id: input.sessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     segment_duration_ms:
       input.event === "stop" && typeof input.segmentDurationMs === "number"
         ? Math.max(0, Math.trunc(input.segmentDurationMs))
@@ -215,8 +189,6 @@ export function buildIleThoughtTracePayload(input: {
   traceType: IleTraceType;
   action: IleSystem1Action | IleSystem2Action;
   sessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   thoughtId?: string;
   thoughtIds?: string[];
   chainId?: string;
@@ -231,8 +203,6 @@ export function buildIleThoughtTracePayload(input: {
     trace_type: input.traceType,
     action: input.action,
     session_id: input.sessionId,
-    workspace_id: input.workspaceId,
-    block_id: input.blockId ?? null,
     thought_id: input.thoughtId,
     thought_ids: input.thoughtIds,
     chain_id: input.chainId,

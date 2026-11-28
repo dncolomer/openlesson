@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getIlePostSessionPath } from "@/lib/storage";
+import { getIlePostSessionPath } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/client";
 import { type HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
 import { useAestheticPackages } from "@/components/session-view/use-aesthetic-packages";

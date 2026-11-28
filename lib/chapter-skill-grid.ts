@@ -4,7 +4,7 @@ import {
   type SkillGridNode,
 } from "@/lib/block-skill-grid";
 import { getSkillGridPositions } from "@/lib/skill-grid-positions";
-import type { SessionPlan, SessionPlanStep } from "@/lib/storage";
+import type { SessionPlan, SessionPlanStep } from "@/lib/domain/types";
 import {
   CHAPTER_DONE_MAP_ICON,
   blockMapGlyphDbFields,

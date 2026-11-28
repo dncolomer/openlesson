@@ -14,7 +14,6 @@ import {
   BEHAVIOR_MAX_PENDING,
   BehaviorChunker,
 } from "@/lib/behavior-capture-chunk";
-import { saveAudioChunk, saveSessionAudio } from "@/lib/storage/media";
 import { proofOfWorkTypeForSensor, sensorPowInsertPayload } from "@/lib/session-sensor-pow";
 
 const ROOT = join(__dirname, "../..");
@@ -170,15 +169,6 @@ describe("learner person A/V ban", () => {
         mimeType: "audio/webm",
       }),
     ).toThrow(PERSON_MEDIA_REFUSED);
-  });
-
-  it("refuses saveSessionAudio and saveAudioChunk", async () => {
-    await expect(saveSessionAudio("s1", new Blob(["x"], { type: "audio/webm" }))).rejects.toThrow(
-      PERSON_MEDIA_REFUSED,
-    );
-    await expect(saveAudioChunk("s1", new Blob(["x"], { type: "audio/webm" }), 0, 1)).rejects.toThrow(
-      PERSON_MEDIA_REFUSED,
-    );
   });
 });
 

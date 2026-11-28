@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { releaseSessionLocalMemory } from "@/lib/session-local-memory";
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { getIlePostSessionPath } from "@/lib/storage";
+import { getIlePostSessionPath } from "@/lib/domain/types";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import {
   postTutoringSessionComplete,

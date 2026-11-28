@@ -1,7 +1,7 @@
 /**
  * Closest empty chapter-grid slot for TIM expansion.
  */
-import type { SessionPlan, SessionPlanStep } from "@/lib/storage";
+import type { SessionPlan, SessionPlanStep } from "@/lib/domain/types";
 import { isChapterSlotBlocked } from "@/lib/learn-chapter-blocked";
 
 /** Chebyshev distance on the chapter grid. */

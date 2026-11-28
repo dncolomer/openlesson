@@ -1,4 +1,4 @@
-import type { ToolAction, ToolName } from "@/lib/storage";
+import type { ToolAction, ToolName } from "@/lib/domain/types";
 import type { WorkspaceProofOfWorkType } from "@/lib/pow-api/workspace-proof-of-work";
 import {
   isCountableEegContact,

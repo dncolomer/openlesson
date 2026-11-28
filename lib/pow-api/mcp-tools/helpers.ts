@@ -30,7 +30,7 @@ export { MCP_EVIDENCE_TOOLS } from "./evidence-tools";
 
 export type McpProofOfWorkToolContext = {
   auth: AuthContext;
-  supabase: SupabaseClient<any>;
+  supabase: SupabaseClient;
   origin: string;
 };
 

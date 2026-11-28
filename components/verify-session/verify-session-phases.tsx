@@ -507,7 +507,6 @@ export function TapScorePhases(props: {
     },
     [
       blockId,
-      canvasCaptureProp,
       entryQueryParams,
       kind,
       privateToken,

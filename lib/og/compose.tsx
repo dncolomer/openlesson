@@ -43,6 +43,7 @@ function cardJsx(options: {
         color: "white",
       }}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element -- Satori ImageResponse requires <img> */}
       <img
         src={backgroundSrc}
         alt=""

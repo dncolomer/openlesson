@@ -643,6 +643,7 @@ export function useSessionThoughtInterface({
     clearTranscriptionDisplay();
     restartSpeechRecognitionSession();
     if (text) addThought(text, auto ? "auto_stash" : "pause_finalize");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- addThought reads current refs
   }, [crystallizableText, restartSpeechRecognitionSession]);
 
   const ingestStashedThought = useCallback((thought: SessionThought) => {

@@ -154,6 +154,7 @@ export function CanvasPromptBar({
       selectedTexts: selectedMarkTexts,
       speech: markSpeech,
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sync prompt bar on selection id change
   }, [
     canvasSelectionActive,
     markSpeech,

@@ -265,8 +265,10 @@ export type GuestLinkTable =
  * Append entry query params on a guest link open. Returns the new history array.
  * Uses a read-modify-write; best-effort (does not throw on empty params).
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 export async function recordGuestLinkEntryQueryParams(
-  supabase: { from: (table: string) => any },
+  supabase: Pick<SupabaseClient, "from">,
   table: GuestLinkTable,
   linkId: string,
   params: EntryQueryParams,

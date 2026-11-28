@@ -94,12 +94,17 @@ export function TapSessionSignals({
   const wantAudio = captureAudio || channels.audio;
 
   useEffect(() => {
+    const audio = audioRef;
+    const video = videoRef;
+    const screen = screenRef;
+    const muse = museClientRef;
+    const eeg = eegIntervalRef;
     return () => {
-      stopStream(audioRef.current);
-      stopStream(videoRef.current);
-      stopStream(screenRef.current);
-      museClientRef.current?.disconnect();
-      if (eegIntervalRef.current) window.clearInterval(eegIntervalRef.current);
+      stopStream(audio.current);
+      stopStream(video.current);
+      stopStream(screen.current);
+      muse.current?.disconnect();
+      if (eeg.current) window.clearInterval(eeg.current);
     };
   }, []);
 

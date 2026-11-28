@@ -28,7 +28,11 @@ export type ChapterWorkspace = {
   chatMessages: ChatMessage[];
   pendingChatMessage: string | PendingChatMessage | null;
   whiteboardData: string | null;
-  whiteboardSceneData: { elements: any[]; appState: any; files: any } | null;
+  whiteboardSceneData: {
+    elements: unknown[];
+    appState: Record<string, unknown>;
+    files: Record<string, unknown>;
+  } | null;
   notebookContent: string;
   canvasDirtyForHelios: boolean;
   notebookDirtyForHelios: boolean;

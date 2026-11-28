@@ -20,8 +20,10 @@ export const runtime = "nodejs";
 
 const FLOW_TABLE = "verify_flows";
 
+import type { TypedSupabaseClient } from "@/lib/supabase/admin";
+
 async function flowNamesForIds(
-  supabase: { from: (table: string) => any },
+  supabase: TypedSupabaseClient,
   ids: string[],
 ): Promise<Record<string, string>> {
   const unique = [...new Set(ids.map((id) => String(id || "").trim()).filter(Boolean))];

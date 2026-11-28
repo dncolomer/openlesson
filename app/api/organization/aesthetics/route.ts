@@ -17,12 +17,15 @@ import { EMPTY_SESSION_SIDEBAR_STYLE } from "@/lib/session-sidebar-style";
 
 export const runtime = "nodejs";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+
 type AestheticProfile = {
   organization_id?: string | null;
   is_org_admin?: boolean | null;
 };
 
-async function loadProfile(userId: string, supabase: { from: (table: string) => any }) {
+async function loadProfile(userId: string, supabase: SupabaseClient<Database>) {
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("organization_id, is_org_admin, is_admin")

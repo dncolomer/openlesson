@@ -5,18 +5,25 @@
   "engines": {
     "node": ">=20.9.0"
   },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --max-warnings=0"
+    ]
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:locales": "node scripts/check-locale-parity.mjs",
+    "check:dead-code": "knip --include files,dependencies,unlisted",
     "check:openrouter-catalog": "vite-node --config vitest.config.ts scripts/check-openrouter-catalog.ts",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run check:locales",
+    "check": "npm run lint && npm run typecheck && npm run typecheck:scripts && npm run check:dead-code && npm run test && npm run check:locales",
+    "prepare": "husky",
     "db:build-baseline": "node scripts/build-baseline-migration.mjs",
     "db:migrate": "node scripts/apply-migrations.mjs",
     "db:migrate:staging": "node scripts/apply-migrations.mjs --staging",
@@ -60,6 +67,9 @@
     "@types/web-bluetooth": "^0.0.21",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
+    "husky": "^9.1.7",
+    "knip": "^6.49.0",
+    "lint-staged": "^17.6.3",
     "pg": "^8.23.1",
     "tailwindcss": "^4",
     "typescript": "^5",

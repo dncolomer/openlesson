@@ -595,6 +595,7 @@ export function TapScoreClient({
       }
       autoStashInFlightRef.current = false;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- speech callbacks read live refs
     [applyPurityHit],
   );
 
@@ -718,6 +719,7 @@ export function TapScoreClient({
     }, 100);
 
     return () => window.clearInterval(tick);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- speech sync driven by phase/lang
   }, [phase, stashCurrentTranscription, applyPurityHit, enforcedChannelsKey]);
 
   useEffect(() => {
@@ -739,6 +741,7 @@ export function TapScoreClient({
       contextStashInFlightRef.current = true;
       stashCurrentTranscription({ fromContext: true });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- cleanup stops speech on unmount
   }, [phase, crystallizableText, stashCurrentTranscription]);
 
   useEffect(() => {

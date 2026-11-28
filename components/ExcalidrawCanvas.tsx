@@ -539,6 +539,7 @@ export function ExcalidrawCanvas({
     canvasPowCollectorRef.current.reset(
       openCanvasScene(initialSceneData, false, canvasChromeRef.current),
     );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- initialSceneData applied once per chapterKey
   }, [boardId]);
 
   useEffect(() => {
@@ -768,6 +769,7 @@ export function ExcalidrawCanvas({
       flushPendingApply();
     }
     // boardId remounts the scene. Parent identity churn (pan/speech) must not.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- initialSceneData applied once when api ready
   }, [boardId, flushPendingApply]);
 
   const exportToPNG = useCallback(async (): Promise<string | null> => {

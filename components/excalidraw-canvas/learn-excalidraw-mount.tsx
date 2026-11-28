@@ -15,7 +15,7 @@ const Excalidraw = dynamic(
 const ILE_EXCALIDRAW_UI_OPTIONS = {
   canvasActions: {
     loadScene: false,
-    export: false as false,
+    export: false as const,
     saveAsImage: false,
     saveToActiveFile: false,
     toggleTheme: false,

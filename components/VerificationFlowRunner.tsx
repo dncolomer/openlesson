@@ -129,6 +129,7 @@ export function VerificationFlowRunner({
     void ltiIdentityForPublicToken(token).then((ltiIdentity) => {
       if (ltiIdentity) void claimIdentity(ltiIdentity);
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-claim once on prefilled identity
   }, [token, prepopulatedIdentity]);
 
   async function claim(event: React.FormEvent) {

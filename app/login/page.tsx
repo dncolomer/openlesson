@@ -128,7 +128,9 @@ function LoginForm() {
     const redirectTo = searchParams.get("redirect") || "/dashboard";
     params.set("next", redirectTo);
     if (email.trim()) params.set("login_hint", email.trim());
-    window.location.href = `/auth/workos/start?${params.toString()}`;
+    // Full navigation required for server-side WorkOS OAuth redirect route
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- server OAuth redirect
+    window.location.assign(`/auth/workos/start?${params.toString()}`);
   };
 
   return (

@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import {
   buildMcpResourceContent,
@@ -41,8 +42,7 @@ export function jsonRpcError(id: JsonRpcId, code: number, message: string) {
 export async function handleJsonRpc(
   message: JsonRpcMessage,
   auth: AuthContext,
-   
-  supabase: any,
+  supabase: SupabaseClient,
   origin: string
 ) {
   const id = message.id ?? null;
@@ -160,8 +160,7 @@ export async function handleJsonRpc(
 export async function processMcpJsonRpcRequest(
   req: Request,
   auth: AuthContext,
-   
-  supabase: any
+  supabase: SupabaseClient
 ): Promise<NextResponse> {
   const origin = new URL(req.url).origin;
 

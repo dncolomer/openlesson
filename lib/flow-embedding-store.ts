@@ -179,7 +179,7 @@ export async function persistCompletedFlowEmbedding(
   input: PersistFlowEmbeddingInput,
 ): Promise<StoredFlowEmbedding> {
   const workspaceId = text(input.workspaceId);
-  let ownerUserId = text(input.ownerUserId);
+  const ownerUserId = text(input.ownerUserId);
   if (!workspaceId && !ownerUserId) throw new Error("owner_user_id is required");
   const recovered = recoverFlowEmbeddingRaw(input.raw);
   const raw = recovered

@@ -162,6 +162,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData intentionally runs on org/mount changes only
   }, []);
 
   const loadData = async () => {

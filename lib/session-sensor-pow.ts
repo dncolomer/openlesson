@@ -111,17 +111,19 @@ export function powRowsForSensorKind<T extends {
   return (rows || []).filter((row) => sensorKindFromPowRow(row) === kind);
 }
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+
 export async function workspaceIdForSession(
-  supabase: { from: (table: string) => any },
+  supabase: SupabaseClient<Database>,
   sessionId: string,
 ): Promise<string | null> {
   const { data } = await supabase
     .from("sessions")
-    .select("workspace_id, metadata, block_id")
+    .select("metadata")
     .eq("id", sessionId)
     .maybeSingle();
   if (!data) return null;
-  if (typeof data.workspace_id === "string" && data.workspace_id) return data.workspace_id;
   const meta = data.metadata && typeof data.metadata === "object" ? (data.metadata as Record<string, unknown>) : {};
   if (typeof meta.workspace_id === "string" && meta.workspace_id) return meta.workspace_id;
   return null;

@@ -185,7 +185,7 @@ export function DataStudioInspectFields({
 
 function StoredRecordExplorer({ record }: { record: StoredRecordView | null }) {
   const [stream, setStream] = useState<string>("all");
-  const streams = record?.streams ?? [];
+  const streams = useMemo(() => record?.streams ?? [], [record]);
   const files = record?.files ?? [];
   const active = useMemo(() => {
     if (stream !== "all") {

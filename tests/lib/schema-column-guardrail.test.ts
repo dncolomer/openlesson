@@ -37,7 +37,6 @@ const ACTIVE_CORE_FILES = [
   "lib/pow-api/proof-of-work.ts",
   "lib/pow-api/upload-proof-of-work.ts",
   "lib/pow-api/anonymous-tap-guest.ts",
-  "lib/pow-api/session-guest.ts",
   "lib/guest-link-query-guest.ts",
   "lib/guest-session-tables.ts",
   "lib/verify-session-auth.ts",

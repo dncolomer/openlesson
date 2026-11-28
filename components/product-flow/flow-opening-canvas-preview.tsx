@@ -47,6 +47,7 @@ export function FlowOpeningCanvasPreview({
   const frameClass =
     "relative block w-full overflow-hidden border border-white/40 bg-[#0a0a0a] text-left";
   const frame = src ? (
+    // eslint-disable-next-line @next/next/no-img-element -- generated data-URL preview
     <img
       src={src}
       alt="Prepared Work canvas"

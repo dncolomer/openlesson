@@ -261,6 +261,7 @@ export function CustomAestheticsStyler({
           >
             {urls.map((url) => (
               <li key={url} className="console-copy w-24 shrink-0 overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="" className="h-16 w-full object-cover" />
                 {editable ? (
                   <div className="flex justify-end p-1">

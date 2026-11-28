@@ -1083,7 +1083,7 @@ export async function continueSessionBranchModel(input: {
   if (!chapterTitle && !chapterBrief && !textOf(input.problem)) return { ok: false, error: "A chapter is required." };
   const run = buildSessionBranchGenerateMaterial(input);
   const material = { chapterTitle: run.chapterTitle, chapterBrief: run.chapterBrief, run };
-  let continuation = asContinuation(input.continuation);
+  const continuation = asContinuation(input.continuation);
   if (continuation.seedModel) {
     return growSeededSessionBranchModel({
       chapterTitle: material.chapterTitle,

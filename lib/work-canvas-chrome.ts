@@ -725,7 +725,7 @@ export function placeIleLearnMorePrompt(input: {
   const minTop = viewTop + pad;
   const maxTop = viewTop + viewH - boxH - pad;
   const sel = input.selection;
-  let left = (sel.left + sel.right) / 2 - boxW / 2;
+  const left = (sel.left + sel.right) / 2 - boxW / 2;
   let top = sel.bottom + ILE_LEARN_MORE_GAP;
   if (top > maxTop) top = sel.top - ILE_LEARN_MORE_GAP - boxH;
   return {

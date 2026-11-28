@@ -333,6 +333,7 @@ export function KnowledgeRegionPage({
     return () => {
       cancelled = true;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load run once per selected sample id
   }, [details?.id, selectedSample?.id, selectedSample?.identity, selectedSample?.run_id]);
 
   useEffect(() => {

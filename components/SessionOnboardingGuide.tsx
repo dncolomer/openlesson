@@ -134,6 +134,7 @@ function StepVisual({
 
   if (imageSrc) {
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- dynamic aesthetic URL
       <img
         src={imageSrc}
         alt={alt}

@@ -350,7 +350,6 @@ export function useWorkCanvasCommands(input: {
       apiRef,
       applyingRemoteRef,
       canvasPowCollectorRef,
-      harnessSuggestionRef,
       runCanvasAsk,
       selectedCanvasElements,
       sessionBranchRef,

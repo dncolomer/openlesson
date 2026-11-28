@@ -121,7 +121,7 @@ describe("appendEntryQueryCapture + recordGuestLinkEntryQueryParams", () => {
     };
 
     const next = await recordGuestLinkEntryQueryParams(
-      supabase,
+      supabase as never,
       "workspace_learn_links",
       "link-uuid-1",
       { campaign: "x", ref: "y" },
@@ -136,7 +136,7 @@ describe("appendEntryQueryCapture + recordGuestLinkEntryQueryParams", () => {
     const from = vi.fn();
     const supabase = { from };
     const next = await recordGuestLinkEntryQueryParams(
-      supabase,
+      supabase as never,
       "workspace_verify_sessions",
       "link-uuid-2",
       {},

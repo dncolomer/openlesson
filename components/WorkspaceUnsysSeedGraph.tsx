@@ -269,6 +269,7 @@ export function WorkspaceUnsysSeedGraph({
     };
     host.addEventListener("wheel", onWheel, { passive: false });
     return () => host.removeEventListener("wheel", onWheel);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- pointer drag handler reads refs
   }, []);
 
   const fine = GRID_FINE * scale;

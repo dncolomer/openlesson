@@ -110,7 +110,7 @@ async function main() {
     const embBySession = new Map<string, Array<{
       id: string;
       embeddingModelId: string;
-      family: "learn" | "calibrate" | "verify";
+      family: "learn" | "verify";
       dim: number;
       createdAt: string | null;
     }>>();
@@ -118,7 +118,7 @@ async function main() {
     for (const row of embeddings.rows) {
       const sessionId = String(row.session_id || row.run_id || "");
       if (!sessionId) continue;
-      const family = parseSessionKind(row.flow_kind) ?? "learn";
+      const family = parseSessionKind(row.flow_kind) ?? "verify";
       const list = embBySession.get(sessionId) || [];
       list.push({
         id: String(row.id),

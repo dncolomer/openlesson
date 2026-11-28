@@ -53,11 +53,13 @@ export async function findInviteByToken(
 ): Promise<FoundInvite | null> {
   const tokenHash = hashInviteToken(token);
 
-  let { data: byHash, error: hashError } = await adminClient
+  const hashQuery = await adminClient
     .from("organization_invites")
     .select(INVITE_SELECT_WITH_LOGO)
     .eq("token_hash", tokenHash)
     .maybeSingle();
+  let byHash = hashQuery.data;
+  const hashError = hashQuery.error;
 
   if (hashError && /logo_url/i.test(hashError.message || "")) {
     ({ data: byHash } = await adminClient

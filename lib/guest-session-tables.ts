@@ -27,7 +27,9 @@ export const GUEST_SESSION_SELECT =
 export const GUEST_SESSION_OPEN_SELECT =
   "id, status, assigned_user_id, guest_user_id, organization_id, user_id, access_mode, public_token, kind, guest_link";
 
-export type GuestSessionClient = { from: (table: string) => any };
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type GuestSessionClient = Pick<SupabaseClient, "from">;
 
 export function guestSessionTableForFlow(flow: "calibrate" | "verify"): CalibrateVerifyTable {
   return flow === "calibrate" ? CALIBRATE_SESSIONS_TABLE : VERIFY_SESSIONS_TABLE;
@@ -67,7 +69,7 @@ async function findOnUnifiedSessions(
       .eq("id", input.id)
       .eq("kind", kind)
       .maybeSingle();
-    if (data) return hydrateUnifiedGuestRow(data as Record<string, unknown>);
+    if (data) return hydrateUnifiedGuestRow(data as unknown as Record<string, unknown>);
   }
   if (input.tokenHash) {
     const { data } = await supabase
@@ -76,7 +78,7 @@ async function findOnUnifiedSessions(
       .eq("private_token_hash", input.tokenHash)
       .eq("kind", kind)
       .maybeSingle();
-    if (data) return hydrateUnifiedGuestRow(data as Record<string, unknown>);
+    if (data) return hydrateUnifiedGuestRow(data as unknown as Record<string, unknown>);
   }
   if (input.publicToken) {
     const { data } = await supabase
@@ -86,7 +88,7 @@ async function findOnUnifiedSessions(
       .eq("access_mode", "public")
       .eq("kind", kind)
       .maybeSingle();
-    if (data) return hydrateUnifiedGuestRow(data as Record<string, unknown>);
+    if (data) return hydrateUnifiedGuestRow(data as unknown as Record<string, unknown>);
   }
   return null;
 }

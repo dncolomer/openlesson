@@ -257,9 +257,9 @@ export function planTutoringSessionMutate(
   };
 }
 
-export type TutoringDb = {
-  from: (table: string) => any;
-};
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type TutoringDb = Pick<SupabaseClient, "from">;
 
 function sessionUpdatePayload(sessionPatch: Record<string, unknown>): Record<string, unknown> {
   const metadata: Record<string, unknown> = {

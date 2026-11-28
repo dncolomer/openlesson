@@ -319,6 +319,7 @@ function OrgSwitcher() {
           data-dashboard-org-switcher-select
           data-dashboard-org-switcher-search
           aria-label={t("organization.searchOrganizations")}
+          aria-controls="dashboard-org-switcher-list"
           aria-expanded="true"
           disabled={switching}
           value={query}

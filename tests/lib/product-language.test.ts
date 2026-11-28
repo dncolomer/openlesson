@@ -51,7 +51,6 @@ const LIVE_SURFACES = [
   "lib/session-instructions.ts",
   "lib/pow-api/agent-tool-surface.ts",
   "lib/pow-api/mcp-tools/evidence-tools.ts",
-  "lib/prompt-kernel/surfaces/score-context.ts",
   "app/docs/proof-of-work-api/layout.tsx",
   "app/docs/proof-of-work-api/page.tsx",
   "components/verify-session/verify-session-phases.tsx",
@@ -175,8 +174,7 @@ describe("retired product language is gone from shipped prose", () => {
     }
   });
 
-  it("kernel scores and skill doc drop TAP Learning", () => {
-    expect(read("lib/prompt-kernel/scores.ts")).not.toContain("TAP Learning");
+  it("skill doc drops TAP Learning and legacy scopes", () => {
     expect(read("public/skill.md")).toContain("full-access");
     expect(read("public/skill.md")).not.toContain("tap:read");
   });

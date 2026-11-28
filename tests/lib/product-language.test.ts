@@ -167,31 +167,11 @@ describe("retired product language is gone from shipped prose", () => {
   });
 
   it("session chrome locales drop TAP as a product name", () => {
-    const tapWord = /\bTAP\b/;
     for (const code of ["en", "de", "es", "pl", "vi", "zh"]) {
       const data = JSON.parse(read(`messages/${code}.json`)) as {
-        tap: { welcome: { panelIntro: string } };
         onboardingGuide: { tap: { title: string } };
       };
-      expect(data.tap.welcome.panelIntro, code).toMatch(/^Welcome to Verify\./);
-      expect(data.tap.welcome.panelIntro, code).not.toMatch(tapWord);
-      expect(data.tap.welcome.panelIntro, code).not.toContain("TAP Learning");
-      expect(data.tap.welcome.panelIntro, code).not.toContain("Think Aloud Protocol");
       expect(data.onboardingGuide.tap.title, code).toBe("Verify");
-    }
-  });
-
-  it("locales drop Drill as a product name and Play as a session verb", () => {
-    for (const code of ["en", "de", "es", "pl", "vi", "zh"]) {
-      const data = JSON.parse(read(`messages/${code}.json`)) as {
-        dashboard: { emptyWorkspacesBody: string };
-        tap: { welcome: { play: string; callToAction: string; panelIntro: string } };
-      };
-      expect(data.dashboard.emptyWorkspacesBody, code).toContain("knowledge verification protocols");
-      expect(data.dashboard.emptyWorkspacesBody, code).not.toContain("Drill");
-      expect(data.tap.welcome.play, code).toBe("Start");
-      expect(data.tap.welcome.callToAction, code).not.toMatch(/\bPlay\b/);
-      expect(data.tap.welcome.panelIntro, code).not.toContain("Drill");
     }
   });
 

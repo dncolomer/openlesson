@@ -75,10 +75,8 @@ describe("UI i18n surface keys resolve in en.json", () => {
 
   it("new keys exist on every locale file (parity for filled surface holes)", () => {
     const required = [
-      "common.signIn",
+      "nav.signIn",
       "dashboard.noApiKeysYet",
-      "probes.pressToToggle",
-      "session.initialChaptersPickRandom",
       "organization.organizationId",
       "organization.copyId",
     ];

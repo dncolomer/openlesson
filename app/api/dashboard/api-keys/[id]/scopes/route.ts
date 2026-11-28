@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isUuid } from "@/lib/domain/types";
 import { errorResponse } from "@/lib/pow-api/auth";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import { parseRequestedApiKeyScopes } from "@/lib/pow-api/scopes";
@@ -35,9 +36,7 @@ export async function PATCH(
     });
     if (!org.ok) return org.response;
 
-    // Validate UUID format
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!UUID_RE.test(id)) {
+    if (!isUuid(id)) {
       return errorResponse(400, "validation_error", "Invalid key ID format");
     }
 

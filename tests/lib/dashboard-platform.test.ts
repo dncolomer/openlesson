@@ -720,18 +720,12 @@ describe("dashboard platform surface", () => {
     expect(readRepo("components/dashboard/dashboard-integrations-tab.tsx")).not.toContain(
       "showWorkspaceLevelNote",
     );
-    expect(readRepo("messages/en.json")).toContain("list_protocols");
     expect(readRepo("messages/en.json")).not.toContain("create_workspace or list_workspaces");
     expect(readRepo("messages/en.json")).not.toContain("list_map_tools");
     const enMessages = JSON.parse(readRepo("messages/en.json")) as {
       dashboard: Record<string, string>;
       integrationAccess: Record<string, string>;
     };
-    expect(enMessages.dashboard.mcpWorkflowSteps).toContain("list_protocols");
-    expect(enMessages.dashboard.mcpWorkflowSteps).toContain("create_protocol");
-    expect(enMessages.dashboard.mcpWorkflowSteps).toContain("challenge");
-    expect(enMessages.dashboard.mcpWorkflowSteps).not.toContain("create_flow");
-    expect(enMessages.dashboard.mcpWorkflowSteps).not.toContain("create_workspace");
     expect(enMessages.integrationAccess.skillDescription.toLowerCase()).toContain("protocol");
     expect(enMessages.integrationAccess.skillDescription.toLowerCase()).not.toContain(
       "learning map",

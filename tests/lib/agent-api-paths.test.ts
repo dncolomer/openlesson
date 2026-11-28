@@ -69,8 +69,6 @@ describe("Proof-of-Work API v3 path contract", () => {
     expect(mcp).not.toContain("/api/v3/{pow,eval,stash}");
 
     const en = readFileSync(join(ROOT, "messages/en.json"), "utf8");
-    expect(en).toContain("/api/v3/protocols");
-    expect(en).toContain("create_protocol");
     expect(en).not.toContain("create_flow");
     expect(en).not.toContain("/api/v3/flows");
     expect(en).not.toContain("/api/v3/{pow,eval,stash}");

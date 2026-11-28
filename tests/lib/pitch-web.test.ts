@@ -85,9 +85,9 @@ describe("pitch-web HTML presenter", () => {
     expect([...indexes].sort((a, b) => a - b)).toEqual(indexes);
   });
 
-  it("stays subscription-exempt via the /pitch prefix", () => {
+  it("does not enforce legacy subscription redirects in middleware", () => {
     const middleware = read("middleware.ts");
-    expect(middleware).toContain('"/pitch"');
+    expect(middleware).not.toContain("/pricing?required=1");
     expect(PITCH_WEB_PATH.startsWith("/pitch")).toBe(true);
   });
 });

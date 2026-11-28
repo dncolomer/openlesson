@@ -1,22 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { hasProductAccess, type PlanId } from "@/lib/plans";
 import type { CreditPackSkuId } from "@/lib/credits/constants";
-import type { ModuleSkuId } from "@/lib/pricing/modules";
 
 export interface PricingUserState {
   authenticated: boolean;
-  plan: PlanId;
+  plan: string;
   isAdmin: boolean;
 }
 
 export function usePricingCheckout() {
-  const searchParams = useSearchParams();
   const [user, setUser] = useState<PricingUserState | null>(null);
-  const [needsPlan, setNeedsPlan] = useState(false);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,71 +22,28 @@ export function usePricingCheckout() {
           data: { user: authUser },
         } = await supabase.auth.getUser();
         if (!authUser) {
-          setUser({ authenticated: false, plan: "inactive", isAdmin: false });
-          setNeedsPlan(searchParams.get("required") === "1");
+          setUser({ authenticated: false, plan: "credits", isAdmin: false });
           return;
         }
         const { data: profile } = await supabase
           .from("profiles")
-          .select(
-            "plan, is_admin, subscription_status, organization_id, token_tier, token_validity_expires_at, current_period_end",
-          )
+          .select("is_admin")
           .eq("id", authUser.id)
           .single();
 
-        let orgBilling: {
-          id: string;
-          plan: string | null;
-          subscription_status: string | null;
-          current_period_end: string | null;
-          billing_mode: string | null;
-          archived_at: string | null;
-        } | null = null;
-        if (profile?.organization_id) {
-          const { data: org } = await supabase
-            .from("organizations")
-            .select("id, plan, subscription_status, current_period_end, billing_mode, archived_at")
-            .eq("id", profile.organization_id)
-            .maybeSingle();
-          orgBilling = org;
-        }
-
-        const plan = (
-          (orgBilling?.plan as PlanId | undefined) ||
-          (profile?.plan as PlanId | undefined) ||
-          "inactive"
-        ) as PlanId;
         setUser({
           authenticated: true,
-          plan,
-          isAdmin: profile?.is_admin ?? false,
+          plan: "credits",
+          isAdmin: profile?.is_admin === true,
         });
-        setNeedsPlan(
-          searchParams.get("required") === "1" ||
-            !hasProductAccess(
-              profile
-                ? {
-                    plan: (profile.plan || "inactive") as PlanId,
-                    subscription_status: profile.subscription_status ?? "inactive",
-                    is_admin: profile.is_admin ?? false,
-                    organization_id: profile.organization_id,
-                    token_tier: profile.token_tier,
-                    token_validity_expires_at: profile.token_validity_expires_at,
-                    current_period_end: profile.current_period_end ?? null,
-                  }
-                : null,
-              orgBilling,
-            ),
-        );
       } catch {
-        setUser({ authenticated: false, plan: "inactive", isAdmin: false });
-        setNeedsPlan(searchParams.get("required") === "1");
+        setUser({ authenticated: false, plan: "credits", isAdmin: false });
       }
     };
     load();
-  }, [searchParams]);
+  }, []);
 
-  const handleCheckout = async (priceType: CreditPackSkuId | ModuleSkuId) => {
+  const handleCheckout = async (priceType: CreditPackSkuId) => {
     setLoadingPlan(priceType);
     try {
       const res = await fetch("/api/stripe/create-checkout", {
@@ -101,7 +53,7 @@ export function usePricingCheckout() {
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
-      else if (data.error) alert("Failed to create checkout: " + data.error);
+      else if (data.error) alert("Failed to create checkout: " + (typeof data.error === "string" ? data.error : data.error.message));
     } catch (err) {
       console.error("Checkout error:", err);
       alert("Failed to create checkout. Please try again.");
@@ -110,8 +62,12 @@ export function usePricingCheckout() {
     }
   };
 
-  const currentPlan = user?.plan ?? "inactive";
-  const isOnTrial = Boolean(user?.authenticated && currentPlan === "trial");
-
-  return { user, needsPlan, loadingPlan, handleCheckout, currentPlan, isOnTrial };
+  return {
+    user,
+    needsPlan: false,
+    loadingPlan,
+    handleCheckout,
+    currentPlan: "credits" as const,
+    isOnTrial: false,
+  };
 }

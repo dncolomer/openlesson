@@ -32,9 +32,7 @@ export async function ensurePersonalOrganization(
 ): Promise<EnsurePersonalOrgResult> {
   const { data: profile, error: profileError } = await admin
     .from("profiles")
-    .select(
-      "id, username, organization_id, is_org_admin, plan, subscription_status, current_period_end, extra_lessons, stripe_customer_id, stripe_subscription_id"
-    )
+    .select("id, username, organization_id, is_org_admin, stripe_customer_id")
     .eq("id", userId)
     .single();
 
@@ -66,13 +64,7 @@ export async function ensurePersonalOrganization(
       name: displayName,
       slug,
       kind: "personal",
-      billing_mode: "subscription",
-      plan: profile.plan || "inactive",
-      subscription_status: profile.subscription_status || "inactive",
-      current_period_end: profile.current_period_end,
-      extra_lessons: profile.extra_lessons ?? 0,
       stripe_customer_id: profile.stripe_customer_id ?? null,
-      stripe_subscription_id: profile.stripe_subscription_id ?? null,
     };
 
     const { data: org, error: orgError } = await admin

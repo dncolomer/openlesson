@@ -1,36 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isFreeTierAllowedPath } from "@/lib/free-tier";
-import { hasProductAccess } from "@/lib/plans";
-import { ensureTrialExpiryApplied } from "@/lib/usage-metrics";
-
-const SUBSCRIPTION_EXEMPT_PREFIXES = [
-  "/pricing",
-  "/login",
-  "/register",
-  "/reset-password",
-  "/auth/",
-  "/invite/",
-  "/terms",
-  "/privacy",
-  "/cookies",
-  "/legal",
-  "/verify/session/",
-  "/v/",
-  "/oauth/",
-  "/docs/",
-  "/use-cases",
-  "/pitch",
-  "/community-events",
-  "/science",
-];
-
-function isSubscriptionExemptPath(pathname: string): boolean {
-  if (pathname === "/") return true;
-  return SUBSCRIPTION_EXEMPT_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(prefix)
-  );
-}
 
 export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -75,21 +45,18 @@ export async function middleware(request: NextRequest) {
   const protectedRoutes = ["/dashboard"];
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
 
-  // Public routes that should skip all auth logic (shareable session links)
+  // Public routes that skip all auth redirects (shareable session links)
   const publicRoutes = [
     "/pricing",
     "/verify/session",
     "/v/",
   ];
-  const isPublicRoute = publicRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
+  const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 
   if (isPublicRoute) {
     return supabaseResponse;
   }
 
-  // Auth routes - redirect to dashboard if already logged in
   const authRoutes = ["/login", "/register"];
   const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
@@ -99,68 +66,31 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (user && (isAuthRoute || !isSubscriptionExemptPath(pathname))) {
-    const { data: rawProfile } = await supabase
-      .from("profiles")
-      .select(
-        "plan, subscription_status, is_admin, organization_id, token_tier, token_validity_expires_at, current_period_end"
-      )
-      .eq("id", user.id)
-      .single();
+  if (user && isAuthRoute) {
+    // Prefer completing an invite over redirecting straight to dashboard.
+    const inviteTokenParam =
+      request.nextUrl.searchParams.get("inviteToken") ||
+      request.nextUrl.searchParams.get("invite");
+    const inviteReturn = request.nextUrl.searchParams.get("returnUrl");
+    const postAuthRedirect = request.nextUrl.searchParams.get("redirect");
 
-    const profile = rawProfile
-      ? await ensureTrialExpiryApplied(supabase, user.id, rawProfile)
-      : null;
-
-    let orgBilling: {
-      id: string;
-      plan: string | null;
-      subscription_status: string | null;
-      current_period_end: string | null;
-      billing_mode: string | null;
-      archived_at: string | null;
-    } | null = null;
-
-    if (profile?.organization_id) {
-      const { data: org } = await supabase
-        .from("organizations")
-        .select("id, plan, subscription_status, current_period_end, billing_mode, archived_at")
-        .eq("id", profile.organization_id)
-        .maybeSingle();
-      orgBilling = org;
+    if (inviteTokenParam?.trim()) {
+      return NextResponse.redirect(
+        new URL(`/invite/${encodeURIComponent(inviteTokenParam.trim())}`, request.url)
+      );
+    }
+    if (inviteReturn?.startsWith("/invite/")) {
+      return NextResponse.redirect(new URL(inviteReturn, request.url));
+    }
+    if (postAuthRedirect?.startsWith("/invite/")) {
+      return NextResponse.redirect(new URL(postAuthRedirect, request.url));
     }
 
-    const canUseProduct = hasProductAccess(profile, orgBilling);
-
-    if (isAuthRoute) {
-      // Prefer completing an invite over bouncing paid/inactive users to pricing.
-      const inviteTokenParam =
-        request.nextUrl.searchParams.get("inviteToken") ||
-        request.nextUrl.searchParams.get("invite");
-      const inviteReturn = request.nextUrl.searchParams.get("returnUrl");
-      const postAuthRedirect = request.nextUrl.searchParams.get("redirect");
-
-      if (inviteTokenParam?.trim()) {
-        return NextResponse.redirect(
-          new URL(`/invite/${encodeURIComponent(inviteTokenParam.trim())}`, request.url)
-        );
-      }
-      if (inviteReturn?.startsWith("/invite/")) {
-        return NextResponse.redirect(new URL(inviteReturn, request.url));
-      }
-      if (postAuthRedirect?.startsWith("/invite/")) {
-        return NextResponse.redirect(new URL(postAuthRedirect, request.url));
-      }
-
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
-
-    if (!canUseProduct && !isFreeTierAllowedPath(pathname)) {
-      const pricingUrl = new URL("/pricing", request.url);
-      pricingUrl.searchParams.set("required", "1");
-      return NextResponse.redirect(pricingUrl);
-    }
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
+
+  // Keep helper referenced for path checks; credits gate session claims, not page routes.
+  void isFreeTierAllowedPath;
 
   return supabaseResponse;
 }

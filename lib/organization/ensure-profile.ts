@@ -40,8 +40,6 @@ export async function ensureUserProfile(
     .insert({
       id: userId,
       username,
-      plan: "inactive",
-      subscription_status: "inactive",
     })
     .select("id")
     .single();

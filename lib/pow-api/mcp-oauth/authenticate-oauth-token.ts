@@ -44,22 +44,6 @@ export async function authenticateOAuthAccessToken(
     .single();
 
   const isAdmin = profile?.is_admin === true;
-  let isTeams = isAdmin;
-  if (!isTeams) {
-    const { userHasOrgApiAccess } = await import(
-      "@/lib/organization/resolve-user-billing"
-    );
-    isTeams = await userHasOrgApiAccess(supabase, tokenData.user_id);
-  }
-
-  if (!isTeams) {
-    return errorResponse(
-      403,
-      "api_plan_required",
-      "Proof-of-Work API organization and guest features require the Teams tier.",
-      { renew_url: "https://uncertain.systems/pricing" }
-    );
-  }
 
   const rateLimit = tokenData.rate_limit ?? 120;
   const rateCheck = checkRateLimit(tokenData.id, rateLimit);

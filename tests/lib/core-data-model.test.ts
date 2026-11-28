@@ -153,10 +153,10 @@ describe("core data model contract", () => {
     expect(sql).not.toContain("drop table if exists public.credit_ledger");
   });
 
-  it("stripe webhook ignores retired AYCL checkouts without writing shop tables", () => {
+  it("stripe webhook handles credit packs only and ignores legacy checkouts", () => {
     const webhook = readFileSync(join(ROOT, "app/api/stripe/webhook/route.ts"), "utf8");
-    expect(webhook).toContain('priceType === "all_you_can_learn"');
-    expect(webhook).toContain("Ignoring retired All-You-Can-Learn checkout");
+    expect(webhook).toContain("isCreditPackSkuId");
+    expect(webhook).toContain("grantCreditPack");
     expect(webhook).not.toContain("fulfillAyclPurchase");
   });
 });

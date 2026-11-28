@@ -178,7 +178,7 @@ export default function DashboardPage() {
       // Fetch profile
       const { data: profile } = await supabase
         .from("profiles")
-        .select("plan, is_admin, subscription_status, current_period_end")
+        .select("is_admin")
         .eq("id", authUser.id)
         .single();
 
@@ -186,7 +186,7 @@ export default function DashboardPage() {
         setUser({
           id: authUser.id,
           email: authUser.email,
-          plan: profile.plan || "inactive",
+          plan: "credits",
           isAdmin: profile.is_admin || false,
         });
       }
@@ -209,9 +209,8 @@ export default function DashboardPage() {
             proofOfWorkLimit: usageResult.isAdmin ? null : (usageResult.proofOfWorkLimit ?? null),
             workspacesUsed: usageResult.workspacesUsed ?? 0,
             workspacesLimit: usageResult.isAdmin ? null : (usageResult.workspacesLimit ?? null),
-            periodEnd: usageResult.periodEnd ?? profile?.current_period_end ?? null,
-            subscriptionStatus:
-              usageResult.subscriptionStatus ?? profile?.subscription_status ?? "inactive",
+            periodEnd: usageResult.periodEnd ?? null,
+            subscriptionStatus: usageResult.subscriptionStatus ?? "active",
             organization: usageResult.organization ?? null,
             isAdmin: usageResult.isAdmin === true || profile?.is_admin === true,
             billingMode:

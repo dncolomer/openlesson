@@ -8,7 +8,6 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { errorResponse } from "@/lib/pow-api/auth";
-import { resolveBillingEntity, billingEntityHasApiAccess } from "@/lib/billing-entity";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DEFAULT_API_KEY_SCOPES, parseRequestedApiKeyScopes } from "@/lib/pow-api/scopes";
@@ -87,56 +86,15 @@ export async function POST(req: NextRequest) {
       return errorResponse(401, "unauthorized", "Authentication required");
     }
 
-    // ── Check Pro subscription ──────────────────────────────────
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("plan, subscription_status, is_admin, organization_id, is_org_admin")
+      .select("id, is_admin, organization_id, is_org_admin")
       .eq("id", user.id)
       .single();
 
     if (profileError || !profile) {
       console.error("[v2/keys] Profile lookup error:", profileError);
-      return errorResponse(500, "internal_error", "Failed to verify subscription");
-    }
-
-    const isAdmin = profile.is_admin === true;
-    let hasApiAccess = isAdmin;
-    if (!hasApiAccess) {
-      let org = null;
-      if (profile.organization_id) {
-        const admin = createAdminClient();
-        const { data: orgRow } = await admin
-          .from("organizations")
-          .select(
-            "id, plan, subscription_status, current_period_end, extra_lessons, billing_mode, archived_at"
-          )
-          .eq("id", profile.organization_id)
-          .maybeSingle();
-        org = orgRow;
-      }
-      const entity = resolveBillingEntity(
-        {
-          plan: profile.plan,
-          is_admin: profile.is_admin,
-          extra_lessons: 0,
-          subscription_status: profile.subscription_status,
-          current_period_end: null,
-          token_tier: null,
-          token_validity_expires_at: null,
-          organization_id: profile.organization_id,
-        },
-        org
-      );
-      hasApiAccess = billingEntityHasApiAccess(entity);
-    }
-
-    if (!hasApiAccess) {
-      return errorResponse(
-        403,
-        "api_plan_required",
-        "The Flow API requires an active API Metered plan.",
-        { renew_url: "https://uncertain.systems/pricing" }
-      );
+      return errorResponse(500, "internal_error", "Failed to load profile");
     }
 
     // ── Parse & validate body ───────────────────────────────────

@@ -59,6 +59,11 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(sql).not.toContain("get_personal_workspace_analytics");
     expect(sql).not.toContain("chapter_map");
     expect(sql).not.toContain("planning_prompt");
+    expect(sql).not.toContain("extra_lessons");
+    expect(sql).not.toContain("extra_workspaces");
+    expect(sql).not.toContain("token_tier");
+    expect(sql).not.toContain("token_validity_expires_at");
+    expect(sql).toContain("CONSTRAINT embedding_models_family_check CHECK ((family = 'verify'::text))");
 
     for (const fn of [
       "public.accept_organization_invite",

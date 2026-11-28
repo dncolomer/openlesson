@@ -111,9 +111,9 @@ function PricingPageContent() {
                     {UNIFIED_PRICING_COPY.free.body}
                   </p>
                 </div>
-                {user?.authenticated && currentPlan === "inactive" ? (
-                  <span className="text-sm text-neutral-500">Current</span>
-                ) : user?.authenticated ? null : (
+                {user?.authenticated ? (
+                  <span className="text-sm text-neutral-500">Included</span>
+                ) : (
                   <Link
                     href={UNIFIED_PRICING_COPY.free.href}
                     data-testid="pricing-free-cta"

@@ -94,14 +94,12 @@ export async function GET() {
         memberIds.length > 0
           ? await adminClient
               .from("profiles")
-              .select("id, username, created_at, plan, subscription_status")
+              .select("id, username, created_at")
               .in("id", memberIds)
           : { data: [] as Array<{
               id: string;
               username: string | null;
               created_at: string;
-              plan: string;
-              subscription_status: string;
             }> };
 
       const { data: authUsers } = await adminClient.auth.admin.listUsers();
@@ -111,6 +109,8 @@ export async function GET() {
           const authUser = authUsers?.users?.find((a) => a.id === m.id);
           return {
             ...m,
+            plan: "credits",
+            subscription_status: "active",
             is_org_admin: adminByUserId.get(m.id) === true,
             email: authUser?.email || null,
           };
@@ -178,10 +178,6 @@ export async function POST(req: NextRequest) {
     const logo = parseLogoPayload(body);
 
     const adminClient = getAdminClient();
-    const { resolveUserBilling, userHasOrgApiAccess } = await import(
-      "@/lib/organization/resolve-user-billing"
-    );
-
     const { data: profile, error: profileError } = await adminClient
       .from("profiles")
       .select("id, organization_id, is_admin, is_org_admin")
@@ -190,12 +186,6 @@ export async function POST(req: NextRequest) {
 
     if (profileError || !profile) {
       return jsonError(404, "Profile not found");
-    }
-
-    const isAdmin = profile.is_admin === true;
-    const hasApi = isAdmin || (await userHasOrgApiAccess(adminClient, user.id));
-    if (!hasApi) {
-      return jsonError(403, "Teams or API Metered org entitlement is required to create a team organization");
     }
 
     const baseSlug = slugify(typeof body.slug === "string" ? body.slug : name);
@@ -273,12 +263,6 @@ export async function POST(req: NextRequest) {
     }
 
     // Create another team org (or the first, if the user has none yet)
-    const billing = await resolveUserBilling(adminClient, user.id);
-    const orgPlan =
-      !("error" in billing) && billing.entity.source === "organization"
-        ? billing.entity.plan
-        : "inactive";
-
     const slug = await uniqueSlug();
     const { data: organization, error: orgError } = await adminClient
       .from("organizations")
@@ -286,10 +270,6 @@ export async function POST(req: NextRequest) {
         name,
         slug,
         kind: "team",
-        billing_mode: "subscription",
-        plan: orgPlan !== "inactive" ? orgPlan : "inactive",
-        subscription_status:
-          !("error" in billing) && billing.entity.entitled ? "active" : "inactive",
         metadata: { created_by: user.id, source: "user" },
       })
       .select("*")

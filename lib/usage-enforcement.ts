@@ -1,80 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  canSubmitProofOfWork,
-  PLANS,
-  type ProofOfWorkCheckResult,
-  type PlanId,
-  type UserProfile,
-} from "@/lib/plans";
-import {
-  billingEntityToUserProfile,
-  resolveBillingEntity,
-  type OrgBillingRow,
-} from "@/lib/billing-entity";
-import {
-  billingPeriodStart,
-  countProofOfWorkSubmissions,
-  countOrgProofOfWorkSubmissions,
-  loadUsageProfile,
-  type UsageProfileRow,
-} from "@/lib/usage-metrics";
-import { listOrganizationMemberIds } from "@/lib/organization/membership-store";
+import type { ProofOfWorkCheckResult } from "@/lib/plans";
+import { loadUsageProfile, type UsageProfileRow } from "@/lib/usage-metrics";
 
-const ORG_BILLING_SELECT =
-  "id, plan, subscription_status, current_period_end, extra_lessons, billing_mode, kind, archived_at";
-
-async function loadOrgBilling(
-  organizationId: string | null | undefined
-): Promise<OrgBillingRow | null> {
-  if (!organizationId) return null;
-  const admin = createAdminClient();
-  const { data } = await admin
-    .from("organizations")
-    .select(ORG_BILLING_SELECT)
-    .eq("id", organizationId)
-    .maybeSingle();
-  return (data as OrgBillingRow | null) ?? null;
-}
-
-function toUserProfile(profile: UsageProfileRow): UserProfile {
-  return {
-    plan: (profile.plan || "inactive") as PlanId,
-    is_admin: profile.is_admin ?? false,
-    extra_lessons: profile.extra_lessons ?? 0,
-    extra_workspaces: profile.extra_workspaces ?? 0,
-    subscription_status: profile.subscription_status ?? "inactive",
-    current_period_end: profile.current_period_end,
-    token_tier: profile.token_tier,
-    token_validity_expires_at: profile.token_validity_expires_at,
-  };
-}
-
-function resolvePeriodStart(
-  entity: ReturnType<typeof resolveBillingEntity>
-): Date | null {
-  if (!entity.entitled) return null;
-
-  if (entity.source === "organization") {
-    if (entity.currentPeriodEnd) {
-      return billingPeriodStart(entity.currentPeriodEnd);
-    }
-    // Partner without period end: rolling 30 days
-    if (entity.billingMode === "partner") {
-      const start = new Date();
-      start.setDate(start.getDate() - 30);
-      return start;
-    }
-    return null;
-  }
-
-  if (entity.source === "user" && entity.currentPeriodEnd) {
-    return billingPeriodStart(entity.currentPeriodEnd);
-  }
-
-  return null;
-}
-
+/**
+ * Credits-only PoW submission allowance.
+ * Session credits are debited at verification claim time; PoW uploads during a
+ * live session are never blocked by legacy subscription plans.
+ */
 export async function checkProofOfWorkSubmissionAllowance(
   supabase: SupabaseClient,
   userId: string
@@ -86,42 +18,24 @@ export async function checkProofOfWorkSubmissionAllowance(
       reason: "Profile not found",
       plan: "inactive",
       used: 0,
-      limit: PLANS.inactive.proofOfWorkPerPeriod,
+      limit: null,
       isAdmin: false,
       profile: null,
     };
   }
 
-  const org = await loadOrgBilling(profile.organization_id);
-  const entity = resolveBillingEntity(
-    {
-      ...toUserProfile(profile),
-      organization_id: profile.organization_id,
-    },
-    org
-  );
-
-  const periodStart = resolvePeriodStart(entity);
-  let proofOfWorkCount = 0;
-
-  if (entity.source === "organization" && profile.organization_id && periodStart) {
-    const admin = createAdminClient();
-    const memberIds = await listOrganizationMemberIds(admin, profile.organization_id);
-    if (memberIds.length > 0) {
-      proofOfWorkCount = await countOrgProofOfWorkSubmissions(admin, memberIds, periodStart);
-    }
-  } else {
-    proofOfWorkCount = await countProofOfWorkSubmissions(supabase, userId, periodStart);
-  }
-
-  const userProfile = billingEntityToUserProfile(entity);
-  const result = canSubmitProofOfWork(userProfile, proofOfWorkCount);
-
-  return { ...result, profile };
+  return {
+    allowed: true,
+    plan: "api_metered",
+    used: 0,
+    limit: null,
+    isAdmin: profile.is_admin === true,
+    profile,
+  };
 }
 
 /**
- * Thrown when Proof-of-Work submission is blocked by plan/quota.
+ * Thrown when Proof-of-Work submission is blocked by profile/quota checks.
  * REST agents map this to HTTP 402 + error.code = "usage_limit_reached".
  */
 export class UsageLimitReachedError extends Error {
@@ -143,8 +57,6 @@ export async function assertCanSubmitProofOfWork(
 ): Promise<void> {
   const check = await checkProofOfWorkSubmissionAllowance(supabase, userId);
   if (!check.allowed) {
-    throw new UsageLimitReachedError(
-      check.reason || "Proof-of-Work monthly limit reached",
-    );
+    throw new UsageLimitReachedError(check.reason || "Profile not found");
   }
 }

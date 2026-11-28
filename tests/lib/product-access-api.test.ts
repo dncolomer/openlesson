@@ -61,16 +61,12 @@ describe("product access + ownership helpers", () => {
     ).toBe(false);
   });
 
-  it("requireProductAccess rejects users without entitlement", async () => {
+  it("requireProductAccess allows authenticated accounts under credits-only billing", async () => {
     const single = vi.fn().mockResolvedValue({
       data: {
-        plan: "inactive",
-        subscription_status: "inactive",
         is_admin: false,
         organization_id: null,
-        token_tier: null,
-        token_validity_expires_at: null,
-        current_period_end: null,
+        credit_balance: 1000,
       },
       error: null,
     });
@@ -84,15 +80,7 @@ describe("product access + ownership helpers", () => {
       { from } as never,
       { id: "user-1" } as never
     );
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.response.status).toBe(403);
-    const body = await result.response.json();
-    expect(classifyApiErrorEnvelope(body)).toBe("nested_code");
-    expect(errorMessageFromBody(body, "")).toBe("Active subscription required");
-    expect((body as { error?: { code?: string } }).error?.code).toBe(
-      "product_access_required",
-    );
+    expect(result.ok).toBe(true);
   });
 
   it("requireProductAccess allows admins", async () => {

@@ -1,21 +1,21 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { demoteExpiredTrialProfile, type PlanId } from "@/lib/plans";
+import type { PlanId } from "@/lib/plans";
 
 export type UsageProfileRow = {
-  plan: PlanId | string;
+  plan?: PlanId | string;
   is_admin: boolean;
-  extra_lessons: number;
-  extra_workspaces: number;
-  subscription_status: string;
-  current_period_end: string | null;
-  token_tier: string | null;
-  token_validity_expires_at: string | null;
+  extra_lessons?: number;
+  extra_workspaces?: number;
+  subscription_status?: string;
+  current_period_end?: string | null;
+  token_tier?: string | null;
+  token_validity_expires_at?: string | null;
   organization_id: string | null;
   is_org_admin: boolean;
+  credit_balance?: number;
 };
 
-const PROFILE_FIELDS =
-  "plan, is_admin, extra_lessons, extra_workspaces, subscription_status, current_period_end, token_tier, token_validity_expires_at, organization_id, is_org_admin";
+const PROFILE_FIELDS = "is_admin, organization_id, is_org_admin, credit_balance";
 
 /**
  * TAP statuses that represent a real session run (billable at $1).
@@ -112,47 +112,18 @@ export function applyExternalPowFilters<
  * If the user is on an active trial whose period ended, persist plan=inactive + trial_expired.
  * Idempotent. Returns the (possibly updated) profile fields for access checks.
  */
-export async function ensureTrialExpiryApplied<
-  T extends {
-    plan: string;
-    subscription_status: string;
-    current_period_end: string | null;
-  },
->(supabase: SupabaseClient, userId: string, profile: T): Promise<T> {
-  const patch = demoteExpiredTrialProfile(profile);
-  if (!patch) return profile;
-
-  // Prefer service-role client so privileged-column freeze trigger allows demotion.
-  let writer = supabase;
-  try {
-    const { createAdminClient } = await import("@/lib/supabase/admin");
-    writer = createAdminClient();
-  } catch {
-    writer = supabase;
-  }
-
-  const { error } = await writer
-    .from("profiles")
-    .update({
-      plan: patch.plan,
-      subscription_status: patch.subscription_status,
-    })
-    .eq("id", userId)
-    .eq("plan", "trial");
-
-  if (error) {
-    console.error("[usage-metrics] trial expiry demotion failed:", error);
-    // Still return demoted view so access is denied this request
-    return { ...profile, ...patch };
-  }
-
-  return { ...profile, ...patch };
+export async function ensureTrialExpiryApplied<T>(
+  _supabase: SupabaseClient,
+  _userId: string,
+  profile: T
+): Promise<T> {
+  return profile;
 }
 
 export async function loadUsageProfile(
   supabase: SupabaseClient,
   userId: string,
-  options?: { applyTrialExpiry?: boolean }
+  _options?: { applyTrialExpiry?: boolean }
 ): Promise<{ profile: UsageProfileRow | null; error: string | null }> {
   const { data, error } = await supabase
     .from("profiles")
@@ -164,15 +135,20 @@ export async function loadUsageProfile(
     return { profile: null, error: error?.message || "Profile not found" };
   }
 
-  let profile = {
-    ...data,
-    plan: data.plan || "inactive",
-    extra_workspaces: data.extra_workspaces ?? 0,
-  } as UsageProfileRow;
-
-  if (options?.applyTrialExpiry !== false) {
-    profile = await ensureTrialExpiryApplied(supabase, userId, profile);
-  }
+  const row = data as Record<string, unknown>;
+  const profile: UsageProfileRow = {
+    is_admin: row.is_admin === true,
+    organization_id: typeof row.organization_id === "string" ? row.organization_id : null,
+    is_org_admin: row.is_org_admin === true,
+    credit_balance: typeof row.credit_balance === "number" ? row.credit_balance : 0,
+    plan: "api_metered",
+    subscription_status: "active",
+    extra_lessons: 0,
+    extra_workspaces: 0,
+    current_period_end: null,
+    token_tier: null,
+    token_validity_expires_at: null,
+  };
 
   return {
     profile,

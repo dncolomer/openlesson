@@ -93,9 +93,7 @@ export async function GET(req: NextRequest) {
     const admin = createAdminClient();
     const { data: org, error: orgError } = await admin
       .from("organizations")
-      .select(
-        "id, name, current_period_end, billing_mode, xai_api_key_id, xai_api_key_name, xai_api_key_status"
-      )
+      .select("id, name, xai_api_key_id, xai_api_key_name, xai_api_key_status")
       .eq("id", profile.organization_id)
       .single();
 
@@ -121,7 +119,7 @@ export async function GET(req: NextRequest) {
         period: searchParams.get("period"),
         from: searchParams.get("from"),
         to: searchParams.get("to"),
-        currentPeriodEnd: org.current_period_end,
+        currentPeriodEnd: null,
       });
     } catch (err) {
       return jsonError(400, err instanceof Error ? err.message : "Invalid period");
@@ -139,7 +137,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         available: true,
         period: range.preset,
-        billingMode: org.billing_mode || "subscription",
+        billingMode: "credits",
         organizationId: org.id,
         organizationName: org.name,
         apiKeyId: org.xai_api_key_id,

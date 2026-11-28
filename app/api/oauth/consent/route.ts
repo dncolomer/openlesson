@@ -47,26 +47,6 @@ export async function POST(req: NextRequest) {
     .eq("id", user.id)
     .single();
 
-  let isTeams = profile?.is_admin === true;
-  if (!isTeams) {
-    const { userHasOrgApiAccess } = await import(
-      "@/lib/organization/resolve-user-billing"
-    );
-    isTeams = await userHasOrgApiAccess(supabaseSession, user.id);
-  }
-
-  if (!isTeams) {
-    return NextResponse.json(
-      {
-        error: {
-          code: "api_plan_required",
-          message: "MCP OAuth access requires an active Teams subscription.",
-        },
-      },
-      { status: 403 }
-    );
-  }
-
   const scopeValidation = validateAssignableScopes(pending.scopes, {
     is_org_admin: profile?.is_org_admin,
     is_admin: profile?.is_admin,

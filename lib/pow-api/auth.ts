@@ -73,7 +73,6 @@ export async function authenticateApiKey(
       : null;
   let organizationId = keyOrganizationId;
   let isOrgAdmin = false;
-  let isTeams = false;
 
   if (keyData.user_id) {
     const { data: profile } = await supabase
@@ -85,14 +84,6 @@ export async function authenticateApiKey(
     const isAdmin = profile?.is_admin === true;
     organizationId = organizationId || profile?.organization_id || null;
     isOrgAdmin = profile?.is_org_admin === true || isAdmin;
-    if (isAdmin) {
-      isTeams = true;
-    } else {
-      const { userHasOrgApiAccess } = await import(
-        "@/lib/organization/resolve-user-billing"
-      );
-      isTeams = await userHasOrgApiAccess(supabase, keyData.user_id);
-    }
   } else if (keyData.guest_user_id) {
     const { data: guest } = await supabase
       .from("organization_guest_users")
@@ -105,19 +96,6 @@ export async function authenticateApiKey(
     }
 
     organizationId = organizationId || guest.organization_id;
-    const { organizationHasApiAccess } = await import(
-      "@/lib/organization/resolve-user-billing"
-    );
-    isTeams = await organizationHasApiAccess(organizationId);
-  }
-
-  if (!isTeams) {
-    return errorResponse(
-      403,
-      "api_plan_required",
-      "The Flow API requires an active API Metered plan.",
-      { renew_url: "https://uncertain.systems/pricing" }
-    );
   }
 
   const rateLimit = keyData.rate_limit ?? 120;

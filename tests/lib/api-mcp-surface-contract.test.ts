@@ -317,17 +317,15 @@ describe("API ↔ MCP surface contract (shipped code)", () => {
     expect(normalizeTapLinkMinutes("nope")).toBe(15);
   });
 
-  it("auth plan gate uses canonical api_plan_required", () => {
-    expect(PLAN_GATE_ERROR_CODE).toBe("api_plan_required");
-    expect(toErrorCode("api_plan_required")).toBe("api_plan_required");
+  it("credits-only auth removes legacy api_plan_required subscription gate", () => {
     const authSrc = readFileSync(join(ROOT, "lib/pow-api/auth.ts"), "utf8");
-    expect(authSrc).toContain('"api_plan_required"');
+    expect(authSrc).not.toContain('"api_plan_required"');
     expect(authSrc).not.toMatch(/errorResponse\(\s*403,\s*"teams_required"/);
     const oauthSrc = readFileSync(
       join(ROOT, "lib/pow-api/mcp-oauth/authenticate-oauth-token.ts"),
       "utf8",
     );
-    expect(oauthSrc).toContain('"api_plan_required"');
+    expect(oauthSrc).not.toContain('"api_plan_required"');
     expect(oauthSrc).not.toMatch(/errorResponse\(\s*403,\s*"teams_required"/);
   });
 

@@ -192,35 +192,11 @@ begin
   if new.organization_id is distinct from old.organization_id then
     raise exception 'Cannot modify organization_id';
   end if;
-  if new.plan is distinct from old.plan then
-    raise exception 'Cannot modify plan';
-  end if;
-  if new.subscription_status is distinct from old.subscription_status then
-    raise exception 'Cannot modify subscription_status';
-  end if;
-  if new.current_period_end is distinct from old.current_period_end then
-    raise exception 'Cannot modify current_period_end';
-  end if;
   if new.stripe_customer_id is distinct from old.stripe_customer_id then
     raise exception 'Cannot modify stripe_customer_id';
   end if;
-  if new.stripe_subscription_id is distinct from old.stripe_subscription_id then
-    raise exception 'Cannot modify stripe_subscription_id';
-  end if;
-  if new.extra_lessons is distinct from old.extra_lessons then
-    raise exception 'Cannot modify extra_lessons';
-  end if;
-  if new.extra_workspaces is distinct from old.extra_workspaces then
-    raise exception 'Cannot modify extra_workspaces';
-  end if;
-  if new.token_tier is distinct from old.token_tier then
-    raise exception 'Cannot modify token_tier';
-  end if;
-  if new.token_validated_at is distinct from old.token_validated_at then
-    raise exception 'Cannot modify token_validated_at';
-  end if;
-  if new.token_validity_expires_at is distinct from old.token_validity_expires_at then
-    raise exception 'Cannot modify token_validity_expires_at';
+  if new.credit_balance is distinct from old.credit_balance then
+    raise exception 'Cannot modify credit_balance';
   end if;
   return new;
 end;
@@ -290,7 +266,7 @@ CREATE TABLE public.embedding_models (
     dim integer NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT embedding_models_dim_check CHECK (((dim > 0) AND (dim <= 1024))),
-    CONSTRAINT embedding_models_family_check CHECK ((family = ANY (ARRAY['learn'::text, 'calibrate'::text, 'verify'::text, 'solve'::text])))
+    CONSTRAINT embedding_models_family_check CHECK ((family = 'verify'::text))
 );
 
 
@@ -603,13 +579,7 @@ CREATE TABLE public.organizations (
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
     kind text DEFAULT 'team'::text NOT NULL,
-    billing_mode text DEFAULT 'subscription'::text NOT NULL,
-    plan text DEFAULT 'inactive'::text NOT NULL,
-    subscription_status text DEFAULT 'inactive'::text NOT NULL,
-    current_period_end timestamp with time zone,
-    extra_lessons integer DEFAULT 0 NOT NULL,
     stripe_customer_id text,
-    stripe_subscription_id text,
     billing_email text,
     archived_at timestamp with time zone,
     xai_api_key_id text,
@@ -639,7 +609,6 @@ CREATE TABLE public.organizations (
     openrouter_api_key_ciphertext text,
     openrouter_api_key_last_four text,
     sidebar_style jsonb,
-    CONSTRAINT organizations_billing_mode_check CHECK ((billing_mode = ANY (ARRAY['subscription'::text, 'partner'::text]))),
     CONSTRAINT organizations_blob_backend_check CHECK ((blob_backend = ANY (ARRAY['platform'::text, 'custom'::text]))),
     CONSTRAINT organizations_blob_provider_check CHECK (((blob_provider IS NULL) OR (blob_provider = ANY (ARRAY['xai'::text, 'openai-compatible'::text])))),
     CONSTRAINT organizations_kind_check CHECK ((kind = ANY (ARRAY['personal'::text, 'team'::text, 'partner'::text]))),
@@ -687,19 +656,10 @@ CREATE TABLE public.profiles (
     metadata jsonb DEFAULT '{}'::jsonb,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
-    plan text DEFAULT 'inactive'::text NOT NULL,
     stripe_customer_id text,
-    stripe_subscription_id text,
-    subscription_status text DEFAULT 'inactive'::text,
-    current_period_end timestamp with time zone,
-    extra_lessons integer DEFAULT 0,
     is_admin boolean DEFAULT false,
-    token_tier text,
-    token_validated_at timestamp with time zone,
-    token_validity_expires_at timestamp with time zone,
     organization_id uuid,
     is_org_admin boolean DEFAULT false,
-    extra_workspaces integer DEFAULT 0 NOT NULL,
     credit_balance integer DEFAULT 0 NOT NULL,
     workos_user_id text
 );
@@ -1490,13 +1450,6 @@ CREATE INDEX idx_organizations_created_at ON public.organizations USING btree (c
 
 
 --
--- Name: idx_organizations_plan; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_organizations_plan ON public.organizations USING btree (plan, subscription_status);
-
-
---
 -- Name: idx_organizations_slug; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1529,20 +1482,6 @@ CREATE INDEX idx_profiles_org_admins ON public.profiles USING btree (organizatio
 --
 
 CREATE INDEX idx_profiles_organization_id ON public.profiles USING btree (organization_id);
-
-
---
--- Name: idx_profiles_token_expiry; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_profiles_token_expiry ON public.profiles USING btree (token_validity_expires_at);
-
-
---
--- Name: idx_profiles_token_tier; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_profiles_token_tier ON public.profiles USING btree (token_tier);
 
 
 --

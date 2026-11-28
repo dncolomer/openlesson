@@ -76,7 +76,7 @@ import type { FlowPowRow } from "@/lib/flow-embedding";
 import {
   dashboardKnowledgeRegionUncertaintyModelPath,
   type KnowledgeRegionUncertaintyModelRender,
-} from "@/lib/knowledge-region-unsys";
+} from "@/lib/knowledge-region-unsys-paths";
 import {
   organizationIdJsonBody,
   withOrganizationId,

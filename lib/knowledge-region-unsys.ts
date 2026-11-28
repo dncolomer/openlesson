@@ -26,8 +26,25 @@ import {
   type SessionBranchStatus,
 } from "@/lib/session-branch-model";
 
-export const DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH =
-  "/api/dashboard/knowledge-regions";
+import {
+  DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH,
+  dashboardKnowledgeRegionUncertaintyModelPath,
+  type KnowledgeRegionUncertaintyModelRender,
+  type UnsysWalkEdge,
+  type UnsysWalkHiddenState,
+  type UnsysWalkOverlay,
+  type UnsysWalkTree,
+} from "@/lib/knowledge-region-unsys-paths";
+
+export {
+  DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH,
+  dashboardKnowledgeRegionUncertaintyModelPath,
+  type KnowledgeRegionUncertaintyModelRender,
+  type UnsysWalkEdge,
+  type UnsysWalkHiddenState,
+  type UnsysWalkOverlay,
+  type UnsysWalkTree,
+};
 
 const REGION_SELECT =
   "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
@@ -37,51 +54,6 @@ const FLOW_TABLE = "verify_flows";
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
-
-export type UnsysWalkEdge = {
-  to_id: string;
-  price: number;
-};
-
-export type UnsysWalkHiddenState = {
-  id: string;
-  parent_id: string | null;
-  title: string;
-  question: string;
-  observation: string;
-  territory: string;
-  depth: number;
-  edges: UnsysWalkEdge[];
-  visited: boolean;
-  sequence: number | null;
-};
-
-export type UnsysWalkTree = {
-  root_id: string;
-  chapter_title: string;
-  hidden_states: Array<Omit<UnsysWalkHiddenState, "visited" | "sequence">>;
-};
-
-export type UnsysWalkOverlay = {
-  root_id: string;
-  chapter_title: string;
-  hidden_states: UnsysWalkHiddenState[];
-  walk: string[];
-};
-
-export type KnowledgeRegionUncertaintyModelRender = {
-  knowledge_region_id: string;
-  candidate_id: string;
-  observation_id: string | null;
-  run_id: string | null;
-  identity: string | null;
-  reference: UnsysWalkTree;
-  mapped: {
-    sequence: string[];
-    hidden_states: UnsysWalkTree["hidden_states"];
-  };
-  overlay: UnsysWalkOverlay;
-};
 
 type BranchLike = {
   id: string;
@@ -456,14 +428,4 @@ export async function loadKnowledgeRegionUncertaintyModel(input: {
       referenceModel,
     }),
   };
-}
-
-export function dashboardKnowledgeRegionUncertaintyModelPath(
-  regionId: string,
-  query: { candidateId: string; runId?: string | null },
-): string {
-  const params = new URLSearchParams();
-  params.set("candidateId", query.candidateId);
-  if (text(query.runId)) params.set("runId", text(query.runId));
-  return `${DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH}/${encodeURIComponent(regionId)}/uncertainty-model?${params.toString()}`;
 }

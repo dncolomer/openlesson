@@ -12,6 +12,11 @@
   },
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:local": "node scripts/local-dev/dev-local.mjs",
+    "dev:local:reset": "node scripts/local-dev/dev-local.mjs --reset",
+    "dev:local:stop": "node scripts/local-dev/dev-local.mjs --stop",
+    "e2e:local": "node scripts/local-dev/e2e-local.mjs",
+    "db:check-parity": "node scripts/local-dev/check-schema-parity.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",

@@ -1,0 +1,595 @@
+#!/usr/bin/env node
+/**
+ * Local mock servers for zero-config development & CI E2E:
+ *   :4101 — Mock remote embeddings server (POST /v1/embed)
+ *   :4102 — Mock OpenRouter server (POST /chat/completions)
+ *   :4103 — Mock OpenAI-compatible chat server (POST /v1/chat/completions)
+ *   :54321 — Optional PG16-backed Supabase Auth + PostgREST shim (omitted when --mocks-only)
+ */
+import http from "node:http";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { Pool } = require("pg");
+
+const MOCKS_ONLY = process.argv.includes("--mocks-only");
+const EMBED_PORT = Number(process.env.LOCAL_MOCK_EMBED_PORT || 4101);
+const OPENROUTER_PORT = Number(process.env.LOCAL_MOCK_OPENROUTER_PORT || 4102);
+const AI_PORT = Number(process.env.LOCAL_MOCK_AI_PORT || 4103);
+const SUPA_PORT = Number(process.env.LOCAL_MOCK_SUPABASE_PORT || 54321);
+const EXPECTED_EMBED_KEY = process.env.FLOWCFG_EMBEDDINGS_API_KEY || "local-mock-embed-key";
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "test-service-role-key";
+const BLOB_DIR = process.env.BLOB_STORE_DIR || path.join(os.tmpdir(), "openlesson-local-blobs");
+fs.mkdirSync(BLOB_DIR, { recursive: true });
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+function sendJson(res, status, data, extraHeaders = {}) {
+  const body = data === undefined ? "" : JSON.stringify(data);
+  res.writeHead(status, {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    ...extraHeaders,
+  });
+  res.end(body);
+}
+
+// ---- 1. Mock Remote Embeddings Server ----
+const embedCalls = [];
+function deterministicUnitVector(seed, dim = 96) {
+  const hash = crypto.createHash("sha256").update(String(seed)).digest();
+  const raw = [];
+  for (let i = 0; i < dim; i += 1) {
+    const b = hash[i % hash.length];
+    raw.push(((b / 255) * 2 - 1) * Math.sin(i + 1));
+  }
+  const norm = Math.sqrt(raw.reduce((s, x) => s + x * x, 0)) || 1;
+  return raw.map((x) => Number((x / norm).toFixed(6)));
+}
+
+const embedServer = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://127.0.0.1:${EMBED_PORT}`);
+  if (url.pathname === "/_calls" && req.method === "GET") {
+    return sendJson(res, 200, { count: embedCalls.length, calls: embedCalls });
+  }
+  if (url.pathname === "/v1/embed" && req.method === "POST") {
+    const auth = String(req.headers.authorization || "");
+    if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
+      return sendJson(res, 401, { error: "unauthorized" });
+    }
+    const body = JSON.parse((await readBody(req)) || "{}");
+    embedCalls.push({ at: new Date().toISOString(), keys: Object.keys(body), flowKind: body.flowKind });
+    const seed = JSON.stringify(body).slice(0, 512);
+    return sendJson(res, 200, {
+      embedding: deterministicUnitVector(seed, 96),
+      dim: 96,
+      model: "verify-flowcfg-v1-d96",
+      channel_vectors: {
+        path: deterministicUnitVector(`path:${seed}`, 96),
+        behavior: deterministicUnitVector(`behavior:${seed}`, 96),
+      },
+    });
+  }
+  sendJson(res, 404, { error: "not_found" });
+});
+
+// ---- 2. Mock OpenRouter Server ----
+let openRouterMode = "normal";
+let openRouterRateLimitHit = false;
+const openRouterCalls = [];
+
+const openRouterServer = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://127.0.0.1:${OPENROUTER_PORT}`);
+  if (url.pathname === "/_mode" && req.method === "POST") {
+    const body = JSON.parse((await readBody(req)) || "{}");
+    openRouterMode = body.mode || "normal";
+    openRouterRateLimitHit = false;
+    return sendJson(res, 200, { mode: openRouterMode });
+  }
+  if (url.pathname === "/_calls" && req.method === "GET") {
+    return sendJson(res, 200, { count: openRouterCalls.length, calls: openRouterCalls });
+  }
+  if (url.pathname === "/chat/completions" && req.method === "POST") {
+    const body = JSON.parse((await readBody(req)) || "{}");
+    openRouterCalls.push({
+      at: new Date().toISOString(),
+      model: body.model,
+      usage: body.usage,
+      hasReasoning: "reasoning" in body,
+      authPresent: Boolean(req.headers.authorization),
+    });
+    if (openRouterMode === "rate-limit-once" && !openRouterRateLimitHit) {
+      openRouterRateLimitHit = true;
+      return sendJson(
+        res,
+        429,
+        { error: { message: "Rate limited by local mock OpenRouter" } },
+        { "Retry-After": "1" },
+      );
+    }
+    const cost = openRouterMode === "expensive" ? 0.25 : 0.005;
+    return sendJson(res, 200, {
+      id: `gen_mock_${openRouterCalls.length}`,
+      usage: { prompt_tokens: 400, completion_tokens: 120, cost },
+      choices: [
+        {
+          finish_reason: "tool_calls",
+          message: {
+            role: "assistant",
+            content: null,
+            tool_calls: [
+              {
+                id: `call_mock_${openRouterCalls.length}`,
+                type: "function",
+                function: {
+                  name: "board_done",
+                  arguments: JSON.stringify({ summary: "Completed on canvas" }),
+                },
+              },
+            ],
+          },
+        },
+      ],
+    });
+  }
+  sendJson(res, 404, { error: "not_found" });
+});
+
+// ---- 3. Mock OpenAI-compatible Chat Server ----
+const aiCalls = [];
+const aiChatServer = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://127.0.0.1:${AI_PORT}`);
+  if (url.pathname === "/_calls" && req.method === "GET") {
+    return sendJson(res, 200, { count: aiCalls.length, calls: aiCalls });
+  }
+  if (url.pathname === "/v1/chat/completions" && req.method === "POST") {
+    const body = JSON.parse((await readBody(req)) || "{}");
+    const promptText = JSON.stringify(body.messages || "");
+    const schemaName = body.response_format?.json_schema?.name || "";
+    aiCalls.push({ at: new Date().toISOString(), model: body.model, schemaName });
+
+    let content = JSON.stringify({ ok: true });
+    if (schemaName === "session_branch_regions") {
+      content = JSON.stringify({
+        premise: "Gradient descent minimizes smooth objectives by stepping opposite the local gradient.",
+        question: "How does the learning rate govern convergence versus divergence in gradient descent?",
+        territory: "First-order optimization dynamics for smooth objectives.",
+        observation: "Connect the Taylor upper bound to the step-size threshold.",
+        regions: [
+          {
+            title: "Update Rule Derivation",
+            question: "Why does moving opposite the gradient give steepest local descent?",
+            territory: "Directional derivatives and first-order Taylor approximation.",
+            observation: "Writes theta_{t+1} = theta_t - alpha grad L(theta_t).",
+            edgePrice: 12,
+          },
+          {
+            title: "Step Size Stability",
+            question: "What happens when alpha exceeds 2/L on an L-smooth quadratic?",
+            territory: "Eigenvalue contraction and oscillation thresholds.",
+            observation: "Identifies oscillation and divergence past 2/L.",
+            edgePrice: 18,
+          },
+          {
+            title: "Conditioning and Curvature",
+            question: "How does ill-conditioning slow down steepest descent along narrow valleys?",
+            territory: "Hessian condition number and zig-zag trajectories.",
+            observation: "Contrasts maximum and minimum curvature eigenvalues.",
+            edgePrice: 24,
+          },
+        ],
+      });
+    } else if (schemaName === "session_branch_avenues") {
+      content = JSON.stringify({
+        avenues: [
+          {
+            region: 0,
+            title: "Taylor Expansion Bound",
+            question: "How does the L-smoothness quadratic upper bound justify the update?",
+            territory: "Quadratic majorization at the current iterate.",
+            observation: "Minimizing the upper bound yields step size 1/L.",
+            edgePrice: 15,
+          },
+          {
+            region: 1,
+            title: "1D Quadratic Example",
+            question: "What sequence emerges for f(x) = (L/2)x^2 when alpha = 2/L?",
+            territory: "Exact geometric recurrence x_{t+1} = (1 - alpha L) x_t.",
+            observation: "The iterate flips sign without shrinking.",
+            edgePrice: 20,
+          },
+          {
+            region: 2,
+            title: "Preconditioning Remedy",
+            question: "How does rescaling coordinates reduce the condition number?",
+            territory: "Diagonal scaling and curvature normalization.",
+            observation: "Rescaling aligns step sizes across axes.",
+            edgePrice: 28,
+          },
+        ],
+      });
+    } else if (schemaName === "session_branch_region") {
+      content = JSON.stringify({
+        region: {
+          title: "Stochastic Extension",
+          question: "Why must step sizes decay when gradients contain noise?",
+          territory: "Variance floor in stochastic gradient descent.",
+          observation: "Constant step size leaves a noise ball around the optimum.",
+          edgePrice: 22,
+        },
+      });
+    } else if (schemaName === "session_policy_hidden_state") {
+      const idMatch = /"id"\s*:\s*"([^"]+)"/.exec(promptText);
+      content = JSON.stringify({
+        hiddenStateId: idMatch ? idMatch[1] : "root",
+        confidence: 0.88,
+        line: "You connected the update rule directly to the step-size stability condition.",
+      });
+    } else if (schemaName === "sounding_gap_project") {
+      const idMatch = /"id"\s*:\s*"([^"]+)"/.exec(promptText);
+      content = JSON.stringify({
+        candidateId: idMatch ? idMatch[1] : "root",
+        confidence: 0.82,
+      });
+    } else if (schemaName === "session_policy_suggestion") {
+      content = JSON.stringify({
+        text: "Test your step-size condition on a simple one-dimensional quadratic.",
+      });
+    }
+
+    return sendJson(res, 200, {
+      id: `chatcmpl_mock_${aiCalls.length}`,
+      object: "chat.completion",
+      created: Math.floor(Date.now() / 1000),
+      model: body.model || "mock-chat-model",
+      choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
+      usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 },
+    });
+  }
+  sendJson(res, 404, { error: "not_found" });
+});
+
+embedServer.listen(EMBED_PORT, "127.0.0.1", () => console.log(`READY mock-embeddings :${EMBED_PORT}`));
+openRouterServer.listen(OPENROUTER_PORT, "127.0.0.1", () => console.log(`READY mock-openrouter :${OPENROUTER_PORT}`));
+aiChatServer.listen(AI_PORT, "127.0.0.1", () => console.log(`READY mock-ai-chat :${AI_PORT}`));
+
+// ---- 4. Optional PG16-backed Supabase Shim (for e2e:local / CI without full Supabase containers) ----
+if (!MOCKS_ONLY) {
+  const pool = new Pool(
+    process.env.LOCAL_PG_URL
+      ? { connectionString: process.env.LOCAL_PG_URL }
+      : {
+          host: process.env.LOCAL_PG_HOST || "127.0.0.1",
+          port: Number(process.env.LOCAL_PG_PORT || 5432),
+          user: process.env.LOCAL_PG_USER || "e2e_user",
+          password: process.env.LOCAL_PG_PASSWORD || "e2e_pass",
+          database: process.env.LOCAL_PG_DB || "openlesson_clean",
+        },
+  );
+
+  const JWT_SECRET = "local-e2e-jwt-secret";
+  const passwordsByEmail = new Map();
+  const columnTypesCache = new Map();
+
+  const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  function signJwt(payload) {
+    const header = b64u({ alg: "HS256", typ: "JWT" });
+    const body = b64u({
+      aud: "authenticated",
+      role: "authenticated",
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 86400,
+      ...payload,
+    });
+    const sig = crypto.createHmac("sha256", JWT_SECRET).update(`${header}.${body}`).digest("base64url");
+    return `${header}.${body}.${sig}`;
+  }
+  function verifyJwt(token) {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return null;
+    const sig = crypto.createHmac("sha256", JWT_SECRET).update(`${parts[0]}.${parts[1]}`).digest("base64url");
+    if (sig !== parts[2]) return null;
+    try {
+      return JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    } catch {
+      return null;
+    }
+  }
+  function quoteIdent(ident) {
+    if (/^[a-z_][a-z0-9_]*$/i.test(ident)) return `"${ident}"`;
+    const arrow = /^([a-z_][a-z0-9_]*)(->>?)([a-z0-9_]+)$/i.exec(ident);
+    if (arrow) return `"${arrow[1]}"${arrow[2]}'${arrow[3]}'`;
+    throw new Error(`Unsafe identifier: ${ident}`);
+  }
+  function parseSelectList(raw) {
+    if (!raw || raw === "*") return "*";
+    const parts = raw.split(",").map((s) => s.trim()).filter(Boolean).filter((s) => !s.includes("("));
+    return parts.length ? parts.map((c) => (c === "*" ? "*" : quoteIdent(c))).join(", ") : "*";
+  }
+  function buildFilterExpr(col, expr, params) {
+    const colSql = quoteIdent(col);
+    if (expr.startsWith("eq.")) { params.push(expr.slice(3)); return `${colSql} = $${params.length}`; }
+    if (expr.startsWith("neq.")) { params.push(expr.slice(4)); return `${colSql} <> $${params.length}`; }
+    if (expr.startsWith("gt.")) { params.push(expr.slice(3)); return `${colSql} > $${params.length}`; }
+    if (expr.startsWith("gte.")) { params.push(expr.slice(4)); return `${colSql} >= $${params.length}`; }
+    if (expr.startsWith("lt.")) { params.push(expr.slice(3)); return `${colSql} < $${params.length}`; }
+    if (expr.startsWith("lte.")) { params.push(expr.slice(4)); return `${colSql} <= $${params.length}`; }
+    if (expr.startsWith("is.")) {
+      const val = expr.slice(3).toLowerCase();
+      if (val === "null") return `${colSql} IS NULL`;
+      if (val === "true") return `${colSql} IS TRUE`;
+      if (val === "false") return `${colSql} IS FALSE`;
+      if (val === "not.null") return `${colSql} IS NOT NULL`;
+    }
+    if (expr.startsWith("not.is.null")) return `${colSql} IS NOT NULL`;
+    if (expr.startsWith("in.(") && expr.endsWith(")")) {
+      const vals = expr.slice(4, -1).split(",").map((s) => s.trim().replace(/^"(.*)"$/, "$1")).filter(Boolean);
+      if (!vals.length) return "FALSE";
+      return `${colSql} IN (${vals.map((v) => { params.push(v); return `$${params.length}`; }).join(", ")})`;
+    }
+    if (expr.startsWith("cs.")) { params.push(expr.slice(3)); return `${colSql} @> $${params.length}::jsonb`; }
+    if (expr.startsWith("ilike.")) { params.push(expr.slice(6).replace(/\*/g, "%")); return `${colSql} ILIKE $${params.length}`; }
+    if (expr.startsWith("like.")) { params.push(expr.slice(5).replace(/\*/g, "%")); return `${colSql} LIKE $${params.length}`; }
+    throw new Error(`Unsupported PostgREST filter: ${col}=${expr}`);
+  }
+  function buildWhere(searchParams, params) {
+    const clauses = [];
+    const reserved = new Set(["select", "order", "limit", "offset", "on_conflict", "columns"]);
+    for (const [key, val] of searchParams.entries()) {
+      if (reserved.has(key)) continue;
+      if (key === "or") {
+        const inner = val.startsWith("(") && val.endsWith(")") ? val.slice(1, -1) : val;
+        const orClauses = inner.split(",").map((s) => s.trim()).filter(Boolean).map((p) => {
+          const dot = p.indexOf(".");
+          return buildFilterExpr(p.slice(0, dot), p.slice(dot + 1), params);
+        });
+        if (orClauses.length) clauses.push(`(${orClauses.join(" OR ")})`);
+        continue;
+      }
+      clauses.push(buildFilterExpr(key, val, params));
+    }
+    return clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+  }
+  function buildOrder(orderParam) {
+    if (!orderParam) return "";
+    return (
+      "ORDER BY " +
+      orderParam
+        .split(",")
+        .map((part) => {
+          const [col, dir, nulls] = part.trim().split(".");
+          let s = `${quoteIdent(col)} ${dir === "desc" ? "DESC" : "ASC"}`;
+          if (nulls === "nullsfirst") s += " NULLS FIRST";
+          if (nulls === "nullslast") s += " NULLS LAST";
+          return s;
+        })
+        .join(", ")
+    );
+  }
+  async function getTableColumnTypes(table) {
+    if (columnTypesCache.has(table)) return columnTypesCache.get(table);
+    const { rows } = await pool.query(
+      `SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`,
+      [table],
+    );
+    const map = new Map(rows.map((r) => [r.column_name, r.data_type]));
+    columnTypesCache.set(table, map);
+    return map;
+  }
+  function coerceVal(val, dataType) {
+    if (val === undefined || val === null) return null;
+    if (dataType === "jsonb" || dataType === "json") {
+      return typeof val === "string" ? val : JSON.stringify(val);
+    }
+    return val;
+  }
+
+  const supabaseServer = http.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url, `http://127.0.0.1:${SUPA_PORT}`);
+      const pathname = url.pathname;
+      const rawBody = await readBody(req);
+      const jsonBody = rawBody ? JSON.parse(rawBody) : {};
+
+      if (pathname === "/auth/v1/signup" && req.method === "POST") {
+        const email = String(jsonBody.email || "").trim().toLowerCase();
+        const password = String(jsonBody.password || "");
+        const meta = jsonBody.data || {};
+        if (!email || !password) return sendJson(res, 400, { msg: "email and password required" });
+        const existing = await pool.query(`SELECT id FROM auth.users WHERE lower(email) = $1`, [email]);
+        if (existing.rows.length) return sendJson(res, 422, { error_code: "user_already_exists", msg: "User already registered" });
+        const id = crypto.randomUUID();
+        await pool.query(`INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, $2, $3::jsonb)`, [id, email, JSON.stringify(meta)]);
+        passwordsByEmail.set(email, { id, password, meta });
+        return sendJson(res, 200, {
+          access_token: signJwt({ sub: id, email }),
+          token_type: "bearer",
+          expires_in: 86400,
+          expires_at: Math.floor(Date.now() / 1000) + 86400,
+          refresh_token: `rt_${id}`,
+          user: { id, aud: "authenticated", role: "authenticated", email, email_confirmed_at: new Date().toISOString(), user_metadata: meta },
+        });
+      }
+
+      if (pathname === "/auth/v1/token" && req.method === "POST") {
+        const email = String(jsonBody.email || "").trim().toLowerCase();
+        const password = String(jsonBody.password || "");
+        const rec = passwordsByEmail.get(email);
+        const { rows } = await pool.query(`SELECT id, email, raw_user_meta_data FROM auth.users WHERE lower(email) = $1`, [email]);
+        if (!rows.length || (rec && rec.password !== password)) {
+          return sendJson(res, 400, { error: "invalid_grant", error_description: "Invalid login credentials" });
+        }
+        const row = rows[0];
+        return sendJson(res, 200, {
+          access_token: signJwt({ sub: row.id, email: row.email }),
+          token_type: "bearer",
+          expires_in: 86400,
+          expires_at: Math.floor(Date.now() / 1000) + 86400,
+          refresh_token: `rt_${row.id}`,
+          user: { id: row.id, aud: "authenticated", role: "authenticated", email: row.email, user_metadata: row.raw_user_meta_data || {} },
+        });
+      }
+
+      if (pathname === "/auth/v1/user" && req.method === "GET") {
+        const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+        const claims = verifyJwt(token);
+        if (!claims?.sub) return sendJson(res, 401, { message: "Invalid JWT" });
+        const { rows } = await pool.query(`SELECT id, email, raw_user_meta_data FROM auth.users WHERE id = $1`, [claims.sub]);
+        if (!rows.length) return sendJson(res, 401, { message: "User not found" });
+        const row = rows[0];
+        return sendJson(res, 200, { id: row.id, aud: "authenticated", role: "authenticated", email: row.email, user_metadata: row.raw_user_meta_data || {} });
+      }
+
+      if (pathname.startsWith("/auth/v1/admin/users") && req.method === "POST") {
+        const email = String(jsonBody.email || "").trim().toLowerCase();
+        const password = String(jsonBody.password || "pass123456");
+        const meta = jsonBody.user_metadata || {};
+        const id = crypto.randomUUID();
+        await pool.query(`INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, $2, $3::jsonb)`, [id, email, JSON.stringify(meta)]);
+        passwordsByEmail.set(email, { id, password, meta });
+        return sendJson(res, 200, { id, email, user_metadata: meta, email_confirmed_at: new Date().toISOString() });
+      }
+
+      if (pathname.startsWith("/auth/v1/admin/users/") && req.method === "GET") {
+        const id = pathname.slice("/auth/v1/admin/users/".length);
+        const { rows } = await pool.query(`SELECT id, email, raw_user_meta_data FROM auth.users WHERE id = $1`, [id]);
+        if (!rows.length) return sendJson(res, 404, { message: "User not found" });
+        return sendJson(res, 200, { id: rows[0].id, email: rows[0].email, user_metadata: rows[0].raw_user_meta_data || {} });
+      }
+
+      if (pathname === "/auth/v1/admin/users" && req.method === "GET") {
+        const { rows } = await pool.query(`SELECT id, email, raw_user_meta_data FROM auth.users`);
+        return sendJson(res, 200, { users: rows.map((r) => ({ id: r.id, email: r.email, user_metadata: r.raw_user_meta_data || {} })) });
+      }
+
+      if (pathname.startsWith("/rest/v1/rpc/") && req.method === "POST") {
+        const fn = pathname.slice("/rest/v1/rpc/".length);
+        const entries = Object.entries(jsonBody || {});
+        const params = [];
+        const argsSql = entries.map(([k, v]) => { params.push(v); return `${quoteIdent(k)} => $${params.length}`; }).join(", ");
+        const { rows } = await pool.query(`SELECT * FROM public.${quoteIdent(fn)}(${argsSql})`, params);
+        return sendJson(res, 200, rows);
+      }
+
+      if (pathname.startsWith("/rest/v1/")) {
+        const table = pathname.slice("/rest/v1/".length).split("/")[0];
+        const colTypes = await getTableColumnTypes(table);
+        const accept = String(req.headers.accept || "");
+        const prefer = String(req.headers.prefer || "");
+        const wantsObject = accept.includes("application/vnd.pgrst.object+json");
+        const wantsCount = prefer.includes("count=exact");
+        const isServiceRole =
+          String(req.headers.apikey || "") === SERVICE_ROLE_KEY ||
+          String(req.headers.authorization || "").includes(SERVICE_ROLE_KEY);
+
+        if (req.method === "GET" || req.method === "HEAD") {
+          const params = [];
+          const whereSql = buildWhere(url.searchParams, params);
+          const orderSql = buildOrder(url.searchParams.get("order"));
+          const limit = url.searchParams.get("limit");
+          const offset = url.searchParams.get("offset");
+          const selectSql = parseSelectList(url.searchParams.get("select"));
+          if (req.method === "HEAD") {
+            const { rows } = await pool.query(`SELECT count(*)::int AS c FROM public.${quoteIdent(table)} ${whereSql}`, params);
+            res.writeHead(200, { "Content-Range": `0-0/${rows[0]?.c ?? 0}`, "Content-Type": "application/json" });
+            return res.end();
+          }
+          let sql = `SELECT ${selectSql} FROM public.${quoteIdent(table)} ${whereSql} ${orderSql}`;
+          if (limit && /^\d+$/.test(limit)) sql += ` LIMIT ${limit}`;
+          if (offset && /^\d+$/.test(offset)) sql += ` OFFSET ${offset}`;
+          const { rows } = await pool.query(sql, params);
+          const headers = {};
+          if (wantsCount) {
+            const cnt = await pool.query(`SELECT count(*)::int AS c FROM public.${quoteIdent(table)} ${whereSql}`, params);
+            headers["Content-Range"] = `0-${Math.max(0, rows.length - 1)}/${cnt.rows[0]?.c ?? 0}`;
+          }
+          if (wantsObject) {
+            if (rows.length !== 1) return sendJson(res, 406, { code: "PGRST116", message: `0 or multiple rows (${rows.length})` });
+            return sendJson(res, 200, rows[0], headers);
+          }
+          return sendJson(res, 200, rows, headers);
+        }
+
+        if (req.method === "POST") {
+          const items = Array.isArray(jsonBody) ? jsonBody : [jsonBody];
+          const selectSql = parseSelectList(url.searchParams.get("select"));
+          const isUpsert = prefer.includes("resolution=merge-duplicates");
+          const onConflict = url.searchParams.get("on_conflict") || "id";
+          const inserted = [];
+          for (const item of items) {
+            const keys = Object.keys(item).filter((k) => item[k] !== undefined);
+            const params = keys.map((k) => coerceVal(item[k], colTypes.get(k)));
+            let sql = `INSERT INTO public.${quoteIdent(table)} (${keys.map(quoteIdent).join(", ")}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(", ")})`;
+            if (isUpsert) {
+              const conflictCols = onConflict.split(",").map((c) => quoteIdent(c.trim())).join(", ");
+              const updates = keys
+                .filter((k) => !onConflict.split(",").map((c) => c.trim()).includes(k))
+                .map((k) => `${quoteIdent(k)} = EXCLUDED.${quoteIdent(k)}`)
+                .join(", ");
+              sql += updates ? ` ON CONFLICT (${conflictCols}) DO UPDATE SET ${updates}` : ` ON CONFLICT (${conflictCols}) DO NOTHING`;
+            }
+            sql += ` RETURNING ${selectSql}`;
+            const { rows } = await pool.query(sql, params);
+            inserted.push(...rows);
+          }
+          if (wantsObject) {
+            if (inserted.length !== 1) return sendJson(res, 406, { code: "PGRST116", message: "0 or multiple rows" });
+            return sendJson(res, 201, inserted[0]);
+          }
+          return sendJson(res, 201, prefer.includes("return=representation") || url.searchParams.get("select") ? inserted : []);
+        }
+
+        if (req.method === "PATCH") {
+          const keys = Object.keys(jsonBody).filter((k) => jsonBody[k] !== undefined);
+          const params = keys.map((k) => coerceVal(jsonBody[k], colTypes.get(k)));
+          const setSql = keys.map((k, i) => `${quoteIdent(k)} = $${i + 1}`).join(", ");
+          const whereSql = buildWhere(url.searchParams, params);
+          const selectSql = parseSelectList(url.searchParams.get("select"));
+          const client = await pool.connect();
+          let rows;
+          try {
+            await client.query("BEGIN");
+            if (isServiceRole) await client.query(`SELECT set_config('request.jwt.claim.role', 'service_role', true)`);
+            const result = await client.query(`UPDATE public.${quoteIdent(table)} SET ${setSql} ${whereSql} RETURNING ${selectSql}`, params);
+            await client.query("COMMIT");
+            rows = result.rows;
+          } catch (e) {
+            await client.query("ROLLBACK").catch(() => {});
+            throw e;
+          } finally {
+            client.release();
+          }
+          if (wantsObject) {
+            if (rows.length !== 1) return sendJson(res, 406, { code: "PGRST116", message: "0 or multiple rows" });
+            return sendJson(res, 200, rows[0]);
+          }
+          return sendJson(res, 200, rows);
+        }
+
+        if (req.method === "DELETE") {
+          const params = [];
+          const whereSql = buildWhere(url.searchParams, params);
+          const selectSql = parseSelectList(url.searchParams.get("select"));
+          const { rows } = await pool.query(`DELETE FROM public.${quoteIdent(table)} ${whereSql} RETURNING ${selectSql}`, params);
+          return sendJson(res, 200, rows);
+        }
+      }
+      sendJson(res, 404, { message: `Unhandled mock Supabase path: ${req.method} ${pathname}` });
+    } catch (err) {
+      sendJson(res, 400, { code: err.code || "PGRST000", message: err.message, details: err.detail || null });
+    }
+  });
+
+  supabaseServer.listen(SUPA_PORT, "127.0.0.1", () => console.log(`READY supabase-shim :${SUPA_PORT}`));
+}

@@ -1,12 +1,47 @@
-project_id = "xzwjlkngxuxttvqbboea"
+# Supabase CLI local development configuration.
+# Boots PostgreSQL 16 + GoTrue Auth + PostgREST + Storage from supabase/migrations/20261128120000_baseline.sql.
+project_id = "openlesson-local"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
 
 [db]
-major_version = 17
+port = 54322
+shadow_port = 54320
+major_version = 16
 
 [db.migrations]
 enabled = true
 schema_paths = []
 
-[db.seed]
+[studio]
 enabled = true
-sql_paths = ["./seed.sql"]
+port = 54323
+api_url = "http://127.0.0.1"
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback", "http://localhost:3000/auth/callback"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = false
+enable_confirmations = false
+secure_password_change = false

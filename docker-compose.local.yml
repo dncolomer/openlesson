@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: openlesson-local-pg16
+    environment:
+      POSTGRES_USER: ${LOCAL_PG_USER:-e2e_user}
+      POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD:-e2e_pass}
+      POSTGRES_DB: ${LOCAL_PG_DB:-openlesson_clean}
+    ports:
+      - "${LOCAL_PG_PORT:-54329}:5432"
+    volumes:
+      - ./scripts/local-dev/supabase-stubs.sql:/docker-entrypoint-initdb.d/01-supabase-stubs.sql:ro
+      - ./supabase/migrations/20261128120000_baseline.sql:/docker-entrypoint-initdb.d/02-baseline.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LOCAL_PG_USER:-e2e_user} -d ${LOCAL_PG_DB:-openlesson_clean}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

@@ -49,3 +49,68 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
         run: npm run build
+
+  pg16-parity-and-e2e:
+    name: PG16 Schema Parity, RLS & Local E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: e2e_user
+          POSTGRES_PASSWORD: e2e_pass
+          POSTGRES_DB: openlesson_clean
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install PostgreSQL client tools
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize PG16 baseline schema
+        env:
+          PGPASSWORD: e2e_pass
+        run: |
+          psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f scripts/local-dev/supabase-stubs.sql
+          psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f supabase/migrations/20261128120000_baseline.sql
+
+      - name: Verify PG16 baseline vs upgrade schema parity
+        env:
+          LOCAL_PG_HOST: 127.0.0.1
+          LOCAL_PG_PORT: "5432"
+          LOCAL_PG_USER: e2e_user
+          LOCAL_PG_PASSWORD: e2e_pass
+        run: npm run db:check-parity
+
+      - name: Build production app
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3099
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+        run: npm run build
+
+      - name: Run local live E2E suite against PG16 + mocks
+        env:
+          LOCAL_PG_HOST: 127.0.0.1
+          LOCAL_PG_PORT: "5432"
+          LOCAL_PG_USER: e2e_user
+          LOCAL_PG_PASSWORD: e2e_pass
+          LOCAL_PG_DB: openlesson_clean
+        run: npm run e2e:local

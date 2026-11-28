@@ -135,7 +135,10 @@ describe("organization membership", () => {
     const store = readRepo("lib/organization/membership-store.ts");
     expect(store).toContain("export async function setOrganizationMemberRole");
 
-    const orgTab = readRepo("components/OrganizationDashboardTab.tsx");
+    const orgTab = [
+      readRepo("components/OrganizationDashboardTab.tsx"),
+      readRepo("components/organization/OrgMembersSection.tsx"),
+    ].join("\n");
     expect(orgTab).toContain("data-org-id");
     expect(orgTab).toContain("data-org-id-value");
     expect(orgTab).toContain("data-org-copy-id");

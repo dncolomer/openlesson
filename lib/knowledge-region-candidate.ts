@@ -17,7 +17,7 @@ import {
 } from "@/lib/flow-embedding-store";
 
 import { l2Distance, l2Normalize } from "@/lib/knowledge-config/math";
-import { studioPointInsideHighDimRegion } from "@/lib/data-studio-view";
+import { studioPointInsideHighDimRegion } from "@/lib/knowledge-region-view";
 import {
   presentKnowledgeRegionClusters,
   type KnowledgeRegionDetailsRow,

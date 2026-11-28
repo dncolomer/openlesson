@@ -12,7 +12,7 @@ import {
   STUDIO_IN_REGION_FILL,
   type DataStudioInspectPayload,
   type StudioRegionDistanceRay,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 
 export function DataStudioInspectFields({
   inspect,

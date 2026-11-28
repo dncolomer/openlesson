@@ -14,7 +14,7 @@ import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { trashRegionSimulation } from "@/lib/region-simulation-run";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
-import type { DataStudioEmbeddingRow } from "@/lib/data-studio-view";
+import type { DataStudioEmbeddingRow } from "@/lib/knowledge-region-view";
 
 export const runtime = "nodejs";
 

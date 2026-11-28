@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { DataStudioInspectFields } from "@/components/data-studio/DataStudioInspect";
+import { DataStudioInspectFields } from "@/components/knowledge-region/KnowledgeRegionInspect";
 import { FLOW_FORM_LABEL } from "@/components/product-flow/product-flow-form";
 import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
 import {
   formatStudioHighDimDistance,
   type DataStudioInspectPayload,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import {
   formatKnowledgeRegionTimestamp,
   knowledgeRegionFigureTrack,

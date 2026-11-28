@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
-import { StudioMultiSelect } from "@/components/data-studio/StudioMultiSelect";
+import { StudioMultiSelect } from "@/components/knowledge-region/RegionMultiSelect";
 import { KnowledgeRegionInspect } from "@/components/product-flow/knowledge-region-inspect";
 import { ProductSurface } from "@/components/product-flow/product-surface";
 import {
@@ -26,7 +26,7 @@ import {
   inspectStudioEmbedding,
   mergeStudioInspectPow,
   type DataStudioInspectPayload,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import {
   parseProjectionAlgorithmId,
   PROJECTION_ALGORITHM_OPTIONS,

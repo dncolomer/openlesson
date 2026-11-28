@@ -11,7 +11,7 @@ import {
   studioPointInsideHighDimRegion,
   type DataStudioEmbeddingRow,
   type DataStudioInspectPayload,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import type { RegionCentroidInput } from "@/lib/knowledge-config";
 import {
   knowledgeRegionPointKind,

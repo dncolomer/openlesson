@@ -1,7 +1,7 @@
 /**
  * Knowledge-region projection layout: joint project + fit + screen mapping.
  * Overlay Data Studio browse/admin helpers were removed; inspect lives on
- * Knowledge Regions via lib/data-studio-view.ts.
+ * Knowledge Regions via lib/knowledge-region-view.ts.
  */
 
 import {

@@ -46,7 +46,7 @@ import {
   toggleStudioHiddenId,
   visibleStudioRegions,
   type DataStudioEmbeddingRow,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 
 const ROOT = join(__dirname, "../..");
 
@@ -131,16 +131,16 @@ describe("data studio overlay retired", () => {
     expect(existsSync(join(ROOT, "app/admin"))).toBe(false);
     expect(existsSync(join(ROOT, "app/api/admin"))).toBe(false);
 
-    expect(existsSync(join(ROOT, "components/data-studio/DataStudioInspect.tsx"))).toBe(true);
-    expect(existsSync(join(ROOT, "components/data-studio/StudioMultiSelect.tsx"))).toBe(true);
+    expect(existsSync(join(ROOT, "components/knowledge-region/KnowledgeRegionInspect.tsx"))).toBe(true);
+    expect(existsSync(join(ROOT, "components/knowledge-region/RegionMultiSelect.tsx"))).toBe(true);
     expect(existsSync(join(ROOT, "app/api/dashboard/knowledge-regions/run/route.ts"))).toBe(true);
-    const inspect = readFileSync(join(ROOT, "components/data-studio/DataStudioInspect.tsx"), "utf8");
+    const inspect = readFileSync(join(ROOT, "components/knowledge-region/KnowledgeRegionInspect.tsx"), "utf8");
     expect(inspect).toContain("export function DataStudioInspectFields");
     expect(inspect).not.toContain("export function DataStudioInspect(");
     expect(inspect).toContain("data-data-studio-speech");
     expect(inspect).toContain("data-stored-record");
     expect(inspect).toContain("Stored capture");
-    const select = readFileSync(join(ROOT, "components/data-studio/StudioMultiSelect.tsx"), "utf8");
+    const select = readFileSync(join(ROOT, "components/knowledge-region/RegionMultiSelect.tsx"), "utf8");
     expect(select).toContain("data-data-studio-select-search");
     expect(select).toContain("data-data-studio-select-option");
     const run = readFileSync(join(ROOT, "app/api/dashboard/knowledge-regions/run/route.ts"), "utf8");

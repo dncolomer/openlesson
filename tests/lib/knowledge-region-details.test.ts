@@ -6,7 +6,7 @@ import { encodeFlowEmbedding, encodeFlowRaw } from "@/lib/flow-embedding-encode"
 import {
   inspectStudioEmbedding,
   type DataStudioEmbeddingRow,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import {
   inspectKnowledgeRegionSample,
   parseRegionSimulationDescription,

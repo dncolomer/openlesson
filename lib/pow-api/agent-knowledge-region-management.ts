@@ -18,7 +18,7 @@ import {
   extractStudioTranscripts,
   flowPowFromWorkspaceRow,
   type DataStudioEmbeddingRow,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import {
   presentDashboardKnowledgeRegions,
   type DashboardKnowledgeRegion,

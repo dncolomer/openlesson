@@ -651,7 +651,7 @@ describe("knowledge region figure", () => {
     expect(inspect).toContain("onMouseEnter");
     expect(inspect).not.toContain("scrollIntoView");
     const inspectFields = readFileSync(
-      join(ROOT, "components/data-studio/DataStudioInspect.tsx"),
+      join(ROOT, "components/knowledge-region/KnowledgeRegionInspect.tsx"),
       "utf8",
     );
     expect(inspectFields).toContain("data-stored-record");

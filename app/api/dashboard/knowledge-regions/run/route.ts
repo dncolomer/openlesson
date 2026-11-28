@@ -20,7 +20,7 @@ import {
   extractStudioTranscripts,
   flowPowFromWorkspaceRow,
   type DataStudioInspectPayload,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import { getOrgScopedFileContentResponse, organizationIdFromUser, organizationIdFromWorkspace } from "@/lib/organization/org-xai-files";
 import { applyProofOfWorkRunIdFilter } from "@/lib/region-simulation-persist";

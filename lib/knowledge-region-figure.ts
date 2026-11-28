@@ -10,7 +10,7 @@ import {
   studioPointInsideHighDimRegion,
   STUDIO_HUMAN_FILL,
   STUDIO_SIMULATED_FILL,
-} from "@/lib/data-studio-view";
+} from "@/lib/knowledge-region-view";
 import { recoverFlowEmbeddingRaw } from "@/lib/flow-embedding";
 import type { RegionCentroidInput } from "@/lib/knowledge-config";
 import { l2Distance } from "@/lib/knowledge-config/math";

@@ -1,6 +1,8 @@
 # Architecture — Uncertain Systems
 
-This document summarizes the runtime architecture, request lifecycles, data model, and module boundaries of the verification-only Uncertain Systems codebase.
+Runtime architecture, request lifecycles, data model, and module boundaries of the verification-only Uncertain Systems codebase.
+
+Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md`](./docs/CONCEPTS.md).
 
 ---
 
@@ -8,13 +10,13 @@ This document summarizes the runtime architecture, request lifecycles, data mode
 
 | Subsystem | Routes / Entry Points | Core Modules |
 |---|---|---|
-| **Verification Protocols** | `/protocols/*`, `/api/dashboard/protocols/*`, `/api/v3/protocols/*` | `lib/verification-flow*.ts`, `lib/flow-artifacts*.ts`, `lib/flow-links*.ts`, `lib/flow-problem-generate.ts`, `lib/flow-unsys-generate.ts` |
-| **Live Verification Session & PoW Capture** | `/v/[token]`, `/verify/session/[token]`, `/api/verification-flow/public/[token]/*`, `/api/verify/session/*`, `/api/session/proof-of-work` | `components/VerifySessionClient.tsx`, `components/VerificationFlowRunner.tsx`, `lib/verify-session-*.ts`, `lib/work-canvas*.ts`, `lib/pow-api/upload-proof-of-work.ts`, `lib/muse-athena.ts` |
-| **Remote Embeddings** | `/api/session/embed`, `/api/verification-flow/public/[token]/results` | `lib/flow-embedding.ts`, `lib/flow-embedding-store.ts` (calls external `FLOWCFG_EMBEDDINGS_BASE_URL/v1/embed` with Bearer token) |
-| **Knowledge Regions & Simulations** | `/regions/*`, `/api/dashboard/knowledge-regions/*`, `/api/dashboard/region-simulation/*`, `/api/cron/region-simulation-drain`, `/api/v3/knowledge-regions/*` | `lib/knowledge-region-*.ts`, `lib/region-simulation*.ts`, `lib/ai/openrouter.ts` |
+| **Protocols** | `/protocols/*`, `/api/dashboard/protocols/*`, `/api/v3/protocols/*` | `lib/product-flow.ts`, `lib/protocols/*`, `lib/flow-unsys-seed.ts`, `lib/author-unsys-model.ts` |
+| **Live session & PoW** | `/v/[token]`, `/verify/session/[token]`, `/api/verification-flow/public/[token]/*`, `/api/verify/session/*`, `/api/session/proof-of-work` | `components/verify-session/*`, `lib/verify-session/*`, `lib/work-canvas/*`, `lib/pow-api/upload-proof-of-work.ts`, `lib/muse-athena.ts` |
+| **Remote embeddings** | `/api/session/embed`, `/api/verification-flow/public/[token]/results` | `lib/flow-embedding.ts`, `lib/flow-embedding-store.ts` (`FLOWCFG_EMBEDDINGS_BASE_URL/v1/embed`) |
+| **Knowledge regions & simulations** | `/regions/*`, `/api/dashboard/knowledge-regions/*`, `/api/dashboard/region-simulation/*`, `/api/cron/region-simulation-drain`, `/api/v3/knowledge-regions/*` | `lib/regions/*`, `lib/ai/openrouter.ts` |
 | **Public v3 REST + MCP + OAuth** | `/api/v3/*`, `/api/mcp`, `/api/oauth/*`, `/.well-known/oauth-*` | `lib/pow-api/auth.ts`, `lib/pow-api/scopes.ts`, `lib/pow-api/agent-tool-surface.ts`, `lib/pow-api/mcp-tools/*`, `lib/pow-api/mcp-oauth/*` |
 | **LTI 1.3 Advantage** | `/lti/*`, `/api/lti/*` | `lib/lti/*` |
-| **Organizations, SSO & Credits Billing** | `/organization`, `/pricing`, `/api/organization/*`, `/api/stripe/*`, `/api/check-usage`, `/auth/workos/*` | `lib/organization/*`, `lib/credits/*`, `lib/stripe/client.ts`, `lib/workos/*` |
+| **Organizations, SSO & credits** | `/organization`, `/pricing`, `/api/organization/*`, `/api/stripe/*`, `/api/check-usage`, `/auth/workos/*` | `lib/organization/*`, `lib/credits/*`, `lib/stripe/client.ts`, `lib/workos/*` |
 
 ---
 
@@ -60,7 +62,7 @@ This document summarizes the runtime architecture, request lifecycles, data mode
 
 ---
 
-## 3. Database Schema (25 Public Tables)
+## 3. Database schema (25 public tables)
 
 Single clean-start baseline: `supabase/migrations/20261128120000_baseline.sql`  
 Forward upgrades for existing DBs: `supabase/upgrade/*.sql`  
@@ -81,3 +83,10 @@ Generated TS types: `lib/supabase/database.types.ts` (wired into `lib/supabase/{
 - **Request proxy:** `proxy.ts` (Next.js 16 convention) refreshes Supabase auth cookies and gates `/dashboard`.
 - **Blob storage:** Defaults to xAI Files (`BLOB_STORE=xai`); set `BLOB_STORE=fs` + `BLOB_STORE_DIR` for local or on-prem self-hosted deployments.
 - **LLM backend:** Defaults to xAI (`XAI_API_KEY`); set `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL` for any OpenAI-compatible on-prem/local server.
+- **Org secrets:** `ORG_SECRETS_ENCRYPTION_KEY` (AES-256-GCM). Cron drain: `CRON_SECRET`.
+
+---
+
+## 5. Module names after the verification cut
+
+Feature folders: `lib/protocols/`, `lib/verify-session/`, `lib/work-canvas/`, `lib/regions/`, `lib/session-*.ts` (session chrome, PoW, thought). Canvas types still say `IleWorkCanvas*`. Table constants still export `WORKSPACES_TABLE` / `BLOCKS_TABLE`; those tables are dropped. `sessions.kind` is `verify` only.

@@ -4,7 +4,7 @@
 
 Uncertain Systems is an open-source platform for **Embeddable Knowledge Verification Protocols** (`create_protocol` / `POST /api/v3/protocols`) and **Knowledge Regions** (`create_knowledge_region` / `POST /api/v3/knowledge-regions`), with full JSON-RPC MCP parity at `/api/mcp` and OpenAPI spec at `/api/v3/openapi.json`. Proof of work is recorded in the product UI.
 
-Live at [uncertain.systems](https://uncertain.systems) · Architecture guide: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+Live at [uncertain.systems](https://uncertain.systems) · Concepts: [`docs/CONCEPTS.md`](./docs/CONCEPTS.md) · Architecture: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ---
 
@@ -35,10 +35,14 @@ Other local commands:
 
 ## How It Works
 
+Live objects: **Organization** → **Protocol** + **Knowledge Region**. A **session** is one person on one protocol. **Proof of work** is the corpus. **Path embeddings** are derived. **Distance** is the candidate against the region. Access is **credits**, not a subscription plan.
+
 1. **Create a protocol** — MCP `create_protocol` / REST `POST /api/v3/protocols` with `challenge` (The Protocol Challenge), or via the dashboard (`POST /api/dashboard/protocols`).
 2. **Read or update** — `get_protocol` / `update_protocol`. Upload context with `upload_protocol_file`; generate the Unsys model with `generate_protocol_unsys_seed`.
 3. **Create a knowledge region** — `get_knowledge_region_options` then `create_knowledge_region` with `protocol_ids`, `strategy_ids`, and optional `ai_use_catalog_ids` (or via `/regions/new`).
 4. **Candidates run the protocol** at `/v/[token]`. Excalidraw canvas, speech, idle, thought-trace, and optional Muse EEG proof of work are persisted and embedded via the remote embeddings service.
+
+There is no Learning Map, workspace, Calibrate, or Solve product. Dashboard: Home, Protocols, Knowledge Regions, Usage, Organization, Protocol Settings, Integrations. Session kind is `verify` only.
 
 Full agent reference: [`public/skill.md`](./public/skill.md) (`/skill.md`).
 

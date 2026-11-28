@@ -1,24 +1,26 @@
-# Core data model: Learning Maps, Protocols, sessions, proof of work
+# Core data model: Protocols, sessions, proof of work
 
 This is the reconstruction contract for database, backend, and UI adapters.
 The live product is **Embeddable Knowledge Verification Protocols**. Storage is
-one Learning Map, one protocol table (`verify_flows`, presented as Protocols),
-one session table (`learn` | `verify`), one proof-of-work table, verification
-embeddings (`verify-flowcfg-v1-d96` / `flowcfg-v1-d96`), Knowledge Regions with
-no type, and a raw corpus that can be backed up and re-embedded.
+one protocol table (`verify_flows`, presented as Protocols), one session table
+(`kind = verify`), one proof-of-work table, verification embeddings
+(`verify-flowcfg-v1-d96` / `flowcfg-v1-d96`), Knowledge Regions with no type,
+and a raw corpus that can be backed up and re-embedded.
 
-Pulled from staging Postgres on 2026-10-25 (project `zdlohvfhkepzvbtxguos`),
-then collapsed to Protocols-only by `supabase/migrations/20261126120000_protocols_only.sql`.
+Ontology: [`docs/CONCEPTS.md`](./CONCEPTS.md).  
+Schema: `supabase/migrations/20261128120000_baseline.sql` (clean start) and
+`supabase/upgrade/*.sql` (existing staging/prod).
 
 ## Why this exists
 
-The product has three containers:
+The product has two owner containers:
 
-1. A **Learning Map** (`workspaces` + `blocks`). This is the only workspace.
-2. A **Protocol** (stored in `verify_flows`). These are not workspaces. The
+1. A **Protocol** (stored in `verify_flows`). These are not workspaces. The
    former Topic/Problem field is **The Protocol Challenge**.
-3. **Sessions** on a map or a protocol. One person, one run. Live kinds are
-   `learn` | `verify`.
+2. **Knowledge Regions** (`knowledge_regions`) over Path embeddings of protocol
+   runs. They have no type.
+
+A **session** is one person, one protocol run (`sessions`, `kind = verify`).
 
 The moat is the **raw corpus**:
 
@@ -30,66 +32,47 @@ The moat is the **raw corpus**:
 
 Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
 
-## Key Decisions
+## Key decisions
 
-1. **Only Learning Maps are workspaces.** Protocols are owner-scoped with
-   public tokens. Staging already constrains `workspace_kind` to
-   `standard` (`20261025180000_flow_owner_user.sql`).
-2. **One `sessions` table** with `kind` `learn` | `verify`. Guest TAP/ILE tables
-   dual-wrote, then dropped. Calibrate and Solve kinds are not live writers.
-3. **Proof of work always belongs to a session.** Workspace and protocol ids are
-   copied onto the row for listing. Product code never deletes proof-of-work
-   rows or their xAI files. Session delete is restrict or archive-only.
+1. **No workspaces.** `workspaces` and `blocks` are dropped. Protocols are
+   owner- and org-scoped with public tokens. `owner_user_id` is required.
+2. **One `sessions` table** with `kind` constrained to `verify`. Guest TAP/ILE
+   tables were dual-written, then dropped. Calibrate and Solve are not live
+   writers.
+3. **Proof of work always belongs to a session.** Product code never deletes
+   proof-of-work rows or their xAI files.
 4. **One embedding family** (`verify-flowcfg-v1-d96`, algorithm `flowcfg-v1-d96`).
-   Registry table `embedding_models` keeps the verification row. Training for a
-   later algorithm lives in the private repo `flowcfg-trained-v1` and must not
-   mutate v1. CPU harness: `npm run corpus:harness`.
-5. **Verify result** is the mapped path scored as Distance. Keep the result
-   even without a dedicated results screen.
-6. **Insight-crafting is gone.** There is no `insights` table and no Solve
-   insight loop. Infer catalog action `insight` is a map tool, not that loop.
+   Registry table `embedding_models`. CPU harness: `npm run corpus:harness`.
+5. **Verify result** is the mapped path scored as Distance.
+6. **Insight-crafting is gone.** There is no `insights` table.
 7. **Raw corpus export** is a first-class operator path: JSONL of sessions +
-   proof of work + embedding metadata + xAI file ids, optional download of
-   file bytes. Re-embed reads the corpus, not the previous vector.
-8. **UI adapters.** Current Protocols, leftover Learn canvas kernel, Data Studio,
-   and MCP screens keep working. No restyle in this plan.
-9. **Protocols have no parent workspace.** `owner_user_id` is required. Optional
-   `workspace_id` may remain as a topic pointer during dual-read, then drop.
-10. **Knowledge Regions** stay named Knowledge Regions and have no type.
+   proof of work + embedding metadata + xAI file ids.
+8. **UI adapters.** Protocols, work-canvas session kernel, and MCP screens
+   keep working. No restyle in this plan.
+9. **Knowledge Regions** stay named Knowledge Regions and have no type.
+10. **Credits-only billing.** `credit_ledger` + `profiles.credit_balance`. No
+    subscription columns on profiles.
 
-## Target tables
+## Target tables (25 public)
 
-Keep: `profiles`, `organizations`, `organization_invites`,
-`organization_guest_users`, `agent_api_keys`, MCP OAuth tables,
-`pending_checkouts`,
-`workspaces`, `blocks`,
-`verify_flows` (presented as Protocols), `sessions`,
-`embedding_models`, `session_embeddings` (today `workspace_flow_embeddings`),
-`knowledge_regions` (today `custom_verification_models`), `proof_of_work`
-(today `workspace_proof_of_work`).
+Keep: `profiles`, `organizations`, `organization_members`,
+`organization_invites`, `organization_guest_users`, `protocol_settings`,
+`verify_flows` (Protocols), `flow_links`, `sessions`, `proof_of_work`,
+`embedding_models`, `session_embeddings`, `knowledge_regions`,
+`region_simulation_jobs`, `credit_ledger`, `pending_checkouts`,
+`agent_api_keys`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
+`mcp_oauth_tokens`, `lti_platforms`, `lti_tool_keys`, `lti_oidc_state`,
+`lti_launches`, `lti_context_regions`.
 
-Drop (empty leftover products): `partners`, `partner_referrals`,
-`partner_revenue`, `agent_proofs`, `agent_proof_batches`,
-`user_solana_wallets`, `map_type_library`, `agent_assistant_conversations`.
-
-Drop after code is gone: `rabbit_hole_*`, `leads`, `map_ready_notify_requests`,
-`probes`, `session_audio`, `session_transcript`, `session_screenshots`,
-`session_tool`, `session_eeg`, `session_facial`, `session_analysis`,
-`session_plans`, `workspace_files`, `workspace_external_resources`,
-`workspace_goals`, `block_goals`, `workspace_headless_sessions`,
-`workspace_calibrate_sessions`, `workspace_verify_sessions`,
-`workspace_learn_links`, `workspace_calibration_identities`,
-`workspace_verification_identities`, `workspace_calibration_proofs`
-(after results live on `sessions.result`).
-
-Protocols-only wipe (`20261126120000_protocols_only.sql`) drops `solve_flows`,
-`calibrate_flows`, `insights`, leftover session kinds, knowledge-region
-type/product columns, and non-verification embedding-model rows.
+Gone: `workspaces`, `blocks`, `solve_flows`, `calibrate_flows`, `insights`,
+`workspace_id` / `block_id` on kept tables, Learn/Calibrate session kinds.
 
 ## Typed contract
 
-Canonical TypeScript lives in `lib/core-data-model.ts`. Session corpus
-(export, backup, re-embed) lives in `lib/session-corpus.ts`.
+Canonical TypeScript lives in `lib/core-data-model.ts` (`SESSION_KINDS` is
+`verify` only). Session corpus (export, backup, re-embed) lives in
+`lib/session-corpus.ts`. A few constants still name dropped `workspaces` /
+`blocks` tables; they are not live schema.
 
 Proof-of-work types stay `tool` | `screen` | `video` | `eeg`. Binaries live on
 xAI Files (`xai_file_id`). The database stores the pointer and the action
@@ -105,20 +88,8 @@ A finished run writes:
 Re-embed: load corpus → hosted `POST /v1/embed` → insert a new embedding row.
 Never overwrite proof of work.
 
-## Open Questions
-
-None remaining from the cleanup conversation. Live defaults: one sessions
-table, proof of work on the session, verification embeddings only, Protocols
-without a parent workspace, `sessions.block_id` instead of `block_sessions`.
-
 ## Historical PR plan
 
 Earlier reconstruction PRs dual-wrote Calibrate/Verify and three embedding
-families. Those products are retired. Historical SQL files stay as history.
-Do not `db:migrate` production from this environment unless asked.
-Do not push unless asked.
-
-UI adapters may keep older TypeScript names (`VerificationFlow`) while tables
-stay `verify_flows` and the product name is Protocol.
-`lib/rabbit-hole-expand.ts` (Expand-block question generation) is not the
-Rabbit Hole game; keep it unless a later PR retires Expand.
+families. Those products are retired. Historical SQL lives under
+`supabase/archive/migrations-pre-20261128/`.

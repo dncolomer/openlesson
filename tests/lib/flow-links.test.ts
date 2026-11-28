@@ -11,14 +11,14 @@ import {
   normalizeFlowLinkLabel,
   resetFlowLinksStore,
   withFlowLinkMetadata,
-} from "@/lib/flow-links";
+} from "@/lib/protocols/flow-links";
 import { persistCompletedFlowEmbedding, resetFlowEmbeddingStore } from "@/lib/flow-embedding-store";
 import {
   getVerificationFlowByToken,
   resetVerificationFlowRepository,
   runVerificationCommand,
-} from "@/lib/verification-flow-repository";
-import { knowledgeRegionPointKind } from "@/lib/knowledge-region-figure";
+} from "@/lib/protocols/verification-flow-repository";
+import { knowledgeRegionPointKind } from "@/lib/regions/knowledge-region-figure";
 
 const _root = join(__dirname, "../..");
 

@@ -13,7 +13,7 @@ import {
   ileWorkCanvasCommandShortcutAppleLabel,
   ileWorkCanvasCommandShortcutAltLabel,
   ileWorkCanvasCommandShortcutKeyFromEvent,
-} from "@/lib/work-canvas-commands";
+} from "@/lib/work-canvas/work-canvas-commands";
 import { SESSION_BRIEFING_INTRO, SESSION_INSTRUCTIONS } from "@/lib/session-instructions";
 import {
   LEARN_HIDDEN_STATES_BUTTON_LABEL,

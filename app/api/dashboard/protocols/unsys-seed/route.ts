@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
-import { runProductFlowUnsysGenerate } from "@/lib/flow-unsys-generate";
+import { runProductFlowUnsysGenerate } from "@/lib/protocols/flow-unsys-generate";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import { FLOW_UNSYS_SEED_PATH } from "@/lib/flow-unsys-seed";
 

@@ -33,7 +33,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 const getTapScoreBrief = vi.fn();
 const getTapScoreBriefForUser = vi.fn();
 
-vi.mock("@/lib/verify-session-brief", () => ({
+vi.mock("@/lib/verify-session/verify-session-brief", () => ({
   hashPrivateToken: (t: string) => `hash:${t}`,
   getTapScoreBrief: (...args: unknown[]) => getTapScoreBrief(...args),
   getTapScoreBriefForUser: (...args: unknown[]) => getTapScoreBriefForUser(...args),
@@ -46,8 +46,8 @@ import {
   selectTapBriefUserId,
   TAP_SESSION_SELECT,
   workspaceOwnerFromSession,
-} from "@/lib/verify-session-auth";
-import { hashPrivateToken } from "@/lib/verify-session-brief";
+} from "@/lib/verify-session/verify-session-auth";
+import { hashPrivateToken } from "@/lib/verify-session/verify-session-brief";
 
 describe("TAP session auth brief vs participant", () => {
   beforeEach(() => {

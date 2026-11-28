@@ -2,7 +2,7 @@ import {
   boardInstructionNoteElements,
   withIleWorkCanvasGridAppState,
   type IleWorkCanvasScene,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 
 export const PROTOCOL_SETTINGS_PREVIEW_NOTE =
   "Draw on this board. Fill, ink, zen, and grid apply here the same way they do on a prepared protocol board.";

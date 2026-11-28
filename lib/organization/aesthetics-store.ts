@@ -6,7 +6,7 @@ import {
   parseSessionSidebarStyle,
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
-import { writeFlowRowWithOptionalColumns } from "@/lib/flow-row-write";
+import { writeFlowRowWithOptionalColumns } from "@/lib/protocols/flow-row-write";
 
 export type StoredOrgAesthetics = {
   urls: string[];

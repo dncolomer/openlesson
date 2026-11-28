@@ -15,7 +15,7 @@ import {
   TAP_IM_DONE_CONFIRM_CANCEL,
   TAP_IM_DONE_CONFIRM_CONFIRM,
   TAP_IM_DONE_CONFIRM_TITLE,
-} from "@/lib/verify-session-thought-memory";
+} from "@/lib/verify-session/verify-session-thought-memory";
 import { PracticeVoiceChallenge } from "@/components/PracticeVoiceChallenge";
 import { SessionOnboardingGuide } from "@/components/SessionOnboardingGuide";
 import {
@@ -45,24 +45,24 @@ import { TapSessionSignals } from "@/components/session-view/session-signals";
 import { SessionWorkSurface } from "@/components/session-view/session-work-surface";
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
 import { FLOW_END_KICKERS } from "@/lib/session-stage-progress";
-import type { TapProductKind } from "@/lib/verify-session-runtime";
+import type { TapProductKind } from "@/lib/verify-session/verify-session-runtime";
 import type { FlowEnforcedChannels } from "@/lib/flow-channels";
 import {
   buildCanvasMermaidDocumentUploadItem,
   FlowCanvasCaptureClock,
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
-import type { FlowChannelLive } from "@/lib/flow-channel-purity";
+} from "@/lib/work-canvas/flow-canvas-capture";
+import type { FlowChannelLive } from "@/lib/protocols/flow-channel-purity";
 import { coerceSpokenLocale, type SpokenLocale } from "@/lib/tutoring-languages";
-import type { TapStartingTopic } from "@/lib/verify-session-brief";
+import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 import type { PowParticipantIdentity } from "@/lib/session-participant-identity";
 import {
   type Phase,
   type Thought,
   type TapChatMessage as ChatMessage,
   normalize,
-} from "@/lib/verify-session-client-helpers";
+} from "@/lib/verify-session/verify-session-client-helpers";
 import {
   applyTapAssistantTurnsToWorkCanvas,
   applyTapHeliosReplyToWorkCanvas,
@@ -74,9 +74,9 @@ import {
   tapWorkCanvasBoardId,
   tapWorkCanvasShouldAcceptSceneUpdate,
   uploadTapWorkCanvasPow,
-} from "@/lib/verify-session-canvas";
-import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas-pow";
-import { buildIleWorkCanvasCommandUserMessage } from "@/lib/work-canvas-prompts";
+} from "@/lib/verify-session/verify-session-canvas";
+import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
+import { buildIleWorkCanvasCommandUserMessage } from "@/lib/work-canvas/work-canvas-prompts";
 import {
   ileWorkCanvasLiveApply,
   type IleWorkCanvasAskKind,
@@ -84,7 +84,7 @@ import {
   type IleWorkCanvasFiles,
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import type { MutableRefObject } from "react";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

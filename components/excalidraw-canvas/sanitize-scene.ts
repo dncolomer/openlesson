@@ -5,7 +5,7 @@ import {
   type IleWorkCanvasChrome,
   type IleWorkCanvasGridAppStateOptions,
   type IleWorkCanvasScene,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 
 export type SanitizeSceneOptions = IleWorkCanvasGridAppStateOptions;
 

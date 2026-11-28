@@ -5,11 +5,11 @@ import { organizationMemberIds } from "@/lib/lti/store";
 import { ownerInOrganization } from "@/lib/lti/resource-link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { presentDashboardKnowledgeRegions } from "@/lib/dashboard-knowledge-regions";
-import { presentKnowledgeRegionDetails } from "@/lib/knowledge-region-details";
+import { presentKnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
-import type { DataStudioEmbeddingRow } from "@/lib/knowledge-region-view";
+import type { DataStudioEmbeddingRow } from "@/lib/regions/knowledge-region-view";
 import { ltiRosterNamesForIdentities } from "@/lib/lti/nrps-fetch";
 
 export const runtime = "nodejs";

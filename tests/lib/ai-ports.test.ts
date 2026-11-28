@@ -16,7 +16,7 @@ import {
 import { createFilesystemBlobStore } from "@/lib/ai/fs-blob-store";
 import { isStoredFileId } from "@/lib/ai/stored-file-id";
 import { getProviderInfo } from "@/lib/xai-client";
-import { isFlowArtifactFileId } from "@/lib/flow-artifacts";
+import { isFlowArtifactFileId } from "@/lib/protocols/flow-artifacts";
 
 describe("BlobStore memory adapter", () => {
   afterEach(() => {

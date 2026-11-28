@@ -3,8 +3,8 @@ import { jsonError } from "@/lib/api-error-envelope";
 import {
   loadTapScoreBriefForAccess,
   resolveTapSessionAccess,
-} from "@/lib/verify-session-auth";
-import { generateTapStartingTopics } from "@/lib/verify-session-brief";
+} from "@/lib/verify-session/verify-session-auth";
+import { generateTapStartingTopics } from "@/lib/verify-session/verify-session-brief";
 import { entryQueryParamsFromBody } from "@/lib/guest-link-access";
 
 export const runtime = "nodejs";

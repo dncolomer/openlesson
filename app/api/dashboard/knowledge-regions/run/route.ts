@@ -20,10 +20,10 @@ import {
   extractStudioTranscripts,
   flowPowFromWorkspaceRow,
   type DataStudioInspectPayload,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import { getOrgScopedFileContentResponse, organizationIdFromUser } from "@/lib/organization/org-xai-files";
-import { applyProofOfWorkRunIdFilter } from "@/lib/region-simulation-persist";
+import { applyProofOfWorkRunIdFilter } from "@/lib/regions/region-simulation-persist";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";

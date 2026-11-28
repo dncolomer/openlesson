@@ -26,7 +26,7 @@ import {
   inspectStudioEmbedding,
   mergeStudioInspectPow,
   type DataStudioInspectPayload,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 import {
   parseProjectionAlgorithmId,
   PROJECTION_ALGORITHM_OPTIONS,
@@ -70,13 +70,13 @@ import {
   type KnowledgeRegionFigureSpace,
   type KnowledgeRegionFigureTrack,
   type KnowledgeRegionPointKind,
-} from "@/lib/knowledge-region-figure";
+} from "@/lib/regions/knowledge-region-figure";
 import type { StoredRecordView } from "@/lib/behavior-record";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import {
   dashboardKnowledgeRegionUncertaintyModelPath,
   type KnowledgeRegionUncertaintyModelRender,
-} from "@/lib/knowledge-region-unsys-paths";
+} from "@/lib/regions/knowledge-region-unsys-paths";
 import {
   organizationIdJsonBody,
   withOrganizationId,
@@ -94,16 +94,16 @@ import {
   REGION_SIMULATION_MAX_SAMPLES,
   REGION_SIMULATION_MIN_SAMPLES,
   type ExplorationStrategyId,
-} from "@/lib/region-simulation";
+} from "@/lib/regions/region-simulation";
 import {
   clampSamplesPerAiUse,
   publicAiUseCatalog,
   REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
-} from "@/lib/region-simulation-ai-use-catalog";
+} from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
   type KnowledgeRegionDetails,
   type KnowledgeRegionDetailsSample,
-} from "@/lib/knowledge-region-details";
+} from "@/lib/regions/knowledge-region-details";
 import { PROTOCOL_LABEL } from "@/lib/product-flow";
 import { parseLtiRosterNames } from "@/lib/lti/nrps";
 

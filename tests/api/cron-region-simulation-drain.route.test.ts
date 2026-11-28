@@ -5,7 +5,7 @@ const { mockDrain } = vi.hoisted(() => ({
   mockDrain: vi.fn(),
 }));
 
-vi.mock("@/lib/region-simulation-jobs", () => ({
+vi.mock("@/lib/regions/region-simulation-jobs", () => ({
   drainRegionSimulationJobs: mockDrain,
 }));
 

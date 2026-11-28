@@ -12,7 +12,7 @@ import {
   ILE_WORK_CANVAS_COMMANDS,
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import {
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasAskPowEvent,
@@ -28,7 +28,7 @@ import {
   mapExcalidrawToolToCanvasPow,
   shouldLogIleSidebarToolSwitch,
   type IleWorkCanvasPowEvent,
-} from "@/lib/work-canvas-pow";
+} from "@/lib/work-canvas/work-canvas-pow";
 import {
   buildIleCanvasUploadItem,
   buildIleExcalidrawToolUploadItem,
@@ -42,11 +42,11 @@ import {
   buildTapWorkCanvasCommandPowEvent,
   buildTapWorkCanvasPowPostBody,
   classifyTapWorkCanvasSceneDiff,
-} from "@/lib/verify-session-canvas";
+} from "@/lib/verify-session/verify-session-canvas";
 import { tmpdir } from "node:os";
 import { ILE_SPEECH_TOOL_NAME, ILE_TRACE_TOOL_NAME } from "@/lib/learn-thought-traces";
-import { TAP_SPEECH_TOOL_NAME } from "@/lib/verify-session-speech-pow";
-import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session-traces";
+import { TAP_SPEECH_TOOL_NAME } from "@/lib/verify-session/verify-session-speech-pow";
+import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session/verify-session-traces";
 import { POW_MODEL_VERSION } from "@/lib/pow-api/proof-of-work";
 
 const ROOT = join(__dirname, "../..");

@@ -19,7 +19,7 @@ import {
 } from "@/lib/flow-embedding-view";
 import { normalizeSessionBranchModel } from "@/lib/session-branch-model";
 import { projectTrajectoryAndRegions } from "@/lib/knowledge-config";
-import { projectStudioEmbeddings } from "@/lib/knowledge-region-view";
+import { projectStudioEmbeddings } from "@/lib/regions/knowledge-region-view";
 
 async function row(input: {
   id: string;

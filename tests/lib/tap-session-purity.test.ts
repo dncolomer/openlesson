@@ -18,12 +18,12 @@ import {
   stampPoWQuality,
   transcriptFadeOpacity,
   withImpurePoWData,
-} from "@/lib/verify-session-purity";
+} from "@/lib/verify-session/verify-session-purity";
 import {
   advanceTapLiveClockPause,
   tapLiveClockRemainingSeconds,
-} from "@/lib/verify-session-client-helpers";
-import { buildTapTranscriptPayload } from "@/lib/verify-session-traces";
+} from "@/lib/verify-session/verify-session-client-helpers";
+import { buildTapTranscriptPayload } from "@/lib/verify-session/verify-session-traces";
 
 const ROOT = process.cwd();
 

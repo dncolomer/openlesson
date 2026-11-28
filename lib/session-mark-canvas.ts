@@ -9,7 +9,7 @@ import {
   ILE_WORK_CANVAS_STROKE_COLOR,
   ileWorkCanvasContentBounds,
   type IleWorkCanvasElement,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import {
   advanceSessionBranchModel,
   appendSessionBranchNotes,

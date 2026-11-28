@@ -5,7 +5,7 @@ import {
   omitEmptyFlowWorkspaceId,
   optionalFlowColumnNamedInError,
   writeFlowRowWithOptionalColumns,
-} from "@/lib/flow-row-write";
+} from "@/lib/protocols/flow-row-write";
 
 const ROOT = join(__dirname, "../..");
 const OPTIONAL = ["name", "action_catalog", "duration_minutes", "owner_user_id", "workspace_id"] as const;
@@ -64,10 +64,10 @@ describe("flow row optional columns", () => {
   });
 
   it("wires the verification writer onto the shared helper", () => {
-    for (const rel of ["lib/verification-flow-repository.ts"]) {
+    for (const rel of ["lib/protocols/verification-flow-repository.ts"]) {
       const src = readFileSync(join(ROOT, rel), "utf8");
       expect(src).toContain("writeFlowRowWithOptionalColumns");
-      expect(src).toContain("@/lib/flow-row-write");
+      expect(src).toContain("@/lib/protocols/flow-row-write");
     }
     const sql = readFileSync(
       join(ROOT, "supabase/archive/migrations-pre-20261128/20261121120000_flow_workspace_id.sql"),

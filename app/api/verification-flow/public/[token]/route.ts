@@ -8,11 +8,11 @@ import { parseJsonBody } from "@/lib/api/parse-body";
 import { claimPublicFlowBodySchema } from "@/lib/schemas/verify-session";
 import {
   verificationQuestionStartingPrompt,
-} from "@/lib/verification-flow";
+} from "@/lib/protocols/verification-flow";
 import {
   claimPublicIdentity,
   getVerificationFlowByToken,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {

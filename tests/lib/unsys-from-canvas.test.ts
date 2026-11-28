@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   productFlowUnsysGenerateInput,
   runProductFlowUnsysGenerate,
-} from "@/lib/flow-unsys-generate";
-import { serializeFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
+} from "@/lib/protocols/flow-unsys-generate";
+import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import { exampleAuthorUnsysModel } from "@/lib/author-unsys-model";
 import { tmpdir } from "node:os";
 

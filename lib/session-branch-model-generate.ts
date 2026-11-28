@@ -38,12 +38,12 @@ import {
   flowArtifactFileIds,
   parseFlowArtifacts,
   type FlowArtifact,
-} from "@/lib/flow-artifacts";
+} from "@/lib/protocols/flow-artifacts";
 import {
   flowOpeningCanvasGenerateProblem,
   flowOpeningCanvasHasContent,
   parseFlowOpeningCanvasScene,
-} from "@/lib/flow-opening-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
 
 export type SessionBranchGenerateResult =
   | { ok: true; model: SessionBranchModel }

@@ -3,10 +3,10 @@ import { logger } from "@/lib/observability/logger";
 import { jsonError } from "@/lib/api-error-envelope";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { canvasPowBodySchema } from "@/lib/schemas/verify-session";
-import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
+import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session/verify-session-auth";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
-import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session-practice";
+import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session/verify-session-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";

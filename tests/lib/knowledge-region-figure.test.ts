@@ -40,7 +40,7 @@ import {
   presentKnowledgeRegionFigure,
   presentKnowledgeRegionIdentityPath,
   toggleKnowledgeRegionCluster,
-} from "@/lib/knowledge-region-figure";
+} from "@/lib/regions/knowledge-region-figure";
 
 const ROOT = join(__dirname, "../..");
 

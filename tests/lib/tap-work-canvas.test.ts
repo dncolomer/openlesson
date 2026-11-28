@@ -11,7 +11,7 @@ import {
   BOARD_INSTRUCTION_NOTE_KEY,
   BOARD_INSTRUCTION_NOTE_LABEL,
   BOARD_INSTRUCTION_NOTE_HEADER_HEIGHT,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import {
   applyTapAssistantTurnsToWorkCanvas,
   applyTapHeliosReplyToWorkCanvas,
@@ -30,7 +30,7 @@ import {
   tapWorkCanvasAskUserMessage,
   tapWorkCanvasShouldAcceptSceneUpdate,
   tapWorkCanvasTurnContextMessage,
-} from "@/lib/verify-session-canvas";
+} from "@/lib/verify-session/verify-session-canvas";
 import {
   convertToExcalidrawElements,
   ileWorkCanvasHostForCaption,
@@ -45,10 +45,10 @@ import {
   ileWorkCanvasXaiToolsInstruction,
   mapExcalidrawToolToIlePow,
   wrapIleWorkCanvasText,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import { tmpdir } from "node:os";
 import { readTapScoreSurface } from "@/tests/helpers/surface-source";
-import { serializeFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
+import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 
 const ROOT = join(__dirname, "../..");
 const SCRATCH =
@@ -477,7 +477,7 @@ describe("TAP Work canvas PoW (shipped TAP Learning builders)", () => {
     expect(live).toContain("uploadTapWorkCanvasPow");
     expect(live).toContain("onCanvasPowActions");
     expect(existsSync(join(ROOT, "components/scout-tap/ScoutTapClient.tsx"))).toBe(false);
-    const runtime = read("lib/verify-session-runtime.ts");
+    const runtime = read("lib/verify-session/verify-session-runtime.ts");
     expect(runtime).toContain("VERIFY_POW_API_PATHS");
     expect(runtime).toContain("tapSessionRuntimePaths");
     expect(existsSync(join(ROOT, "app/api/verify/session/canvas/route.ts"))).toBe(true);

@@ -1,4 +1,4 @@
-import { DEFAULT_DURATION_MINUTES, DURATIONS } from "@/lib/verify-session-client-helpers";
+import { DEFAULT_DURATION_MINUTES, DURATIONS } from "@/lib/verify-session/verify-session-client-helpers";
 
 /** Countdown choices. Verification and Calibration set length at flow create/edit. */
 export const FLOW_COUNTDOWN_MINUTES: readonly number[] = DURATIONS;

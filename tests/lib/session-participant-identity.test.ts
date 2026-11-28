@@ -8,7 +8,7 @@ import {
   resolveGuestLinkAttribution,
   resolveMapSessionAttribution,
 } from "@/lib/session-participant-identity";
-import { participantAuthFromSession } from "@/lib/verify-session-auth";
+import { participantAuthFromSession } from "@/lib/verify-session/verify-session-auth";
 
 const ROOT = process.cwd();
 
@@ -58,7 +58,7 @@ describe("session-participant-identity", () => {
 describe("guest-link attribution wiring", () => {
   it("Verify speech inserts force null user_id when guest present", () => {
     const auth = fs.readFileSync(
-      path.join(ROOT, "lib/verify-session-auth.ts"),
+      path.join(ROOT, "lib/verify-session/verify-session-auth.ts"),
       "utf8",
     );
     expect(auth).toContain("user_id: access.guestUserId ? null : access.userId");

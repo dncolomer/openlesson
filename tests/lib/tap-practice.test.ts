@@ -12,9 +12,9 @@ import {
   resolveTapLiveMinutes,
   stampPoWPracticeFlag,
   withPracticePoWData,
-} from "@/lib/verify-session-practice";
-import { buildTapTranscriptPayload } from "@/lib/verify-session-traces";
-import { buildTapPracticeOpeningQuestionFallback } from "@/lib/verify-session-brief";
+} from "@/lib/verify-session/verify-session-practice";
+import { buildTapTranscriptPayload } from "@/lib/verify-session/verify-session-traces";
+import { buildTapPracticeOpeningQuestionFallback } from "@/lib/verify-session/verify-session-brief";
 import {
   buildTapPracticeOpeningQuestionTask,
   buildTapSelectiveThoughtSystemPrompt,

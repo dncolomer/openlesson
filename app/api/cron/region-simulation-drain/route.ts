@@ -1,8 +1,8 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { drainRegionSimulationJobs } from "@/lib/region-simulation-jobs";
-import { regionSimulationCronSecret } from "@/lib/region-simulation-flags";
+import { drainRegionSimulationJobs } from "@/lib/regions/region-simulation-jobs";
+import { regionSimulationCronSecret } from "@/lib/regions/region-simulation-flags";
 
 export const runtime = "nodejs";
 // Next.js segment config requires a numeric literal here (same as REGION_SIM_TICK_MAX_DURATION).

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseFlowUnsysSeed } from "@/lib/flow-unsys-seed";
-import { generateFlowUnsysSeedFromBody } from "@/lib/flow-unsys-generate";
+import { generateFlowUnsysSeedFromBody } from "@/lib/protocols/flow-unsys-generate";
 import {
   acceptProductFlowPublish,
   emptyProductFlowDraft,

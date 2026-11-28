@@ -10,14 +10,14 @@ import {
   ileWorkCanvasXaiFetchTimeout,
   ileWorkCanvasXaiMaxTokens,
   ileWorkCanvasXaiModel,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import { withConversationLanguageInstruction } from "@/lib/tutoring-languages";
 import {
   buildVerificationFlowChatSystemPrompt,
   buildVerificationFlowChatUserMessage,
-} from "@/lib/verification-flow-chat";
-import { getVerificationFlowByToken } from "@/lib/verification-flow-repository";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/protocols/verification-flow-chat";
+import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

@@ -8,8 +8,8 @@ import {
   parseOrganizationIdValue,
 } from "@/lib/organization/request-organization";
 import { ACTIVE_ORGANIZATION_STORAGE_KEY } from "@/lib/organization/active-organization-client";
-import { jobMatchesOrganization } from "@/lib/region-simulation-jobs";
-import type { RegionSimulationJobRow } from "@/lib/region-simulation-jobs";
+import { jobMatchesOrganization } from "@/lib/regions/region-simulation-jobs";
+import type { RegionSimulationJobRow } from "@/lib/regions/region-simulation-jobs";
 
 describe("organization request targeting", () => {
   it("parses organization_id aliases", () => {
@@ -87,7 +87,7 @@ describe("organization request targeting", () => {
     expect(readRepo("app/api/dashboard/protocols/unsys-seed/route.ts")).toContain(
       "resolveDashboardOrganizationId",
     );
-    expect(readRepo("lib/region-simulation-jobs.ts")).toContain("jobMatchesOrganization");
+    expect(readRepo("lib/regions/region-simulation-jobs.ts")).toContain("jobMatchesOrganization");
     expect(readRepo("components/dashboard/dashboard-sidebar.tsx")).toContain(
       "dispatchOrganizationSwitched",
     );

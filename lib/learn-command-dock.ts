@@ -4,7 +4,7 @@
  * left or on the right edge beside the session sidebar.
  */
 
-import { ILE_CANVAS_PROMPT_BAR_FALLBACK_WIDTH } from "@/lib/work-canvas";
+import { ILE_CANVAS_PROMPT_BAR_FALLBACK_WIDTH } from "@/lib/work-canvas/work-canvas";
 
 export const ILE_COMMAND_DOCK_STORAGE_KEY = "ile-command-dock";
 export const ILE_COMMAND_DOCK_PAD = 8;

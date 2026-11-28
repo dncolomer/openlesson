@@ -4,12 +4,12 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
 import { FlowOpeningCanvasPreview } from "@/components/product-flow/flow-opening-canvas-preview";
 import { FLOW_FORM_LABEL, FlowFormCard } from "@/components/product-flow/product-flow-form";
-import { flowAuthorShowsCanvasCapture } from "@/lib/flow-canvas-capture";
+import { flowAuthorShowsCanvasCapture } from "@/lib/work-canvas/flow-canvas-capture";
 import { FLOW_CHANNEL_IDS, FLOW_CHANNEL_LABELS } from "@/lib/flow-channels";
 import {
   FLOW_OPENING_CANVAS_LABEL,
   flowOpeningCanvasHasContent,
-} from "@/lib/flow-opening-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
 import { parseFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import {
   PROTOCOL_CHALLENGE_LABEL,

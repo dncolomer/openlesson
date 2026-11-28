@@ -35,13 +35,13 @@ import {
   splitRegionSimulationNdjson,
   studioEmbeddingOrigin,
   walkExplorationStrategy,
-} from "@/lib/region-simulation";
-import { regionSimulationJobsEnabled } from "@/lib/region-simulation-flags";
+} from "@/lib/regions/region-simulation";
+import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
 import {
   addRegionSimulationSamples,
   removeRegionSimulationSamples,
   runRegionSimulation,
-} from "@/lib/region-simulation-run";
+} from "@/lib/regions/region-simulation-run";
 import {
   listFlowEmbeddingsForOwner,
   persistCompletedFlowEmbedding,
@@ -51,7 +51,7 @@ import { presentDashboardKnowledgeRegions } from "@/lib/dashboard-knowledge-regi
 import {
   parseRegionSimulationClusterStrategyId,
   presentKnowledgeRegionDetails,
-} from "@/lib/knowledge-region-details";
+} from "@/lib/regions/knowledge-region-details";
 
 const ROOT = join(__dirname, "../..");
 
@@ -198,7 +198,7 @@ describe("region simulation", () => {
     const simulated = stored.filter((row) => row.source === REGION_SIMULATION_SOURCE);
     expect(simulated).toHaveLength(6);
     expect(simulated.every((row) => String(row.identity).startsWith("Simulated ·"))).toBe(true);
-    expect(read("lib/region-simulation-run.ts")).toContain("flowLinkDefinesReference");
+    expect(read("lib/regions/region-simulation-run.ts")).toContain("flowLinkDefinesReference");
     expect(simulationClusterRegionName("Limits styles", "Exploit-heavy")).toBe(
       "Limits styles · Exploit-heavy",
     );
@@ -320,9 +320,9 @@ describe("region simulation", () => {
 
   it("always enables durable simulation jobs and canvas-faithful exploration", () => {
     expect(regionSimulationJobsEnabled()).toBe(true);
-    expect(read("lib/region-simulation-jobs.ts")).toContain("await refreshAfterTick(job)");
-    expect(read("lib/region-simulation-jobs.ts")).not.toContain("/* next tick retries */");
-    const persist = read("lib/region-simulation-run.ts");
+    expect(read("lib/regions/region-simulation-jobs.ts")).toContain("await refreshAfterTick(job)");
+    expect(read("lib/regions/region-simulation-jobs.ts")).not.toContain("/* next tick retries */");
+    const persist = read("lib/regions/region-simulation-run.ts");
     expect(persist).toContain("verify_flow_id: input.flowId");
     expect(persist).not.toContain("product: input.kind");
   });
@@ -793,7 +793,7 @@ describe("region simulation", () => {
     expect(read("components/product-flow/region-simulation-setup.tsx")).toContain(
       "data-run-simulation",
     );
-    expect(read("lib/region-simulation-run.ts")).toContain("export async function trashRegionSimulation");
+    expect(read("lib/regions/region-simulation-run.ts")).toContain("export async function trashRegionSimulation");
     expect(read("app/api/dashboard/knowledge-regions/[id]/route.ts")).not.toContain(
       "deleteFlowEmbeddings",
     );

@@ -13,7 +13,7 @@ import {
   flowProblemFromUnknown,
   flowProblemQuestionPool,
   type FlowArtifact,
-} from "@/lib/flow-artifacts";
+} from "@/lib/protocols/flow-artifacts";
 import { parseFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import {
@@ -25,13 +25,13 @@ import {
   DEFAULT_FLOW_CANVAS_CAPTURE,
   serializeFlowCanvasCapture,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
+} from "@/lib/work-canvas/flow-canvas-capture";
 import {
   flowOpeningCanvasHasContent,
   parseFlowOpeningCanvasScene,
   productFlowPublishTopicFromOpeningCanvas,
-} from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 
 export const PROTOCOL_PRODUCT_NAME = "Embeddable Knowledge Verification Protocols" as const;
 export const PROTOCOL_CHALLENGE_LABEL = "The Protocol Challenge" as const;

@@ -189,6 +189,6 @@ describe("organization membership", () => {
     expect(readRepo("app/api/dashboard/knowledge-regions/route.ts")).toContain(
       "resolveDashboardOrganizationId",
     );
-    expect(readRepo("lib/region-simulation-run.ts")).toContain("organization_id");
+    expect(readRepo("lib/regions/region-simulation-run.ts")).toContain("organization_id");
   });
 });

@@ -17,7 +17,7 @@ import {
   ileWorkCanvasCommandNeedsSelection,
   ileWorkCanvasCommandShortcutLabel,
   ileWorkCanvasCommandsFor,
-} from "@/lib/work-canvas-commands";
+} from "@/lib/work-canvas/work-canvas-commands";
 import { SESSION_INSTRUCTIONS, type SessionGuideId } from "@/lib/session-instructions";
 import { recordChrome } from "@/lib/behavior-capture-house";
 

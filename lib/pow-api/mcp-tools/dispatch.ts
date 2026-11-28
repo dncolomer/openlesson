@@ -8,8 +8,8 @@ import {
   updateAgentProtocol,
   uploadAgentFlowFile,
 } from "../agent-flow-management";
-import { loadKnowledgeRegionCandidate } from "@/lib/knowledge-region-candidate";
-import { loadKnowledgeRegionUncertaintyModel } from "@/lib/knowledge-region-unsys";
+import { loadKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-candidate";
+import { loadKnowledgeRegionUncertaintyModel } from "@/lib/regions/knowledge-region-unsys";
 import {
   createAgentKnowledgeRegion,
   deleteAgentKnowledgeRegion,
@@ -21,7 +21,7 @@ import {
   simulateAgentKnowledgeRegion,
   updateAgentKnowledgeRegion,
 } from "../agent-knowledge-region-management";
-import { presentPublicFlowArtifact } from "@/lib/flow-artifacts";
+import { presentPublicFlowArtifact } from "@/lib/protocols/flow-artifacts";
 import { rejectedProtocolKind } from "@/lib/product-flow";
 import { requireToolOrganizationId } from "@/lib/organization/request-organization";
 import {

@@ -8,8 +8,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { jsonError } from "@/lib/api-error-envelope";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getVerificationFlowById } from "@/lib/verification-flow-repository";
-import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
+import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
+import { resolveTapSessionAccess } from "@/lib/verify-session/verify-session-auth";
 import { entryQueryParamsFromBody, type EntryQueryParams } from "@/lib/guest-link-access";
 import {
   loadBillingWorkspaceForProof,
@@ -18,7 +18,7 @@ import {
 import type { AuthContext } from "@/lib/pow-api/types";
 import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-proof-of-work";
 import type { FlowKind } from "@/lib/flow-embedding";
-import { flowLinkLabelFromMetadata } from "@/lib/flow-links";
+import { flowLinkLabelFromMetadata } from "@/lib/protocols/flow-links";
 
 /** Leftover Learn ile-token access may still persist embeddings as "learn". */
 export type SessionProofFlowKind = FlowKind | "learn";

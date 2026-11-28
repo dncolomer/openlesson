@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { uploadTapWorkCanvasPow } from "@/lib/verify-session-canvas";
+import { uploadTapWorkCanvasPow } from "@/lib/verify-session/verify-session-canvas";
 import { createAnonymousTapGuest } from "@/lib/pow-api/anonymous-tap-guest";
 import {
   claimPublicIdentity,
   runVerificationCommand,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 
 afterEach(() => {
   vi.restoreAllMocks();

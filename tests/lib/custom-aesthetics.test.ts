@@ -34,7 +34,7 @@ import {
 import {
   BACKGROUND_IMAGES,
   pickTapBackgroundImage,
-} from "@/lib/verify-session-client-helpers";
+} from "@/lib/verify-session/verify-session-client-helpers";
 import { CustomAestheticsStyler } from "@/components/organization/custom-aesthetics-styler";
 import { protocolSettingsPreviewScene } from "@/lib/organization/protocol-settings-preview";
 import { sidebarStyleUserContent } from "@/lib/organization/sidebar-style-generate";

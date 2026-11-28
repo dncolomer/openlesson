@@ -13,8 +13,8 @@ import {
   commitSessionAction,
   type SessionMarkCanvasEffect,
 } from "@/lib/session-mark-canvas";
-import type { IleWorkCanvasPowCollector } from "@/lib/work-canvas-pow";
-import type { IleWorkCanvasElement } from "@/lib/work-canvas";
+import type { IleWorkCanvasPowCollector } from "@/lib/work-canvas/work-canvas-pow";
+import type { IleWorkCanvasElement } from "@/lib/work-canvas/work-canvas";
 import {
   commitScene,
   liveWorkCanvasScene,

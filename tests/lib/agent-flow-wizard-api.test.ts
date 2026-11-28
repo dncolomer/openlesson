@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
 import { AGENT_TOOL_SURFACE } from "@/lib/pow-api/agent-tool-surface";
 import { FLOW_FILES_API_PATH, FLOW_UNSYS_SEED_API_PATH } from "@/lib/api/agent-api-paths";
-import { generateFlowUnsysSeedFromBody } from "@/lib/flow-unsys-generate";
-import { resolveFlowArtifactsFromBody } from "@/lib/flow-artifact-upload";
+import { generateFlowUnsysSeedFromBody } from "@/lib/protocols/flow-unsys-generate";
+import { resolveFlowArtifactsFromBody } from "@/lib/protocols/flow-artifact-upload";
 import { exampleAuthorUnsysModel } from "@/lib/author-unsys-model";
 import { FLOW_AUTHORING_CREATE_SPEC } from "@/lib/flow-authoring-spec";
 import {
   acceptProductFlowPublish,
   emptyProductFlowDraft,
 } from "@/lib/product-flow";
-import { serializeFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
+import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 
 const ROOT = join(__dirname, "../..");
 

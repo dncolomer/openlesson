@@ -4,8 +4,8 @@ import { join } from "node:path";
 import {
   buildVerificationFlowChatSystemPrompt,
   buildVerificationFlowChatUserMessage,
-} from "@/lib/verification-flow-chat";
-import { emptyTapWorkCanvasScene } from "@/lib/verify-session-canvas";
+} from "@/lib/protocols/verification-flow-chat";
+import { emptyTapWorkCanvasScene } from "@/lib/verify-session/verify-session-canvas";
 
 const ROOT = join(__dirname, "../..");
 

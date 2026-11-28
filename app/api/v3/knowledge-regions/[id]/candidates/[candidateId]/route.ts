@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
-import { loadKnowledgeRegionCandidate } from "@/lib/knowledge-region-candidate";
+import { loadKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-candidate";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 
 export const runtime = "nodejs";

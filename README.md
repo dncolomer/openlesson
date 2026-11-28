@@ -4,7 +4,7 @@
 
 Uncertain Systems is an open-source platform for **Embeddable Knowledge Verification Protocols** (`create_protocol` / `POST /api/v3/protocols`) and **Knowledge Regions** (`create_knowledge_region` / `POST /api/v3/knowledge-regions`), with full JSON-RPC MCP parity at `/api/mcp` and OpenAPI spec at `/api/v3/openapi.json`. Proof of work is recorded in the product UI.
 
-Live at [uncertain.systems](https://uncertain.systems) · Architecture guide: [`ARCHITECTURE.md`](./ARCHITECTURE.md) · Self-hosting guide: [`docs/SELF_HOSTING.md`](./docs/SELF_HOSTING.md)
+Live at [uncertain.systems](https://uncertain.systems) · Architecture guide: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ---
 
@@ -69,4 +69,4 @@ npm run db:migrate       # apply pending SQL migrations
 npm run db:check-drift   # check schema drift
 ```
 
-See [`.env.local.example`](./.env.local.example) for all environment variables, [`ARCHITECTURE.md`](./ARCHITECTURE.md) for system design, and [`docs/SELF_HOSTING.md`](./docs/SELF_HOSTING.md) for single-VM Docker deployment.
+See [`.env.local.example`](./.env.local.example) for all environment variables and [`ARCHITECTURE.md`](./ARCHITECTURE.md) for system design.

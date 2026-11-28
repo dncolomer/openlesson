@@ -44,7 +44,7 @@ import { FlowPublishReview } from "@/components/product-flow/flow-publish-review
 import {
   flowOpeningCanvasHasContent,
   flowShowsOpeningCanvas,
-} from "@/lib/flow-opening-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
 import { FlowChannelsFields } from "@/components/product-flow/flow-channels-fields";
 import { dashboardTabForProductSurface } from "@/lib/dashboard-nav";
 import { ProtocolSettingSelect } from "@/components/product-flow/protocol-setting-select";

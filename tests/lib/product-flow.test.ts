@@ -25,7 +25,7 @@ import {
   productFlowWizardCanAdvance,
 } from "@/lib/product-flow";
 import { exampleAuthorUnsysModel, authorUnsysSeedForPersist } from "@/lib/author-unsys-model";
-import { applyVerificationCommand, emptyVerificationState } from "@/lib/verification-flow";
+import { applyVerificationCommand, emptyVerificationState } from "@/lib/protocols/verification-flow";
 import {
   FLOW_UNSYS_EXPLAINER,
   FLOW_UNSYS_SCIENCE_HREF,
@@ -35,7 +35,7 @@ import {
   studentModelFromFlowSeed,
 } from "@/lib/flow-unsys-seed";
 import { parseWorkspaceKind } from "@/lib/workspace-kind";
-import { serializeFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
+import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import { FlowPublishReview } from "@/components/product-flow/flow-publish-review";
 import {
   FLOW_COMPACT_GHOST_BTN,
@@ -327,7 +327,7 @@ describe("product flow owner_user_id", () => {
     expect(update).toContain("parseFlowUnsysSeed");
     expect(generate).toContain("runProductFlowUnsysGenerate");
     expect(generate).toContain("requireAuthenticatedUser");
-    expect(read("lib/flow-unsys-generate.ts")).toContain("generateAuthorUnsysSessionField");
+    expect(read("lib/protocols/flow-unsys-generate.ts")).toContain("generateAuthorUnsysSessionField");
     expect(FLOW_UNSYS_SEED_PATH).toBe("/api/dashboard/protocols/unsys-seed");
     expect(sql).toContain("verify_flows");
     expect(sql).toContain("answers_model_seed");

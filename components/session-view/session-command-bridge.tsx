@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { IleWorkCanvasCommandId } from "@/lib/work-canvas-commands";
+import type { IleWorkCanvasCommandId } from "@/lib/work-canvas/work-canvas-commands";
 
 export type SessionCanvasDictate = {
   transcript: string;

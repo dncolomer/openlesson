@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EXPLORATION_STRATEGIES } from "@/lib/region-simulation";
-import { runCanvasFaithfulExplorationSample } from "@/lib/region-simulation-actor";
+import { EXPLORATION_STRATEGIES } from "@/lib/regions/region-simulation";
+import { runCanvasFaithfulExplorationSample } from "@/lib/regions/region-simulation-actor";
 import { normalizeSessionBranchModel } from "@/lib/session-branch-model";
 
 function fixtureModel() {

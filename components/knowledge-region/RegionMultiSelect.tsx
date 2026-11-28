@@ -8,7 +8,7 @@ import {
   toggleStudioSelectedId,
   uniqueStudioIds,
   type StudioSelectOption,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 
 export function StudioMultiSelect({
   label,

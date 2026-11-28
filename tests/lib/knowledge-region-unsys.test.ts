@@ -6,7 +6,7 @@ import type { StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import {
   presentKnowledgeRegionUncertaintyModel,
   presentUnsysWalkOverlay,
-} from "@/lib/knowledge-region-unsys";
+} from "@/lib/regions/knowledge-region-unsys";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 
 const ROOT = join(__dirname, "../..");

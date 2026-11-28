@@ -10,7 +10,7 @@ import {
   noteIleDictateTranscript,
   startIleDictateCapture,
   type IleDictateCapture,
-} from "@/lib/learn-canvas-dictate";
+} from "@/lib/work-canvas/learn-canvas-dictate";
 import {
   CommandMark,
   ILE_CANVAS_COMMAND_SIDEBAR_CLASS,

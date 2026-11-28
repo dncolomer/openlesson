@@ -12,11 +12,11 @@ import {
 import {
   isRetiredIleWorkToolName,
   mapExcalidrawToolToIlePow,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import {
   buildIleWorkCanvasActionUploadItem,
   mapExcalidrawToolToCanvasPow,
-} from "@/lib/work-canvas-pow";
+} from "@/lib/work-canvas/work-canvas-pow";
 
 export { buildIleWorkCanvasActionUploadItem, mapExcalidrawToolToCanvasPow };
 

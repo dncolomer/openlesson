@@ -8,7 +8,7 @@ import {
   serializeIleWorkCanvasScene,
   type IleWorkCanvasScene,
   type IleWorkCanvasWorkspaceInput,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 
 export type StuckAction = "ask" | "theory" | "practice" | "break";
 

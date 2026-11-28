@@ -6,13 +6,13 @@ import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
 import {
   inspectStudioEmbedding,
   type DataStudioEmbeddingRow,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 import {
   inspectKnowledgeRegionSample,
   parseRegionSimulationDescription,
   presentKnowledgeRegionClusters,
   presentKnowledgeRegionDetails,
-} from "@/lib/knowledge-region-details";
+} from "@/lib/regions/knowledge-region-details";
 
 async function embeddingRow(input: {
   id: string;

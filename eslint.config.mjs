@@ -62,6 +62,39 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["components/**/*.{ts,tsx}"],
+    ignores: ["components/guest-session/private-tap-session-page.tsx"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/lib/supabase/admin",
+              allowTypeImports: true,
+              message: "Client components must never import the server-only Supabase admin client.",
+            },
+            {
+              name: "@/lib/env",
+              allowTypeImports: true,
+              message: "Client components must use '@/lib/env.public', never server-only '@/lib/env'.",
+            },
+            {
+              name: "@/lib/stripe/client",
+              allowTypeImports: true,
+              message: "Stripe server client must only be imported in server routes/modules.",
+            },
+            {
+              name: "@/lib/ai/openrouter",
+              allowTypeImports: true,
+              message: "OpenRouter client must only be imported in server routes/modules.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 

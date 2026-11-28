@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId, organizationMemberIds } from "@/lib/lti/store";
-import { listVerificationFlowsForOwnerUserId } from "@/lib/verification-flow-repository";
+import { listVerificationFlowsForOwnerUserId } from "@/lib/protocols/verification-flow-repository";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";

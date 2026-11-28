@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { ILE_CANVAS_PROMPT_BAR_FALLBACK_WIDTH, ileCanvasSlashBarOpen } from "@/lib/work-canvas";
+import { ILE_CANVAS_PROMPT_BAR_FALLBACK_WIDTH, ileCanvasSlashBarOpen } from "@/lib/work-canvas/work-canvas";
 import {
   ILE_COMMAND_DOCK_STORAGE_KEY,
   clampIleCommandDockPoint,
@@ -20,8 +20,8 @@ import {
   ileWorkCanvasCommandNeedsSelection,
   ileWorkCanvasCommandsFor,
   type IleWorkCanvasCommandId,
-} from "@/lib/work-canvas-commands";
-import type { IleWorkCanvasElement } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas-commands";
+import type { IleWorkCanvasElement } from "@/lib/work-canvas/work-canvas";
 import { IleCanvasDictateButton } from "@/components/session-view/learn-canvas-dictate-button";
 import { IleCanvasPointerButton } from "@/components/session-view/learn-canvas-pointer-button";
 import { usePublishSessionCanvasCommands } from "@/components/session-view/session-command-bridge";

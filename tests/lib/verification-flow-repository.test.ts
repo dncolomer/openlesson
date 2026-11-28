@@ -6,7 +6,7 @@ import {
   getVerificationFlowByToken,
   resetVerificationFlowRepository,
   runVerificationCommand,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 
 const root = join(__dirname, "../..");
 
@@ -47,7 +47,7 @@ describe("verification flow memory shared by public routes", () => {
   });
 
   it("keeps that record on globalThis and does not resume the live clock when storing proof fails", () => {
-    const repository = readFileSync(join(root, "lib/verification-flow-repository.ts"), "utf8");
+    const repository = readFileSync(join(root, "lib/protocols/verification-flow-repository.ts"), "utf8");
     expect(repository).toContain("globalThis");
     expect(repository).toContain("__openlessonVerificationFlowRepository");
     expect(repository).not.toMatch(/^let memory = emptyVerificationState\(\);/m);

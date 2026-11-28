@@ -22,26 +22,26 @@ import {
   noteIleDictateTranscript,
   startIleDictateCapture,
   syncIleDictatedTextOnWorkCanvas,
-} from "@/lib/learn-canvas-dictate";
+} from "@/lib/work-canvas/learn-canvas-dictate";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   ileWorkCanvasViewportCenter,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import {
   ILE_WORK_CANVAS_DICTATE_ACTION,
   IleWorkCanvasPowCollector,
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasDictatePowEvent,
-} from "@/lib/work-canvas-pow";
+} from "@/lib/work-canvas/work-canvas-pow";
 import {
   ileCanvasSlashBarOpen,
   ileCanvasSlashKeyOpensBar,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import {
   convertToExcalidrawElements,
   ileWorkCanvasElementRect,
   ileWorkCanvasRectsOverlap,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 import { tmpdir } from "node:os";
 
 const ROOT = join(__dirname, "../..");

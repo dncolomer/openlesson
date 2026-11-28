@@ -8,7 +8,7 @@ import {
   type AgentSimulationSchedule,
 } from "@/lib/pow-api/agent-knowledge-region-management";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
-import { tickRegionSimulationJob } from "@/lib/region-simulation-jobs";
+import { tickRegionSimulationJob } from "@/lib/regions/region-simulation-jobs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

@@ -48,16 +48,16 @@ import {
   type ExplorationStrategyId,
   type RegionSimulationProgress,
   type RegionSimulationWizardStep,
-} from "@/lib/region-simulation";
+} from "@/lib/regions/region-simulation";
 import {
   clampSamplesPerAiUse,
   REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
-} from "@/lib/region-simulation-ai-use-catalog";
+} from "@/lib/regions/region-simulation-ai-use-catalog";
 import type {
   RegionSimulationClusterResult,
   RegionSimulationRunResult,
   RegionSimulationSummary,
-} from "@/lib/region-simulation-run";
+} from "@/lib/regions/region-simulation-run";
 
 type SetupFlow = {
   id: string;

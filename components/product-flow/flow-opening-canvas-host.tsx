@@ -9,8 +9,8 @@ import {
 import {
   authoringOpeningCanvasScene,
   serializeFlowOpeningCanvasScene,
-} from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import {
   parseSessionCanvasStyle,
   parseSessionSidebarStyle,

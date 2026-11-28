@@ -8,7 +8,7 @@ import {
   protocolApiSkillMarkdown,
 } from "@/lib/pow-api/agent-api-docs";
 import { AGENT_TOOL_SURFACE } from "@/lib/pow-api/agent-tool-surface";
-import { EXPLORATION_STRATEGY_IDS } from "@/lib/region-simulation";
+import { EXPLORATION_STRATEGY_IDS } from "@/lib/regions/region-simulation";
 import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
 
 const ROOT = join(__dirname, "../..");

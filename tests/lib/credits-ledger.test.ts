@@ -215,7 +215,7 @@ describe("session-start routes debit shipped credits", () => {
   it("wires verification starts onto the debit helper", () => {
     const root = join(__dirname, "../..");
     const files = [
-      "lib/verification-flow-repository.ts",
+      "lib/protocols/verification-flow-repository.ts",
     ];
     for (const rel of files) {
       const src = readFileSync(join(root, rel), "utf8");

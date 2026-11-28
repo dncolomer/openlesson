@@ -12,7 +12,7 @@ import {
   spokenLocales,
   type SpokenLocale,
 } from "@/lib/tutoring-languages";
-import { DURATIONS, THINK_ALOUD_PROTOCOL_LABEL } from "@/lib/verify-session-client-helpers";
+import { DURATIONS, THINK_ALOUD_PROTOCOL_LABEL } from "@/lib/verify-session/verify-session-client-helpers";
 
 export function TapBriefingConfig({
   workspaceTitle,

@@ -1,5 +1,5 @@
 import { VerificationFlowRunner } from "@/components/VerificationFlowRunner";
-import { parseProtocolLaunchIdentity } from "@/lib/verification-flow";
+import { parseProtocolLaunchIdentity } from "@/lib/protocols/verification-flow";
 
 interface PageProps {
   params: Promise<{ token: string }>;

@@ -6,7 +6,7 @@ import {
   workspaceMatchesDashboardTypeFilter,
   type DashboardWorkspaceTypeFilter,
 } from "@/lib/dashboard-workspace-filters";
-import { verificationFlowPublicPath } from "@/lib/verification-flow";
+import { verificationFlowPublicPath } from "@/lib/protocols/verification-flow";
 import { flowDisplayName, productFlowPagePath } from "@/lib/product-flow";
 
 export type DashboardWorkspaceCountKey = DashboardWorkspaceTypeFilter;

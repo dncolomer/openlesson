@@ -5,8 +5,8 @@
  */
 
 import { exactProblemOpeningWork, resolveLearnOpeningWork } from "@/lib/learn-opening-work";
-import { parseFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import {
   planSessionBranchPrepare,

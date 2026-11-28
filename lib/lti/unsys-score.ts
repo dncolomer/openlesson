@@ -1,4 +1,4 @@
-import { knowledgeRegionUnsysDistance } from "@/lib/knowledge-region-figure";
+import { knowledgeRegionUnsysDistance } from "@/lib/regions/knowledge-region-figure";
 
 /** Brightspace line-item ceiling so scoreGiven has a max. Raw unsys is not inverted. */
 export const LTI_UNSYS_SCORE_MAXIMUM = 1000;

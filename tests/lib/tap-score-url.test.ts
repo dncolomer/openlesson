@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTapScoreSessionUrl } from "@/lib/verify-session-brief";
+import { buildTapScoreSessionUrl } from "@/lib/verify-session/verify-session-brief";
 
 describe("buildTapScoreSessionUrl", () => {
   it("builds a Verify session URL for leftover scout kind without trailing slash on base", () => {

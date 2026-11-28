@@ -20,7 +20,7 @@ import {
   parseFlowEmbeddingChannelVectors,
   type FlowEmbeddingChannelVectors,
 } from "@/lib/flow-embedding-space";
-import { normalizeFlowLinkLabel } from "@/lib/flow-links";
+import { normalizeFlowLinkLabel } from "@/lib/protocols/flow-links";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 
 const FLOW_EMBEDDING_GLOBAL = "__openlessonFlowEmbeddingStore";

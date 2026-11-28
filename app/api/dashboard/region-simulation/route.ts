@@ -18,7 +18,7 @@ import {
   REGION_SIMULATION_DEFAULT_SAMPLES,
   REGION_SIMULATION_MAX_SAMPLES,
   REGION_SIMULATION_MIN_SAMPLES,
-} from "@/lib/region-simulation";
+} from "@/lib/regions/region-simulation";
 import {
   AI_USE_DEFAULT_CHECKED,
   clampSamplesPerAiUse,
@@ -27,24 +27,24 @@ import {
   REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
   REGION_SIMULATION_MAX_SAMPLES_PER_AI_USE,
   REGION_SIMULATION_MIN_SAMPLES_PER_AI_USE,
-} from "@/lib/region-simulation-ai-use-catalog";
+} from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
   enqueueRegionSimulation,
   jobsPublicPayload,
   tickRegionSimulationJob,
-} from "@/lib/region-simulation-jobs";
+} from "@/lib/regions/region-simulation-jobs";
 import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
 import {
   loadOpenRouterApiKeyForOrganization,
   loadOpenRouterApiKeyForOwnerUser,
 } from "@/lib/organization/org-backend-runtime";
-import { problemsForSimulationFlow } from "@/lib/region-simulation-run";
+import { problemsForSimulationFlow } from "@/lib/regions/region-simulation-run";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import {
   getVerificationFlowById,
   listVerificationFlowsForDashboard,
   listVerificationResultsForFlowId,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

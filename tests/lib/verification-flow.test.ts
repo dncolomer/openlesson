@@ -10,13 +10,13 @@ import {
   parseProtocolLaunchIdentity,
   verificationFlowLaunchPath,
   verificationFlowLaunchUrl,
-} from "@/lib/verification-flow";
+} from "@/lib/protocols/verification-flow";
 import {
   listVerificationFlowsForDashboard,
   listVerificationFlowsForOwnerUserId,
   resetVerificationFlowRepository,
   runVerificationCommand,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 
 const root = join(__dirname, "../..");
 
@@ -70,7 +70,7 @@ describe("verification flow owner_user_id", () => {
     expect(listed.some((flow) => flow.publicToken === "owner-list-token")).toBe(true);
     expect(await listVerificationFlowsForOwnerUserId("someone-else")).toEqual([]);
 
-    const repository = readFileSync(join(root, "lib/verification-flow-repository.ts"), "utf8");
+    const repository = readFileSync(join(root, "lib/protocols/verification-flow-repository.ts"), "utf8");
     expect(repository).toContain("owner_user_id");
     expect(repository).toContain("listVerificationFlowsForOwnerUserId");
     expect(repository).toContain("listVerificationFlowsForDashboard");

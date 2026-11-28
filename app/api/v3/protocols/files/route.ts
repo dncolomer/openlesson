@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { protocolFilesBodySchema } from "@/lib/schemas/protocols";
 import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
-import { presentPublicFlowArtifact } from "@/lib/flow-artifacts";
+import { presentPublicFlowArtifact } from "@/lib/protocols/flow-artifacts";
 import { uploadAgentFlowFile } from "@/lib/pow-api/agent-flow-management";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 

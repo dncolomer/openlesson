@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildGuestLinkUrl, flowSessionPath } from "@/lib/guest-link-access";
-import { buildTapScoreSessionUrl } from "@/lib/verify-session-brief";
+import { buildTapScoreSessionUrl } from "@/lib/verify-session/verify-session-brief";
 import { tmpdir } from "node:os";
 
 const ROOT = join(__dirname, "../..");

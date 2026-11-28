@@ -20,7 +20,7 @@ import {
   parseFlowArtifacts,
   uploadFlowArtifact,
   type FlowArtifact,
-} from "@/lib/flow-artifacts";
+} from "@/lib/protocols/flow-artifacts";
 import {
   FLOW_UNSYS_EXPLAINER,
   FLOW_UNSYS_SCIENCE_HREF,
@@ -28,8 +28,8 @@ import {
   parseFlowUnsysSeed,
 } from "@/lib/flow-unsys-seed";
 
-import { flowOpeningCanvasHasContent } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+import { flowOpeningCanvasHasContent } from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import {

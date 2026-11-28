@@ -10,7 +10,7 @@ import {
   parseFlowEmbeddingChannelVectors,
   type FlowEmbeddingChannelVectors,
 } from "@/lib/flow-embedding-space";
-import { isCanvasContentPowRow } from "@/lib/flow-canvas-capture";
+import { isCanvasContentPowRow } from "@/lib/work-canvas/flow-canvas-capture";
 
 export const FLOW_EMBEDDING_MODEL_ID = "flowcfg-v1-d96" as const;
 export const FLOW_EMBEDDING_MULTIMODAL_MODEL_ID = "flowcfg-mm-v1-d96" as const;

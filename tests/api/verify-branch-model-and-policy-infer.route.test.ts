@@ -7,7 +7,7 @@ const { mockGetFlowByToken, mockGenerateOpening, mockInferPolicy } = vi.hoisted(
   mockInferPolicy: vi.fn(),
 }));
 
-vi.mock("@/lib/verification-flow-repository", () => ({
+vi.mock("@/lib/protocols/verification-flow-repository", () => ({
   getVerificationFlowByToken: mockGetFlowByToken,
   getVerificationFlowById: vi.fn(async () => null),
 }));

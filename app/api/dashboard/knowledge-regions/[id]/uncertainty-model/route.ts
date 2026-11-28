@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
-import { loadKnowledgeRegionUncertaintyModel } from "@/lib/knowledge-region-unsys";
+import { loadKnowledgeRegionUncertaintyModel } from "@/lib/regions/knowledge-region-unsys";
 
 export const runtime = "nodejs";
 

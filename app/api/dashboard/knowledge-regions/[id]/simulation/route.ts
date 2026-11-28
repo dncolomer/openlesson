@@ -11,16 +11,16 @@ import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
   isRegionSimulationClusterRow,
   parseRegionSimulationClusterStrategyId,
-} from "@/lib/knowledge-region-details";
+} from "@/lib/regions/knowledge-region-details";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
   clampSamplesPerStrategy,
   isSimulationStrategyClusterName,
   parseSimulationStrategiesWithRecovered,
   regionSimulationFlowIds,
-} from "@/lib/region-simulation";
-import { problemsForSimulationFlow } from "@/lib/region-simulation-run";
-import { clampSamplesPerAiUse, parseAiUseCatalogIds } from "@/lib/region-simulation-ai-use-catalog";
+} from "@/lib/regions/region-simulation";
+import { problemsForSimulationFlow } from "@/lib/regions/region-simulation-run";
+import { clampSamplesPerAiUse, parseAiUseCatalogIds } from "@/lib/regions/region-simulation-ai-use-catalog";
 import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
 import {
   loadOpenRouterApiKeyForOrganization,
@@ -30,9 +30,9 @@ import {
   enqueueRegionSimulation,
   jobsPublicPayload,
   tickRegionSimulationJob,
-} from "@/lib/region-simulation-jobs";
+} from "@/lib/regions/region-simulation-jobs";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
-import { getVerificationFlowById } from "@/lib/verification-flow-repository";
+import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

@@ -13,7 +13,7 @@ import {
   setLiveActiveTool,
   type LiveExcalidrawAPI,
 } from "@/components/excalidraw-canvas/excalidraw-api";
-import { convertToExcalidrawElements, type IleWorkCanvasElement } from "@/lib/work-canvas";
+import { convertToExcalidrawElements, type IleWorkCanvasElement } from "@/lib/work-canvas/work-canvas";
 
 function nodeExportEnvironment() {
   return {

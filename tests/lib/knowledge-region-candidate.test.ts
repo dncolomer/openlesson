@@ -5,7 +5,7 @@ import { FLOW_EMBEDDING_DIM } from "@/lib/flow-embedding";
 import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
 import type { StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import { l2Distance } from "@/lib/knowledge-config/math";
-import { presentKnowledgeRegionCandidate } from "@/lib/knowledge-region-candidate";
+import { presentKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-candidate";
 import { normalizeSessionBranchModel } from "@/lib/session-branch-model";
 import { vectorForFlowSpace } from "@/lib/flow-embedding";
 

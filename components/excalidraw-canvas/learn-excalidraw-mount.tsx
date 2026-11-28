@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { Component, memo, useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import "@excalidraw/excalidraw/index.css";
 import { commitOpenExcalidrawTextEditor } from "@/lib/excalidraw-text-editor";
-import type { IleWorkCanvasElement, IleWorkCanvasFiles, IleWorkCanvasScene } from "@/lib/work-canvas";
+import type { IleWorkCanvasElement, IleWorkCanvasFiles, IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import type { LiveExcalidrawAPI, LiveExcalidrawAppState } from "@/components/excalidraw-canvas/excalidraw-api";
 
 const Excalidraw = dynamic(

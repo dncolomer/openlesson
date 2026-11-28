@@ -20,11 +20,11 @@ import {
 import {
   TAP_IDLE_TOOL_NAME,
   buildTapIdleHeartbeatPayload,
-} from "@/lib/verify-session-idle-pow";
+} from "@/lib/verify-session/verify-session-idle-pow";
 import {
   TAP_SPEECH_TOOL_NAME,
   buildTapSpeechSegmentPayload,
-} from "@/lib/verify-session-speech-pow";
+} from "@/lib/verify-session/verify-session-speech-pow";
 import {
   applyIleProjectThoughtMutation,
   type IleProjectThoughtMutation,

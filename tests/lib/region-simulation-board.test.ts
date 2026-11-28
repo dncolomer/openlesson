@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ILE_WORK_CANVAS_RETIRED_COMMAND_POW_IDS } from "@/lib/work-canvas-pow";
+import { ILE_WORK_CANVAS_RETIRED_COMMAND_POW_IDS } from "@/lib/work-canvas/work-canvas-pow";
 import {
   applyBoardOp,
   compactScreenPow,
   createBoardRuntime,
-} from "@/lib/region-simulation-board";
-import { boardClockGapMs } from "@/lib/region-simulation-clock";
+} from "@/lib/regions/region-simulation-board";
+import { boardClockGapMs } from "@/lib/regions/region-simulation-clock";
 import { SESSION_POLICY_INFER_INTERVAL_MS } from "@/lib/session-policy-infer";
 
 describe("region simulation board runtime", () => {

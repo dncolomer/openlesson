@@ -7,7 +7,7 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import { protocolChallengeFromUnknown, rejectedProtocolKind } from "@/lib/product-flow";
-import { generateVerificationPoolFromTopic } from "@/lib/verification-flow";
+import { generateVerificationPoolFromTopic } from "@/lib/protocols/verification-flow";
 import { callXaiJSON, DEFAULT_MODEL, systemMessage, userMessage } from "@/lib/xai-client";
 
 export const runtime = "nodejs";

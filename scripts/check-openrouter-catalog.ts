@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { AI_USE_CATALOG } from "../lib/region-simulation-ai-use-catalog";
+import { AI_USE_CATALOG } from "../lib/regions/region-simulation-ai-use-catalog";
 
 type ModelRow = { id?: string; supported_parameters?: string[] };
 

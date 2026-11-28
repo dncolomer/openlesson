@@ -22,7 +22,7 @@ vi.mock("@/lib/supabase/admin", async (importOriginal) => {
 
 import { GET, POST } from "@/app/api/verification-flow/public/[token]/route";
 import { POST as POST_RESULTS } from "@/app/api/verification-flow/public/[token]/results/route";
-import { runVerificationCommand } from "@/lib/verification-flow-repository";
+import { runVerificationCommand } from "@/lib/protocols/verification-flow-repository";
 
 describe("public verification flow routes (/api/verification-flow/public/[token])", () => {
   it("serves public metadata, mints sessionId+privateToken on claim, and persists results embedding", async () => {

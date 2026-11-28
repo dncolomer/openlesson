@@ -7,8 +7,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createMemoryAgentSupabase } from "@/tests/helpers/memory-agent-supabase";
 
-vi.mock("@/lib/verify-session-auth", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/verify-session-auth")>();
+vi.mock("@/lib/verify-session/verify-session-auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/verify-session/verify-session-auth")>();
   return {
     ...actual,
     resolveTapSessionAccess: vi.fn(),
@@ -36,11 +36,11 @@ vi.mock("@/lib/xai-files", async (importOriginal) => {
   };
 });
 
-import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
+import { resolveTapSessionAccess } from "@/lib/verify-session/verify-session-auth";
 import { uploadFileToXAI } from "@/lib/xai-files";
 import { tmpdir } from "node:os";
 import { POST } from "@/app/api/verify/session/trace/route";
-import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session-traces";
+import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session/verify-session-traces";
 
 const SCRATCH =
   process.env.GROK_GOAL_SCRATCH ||

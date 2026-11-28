@@ -9,14 +9,14 @@ import {
   setOpenRouterSleepForTests,
 } from "@/lib/ai/openrouter";
 import { setOrgOpenRouterApiKeyForTests } from "@/lib/organization/org-backend-runtime";
-import { AI_USE_DEFAULT_CHECKED, clampSamplesPerAiUse, publicAiUseCatalog } from "@/lib/region-simulation-ai-use-catalog";
+import { AI_USE_DEFAULT_CHECKED, clampSamplesPerAiUse, publicAiUseCatalog } from "@/lib/regions/region-simulation-ai-use-catalog";
 import { catalogRowsMissingTools } from "../../scripts/check-openrouter-catalog";
-import { AI_USE_CATALOG } from "@/lib/region-simulation-ai-use-catalog";
+import { AI_USE_CATALOG } from "@/lib/regions/region-simulation-ai-use-catalog";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { applyProofOfWorkRunIdFilter } from "@/lib/region-simulation-persist";
-import { createAiUseCheckpoint, runAiUseHarnessRound } from "@/lib/region-simulation-harness";
-import { seededSimulationTree } from "@/lib/region-simulation";
+import { applyProofOfWorkRunIdFilter } from "@/lib/regions/region-simulation-persist";
+import { createAiUseCheckpoint, runAiUseHarnessRound } from "@/lib/regions/region-simulation-harness";
+import { seededSimulationTree } from "@/lib/regions/region-simulation";
 import {
   REGION_SIM_CRON_DEADLINE_MS,
   REGION_SIM_LEASE_MS,
@@ -24,8 +24,8 @@ import {
   enqueueRegionSimulation,
   resetRegionSimulationJobsForTests,
   tickRegionSimulationJob,
-} from "@/lib/region-simulation-jobs";
-import { parseKnowledgeRegionFigureSpace, placeKnowledgeRegionAiUsePoints } from "@/lib/knowledge-region-figure";
+} from "@/lib/regions/region-simulation-jobs";
+import { parseKnowledgeRegionFigureSpace, placeKnowledgeRegionAiUsePoints } from "@/lib/regions/knowledge-region-figure";
 
 describe("openrouter client", () => {
   afterEach(() => {

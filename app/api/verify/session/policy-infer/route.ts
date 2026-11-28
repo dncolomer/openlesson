@@ -16,8 +16,8 @@ import {
   planSessionBranchPrepare,
   type SessionBranchPrepareInput,
 } from "@/lib/session-branch-prepare";
-import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
-import { getVerificationFlowByToken } from "@/lib/verification-flow-repository";
+import { resolveTapSessionAccess } from "@/lib/verify-session/verify-session-auth";
+import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

@@ -18,7 +18,7 @@ import {
   extractStudioTranscripts,
   flowPowFromWorkspaceRow,
   type DataStudioEmbeddingRow,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 import {
   presentDashboardKnowledgeRegions,
   type DashboardKnowledgeRegion,
@@ -28,7 +28,7 @@ import {
   parseRegionSimulationClusterStrategyId,
   presentKnowledgeRegionDetails,
   type KnowledgeRegionDetails,
-} from "@/lib/knowledge-region-details";
+} from "@/lib/regions/knowledge-region-details";
 import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import {
   getOrgScopedFileContentResponse,
@@ -49,7 +49,7 @@ import {
   REGION_SIMULATION_WIZARD_STEPS,
   isSimulationStrategyClusterName,
   regionSimulationFlowIds,
-} from "@/lib/region-simulation";
+} from "@/lib/regions/region-simulation";
 import {
   AI_USE_DEFAULT_CHECKED,
   clampSamplesPerAiUse,
@@ -58,8 +58,8 @@ import {
   REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
   REGION_SIMULATION_MAX_SAMPLES_PER_AI_USE,
   REGION_SIMULATION_MIN_SAMPLES_PER_AI_USE,
-} from "@/lib/region-simulation-ai-use-catalog";
-import { regionSimulationJobsEnabled } from "@/lib/region-simulation-flags";
+} from "@/lib/regions/region-simulation-ai-use-catalog";
+import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
 import {
   enqueueRegionSimulation,
   getRegionSimulationJob,
@@ -67,20 +67,20 @@ import {
   tickRegionSimulationJob,
   type RegionSimulationJobRow,
   type TickResult,
-} from "@/lib/region-simulation-jobs";
-import { applyProofOfWorkRunIdFilter } from "@/lib/region-simulation-persist";
+} from "@/lib/regions/region-simulation-jobs";
+import { applyProofOfWorkRunIdFilter } from "@/lib/regions/region-simulation-persist";
 import {
   addRegionSimulationSamples,
   problemsForSimulationFlow,
   runRegionSimulation,
   trashRegionSimulation,
-} from "@/lib/region-simulation-run";
+} from "@/lib/regions/region-simulation-run";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   getVerificationFlowById,
   listVerificationFlowsForDashboard,
   listVerificationResultsForFlowId,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 
 const REGION_LIST_SELECT =
   "id, owner_user_id, organization_id, name, description, subject_count, created_at, embedding_model_id";

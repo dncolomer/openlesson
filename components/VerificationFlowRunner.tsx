@@ -5,11 +5,11 @@ import { TapScoreClient } from "@/components/VerifySessionClient";
 import { ProductFlowIdentityForm } from "@/components/product-flow/product-flow-identity-form";
 import { flowCountdownMinutes } from "@/lib/flow-countdown";
 import { PROTOCOL_LABEL } from "@/lib/product-flow";
-import type { TapStartingTopic } from "@/lib/verify-session-brief";
+import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 import {
   parseProtocolLaunchIdentity,
   verificationQuestionStartingPrompt,
-} from "@/lib/verification-flow";
+} from "@/lib/protocols/verification-flow";
 import {
   DEFAULT_FLOW_ENFORCED_CHANNELS,
   parseFlowEnforcedChannels,
@@ -19,9 +19,9 @@ import {
   DEFAULT_FLOW_CANVAS_CAPTURE,
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
-import { parseFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/flow-canvas-capture";
+import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
 import { parseSessionSidebarStyle, type SessionSidebarStyle } from "@/lib/session-sidebar-style";
 import { SessionSidebarStyleOverride } from "@/lib/use-session-sidebar-style";

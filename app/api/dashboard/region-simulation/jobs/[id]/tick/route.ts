@@ -7,7 +7,7 @@ import {
   jobMatchesOrganization,
   jobsPublicPayload,
   tickRegionSimulationJob,
-} from "@/lib/region-simulation-jobs";
+} from "@/lib/regions/region-simulation-jobs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

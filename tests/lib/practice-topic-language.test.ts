@@ -4,7 +4,7 @@
  * Drives shipped generators with mocked xAI — no re-implementation.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TapScoreBrief } from "@/lib/verify-session-brief";
+import type { TapScoreBrief } from "@/lib/verify-session/verify-session-brief";
 import { buildConversationLanguageInstruction } from "@/lib/tutoring-languages";
 import { buildTapPracticeOpeningQuestionTask, buildTapStartingTopicsTask } from "@/lib/prompt-kernel/surfaces/tap";
 import { existsSync, readFileSync } from "node:fs";
@@ -27,7 +27,7 @@ vi.mock("@/lib/xai-client", async (importOriginal) => {
 import {
   generateTapOpeningQuestion,
   generateTapStartingTopics,
-} from "@/lib/verify-session-brief";
+} from "@/lib/verify-session/verify-session-brief";
 
 const sampleBrief: TapScoreBrief = {
   plan: {

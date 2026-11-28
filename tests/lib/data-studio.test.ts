@@ -46,7 +46,7 @@ import {
   toggleStudioHiddenId,
   visibleStudioRegions,
   type DataStudioEmbeddingRow,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 
 const ROOT = join(__dirname, "../..");
 

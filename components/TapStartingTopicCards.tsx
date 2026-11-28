@@ -2,7 +2,7 @@
 
 import { aestheticImagesForSlots } from "@/lib/aesthetics";
 import { LoadingStatusMessage } from "@/components/LoadingStatusMessage";
-import type { TapStartingTopic } from "@/lib/verify-session-brief";
+import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 
 interface TapStartingTopicCardsProps {
   topics: TapStartingTopic[];

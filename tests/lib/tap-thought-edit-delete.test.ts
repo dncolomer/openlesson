@@ -15,7 +15,7 @@ import {
   composeTapThoughtDeletePow,
   composeTapThoughtEditPow,
   isTapExerciseThoughtMemoryLocked,
-} from "@/lib/verify-session-thought-memory";
+} from "@/lib/verify-session/verify-session-thought-memory";
 import { tmpdir } from "node:os";
 
 const ROOT = join(__dirname, "../..");

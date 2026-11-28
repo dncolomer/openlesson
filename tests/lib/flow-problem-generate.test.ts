@@ -7,14 +7,14 @@ import {
   flowProblemGenerateInput,
   generateFlowProblemFromArtifacts,
   openingWorkFromArtifactProblem,
-} from "@/lib/flow-problem-generate";
+} from "@/lib/protocols/flow-problem-generate";
 import {
   acceptProductFlowPublish,
   emptyProductFlowDraft,
   parseGenerateProblemOnOpen,
   productFlowWizardCanAdvance,
 } from "@/lib/product-flow";
-import { applyVerificationCommand, emptyVerificationState } from "@/lib/verification-flow";
+import { applyVerificationCommand, emptyVerificationState } from "@/lib/protocols/verification-flow";
 
 const ROOT = join(__dirname, "../..");
 
@@ -143,7 +143,7 @@ describe("generate problem from artifacts", () => {
     expect(fields).toContain("data-flow-generate-from-artifacts");
     expect(fields).toContain("A new problem is written from these files when a learner opens.");
     expect(fields).toContain('from "@/lib/product-flow"');
-    expect(fields).not.toContain("@/lib/flow-problem-generate");
+    expect(fields).not.toContain("@/lib/protocols/flow-problem-generate");
     expect(fields).not.toContain("Generate problem from artifacts");
     expect(fields).not.toContain("Generate problem when a learner opens");
     expect(fields).not.toContain("DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH");
@@ -163,7 +163,7 @@ describe("generate problem from artifacts", () => {
     );
     expect(read("app/api/dashboard/protocols/route.ts")).toContain("generateProblemOnOpen");
     expect(read("app/api/dashboard/protocols/[id]/route.ts")).toContain("generateProblemOnOpen");
-    expect(read("lib/verification-flow-repository.ts")).toContain("generate_problem_on_open");
+    expect(read("lib/protocols/verification-flow-repository.ts")).toContain("generate_problem_on_open");
     const sql = read("supabase/archive/migrations-pre-20261128/20261121160000_flow_generate_problem_on_open.sql");
     expect(sql).toContain("solve_flows");
     expect(sql).toContain("verify_flows");

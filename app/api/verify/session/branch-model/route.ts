@@ -11,8 +11,8 @@ import { exactProblemOpeningWork } from "@/lib/learn-opening-work";
 import {
   flowOpeningCanvasHasContent,
   parseFlowOpeningCanvasScene,
-} from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
 import {
   authorSeedSessionIdFromPreparePlan,
@@ -26,15 +26,15 @@ import {
   sessionBranchContinuationFromSeed,
   type SessionBranchContinuation,
 } from "@/lib/session-branch-model-generate";
-import { openingWorkFromArtifactProblem } from "@/lib/flow-problem-generate";
+import { openingWorkFromArtifactProblem } from "@/lib/protocols/flow-problem-generate";
 import { sessionBranchParentsNeedingGrowth } from "@/lib/session-branch-model";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
+import { resolveTapSessionAccess } from "@/lib/verify-session/verify-session-auth";
 import {
   getVerificationFlowById,
   getVerificationFlowByToken,
-} from "@/lib/verification-flow-repository";
-import type { FlowArtifact } from "@/lib/flow-artifacts";
+} from "@/lib/protocols/verification-flow-repository";
+import type { FlowArtifact } from "@/lib/protocols/flow-artifacts";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;

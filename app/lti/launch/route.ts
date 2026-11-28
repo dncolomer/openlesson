@@ -13,7 +13,7 @@ import {
 } from "@/lib/lti/session";
 import { consumeOidcState, findLtiPlatform, saveLtiLaunch } from "@/lib/lti/store";
 import { LTI_DEEP_LINK_PATH } from "@/lib/lti/tool-urls";
-import { getVerificationFlowByToken } from "@/lib/verification-flow-repository";
+import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { ownerInOrganization } from "@/lib/lti/resource-link";
 import { organizationMemberIds } from "@/lib/lti/store";
 

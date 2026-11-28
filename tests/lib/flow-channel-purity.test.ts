@@ -14,8 +14,8 @@ import {
   museSamplesLive,
   sessionPurityArmed,
   shouldPenalizeEnforcedChannelIdle,
-} from "@/lib/flow-channel-purity";
-import { TAP_SILENCE_AUTO_STASH_MS } from "@/lib/verify-session-purity";
+} from "@/lib/protocols/flow-channel-purity";
+import { TAP_SILENCE_AUTO_STASH_MS } from "@/lib/verify-session/verify-session-purity";
 
 const root = join(__dirname, "../..");
 

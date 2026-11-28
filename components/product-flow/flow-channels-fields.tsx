@@ -12,7 +12,7 @@ import {
   FLOW_CANVAS_CAPTURE_EVERY_MIN,
   parseCanvasCaptureEveryActions,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
+} from "@/lib/work-canvas/flow-canvas-capture";
 import { FLOW_FORM_INPUT, FLOW_FORM_LABEL } from "@/components/product-flow/product-flow-form";
 
 export function FlowChannelsFields({

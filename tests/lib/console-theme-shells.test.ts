@@ -13,7 +13,7 @@ import { MarketingPageShell } from "@/components/marketing/MarketingChrome";
 import { SessionFinishedScreen } from "@/components/session-view/session-finished-screen";
 import { SessionWelcomeModal } from "@/components/session-view/session-welcome-modal";
 import { ConsolePage } from "@/components/ui/console-frame";
-import { ILE_WORK_CANVAS_STROKE_COLOR } from "@/lib/work-canvas";
+import { ILE_WORK_CANVAS_STROKE_COLOR } from "@/lib/work-canvas/work-canvas";
 
 const ROOT = join(__dirname, "../..");
 

@@ -8,7 +8,7 @@ import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import {
   DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH,
   generateFlowProblemFromArtifacts,
-} from "@/lib/flow-problem-generate";
+} from "@/lib/protocols/flow-problem-generate";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 
 export const runtime = "nodejs";

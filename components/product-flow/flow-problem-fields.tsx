@@ -6,7 +6,7 @@ import {
   FLOW_ARTIFACT_MAX_COUNT,
   uploadFlowArtifact,
   type FlowArtifact,
-} from "@/lib/flow-artifacts";
+} from "@/lib/protocols/flow-artifacts";
 import {
   FLOW_FORM_LABEL,
   FLOW_FORM_TEXTAREA,
@@ -17,13 +17,13 @@ import { FlowOpeningCanvasPreview } from "@/components/product-flow/flow-opening
 import {
   FLOW_OPENING_CANVAS_LABEL,
   flowOpeningCanvasHasContent,
-} from "@/lib/flow-opening-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
 import {
   flowAuthoringSource,
   PROTOCOL_CHALLENGE_LABEL,
   type FlowAuthoringSource,
 } from "@/lib/product-flow";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 
 function AuthorSection({
   label,

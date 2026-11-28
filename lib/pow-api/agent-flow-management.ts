@@ -23,11 +23,11 @@ import {
   presentPublicFlowArtifacts,
   type FlowArtifact,
   type PublicFlowArtifact,
-} from "@/lib/flow-artifacts";
+} from "@/lib/protocols/flow-artifacts";
 import {
   resolveFlowArtifactsFromBody,
   uploadFlowArtifactBytes,
-} from "@/lib/flow-artifact-upload";
+} from "@/lib/protocols/flow-artifact-upload";
 import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
@@ -35,9 +35,9 @@ import {
 import {
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
-import { parseFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/flow-canvas-capture";
+import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import {
   flowUnsysSeedFromModel,
   serializeFlowUnsysSeed,
@@ -45,20 +45,20 @@ import {
 import {
   generateFlowUnsysSeedFromBody,
   runProductFlowUnsysGenerate,
-} from "@/lib/flow-unsys-generate";
+} from "@/lib/protocols/flow-unsys-generate";
 import { requestHasUnsysSeed } from "@/lib/unsys-tree-spec";
 import {
   parseProtocolLaunchIdentity,
   verificationFlowLaunchPath,
   verificationFlowLaunchUrl,
-} from "@/lib/verification-flow";
+} from "@/lib/protocols/verification-flow";
 import {
   getVerificationFlowById,
   listVerificationFlows,
   listVerificationFlowsForDashboard,
   listVerificationFlowsForOwnerUserId,
   runVerificationCommand,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 import type { AuthContext } from "./types";
 
 export type PresentedAgentProtocol = {

@@ -8,13 +8,13 @@ import {
 import {
   applyVerificationCommand,
   emptyVerificationState,
-} from "@/lib/verification-flow";
+} from "@/lib/protocols/verification-flow";
 import {
   parseFlowArtifact,
   parseFlowArtifacts,
   presentPublicFlowArtifact,
   isFlowArtifactFileId,
-} from "@/lib/flow-artifacts";
+} from "@/lib/protocols/flow-artifacts";
 import {
   buildSessionBranchGenerateMaterial,
   sessionBranchContextFromFlow,
@@ -29,7 +29,7 @@ import {
   parseFlowOpeningCanvasSceneForKind,
   seedPreparedOpeningCanvas,
   serializeFlowOpeningCanvasScene,
-} from "@/lib/flow-opening-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
 import { tmpdir } from "node:os";
 
 const ROOT = join(__dirname, "../..");
@@ -131,7 +131,7 @@ describe("flow authoring: name + Problem + artifacts", () => {
 
   it("uploads flow artifacts through org-scoped xAI Files", () => {
     const route = read("app/api/dashboard/protocols/files/route.ts");
-    const helper = read("lib/flow-artifact-upload.ts");
+    const helper = read("lib/protocols/flow-artifact-upload.ts");
     expect(route).toContain("uploadFlowArtifactBytes");
     expect(route).not.toMatch(/uploadFileToXAI\(/);
     expect(helper).toContain("uploadOrgScopedXaiFile");
@@ -367,7 +367,7 @@ describe("flow opening canvas", () => {
     expect(surface).not.toContain("data-flow-opening-canvas-sidebar");
     expect(surface).not.toContain("data-flow-opening-canvas-authoring-surface");
     expect(read("app/api/dashboard/protocols/route.ts")).toContain("openingCanvasScene");
-    expect(read("lib/verification-flow-repository.ts")).toContain("opening_canvas_scene");
+    expect(read("lib/protocols/verification-flow-repository.ts")).toContain("opening_canvas_scene");
 
     writeFileSync(
       join(scratch, "author-canvas-tests.log"),

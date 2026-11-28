@@ -7,7 +7,7 @@ import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
 import {
   formatStudioHighDimDistance,
   type DataStudioInspectPayload,
-} from "@/lib/knowledge-region-view";
+} from "@/lib/regions/knowledge-region-view";
 import {
   formatKnowledgeRegionTimestamp,
   knowledgeRegionFigureTrack,
@@ -16,13 +16,13 @@ import {
   type KnowledgeRegionClusterDistance,
   type KnowledgeRegionFigureMode,
   type KnowledgeRegionIdentityPath,
-} from "@/lib/knowledge-region-figure";
-import type { KnowledgeRegionDetailsSample } from "@/lib/knowledge-region-details";
+} from "@/lib/regions/knowledge-region-figure";
+import type { KnowledgeRegionDetailsSample } from "@/lib/regions/knowledge-region-details";
 import {
   overlayToSessionBranchModel,
   walkSequenceNumbers,
   type KnowledgeRegionUncertaintyModelRender,
-} from "@/lib/knowledge-region-unsys-paths";
+} from "@/lib/regions/knowledge-region-unsys-paths";
 
 type InspectTab = "distances" | "path" | "record" | "unsys";
 

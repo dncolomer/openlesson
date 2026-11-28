@@ -8,8 +8,8 @@ import { parseJsonBody } from "@/lib/api/parse-body";
 import { publicFlowResultsBodySchema } from "@/lib/schemas/verify-session";
 import { buildFlowEmbeddingRaw, FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding } from "@/lib/flow-embedding-store";
-import { addPublicFlowResult, getVerificationFlowByToken } from "@/lib/verification-flow-repository";
-import { getFlowLinkByToken } from "@/lib/flow-links";
+import { addPublicFlowResult, getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
+import { getFlowLinkByToken } from "@/lib/protocols/flow-links";
 import { policyScoreFromUnknown } from "@/lib/session-policy-score";
 
 export const runtime = "nodejs";

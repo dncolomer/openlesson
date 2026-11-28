@@ -6,7 +6,7 @@ import {
   getRegionSimulationJob,
   jobMatchesOrganization,
   jobsPublicPayload,
-} from "@/lib/region-simulation-jobs";
+} from "@/lib/regions/region-simulation-jobs";
 
 export const runtime = "nodejs";
 

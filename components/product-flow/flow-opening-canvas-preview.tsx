@@ -6,11 +6,11 @@ import { FLOW_SECONDARY_BTN } from "@/components/product-flow/product-flow-form"
 import {
   authoringOpeningCanvasScene,
   flowOpeningCanvasExtractText,
-} from "@/lib/flow-opening-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
 import {
   ileWorkCanvasPersistSignature,
   type IleWorkCanvasScene,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 
 export function FlowOpeningCanvasPreview({
   scene,

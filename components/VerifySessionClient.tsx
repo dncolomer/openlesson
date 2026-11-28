@@ -6,13 +6,13 @@ import { getIlePostSessionPath } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/client";
 import { type HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
 import { useAestheticPackages } from "@/components/session-view/use-aesthetic-packages";
-import { useTapIdleProofOfWork } from "@/lib/useTapIdleProofOfWork";
-import { useTapSpeechProofOfWork } from "@/lib/useTapSpeechProofOfWork";
+import { useTapIdleProofOfWork } from "@/lib/verify-session/useTapIdleProofOfWork";
+import { useTapSpeechProofOfWork } from "@/lib/verify-session/useTapSpeechProofOfWork";
 import {
   emptySessionPolicySnapshot,
   type SessionPolicySnapshot,
 } from "@/components/session-view/session-policy-context";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import {
   THOUGHT_CONTEXT_AUTO_STASH_MAX_CHARS,
   shouldAutoStashOnContextFull,
@@ -21,7 +21,7 @@ import {
 import { MobileBlockScreen } from "@/components/MobileBlockScreen";
 import { isSmartphoneClient } from "@/lib/is-smartphone";
 import { useI18n } from "@/lib/i18n";
-import type { TapStartingTopic } from "@/lib/verify-session-brief";
+import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 
 import type { SessionSidebarMode } from "@/lib/session-sidebar";
 import {
@@ -49,14 +49,14 @@ import {
   normalize,
   advanceTapLiveClockPause,
   tapLiveClockRemainingSeconds,
-} from "@/lib/verify-session-client-helpers";
+} from "@/lib/verify-session/verify-session-client-helpers";
 import {
   tapTracePayload,
   isTapLiveThoughtSpeechEnabled,
   tapHookFormingText,
   tapSessionRuntimePaths,
   type TapProductKind,
-} from "@/lib/verify-session-runtime";
+} from "@/lib/verify-session/verify-session-runtime";
 import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
@@ -64,7 +64,7 @@ import {
 import {
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
+} from "@/lib/work-canvas/flow-canvas-capture";
 import {
   anySensorChannelEnforced,
   emptyFlowChannelLive,
@@ -73,7 +73,7 @@ import {
   sessionPurityArmed,
   shouldPenalizeEnforcedChannelIdle,
   type FlowChannelLive,
-} from "@/lib/flow-channel-purity";
+} from "@/lib/protocols/flow-channel-purity";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import { TapScorePhases } from "@/components/verify-session/verify-session-phases";
 import { useTapScoreSession } from "@/components/verify-session/use-verify-session-flow";
@@ -86,7 +86,7 @@ import {
   shouldAutoStashOnSilence,
   shouldEvaluateSessionPurity,
   shouldPenalizeEmptyBarSilence,
-} from "@/lib/verify-session-purity";
+} from "@/lib/verify-session/verify-session-purity";
 import {
   buildPowParticipantIdentity,
   type PowParticipantIdentity,
@@ -96,7 +96,7 @@ import {
   applyTapThoughtLocalEdit,
   composeTapThoughtDeletePow,
   composeTapThoughtEditPow,
-} from "@/lib/verify-session-thought-memory";
+} from "@/lib/verify-session/verify-session-thought-memory";
 
 interface TapScoreClientProps {
   workspaceId?: string;

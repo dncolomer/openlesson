@@ -15,7 +15,7 @@ import {
   productFlowDashboardPath,
   protocolChallengeFromUnknown,
 } from "@/lib/product-flow";
-import { parseFlowArtifacts, type FlowArtifact } from "@/lib/flow-artifacts";
+import { parseFlowArtifacts, type FlowArtifact } from "@/lib/protocols/flow-artifacts";
 import { ProductSurface } from "@/components/product-flow/product-surface";
 import {
   FLOW_DANGER_BTN,
@@ -32,8 +32,8 @@ import {
   flowOpeningCanvasHasContent,
   flowShowsOpeningCanvas,
   parseFlowOpeningCanvasScene,
-} from "@/lib/flow-opening-canvas";
-import type { IleWorkCanvasScene } from "@/lib/work-canvas";
+} from "@/lib/work-canvas/flow-opening-canvas";
+import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { parseFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import { FlowChannelsFields } from "@/components/product-flow/flow-channels-fields";
@@ -45,7 +45,7 @@ import {
   flowAuthorShowsCanvasCapture,
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
-} from "@/lib/flow-canvas-capture";
+} from "@/lib/work-canvas/flow-canvas-capture";
 import { dashboardTabForProductSurface } from "@/lib/dashboard-nav";
 import { FlowPublicLinks } from "@/components/product-flow/copy-flow-url-button";
 import { ProtocolSettingSelect } from "@/components/product-flow/protocol-setting-select";

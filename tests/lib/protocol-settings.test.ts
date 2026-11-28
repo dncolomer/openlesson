@@ -199,8 +199,8 @@ describe("named protocol settings", () => {
     expect(read("components/product-flow/protocol-setting-select.tsx")).toContain(
       'data-flow-protocol-setting=""',
     );
-    expect(read("lib/verification-flow.ts")).toContain("protocolSettingId");
-    expect(read("lib/verification-flow-repository.ts")).toContain("protocol_setting_id");
+    expect(read("lib/protocols/verification-flow.ts")).toContain("protocolSettingId");
+    expect(read("lib/protocols/verification-flow-repository.ts")).toContain("protocol_setting_id");
     expect(read("lib/pow-api/agent-flow-management.ts")).toContain("protocol_setting_id");
     expect(read("lib/pow-api/mcp-tools/evidence-tools.ts")).toContain("protocol_setting_id");
     expect(read("app/api/verification-flow/public/[token]/route.ts")).toContain("sidebarStyle");

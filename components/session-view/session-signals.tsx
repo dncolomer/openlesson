@@ -7,7 +7,7 @@ import {
   mediaStreamLive,
   museSamplesLive,
   type FlowChannelLive,
-} from "@/lib/flow-channel-purity";
+} from "@/lib/protocols/flow-channel-purity";
 import type { DeviceStatus } from "@/lib/muse-athena";
 
 function stopStream(stream: MediaStream | null) {

@@ -8,7 +8,7 @@ import {
   SessionPolicyProvider,
   useSessionMarkCanvasEffects,
 } from "@/components/session-view/session-policy-context";
-import { applyVerificationCommand, emptyVerificationState } from "@/lib/verification-flow";
+import { applyVerificationCommand, emptyVerificationState } from "@/lib/protocols/verification-flow";
 import {
   canvasEffectGateApply,
   canvasEffectGateRegister,
@@ -43,7 +43,7 @@ import {
 } from "@/lib/session-policy-score";
 
 import type { SessionMarkCanvasEffect } from "@/lib/session-mark-canvas";
-import { buildRegionFromFlowEmbeddings, verificationProofEmbedding } from "@/lib/verification-flow";
+import { buildRegionFromFlowEmbeddings, verificationProofEmbedding } from "@/lib/protocols/verification-flow";
 
 const ROOT = process.cwd();
 

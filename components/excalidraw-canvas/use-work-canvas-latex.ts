@@ -6,14 +6,14 @@ import {
   ileWorkCanvasLatexSignature,
   ileWorkCanvasLatexTargets,
   type IleWorkCanvasLatexTarget,
-} from "@/lib/work-canvas-latex";
+} from "@/lib/work-canvas/work-canvas-latex";
 import {
   ileWorkCanvasSceneToViewport,
   ileWorkCanvasViewportToHost,
   ileWorkCanvasZoomValue,
   type IleWorkCanvasHostRect,
   type IleWorkCanvasScene,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 
 function placeLatexNodes(
   items: readonly IleWorkCanvasLatexTarget[],

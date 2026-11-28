@@ -18,13 +18,13 @@ import {
   protocolChallengeFromUnknown,
   rejectedProtocolKind,
 } from "@/lib/product-flow";
-import { parseFlowArtifacts } from "@/lib/flow-artifacts";
+import { parseFlowArtifacts } from "@/lib/protocols/flow-artifacts";
 import { parseFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import { unsysSeedFromRequestBody } from "@/lib/unsys-tree-spec";
 import { parseFlowEnforcedChannels } from "@/lib/flow-channels";
-import { parseFlowCanvasCapture } from "@/lib/flow-canvas-capture";
-import { parseFlowOpeningCanvasScene } from "@/lib/flow-opening-canvas";
-import { verificationFlowPublicPath } from "@/lib/verification-flow";
+import { parseFlowCanvasCapture } from "@/lib/work-canvas/flow-canvas-capture";
+import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
+import { verificationFlowPublicPath } from "@/lib/protocols/verification-flow";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
 import {
   isProtocolSettingsError,
@@ -35,7 +35,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   listVerificationFlowsForDashboard,
   runVerificationCommand,
-} from "@/lib/verification-flow-repository";
+} from "@/lib/protocols/verification-flow-repository";
 
 export const runtime = "nodejs";
 

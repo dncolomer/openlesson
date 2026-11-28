@@ -13,10 +13,10 @@ import {
 } from "@/lib/pow-api/agent-knowledge-region-management";
 import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
 import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
-import { presentKnowledgeRegionDetails } from "@/lib/knowledge-region-details";
-import type { DataStudioEmbeddingRow } from "@/lib/knowledge-region-view";
-import type { RegionSimulationJobRow } from "@/lib/region-simulation-jobs";
-import { REGION_SIMULATION_WIZARD_STEPS } from "@/lib/region-simulation";
+import { presentKnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
+import type { DataStudioEmbeddingRow } from "@/lib/regions/knowledge-region-view";
+import type { RegionSimulationJobRow } from "@/lib/regions/region-simulation-jobs";
+import { REGION_SIMULATION_WIZARD_STEPS } from "@/lib/regions/region-simulation";
 
 const ROOT = join(__dirname, "../..");
 

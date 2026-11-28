@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { resolveDashboardOrganizationId } from "@/lib/organization/dashboard-organization";
-import { uploadFlowArtifactBytes } from "@/lib/flow-artifact-upload";
+import { uploadFlowArtifactBytes } from "@/lib/protocols/flow-artifact-upload";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;

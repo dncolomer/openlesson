@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
-import { loadKnowledgeRegionUncertaintyModel } from "@/lib/knowledge-region-unsys";
+import { loadKnowledgeRegionUncertaintyModel } from "@/lib/regions/knowledge-region-unsys";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 
 export const runtime = "nodejs";

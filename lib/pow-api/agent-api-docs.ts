@@ -6,7 +6,7 @@
 import {
   EXPLORATION_STRATEGIES,
   EXPLORATION_STRATEGY_IDS,
-} from "@/lib/region-simulation";
+} from "@/lib/regions/region-simulation";
 import { AGENT_TOOL_SURFACE, type AgentToolSurfaceEntry } from "./agent-tool-surface";
 import { MCP_EVIDENCE_TOOLS } from "./mcp-tools/evidence-tools";
 import {

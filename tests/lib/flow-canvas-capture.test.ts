@@ -12,14 +12,14 @@ import {
   parseFlowCanvasCapture,
   sessionCanvasCapture,
   withCanvasCaptureMetadata,
-} from "@/lib/flow-canvas-capture";
-import { ileWorkCanvasMermaid, ileWorkCanvasMermaidDocument } from "@/lib/work-canvas-mermaid";
-import { serializeIleWorkCanvasScene } from "@/lib/work-canvas-scene";
+} from "@/lib/work-canvas/flow-canvas-capture";
+import { ileWorkCanvasMermaid, ileWorkCanvasMermaidDocument } from "@/lib/work-canvas/work-canvas-mermaid";
+import { serializeIleWorkCanvasScene } from "@/lib/work-canvas/work-canvas-scene";
 import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
 import { storedRecordFileKind } from "@/lib/behavior-record";
 import { acceptProductFlowPublish, emptyProductFlowDraft } from "@/lib/product-flow";
-import { applyVerificationCommand, emptyVerificationState } from "@/lib/verification-flow";
-import { regionSimulationProgressOverall } from "@/lib/region-simulation";
+import { applyVerificationCommand, emptyVerificationState } from "@/lib/protocols/verification-flow";
+import { regionSimulationProgressOverall } from "@/lib/regions/region-simulation";
 
 const root = join(__dirname, "../..");
 
@@ -152,8 +152,8 @@ describe("flow canvas capture", () => {
     expect(read("components/product-flow/flow-channels-fields.tsx")).toContain(">Capture Canvas<");
     expect(read("components/product-flow/product-flow-wizard.tsx")).toContain("canvasCapture");
     expect(read("components/product-flow/flow-publish-review.tsx")).toContain("Capture Canvas every");
-    expect(read("lib/verification-flow-repository.ts")).toContain("canvas_capture");
-    expect(read("lib/verification-flow-repository.ts")).toContain("withCanvasCaptureMetadata");
+    expect(read("lib/protocols/verification-flow-repository.ts")).toContain("canvas_capture");
+    expect(read("lib/protocols/verification-flow-repository.ts")).toContain("withCanvasCaptureMetadata");
     expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
       "buildCanvasMermaidDocumentUploadItem",
     );

@@ -8,7 +8,7 @@ import {
   applyIleXaiTurnToWorkCanvas,
   emptyIleWorkCanvasScene,
   parseIleXaiCanvasTurn,
-} from "@/lib/work-canvas";
+} from "@/lib/work-canvas/work-canvas";
 
 describe("learner-facing wrappers", () => {
   it("strips Check/ask placement chatter and leaves a direct answer", () => {

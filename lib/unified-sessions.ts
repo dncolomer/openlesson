@@ -15,8 +15,6 @@ export type UnifiedSessionInsert = {
   user_id: string;
   problem?: string;
   status?: string;
-  workspace_id?: string | null;
-  block_id?: string | null;
   verify_flow_id?: string | null;
   guest_user_id?: string | null;
   assigned_user_id?: string | null;
@@ -32,11 +30,6 @@ export type UnifiedSessionInsert = {
   planning_prompt?: string | null;
 };
 
-export function kindFromGuestLogicalTable(table: string): SessionKind {
-  if (table === "workspace_learn_links") return "learn";
-  return "verify";
-}
-
 export function guestLinkFromRow(row: Record<string, unknown>): Record<string, unknown> {
   const omit = new Set([
     "id",
@@ -46,7 +39,6 @@ export function guestLinkFromRow(row: Record<string, unknown>): Record<string, u
     "chapter_map",
     "probes",
     "guest_link",
-    "workspaces",
   ]);
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(row)) {

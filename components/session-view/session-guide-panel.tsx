@@ -7,8 +7,8 @@ import {
   ILE_CANVAS_COMMAND_SIDEBAR_CLASS,
   ILE_CANVAS_COMMAND_SIDEBAR_MARK_CLASS,
 } from "@/components/excalidraw-canvas/command-plate";
-import { IleCanvasDictateButton } from "@/components/session-view/learn-canvas-dictate-button";
-import { IleCanvasPointerButton } from "@/components/session-view/learn-canvas-pointer-button";
+import { IleCanvasDictateButton } from "@/components/session-view/work-canvas-dictate-button";
+import { IleCanvasPointerButton } from "@/components/session-view/work-canvas-pointer-button";
 import { SessionCommandCheatsheet } from "@/components/session-view/session-command-cheatsheet";
 import { SessionHarnessPanel } from "@/components/session-view/session-harness-panel";
 import { useSessionCanvasCommands } from "@/components/session-view/session-command-bridge";

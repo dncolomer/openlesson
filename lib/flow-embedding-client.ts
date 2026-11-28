@@ -2,7 +2,6 @@ import type { FlowKind, FlowPowRow } from "@/lib/flow-embedding";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 
 export async function postWorkspaceFlowEmbedding(input: {
-  workspaceId?: string;
   flowKind: FlowKind | string;
   flowId?: string | null;
   runId?: string | null;
@@ -14,15 +13,13 @@ export async function postWorkspaceFlowEmbedding(input: {
   sequence?: readonly string[] | null;
   pow?: readonly FlowPowRow[] | null;
   sessionId?: string | null;
-  solveToken?: string | null;
-  ileToken?: string | null;
   privateToken?: string | null;
   tapSessionId?: string | null;
   entryQueryParams?: Record<string, string | string[]> | null;
 }): Promise<{ ok: boolean; id?: string | null }> {
   const sessionId = String(input.sessionId || input.runId || "").trim();
   const tapSessionId = String(input.tapSessionId || "").trim();
-  if (!sessionId && !tapSessionId && !input.solveToken && !input.privateToken && !input.ileToken) {
+  if (!sessionId && !tapSessionId && !input.privateToken) {
     return { ok: false };
   }
   try {
@@ -30,7 +27,6 @@ export async function postWorkspaceFlowEmbedding(input: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        workspaceId: input.workspaceId?.trim() || null,
         flowKind: "verify",
         flowId: input.flowId ?? null,
         runId: input.runId ?? null,
@@ -40,8 +36,6 @@ export async function postWorkspaceFlowEmbedding(input: {
         sequence: input.sequence ?? null,
         pow: input.pow ?? [],
         sessionId: input.sessionId ?? null,
-        solveToken: input.solveToken ?? null,
-        ileToken: input.ileToken ?? null,
         privateToken: input.privateToken ?? null,
         tapSessionId: input.tapSessionId ?? null,
         entryQueryParams: input.entryQueryParams ?? null,

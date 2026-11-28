@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DataStudioInspectFields } from "@/components/knowledge-region/KnowledgeRegionInspect";
 import { FLOW_FORM_LABEL } from "@/components/product-flow/product-flow-form";
-import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
+import { ProtocolUnsysSeedGraph } from "@/components/ProtocolUnsysSeedGraph";
 import {
   formatStudioHighDimDistance,
   type DataStudioInspectPayload,
@@ -291,7 +291,7 @@ export function KnowledgeRegionInspect({
               data-knowledge-region-unsys=""
             >
               <div className="relative min-w-0 flex-1" data-knowledge-region-unsys-graph="">
-                <WorkspaceUnsysSeedGraph
+                <ProtocolUnsysSeedGraph
                   model={overlayModel}
                   focusId=""
                   highlightId={highlightHid}

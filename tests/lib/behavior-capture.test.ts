@@ -163,7 +163,6 @@ describe("learner person A/V ban", () => {
       sensorPowInsertPayload({
         sessionId: "s1",
         userId: "u1",
-        workspaceId: "w1",
         kind: "audio",
         xaiFileId: "file-1",
         mimeType: "audio/webm",

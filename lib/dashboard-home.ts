@@ -1,48 +1,14 @@
 /**
- * Home dashboard summaries: product counts and recent flows.
+ * Home dashboard summaries: recent protocols.
  */
 
-import {
-  workspaceMatchesDashboardTypeFilter,
-  type DashboardWorkspaceTypeFilter,
-} from "@/lib/dashboard-workspace-filters";
 import { verificationFlowPublicPath } from "@/lib/protocols/verification-flow";
 import { flowDisplayName, productFlowPagePath } from "@/lib/product-flow";
-
-export type DashboardWorkspaceCountKey = DashboardWorkspaceTypeFilter;
-
-export type DashboardWorkspaceCounts = {
-  learning: number;
-  verification: number;
-  calibration: number;
-  total: number;
-};
-
-export function dashboardWorkspaceCounts(
-  workspaces: readonly { workspace_kind?: string | null }[],
-): DashboardWorkspaceCounts {
-  const learning = workspaces.filter((row) =>
-    workspaceMatchesDashboardTypeFilter(row, "learning"),
-  ).length;
-  const verification = workspaces.filter((row) =>
-    workspaceMatchesDashboardTypeFilter(row, "verification"),
-  ).length;
-  const calibration = workspaces.filter((row) =>
-    workspaceMatchesDashboardTypeFilter(row, "calibration"),
-  ).length;
-  return {
-    learning,
-    verification,
-    calibration,
-    total: workspaces.length,
-  };
-}
 
 export type DashboardRecentFlow = {
   id: string;
   name: string;
   title: string;
-  workspaceId: string;
   workspaceTitle: string;
   createdAt: string;
   publicPath: string;
@@ -91,7 +57,6 @@ export function presentDashboardRecentFlow(input: {
   id: unknown;
   name?: unknown;
   title?: unknown;
-  workspaceId?: unknown;
   workspaceTitle?: unknown;
   createdAt?: unknown;
   publicToken?: unknown;
@@ -101,7 +66,6 @@ export function presentDashboardRecentFlow(input: {
 }): DashboardRecentFlow | null {
   const id = String(input.id || "").trim();
   if (!id) return null;
-  const workspaceId = String(input.workspaceId || "").trim();
   const token = String(input.publicToken || "").trim();
   const publicPath = verificationFlowPublicPath(token);
   const name = flowDisplayName({
@@ -114,7 +78,6 @@ export function presentDashboardRecentFlow(input: {
     id,
     name,
     title: name,
-    workspaceId,
     workspaceTitle: String(input.workspaceTitle || "").trim() || "Workspace",
     createdAt: String(input.createdAt || ""),
     publicPath: token ? publicPath : protocolPath,

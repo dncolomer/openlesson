@@ -80,7 +80,6 @@ export function corpusPowToFlowRows(proofOfWork: readonly CorpusProofOfWork[]): 
 
 export function sequenceFromResult(result: SessionResult | null): string[] {
   if (!result) return [];
-  if (result.kind === "calibrate") return [];
   return result.projectedPolicy?.sequence ?? [];
 }
 
@@ -93,7 +92,7 @@ export function buildSessionCorpusRecord(input: {
   proofOfWork?: CorpusProofOfWork[] | null;
   embeddings?: CorpusEmbeddingMeta[] | null;
 }): SessionCorpusRecord {
-  const kind = parseSessionKind(input.kind) ?? "learn";
+  const kind = parseSessionKind(input.kind) ?? "verify";
   const result = parseSessionResult(input.result);
   const proofOfWork = Array.isArray(input.proofOfWork) ? input.proofOfWork : [];
   return {
@@ -126,8 +125,7 @@ export function corpusRecordToFlowRaw(
   const recovered = recoverFlowEmbeddingRaw({
     flowKind: kind,
     genModel: record.genModel,
-    projectedPolicy:
-      record.result && record.result.kind !== "calibrate" ? record.result.projectedPolicy : null,
+    projectedPolicy: record.result ? record.result.projectedPolicy : null,
     pow,
   });
   if (recovered) {

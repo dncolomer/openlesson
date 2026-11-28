@@ -92,7 +92,7 @@ export function openIleWordBoxTool(input: {
   return action;
 }
 
-/** Pointer machine LearnWordBoxText uses — range lives here so pointerup is not a stale closure. */
+/** Pointer machine WorkCanvasWordBoxText uses — range lives here so pointerup is not a stale closure. */
 export type IleWordBoxPointerState = {
   dragging: boolean;
   anchor: number | null;

@@ -98,7 +98,7 @@ describe("session corpus re-embed", () => {
         kind: "learn",
         fieldModel: model,
         result: {
-          kind: "learn",
+          kind: "verify",
           projectedPolicy: { sequence: ["r1"], steps: 1, excess: 0, distance: 0 },
         },
         proofOfWork: [],
@@ -107,10 +107,10 @@ describe("session corpus re-embed", () => {
     const r2 = await reembedSessionCorpus(
       buildSessionCorpusRecord({
         sessionId: "b",
-        kind: "learn",
+        kind: "verify",
         fieldModel: model,
         result: {
-          kind: "learn",
+          kind: "verify",
           projectedPolicy: { sequence: ["r2"], steps: 1, excess: 0, distance: 0 },
         },
         proofOfWork: [],

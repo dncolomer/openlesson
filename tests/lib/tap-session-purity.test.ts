@@ -106,7 +106,6 @@ describe("tap-session-purity helpers", () => {
   it("buildTapTranscriptPayload embeds impure quality when requested", () => {
     const pure = buildTapTranscriptPayload({
       tapSessionId: "t1",
-      workspaceId: "w1",
       transcript: [{ role: "assistant", text: "hi" }],
       durationSeconds: 10,
     });
@@ -114,7 +113,6 @@ describe("tap-session-purity helpers", () => {
 
     const impure = buildTapTranscriptPayload({
       tapSessionId: "t1",
-      workspaceId: "w1",
       transcript: [{ role: "assistant", text: "hi" }],
       durationSeconds: 10,
       sessionQuality: "impure",

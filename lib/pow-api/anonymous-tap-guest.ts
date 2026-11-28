@@ -5,28 +5,17 @@ import { isUuid } from "@/lib/domain/types";
 export async function createAnonymousTapGuest(
   supabase: SupabaseClient,
   input: {
-    workspaceId?: string | null;
     organizationId: string | null;
     createdByUserId: string;
     createdByApiKeyId?: string | null;
-    /**
-     * Defaults to anonymous TAP link guest.
-     * `anonymous_ile_link` for TAP Learning.
-     */
-    guestType?: "anonymous_tap_link" | "anonymous_ile_link";
-  }
+  },
 ): Promise<{ id: string }> {
   if (!isUuid(input.createdByUserId)) {
     throw new Error("createdByUserId is required");
   }
 
-  const guestType = input.guestType || "anonymous_tap_link";
   const guestToken = crypto.randomUUID();
-  const emailDomain =
-    guestType === "anonymous_ile_link"
-      ? "ile-link.uncertain-systems"
-      : "tap-link.uncertain-systems";
-  const email = `anonymous+${guestToken}@${emailDomain}`;
+  const email = `anonymous+${guestToken}@tap-link.uncertain-systems`;
 
   const { data, error } = await supabase
     .from("organization_guest_users")
@@ -36,15 +25,14 @@ export async function createAnonymousTapGuest(
       created_by_user_id: input.createdByUserId,
       created_by_api_key_id: input.createdByApiKeyId || null,
       metadata: {
-        type: guestType,
-        ...(isUuid(input.workspaceId) ? { workspace_id: input.workspaceId } : {}),
+        type: "anonymous_tap_link",
       },
     })
     .select("id")
     .single();
 
   if (error || !data) {
-    throw new Error(error?.message || "Failed to create anonymous TAP participant");
+    throw new Error(error?.message || "Failed to create anonymous verification participant");
   }
 
   return { id: data.id };

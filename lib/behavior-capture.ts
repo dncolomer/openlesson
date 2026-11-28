@@ -1,4 +1,4 @@
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 
 export const BEHAVIOR_SCHEMA = "behavior-v0" as const;
 export const BEHAVIOR_TOOL_NAME = "behavior";

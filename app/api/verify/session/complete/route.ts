@@ -17,9 +17,7 @@ import {
   TAP_PRACTICE_DURATION_SECONDS,
 } from "@/lib/verify-session/verify-session-practice";
 import {
-  CALIBRATE_SESSIONS_TABLE,
   insertGuestSession,
-  storedCalibrateVerifyWrite,
   updateGuestSession,
 } from "@/lib/guest-session-tables";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
@@ -31,14 +29,12 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const privateToken = body.privateToken ? String(body.privateToken) : "";
-    const workspaceId = body.workspaceId ? String(body.workspaceId) : "";
     const transcript = Array.isArray(body.transcript) ? body.transcript : [];
     const durationSeconds = Number(body.durationSeconds || 0);
     const practice = isTapPracticeRequest(body.practice);
     const requestedDurationSeconds = practice
       ? TAP_PRACTICE_DURATION_SECONDS
       : Number(body.requestedDurationSeconds || 0);
-    const blockId = body.blockId ? String(body.blockId) : null;
     const focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const tapSessionId = body.tapSessionId ? String(body.tapSessionId) : "";
     const sessionQuality =
@@ -50,9 +46,7 @@ export async function POST(req: NextRequest) {
 
     const access = await resolveTapSessionAccess({
       privateToken,
-      workspaceId,
       tapSessionId,
-      blockId,
       focusSessionId,
       entryQueryParams: entryQueryParamsFromBody(body as Record<string, unknown>),
     });
@@ -80,22 +74,18 @@ export async function POST(req: NextRequest) {
       // Stamp every existing session PoW row in metadata (exportable, no new column).
       await flagTapSessionProofOfWorkImpure(
         access.supabase,
-        access.workspaceId,
         resolvedTapSessionId,
       );
     }
     if (practice) {
       await flagTapSessionProofOfWorkPractice(
         access.supabase,
-        access.workspaceId,
         resolvedTapSessionId,
       );
     }
 
     const transcriptPayload = buildTapTranscriptPayload({
       tapSessionId: resolvedTapSessionId,
-      workspaceId: access.workspaceId,
-      blockId: blockId || access.blockId,
       focusSessionId: focusSessionId || access.focusSessionId,
       transcript: transcript.map((entry: { role?: string; text?: string; content?: string; at?: string }) => ({
         role: String(entry.role || "unknown"),
@@ -120,11 +110,9 @@ export async function POST(req: NextRequest) {
       practice,
     );
     await uploadWorkspaceProofOfWork(access.supabase, auth, workspace, {
-      workspaceId: access.workspaceId,
       type: "tool",
       mime_type: "application/json",
       data: Buffer.from(transcriptJson, "utf8").toString("base64"),
-      block_id: blockId || access.blockId,
       session_id: tapProofSessionId(access, focusSessionId),
       file_name: `tap-transcript-${resolvedTapSessionId}.json`,
       timestamp_ms: Date.now(),
@@ -138,7 +126,7 @@ export async function POST(req: NextRequest) {
               ? "complete_impure"
               : "complete",
       metadata: stampSourceLinkMetadata(transcriptMetadataBase, {
-        kind: access.sessionTable.includes("calibrate") ? "calibrate" : "verify",
+        kind: "verify",
         linkId: resolvedTapSessionId,
       }),
     });
@@ -158,34 +146,27 @@ export async function POST(req: NextRequest) {
       completed_at: completedAt,
     };
 
-    const write = storedCalibrateVerifyWrite(
-      access.sessionTable === CALIBRATE_SESSIONS_TABLE ? "calibrate" : "verify",
-    );
     const written = access.existingSession
       ? await updateGuestSession(
           access.supabase,
-          access.sessionTable,
           resolvedTapSessionId,
           sessionPayload,
           "id, status, guest_link",
         )
       : await insertGuestSession(
           access.supabase,
-          access.sessionTable,
           {
-            workspace_id: access.workspaceId || null,
             user_id: access.guestUserId ? access.workspaceOwnerUserId : access.userId,
             guest_user_id: access.guestUserId,
             organization_id: access.organizationId,
             duration_seconds: durationSeconds,
             requested_duration_seconds: resolvedRequestedDuration,
-            block_id: blockId || access.blockId,
             session_id: tapProofSessionId(access, focusSessionId),
             status: "completed",
             completed_at: completedAt,
             private_token_hash: privateToken ? hashPrivateToken(privateToken) : null,
-            interaction_kind: write.interaction_kind,
-            session_shell: write.session_shell,
+            interaction_kind: "verify",
+            session_shell: "dialog",
           },
           "id, status, guest_link",
         );
@@ -206,7 +187,6 @@ export async function POST(req: NextRequest) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             event: "tap_session.completed",
-            workspace_id: access.workspaceId,
             tap_session_id: resolvedTapSessionId,
             guest_user_id: access.guestUserId,
             assigned_user_id: access.assignedUserId,
@@ -224,7 +204,6 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({
-      workspaceId: access.workspaceId,
       tapSession: row,
       postSession: access.postSession,
       redirectUrl: access.redirectUrl,

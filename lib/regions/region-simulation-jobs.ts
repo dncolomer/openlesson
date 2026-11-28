@@ -466,7 +466,6 @@ async function persistExplorationItem(
   const walk = await walkExploration(plan, job.plan.kind, job.plan.strategies, flow);
   await persistRegionSimulationSample({
     ownerUserId: job.owner_user_id,
-    workspaceId: flow?.workspaceId,
     flowKind: flowKindFor(job.plan.kind),
     flowId: plan.flowId,
     runId: simulationSampleRunId(plan),
@@ -493,7 +492,6 @@ async function persistAiUseSample(job: RegionSimulationJobRow, checkpoint: AiUse
   const sequence = checkpoint.sequence;
   await persistRegionSimulationSample({
     ownerUserId: job.owner_user_id,
-    workspaceId: flow?.workspaceId,
     flowKind: flowKindFor(job.plan.kind),
     flowId: flow?.id || "",
     runId: checkpoint.run_id,

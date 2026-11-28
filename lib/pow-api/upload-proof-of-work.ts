@@ -14,11 +14,7 @@ import {
 } from "@/lib/usage-enforcement";
 import type { ErrorCode } from "./types";
 import { uploadOrgScopedXaiFile } from "@/lib/organization/org-xai-files";
-import { isProofWorkspaceId } from "./billing-scope";
-
-function isUuid(value: string | null | undefined): value is string {
-  return isProofWorkspaceId(value);
-}
+import { isUuid } from "@/lib/domain/types";
 
 function formatDbError(context: string, error: { message?: string; code?: string; details?: string; hint?: string } | null) {
   if (!error) return context;
@@ -83,11 +79,9 @@ export interface UploadWorkspaceProofOfWorkWorkspace {
 }
 
 export interface UploadWorkspaceProofOfWorkInput {
-  workspaceId?: string | null;
   type: string;
   mime_type: string;
   data: string;
-  block_id?: string | null;
   session_id?: string | null;
   file_name?: string;
   timestamp_ms?: number;
@@ -105,8 +99,6 @@ export interface UploadWorkspaceProofOfWorkInput {
 
 export type UploadWorkspaceProofOfWorkResult = {
   proof_of_work: Record<string, unknown> & {
-    workspace_id: string | null;
-    block_id: string | null;
     type: string;
     tool_name?: string | null;
     tool_action?: string | null;
@@ -140,11 +132,6 @@ export async function uploadWorkspaceProofOfWork(
   const powModelVersion = schema.pow_model_version;
 
   const fileBytes = Buffer.from(base64, "base64");
-  const storedWorkspaceId = isUuid(input.workspaceId)
-    ? input.workspaceId
-    : isUuid(workspace.id)
-      ? workspace.id
-      : null;
 
   const billingUserId = workspace.user_id || auth.user_id;
   if (!billingUserId) {
@@ -193,7 +180,6 @@ export async function uploadWorkspaceProofOfWork(
     organizationId,
     collectionFields: {
       ...(organizationId ? { organization_id: organizationId } : {}),
-      ...(storedWorkspaceId ? { workspace_id: storedWorkspaceId } : {}),
       proof_of_work_type: evidenceType,
       ...(participantUserId ? { user_id: participantUserId } : {}),
     },
@@ -243,8 +229,6 @@ export async function uploadWorkspaceProofOfWork(
 
   const proof_of_work = {
     ...row,
-    workspace_id: row.workspace_id ?? null,
-    block_id: row.block_id ?? null,
     type: row.proof_of_work_type,
   };
 

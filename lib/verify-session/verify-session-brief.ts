@@ -130,7 +130,7 @@ export function buildTapScoreSessionUrl(
   privateToken: string,
   interactionKind?: string | null,
 ) {
-  return buildGuestLinkUrl(baseUrl, "tap", privateToken, interactionKind);
+  return buildGuestLinkUrl(baseUrl, "verify", privateToken, interactionKind);
 }
 
 export function listenerStyle(_mode: TapScoreMode) {

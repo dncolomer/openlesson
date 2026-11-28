@@ -143,7 +143,6 @@ const PROTOCOL_WRITE_PROPERTIES = {
     },
     additionalProperties: false,
   },
-  workspace_id: { type: "string" },
 } as const;
 
 const CUSTOM_STRATEGY_SCHEMA = {
@@ -294,7 +293,6 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         file_name: { type: "string" },
         mime_type: { type: "string" },
         data: { type: "string", description: "Base64 file bytes." },
-        workspace_id: { type: "string" },
       },
       required: ["data"],
       additionalProperties: false,

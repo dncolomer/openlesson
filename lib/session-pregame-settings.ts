@@ -6,11 +6,11 @@ import {
   clampIleSessionChapterCount,
   clampIleSessionInsightGoal,
   ILE_SESSION_INSIGHT_GOAL_DEFAULT,
-} from "@/lib/learn-canvas-session";
+} from "@/lib/work-canvas-session";
 import {
   ILE_GATHER_MAX_PER_SESSION,
   clampIleGatherMaxPerSession,
-} from "@/lib/learn-gather-resources";
+} from "@/lib/session-gather-resources";
 import {
   ILE_CANVAS_TIMER_SECONDS_CEILING,
   ILE_CANVAS_TIMER_SECONDS_DEFAULT,
@@ -20,7 +20,7 @@ import {
   ILE_POW_EXPENSE_DEFAULT,
   clampIlePowExpense,
   type IlePowExpenseLevel,
-} from "@/lib/learn-pow-spend";
+} from "@/lib/session-pow-spend";
 import {
   ILE_SILENCE_LOCK_MINUTES_DEFAULT,
   clampIleSilenceLockMinutes,

@@ -14,8 +14,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const privateToken = body.privateToken ? String(body.privateToken) : "";
-    const workspaceId = body.workspaceId ? String(body.workspaceId) : "";
-    const blockId = body.blockId ? String(body.blockId) : null;
     const focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const minutes = Math.max(1, Number(body.minutes || 15));
     const tapSessionId = body.tapSessionId ? String(body.tapSessionId) : "";
@@ -30,9 +28,7 @@ export async function POST(req: NextRequest) {
 
     const access = await resolveTapSessionAccess({
       privateToken,
-      workspaceId,
       tapSessionId,
-      blockId,
       focusSessionId,
       entryQueryParams: entryQueryParamsFromBody(body as Record<string, unknown>),
     });
@@ -40,7 +36,7 @@ export async function POST(req: NextRequest) {
       return jsonError(access.status, access.error);
     }
 
-    const focusNodeIds = blockId ? [blockId] : access.blockId ? [access.blockId] : [];
+    const focusNodeIds: string[] = [];
     const resolvedFocusSessionId = focusSessionId || access.focusSessionId;
     // Brief as workspace owner for guest/assigned private links.
     const { brief } = await loadTapScoreBriefForAccess(

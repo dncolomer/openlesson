@@ -11,10 +11,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
 import { resolveTapSessionAccess } from "@/lib/verify-session/verify-session-auth";
 import { entryQueryParamsFromBody, type EntryQueryParams } from "@/lib/guest-link-access";
-import {
-  loadBillingWorkspaceForProof,
-  isProofWorkspaceId,
-} from "@/lib/pow-api/billing-scope";
+import { loadBillingWorkspaceForProof } from "@/lib/pow-api/billing-scope";
 import type { AuthContext } from "@/lib/pow-api/types";
 import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-proof-of-work";
 import type { FlowKind } from "@/lib/flow-embedding";
@@ -29,7 +26,6 @@ export type SessionProofAccess = {
   billingUserId: string;
   ownerUserId: string;
   workspace: UploadWorkspaceProofOfWorkWorkspace;
-  workspaceId: string | null;
   sessionId: string | null;
   tapSessionId: string | null;
   flowKind: SessionProofFlowKind | null;
@@ -41,9 +37,6 @@ export type SessionProofAccess = {
 
 export type SessionProofAccessInput = {
   sessionId?: string | null;
-  workspaceId?: string | null;
-  solveToken?: string | null;
-  ileToken?: string | null;
   privateToken?: string | null;
   tapSessionId?: string | null;
   entryQueryParams?: EntryQueryParams | null;
@@ -78,24 +71,20 @@ function metaRecord(value: unknown): Record<string, unknown> {
 function flowIdsFromSession(row: Record<string, unknown> | null | undefined): {
   flowKind: SessionProofFlowKind | null;
   flowId: string | null;
-  workspaceId: string | null;
   identity: string | null;
 } {
   if (!row) {
-    return { flowKind: null, flowId: null, workspaceId: null, identity: null };
+    return { flowKind: null, flowId: null, identity: null };
   }
   const meta = metaRecord(row.metadata);
   const verifyFlowId = text(
     row.verify_flow_id ?? row.verifyFlowId ?? meta.verify_flow_id ?? meta.verifyFlowId,
   );
-  const workspaceId =
-    text(row.workspace_id ?? meta.workspace_id ?? meta.workspaceId) || null;
   const identity = text(row.identity ?? meta.identity) || null;
-  if (verifyFlowId) return { flowKind: "verify", flowId: verifyFlowId, workspaceId, identity };
+  if (verifyFlowId) return { flowKind: "verify", flowId: verifyFlowId, identity };
   const kind = text(row.kind);
-  if (kind === "verify") return { flowKind: "verify", flowId: null, workspaceId, identity };
-  if (kind === "learn") return { flowKind: "learn", flowId: null, workspaceId, identity };
-  return { flowKind: workspaceId ? "learn" : null, flowId: null, workspaceId, identity };
+  if (kind === "verify") return { flowKind: "verify", flowId: null, identity };
+  return { flowKind: null, flowId: null, identity };
 }
 
 async function ownerUserIdForFlow(input: {
@@ -111,9 +100,6 @@ async function ownerUserIdForFlow(input: {
 export function sessionProofAccessFromBody(body: Record<string, unknown>): SessionProofAccessInput {
   return {
     sessionId: text(body.sessionId ?? body.session_id) || null,
-    workspaceId: text(body.workspaceId ?? body.workspace_id) || null,
-    solveToken: text(body.solveToken ?? body.solve_token) || null,
-    ileToken: text(body.ileToken ?? body.ile_token) || null,
     privateToken: text(body.privateToken ?? body.private_token) || null,
     tapSessionId: text(body.tapSessionId ?? body.tap_session_id) || null,
     entryQueryParams: entryQueryParamsFromBody(body),
@@ -126,23 +112,19 @@ export async function requireSessionProofAccess(
   const sessionId = text(input.sessionId) || null;
   const tapSessionId = text(input.tapSessionId) || null;
   const privateToken = text(input.privateToken);
-  const requestedWorkspaceId = text(input.workspaceId);
   const entryQueryParams = input.entryQueryParams ?? {};
 
   if (privateToken || tapSessionId) {
     const access = await resolveTapSessionAccess({
       privateToken: privateToken || undefined,
-      workspaceId: requestedWorkspaceId || undefined,
       tapSessionId: tapSessionId || undefined,
       entryQueryParams,
     });
     if ("error" in access) return jsonError(access.status, access.error);
-    const workspaceId = isProofWorkspaceId(access.workspaceId) ? access.workspaceId : null;
     const ownerUserId = text(access.workspaceOwnerUserId);
     const billingUserId = ownerUserId || text(access.userId);
-    if (!billingUserId) return jsonError(500, "Workspace owner is missing");
+    if (!billingUserId) return jsonError(500, "Session owner is missing");
     const workspace = await loadBillingWorkspaceForProof(access.supabase, {
-      workspaceId,
       ownerUserId,
       organizationId: access.organizationId,
     });
@@ -159,7 +141,6 @@ export async function requireSessionProofAccess(
       billingUserId,
       ownerUserId: ownerUserId || billingUserId,
       workspace: { ...workspace, user_id: workspace.user_id || ownerUserId },
-      workspaceId,
       sessionId: text(access.focusSessionId) || sessionId,
       tapSessionId: text(access.tapSessionId) || tapSessionId,
       flowKind: "verify",
@@ -189,10 +170,7 @@ export async function requireSessionProofAccess(
 
   const row = session as unknown as Record<string, unknown>;
   const flows = flowIdsFromSession(row);
-  const workspaceId =
-    (isProofWorkspaceId(requestedWorkspaceId) ? requestedWorkspaceId : null) || flows.workspaceId;
   const workspace = await loadBillingWorkspaceForProof(admin, {
-    workspaceId,
     ownerUserId: text(row.user_id) || user.id,
     organizationId: text(row.organization_id) || null,
   });
@@ -226,7 +204,6 @@ export async function requireSessionProofAccess(
     billingUserId: user.id,
     ownerUserId,
     workspace: { ...workspace, user_id: workspace.user_id || ownerUserId },
-    workspaceId,
     sessionId,
     tapSessionId: null,
     flowKind: flows.flowKind,

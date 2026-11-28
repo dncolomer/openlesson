@@ -34,7 +34,6 @@ import {
   parseFlowUnsysSeed,
   studentModelFromFlowSeed,
 } from "@/lib/flow-unsys-seed";
-import { parseWorkspaceKind } from "@/lib/workspace-kind";
 import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import { FlowPublishReview } from "@/components/product-flow/flow-publish-review";
 import {
@@ -52,9 +51,7 @@ function read(rel: string): string {
 }
 
 describe("product flow owner_user_id", () => {
-  it("maps historical workspace kind aliases for reads", () => {
-    expect(parseWorkspaceKind("knowledge_region")).toBe("standard");
-    expect(parseWorkspaceKind("calibration")).toBe("standard");
+  it("uses Protocol labels", () => {
     expect(productFlowKindLabel()).toBe("Protocol");
     expect(productFlowOwnerTitle()).toBe("Protocols");
     expect(productFlowEmbeddingKind()).toBe("verify");
@@ -286,7 +283,7 @@ describe("product flow owner_user_id", () => {
     const review = read("components/product-flow/flow-publish-review.tsx");
     expect(review).toContain("data-flow-publish-unsys");
     expect(review).toContain("data-flow-publish-review");
-    expect(review).toContain("WorkspaceUnsysSeedGraph");
+    expect(review).toContain("ProtocolUnsysSeedGraph");
     expect(review).toContain("FlowOpeningCanvasPreview");
     expect(step).toContain('data-flow-unsys-reset=""');
     expect(step).toContain('data-flow-unsys-prompt=""');
@@ -298,8 +295,8 @@ describe("product flow owner_user_id", () => {
     expect(step).not.toContain('data-flow-unsys-import=""');
     expect(step).not.toContain('data-flow-unsys-generate=""');
     expect(step).toContain("FLOW_UNSYS_SEED_PATH");
-    expect(step).toContain("WorkspaceUnsysSeedGraph");
-    expect(step).toContain("WorkspaceUnsysSeedInspector");
+    expect(step).toContain("ProtocolUnsysSeedGraph");
+    expect(step).toContain("ProtocolUnsysSeedInspector");
     expect(step).toContain("showFieldHints");
     expect(step).toContain("fillViewport");
     expect(wizard).toContain("fillViewport");
@@ -314,11 +311,11 @@ describe("product flow owner_user_id", () => {
     expect(FLOW_UNSYS_EXPLAINER.reset.toLowerCase()).toContain("reset");
     expect(FLOW_UNSYS_EXPLAINER.question.toLowerCase()).toContain("question");
     expect(FLOW_UNSYS_EXPLAINER.observation.toLowerCase()).toContain("observation");
-    const graph = read("components/WorkspaceUnsysSeedGraph.tsx");
+    const graph = read("components/ProtocolUnsysSeedGraph.tsx");
     expect(graph).toContain("{branch.title}");
     expect(graph).not.toContain("branch.question");
     expect(graph).not.toContain("branch.observation");
-    const inspector = read("components/WorkspaceUnsysSeedInspector.tsx");
+    const inspector = read("components/ProtocolUnsysSeedInspector.tsx");
     expect(inspector).toContain("data-author-unsys-branch-question");
     expect(inspector).toContain("data-author-unsys-branch-observation");
     expect(page).toContain("FlowUnsysModelStep");

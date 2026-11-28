@@ -449,8 +449,6 @@ export function removeExerciseThought(
 /** Observation stash trace (deliberate or auto). */
 export function buildExerciseStashTracePayload(input: {
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   thought: ExerciseThought;
   auto?: boolean;
@@ -459,8 +457,6 @@ export function buildExerciseStashTracePayload(input: {
     traceType: "system1",
     action: input.auto ? "auto_stash" : "pause_finalize",
     tapSessionId: input.tapSessionId,
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
     focusSessionId: input.focusSessionId,
     thoughtId: input.thought.id,
     chainId: input.thought.chainId,
@@ -472,8 +468,6 @@ export function buildExerciseStashTracePayload(input: {
 /** Action submit/promote onto the submission stack. */
 export function buildExerciseSubmitTracePayload(input: {
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   thought: ExerciseThought;
 }): TapThoughtTracePayload {
@@ -481,8 +475,6 @@ export function buildExerciseSubmitTracePayload(input: {
     traceType: "system2",
     action: "send",
     tapSessionId: input.tapSessionId,
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
     focusSessionId: input.focusSessionId,
     thoughtId: input.thought.id,
     chainId: input.thought.chainId,
@@ -494,8 +486,6 @@ export function buildExerciseSubmitTracePayload(input: {
 /** Action remove from submission stack (undo dimension). */
 export function buildExerciseRemoveTracePayload(input: {
   tapSessionId: string;
-  workspaceId: string;
-  blockId?: string | null;
   focusSessionId?: string | null;
   thought: ExerciseThought;
   timestampMs?: number;
@@ -504,8 +494,6 @@ export function buildExerciseRemoveTracePayload(input: {
     traceType: "system2",
     action: "remove",
     tapSessionId: input.tapSessionId,
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
     focusSessionId: input.focusSessionId,
     thoughtId: input.thought.id,
     chainId: input.thought.chainId,

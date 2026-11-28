@@ -46,7 +46,6 @@ export type KnowledgeRegionDetailsSample = {
   pointKind: KnowledgeRegionPointKind;
   flow_id: string | null;
   run_id: string | null;
-  workspace_id: string | null;
   source: string | null;
   clusterId: string | null;
   strategyId: ExplorationStrategyId | null;
@@ -60,7 +59,6 @@ export type KnowledgeRegionDetails = {
   description: string | null;
   createdAt: string;
   subjectCount: number;
-  workspaceId: string;
   flows: Array<{ id: string; name: string }>;
   strategies: Array<{ id: string; name: string }>;
   samplesPerStrategy: number;
@@ -170,7 +168,6 @@ function asEmbeddingRow(row: DataStudioEmbeddingRow | Record<string, unknown>): 
   const vector = numbers(row.vector);
   return {
     id,
-    workspace_id: text(row.workspace_id) || null,
     owner_user_id: text(row.owner_user_id) || null,
     flow_kind: text(row.flow_kind) || null,
     flow_id: text(row.flow_id) || null,
@@ -352,7 +349,6 @@ export function presentKnowledgeRegionDetails(input: {
       }),
       flow_id: embedding.flow_id ?? null,
       run_id: embedding.run_id ?? null,
-      workspace_id: embedding.workspace_id ?? null,
       source: embedding.source ?? null,
       clusterId: cluster?.id ?? null,
       strategyId: cluster?.strategyId ?? null,
@@ -469,7 +465,6 @@ export function presentKnowledgeRegionDetails(input: {
     description,
     createdAt: text(input.parent.created_at),
     subjectCount: Number.isFinite(subjectCount) ? subjectCount : samples.length,
-    workspaceId: text(input.parent.workspace_id),
     flows,
     strategies,
     samplesPerStrategy,

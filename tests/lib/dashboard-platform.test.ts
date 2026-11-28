@@ -26,7 +26,6 @@ import {
 import { USE_CASES } from "@/lib/marketing/use-cases";
 import {
   DASHBOARD_FLOWS_PAGE_SIZE,
-  dashboardWorkspaceCounts,
   paginateDashboardFlows,
   presentDashboardRecentFlow,
   truncateDashboardFlowName,
@@ -186,26 +185,10 @@ describe("dashboard nav", () => {
 });
 
 describe("dashboard home summaries", () => {
-  it("counts workspaces by product shell", () => {
-    const counts = dashboardWorkspaceCounts([
-      { workspace_kind: "standard" },
-      {},
-      { workspace_kind: "knowledge_region" },
-      { workspace_kind: "calibration" },
-    ]);
-    expect(counts).toEqual({
-      learning: 4,
-      verification: 0,
-      calibration: 0,
-      total: 4,
-    });
-  });
-
   it("presents protocol rows, not workspaces", () => {
     const verify = presentDashboardRecentFlow({
       id: "vf1",
       title: "Linear maps",
-      workspaceId: "ws1",
       workspaceTitle: "Algebra",
       createdAt: "2026-04-01T00:00:00.000Z",
       publicToken: "tok",
@@ -228,7 +211,6 @@ describe("dashboard home summaries", () => {
     const leftover = presentDashboardRecentFlow({
       id: "cf1",
       title: "Priors",
-      workspaceId: "ws2",
       publicToken: "ctok",
       questionCount: ["a", "b"],
     });
@@ -263,7 +245,7 @@ describe("dashboard home summaries", () => {
     );
     expect(DASHBOARD_FLOW_NAME_MAX).toBe(40);
     expect(DASHBOARD_FLOW_TOPIC_MAX).toBe(48);
-    expect(presentDashboardRecentFlow({ id: "", workspaceId: "ws" })).toBeNull();
+    expect(presentDashboardRecentFlow({ id: "" })).toBeNull();
     const ownerScoped = presentDashboardRecentFlow({
       id: "vf-owner",
       title: "Owned",
@@ -271,7 +253,6 @@ describe("dashboard home summaries", () => {
     });
     expect(ownerScoped?.id).toBe("vf-owner");
     expect(ownerScoped?.publicPath).toBe("/v/otok");
-    expect(ownerScoped?.workspaceId).toBe("");
   });
 
   it("sorts flows by recency and counts questions from arrays or JSON", () => {
@@ -281,7 +262,6 @@ describe("dashboard home summaries", () => {
           id: "a",
           name: "A",
           title: "A",
-          workspaceId: "w",
           workspaceTitle: "W",
           createdAt: "2026-01-01T00:00:00.000Z",
           publicPath: "/v/a",
@@ -294,7 +274,6 @@ describe("dashboard home summaries", () => {
           id: "b",
           name: "B",
           title: "B",
-          workspaceId: "w",
           workspaceTitle: "W",
           createdAt: "2026-05-01T00:00:00.000Z",
           publicPath: "/v/b",
@@ -311,7 +290,6 @@ describe("dashboard home summaries", () => {
       id: `proto-${i}`,
       name: `S${i}`,
       title: `S${i}`,
-      workspaceId: "w",
       workspaceTitle: "W",
       createdAt: `2026-11-${String((i % 28) + 1).padStart(2, "0")}T00:00:00.000Z`,
       publicPath: `/v/${i}`,
@@ -324,7 +302,6 @@ describe("dashboard home summaries", () => {
       id: "verify-old",
       name: "Limits",
       title: "Limits",
-      workspaceId: "w",
       workspaceTitle: "W",
       createdAt: "2026-10-01T00:00:00.000Z",
       publicPath: "/v/old",
@@ -728,10 +705,10 @@ describe("dashboard platform surface", () => {
     expect(enMessages.integrationAccess.skillDescription.toLowerCase()).not.toContain(
       "learning map",
     );
-    expect(enMessages.integrationAccess.workspaceLevelNote.toLowerCase()).not.toContain(
+    expect(enMessages.integrationAccess.protocolApiNote.toLowerCase()).not.toContain(
       "workspace",
     );
-    expect(enMessages.integrationAccess.workspaceLevelNote.toLowerCase()).not.toContain(
+    expect(enMessages.integrationAccess.protocolApiNote.toLowerCase()).not.toContain(
       "learning map",
     );
     expect(enMessages.integrationAccess.mcpWorkspaceHint.toLowerCase()).not.toContain(

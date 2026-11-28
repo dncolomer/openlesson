@@ -27,7 +27,6 @@ const FLOW_EMBEDDING_GLOBAL = "__openlessonFlowEmbeddingStore";
 
 export type StoredFlowEmbedding = {
   id: string;
-  workspace_id: string;
   owner_user_id?: string;
   flow_kind: FlowKind;
   flow_id: string | null;
@@ -45,7 +44,6 @@ export type StoredFlowEmbedding = {
 };
 
 export type PersistFlowEmbeddingInput = {
-  workspaceId?: string;
   ownerUserId?: string;
   flowKind: FlowKind | string;
   flowId?: string | null;
@@ -127,7 +125,6 @@ function mapRow(row: Record<string, unknown>): StoredFlowEmbedding | null {
   const kind = raw.flowKind;
   return {
     id: String(row.id),
-    workspace_id: String(row.workspace_id || ""),
     owner_user_id: row.owner_user_id ? String(row.owner_user_id) : "",
     flow_kind: kind,
     flow_id: row.flow_id ? String(row.flow_id) : null,
@@ -178,9 +175,8 @@ export function presentFlowEmbedding(row: StoredFlowEmbedding): StoredFlowEmbedd
 export async function persistCompletedFlowEmbedding(
   input: PersistFlowEmbeddingInput,
 ): Promise<StoredFlowEmbedding> {
-  const workspaceId = text(input.workspaceId);
   const ownerUserId = text(input.ownerUserId);
-  if (!workspaceId && !ownerUserId) throw new Error("owner_user_id is required");
+  if (!ownerUserId) throw new Error("owner_user_id is required");
   const recovered = recoverFlowEmbeddingRaw(input.raw);
   const raw = recovered
     ? recovered
@@ -194,7 +190,6 @@ export async function persistCompletedFlowEmbedding(
   const encoded = await requestFlowcfgEmbeddings(raw);
   const stored: StoredFlowEmbedding = {
     id: text(input.id) || makeId(),
-    workspace_id: workspaceId,
     owner_user_id: ownerUserId,
     flow_kind: raw.flowKind,
     flow_id: text(input.flowId) || null,
@@ -291,18 +286,6 @@ export async function persistCompletedFlowEmbedding(
   return stored;
 }
 
-export async function listFlowEmbeddings(input: {
-  workspaceId: string;
-  flowKind?: FlowKind | string | null;
-  flowId?: string | null;
-}): Promise<StoredFlowEmbedding[]> {
-  return listFlowEmbeddingsForWorkspaces({
-    workspaceIds: [input.workspaceId],
-    flowKind: input.flowKind,
-    flowId: input.flowId,
-  });
-}
-
 export async function listFlowEmbeddingsForOwner(input: {
   ownerUserId: string;
   flowKind?: FlowKind | string | null;
@@ -340,54 +323,14 @@ export async function listFlowEmbeddingsForOwner(input: {
     .filter((row): row is StoredFlowEmbedding => row !== null);
 }
 
-export async function listFlowEmbeddingsForWorkspaces(input: {
-  workspaceIds: readonly string[];
-  flowKind?: FlowKind | string | null;
-  flowId?: string | null;
-}): Promise<StoredFlowEmbedding[]> {
-  const workspaceIds = input.workspaceIds.map((id) => text(id)).filter(Boolean);
-  if (workspaceIds.length === 0) return [];
-  const flowKind = text(input.flowKind);
-  const flowId = text(input.flowId);
-  const allow = new Set(workspaceIds);
-  if ((await resolveBackend()) === "memory") {
-    return storeGlobal()
-      .memory.filter((row) => {
-        if (!allow.has(row.workspace_id)) return false;
-        if (flowKind && row.flow_kind !== flowKind) return false;
-        if (flowId && row.flow_id !== flowId) return false;
-        return true;
-      })
-      .map(presentFlowEmbedding)
-      .filter((row): row is StoredFlowEmbedding => row !== null);
-  }
-  const supabase = createAdminClient();
-  if (!flowId) return [];
-  let query = supabase
-    .from("session_embeddings")
-    .select("*")
-    .eq("flow_id", flowId)
-    .order("created_at", { ascending: false });
-  if (flowKind) query = query.eq("flow_kind", flowKind);
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  return (data || [])
-    .map((row) => mapRow(row as Record<string, unknown>))
-    .filter((row): row is StoredFlowEmbedding => !!row)
-    .map(presentFlowEmbedding)
-    .filter((row): row is StoredFlowEmbedding => row !== null);
-}
-
 export async function getFlowEmbedding(input: {
-  workspaceId: string;
   embeddingId: string;
 }): Promise<StoredFlowEmbedding | null> {
-  const workspaceId = text(input.workspaceId);
   const embeddingId = text(input.embeddingId);
   if (!embeddingId) return null;
   if ((await resolveBackend()) === "memory") {
     const row = storeGlobal().memory.find(
-      (item) => (!workspaceId || item.workspace_id === workspaceId) && item.id === embeddingId,
+      (item) => item.id === embeddingId,
     );
     return row ? presentFlowEmbedding(row) : null;
   }

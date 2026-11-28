@@ -326,7 +326,7 @@
   "integrationAccess": {
     "quickStartTitle": "Kết nối nhanh",
     "quickStartSubtitle": "Sao chép những gì agent cần — skill.md, MCP với Bearer API key hoặc MCP với OAuth.",
-    "workspaceLevelNote": "Khóa API và endpoint MCP được quản lý tại đây. Agent tạo và chỉnh sửa knowledge verification protocols và knowledge regions qua Protocol API và Knowledge Regions API.",
+    "protocolApiNote": "Khóa API và endpoint MCP được quản lý tại đây. Agent tạo và chỉnh sửa knowledge verification protocols và knowledge regions qua Protocol API và Knowledge Regions API.",
     "copied": "Đã sao chép!",
     "skillTitle": "skill.md",
     "skillDescription": "Protocol and knowledge-region MCP reference for agents that load a skill file. Create, list, update, and delete knowledge verification protocols and knowledge regions.",

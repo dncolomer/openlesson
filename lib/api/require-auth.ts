@@ -6,7 +6,7 @@ import { requireProductAccess } from "@/lib/api/product-access";
 import {
   cookieUserPrincipal,
   type WorkspacePrincipal,
-} from "@/lib/workspace-access-policy";
+} from "@/lib/request-access-policy";
 
 export type AuthenticatedRequest =
   | {

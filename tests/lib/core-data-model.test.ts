@@ -2,17 +2,12 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  calibrateResultFromLegacyEvents,
   EMBEDDING_MODELS_V1,
   embeddingModelIdForFamily,
   FLOW_EMBEDDING_ALGORITHM_V1,
-  isMapLearnSession,
-  isSolveSession,
   parseSessionKind,
   parseSessionResult,
-  parseSoundingClassification,
   SESSION_KINDS,
-  solveFlowIdFromSession,
   VERIFY_EMBEDDING_MODEL_ID,
 } from "@/lib/core-data-model";
 
@@ -26,19 +21,10 @@ describe("core data model contract", () => {
     );
     expect(embeddingModelIdForFamily("verify")).toBe(VERIFY_EMBEDDING_MODEL_ID);
     expect(VERIFY_EMBEDDING_MODEL_ID).toBe("verify-flowcfg-v1-d96");
-    expect(SESSION_KINDS).toEqual(["learn", "verify"]);
+    expect(SESSION_KINDS).toEqual(["verify"]);
   });
 
-  it("parses Learn and Verify session results", () => {
-    expect(
-      parseSessionResult({
-        kind: "learn",
-        projectedPolicy: { sequence: ["r1", "root"], steps: 2, excess: 0, distance: 0 },
-      }),
-    ).toEqual({
-      kind: "learn",
-      projectedPolicy: { sequence: ["r1", "root"], steps: 2, excess: 0, distance: 0 },
-    });
+  it("parses Verify session results and rejects retired kinds", () => {
     expect(
       parseSessionResult({
         kind: "verify",
@@ -46,55 +32,12 @@ describe("core data model contract", () => {
         knowledgeRegionId: "region-1",
       })?.kind,
     ).toBe("verify");
-    expect(
-      parseSessionResult({
-        kind: "calibrate",
-        uncertainQuestionIds: ["q1"],
-      }),
-    ).toBeNull();
+    expect(parseSessionResult({ kind: "learn" })).toBeNull();
+    expect(parseSessionResult({ kind: "calibrate" })).toBeNull();
     expect(parseSessionResult({ kind: "solve" })).toBeNull();
+    expect(parseSessionKind("learn")).toBeNull();
     expect(parseSessionKind("solve")).toBeNull();
     expect(parseSessionKind("verify")).toBe("verify");
-    expect(isSolveSession({ kind: "solve", solve_flow_id: "sf1" })).toBe(true);
-    expect(isMapLearnSession({ kind: "learn" })).toBe(true);
-    expect(isMapLearnSession({ kind: "verify" })).toBe(false);
-    expect(isSolveSession({ kind: "learn" })).toBe(false);
-    expect(solveFlowIdFromSession({ solve_flow_id: "sf1" })).toBe("sf1");
-    expect(solveFlowIdFromSession({ kind: "learn" })).toBeNull();
-  });
-
-  it("promotes staging sounding JSON strings into a Calibrate result", () => {
-    const events = [
-      {
-        type: "sounding",
-        source: "typed",
-        questionId: "unranked",
-        text: JSON.stringify({
-          sounding: true,
-          sounding_band: "unranked",
-          sounding_coverage_depth: 0,
-          sounding_reliability: "low",
-          sounding_false_coverage: false,
-          sounding_persistent_territories: [],
-          sounding_taps: [
-            { stillIds: ["a", "b"], tappedIds: ["a"] },
-          ],
-          sounding_proof_still: "a",
-          sounding_proof_choice: "cant-tell",
-          sounding_proof_transcript: null,
-        }),
-      },
-    ];
-    const result = calibrateResultFromLegacyEvents(events);
-    expect(result?.kind).toBe("calibrate");
-    expect(result?.uncertainQuestionIds).toEqual(["a"]);
-    expect(result?.trustedQuestionIds).toEqual(["b"]);
-    expect(result?.classification.band).toBe("unranked");
-    expect(result?.expertProof?.choice).toBe("cant-tell");
-  });
-
-  it("rejects an unknown sounding band", () => {
-    expect(parseSoundingClassification({ band: "expert" })).toBeNull();
   });
 
   it("keeps the contract document next to the types", () => {

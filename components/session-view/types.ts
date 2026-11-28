@@ -1,5 +1,5 @@
 import type { AestheticPackage } from "@/lib/aesthetics";
-import type { IleSessionMode } from "@/lib/learn-mode";
+import type { IleSessionMode } from "@/lib/session-mode";
 import type { SessionPlan } from "@/lib/domain/types";
 import type { SpokenLocale } from "@/lib/tutoring-languages";
 import type { PowParticipantIdentity } from "@/lib/session-participant-identity";
@@ -29,7 +29,6 @@ export type HelpPreviousLayout = {
 };
 
 export type IlePromptMaterials = {
-  workspaceId: string | null;
   workspaceTitle: string | null;
   workspaceGoal: string | null;
   rootTopic: string | null;

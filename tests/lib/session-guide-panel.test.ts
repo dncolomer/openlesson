@@ -16,7 +16,6 @@ import {
 } from "@/lib/work-canvas/work-canvas-commands";
 import { SESSION_BRIEFING_INTRO, SESSION_INSTRUCTIONS } from "@/lib/session-instructions";
 import {
-  LEARN_HIDDEN_STATES_BUTTON_LABEL,
   sessionHarnessExploreLine,
   sessionHarnessFocusLine,
   sessionHarnessHereLine,
@@ -405,29 +404,21 @@ describe("session guide panel", () => {
     expect(harness).not.toContain("SessionBranchFieldMap");
     expect(harness).not.toContain("data-session-branch-field-map");
     expect(harness).not.toContain("SESSION_HARNESS_FALLBACK[guide]");
-    expect(harness).toContain("LearnHiddenStatesModal");
-    expect(harness).toContain('guide === "learn"');
-    const learnHarness = renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "learn" }));
-    expect(learnHarness).toContain("data-session-harness-hidden-states");
-    expect(learnHarness).toContain(LEARN_HIDDEN_STATES_BUTTON_LABEL);
-    expect(
-      renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "calibrate" })),
-    ).not.toContain("data-session-harness-hidden-states");
     expect(
       renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "verification" })),
     ).not.toContain("data-session-harness-hidden-states");
     const modal = readFileSync(
-      join(ROOT, "components/session-view/learn-hidden-states-modal.tsx"),
+      join(ROOT, "components/session-view/session-hidden-states-modal.tsx"),
       "utf8",
     );
     expect(modal).toContain("DialogFrame");
     expect(modal).toContain('testId="learn-hidden-states"');
     expect(modal).toContain("learnVisitedHiddenStateIds");
-    expect(modal).toContain("WorkspaceUnsysSeedGraph");
+    expect(modal).toContain("ProtocolUnsysSeedGraph");
     expect(modal).not.toContain("SessionBranchFieldMap");
     expect(modal).toContain("visitedIds={visitedIds}");
     expect(modal).toContain("loadedIds={loadedIds}");
-    expect(modal).toContain("LearnHiddenStatesTree");
+    expect(modal).toContain("SessionHiddenStatesTree");
     expect(modal).toContain("sessionBranchCheapestTransition");
     expect(modal).toContain("data-learn-hidden-states-transition");
     expect(modal).toContain("LEARN_HIDDEN_STATES_SUGGESTION_LABEL");

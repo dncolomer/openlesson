@@ -16,7 +16,7 @@ import {
   submitEditedThoughtSelection,
   submitLastStashedThought,
   submitSelectedThoughts,
-} from "@/lib/learn-last-stash";
+} from "@/lib/session-last-stash";
 import { tmpdir } from "node:os";
 
 const ROOT = join(__dirname, "../..");

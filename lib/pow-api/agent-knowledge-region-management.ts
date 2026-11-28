@@ -94,7 +94,6 @@ export type PresentedAgentKnowledgeRegion = {
   id: string;
   name: string;
   description: string | null;
-  workspace_id: string;
   subject_count: number;
   created_at: string;
 };
@@ -114,7 +113,6 @@ export type PresentedAgentKnowledgeRegionSample = {
   point_kind: string;
   flow_id: string | null;
   run_id: string | null;
-  workspace_id: string | null;
   source: string | null;
   cluster_id: string | null;
   strategy_id: string | null;
@@ -127,7 +125,6 @@ export type PresentedAgentKnowledgeRegionDetails = {
   description: string | null;
   created_at: string;
   subject_count: number;
-  workspace_id: string;
   protocols: Array<{ id: string; name: string }>;
   strategies: Array<{ id: string; name: string }>;
   samples_per_strategy: number;
@@ -176,7 +173,6 @@ function presentListed(row: DashboardKnowledgeRegion): PresentedAgentKnowledgeRe
     id: row.id,
     name: row.name,
     description: row.description,
-    workspace_id: row.workspaceId,
     subject_count: row.subjectCount,
     created_at: row.createdAt,
   };
@@ -201,7 +197,6 @@ export function presentAgentKnowledgeRegionDetails(
     description: details.description,
     created_at: details.createdAt,
     subject_count: details.subjectCount,
-    workspace_id: details.workspaceId,
     protocols: details.flows.map((flow) => ({ id: flow.id, name: flow.name })),
     strategies: details.strategies.map((strategy) => ({ id: strategy.id, name: strategy.name })),
     samples_per_strategy: details.samplesPerStrategy,
@@ -218,7 +213,6 @@ export function presentAgentKnowledgeRegionDetails(
       point_kind: sample.pointKind,
       flow_id: sample.flow_id,
       run_id: sample.run_id,
-      workspace_id: sample.workspace_id,
       source: sample.source,
       cluster_id: sample.clusterId,
       strategy_id: sample.strategyId,
@@ -298,7 +292,6 @@ async function ownedSimulationFlow(
   return {
     id: flow.id,
     name: flow.name,
-    workspaceId: flow.workspaceId || null,
     problems: problemsForSimulationFlow(flow),
     answersModelSeed: flow.answersModelSeed ?? null,
   };
@@ -413,7 +406,6 @@ export async function getAgentKnowledgeRegion(
   });
   const embeddings: DataStudioEmbeddingRow[] = stored.map((item) => ({
     id: item.id,
-    workspace_id: item.workspace_id,
     owner_user_id: item.owner_user_id,
     flow_kind: item.flow_kind,
     flow_id: item.flow_id,

@@ -12,7 +12,6 @@ import {
   requireSessionProofAccess,
   sessionProofAccessFromBody,
 } from "@/lib/session-proof-access";
-import { isProofWorkspaceId } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";
 
@@ -50,7 +49,6 @@ export async function POST(req: NextRequest) {
       (typeof body.flowId === "string" && body.flowId.trim()) || access.flowId;
     const identity =
       (typeof body.identity === "string" && body.identity.trim()) || access.identity;
-    const workspaceId = isProofWorkspaceId(access.workspaceId) ? access.workspaceId : null;
     const ownerUserId = access.ownerUserId;
     const source =
       (typeof body.source === "string" && body.source.trim()) || flowKind;
@@ -60,7 +58,6 @@ export async function POST(req: NextRequest) {
       null;
 
     const stored = await persistCompletedFlowEmbedding({
-      workspaceId: workspaceId || undefined,
       ownerUserId,
       flowKind,
       flowId,

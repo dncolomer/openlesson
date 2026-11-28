@@ -164,7 +164,7 @@ describe("Practice topic language structural wiring", () => {
       const src = read(rel);
       expect(src).toMatch(/tapSessionRuntimePaths\(kind\)\.topics[\s\S]*conversationLanguage/);
       expect(src).toMatch(
-        /}, \[phase, workspaceId, blockId, sessionId, privateToken, minutes, conversationLanguage, presetStartingTopics, kind\]/,
+        /}, \[phase, sessionId, privateToken, minutes, conversationLanguage, presetStartingTopics, kind\]/,
       );
     }
     const tapFlow = read("components/verify-session/use-verify-session-flow.ts");

@@ -5,15 +5,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   ACCOUNT_API_BASE,
-  EVAL_API_BASE,
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
   POW_API_BASE,
+  PROTOCOL_API_BASE,
   PUBLIC_AGENT_API_FAMILIES,
-  SNAPSHOT_API_BASE,
-  STASH_API_BASE,
-  WORKSPACE_API_BASE,
 } from "@/lib/api/agent-api-paths";
 import { buildIntegrationSurfaces } from "@/lib/pow-api/integration-discovery";
 
@@ -30,18 +27,14 @@ function collectRouteTs(dir: string, acc: string[] = []): string[] {
 }
 
 describe("Proof-of-Work API v3 path contract", () => {
-  it("exports two public agent families; Snapshot/Stash/PoW session bases are retired", () => {
-    expect(WORKSPACE_API_BASE).toBe("/api/v3/workspaces");
+  it("exports two public agent families", () => {
+    expect(PROTOCOL_API_BASE).toBe("/api/v3/protocols");
     expect(ACCOUNT_API_BASE).toBe("/api/v3/account");
     expect(POW_API_BASE).toBe("/api/v3/pow");
     expect(KNOWLEDGE_REGION_API_BASE).toBe("/api/v3/knowledge-regions");
     expect(KNOWLEDGE_REGION_OPTIONS_API_PATH).toBe("/api/v3/knowledge-regions/options");
     expect(KNOWLEDGE_REGION_JOBS_API_PATH).toBe("/api/v3/knowledge-regions/jobs");
     expect([...PUBLIC_AGENT_API_FAMILIES]).toEqual(["protocol", "knowledge_region"]);
-    expect(SNAPSHOT_API_BASE).toBe("/api/v3/snapshot");
-    expect(EVAL_API_BASE).toBe(SNAPSHOT_API_BASE);
-    expect(STASH_API_BASE).toBe("/api/v3/stash");
-    expect(SNAPSHOT_API_BASE).not.toBe("/api/v3/eval");
   });
 
   it("agent surface docs advertise protocol management (not /api/v3/eval)", () => {

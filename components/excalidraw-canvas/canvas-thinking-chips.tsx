@@ -1,7 +1,7 @@
 "use client";
 
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { ileHeliosThinkingLine } from "@/lib/learn-dialogue-turn";
+import { ileHeliosThinkingLine } from "@/lib/session-dialogue-turn";
 
 export function CanvasThinkingChips({
   thinkingChips,

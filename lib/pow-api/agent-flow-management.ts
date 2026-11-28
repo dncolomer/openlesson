@@ -54,7 +54,6 @@ import {
 } from "@/lib/protocols/verification-flow";
 import {
   getVerificationFlowById,
-  listVerificationFlows,
   listVerificationFlowsForDashboard,
   listVerificationFlowsForOwnerUserId,
   runVerificationCommand,
@@ -77,7 +76,6 @@ export type PresentedAgentProtocol = {
   enforced_channels: FlowEnforcedChannels;
   canvas_capture: FlowCanvasCapture;
   public_token: string;
-  workspace_id: string | null;
   owner_user_id: string | null;
   organization_id: string | null;
   protocol_setting_id: string | null;
@@ -174,7 +172,6 @@ export function presentAgentProtocol(flow: {
   openingCanvasScene?: unknown;
   protocolSettingId?: string | null;
   publicToken: string;
-  workspaceId: string;
   ownerUserId?: string;
   organizationId?: string;
   createdAt: string;
@@ -191,7 +188,6 @@ export function presentAgentProtocol(flow: {
     action_catalog: flow.actionCatalog,
     ...presentWizardFields({ ...flow, challenge, topic: challenge }),
     public_token: flow.publicToken,
-    workspace_id: presentWorkspaceId(flow.workspaceId),
     owner_user_id: flow.ownerUserId || null,
     organization_id: presentWorkspaceId(flow.organizationId),
     protocol_setting_id: parseProtocolSettingId(flow.protocolSettingId),
@@ -240,28 +236,22 @@ function assertNoRetiredKind(body: Record<string, unknown>): void {
 
 export type ListAgentProtocolsInput = {
   ownerUserId: string;
-  workspaceId?: string;
   organizationId?: string | null;
 };
 
 export type ListAgentFlowsInput = ListAgentProtocolsInput & { kind?: unknown };
 
 export async function listAgentProtocols(
-  input: ListAgentProtocolsInput | string,
+  input: ListAgentProtocolsInput,
 ): Promise<PresentedAgentProtocol[]> {
-  const filter: ListAgentProtocolsInput =
-    typeof input === "string" ? { ownerUserId: "", workspaceId: input } : input;
-  const workspaceId = optionalWorkspaceId(filter.workspaceId);
-  const ownerUserId = String(filter.ownerUserId || "").trim();
-  const organizationId = optionalWorkspaceId(filter.organizationId);
-  const verification = workspaceId
-    ? await listVerificationFlows(workspaceId)
-    : organizationId
-      ? await listVerificationFlowsForDashboard({
-          ownerUserId,
-          organizationId,
-        })
-      : await listVerificationFlowsForOwnerUserId(ownerUserId);
+  const ownerUserId = String(input.ownerUserId || "").trim();
+  const organizationId = optionalWorkspaceId(input.organizationId);
+  const verification = organizationId
+    ? await listVerificationFlowsForDashboard({
+        ownerUserId,
+        organizationId,
+      })
+    : await listVerificationFlowsForOwnerUserId(ownerUserId);
   const presented = verification.map(presentAgentProtocol);
   if (organizationId) {
     return presented.filter(
@@ -273,27 +263,25 @@ export async function listAgentProtocols(
 }
 
 export async function listAgentFlows(
-  input: ListAgentFlowsInput | string,
+  input: ListAgentFlowsInput,
 ): Promise<PresentedAgentProtocol[]> {
-  if (typeof input !== "string" && rejectedProtocolKind(input.kind)) {
+  if (rejectedProtocolKind(input.kind)) {
     throw new Error("Only knowledge verification protocols are supported");
   }
   return listAgentProtocols(input);
 }
 
 export async function getAgentProtocol(
-  workspaceId: string | null | undefined,
+  _workspaceId: string | null | undefined,
   protocolId: string,
   ownerUserId?: string,
   organizationId?: string | null,
 ): Promise<PresentedAgentProtocol | null> {
-  const mapId = optionalWorkspaceId(workspaceId);
   const owner = String(ownerUserId || "").trim();
   const org = optionalWorkspaceId(organizationId);
   const verification = await getVerificationFlowById(protocolId);
   const presented = verification ? presentAgentProtocol(verification) : null;
   if (!presented) return null;
-  if (mapId && presented.workspace_id && presented.workspace_id !== mapId) return null;
   if (org) {
     if (presented.organization_id && presented.organization_id !== org) return null;
     if (!presented.organization_id && owner && presented.owner_user_id !== owner) return null;
@@ -311,7 +299,7 @@ export type PresentedProtocolLaunchUrl = {
 };
 
 export async function getAgentProtocolUrl(
-  workspaceId: string | null | undefined,
+  _workspaceId: string | null | undefined,
   protocolId: string,
   ownerUserId: string | undefined,
   organizationId: string | null | undefined,
@@ -319,7 +307,7 @@ export async function getAgentProtocolUrl(
   identitySource?: Record<string, unknown> | null,
 ): Promise<PresentedProtocolLaunchUrl | null> {
   const protocol = await getAgentProtocol(
-    workspaceId,
+    null,
     protocolId,
     ownerUserId,
     organizationId,
@@ -335,11 +323,11 @@ export async function getAgentProtocolUrl(
 }
 
 export async function getAgentFlow(
-  workspaceId: string | null | undefined,
+  _workspaceId: string | null | undefined,
   flowId: string,
   ownerUserId?: string,
 ): Promise<PresentedAgentProtocol | null> {
-  return getAgentProtocol(workspaceId, flowId, ownerUserId);
+  return getAgentProtocol(null, flowId, ownerUserId);
 }
 
 export async function uploadAgentFlowFile(
@@ -347,13 +335,11 @@ export async function uploadAgentFlowFile(
   body: Record<string, unknown>,
 ): Promise<FlowArtifact> {
   const owner = ownerUserId(auth);
-  const workspaceId = optionalWorkspaceId(body.workspace_id || body.workspaceId);
   return uploadFlowArtifactBytes({
     fileName: String(body.fileName ?? body.file_name ?? body.name ?? ""),
     mimeType: String(body.mimeType ?? body.mime_type ?? ""),
     data: String(body.data ?? body.base64 ?? ""),
     userId: owner,
-    workspaceId,
   });
 }
 
@@ -370,22 +356,18 @@ export async function generateAgentFlowUnsysSeed(
 
 export async function createAgentProtocol(
   auth: AuthContext,
-  workspaceId: string | null | undefined,
+  _workspaceId: string | null | undefined,
   body: Record<string, unknown>,
   organizationId: string,
 ): Promise<PresentedAgentProtocol> {
   assertNoRetiredKind(body);
   const owner = ownerUserId(auth);
-  const mapId =
-    optionalWorkspaceId(workspaceId) ||
-    optionalWorkspaceId(body.workspace_id || body.workspaceId);
   const name = String(body.name || "").trim();
   const challenge = protocolChallengeFromUnknown(body);
   const artifacts = await resolveFlowArtifactsFromBody({
     artifacts: body.artifacts,
     files: body.files,
     userId: owner,
-    workspaceId: mapId,
   });
   const answersModelSeed = await generateFlowUnsysSeedFromBody({
     ...body,
@@ -438,7 +420,6 @@ export async function createAgentProtocol(
     type: "create",
     ownerUserId: owner,
     organizationId,
-    workspaceId: mapId,
     name: accepted.name,
     topic: accepted.challenge,
     artifacts: accepted.artifacts,
@@ -493,7 +474,6 @@ export async function updateAgentProtocol(
           artifacts: body.artifacts !== undefined ? body.artifacts : existing.artifacts,
           files: body.files,
           userId: owner,
-          workspaceId: existing.workspace_id,
         });
   const durationMinutes = optionalNumber(body.duration_minutes, body.durationMinutes);
   const actionCatalog = optionalNumber(body.action_catalog, body.actionCatalog);
@@ -551,7 +531,6 @@ export async function updateAgentProtocol(
   const updated = await runVerificationCommand({
     type: "update",
     ownerUserId: owner,
-    workspaceId: existing.workspace_id || undefined,
     flowId: protocolId,
     name,
     topic: challenge,
@@ -593,7 +572,6 @@ export async function deleteAgentProtocol(
   const removed = await runVerificationCommand({
     type: "remove",
     ownerUserId: owner,
-    workspaceId: existing.workspace_id || undefined,
     flowId: protocolId,
   });
   if (!removed.ok) throw new Error(removed.reason);

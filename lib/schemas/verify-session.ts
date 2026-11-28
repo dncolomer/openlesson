@@ -2,8 +2,6 @@ import { z } from "zod";
 
 const sessionAccessFields = {
   privateToken: z.string().optional(),
-  workspaceId: z.string().optional(),
-  blockId: z.string().nullable().optional(),
   sessionId: z.string().nullable().optional(),
   tapSessionId: z.string().min(1, "tapSessionId is required"),
   practice: z.unknown().optional(),

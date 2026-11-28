@@ -1,6 +1,6 @@
 "use client";
 
-import { ILE_SESSION_CHROME_ABOVE_WORK_Z_CLASS } from "@/lib/learn-map-chrome";
+import { ILE_SESSION_CHROME_ABOVE_WORK_Z_CLASS } from "@/lib/session-chrome";
 import { formatSessionPowLogLine } from "@/lib/session-pow-log";
 import { useSessionDeveloperHud } from "@/components/session-view/session-policy-context";
 

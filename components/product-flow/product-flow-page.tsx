@@ -68,7 +68,6 @@ type LoadedFlow = {
   questions: Array<{ id?: string; text?: string }>;
   durationMinutes?: number;
   publicToken: string;
-  workspaceId: string;
   answersModelSeed?: AuthorUnsysModelSeed | null;
   enforcedChannels?: FlowEnforcedChannels;
   canvasCapture?: FlowCanvasCapture;
@@ -313,7 +312,6 @@ export function ProductFlowPage({ flowId }: { flowId: string }) {
               onProblemChange={setProblem}
               artifacts={artifacts}
               onArtifactsChange={setArtifacts}
-              workspaceId={flow?.workspaceId}
               exactProblemOnCanvas={exactProblemOnCanvas}
               onExactProblemOnCanvasChange={setExactProblemOnCanvas}
               openingCanvasPrepared={flowOpeningCanvasHasContent(openingCanvasScene)}

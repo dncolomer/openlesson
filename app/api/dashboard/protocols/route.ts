@@ -64,7 +64,6 @@ export async function GET(req: NextRequest) {
             id: flow.id,
             name: flow.name,
             title: flow.topic,
-            workspaceId: flow.workspaceId,
             workspaceTitle: productFlowOwnerTitle(),
             createdAt: flow.createdAt,
             publicToken: flow.publicToken,
@@ -90,8 +89,6 @@ export async function POST(req: NextRequest) {
     if (rejectedProtocolKind(body.kind ?? body.type ?? body.product)) {
       return jsonError(400, "Only knowledge verification protocols are supported");
     }
-    const workspaceId =
-      String(body.workspaceId || body.workspace_id || "").trim() || undefined;
     const challenge = protocolChallengeFromUnknown(body);
     const draft = {
       ...emptyProtocolDraft(),
@@ -148,7 +145,6 @@ export async function POST(req: NextRequest) {
       type: "create",
       ownerUserId: auth.user.id,
       organizationId: organizationId || undefined,
-      workspaceId,
       name: accepted.name,
       topic: accepted.challenge,
       artifacts: accepted.artifacts,

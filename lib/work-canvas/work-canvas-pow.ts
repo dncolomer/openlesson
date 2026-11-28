@@ -13,7 +13,7 @@ import {
   ileWorkCanvasPointerBusy,
   ileWorkCanvasZoomValue,
 } from "@/lib/work-canvas/work-canvas-chrome";
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 
 export const ILE_WORK_CANVAS_POW_TOOL_NAME = "canvas" as const;
 

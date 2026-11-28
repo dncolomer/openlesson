@@ -101,7 +101,7 @@ describe("commitScene", () => {
 
   it("pins Excalidraw scene callbacks so parent renders do not retrigger onChange", () => {
     const mount = readFileSync(
-      join(process.cwd(), "components/excalidraw-canvas/learn-excalidraw-mount.tsx"),
+      join(process.cwd(), "components/excalidraw-canvas/work-canvas-excalidraw-mount.tsx"),
       "utf8",
     );
     expect(mount).toContain("onChangeRef.current = onChange");

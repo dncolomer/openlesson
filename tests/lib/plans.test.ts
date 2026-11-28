@@ -24,12 +24,10 @@ import {
 } from "@/lib/plans";
 
 describe("plans pricing model", () => {
-  it("exposes inactive, trial, api_metered, and combination module plan ids", () => {
+  it("exposes inactive, trial, and api_metered plan ids", () => {
     expect(PLANS.inactive.id).toBe("inactive");
     expect(PLANS.trial.id).toBe("trial");
     expect(PLANS.api_metered.id).toBe("api_metered");
-    expect(PLANS.learn.id).toBe("learn");
-    expect(PLANS.author_verify_calibrate.id).toBe("author_verify_calibrate");
     const invalid = "regular_2026" as PlanId;
     expect(PLANS[invalid]).toBeUndefined();
   });
@@ -49,9 +47,7 @@ describe("plans pricing model", () => {
     expect(label).toContain("$10/Learning");
     expect(label).not.toMatch(/\$1\/TAP|\$10\/TAP Learning|\bTAP\b|\bILE\b/);
     const features = PLANS.api_metered.features.join(" ");
-    expect(features).toContain("$1 per timed session");
-    expect(features).toContain("$10 per Learning session");
-    expect(features).toContain("practice-session PoW");
+    expect(features).toContain("Protocol API keys + MCP");
     expect(features).not.toMatch(/\bTAP\b|\bILE\b/);
   });
 
@@ -61,10 +57,10 @@ describe("plans pricing model", () => {
     expect(normalizePlanId("pro")).toBe("inactive");
     expect(normalizePlanId("regular_2026")).toBe("inactive");
     expect(normalizePlanId("pro_teams")).toBe("inactive");
+    expect(normalizePlanId("learn_verify")).toBe("inactive");
+    expect(normalizePlanId("author")).toBe("inactive");
     expect(normalizePlanId("trial")).toBe("trial");
     expect(normalizePlanId("api_metered")).toBe("api_metered");
-    expect(normalizePlanId("learn_verify")).toBe("learn_verify");
-    expect(normalizePlanId("author")).toBe("author");
   });
 
   it("migratePlanIdToCurrent rewrites removed paid tiers to api_metered", () => {

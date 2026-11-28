@@ -91,7 +91,6 @@ async function ownedSimulationFlow(
 ): Promise<{
   id: string;
   name: string;
-  workspaceId: string | null;
   problems: string[];
   answersModelSeed?: unknown;
 } | null> {
@@ -103,7 +102,6 @@ async function ownedSimulationFlow(
   return {
     id: flow.id,
     name: flow.name,
-    workspaceId: flow.workspaceId || null,
     problems: problemsForSimulationFlow(flow),
     answersModelSeed: flow.answersModelSeed ?? null,
   };
@@ -196,7 +194,6 @@ export async function POST(req: NextRequest) {
     const flows: Array<{
       id: string;
       name: string;
-      workspaceId: string | null;
       problems: string[];
       answersModelSeed?: unknown;
     }> = [];

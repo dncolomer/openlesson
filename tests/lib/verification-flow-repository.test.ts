@@ -15,7 +15,7 @@ describe("verification flow memory shared by public routes", () => {
     resetVerificationFlowRepository();
     const created = await runVerificationCommand({
       type: "create",
-      workspaceId: "workspace-1",
+      ownerUserId: "owner-1",
       topic: "Limits",
       questions: ["What is a limit?"],
       publicToken: "shared-verification-token",

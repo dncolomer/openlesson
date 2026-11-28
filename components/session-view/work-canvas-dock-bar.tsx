@@ -45,7 +45,7 @@ export function sessionSidebarTopic(
 }
 
 /** Elapsed Learn clock. It does not clear the board. */
-export function LearnElapsedTimer({ startedAt }: { startedAt?: string | null }) {
+export function SessionElapsedTimer({ startedAt }: { startedAt?: string | null }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);

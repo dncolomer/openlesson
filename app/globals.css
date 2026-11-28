@@ -6,7 +6,7 @@
   --console-panel-bg: #000;
 }
 
-@import "./learn-excalidraw-theme.css";
+@import "./work-canvas-excalidraw-theme.css";
 @import "./session-sidebar-theme.css";
 
 body {

@@ -29,7 +29,7 @@ import { ProductFlowSetupScreen } from "@/components/session-view/product-flow-s
 import type { AestheticPackage } from "@/lib/aesthetics";
 import { SessionFinishedScreen } from "@/components/session-view/session-finished-screen";
 import { SessionPolicyScoreResult } from "@/components/session-view/session-policy-score-result";
-import { IleStartLoading } from "@/components/session-view/learn-start-loading";
+import { IleStartLoading } from "@/components/session-view/session-start-loading";
 import { SessionPageLoading } from "@/components/session-view/session-page-loading";
 import { verificationFieldPrepareInput } from "@/lib/session-branch-prepare";
 import { policyScoreFromSnapshot } from "@/lib/session-policy-score";
@@ -40,7 +40,7 @@ import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import { TapLiveClock } from "@/components/verify-session/verify-live-clock";
 import { TapThoughtButton } from "@/components/verify-session/verify-thought-button";
 import { TapAestheticSection } from "@/components/verify-session/verify-aesthetic-section";
-import { SessionTopicChapter } from "@/components/session-view/learn-work-dock-bar";
+import { SessionTopicChapter } from "@/components/session-view/work-canvas-dock-bar";
 import { TapSessionSignals } from "@/components/session-view/session-signals";
 import { SessionWorkSurface } from "@/components/session-view/session-work-surface";
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
@@ -149,9 +149,7 @@ export function TapScorePhases(props: {
   onEditThought: (thought: Thought, nextText: string) => void;
   onDeleteThought: (thought: Thought) => void;
   thoughtHistory: Thought[];
-  workspaceId?: string;
   onBackToWorkspace?: () => void;
-  blockId?: string;
   sessionId?: string;
   resultsError: string;
   sessionEndedImpure: boolean;
@@ -238,9 +236,7 @@ export function TapScorePhases(props: {
     onEditThought,
     onDeleteThought,
     thoughtHistory,
-    workspaceId,
     onBackToWorkspace,
-    blockId,
     sessionId,
     resultsError,
     sessionEndedImpure,
@@ -474,8 +470,6 @@ export function TapScorePhases(props: {
         });
         if (!item) continue;
         void uploadTapWorkCanvasPow({
-          workspaceId,
-          blockId,
           sessionId,
           privateToken,
           tapSessionId,
@@ -494,8 +488,6 @@ export function TapScorePhases(props: {
         stats,
       );
       void uploadTapWorkCanvasPow({
-        workspaceId,
-        blockId,
         sessionId,
         privateToken,
         tapSessionId,
@@ -506,13 +498,11 @@ export function TapScorePhases(props: {
       });
     },
     [
-      blockId,
       entryQueryParams,
       kind,
       privateToken,
       sessionId,
       tapSessionId,
-      workspaceId,
     ],
   );
 
@@ -557,8 +547,6 @@ export function TapScorePhases(props: {
     topicId: startingTopicId,
     sessionId,
     tapSessionId,
-    workspaceId,
-    blockId,
     privateToken,
     verificationToken,
     entryQueryParams,
@@ -826,8 +814,6 @@ export function TapScorePhases(props: {
                       className="flex h-full min-h-0 max-h-full flex-col overflow-hidden"
                       listClassName="pr-1"
                       thoughts={thoughtHistory}
-                      workspaceId={workspaceId}
-                      blockId={blockId}
                       sessionId={sessionId}
                       insightSurface="tap"
                       allowInsightGeneration={false}

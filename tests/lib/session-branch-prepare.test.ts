@@ -5,9 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SessionSidebar } from "@/components/session-view/session-sidebar";
 import { openSessionBranchQuestions, type SessionBranchModel } from "@/lib/session-branch-model";
-import { sessionSidebarTopic } from "@/components/session-view/learn-work-dock-bar";
+import { sessionSidebarTopic } from "@/components/session-view/work-canvas-dock-bar";
 import {
-  calibrateFieldPrepareInput,
   learnSessionFieldInput,
   planSessionBranchPrepare,
   sessionBranchPrepareRequest,
@@ -26,61 +25,16 @@ describe("session branch prepare", () => {
       chapterTitle: "Just war",
       chapterBrief: "A cause can fail.",
       sessionId: "session-1",
-      ileToken: "ile",
     });
     expect(plan.kind).toBe("learn");
     expect(sessionBranchPrepareRequest(plan)).toEqual({
       chapterTitle: "Just war",
       chapterBrief: "A cause can fail.",
       sessionId: "session-1",
-      ileToken: "ile",
     });
   });
 
-  it("sends Solve guest tokens on the Learn field request", () => {
-    const learn = learnSessionFieldInput({
-      sessionId: "sess-solve",
-      problem: "Limits",
-      solveToken: "stok",
-    });
-    const plan = planSessionBranchPrepare(learn);
-    expect(plan.kind).toBe("learn");
-    expect(sessionBranchPrepareRequest(plan)).toMatchObject({
-      sessionId: "sess-solve",
-      solveToken: "stok",
-      chapterTitle: "Limits",
-    });
-  });
-
-  it("keeps Learn on the session route and sends the block seed id", () => {
-    const learn = learnSessionFieldInput({
-      sessionId: "session-1",
-      problem: "A cause",
-      ileToken: "ile",
-      metadata: { workspace_id: "ws-1", block_id: "block-1" },
-    });
-    expect(learn?.blockId).toBe("block-1");
-    expect(learn?.workspaceId).toBe("ws-1");
-    const plan = planSessionBranchPrepare(learn);
-    expect(plan.kind).toBe("learn");
-    if (plan.kind !== "learn") return;
-    expect(plan.blockId).toBe("block-1");
-    expect(sessionBranchPrepareRequest(plan)).toMatchObject({
-      sessionId: "session-1",
-      blockId: "block-1",
-      workspaceId: "ws-1",
-      ileToken: "ile",
-    });
-  });
-
-  it("uses a public flow token when the live surface has no workspace", () => {
-    expect(
-      planSessionBranchPrepare({
-        chapterTitle: "Calibration",
-        calibrationToken: "cal-token",
-        tapSessionId: "local-canvas",
-      }).kind,
-    ).toBe("workspace");
+  it("uses a public flow token when the live surface has no privateToken", () => {
     expect(
       planSessionBranchPrepare({
         chapterTitle: "Verification",
@@ -102,10 +56,10 @@ describe("session branch prepare", () => {
     expect(request).not.toHaveProperty("sessionId");
   });
 
-  it("keeps a workspace session on the TAP access path", () => {
+  it("keeps a private-token session on the TAP access path", () => {
     const plan = planSessionBranchPrepare({
       chapterTitle: "Topic",
-      workspaceId: "workspace-1",
+      privateToken: "priv-1",
       sessionId: "focus-1",
       tapSessionId: "tap-1",
       verificationToken: "should-not-skip-ownership",
@@ -115,7 +69,7 @@ describe("session branch prepare", () => {
     if (plan.kind !== "workspace") return;
     expect(plan.entryQueryParams).toEqual({ a: "1", b: "2" });
     expect(sessionBranchPrepareRequest(plan)).toMatchObject({
-      workspaceId: "workspace-1",
+      privateToken: "priv-1",
       sessionId: "focus-1",
       tapSessionId: "tap-1",
     });
@@ -145,7 +99,6 @@ describe("session branch prepare", () => {
     const learn = learnSessionFieldInput({
       sessionId: "session-1",
       problem: "A cause",
-      ileToken: "ile",
       fallbackTitle: "Fallback",
     });
     expect(learn?.chapterTitle).toBe("A cause");
@@ -153,7 +106,6 @@ describe("session branch prepare", () => {
     expect(learn?.scope).toBe("session-1");
     expect(sessionBranchPrepareRequest(planSessionBranchPrepare(learn))).toMatchObject({
       sessionId: "session-1",
-      ileToken: "ile",
       chapterTitle: "A cause",
     });
     expect(
@@ -185,17 +137,6 @@ describe("session branch prepare", () => {
       ]).title,
     ).toBe("A cause can fail.");
 
-    const calibrate = calibrateFieldPrepareInput({
-      topicText: "Seed",
-      topicId: "calibrate",
-      questions: [{ text: "Seed" }, { text: "Why does it fail?" }],
-      calibrationToken: "cal-token",
-    });
-    expect(calibrate.chapterTitle).toBe("Seed");
-    expect(calibrate.chapterBrief).toBe("Seed\n\nWhy does it fail?");
-    expect(calibrate.scope).toBe("calibrate");
-    expect(planSessionBranchPrepare(calibrate).kind).toBe("none");
-
     const verification = verificationFieldPrepareInput({
       workspaceTitle: "Workspace",
       topics: [{ id: "q1", title: "Topic", openingQuestion: "Ask this." }],
@@ -208,7 +149,7 @@ describe("session branch prepare", () => {
     expect(planSessionBranchPrepare(verification).kind).toBe("verification");
   });
 
-  it("prepares Learn, Calibrate, and Verify without an action catalog size", () => {
+  it("prepares Learn and Verify without an action catalog size", () => {
     expect(
       sessionBranchPrepareRequest(
         planSessionBranchPrepare({
@@ -228,20 +169,11 @@ describe("session branch prepare", () => {
     expect(
       sessionBranchPrepareRequest(
         planSessionBranchPrepare({
-          chapterTitle: "Calibration",
-          calibrationToken: "cal-token",
-        }),
-      ),
-    ).toBeNull();
-    expect(
-      sessionBranchPrepareRequest(
-        planSessionBranchPrepare({
           chapterTitle: "Verification",
           verificationToken: "ver-token",
         }),
       ),
     ).toMatchObject({ verificationToken: "ver-token" });
-    expect(calibrateFieldPrepareInput({ topicText: "Seed" })).not.toHaveProperty("catalogSize");
     expect(verificationFieldPrepareInput({ workspaceTitle: "W" })).not.toHaveProperty("catalogSize");
     expect(
       learnSessionFieldInput({

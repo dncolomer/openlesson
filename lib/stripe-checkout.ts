@@ -3,37 +3,22 @@ import {
   TRIAL_ACCESS_DAYS,
   type PlanId,
 } from "@/lib/plans";
-import {
-  isModuleSkuId,
-  planIdForSku,
-  type ModuleSkuId,
-} from "@/lib/pricing/modules";
 import { PUBLIC_MODULE_CHECKOUT_PRICE_TYPES } from "@/lib/pricing/harness-checkout";
 import { isCreditPackSkuId, type CreditPackSkuId } from "@/lib/credits/constants";
 
-export type CheckoutPriceType =
-  | "api_metered"
-  | ModuleSkuId
-  | CreditPackSkuId
-  | "all_you_can_learn";
+export type CheckoutPriceType = "api_metered" | CreditPackSkuId;
 
 export function isGuestCheckoutPriceType(priceType: string): boolean {
   return (PUBLIC_MODULE_CHECKOUT_PRICE_TYPES as readonly string[]).includes(priceType);
 }
 
 export function planIdFromPriceType(priceType: string): PlanId {
-  if (isModuleSkuId(priceType)) return planIdForSku(priceType);
   if (priceType === "api_metered") return "api_metered";
-  // Unknown / removed legacy price types (regular_2026, pro_teams, etc.) do not grant a paid plan
   return "inactive";
 }
 
 export function checkoutModeForPriceType(priceType: CheckoutPriceType): "subscription" | "payment" {
-  if (
-    priceType === "trial_3day" ||
-    priceType === "all_you_can_learn" ||
-    isCreditPackSkuId(priceType)
-  ) {
+  if (isCreditPackSkuId(priceType)) {
     return "payment";
   }
   return "subscription";
@@ -53,13 +38,11 @@ export function periodEndForCheckout(priceType: string, subscription?: Stripe.Su
   return null;
 }
 
-/** Volume overages are no longer sold; always 0 for current checkout types. */
 export function extraLessonsForCheckout(
-  priceType: string,
+  _priceType: string,
   _monthlyVolume: number,
-  _plan: PlanId
+  _plan: PlanId,
 ): number {
-  if (priceType === "trial_3day" || priceType === "api_metered") return 0;
   return 0;
 }
 
@@ -73,11 +56,10 @@ export function emailFromCheckoutSession(session: Stripe.Checkout.Session): stri
   return normalizeCheckoutEmail(
     session.customer_details?.email ||
       session.customer_email ||
-      session.metadata?.checkout_email
+      session.metadata?.checkout_email,
   );
 }
 
-/** Billing fields derived from a checkout (applied to organization, not personal plan). */
 export function profileUpdateFromCheckout(params: {
   priceType: string;
   monthlyVolume: number;
@@ -105,5 +87,4 @@ export function profileUpdateFromCheckout(params: {
   };
 }
 
-/** Alias: checkout billing is org-level; same field shape as historical profile updates. */
 export const orgBillingUpdateFromCheckout = profileUpdateFromCheckout;

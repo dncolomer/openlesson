@@ -34,7 +34,7 @@ export { ILE_XAI_LOADING_CUSTOM_DATA_KEY, ILE_XAI_LOADING_TEXT };
 import {
   buildIleCanvasUploadItem,
   buildIleExcalidrawToolUploadItem,
-} from "@/lib/learn-realtime-pow";
+} from "@/lib/session-realtime-pow";
 import {
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasAskPowEvent,
@@ -43,12 +43,12 @@ import {
   ileWorkCanvasElementContentFingerprint,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { textToBase64 } from "@/lib/learn-proof-of-work-client";
+import { textToBase64 } from "@/lib/session-proof-of-work-client";
 import {
   tapSessionRuntimePaths,
   type TapProductKind,
 } from "@/lib/verify-session/verify-session-runtime";
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 
 export {
   applyIleXaiReplyToWorkCanvas as applyTapXaiReplyToWorkCanvas,
@@ -293,8 +293,6 @@ export function tapWorkCanvasAskUserMessage(
 }
 
 export function buildTapWorkCanvasPowPostBody(input: {
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   privateToken?: string;
   tapSessionId?: string | null;
@@ -303,8 +301,6 @@ export function buildTapWorkCanvasPowPostBody(input: {
   item: IleProofOfWorkUploadItem;
 }) {
   return {
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
     sessionId: input.sessionId,
     privateToken: input.privateToken,
     tapSessionId: input.tapSessionId,
@@ -321,8 +317,6 @@ export function buildTapWorkCanvasPowPostBody(input: {
 }
 
 export async function uploadTapWorkCanvasPow(input: {
-  workspaceId?: string;
-  blockId?: string;
   sessionId?: string;
   privateToken?: string;
   tapSessionId?: string | null;

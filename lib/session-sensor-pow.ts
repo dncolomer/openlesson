@@ -36,7 +36,6 @@ export function toolNameForSensor(kind: SessionSensorKind, toolName?: string | n
 export function sensorPowInsertPayload(input: {
   sessionId: string;
   userId: string;
-  workspaceId: string;
   kind: SessionSensorKind;
   xaiFileId: string;
   fileName?: string;
@@ -49,16 +48,13 @@ export function sensorPowInsertPayload(input: {
   toolAction?: string | null;
   deviceName?: string | null;
   sampleCount?: number | null;
-  blockId?: string | null;
 }): Record<string, unknown> {
   if (input.kind === "audio") {
     throw new Error(PERSON_MEDIA_REFUSED);
   }
   const type = parseProofOfWorkType(proofOfWorkTypeForSensor(input.kind)) || "tool";
   return {
-    workspace_id: input.workspaceId,
     session_id: input.sessionId,
-    block_id: input.blockId ?? null,
     user_id: input.userId,
     proof_of_work_type: type,
     pow_model_version: POW_MODEL_VERSION,

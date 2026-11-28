@@ -34,14 +34,11 @@ describe("private link token model", () => {
 
   it("session URL is built from the bearer token", () => {
     const token = createPrivateToken();
-    expect(buildGuestLinkUrl("https://uncertain.systems/", "tap", token, "scout")).toBe(
+    expect(buildGuestLinkUrl("https://uncertain.systems/", "verify", token, "scout")).toBe(
       `https://uncertain.systems/verify/session/${token}`,
     );
-    expect(buildGuestLinkUrl("https://uncertain.systems/", "tap", token)).toBe(
+    expect(buildGuestLinkUrl("https://uncertain.systems/", "verify", token)).toBe(
       `https://uncertain.systems/verify/session/${token}`,
-    );
-    expect(buildGuestLinkUrl("https://uncertain.systems", "ile", token)).toBe(
-      `https://uncertain.systems/learn/session/${token}`,
     );
   });
 });
@@ -122,7 +119,7 @@ describe("appendEntryQueryCapture + recordGuestLinkEntryQueryParams", () => {
 
     const next = await recordGuestLinkEntryQueryParams(
       supabase as never,
-      "workspace_learn_links",
+      "verify_sessions",
       "link-uuid-1",
       { campaign: "x", ref: "y" },
     );
@@ -137,7 +134,7 @@ describe("appendEntryQueryCapture + recordGuestLinkEntryQueryParams", () => {
     const supabase = { from };
     const next = await recordGuestLinkEntryQueryParams(
       supabase as never,
-      "workspace_verify_sessions",
+      "verify_sessions",
       "link-uuid-2",
       {},
     );
@@ -147,10 +144,10 @@ describe("appendEntryQueryCapture + recordGuestLinkEntryQueryParams", () => {
 });
 
 describe("PoW source link traceability", () => {
-  it("stamps TAP PoW metadata with source_link_kind + source_link_id", () => {
+  it("stamps Verify PoW metadata with source_link_kind + source_link_id", () => {
     const meta = stampSourceLinkMetadata(
       { tap_session_id: "tap-link-1", trace_type: "system1" },
-      { kind: "tap", linkId: "tap-link-1" },
+      { kind: "verify", linkId: "tap-link-1" },
     );
     expect(meta.source_link_kind).toBe("verify");
     expect(meta.source_link_id).toBe("tap-link-1");
@@ -158,25 +155,10 @@ describe("PoW source link traceability", () => {
     expect(sourceLinkFromMetadata(meta)).toEqual({ kind: "verify", linkId: "tap-link-1" });
   });
 
-  it("stamps TAP Learning PoW metadata with source_link_kind + source_link_id and ile_link_id", () => {
-    const meta = stampSourceLinkMetadata(
-      { source: "ile_session", tool: "canvas" },
-      { kind: "ile", linkId: "ile-link-9" },
-    );
-    expect(meta.source_link_kind).toBe("learn");
-    expect(meta.source_link_id).toBe("ile-link-9");
-    expect(meta.ile_link_id).toBe("ile-link-9");
-    expect(sourceLinkFromMetadata(meta)).toEqual({ kind: "learn", linkId: "ile-link-9" });
-  });
-
-  it("sourceLinkFromMetadata falls back to legacy tap_session_id / ile_link_id", () => {
+  it("sourceLinkFromMetadata falls back to legacy tap_session_id", () => {
     expect(sourceLinkFromMetadata({ tap_session_id: "legacy-tap" })).toEqual({
       kind: "verify",
       linkId: "legacy-tap",
-    });
-    expect(sourceLinkFromMetadata({ ile_link_id: "legacy-ile" })).toEqual({
-      kind: "learn",
-      linkId: "legacy-ile",
     });
   });
 
@@ -187,7 +169,7 @@ describe("PoW source link traceability", () => {
 });
 
 describe("session page wiring (static)", () => {
-  it("TAP verify session page captures searchParams via collectEntryQueryParams", async () => {
+  it("Verify session page captures searchParams via collectEntryQueryParams", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const root = join(__dirname, "../..");
@@ -195,7 +177,6 @@ describe("session page wiring (static)", () => {
     expect(tap).toContain("collectEntryQueryParams");
     expect(tap).toContain("recordGuestLinkEntryQueryParams");
     expect(tap).toContain("searchParams");
-    expect(tap).toContain("findCalibrateSessionByToken");
     expect(tap).toContain("findVerifySessionByToken");
   });
 
@@ -213,16 +194,10 @@ describe("session page wiring (static)", () => {
     ]) {
       const src = readFileSync(join(root, rel), "utf8");
       expect(src, rel).toContain("stampSourceLinkMetadata");
-      // Guest TAP Learning paths must gate stamping on access.ileLinkId from ileToken auth
-      if (rel.includes("workspace-learn/")) {
-        expect(src, rel).toContain("access.ileLinkId");
-        expect(src, rel).toMatch(/stampSourceLinkMetadata\([\s\S]*kind:\s*["']learn["']/);
-      }
     }
   });
 
-  it("TAP Learning speech/idle metadata builders stamp source_link when ileLinkId is present", () => {
-    // Drive the same helper those routes call when access.ileLinkId is set
+  it("Verify speech/idle metadata builders stamp source_link", () => {
     const speechMeta = stampSourceLinkMetadata(
       {
         session_id: "sess-1",
@@ -230,14 +205,13 @@ describe("session page wiring (static)", () => {
         segment_duration_ms: 1200,
         transcript_snapshot: "hello",
       },
-      { kind: "ile", linkId: "ile-link-speech" },
+      { kind: "verify", linkId: "verify-link-speech" },
     );
-    expect(speechMeta.source_link_kind).toBe("learn");
-    expect(speechMeta.source_link_id).toBe("ile-link-speech");
-    expect(speechMeta.ile_link_id).toBe("ile-link-speech");
+    expect(speechMeta.source_link_kind).toBe("verify");
+    expect(speechMeta.source_link_id).toBe("verify-link-speech");
     expect(sourceLinkFromMetadata(speechMeta)).toEqual({
-      kind: "learn",
-      linkId: "ile-link-speech",
+      kind: "verify",
+      linkId: "verify-link-speech",
     });
 
     const idleMeta = stampSourceLinkMetadata(
@@ -246,11 +220,11 @@ describe("session page wiring (static)", () => {
         idle_duration_ms: 60_000,
         has_pending_transcription: false,
       },
-      { kind: "ile", linkId: "ile-link-idle" },
+      { kind: "verify", linkId: "verify-link-idle" },
     );
-    expect(idleMeta.source_link_kind).toBe("learn");
-    expect(idleMeta.source_link_id).toBe("ile-link-idle");
-    expect(sourceLinkFromMetadata(idleMeta)?.linkId).toBe("ile-link-idle");
+    expect(idleMeta.source_link_kind).toBe("verify");
+    expect(idleMeta.source_link_id).toBe("verify-link-idle");
+    expect(sourceLinkFromMetadata(idleMeta)?.linkId).toBe("verify-link-idle");
   });
 
   it("migration adds access_mode, public_token, entry_query_params", async () => {

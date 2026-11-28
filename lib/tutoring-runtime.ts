@@ -16,7 +16,7 @@ import {
   buildIleSpeechSegmentPayload,
   ILE_IDLE_TOOL_NAME,
   ILE_SPEECH_TOOL_NAME,
-} from "@/lib/learn-thought-traces";
+} from "@/lib/session-thought-traces";
 import {
   TAP_IDLE_TOOL_NAME,
   buildTapIdleHeartbeatPayload,
@@ -29,7 +29,7 @@ import {
   applyIleProjectThoughtMutation,
   type IleProjectThoughtMutation,
   type IleProjectThoughtMutationResult,
-} from "@/lib/learn-mode";
+} from "@/lib/session-mode";
 
 export type TutoringProduct = "ile" | "tap";
 export type TutoringModality = "dialog" | "solo";
@@ -39,9 +39,7 @@ export type TutoringContext = {
   product: TutoringProduct;
   modality: TutoringModality;
   authKind: TutoringAuthKind;
-  workspaceId: string;
   sessionId: string;
-  blockId?: string | null;
 };
 
 export type TutoringSpeechEvent = "start" | "stop";
@@ -73,7 +71,6 @@ export type TutoringPowOutcome = {
   toolAction: string;
   type: string;
   sessionId: string;
-  workspaceId: string;
   product: TutoringProduct;
   modality: TutoringModality;
   authKind: TutoringAuthKind;
@@ -92,9 +89,7 @@ export function resolveTutoringContext(input: {
   product?: unknown;
   modality?: unknown;
   authKind?: unknown;
-  workspaceId: string;
   sessionId: string;
-  blockId?: string | null;
 }): TutoringContext {
   const product: TutoringProduct = input.product === "tap" ? "tap" : "ile";
   const modality: TutoringModality = input.modality === "solo" ? "solo" : "dialog";
@@ -111,9 +106,7 @@ export function resolveTutoringContext(input: {
     product,
     modality,
     authKind,
-    workspaceId: String(input.workspaceId || "").trim(),
     sessionId: String(input.sessionId || "").trim(),
-    blockId: input.blockId ?? null,
   };
 }
 
@@ -128,8 +121,6 @@ export function buildTutoringSpeechOutcome(
       ? (buildTapSpeechSegmentPayload({
           event,
           tapSessionId: ctx.sessionId,
-          workspaceId: ctx.workspaceId,
-          blockId: ctx.blockId,
           segmentDurationMs: input.segmentDurationMs,
           transcriptSnapshot: input.transcriptSnapshot,
           timestampMs,
@@ -137,8 +128,6 @@ export function buildTutoringSpeechOutcome(
       : (buildIleSpeechSegmentPayload({
           event,
           sessionId: ctx.sessionId,
-          workspaceId: ctx.workspaceId,
-          blockId: ctx.blockId,
           segmentDurationMs: input.segmentDurationMs,
           transcriptSnapshot: input.transcriptSnapshot,
           timestampMs,
@@ -148,7 +137,6 @@ export function buildTutoringSpeechOutcome(
     toolAction: event,
     type: String(payload.type || ""),
     sessionId: ctx.sessionId,
-    workspaceId: ctx.workspaceId,
     product: ctx.product,
     modality: ctx.modality,
     authKind: ctx.authKind,
@@ -165,16 +153,12 @@ export function buildTutoringIdleOutcome(
     ctx.product === "tap"
       ? (buildTapIdleHeartbeatPayload({
           tapSessionId: ctx.sessionId,
-          workspaceId: ctx.workspaceId,
-          blockId: ctx.blockId,
           idleDurationMs: input.idleDurationMs,
           hasPendingTranscription: input.hasPendingTranscription,
           timestampMs,
         }) as unknown as Record<string, unknown>)
       : (buildIleIdleHeartbeatPayload({
           sessionId: ctx.sessionId,
-          workspaceId: ctx.workspaceId,
-          blockId: ctx.blockId,
           idleDurationMs: input.idleDurationMs,
           hasPendingTranscription: input.hasPendingTranscription,
           timestampMs,
@@ -184,7 +168,6 @@ export function buildTutoringIdleOutcome(
     toolAction: "idle_heartbeat",
     type: String(payload.type || ""),
     sessionId: ctx.sessionId,
-    workspaceId: ctx.workspaceId,
     product: ctx.product,
     modality: ctx.modality,
     authKind: ctx.authKind,
@@ -198,7 +181,6 @@ export type TutoringMutateOutcome = {
   modality: TutoringModality;
   authKind: TutoringAuthKind;
   sessionId: string;
-  workspaceId: string;
   sessionPatch: Record<string, unknown> | null;
   probes: Array<Record<string, unknown>>;
   probeInsert: Record<string, unknown> | null;
@@ -250,7 +232,6 @@ export function planTutoringSessionMutate(
     modality: ctx.modality,
     authKind: ctx.authKind,
     sessionId: ctx.sessionId,
-    workspaceId: ctx.workspaceId,
     sessionPatch,
     probes,
     probeInsert,

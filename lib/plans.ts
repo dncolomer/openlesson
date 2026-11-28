@@ -2,29 +2,11 @@
 // PLAN DEFINITIONS & USAGE LIMITS
 // ============================================
 
-import {
-  COMBO_PLAN_IDS,
-  LEARN_MONTHLY_PRICE_CENTS,
-  TRY_EVERYTHING_PRICE_CENTS,
-  isComboPlanId,
-  modulesForPlan,
-  planDisplayName,
-  planFeatureList,
-  planHasModule,
-  priceCentsForPlan,
-  type ComboPlanId,
-  type ProductModule,
-} from "@/lib/pricing/modules";
-
 /**
- * Current product plans. `inactive` = no personal paid entitlement.
- * Combination plan ids encode which modules an org owns.
- * `trial` is one-time full access. `api_metered` is full modules plus the API.
- * Legacy Individual / Pro-Teams plan ids migrate to api_metered.
+ * Credits-only product plans.
+ * Legacy monthly module plans were retired.
  */
-export type PlanId = "inactive" | "trial" | "api_metered" | ComboPlanId;
-
-export type { ComboPlanId, ProductModule };
+export type PlanId = "inactive" | "trial" | "api_metered";
 
 /** Subscription statuses we set intentionally (Stripe may pass through others). */
 export type SubscriptionStatus =
@@ -42,40 +24,24 @@ export interface PlanDef {
   priceAmount: number; // cents
   /** Proof-of-Work submissions per billing period. null = unlimited. */
   proofOfWorkPerPeriod: number | null;
-  workspacesPerPeriod: number | null; // null = unlimited
   features: string[];
   stripePriceEnv: string | null; // env var name for Stripe Price ID
 }
 
-/** One-time trial: full product access for this many days after payment. */
 export const TRIAL_ACCESS_DAYS = 3;
-/** Try-everything 3-day one-time (cents). */
-export const TRIAL_PRICE_CENTS = TRY_EVERYTHING_PRICE_CENTS;
-
-/** Public Learning module monthly (cents). Alias of the former harness sticker. */
-export const HARNESS_MONTHLY_PRICE_CENTS = LEARN_MONTHLY_PRICE_CENTS;
+export const TRIAL_PRICE_CENTS = 2499;
+export const HARNESS_MONTHLY_PRICE_CENTS = 2499;
 
 /** Token-tier regular: fixed PoW allowance when a valid token is present. */
 export const TOKEN_REGULAR_PROOF_OF_WORK_LIMIT = 25;
 
 export const PROOF_OF_WORK_ALLOWANCE_LABEL = "Proof-of-Work submissions";
 
-function comboPlanDef(id: ComboPlanId): PlanDef {
-  return {
-    id,
-    name: planDisplayName(id),
-    price: `$${(priceCentsForPlan(id) / 100).toFixed(2)}`,
-    priceAmount: priceCentsForPlan(id),
-    proofOfWorkPerPeriod: null,
-    workspacesPerPeriod: null,
-    features: planFeatureList(id),
-    stripePriceEnv: null,
-  };
+export function planDisplayName(plan: string | null | undefined): string {
+  if (plan === "api_metered") return "API Metered";
+  if (plan === "trial") return "Trial";
+  return "Free";
 }
-
-const COMBO_PLANS = Object.fromEntries(
-  COMBO_PLAN_IDS.map((id) => [id, comboPlanDef(id)]),
-) as Record<ComboPlanId, PlanDef>;
 
 export const PLANS: Record<PlanId, PlanDef> = {
   inactive: {
@@ -84,7 +50,6 @@ export const PLANS: Record<PlanId, PlanDef> = {
     price: "$0",
     priceAmount: 0,
     proofOfWorkPerPeriod: 0,
-    workspacesPerPeriod: null,
     features: [
       "Free signup with starter credits",
       "Create Knowledge Regions at no credit cost",
@@ -94,12 +59,14 @@ export const PLANS: Record<PlanId, PlanDef> = {
   },
   trial: {
     id: "trial",
-    name: "Try everything",
+    name: "Trial",
     price: `$${(TRIAL_PRICE_CENTS / 100).toFixed(2)}`,
     priceAmount: TRIAL_PRICE_CENTS,
     proofOfWorkPerPeriod: null,
-    workspacesPerPeriod: null,
-    features: planFeatureList("trial"),
+    features: [
+      "Knowledge verification protocols",
+      "Knowledge regions",
+    ],
     stripePriceEnv: null,
   },
   api_metered: {
@@ -108,21 +75,13 @@ export const PLANS: Record<PlanId, PlanDef> = {
     price: "$99",
     priceAmount: 9900,
     proofOfWorkPerPeriod: null,
-    workspacesPerPeriod: null,
     features: [
-      "All modules (authoring, Knowledge Regions, Protocols)",
-      "Unlimited product usage (no monthly cap)",
-      "0.05¢ per external/API-direct PoW submission",
-      "$1 per timed session · $10 per Learning session",
-      "$99/mo platform access",
-      "Unlimited Workspaces",
+      "Knowledge Regions and Protocols",
       "Protocol API keys + MCP",
-      "Internal practice-session PoW not billed as API PoW",
       "Priority support",
     ],
     stripePriceEnv: null,
   },
-  ...COMBO_PLANS,
 };
 
 /** Monthly platform fee for API Metered (cents). */
@@ -160,7 +119,6 @@ export const REMOVED_PLAN_IDS_MIGRATED_TO_API_METERED = [
  */
 export function migratePlanIdToCurrent(plan: string | null | undefined): PlanId {
   if (plan === "trial" || plan === "api_metered") return plan;
-  if (isComboPlanId(plan)) return plan;
   if (
     plan === "regular_2026" ||
     plan === "pro_teams" ||
@@ -199,7 +157,6 @@ export function normalizePlanId(plan: string | null | undefined): PlanId {
   if (plan === "trial" || plan === "api_metered") {
     return plan;
   }
-  if (isComboPlanId(plan)) return plan;
   return "inactive";
 }
 
@@ -251,7 +208,7 @@ export type ProductAccessOrg = {
   extra_lessons?: number | null;
 };
 
-const PAID_PRODUCT_PLANS = new Set<PlanId>(["trial", "api_metered", ...COMBO_PLAN_IDS]);
+const PAID_PRODUCT_PLANS = new Set<PlanId>(["trial", "api_metered"]);
 
 /** True when subscription_status is active and the billing window has not ended. */
 export function isBillingPeriodActive(
@@ -356,7 +313,6 @@ export function getWorkspaceLimit(profile: UserProfile): number | null {
   if (isTokenValid) return null;
 
   const normalized = normalizePlanId(plan);
-  const planDef = PLANS[normalized];
 
   if (normalized === "trial" && isBillingPeriodActive({ subscription_status, current_period_end })) {
     return null;
@@ -366,9 +322,7 @@ export function getWorkspaceLimit(profile: UserProfile): number | null {
     return null;
   }
 
-  const base = planDef.workspacesPerPeriod;
-  if (base === null) return null;
-  return base;
+  return null;
 }
 
 /**
@@ -509,25 +463,6 @@ export function formatHarnessMonthlyPrice(): string {
 export function formatHarnessTrialPrice(): string {
   return `$${(TRIAL_PRICE_CENTS / 100).toFixed(2)}`;
 }
-
-export function hasModuleAccess(
-  profile: ProductAccessProfile | null | undefined,
-  org: ProductAccessOrg | null | undefined,
-  module: ProductModule,
-): boolean {
-  if (!hasProductAccess(profile, org)) return false;
-  if (!profile) return false;
-  if (profile.is_admin) return true;
-  const isTokenValid =
-    profile.token_tier &&
-    (profile.token_validity_expires_at === null ||
-      new Date(profile.token_validity_expires_at) > new Date());
-  if (isTokenValid) return true;
-  const plan = org ? normalizePlanId(org.plan) : normalizePlanId(profile.plan);
-  return planHasModule(plan, module);
-}
-
-export { modulesForPlan, planHasModule, planDisplayName };
 
 /**
  * True when a PoW row should be billed at the external/API rate.

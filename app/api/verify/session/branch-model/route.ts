@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { guardSessionRoute } from "@/lib/api/require-auth";
 import { entryQueryParamsFromBody } from "@/lib/guest-link-access";
-import { exactProblemOpeningWork } from "@/lib/learn-opening-work";
+import { exactProblemOpeningWork } from "@/lib/session-opening-work";
 import {
   flowOpeningCanvasHasContent,
   parseFlowOpeningCanvasScene,
@@ -104,9 +104,7 @@ export async function POST(request: NextRequest) {
     } else if (plan.kind === "workspace") {
       const access = await resolveTapSessionAccess({
         privateToken: plan.privateToken || undefined,
-        workspaceId: plan.workspaceId || undefined,
         tapSessionId: plan.tapSessionId || undefined,
-        blockId: plan.blockId || null,
         focusSessionId: plan.sessionId || null,
         entryQueryParams: plan.entryQueryParams,
       });

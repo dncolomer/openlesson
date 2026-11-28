@@ -12,7 +12,7 @@ import crypto from "crypto";
 export const GUEST_LINK_ACCESS_MODES = ["private", "public"] as const;
 export type GuestLinkAccessMode = (typeof GUEST_LINK_ACCESS_MODES)[number];
 
-export type GuestLinkKind = "tap" | "ile" | "calibrate" | "verify" | "learn";
+export type GuestLinkKind = "verify";
 
 export type EntryQueryParamValue = string | string[];
 export type EntryQueryParams = Record<string, EntryQueryParamValue>;
@@ -179,17 +179,9 @@ export function stampSourceLinkMetadata(
     metadata && typeof metadata === "object" && !Array.isArray(metadata) ? { ...metadata } : {};
   const linkId = source.linkId.trim();
   if (!linkId) return base;
-  const storedKind =
-    source.kind === "ile" || source.kind === "learn"
-      ? "learn"
-      : source.kind === "calibrate"
-        ? "calibrate"
-        : "verify";
-  base.source_link_kind = storedKind;
+  base.source_link_kind = "verify";
   base.source_link_id = linkId;
-  if (storedKind === "learn") {
-    base.ile_link_id = linkId;
-  } else if (base.tap_session_id === undefined || base.tap_session_id === null) {
+  if (base.tap_session_id === undefined || base.tap_session_id === null) {
     base.tap_session_id = linkId;
   }
   return base;
@@ -201,33 +193,20 @@ export function sourceLinkFromMetadata(
   if (!metadata || typeof metadata !== "object") return null;
   const kindRaw = metadata.source_link_kind;
   const idRaw = metadata.source_link_id;
-  if (
-    (kindRaw === "tap" ||
-      kindRaw === "ile" ||
-      kindRaw === "calibrate" ||
-      kindRaw === "verify" ||
-      kindRaw === "learn") &&
-    typeof idRaw === "string" &&
-    idRaw.trim()
-  ) {
-    return { kind: kindRaw, linkId: idRaw.trim() };
+  if (kindRaw === "verify" && typeof idRaw === "string" && idRaw.trim()) {
+    return { kind: "verify", linkId: idRaw.trim() };
   }
-  // Legacy fallbacks
   if (typeof metadata.tap_session_id === "string" && metadata.tap_session_id.trim()) {
     return { kind: "verify", linkId: metadata.tap_session_id.trim() };
-  }
-  if (typeof metadata.ile_link_id === "string" && metadata.ile_link_id.trim()) {
-    return { kind: "learn", linkId: metadata.ile_link_id.trim() };
   }
   return null;
 }
 
-/** Advertised guest session path. Calibrate product URLs are gone; TAP scout runs as Verify. */
+/** Advertised guest session path. */
 export function flowSessionPath(
-  kind: GuestLinkKind,
+  _kind?: GuestLinkKind,
   _interactionKind?: string | null,
-): "/verify/session" | "/learn/session" {
-  if (kind === "ile" || kind === "learn") return "/learn/session";
+): "/verify/session" {
   return "/verify/session";
 }
 
@@ -256,10 +235,7 @@ export function guestLinkUrlFromPublicToken(
   return buildGuestLinkUrl(baseUrl, kind, t, interactionKind);
 }
 
-export type GuestLinkTable =
-  | "workspace_calibrate_sessions"
-  | "workspace_verify_sessions"
-  | "workspace_learn_links";
+export type GuestLinkTable = "verify_sessions";
 
 /**
  * Append entry query params on a guest link open. Returns the new history array.

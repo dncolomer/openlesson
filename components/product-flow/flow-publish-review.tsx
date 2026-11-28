@@ -1,7 +1,7 @@
 "use client";
 
 import type { HTMLAttributes, ReactNode } from "react";
-import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
+import { ProtocolUnsysSeedGraph } from "@/components/ProtocolUnsysSeedGraph";
 import { FlowOpeningCanvasPreview } from "@/components/product-flow/flow-opening-canvas-preview";
 import { FLOW_FORM_LABEL, FlowFormCard } from "@/components/product-flow/product-flow-form";
 import { flowAuthorShowsCanvasCapture } from "@/lib/work-canvas/flow-canvas-capture";
@@ -162,7 +162,7 @@ export function FlowPublishReview({
                   className="relative h-[22rem] overflow-hidden border border-white/25 bg-[#050505]"
                   data-flow-publish-unsys-graph=""
                 >
-                  <WorkspaceUnsysSeedGraph
+                  <ProtocolUnsysSeedGraph
                     model={model}
                     focusId={model.rootId}
                     disabled

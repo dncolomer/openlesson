@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
-import { WorkspaceUnsysSeedInspector } from "@/components/WorkspaceUnsysSeedInspector";
+import { ProtocolUnsysSeedGraph } from "@/components/ProtocolUnsysSeedGraph";
+import { ProtocolUnsysSeedInspector } from "@/components/ProtocolUnsysSeedInspector";
 import {
   addAuthorUnsysBranch,
   authorUnsysSeedForPersist,
@@ -295,7 +295,7 @@ export function FlowUnsysModelStep({
           ) : null}
 
           <div className="mt-4 border-t border-white/10 pt-3">
-            <WorkspaceUnsysSeedInspector
+            <ProtocolUnsysSeedInspector
               model={model}
               focusId={focusId}
               disabled={disabled}
@@ -350,7 +350,7 @@ export function FlowUnsysModelStep({
           }
           inert={generating ? true : undefined}
         >
-          <WorkspaceUnsysSeedGraph
+          <ProtocolUnsysSeedGraph
             key={`flow-unsys:${graphEpoch}`}
             model={model}
             focusId={focusId}

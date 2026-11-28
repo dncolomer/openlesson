@@ -1,4 +1,4 @@
-import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
 import { BEHAVIOR_TOOL_NAME, assertNoPersonMedia } from "@/lib/behavior-capture";
 
 export const BEHAVIOR_ROLLUP_SCHEMA = "behavior-convergence-v0";

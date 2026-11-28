@@ -238,46 +238,33 @@ describe("TAP session auth brief vs participant", () => {
     });
   });
 
-  it("loadTapScoreBriefForAccess passes workspace owner (not guest/assignee) to getTapScoreBriefForUser", async () => {
-    getTapScoreBriefForUser.mockResolvedValue({ brief: { plan: { id: "ws-1" } } });
+  it("loadTapScoreBriefForAccess returns owner userId (not guest/assignee) with stub brief", async () => {
+    getTapScoreBriefForUser.mockClear();
+    getTapScoreBrief.mockClear();
 
-    // Guest private-link access shape (as returned by resolveTapSessionAccess)
     const guestAccess = {
-      workspaceId: "ws-1",
       workspaceOwnerUserId: "owner-1",
       userId: null as string | null,
     };
-    await loadTapScoreBriefForAccess(guestAccess, ["block-a"], "focus-1");
-    expect(getTapScoreBriefForUser).toHaveBeenCalledWith(
-      "ws-1",
-      "owner-1",
-      ["block-a"],
-      true,
-      "focus-1"
-    );
+    const guestResult = await loadTapScoreBriefForAccess(guestAccess, [], "focus-1");
+    expect(guestResult.userId).toBe("owner-1");
+    expect(guestResult.brief.plan.title).toBe("Session");
+    expect(getTapScoreBriefForUser).not.toHaveBeenCalled();
     expect(getTapScoreBrief).not.toHaveBeenCalled();
 
-    getTapScoreBriefForUser.mockClear();
     const assignedAccess = {
-      workspaceId: "ws-2",
       workspaceOwnerUserId: "owner-1",
       userId: "assignee-2",
     };
-    await loadTapScoreBriefForAccess(assignedAccess, [], null);
-    expect(getTapScoreBriefForUser).toHaveBeenCalledWith(
-      "ws-2",
-      "owner-1", // not assignee-2
-      [],
-      true,
-      null
-    );
+    const assignedResult = await loadTapScoreBriefForAccess(assignedAccess, [], null);
+    expect(assignedResult.userId).toBe("owner-1");
+    expect(assignedResult.brief.plan.title).toBe("Session");
   });
 
-  it("loadTapScoreBriefForAccess stubs a brief when the TAP session has no workspace", async () => {
+  it("loadTapScoreBriefForAccess returns a stub brief for session access", async () => {
     getTapScoreBriefForUser.mockClear();
     getTapScoreBrief.mockClear();
     const { brief } = await loadTapScoreBriefForAccess({
-      workspaceId: "",
       workspaceOwnerUserId: "owner-1",
       userId: "owner-1",
     });

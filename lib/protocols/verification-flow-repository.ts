@@ -48,13 +48,13 @@ import { billedUserIdForSession } from "@/lib/credits/ledger";
 function inviteFlowSessionOwner(input: {
   flowOwnerUserId: string;
   runnerUserId?: string | null;
-}): { user_id: string; billedUserId: string; workspace_id: null } {
+}): { user_id: string; billedUserId: string } {
   const ownerUserId = String(input.flowOwnerUserId || "").trim();
   const billedUserId = billedUserIdForSession({
     runnerUserId: input.runnerUserId,
     ownerUserId,
   });
-  return { user_id: ownerUserId, billedUserId, workspace_id: null };
+  return { user_id: ownerUserId, billedUserId };
 }
 import { getFlowLinkByToken, withFlowLinkMetadata } from "@/lib/protocols/flow-links";
 import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
@@ -121,7 +121,6 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
   const topic = String(row.topic || "");
   return {
     id: String(row.id),
-    workspaceId: String(row.workspace_id || ""),
     ownerUserId: String(row.owner_user_id || ""),
     organizationId: String(row.organization_id || "") || undefined,
     name: String(row.name || "").trim() || topic,
@@ -149,7 +148,6 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
 
 function mapResultFromAnswer(
   flowId: string,
-  workspaceId: string,
   answer: Record<string, unknown>,
   embedding: number[] | null,
 ): VerificationFlowResult {
@@ -157,7 +155,6 @@ function mapResultFromAnswer(
   return {
     id: String(answer.id || ""),
     flowId,
-    workspaceId,
     identity: String(answer.identity || ""),
     source,
     questionId: answer.questionId ? String(answer.questionId) : null,
@@ -168,15 +165,11 @@ function mapResultFromAnswer(
 }
 
 async function loadSupabaseState(filter: {
-  workspaceId?: string;
   ownerUserId?: string;
   flowId?: string;
   publicToken?: string;
 }): Promise<VerificationState> {
   const supabase = createAdminClient();
-  if (filter.workspaceId && !filter.flowId && !filter.publicToken && !filter.ownerUserId) {
-    return emptyVerificationState();
-  }
   let flowQuery = supabase.from("verify_flows").select("*");
   if (filter.flowId) flowQuery = flowQuery.eq("id", filter.flowId);
   else if (filter.publicToken) flowQuery = flowQuery.eq("public_token", filter.publicToken);
@@ -203,7 +196,6 @@ async function loadSupabaseState(filter: {
       results.push(
         mapResultFromAnswer(
           String(row.verify_flow_id || ""),
-          "",
           answer as Record<string, unknown>,
           null,
         ),
@@ -425,7 +417,6 @@ async function stateFor(command: VerificationCommand): Promise<VerificationState
   if (command.type === "create") {
     return loadSupabaseState({
       ownerUserId: command.ownerUserId,
-      workspaceId: command.workspaceId,
     });
   }
   return loadSupabaseState({ flowId: command.flowId });
@@ -557,28 +548,6 @@ export async function listVerificationFlowsForDashboard(input: {
   return listedAuthorFlows(
     data.map((row) => presentFlow(mapFlow(row as Record<string, unknown>))),
   );
-}
-
-export async function listVerificationFlows(workspaceId: string): Promise<VerificationFlow[]> {
-  if ((await resolveBackend()) === "memory") {
-    return listedAuthorFlows(
-      verificationRepositoryGlobal().memory.flows.filter(
-        (flow) => flow.workspaceId === workspaceId,
-      ),
-    ).map(presentFlow);
-  }
-  const state = await loadSupabaseState({ workspaceId });
-  return listedAuthorFlows(state.flows).map(presentFlow);
-}
-
-export async function listVerificationResults(workspaceId: string): Promise<VerificationFlowResult[]> {
-  if ((await resolveBackend()) === "memory") {
-    return verificationRepositoryGlobal().memory.results.filter(
-      (result) => result.workspaceId === workspaceId,
-    );
-  }
-  const state = await loadSupabaseState({ workspaceId });
-  return state.results;
 }
 
 export async function listVerificationResultsForFlowId(

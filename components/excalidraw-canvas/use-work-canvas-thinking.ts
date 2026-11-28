@@ -8,7 +8,7 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { ILE_HELIOS_THINKING_ROTATE_MS } from "@/lib/learn-dialogue-turn";
+import { ILE_HELIOS_THINKING_ROTATE_MS } from "@/lib/session-dialogue-turn";
 import {
   ileWorkCanvasDragThinkingOrigin,
   ileWorkCanvasEmptyNearbyOriginWithReserved,

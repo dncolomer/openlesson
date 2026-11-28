@@ -9,19 +9,19 @@ import {
   ilePowCounterTotal,
   type IlePowCounterArtifact,
   type IlePowTypeCounts,
-} from "@/lib/learn-pow-counters";
+} from "@/lib/session-pow-counters";
 import {
   ILE_POW_EXPENSE_DEFAULT,
   ilePowGatherConsumeBase,
   ilePowGatherMinTool,
   ilePowGatherMinTotal,
-} from "@/lib/learn-pow-spend";
+} from "@/lib/session-pow-spend";
 import {
   isValidHttpUrl,
   normalizeExternalResourceCreate,
   type ExternalResourceCreateInput,
   type WorkspaceExternalResource,
-} from "@/lib/workspace-external-resources";
+} from "@/lib/external-resource-context";
 
 export const ILE_GATHER_RESOURCES_TOOL = "plan-resources" as const;
 

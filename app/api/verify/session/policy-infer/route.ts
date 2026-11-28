@@ -57,9 +57,7 @@ export async function POST(request: NextRequest) {
     } else if (plan.kind === "workspace") {
       const access = await resolveTapSessionAccess({
         privateToken: plan.privateToken || undefined,
-        workspaceId: plan.workspaceId || undefined,
         tapSessionId: plan.tapSessionId || undefined,
-        blockId: plan.blockId || null,
         focusSessionId: plan.sessionId || null,
         entryQueryParams: plan.entryQueryParams,
       });

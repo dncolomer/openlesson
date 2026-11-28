@@ -12,7 +12,7 @@ import {
   recordSpeech,
   recordUnsys,
 } from "@/lib/behavior-capture-house";
-import { speechBehaviorFields } from "@/lib/learn-thought-traces";
+import { speechBehaviorFields } from "@/lib/session-thought-traces";
 
 function drain(chunker: BehaviorChunker): Record<string, unknown>[] {
   chunker.flush();

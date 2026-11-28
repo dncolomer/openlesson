@@ -56,7 +56,6 @@ export type VerificationQuestion = {
 
 export type VerificationFlow = {
   id: string;
-  workspaceId: string;
   ownerUserId?: string;
   organizationId?: string;
   name: string;
@@ -86,7 +85,6 @@ export type VerificationFlowResultSource = "runner" | "skill";
 export type VerificationFlowResult = {
   id: string;
   flowId: string;
-  workspaceId: string;
   identity: string;
   source: VerificationFlowResultSource;
   questionId: string | null;
@@ -372,7 +370,6 @@ export function parseSyntheticPowModelOutput(raw: unknown): SyntheticPowItem[] {
 export async function verificationProofEmbedding(input: {
   prompt: string;
   source?: "runner" | "skill" | "synthetic";
-  workspaceId?: string;
   channel?: FlowEmbeddingChannel | string;
   catalogSize?: unknown;
   policy?: { model: SessionBranchModel; sequence: readonly string[] } | null;
@@ -419,7 +416,6 @@ export async function regionEmbeddingsFromSyntheticItems(
       await verificationProofEmbedding({
         prompt: text,
         source: "synthetic",
-        workspaceId: "synthetic-agents",
       }),
     );
   }
@@ -488,7 +484,6 @@ export function verificationFlowSkillFilename(topic: string): string {
 }
 
 export function buildVerificationFlowSkillMarkdown(input: {
-  workspaceId: string;
   flowId: string;
   topic: string;
   questions: readonly { text: string }[];
@@ -502,11 +497,9 @@ export function buildVerificationFlowSkillMarkdown(input: {
     `# ${input.topic} — verification flow skill`,
     "",
     "Generate proof of work for this verification flow and store it on the flow.",
-    "This skill is the flow's agent integration, in the same role as the workspace Settings → Integration skill.",
-    "Snapshot scoring and embedding geometry are unchanged. Do not mint TAP or TAP Learning knowledge links.",
+    "Snapshot scoring and embedding geometry are unchanged.",
     "",
-    `Workspace: ${input.workspaceId}`,
-    `Verification flow: ${input.flowId}`,
+    `Protocol: ${input.flowId}`,
     `Topic: ${input.topic}`,
     "",
     "## Starting question pool",
@@ -542,19 +535,16 @@ export function createVerificationPublicToken(): string {
 }
 
 function commandOwnsFlow(
-  flow: { workspaceId: string; ownerUserId?: string },
-  command: { workspaceId?: string | null; ownerUserId?: string | null },
+  flow: { ownerUserId?: string },
+  command: { ownerUserId?: string | null },
 ): boolean {
   const owner = String(command.ownerUserId || "").trim();
-  if (owner) return String(flow.ownerUserId || "").trim() === owner;
-  const workspaceId = String(command.workspaceId || "").trim();
-  return Boolean(workspaceId) && flow.workspaceId === workspaceId;
+  return Boolean(owner) && String(flow.ownerUserId || "").trim() === owner;
 }
 
 export type VerificationCommand =
   | {
       type: "create";
-      workspaceId?: string;
       ownerUserId?: string;
       organizationId?: string;
       name?: string;
@@ -576,7 +566,6 @@ export type VerificationCommand =
     }
   | {
       type: "update";
-      workspaceId?: string;
       ownerUserId?: string;
       flowId: string;
       name?: string;
@@ -594,7 +583,7 @@ export type VerificationCommand =
       canvasCapture?: unknown;
       protocolSettingId?: string | null;
     }
-  | { type: "remove"; workspaceId?: string; ownerUserId?: string; flowId: string }
+  | { type: "remove"; ownerUserId?: string; flowId: string }
   | {
       type: "claim";
       flowId: string;
@@ -643,7 +632,6 @@ export function applyVerificationCommand(
     const stamp = nowIso();
     const flow: VerificationFlow = {
       id: command.id || makeId("vf"),
-      workspaceId: String(command.workspaceId || "").trim(),
       ownerUserId: String(command.ownerUserId || "").trim(),
       organizationId: String(command.organizationId || "").trim() || undefined,
       name: normalizeFlowName(command.name, topic),
@@ -789,7 +777,6 @@ export function applyVerificationCommand(
   const result: VerificationFlowResult = {
     id: command.id || makeId("vr"),
     flowId: flow.id,
-    workspaceId: flow.workspaceId,
     identity,
     source: command.source,
     questionId: command.questionId ? String(command.questionId) : null,

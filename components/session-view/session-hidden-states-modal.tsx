@@ -5,7 +5,7 @@ import {
   useSessionBranchSlot,
   useSessionPolicyInferences,
 } from "@/components/session-view/session-policy-context";
-import { WorkspaceUnsysSeedGraph } from "@/components/WorkspaceUnsysSeedGraph";
+import { ProtocolUnsysSeedGraph } from "@/components/ProtocolUnsysSeedGraph";
 import { DialogFrame } from "@/components/ui/DialogFrame";
 import {
   LEARN_HIDDEN_STATES_BUTTON_LABEL,
@@ -21,7 +21,7 @@ import {
   type SessionBranchModel,
 } from "@/lib/session-branch-model";
 
-export function LearnHiddenStatesTree({
+export function SessionHiddenStatesTree({
   model,
   inferences,
 }: {
@@ -59,7 +59,7 @@ export function LearnHiddenStatesTree({
         data-learn-hidden-states-map=""
         className="relative h-[min(82vh,42rem)] w-full overflow-hidden border border-white/25 bg-[#050505]"
       >
-        <WorkspaceUnsysSeedGraph
+        <ProtocolUnsysSeedGraph
           model={model}
           focusId={model.focusId}
           pulseHere
@@ -71,7 +71,7 @@ export function LearnHiddenStatesTree({
   );
 }
 
-export function LearnHiddenStatesModal({
+export function SessionHiddenStatesModal({
   open,
   onClose,
 }: {
@@ -108,14 +108,14 @@ export function LearnHiddenStatesModal({
               : slot?.error || "The hidden-state tree is not loaded yet."}
           </p>
         ) : (
-          <LearnHiddenStatesTree model={model} inferences={inferences} />
+          <SessionHiddenStatesTree model={model} inferences={inferences} />
         )}
       </div>
     </DialogFrame>
   );
 }
 
-export function LearnHiddenStatesButton({
+export function SessionHiddenStatesButton({
   onClick,
 }: {
   onClick: () => void;

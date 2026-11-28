@@ -594,7 +594,7 @@ describe("TAP Work canvas workspace+block domain context (shipped)", () => {
     expect(route).toContain("tapWorkCanvasTurnContextMessage");
     expect(route).toContain("tapScoreBriefToPromptWorkspaceInput");
     expect(route).toContain("assemblePromptWorkspaceContext");
-    expect(route).toContain("focusedBlockId: blockId || access.blockId");
+    expect(route).toContain("focusedBlockId: null");
     expect(route).toContain("body.canvasAsk === true");
     expect(route).toContain("ileSessionChatCanvasReply");
     const flow = read("components/verify-session/use-verify-session-flow.ts");

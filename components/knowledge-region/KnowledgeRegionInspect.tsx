@@ -42,8 +42,6 @@ export function DataStudioInspectFields({
         <dd className="break-all">{inspect.run_id || "—"}</dd>
         <dt className="text-neutral-500">flow_kind</dt>
         <dd>{inspect.flow_kind || "—"}</dd>
-        <dt className="text-neutral-500">workspace</dt>
-        <dd>{inspect.workspace_title || inspect.workspace_id || "—"}</dd>
         <dt className="text-neutral-500">space</dt>
         <dd data-data-studio-inspect-space>{dataStudioSpaceLabel(inspect.space)}</dd>
         <dt className="text-neutral-500">model</dt>

@@ -8,7 +8,7 @@ import { ileWorkspaceStartAllowed } from "@/lib/practice-voice-challenge";
 import {
   clampIleSessionInsightGoal,
   ILE_SESSION_INSIGHT_GOAL_DEFAULT,
-} from "@/lib/learn-canvas-session";
+} from "@/lib/work-canvas-session";
 
 type OnboardingVariant = "ile" | "tap" | "scout";
 

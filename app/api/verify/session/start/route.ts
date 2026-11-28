@@ -16,7 +16,7 @@ import {
   tapSessionInsertRetryKind,
   type TapInteractionKind,
 } from "@/lib/pow-api/tap-link-config";
-import { insertGuestSession, storedCalibrateVerifyWrite, updateGuestSession } from "@/lib/guest-session-tables";
+import { insertGuestSession, sessionShellForVerifyKind, updateGuestSession } from "@/lib/guest-session-tables";
 import { looksLikeConversationalOpening, tapStartInteractionKind } from "@/lib/exercise-tap";
 import { generateTapExercisePrompt } from "@/lib/pow-api/tapbench-exercise-generate";
 
@@ -27,8 +27,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const privateToken = body.privateToken ? String(body.privateToken) : "";
-    const workspaceId = body.workspaceId ? String(body.workspaceId) : "";
-    const blockId = body.blockId ? String(body.blockId) : null;
     const focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const practice = isTapPracticeRequest(body.practice);
     const minutes = resolveTapLiveMinutes({
@@ -49,9 +47,7 @@ export async function POST(req: NextRequest) {
 
     const access = await resolveTapSessionAccess({
       privateToken,
-      workspaceId,
       tapSessionId,
-      blockId,
       focusSessionId,
       entryQueryParams: entryQueryParamsFromBody(body as Record<string, unknown>),
     });
@@ -59,7 +55,7 @@ export async function POST(req: NextRequest) {
       return jsonError(access.status, access.error);
     }
 
-    const focusNodeIds = blockId ? [blockId] : access.blockId ? [access.blockId] : [];
+    const focusNodeIds: string[] = [];
     const resolvedFocusSessionId = focusSessionId || access.focusSessionId;
     // Brief as workspace owner; insert/PoW keep access.userId for participant attribution.
     const { brief } = await loadTapScoreBriefForAccess(
@@ -89,8 +85,7 @@ export async function POST(req: NextRequest) {
     const focusedForSeed =
       brief.nodes.length === 1
         ? brief.nodes[0]
-        : brief.nodes.find((n) => n.id === (blockId || access.blockId)) ||
-          brief.nodes.find((n) => n.is_start) ||
+        : brief.nodes.find((n) => n.is_start) ||
           brief.nodes[0] ||
           null;
     const seedTitle = String(focusedForSeed?.title || brief.plan.title || "Topic").trim();
@@ -155,7 +150,7 @@ export async function POST(req: NextRequest) {
     // Private TAP links are multi-use: reopening a completed link restarts a run
     // on the same row, preserving guest_user_id / assigned_user_id for identity.
     if (access.existingSession?.id) {
-      await updateGuestSession(access.supabase, access.sessionTable, String(access.existingSession.id), {
+      await updateGuestSession(access.supabase, String(access.existingSession.id), {
         status: "in_progress",
         started_at: new Date().toISOString(),
         completed_at: null,
@@ -166,7 +161,6 @@ export async function POST(req: NextRequest) {
         analysis: {},
         overall_score: null,
         marker_scores: [],
-        block_id: blockId || access.blockId,
         session_id: focusSessionId || access.focusSessionId,
       });
 
@@ -186,21 +180,17 @@ export async function POST(req: NextRequest) {
     }
 
     const insertRow = (kind: TapInteractionKind) => {
-      const write = storedCalibrateVerifyWrite(kind);
       return insertGuestSession(
         access.supabase,
-        write.table,
         {
-          workspace_id: access.workspaceId || null,
           user_id: access.userId,
-          block_id: blockId,
           session_id: focusSessionId,
           requested_duration_seconds: requestedDurationSeconds,
           status: "in_progress",
           started_at: new Date().toISOString(),
           mode: "curious",
-          interaction_kind: write.interaction_kind,
-          session_shell: write.session_shell,
+          interaction_kind: "verify",
+          session_shell: sessionShellForVerifyKind(kind),
         },
         "id",
       );

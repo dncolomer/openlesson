@@ -9,8 +9,8 @@ import { CanvasPromptBar } from "@/components/excalidraw-canvas/canvas-prompt-ba
 import type { SessionMarkMode } from "@/lib/session-marks";
 
 vi.mock("@excalidraw/excalidraw/index.css", () => ({}));
-vi.mock("@/app/learn-excalidraw-theme.css", () => ({}));
-import { IleCanvasDictateButton } from "@/components/session-view/learn-canvas-dictate-button";
+vi.mock("@/app/work-canvas-excalidraw-theme.css", () => ({}));
+import { IleCanvasDictateButton } from "@/components/session-view/work-canvas-dictate-button";
 import {
   ILE_CANVAS_DICTATE_AUTHOR,
   ILE_CANVAS_DICTATE_RUN_LABEL,
@@ -22,7 +22,7 @@ import {
   noteIleDictateTranscript,
   startIleDictateCapture,
   syncIleDictatedTextOnWorkCanvas,
-} from "@/lib/work-canvas/learn-canvas-dictate";
+} from "@/lib/work-canvas/work-canvas-dictate";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   ileWorkCanvasViewportCenter,
@@ -270,7 +270,7 @@ describe("canvas dictate button", () => {
     expect(idle).not.toContain(">stop<");
     expect(idle).not.toContain("stop & ask");
     expect(idle).not.toContain("data-ile-canvas-dictate-stop-ask");
-    const dictate = read("components/session-view/learn-canvas-dictate-button.tsx");
+    const dictate = read("components/session-view/work-canvas-dictate-button.tsx");
     expect(dictate).toContain("data-ile-canvas-dictate-stop");
     expect(dictate).toContain("data-ile-canvas-dictate-run");
     expect(dictate).toContain("finishAndRun");
@@ -402,7 +402,7 @@ describe("canvas dictate button", () => {
     expect(ileCanvasSlashBarOpen({ selectionActive: false, slashIntent: true })).toBe(false);
     expect(ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: false })).toBe(false);
     expect(html).toContain("px-4 py-2.5 text-sm");
-    const dictateBtn = read("components/session-view/learn-canvas-dictate-button.tsx");
+    const dictateBtn = read("components/session-view/work-canvas-dictate-button.tsx");
     expect(dictateBtn).toContain("px-4 py-2.5 text-sm");
     expect(dictateBtn).toContain("min-w-0 flex-1");
     const prompt = read("components/ExcalidrawCanvas.tsx");
@@ -433,7 +433,7 @@ describe("canvas dictate button", () => {
     expect(html).toContain("data-ile-command-dock-grip");
     expect(html).not.toContain("left-1/2");
     expect(dictateBtn).not.toContain("px-2.5 py-2 text-xs");
-    expect(read("components/session-view/learn-work-dock-bar.tsx")).not.toContain(
+    expect(read("components/session-view/work-canvas-dock-bar.tsx")).not.toContain(
       "data-session-topic-card-description",
     );
     expect(read("components/PracticeVoiceChallenge.tsx")).not.toContain(

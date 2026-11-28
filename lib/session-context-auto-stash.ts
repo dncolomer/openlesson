@@ -9,7 +9,7 @@ import {
   normalizeIleSessionMode,
   type ExerciseDualLists,
   type IleSessionMode,
-} from "@/lib/learn-mode";
+} from "@/lib/session-mode";
 import {
   shouldAutoStashOnContextFull,
   thoughtContextFillRatio,

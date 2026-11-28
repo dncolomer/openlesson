@@ -1,18 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isUuid } from "@/lib/domain/types";
 import type { UploadWorkspaceProofOfWorkWorkspace } from "@/lib/pow-api/upload-proof-of-work";
 
-export function isProofWorkspaceId(value: string | null | undefined): value is string {
-  return typeof value === "string" && isUuid(value.trim());
-}
-
-export function stubBillingWorkspace(input: {
-  workspaceId?: string | null;
+export function stubBillingScope(input: {
   userId?: string | null;
   organizationId?: string | null;
 }): UploadWorkspaceProofOfWorkWorkspace {
   return {
-    id: isProofWorkspaceId(input.workspaceId) ? input.workspaceId.trim() : "",
+    id: "",
     user_id: input.userId || null,
     organization_id: input.organizationId || null,
   };
@@ -21,13 +15,11 @@ export function stubBillingWorkspace(input: {
 export async function loadBillingWorkspaceForProof(
   _supabase: SupabaseClient,
   input: {
-    workspaceId?: string | null;
     ownerUserId?: string | null;
     organizationId?: string | null;
   },
 ): Promise<UploadWorkspaceProofOfWorkWorkspace> {
-  return stubBillingWorkspace({
-    workspaceId: String(input.workspaceId || "").trim(),
+  return stubBillingScope({
     userId: input.ownerUserId || null,
     organizationId: input.organizationId || null,
   });
@@ -35,14 +27,13 @@ export async function loadBillingWorkspaceForProof(
 
 export async function billingWorkspaceFromTapAccess(access: {
   supabase: SupabaseClient;
-  workspaceId: string;
+  ownerUserId?: string | null;
   workspaceOwnerUserId?: string | null;
   organizationId?: string | null;
   userId?: string | null;
 }): Promise<UploadWorkspaceProofOfWorkWorkspace> {
   return loadBillingWorkspaceForProof(access.supabase, {
-    workspaceId: access.workspaceId,
-    ownerUserId: access.workspaceOwnerUserId || access.userId || null,
+    ownerUserId: access.ownerUserId || access.workspaceOwnerUserId || access.userId || null,
     organizationId: access.organizationId || null,
   });
 }

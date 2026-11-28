@@ -10,13 +10,7 @@ export type SessionBranchPrepareInput = {
   chapterBrief?: string | null;
   sessionId?: string | null;
   tapSessionId?: string | null;
-  workspaceId?: string | null;
-  blockId?: string | null;
   privateToken?: string | null;
-  ileToken?: string | null;
-  ayclToken?: string | null;
-  solveToken?: string | null;
-  calibrationToken?: string | null;
   verificationToken?: string | null;
   entryQueryParams?: Record<string, string | string[]> | null;
   /** Client-only. A new chapter refetches even when the title text matches. */
@@ -35,21 +29,14 @@ export type SessionBranchPreparePlan =
   | {
       kind: "learn";
       sessionId: string;
-      ileToken: string;
-      ayclToken: string;
-      solveToken: string;
-      blockId: string;
-      workspaceId: string;
       chapterTitle: string;
       chapterBrief: string;
     }
   | {
       kind: "workspace";
-      workspaceId: string;
       sessionId: string;
       tapSessionId: string;
       privateToken: string;
-      blockId: string;
       entryQueryParams: Record<string, string | string[]>;
       chapterTitle: string;
       chapterBrief: string;
@@ -57,40 +44,6 @@ export type SessionBranchPreparePlan =
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
-}
-
-/** Block id the author seed is stored on. Direct id, or session metadata. */
-export function sessionPrepareBlockId(raw: unknown): string {
-  if (typeof raw === "string") return text(raw);
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "";
-  const row = raw as {
-    blockId?: unknown;
-    block_id?: unknown;
-    focus_block_id?: unknown;
-    metadata?: unknown;
-  };
-  return (
-    text(row.blockId) ||
-    text(row.block_id) ||
-    text(row.focus_block_id) ||
-    (row.metadata && row.metadata !== raw ? sessionPrepareBlockId(row.metadata) : "")
-  );
-}
-
-/** Workspace id from a prepare input or session metadata. */
-export function sessionPrepareWorkspaceId(raw: unknown): string {
-  if (typeof raw === "string") return text(raw);
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "";
-  const row = raw as {
-    workspaceId?: unknown;
-    workspace_id?: unknown;
-    metadata?: unknown;
-  };
-  return (
-    text(row.workspaceId) ||
-    text(row.workspace_id) ||
-    (row.metadata && row.metadata !== raw ? sessionPrepareWorkspaceId(row.metadata) : "")
-  );
 }
 
 function stableParams(
@@ -119,25 +72,17 @@ export function planSessionBranchPrepare(
 
   const sessionId = text(input.sessionId);
   const tapSessionId = text(input.tapSessionId);
-  const workspaceId = text(input.workspaceId) || sessionPrepareWorkspaceId(input);
   const privateToken = text(input.privateToken);
   const verificationToken = text(input.verificationToken);
   const material = { chapterTitle, chapterBrief };
-  const blockId = sessionPrepareBlockId(input.blockId) || sessionPrepareBlockId(input);
-  // Owned Learn keeps the session route even when metadata has a workspace id.
-  // TAP / guest links still use the workspace path.
   const ownedLearn = Boolean(sessionId) && !tapSessionId && !privateToken;
 
-  // A real workspace or guest link wins over a flow token.
-  // A public flow has no workspace. Its local canvas id is not a TAP session row.
-  if ((workspaceId || privateToken) && !ownedLearn) {
+  if (privateToken && !ownedLearn) {
     return {
       kind: "workspace",
-      workspaceId,
       sessionId,
       tapSessionId,
       privateToken,
-      blockId,
       entryQueryParams: stableParams(input.entryQueryParams),
       ...material,
     };
@@ -149,11 +94,6 @@ export function planSessionBranchPrepare(
     return {
       kind: "learn",
       sessionId,
-      ileToken: text(input.ileToken),
-      ayclToken: text(input.ayclToken),
-      solveToken: text(input.solveToken),
-      blockId,
-      workspaceId,
       ...material,
     };
   }
@@ -161,11 +101,9 @@ export function planSessionBranchPrepare(
   if (tapSessionId) {
     return {
       kind: "workspace",
-      workspaceId,
       sessionId,
       tapSessionId,
       privateToken,
-      blockId,
       entryQueryParams: stableParams(input.entryQueryParams),
       ...material,
     };
@@ -186,28 +124,13 @@ export function sessionBranchPrepareRequest(
   if (plan.kind === "verification") body.verificationToken = plan.token;
   else if (plan.kind === "learn") {
     body.sessionId = plan.sessionId;
-    if (plan.ileToken) body.ileToken = plan.ileToken;
-    if (plan.ayclToken) body.ayclToken = plan.ayclToken;
-    if (plan.solveToken) body.solveToken = plan.solveToken;
-    if (plan.blockId) body.blockId = plan.blockId;
-    if (plan.workspaceId) body.workspaceId = plan.workspaceId;
   } else {
-    if (plan.workspaceId) body.workspaceId = plan.workspaceId;
     if (plan.sessionId) body.sessionId = plan.sessionId;
     if (plan.tapSessionId) body.tapSessionId = plan.tapSessionId;
     if (plan.privateToken) body.privateToken = plan.privateToken;
-    if (plan.blockId) body.blockId = plan.blockId;
     if (Object.keys(plan.entryQueryParams).length) body.entryQueryParams = plan.entryQueryParams;
   }
   return body;
-}
-
-/** Block the opening should load an author seed from, if any. */
-export function authorSeedBlockIdFromPreparePlan(
-  plan: SessionBranchPreparePlan,
-): string {
-  if (plan.kind === "learn" || plan.kind === "workspace") return plan.blockId || "";
-  return "";
 }
 
 /** Public flow token on the prepare plan, when the run is definition-backed. */
@@ -243,13 +166,7 @@ function uniqueLines(parts: readonly (string | null | undefined)[]): string[] {
 export function learnSessionFieldInput(input: {
   sessionId?: string | null;
   problem?: string | null;
-  ileToken?: string | null;
-  ayclToken?: string | null;
-  solveToken?: string | null;
   fallbackTitle?: string | null;
-  blockId?: string | null;
-  workspaceId?: string | null;
-  metadata?: unknown;
 }): SessionBranchPrepareInput | null {
   const sessionId = text(input.sessionId);
   const problem = text(input.problem);
@@ -260,47 +177,7 @@ export function learnSessionFieldInput(input: {
     sessionId,
     chapterTitle,
     chapterBrief: problem || chapterTitle,
-    ileToken: text(input.ileToken),
-    ayclToken: text(input.ayclToken),
-    solveToken: text(input.solveToken),
     scope: sessionId,
-    blockId:
-      sessionPrepareBlockId(input.blockId) || sessionPrepareBlockId(input.metadata),
-    workspaceId:
-      sessionPrepareWorkspaceId(input.workspaceId) ||
-      sessionPrepareWorkspaceId(input.metadata),
-  };
-}
-
-/** Workspace and public Calibrate. Question lines are the ones on the live board. */
-export function calibrateFieldPrepareInput(input: {
-  topicText?: string | null;
-  topicId?: string | null;
-  questions?: readonly { text?: string | null }[] | null;
-  sessionId?: string | null;
-  tapSessionId?: string | null;
-  workspaceId?: string | null;
-  blockId?: string | null;
-  privateToken?: string | null;
-  calibrationToken?: string | null;
-  entryQueryParams?: Record<string, string | string[]> | null;
-}): SessionBranchPrepareInput {
-  const chapterTitle = text(input.topicText) || "This topic";
-  return {
-    enabled: true,
-    chapterTitle,
-    chapterBrief: uniqueLines([
-      chapterTitle,
-      ...(input.questions ?? []).map((question) => question?.text),
-    ]).join("\n\n"),
-    sessionId: input.sessionId,
-    tapSessionId: input.tapSessionId,
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
-    privateToken: input.privateToken,
-    calibrationToken: input.calibrationToken,
-    entryQueryParams: input.entryQueryParams,
-    scope: text(input.topicId) || "topic",
   };
 }
 
@@ -311,8 +188,6 @@ export function verificationFieldPrepareInput(input: {
   topicId?: string | null;
   sessionId?: string | null;
   tapSessionId?: string | null;
-  workspaceId?: string | null;
-  blockId?: string | null;
   privateToken?: string | null;
   verificationToken?: string | null;
   entryQueryParams?: Record<string, string | string[]> | null;
@@ -326,8 +201,6 @@ export function verificationFieldPrepareInput(input: {
     chapterBrief: uniqueLines([input.workspaceTitle, topic?.title, topic?.openingQuestion]).join("\n\n"),
     sessionId: input.sessionId,
     tapSessionId: input.tapSessionId,
-    workspaceId: input.workspaceId,
-    blockId: input.blockId,
     privateToken: input.privateToken,
     verificationToken: input.verificationToken,
     entryQueryParams: input.entryQueryParams,

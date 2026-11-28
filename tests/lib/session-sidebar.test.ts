@@ -9,7 +9,7 @@ import { SessionDataCard } from "@/components/session-view/session-data-card";
 import {
   SessionTopicCard,
   sessionSidebarTopic,
-} from "@/components/session-view/learn-work-dock-bar";
+} from "@/components/session-view/work-canvas-dock-bar";
 import {
   SESSION_DATA_CARD_REM,
   SESSION_SIDEBAR_COLLAPSED_REM,
@@ -249,7 +249,7 @@ describe("session sidebar mode configuration", () => {
     expect(sidebarSource).toContain("border-r border-white/30");
     expect(sidebarSource).not.toContain("SessionConsoleMarks");
     expect(sidebarSource).not.toContain("////");
-    expect(readFileSync(join(ROOT, "components/session-view/learn-work-dock-bar.tsx"), "utf8")).not.toContain(
+    expect(readFileSync(join(ROOT, "components/session-view/work-canvas-dock-bar.tsx"), "utf8")).not.toContain(
       "SessionConsoleMarks",
     );
     expect(sidebarSource).not.toContain("border-l border-white/40");

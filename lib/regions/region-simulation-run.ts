@@ -66,7 +66,6 @@ import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 export type RegionSimulationFlowInput = {
   id: string;
   name: string;
-  workspaceId?: string | null;
   problems: readonly string[];
   answersModelSeed?: unknown;
 };
@@ -154,7 +153,6 @@ function specFromEmbeddings(
 async function persistPathTextCompanion(_input: {
   ownerUserId: string;
   organizationId?: string | null;
-  workspaceId: string | null;
   name: string;
   description: string;
   embeddings: readonly { raw?: unknown }[];
@@ -221,7 +219,6 @@ export async function runRegionSimulation(input: {
     const walk = await walkSimulationPlan(plan, flowKind, strategies, flow);
     const stored = await persistRegionSimulationSample({
       ownerUserId,
-      workspaceId: flow?.workspaceId || undefined,
       flowKind,
       flowId: plan.flowId,
       runId: simulationSampleRunId(plan),
@@ -249,7 +246,6 @@ export async function runRegionSimulation(input: {
 
   const parentRows = [...simulated, ...humans];
   const parentSpec = specFromEmbeddings(name, parentRows);
-  const workspaceId = input.flows.find((flow) => flow.workspaceId)?.workspaceId || null;
   const primaryFlowId = flowIds[0] || null;
   const summary: RegionSimulationSummary = {
     name,
@@ -269,7 +265,6 @@ export async function runRegionSimulation(input: {
   const parent = await persistKnowledgeRegion({
     ownerUserId,
     organizationId: input.organizationId,
-    workspaceId,
     name: parentSpec.name,
     description: parentDescription,
     spec: parentSpec,
@@ -280,7 +275,6 @@ export async function runRegionSimulation(input: {
   await persistPathTextCompanion({
     ownerUserId,
     organizationId: input.organizationId,
-    workspaceId,
     name,
     description: parentDescription,
     embeddings: parentRows,
@@ -300,7 +294,6 @@ export async function runRegionSimulation(input: {
     const saved = await persistKnowledgeRegion({
       ownerUserId,
       organizationId: input.organizationId,
-      workspaceId,
       name: spec.name,
       description,
       spec,
@@ -311,7 +304,6 @@ export async function runRegionSimulation(input: {
     await persistPathTextCompanion({
       ownerUserId,
       organizationId: input.organizationId,
-      workspaceId,
       name: clusterName,
       description,
       embeddings: rows,
@@ -445,7 +437,6 @@ function detailsRowFromSpec(input: {
   description: string;
   spec: CustomVerificationModelSpec;
   ownerUserId: string;
-  workspaceId: string | null;
   flowId: string | null;
   kind: ProductFlowKind;
   createdAt?: string;
@@ -455,7 +446,6 @@ function detailsRowFromSpec(input: {
     name: input.name,
     description: input.description,
     owner_user_id: input.ownerUserId,
-    workspace_id: input.workspaceId,
     subject_count: input.spec.subject_count,
     subjects: input.spec.subjects,
     created_at: input.createdAt || new Date().toISOString(),
@@ -486,7 +476,6 @@ async function loadOwnedSimulationParent(input: {
   id: string;
   name: string;
   kind: ProductFlowKind;
-  workspaceId: string | null;
   flowId: string | null;
   createdAt: string;
 } | null> {
@@ -508,7 +497,6 @@ async function loadOwnedSimulationParent(input: {
     id: String(data.id),
     name: String(data.name || "").trim(),
     kind,
-    workspaceId: null,
     flowId: flowId || null,
     createdAt: String(data.created_at || ""),
   };
@@ -674,7 +662,6 @@ async function refreshAiUseClusters(input: {
   byCatalog: Map<string, StoredFlowEmbedding[]>;
   existing: readonly LoadedSimulationCluster[];
 }): Promise<void> {
-  const workspaceId = input.flows.find((flow) => flow.workspaceId)?.workspaceId || null;
   const primaryFlowId = input.flows[0]?.id || null;
   const existingById = new Map(input.existing.map((row) => [row.strategyId, row] as const));
   for (const [catalogId, rows] of input.byCatalog) {
@@ -688,7 +675,6 @@ async function refreshAiUseClusters(input: {
       id: existing?.id,
       ownerUserId: input.ownerUserId,
       organizationId: input.organizationId,
-      workspaceId,
       name: spec.name,
       description: aiUseClusterDescription(catalogId),
       spec,
@@ -737,7 +723,6 @@ async function refreshRegionSimulationRecords(input: {
       ? parentRows
       : [{ vector: emptyVector(), identity: input.name, id: input.regionId }],
   );
-  const workspaceId = input.flows.find((flow) => flow.workspaceId)?.workspaceId || null;
   const primaryFlowId = input.flows[0]?.id || null;
   const samplesPerStrategy = remainingStrategies.length
     ? Math.max(
@@ -764,7 +749,6 @@ async function refreshRegionSimulationRecords(input: {
     id: input.regionId,
     ownerUserId: input.ownerUserId,
     organizationId: input.organizationId,
-    workspaceId,
     name: parentSpec.name,
     description: parentDescription,
     spec: parentSpec,
@@ -779,7 +763,6 @@ async function refreshRegionSimulationRecords(input: {
     description: parentDescription,
     spec: parentSpec,
     ownerUserId: input.ownerUserId,
-    workspaceId,
     flowId: primaryFlowId,
     kind: input.kind,
     createdAt: input.createdAt,
@@ -799,7 +782,6 @@ async function refreshRegionSimulationRecords(input: {
       id: existing?.id,
       ownerUserId: input.ownerUserId,
       organizationId: input.organizationId,
-      workspaceId,
       name: spec.name,
       description,
       spec,
@@ -823,7 +805,6 @@ async function refreshRegionSimulationRecords(input: {
         description,
         spec,
         ownerUserId: input.ownerUserId,
-        workspaceId,
         flowId: primaryFlowId,
         kind: input.kind,
         createdAt: input.createdAt,
@@ -890,7 +871,7 @@ async function resolveRegionSimulationContext(input: {
   let flows = input.flows?.length
     ? [...input.flows]
     : loaded?.flowId
-      ? [{ id: loaded.flowId, name, workspaceId: loaded.workspaceId, problems: ["Problem"] }]
+      ? [{ id: loaded.flowId, name, problems: ["Problem"] }]
       : [];
   if (allow.size) {
     flows = flows.filter((flow) => allow.has(flow.id));
@@ -898,7 +879,6 @@ async function resolveRegionSimulationContext(input: {
       flows = allowedFlowIds.map((id) => ({
         id,
         name,
-        workspaceId: loaded?.workspaceId,
         problems: ["Problem"],
       }));
     }
@@ -977,7 +957,6 @@ export async function addRegionSimulationSamples(input: {
     const walk = await walkSimulationPlan(plan, flowKind, adding, flow);
     const stored = await persistRegionSimulationSample({
       ownerUserId,
-      workspaceId: flow?.workspaceId || undefined,
       flowKind,
       flowId: plan.flowId,
       runId: simulationSampleRunId(plan),

@@ -17,7 +17,6 @@ import {
 export type ResolveLinkQueryGuestInput = {
   linkKind: GuestLinkKind;
   linkId: string;
-  workspaceId: string;
   organizationId: string | null;
   ownerUserId: string;
   /** Guest provisioned on the link at create time (used when params are empty). */
@@ -42,8 +41,7 @@ export function linkQueryGuestEmail(
   linkId: string,
   fingerprint: string,
 ): string {
-  const domain =
-    linkKind === "ile" ? "ile-link.uncertain-systems" : "tap-link.uncertain-systems";
+  const domain = "tap-link.uncertain-systems";
   // Keep under practical email length limits; fingerprint is 64 hex chars.
   return `linkq+${linkKind}.${linkId}.${fingerprint}@${domain}`;
 }
@@ -70,8 +68,7 @@ export async function resolveGuestForLinkQueryParams(
   }
 
   const email = linkQueryGuestEmail(input.linkKind, input.linkId, fingerprint);
-  const guestType =
-    input.linkKind === "ile" ? "anonymous_ile_link_query" : "anonymous_tap_link_query";
+  const guestType = "anonymous_tap_link_query";
 
   const { data: existing } = await supabase
     .from("organization_guest_users")

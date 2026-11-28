@@ -15,7 +15,7 @@ import { cosineSimilarity } from "@/lib/knowledge-config/math";
 import {
   persistCompletedFlowEmbedding,
   resetFlowEmbeddingStore,
-  listFlowEmbeddings,
+  listFlowEmbeddingsForOwner,
   getFlowEmbedding,
 } from "@/lib/flow-embedding-store";
 import { normalizeSessionBranchModel } from "@/lib/session-branch-model";
@@ -179,7 +179,7 @@ describe("flow embedding store", () => {
   it("persists recoverable verification raw with a projected policy", async () => {
     const model = fixtureModel();
     const stored = await persistCompletedFlowEmbedding({
-      workspaceId: "ws-flow",
+      ownerUserId: "owner-flow",
       flowKind: "verify",
       flowId: "flow-1",
       runId: "run-1",
@@ -191,25 +191,24 @@ describe("flow embedding store", () => {
     });
     expect(stored.embedding_model_id).toBe(FLOW_EMBEDDING_MODEL_ID);
     expect(stored.raw.projectedPolicy).not.toBeNull();
-    const listed = await listFlowEmbeddings({ workspaceId: "ws-flow", flowKind: "verify" });
+    const listed = await listFlowEmbeddingsForOwner({ ownerUserId: "owner-flow", flowKind: "verify" });
     expect(listed).toHaveLength(1);
-    const byFlow = await listFlowEmbeddings({ workspaceId: "ws-flow", flowId: "flow-1" });
+    const byFlow = await listFlowEmbeddingsForOwner({ ownerUserId: "owner-flow", flowId: "flow-1" });
     expect(byFlow).toHaveLength(1);
     expect(byFlow[0]?.identity).toBe("ada");
-    const got = await getFlowEmbedding({ workspaceId: "ws-flow", embeddingId: stored.id });
+    const got = await getFlowEmbedding({ embeddingId: stored.id });
     expect(got?.raw).toEqual(stored.raw);
     expect(vectorsMatch(stored.vector, got!.vector)).toBe(true);
     expect(stored.channel_vectors.path).toEqual(stored.vector);
   });
 
-  it("allows a workspace-only persist in memory", async () => {
+  it("allows an owner-scoped persist in memory", async () => {
     const stored = await persistCompletedFlowEmbedding({
-      workspaceId: "ws-learn",
-      flowKind: "learn",
+      ownerUserId: "owner-verify",
+      flowKind: "verify",
       sequence: ["try"],
     });
-    expect(stored.workspace_id).toBe("ws-learn");
-    expect(stored.owner_user_id).toBe("");
+    expect(stored.owner_user_id).toBe("owner-verify");
   });
 });
 
@@ -266,7 +265,6 @@ describe("malformed embedding vector handling", () => {
 
     const badRow = presentFlowEmbedding({
       id: "bad-1",
-      workspace_id: "",
       flow_kind: "verify",
       flow_id: "f1",
       run_id: "r1",

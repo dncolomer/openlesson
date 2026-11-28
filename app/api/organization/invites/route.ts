@@ -120,7 +120,7 @@ export async function DELETE(request: NextRequest) {
       return jsonError(403, "Only org admins can revoke invites");
     }
 
-    const inviteId = body.inviteId;
+    const inviteId = String(body.inviteId || "").trim();
 
     if (!inviteId) {
       return jsonError(400, "Invite ID required");

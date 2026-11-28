@@ -255,7 +255,7 @@ describe("session branch prepare", () => {
   });
 
   it("prepares the field for Verification and leaves conversational TAP alone", () => {
-    const verification = read("components/tap-score/tap-score-phases.tsx");
+    const verification = read("components/verify-session/verify-session-phases.tsx");
     const prompt = read("components/excalidraw-canvas/canvas-prompt-bar.tsx");
     expect(verification).toContain('enabled={kind === "verify"}');
     expect(verification).toContain('<SessionGuidePanel guide="verification" remainingSeconds={remainingSeconds} />');

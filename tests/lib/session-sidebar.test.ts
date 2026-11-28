@@ -593,8 +593,8 @@ describe("session sidebar mode configuration", () => {
   it("mounts the shared sidebar for conversational TAP and verification TAP", () => {
     expect(existsSync(join(ROOT, "components/exercise-tap/ExerciseTapShell.tsx"))).toBe(false);
 
-    const tap = readFileSync(join(ROOT, "components/tap-score/tap-score-phases.tsx"), "utf8");
-    const client = readFileSync(join(ROOT, "components/TapScoreClient.tsx"), "utf8");
+    const tap = readFileSync(join(ROOT, "components/verify-session/verify-session-phases.tsx"), "utf8");
+    const client = readFileSync(join(ROOT, "components/VerifySessionClient.tsx"), "utf8");
     const verify = readFileSync(join(ROOT, "components/VerificationFlowRunner.tsx"), "utf8");
     const host = readFileSync(join(ROOT, "components/session-view/session-work-surface.tsx"), "utf8");
     for (const src of [tap]) {

@@ -3,14 +3,14 @@ import { jsonError } from "@/lib/api-error-envelope";
 import {
   loadTapScoreBriefForAccess,
   resolveTapSessionAccess,
-} from "@/lib/tap-score-session-auth";
-import { generateTapOpeningQuestion } from "@/lib/tap-score";
+} from "@/lib/verify-session-auth";
+import { generateTapOpeningQuestion } from "@/lib/verify-session-brief";
 import { entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import {
   isTapPracticeRequest,
   resolveTapLiveMinutes,
   TAP_PRACTICE_DURATION_SECONDS,
-} from "@/lib/tap-practice";
+} from "@/lib/verify-session-practice";
 import {
   resolveTapInteractionKindFromBody,
   tapSessionInsertRetryKind,

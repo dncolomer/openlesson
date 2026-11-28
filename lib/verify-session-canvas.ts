@@ -47,7 +47,7 @@ import { textToBase64 } from "@/lib/learn-proof-of-work-client";
 import {
   tapSessionRuntimePaths,
   type TapProductKind,
-} from "@/lib/tap-session-runtime";
+} from "@/lib/verify-session-runtime";
 import type { IleProofOfWorkUploadItem } from "@/lib/learn-evidence-buffer";
 
 export {

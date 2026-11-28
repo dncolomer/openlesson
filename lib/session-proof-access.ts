@@ -9,7 +9,7 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getVerificationFlowById } from "@/lib/verification-flow-repository";
-import { resolveTapSessionAccess } from "@/lib/tap-score-session-auth";
+import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
 import { entryQueryParamsFromBody, type EntryQueryParams } from "@/lib/guest-link-access";
 import {
   loadBillingWorkspaceForProof,

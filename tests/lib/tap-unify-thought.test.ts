@@ -49,7 +49,7 @@ const OLDEST_TO_NEWEST = [
 
 describe("TAP conversation live stash chrome (shipped source)", () => {
   it("has last-thought + exact labels; not ExerciseStashHistory", () => {
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     const live = readTapScoreSurface();
     expect(phases).not.toContain(ILE_SUBMIT_LAST_THOUGHT_LABEL);
     expect(phases).not.toContain(ILE_SEE_OLDER_THOUGHTS_LABEL);
@@ -88,7 +88,7 @@ describe("TAP conversation live stash chrome (shipped source)", () => {
 
 describe("TAP older-thoughts Thought Memory surface", () => {
   it("opens ThoughtMemoryPanel with per-thought edit/delete, not multi-select submit", () => {
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     const memory = read("components/thought-ui/ThoughtMemoryPanel.tsx");
     const edit = read("components/thought-ui/ThoughtEditPanel.tsx");
 
@@ -122,7 +122,7 @@ describe("TAP older-thoughts Thought Memory surface", () => {
 
 describe("Thought Memory is always on TAP convo chrome", () => {
   it("mounts ThoughtMemoryPanel without a See / Edit toggle", () => {
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(phases).toContain("data-tap-thought-memory-always");
     expect(phases).toContain("<ThoughtMemoryPanel");
     expect(phases).not.toContain("openOlderThoughtsSurface");

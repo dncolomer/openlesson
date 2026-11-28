@@ -10,7 +10,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
-import { hashPrivateToken } from "@/lib/tap-score";
+import { hashPrivateToken } from "@/lib/verify-session-brief";
 import { flowCountdownMinutes } from "@/lib/flow-countdown";
 import { parseLearningModelSize } from "@/lib/learning-model";
 import {

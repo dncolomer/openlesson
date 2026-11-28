@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { resolveTapSessionAccess, tapProofSessionId } from "@/lib/tap-score-session-auth";
-import { hashPrivateToken } from "@/lib/tap-score";
+import { resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
+import { hashPrivateToken } from "@/lib/verify-session-brief";
 import {
   buildTapTranscriptPayload,
   flagTapSessionProofOfWorkImpure,
   flagTapSessionProofOfWorkPractice,
   TAP_TRANSCRIPT_TOOL_NAME,
-} from "@/lib/tap-score-traces";
+} from "@/lib/verify-session-traces";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import type { AuthContext } from "@/lib/pow-api/types";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
@@ -15,7 +15,7 @@ import {
   isTapPracticeRequest,
   stampPoWPracticeFlag,
   TAP_PRACTICE_DURATION_SECONDS,
-} from "@/lib/tap-practice";
+} from "@/lib/verify-session-practice";
 import {
   CALIBRATE_SESSIONS_TABLE,
   insertGuestSession,

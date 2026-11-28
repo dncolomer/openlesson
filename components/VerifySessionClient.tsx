@@ -21,7 +21,7 @@ import {
 import { MobileBlockScreen } from "@/components/MobileBlockScreen";
 import { isSmartphoneClient } from "@/lib/is-smartphone";
 import { useI18n } from "@/lib/i18n";
-import type { TapStartingTopic } from "@/lib/tap-score";
+import type { TapStartingTopic } from "@/lib/verify-session-brief";
 
 import type { SessionSidebarMode } from "@/lib/session-sidebar";
 import {
@@ -49,14 +49,14 @@ import {
   normalize,
   advanceTapLiveClockPause,
   tapLiveClockRemainingSeconds,
-} from "@/lib/tap-score-client-helpers";
+} from "@/lib/verify-session-client-helpers";
 import {
   tapTracePayload,
   isTapLiveThoughtSpeechEnabled,
   tapHookFormingText,
   tapSessionRuntimePaths,
   type TapProductKind,
-} from "@/lib/tap-session-runtime";
+} from "@/lib/verify-session-runtime";
 import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
@@ -75,8 +75,8 @@ import {
   type FlowChannelLive,
 } from "@/lib/flow-channel-purity";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
-import { TapScorePhases } from "@/components/tap-score/tap-score-phases";
-import { useTapScoreSession } from "@/components/tap-score/use-tap-score-flow";
+import { TapScorePhases } from "@/components/verify-session/verify-session-phases";
+import { useTapScoreSession } from "@/components/verify-session/use-verify-session-flow";
 import {
   TAP_SESSION_PURITY_MAX,
   TAP_SILENCE_AUTO_STASH_MS,
@@ -86,7 +86,7 @@ import {
   shouldAutoStashOnSilence,
   shouldEvaluateSessionPurity,
   shouldPenalizeEmptyBarSilence,
-} from "@/lib/tap-session-purity";
+} from "@/lib/verify-session-purity";
 import {
   buildPowParticipantIdentity,
   type PowParticipantIdentity,
@@ -96,7 +96,7 @@ import {
   applyTapThoughtLocalEdit,
   composeTapThoughtDeletePow,
   composeTapThoughtEditPow,
-} from "@/lib/tap-thought-memory";
+} from "@/lib/verify-session-thought-memory";
 
 interface TapScoreClientProps {
   workspaceId?: string;
@@ -746,7 +746,7 @@ export function TapScoreClient({
     tapThoughtSpeech.pauseLiveSpeech();
   }, [phase, tapThoughtSpeech]);
 
-  const applyTapSession = useCallback((patch: import("@/components/tap-score/use-tap-score-flow").TapScoreSessionPatch) => {
+  const applyTapSession = useCallback((patch: import("@/components/verify-session/use-verify-session-flow").TapScoreSessionPatch) => {
     if (patch.isSending !== undefined) setIsSending(patch.isSending);
     if (patch.heliosTurnMode !== undefined) setHeliosTurnMode(patch.heliosTurnMode);
     if (patch.error !== undefined) setError(patch.error);

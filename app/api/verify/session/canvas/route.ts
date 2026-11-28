@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/tap-score-session-auth";
+import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
-import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
+import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 
 export const runtime = "nodejs";

@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { TAP_IDLE_POW_INTERVAL_MS } from "@/lib/tap-idle-proof-of-work";
+import { TAP_IDLE_POW_INTERVAL_MS } from "@/lib/verify-session-idle-pow";
 import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 import { ILE_POW_API_PATHS, TAP_POW_API_PATHS } from "@/lib/session-pow-api-paths";
-import { shouldSendIdleProofOfWork } from "@/lib/tap-interruption-gate";
+import { shouldSendIdleProofOfWork } from "@/lib/verify-session-idle-gate";
 import { postTutoringIdle } from "@/lib/tutoring-client";
 
 const IDLE_CHECK_MS = 5_000;

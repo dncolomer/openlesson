@@ -2,7 +2,7 @@
  * TAP thought-memory: local per-thought edit/delete (no multi-select submit).
  * Edit/delete are action PoW; speech keeps running while a thought is edited.
  */
-import { normalize } from "@/lib/tap-score-client-helpers";
+import { normalize } from "@/lib/verify-session-client-helpers";
 import type { ExerciseDualLists, ExerciseThought } from "@/lib/exercise-tap";
 
 export const TAP_SEE_EDIT_PREVIOUS_THOUGHTS_LABEL = "See / Edit your previous thoughts";

@@ -62,8 +62,8 @@ export function readMcpSurface(): string {
 }
 
 export function readTapScoreSurface(): string {
-  const dir = join(ROOT, "components/tap-score");
-  const parts = [readRepo("components/TapScoreClient.tsx")];
+  const dir = join(ROOT, "components/verify-session");
+  const parts = [readRepo("components/VerifySessionClient.tsx")];
   try {
     for (const name of readdirSync(dir).sort()) {
       if (name.endsWith(".ts") || name.endsWith(".tsx")) {

@@ -18,12 +18,12 @@ import {
   stampPoWQuality,
   transcriptFadeOpacity,
   withImpurePoWData,
-} from "@/lib/tap-session-purity";
+} from "@/lib/verify-session-purity";
 import {
   advanceTapLiveClockPause,
   tapLiveClockRemainingSeconds,
-} from "@/lib/tap-score-client-helpers";
-import { buildTapTranscriptPayload } from "@/lib/tap-score-traces";
+} from "@/lib/verify-session-client-helpers";
+import { buildTapTranscriptPayload } from "@/lib/verify-session-traces";
 
 const ROOT = process.cwd();
 
@@ -208,7 +208,7 @@ describe("TAP client wires purity UX", () => {
 
   it("TAP purity stays on in production and Verify without localhost bypass", () => {
     const tap = fs.readFileSync(
-      path.join(ROOT, "components/TapScoreClient.tsx"),
+      path.join(ROOT, "components/VerifySessionClient.tsx"),
       "utf8",
     );
     expect(tap).not.toContain("practiceVoiceChallengeLocalSkipAllowed");

@@ -369,7 +369,7 @@ describe("shipped voice-challenge UI wiring", () => {
   });
 
   it("TAP briefing renders topic pick before the challenge and does not start from the pick", () => {
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     const pickAt = phases.indexOf('data-tap-briefing-step="pick"');
     const challengeAt = phases.indexOf('data-tap-briefing-step="challenge"');
     expect(pickAt).toBeGreaterThan(-1);

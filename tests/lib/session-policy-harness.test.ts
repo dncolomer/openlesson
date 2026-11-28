@@ -324,8 +324,8 @@ describe("policy score against the prepared tree", () => {
     if (!proved.ok || !proved.result) return;
     expect(proved.result.prompt).toContain("policy distance");
 
-    const verificationEnd = read("components/tap-score/use-tap-score-flow.ts");
-    const verificationCanvas = read("components/tap-score/tap-score-phases.tsx");
+    const verificationEnd = read("components/verify-session/use-verify-session-flow.ts");
+    const verificationCanvas = read("components/verify-session/verify-session-phases.tsx");
     const publicVerification = read("components/VerificationFlowRunner.tsx");
     const results = read("app/api/verification-flow/public/[token]/results/route.ts");
 
@@ -565,7 +565,7 @@ describe("sidebar actions wait until the canvas can place an observation", () =>
     expect(retried.ok).toBe(true);
 
     const tap = sliceBetween(
-      read("components/tap-score/use-tap-score-flow.ts"),
+      read("components/verify-session/use-verify-session-flow.ts"),
       "async function startSession",
       "function restartBriefingFlow",
     );
@@ -576,8 +576,8 @@ describe("sidebar actions wait until the canvas can place an observation", () =>
     expect(tap.lastIndexOf("loadSessionBranchField", secondClock)).toBeGreaterThan(firstClock);
     expect(tap.lastIndexOf('kind === "verify"', secondClock)).toBeGreaterThan(firstClock);
 
-    expect(read("components/tap-score/tap-score-phases.tsx")).toContain("<IleStartLoading");
-    expect(read("components/tap-score/tap-score-phases.tsx")).toContain(
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain("<IleStartLoading");
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
       'kind === "verify"',
     );
     expect(read("components/session-view/session-page-loading.tsx")).toContain("<IleStartLoading");

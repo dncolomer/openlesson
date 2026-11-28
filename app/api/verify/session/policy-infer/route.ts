@@ -16,7 +16,7 @@ import {
   planSessionBranchPrepare,
   type SessionBranchPrepareInput,
 } from "@/lib/session-branch-prepare";
-import { resolveTapSessionAccess } from "@/lib/tap-score-session-auth";
+import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
 import { getVerificationFlowByToken } from "@/lib/verification-flow-repository";
 
 export const runtime = "nodejs";

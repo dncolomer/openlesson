@@ -3,7 +3,7 @@ import {
   thoughtButtonClasses,
   type ThoughtButtonSize,
   type ThoughtButtonVariant,
-} from "@/lib/tap-score-client-helpers";
+} from "@/lib/verify-session-client-helpers";
 
 export function TapThoughtButton({
   size = "md",

@@ -327,10 +327,10 @@ describe("canvas dictate button", () => {
     expect(canvas).toContain("dictateTranscript !== undefined && !viewModeEnabled");
     expect(canvas).toContain(".dictate(");
     expect(canvas).toContain("transcript={dictateTranscript}");
-    expect(read("components/tap-score/tap-score-phases.tsx")).toContain(
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
       "dictateTranscript={crystallizableText}",
     );
-    expect(read("components/tap-score/tap-score-phases.tsx")).toContain(
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
       "getLiveTranscript={getLiveTranscript}",
     );
   });
@@ -364,7 +364,7 @@ describe("canvas dictate button", () => {
     expect(html).not.toContain('data-ile-command-index="06"');
     expect(read("components/excalidraw-canvas/command-plate.tsx")).toContain("min-h-9");
     for (const file of [
-      "components/tap-score/tap-score-phases.tsx",
+      "components/verify-session/verify-session-phases.tsx",
     ]) {
       const source = read(file);
       expect(source).toContain("<WorkCanvas");

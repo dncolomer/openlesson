@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCountdown } from "@/lib/tap-score-client-helpers";
+import { formatCountdown } from "@/lib/verify-session-client-helpers";
 
 /**
  * TAP session countdown.

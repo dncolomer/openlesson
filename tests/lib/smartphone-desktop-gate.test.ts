@@ -66,7 +66,7 @@ describe("TAP and TAP Learning mount desktop-only smartphone gate", () => {
     expect(existsSync(join(ROOT, "lib/is-smartphone.ts"))).toBe(true);
     expect(existsSync(join(ROOT, "components/MobileBlockScreen.tsx"))).toBe(true);
 
-    const tap = readFileSync(join(ROOT, "components/TapScoreClient.tsx"), "utf8");
+    const tap = readFileSync(join(ROOT, "components/VerifySessionClient.tsx"), "utf8");
     const block = readFileSync(join(ROOT, "components/MobileBlockScreen.tsx"), "utf8");
 
     expect(tap).toContain("isSmartphoneClient");

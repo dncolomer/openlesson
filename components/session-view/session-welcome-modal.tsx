@@ -6,11 +6,11 @@ import { SessionPageLoading } from "@/components/session-view/session-page-loadi
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
 import { SessionStartShell } from "@/components/session-view/session-start-shell";
 import type { SessionWelcomeModalProps } from "@/components/session-view/types";
-import { TapAestheticSection } from "@/components/tap-score/tap-aesthetic-section";
+import { TapAestheticSection } from "@/components/verify-session/verify-aesthetic-section";
 import { FLOW_END_KICKERS } from "@/lib/session-stage-progress";
 import { ILE_POW_EXPENSE_DEFAULT } from "@/lib/learn-pow-spend";
 import { ILE_SESSION_INSIGHT_GOAL_DEFAULT } from "@/lib/learn-canvas-session";
-import { DEFAULT_DURATION_MINUTES } from "@/lib/tap-score-client-helpers";
+import { DEFAULT_DURATION_MINUTES } from "@/lib/verify-session-client-helpers";
 import { coerceSpokenLocale } from "@/lib/tutoring-languages";
 
 export function SessionWelcomeModal({

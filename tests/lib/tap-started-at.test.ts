@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTapInProgressPatch, shouldSetTapStartedAt } from "@/lib/tap-started-at";
+import { buildTapInProgressPatch, shouldSetTapStartedAt } from "@/lib/verify-session-started-at";
 
 describe("shouldSetTapStartedAt / buildTapInProgressPatch", () => {
   it("sets started_at only on first pending→in_progress transition", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTapStartingTopicsFallback } from "@/lib/tap-score";
+import { buildTapStartingTopicsFallback } from "@/lib/verify-session-brief";
 
 const baseBrief = {
   plan: {

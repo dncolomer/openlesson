@@ -54,8 +54,8 @@ const LIVE_SURFACES = [
   "lib/prompt-kernel/surfaces/score-context.ts",
   "app/docs/proof-of-work-api/layout.tsx",
   "app/docs/proof-of-work-api/page.tsx",
-  "components/tap-score/tap-score-phases.tsx",
-  "components/tap-score/use-tap-score-flow.ts",
+  "components/verify-session/verify-session-phases.tsx",
+  "components/verify-session/use-verify-session-flow.ts",
 ];
 
 function read(rel: string) {
@@ -146,8 +146,8 @@ describe("retired product language is gone from shipped prose", () => {
   it("Verify session chrome names Verify instead of TAP", () => {
     const tapWord = /\bTAP\b/;
     const chrome = [
-      "components/tap-score/tap-score-phases.tsx",
-      "components/tap-score/use-tap-score-flow.ts",
+      "components/verify-session/verify-session-phases.tsx",
+      "components/verify-session/use-verify-session-flow.ts",
     ];
     for (const rel of chrome) {
       const text = stripComments(read(rel));
@@ -157,10 +157,10 @@ describe("retired product language is gone from shipped prose", () => {
     }
     expect(existsSync(join(ROOT, "components/exercise-tap/exercise-tap-phases.tsx"))).toBe(false);
 
-    expect(read("components/tap-score/tap-score-phases.tsx")).toContain(
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
       'title="Could not end Verify session"',
     );
-    expect(read("components/tap-score/use-tap-score-flow.ts")).toContain(
+    expect(read("components/verify-session/use-verify-session-flow.ts")).toContain(
       "Could not start Verify session",
     );
     expect(existsSync(join(ROOT, "components/ExerciseTapClient.tsx"))).toBe(false);

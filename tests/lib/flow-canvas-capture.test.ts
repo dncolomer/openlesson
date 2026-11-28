@@ -154,10 +154,10 @@ describe("flow canvas capture", () => {
     expect(read("components/product-flow/flow-publish-review.tsx")).toContain("Capture Canvas every");
     expect(read("lib/verification-flow-repository.ts")).toContain("canvas_capture");
     expect(read("lib/verification-flow-repository.ts")).toContain("withCanvasCaptureMetadata");
-    expect(read("components/tap-score/tap-score-phases.tsx")).toContain(
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
       "buildCanvasMermaidDocumentUploadItem",
     );
-    expect(read("components/tap-score/tap-score-phases.tsx")).not.toContain(
+    expect(read("components/verify-session/verify-session-phases.tsx")).not.toContain(
       "buildTapCanvasSnapshotUploadItem",
     );
     expect(read("components/product-flow/region-simulation-setup.tsx")).toContain(
@@ -170,7 +170,7 @@ describe("flow canvas capture", () => {
   });
 
   it("classifies canvas actions for Unsys even when capture is off", async () => {
-    const tap = read("components/tap-score/tap-score-phases.tsx");
+    const tap = read("components/verify-session/verify-session-phases.tsx");
     const tapUploadIdx = tap.indexOf("buildTapWorkCanvasActionUploadItem");
     const tapClockIdx = tap.indexOf("clock.note(events.length)");
     expect(tapUploadIdx).toBeGreaterThan(0);

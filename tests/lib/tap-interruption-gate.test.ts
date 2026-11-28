@@ -4,7 +4,7 @@ import {
   isSilenceOriginatedInterruption,
   shouldSendIdleProofOfWork,
   shouldSkipSilenceInterruptionWhileFormingThought,
-} from "@/lib/tap-interruption-gate";
+} from "@/lib/verify-session-idle-gate";
 
 describe("tap-interruption-gate pure helpers", () => {
   it("treats idle and speech as silence origins; other is not", () => {

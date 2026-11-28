@@ -309,7 +309,7 @@ describe("live speech recognition helpers", () => {
 describe("TAP speech wiring (structural)", () => {
   it("TAP live phase starts recognition and keeps display enabled while live", () => {
     const tapSrc = readFileSync(
-      path.join(process.cwd(), "components/TapScoreClient.tsx"),
+      path.join(process.cwd(), "components/VerifySessionClient.tsx"),
       "utf8",
     );
     expect(tapSrc).toContain("isTapLiveThoughtSpeechEnabled");

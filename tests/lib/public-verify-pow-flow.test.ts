@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { uploadTapWorkCanvasPow } from "@/lib/tap-work-canvas";
+import { uploadTapWorkCanvasPow } from "@/lib/verify-session-canvas";
 import { createAnonymousTapGuest } from "@/lib/pow-api/anonymous-tap-guest";
 import {
   claimPublicIdentity,

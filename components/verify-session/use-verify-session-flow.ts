@@ -7,9 +7,9 @@ import {
   postTutoringSessionComplete,
   postTutoringSessionStart,
 } from "@/lib/tutoring-client";
-import { tapHookFormingText } from "@/lib/tap-session-runtime";
-import { resolveTapLiveMinutes } from "@/lib/tap-practice";
-import { TAP_SESSION_PURITY_MAX } from "@/lib/tap-session-purity";
+import { tapHookFormingText } from "@/lib/verify-session-runtime";
+import { resolveTapLiveMinutes } from "@/lib/verify-session-practice";
+import { TAP_SESSION_PURITY_MAX } from "@/lib/verify-session-purity";
 import {
   OPENING_MESSAGE_ID,
   clearDialogueMessages,
@@ -20,8 +20,8 @@ import {
   type TapSystem1Action,
   type TapSystem2Action,
   type TapTraceType,
-} from "@/lib/tap-score-client-helpers";
-import type { TapStartingTopic } from "@/lib/tap-score";
+} from "@/lib/verify-session-client-helpers";
+import type { TapStartingTopic } from "@/lib/verify-session-brief";
 import type { TapPostSessionMode } from "@/lib/pow-api/tap-link-config";
 import type { HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
 import { postIleSessionChat } from "@/lib/session-chat-client";
@@ -31,13 +31,13 @@ import {
   type IleWorkCanvasScene as TapWorkCanvasScene,
   type IleWorkCanvasSkeleton,
 } from "@/lib/learn-work-canvas";
-import { parseTapXaiCanvasTurn, serializeTapWorkCanvasScene } from "@/lib/tap-work-canvas";
+import { parseTapXaiCanvasTurn, serializeTapWorkCanvasScene } from "@/lib/verify-session-canvas";
 import { postWorkspaceFlowEmbedding } from "@/lib/flow-embedding-client";
 import type { SessionPolicySnapshot } from "@/components/session-view/session-policy-context";
 import { loadSessionBranchField, sessionClockMayStart } from "@/lib/session-branch-field-load";
 import { verificationFieldPrepareInput } from "@/lib/session-branch-prepare";
 import { localVerificationOpening } from "@/lib/verification-flow";
-import { tapSessionRuntimePaths, type TapProductKind } from "@/lib/tap-session-runtime";
+import { tapSessionRuntimePaths, type TapProductKind } from "@/lib/verify-session-runtime";
 
 /** Live TAP dialog session — data + one apply, not a setter-host bag. */
 export type TapScoreSession = {

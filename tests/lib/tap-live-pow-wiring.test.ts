@@ -7,7 +7,7 @@ import { join } from "node:path";
 import {
   TAP_SESSION_RUNTIME_PATHS,
   tapTracePayload,
-} from "@/lib/tap-session-runtime";
+} from "@/lib/verify-session-runtime";
 import { readTapScoreSurface } from "@/tests/helpers/surface-source";
 import { tmpdir } from "node:os";
 
@@ -51,7 +51,7 @@ describe("TAP live PoW after map/stash UI swap", () => {
     expect(remove.traceType).toBe("system2");
     expect(remove.action).toBe("remove");
 
-    const client = read("components/TapScoreClient.tsx");
+    const client = read("components/VerifySessionClient.tsx");
     expect(client).toContain("tapTracePayload");
     expect(client).toContain("tapSessionRuntimePaths(kind).trace");
     expect(client).toContain('traceType: "system1"');
@@ -59,7 +59,7 @@ describe("TAP live PoW after map/stash UI swap", () => {
     expect(client).toContain("stashCurrentTranscription");
     expect(client).toContain("sendThought");
 
-    const flow = read("components/tap-score/use-tap-score-flow.ts");
+    const flow = read("components/verify-session/use-verify-session-flow.ts");
     expect(flow).toContain("postTutoringSessionStart");
     expect(flow).toContain("postTutoringSessionComplete");
     expect(flow).toContain("s.logTapTrace");
@@ -67,7 +67,7 @@ describe("TAP live PoW after map/stash UI swap", () => {
     expect(flow).toContain('action: isResend ? "resend" : "send"');
 
     const live = readTapScoreSurface();
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(live).not.toContain("ExerciseStashHistory");
     expect(live).toContain("ImDoneAnsweringControl");
     expect(live).toContain("sendThought");

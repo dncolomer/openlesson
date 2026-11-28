@@ -15,7 +15,7 @@ import {
   TAP_IM_DONE_CONFIRM_CANCEL,
   TAP_IM_DONE_CONFIRM_CONFIRM,
   TAP_IM_DONE_CONFIRM_TITLE,
-} from "@/lib/tap-thought-memory";
+} from "@/lib/verify-session-thought-memory";
 import { PracticeVoiceChallenge } from "@/components/PracticeVoiceChallenge";
 import { SessionOnboardingGuide } from "@/components/SessionOnboardingGuide";
 import {
@@ -37,15 +37,15 @@ import { SESSION_SIDEBAR_PRIMARY_BUTTON_CLASS } from "@/lib/session-sidebar";
 import { sessionCanvasExcalidrawChrome } from "@/lib/session-sidebar-style";
 import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 
-import { TapLiveClock } from "@/components/tap-score/tap-live-clock";
-import { TapThoughtButton } from "@/components/tap-score/tap-thought-button";
-import { TapAestheticSection } from "@/components/tap-score/tap-aesthetic-section";
+import { TapLiveClock } from "@/components/verify-session/verify-live-clock";
+import { TapThoughtButton } from "@/components/verify-session/verify-thought-button";
+import { TapAestheticSection } from "@/components/verify-session/verify-aesthetic-section";
 import { SessionTopicChapter } from "@/components/session-view/learn-work-dock-bar";
 import { TapSessionSignals } from "@/components/session-view/session-signals";
 import { SessionWorkSurface } from "@/components/session-view/session-work-surface";
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
 import { FLOW_END_KICKERS } from "@/lib/session-stage-progress";
-import type { TapProductKind } from "@/lib/tap-session-runtime";
+import type { TapProductKind } from "@/lib/verify-session-runtime";
 import type { FlowEnforcedChannels } from "@/lib/flow-channels";
 import {
   buildCanvasMermaidDocumentUploadItem,
@@ -55,14 +55,14 @@ import {
 } from "@/lib/flow-canvas-capture";
 import type { FlowChannelLive } from "@/lib/flow-channel-purity";
 import { coerceSpokenLocale, type SpokenLocale } from "@/lib/tutoring-languages";
-import type { TapStartingTopic } from "@/lib/tap-score";
+import type { TapStartingTopic } from "@/lib/verify-session-brief";
 import type { PowParticipantIdentity } from "@/lib/session-participant-identity";
 import {
   type Phase,
   type Thought,
   type TapChatMessage as ChatMessage,
   normalize,
-} from "@/lib/tap-score-client-helpers";
+} from "@/lib/verify-session-client-helpers";
 import {
   applyTapAssistantTurnsToWorkCanvas,
   applyTapHeliosReplyToWorkCanvas,
@@ -74,7 +74,7 @@ import {
   tapWorkCanvasBoardId,
   tapWorkCanvasShouldAcceptSceneUpdate,
   uploadTapWorkCanvasPow,
-} from "@/lib/tap-work-canvas";
+} from "@/lib/verify-session-canvas";
 import type { IleWorkCanvasPowEvent } from "@/lib/learn-work-canvas-pow";
 import { buildIleWorkCanvasCommandUserMessage } from "@/lib/learn-work-canvas-prompts";
 import {

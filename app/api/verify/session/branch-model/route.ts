@@ -29,7 +29,7 @@ import {
 import { openingWorkFromArtifactProblem } from "@/lib/flow-problem-generate";
 import { sessionBranchParentsNeedingGrowth } from "@/lib/session-branch-model";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resolveTapSessionAccess } from "@/lib/tap-score-session-auth";
+import { resolveTapSessionAccess } from "@/lib/verify-session-auth";
 import {
   getVerificationFlowById,
   getVerificationFlowByToken,

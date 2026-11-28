@@ -5,7 +5,7 @@
  */
 
 import type { FlowEnforcedChannels } from "@/lib/flow-channels";
-import { TAP_SILENCE_AUTO_STASH_MS } from "@/lib/tap-session-purity";
+import { TAP_SILENCE_AUTO_STASH_MS } from "@/lib/verify-session-purity";
 
 export type FlowSensorChannelId = "muse" | "video" | "screenshots";
 

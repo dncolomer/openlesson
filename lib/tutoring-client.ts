@@ -13,7 +13,7 @@ import {
   TAP_SESSION_RUNTIME_PATHS,
   tapSessionRuntimePaths,
   type TapProductKind,
-} from "@/lib/tap-session-runtime";
+} from "@/lib/verify-session-runtime";
 import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 
 export type TutoringClientAuth = {

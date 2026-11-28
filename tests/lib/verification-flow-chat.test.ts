@@ -5,7 +5,7 @@ import {
   buildVerificationFlowChatSystemPrompt,
   buildVerificationFlowChatUserMessage,
 } from "@/lib/verification-flow-chat";
-import { emptyTapWorkCanvasScene } from "@/lib/tap-work-canvas";
+import { emptyTapWorkCanvasScene } from "@/lib/verify-session-canvas";
 
 const ROOT = join(__dirname, "../..");
 
@@ -44,7 +44,7 @@ describe("verification flow canvas chat", () => {
     expect(route).toContain("callXai");
     expect(route).toContain("ileSessionChatCanvasReply");
     expect(route).toContain("getVerificationFlowByToken");
-    const flow = readFileSync(join(ROOT, "components/tap-score/use-tap-score-flow.ts"), "utf8");
+    const flow = readFileSync(join(ROOT, "components/verify-session/use-verify-session-flow.ts"), "utf8");
     expect(flow).not.toContain(
       "return { text: input.prompt, elements: null, origin: null, raw: input.prompt }",
     );

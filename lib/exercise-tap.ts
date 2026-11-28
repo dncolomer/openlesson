@@ -14,8 +14,8 @@ import {
 import {
   buildTapThoughtTracePayload,
   type TapThoughtTracePayload,
-} from "@/lib/tap-score-traces";
-import { normalize } from "@/lib/tap-score-client-helpers";
+} from "@/lib/verify-session-traces";
+import { normalize } from "@/lib/verify-session-client-helpers";
 import {
   assemblePromptWorkspaceContext,
   containsOutLoudStageDirection,

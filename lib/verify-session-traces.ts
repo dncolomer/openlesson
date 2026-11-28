@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { queryWorkspaceProofOfWorkRows } from "@/lib/pow-api/proof-of-work";
-import { withPracticePoWData } from "@/lib/tap-practice";
+import { withPracticePoWData } from "@/lib/verify-session-practice";
 
 export const TAP_TRACE_TOOL_NAME = "thought-trace";
 export const TAP_CHAT_TOOL_NAME = "session-chat";

@@ -8,7 +8,7 @@ import {
   TAP_SURFACE,
 } from "@/lib/prompt-kernel/surfaces/tap";
 import { assemblePromptWorkspaceContext } from "@/lib/prompt-session-context";
-import { tapWorkCanvasTurnContextMessage } from "@/lib/tap-work-canvas";
+import { tapWorkCanvasTurnContextMessage } from "@/lib/verify-session-canvas";
 import {
   ileWorkCanvasXaiNeedsBoardContext,
   type IleWorkCanvasScene,

@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/tap-score-session-auth";
+import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
 import {
   buildTapThoughtTracePayload,
   TAP_TRACE_TOOL_NAME,
   type TapSystem1Action,
   type TapSystem2Action,
   type TapTraceType,
-} from "@/lib/tap-score-traces";
+} from "@/lib/verify-session-traces";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
-import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
+import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session-practice";
 import { storedTraceFamily, storedTraceToolAction } from "@/lib/pow-trace-family";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 

@@ -4,7 +4,7 @@
  * the PoW stats UI surfaces counts and filters.
  */
 
-import { isPracticePoWMetadata, TAP_PRACTICE_POW_LABEL } from "@/lib/tap-practice";
+import { isPracticePoWMetadata, TAP_PRACTICE_POW_LABEL } from "@/lib/verify-session-practice";
 
 export type PowQualityKind = "scored" | "practice" | "impure" | "invalidated";
 

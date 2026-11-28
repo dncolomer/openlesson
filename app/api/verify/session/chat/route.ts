@@ -5,26 +5,26 @@ import {
   buildTapScoreInstructions,
   tapScoreBriefToPromptWorkspaceInput,
   TapScoreMode,
-} from "@/lib/tap-score";
+} from "@/lib/verify-session-brief";
 import { buildTapSelectiveThoughtSystemPrompt } from "@/lib/prompt-kernel/surfaces/tap";
 import {
   authContextFromTapAccess,
   loadTapScoreBriefForAccess,
   resolveTapSessionAccess,
   tapProofSessionId,
-} from "@/lib/tap-score-session-auth";
+} from "@/lib/verify-session-auth";
 import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import {
   buildTapChatExchangePayload,
   TAP_CHAT_TOOL_NAME,
-} from "@/lib/tap-score-traces";
+} from "@/lib/verify-session-traces";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 import { updateGuestSession } from "@/lib/guest-session-tables";
-import { buildTapInProgressPatch } from "@/lib/tap-started-at";
+import { buildTapInProgressPatch } from "@/lib/verify-session-started-at";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
-import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/tap-practice";
+import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session-practice";
 import { withConversationLanguageInstruction } from "@/lib/tutoring-languages";
-import { tapWorkCanvasTurnContextMessage } from "@/lib/tap-work-canvas";
+import { tapWorkCanvasTurnContextMessage } from "@/lib/verify-session-canvas";
 import { assemblePromptWorkspaceContext } from "@/lib/prompt-session-context";
 import {
   ileSessionChatCanvasReply,

@@ -4,7 +4,7 @@
  * Drives shipped generators with mocked xAI — no re-implementation.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TapScoreBrief } from "@/lib/tap-score";
+import type { TapScoreBrief } from "@/lib/verify-session-brief";
 import { buildConversationLanguageInstruction } from "@/lib/tutoring-languages";
 import { buildTapPracticeOpeningQuestionTask, buildTapStartingTopicsTask } from "@/lib/prompt-kernel/surfaces/tap";
 import { existsSync, readFileSync } from "node:fs";
@@ -27,7 +27,7 @@ vi.mock("@/lib/xai-client", async (importOriginal) => {
 import {
   generateTapOpeningQuestion,
   generateTapStartingTopics,
-} from "@/lib/tap-score";
+} from "@/lib/verify-session-brief";
 
 const sampleBrief: TapScoreBrief = {
   plan: {
@@ -159,7 +159,7 @@ describe("Practice topic language structural wiring", () => {
 
   it("TapScoreClient and ExerciseTapClient send conversationLanguage on topics + start and reload topics on language change", () => {
     for (const rel of [
-      "components/TapScoreClient.tsx",
+      "components/VerifySessionClient.tsx",
     ]) {
       const src = read(rel);
       expect(src).toMatch(/tapSessionRuntimePaths\(kind\)\.topics[\s\S]*conversationLanguage/);
@@ -167,13 +167,13 @@ describe("Practice topic language structural wiring", () => {
         /}, \[phase, workspaceId, blockId, sessionId, privateToken, minutes, conversationLanguage, presetStartingTopics, kind\]/,
       );
     }
-    const tapFlow = read("components/tap-score/use-tap-score-flow.ts");
+    const tapFlow = read("components/verify-session/use-verify-session-flow.ts");
     expect(existsSync(path.join(root, "components/ExerciseTapClient.tsx"))).toBe(false);
 
     expect(tapFlow).toMatch(
       /(?:workspace-tap-score\/start|TAP_SESSION_RUNTIME_PATHS\.start|postTutoringSessionStart)[\s\S]*conversationLanguage/,
     );
-    const tapPhases = read("components/tap-score/tap-score-phases.tsx");
+    const tapPhases = read("components/verify-session/verify-session-phases.tsx");
     expect(existsSync(path.join(root, "components/exercise-tap/exercise-tap-phases.tsx"))).toBe(false);
 
     expect(tapPhases).not.toContain("choosePractice");

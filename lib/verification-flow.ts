@@ -33,7 +33,7 @@ import {
 } from "@/lib/knowledge-config/custom-verification-model";
 import { flowCountdownMinutes } from "@/lib/flow-countdown";
 import { parseLearningModelSize, type LearningModelSize } from "@/lib/learning-model";
-import type { TapStartingTopic } from "@/lib/tap-score";
+import type { TapStartingTopic } from "@/lib/verify-session-brief";
 import { archiveFlowStamp, publicInviteClaimReason } from "@/lib/flow-archive";
 import {
   nextFlowEnforcedChannels,

@@ -35,7 +35,7 @@ import {
 import {
   BACKGROUND_IMAGES,
   pickTapBackgroundImage,
-} from "@/lib/tap-score-client-helpers";
+} from "@/lib/verify-session-client-helpers";
 import { CustomAestheticsStyler } from "@/components/organization/custom-aesthetics-styler";
 import { protocolSettingsPreviewScene } from "@/lib/organization/protocol-settings-preview";
 import { sidebarStyleUserContent } from "@/lib/organization/sidebar-style-generate";
@@ -822,7 +822,7 @@ describe("custom aesthetic surfaces", () => {
   it("TAP backgrounds use pickTapBackgroundImage from the org-aware listing", () => {
     const hook = read("components/session-view/use-aesthetic-packages.ts");
     expect(hook).toContain("fetchAestheticPackages");
-    for (const rel of ["components/TapScoreClient.tsx"]) {
+    for (const rel of ["components/VerifySessionClient.tsx"]) {
       const source = read(rel);
       expect(source).toContain("useAestheticPackages");
       expect(source).toContain("selectedAesthetic?.previewImage");

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TapScoreClient } from "@/components/TapScoreClient";
+import { TapScoreClient } from "@/components/VerifySessionClient";
 import { ProductFlowIdentityForm } from "@/components/product-flow/product-flow-identity-form";
 import { flowCountdownMinutes } from "@/lib/flow-countdown";
 import { PROTOCOL_LABEL } from "@/lib/product-flow";
-import type { TapStartingTopic } from "@/lib/tap-score";
+import type { TapStartingTopic } from "@/lib/verify-session-brief";
 import {
   parseProtocolLaunchIdentity,
   verificationQuestionStartingPrompt,

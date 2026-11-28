@@ -66,7 +66,7 @@ describe("verification flow memory shared by public routes", () => {
     const runner = readFileSync(join(root, "components/VerificationFlowRunner.tsx"), "utf8");
     expect(runner).not.toContain("That identity is already used");
 
-    const flow = readFileSync(join(root, "components/tap-score/use-tap-score-flow.ts"), "utf8");
+    const flow = readFileSync(join(root, "components/verify-session/use-verify-session-flow.ts"), "utf8");
     const localEnd = flow.slice(
       flow.indexOf("const prompt = s.messages"),
       flow.indexOf("const durationSeconds"),

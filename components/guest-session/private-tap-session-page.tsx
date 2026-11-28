@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
-import { TapScoreClient } from "@/components/TapScoreClient";
-import { hashPrivateToken } from "@/lib/tap-score";
+import { TapScoreClient } from "@/components/VerifySessionClient";
+import { hashPrivateToken } from "@/lib/verify-session-brief";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {

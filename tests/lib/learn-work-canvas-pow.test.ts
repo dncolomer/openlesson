@@ -43,11 +43,11 @@ import {
   buildTapWorkCanvasCommandPowEvent,
   buildTapWorkCanvasPowPostBody,
   classifyTapWorkCanvasSceneDiff,
-} from "@/lib/tap-work-canvas";
+} from "@/lib/verify-session-canvas";
 import { tmpdir } from "node:os";
 import { ILE_SPEECH_TOOL_NAME, ILE_TRACE_TOOL_NAME } from "@/lib/learn-thought-traces";
-import { TAP_SPEECH_TOOL_NAME } from "@/lib/tap-speech-proof-of-work";
-import { TAP_TRACE_TOOL_NAME } from "@/lib/tap-score-traces";
+import { TAP_SPEECH_TOOL_NAME } from "@/lib/verify-session-speech-pow";
+import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session-traces";
 import { POW_MODEL_VERSION } from "@/lib/pow-api/proof-of-work";
 
 const ROOT = join(__dirname, "../..");

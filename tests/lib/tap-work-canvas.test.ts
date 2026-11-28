@@ -30,7 +30,7 @@ import {
   tapWorkCanvasAskUserMessage,
   tapWorkCanvasShouldAcceptSceneUpdate,
   tapWorkCanvasTurnContextMessage,
-} from "@/lib/tap-work-canvas";
+} from "@/lib/verify-session-canvas";
 import {
   convertToExcalidrawElements,
   ileWorkCanvasHostForCaption,
@@ -260,7 +260,7 @@ describe("TAP Work canvas apply / pull (shipped)", () => {
       mimeType: "image/png",
     });
     expect(JSON.stringify(liveSeed.applyFiles["file-verify-1"])).toContain("image/png");
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(phases).toContain("openingCanvasScene");
     expect(phases).toContain("tapWorkCanvasOpeningLiveSeed");
     expect(phases).toContain("openingAlreadyPlaced");
@@ -365,7 +365,7 @@ describe("TAP Work canvas apply / pull (shipped)", () => {
 describe("TAP Work canvas live surface (shipped)", () => {
   it("conversational live left pane mounts Work canvas / Excalidraw, not the TAP map", () => {
     const live = readTapScoreSurface();
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(live).toContain("WorkCanvas");
     expect(phases).toContain("data-tap-convo-work-canvas-pane");
     expect(phases).toContain("onAskSelected");
@@ -477,7 +477,7 @@ describe("TAP Work canvas PoW (shipped TAP Learning builders)", () => {
     expect(live).toContain("uploadTapWorkCanvasPow");
     expect(live).toContain("onCanvasPowActions");
     expect(existsSync(join(ROOT, "components/scout-tap/ScoutTapClient.tsx"))).toBe(false);
-    const runtime = read("lib/tap-session-runtime.ts");
+    const runtime = read("lib/verify-session-runtime.ts");
     expect(runtime).toContain("VERIFY_POW_API_PATHS");
     expect(runtime).toContain("tapSessionRuntimePaths");
     expect(existsSync(join(ROOT, "app/api/verify/session/canvas/route.ts"))).toBe(true);
@@ -535,7 +535,7 @@ describe("TAP Work canvas XAI origin + board ask (shipped)", () => {
 
     const canvas = read("components/ExcalidrawCanvas.tsx");
     expect(canvas).toContain("data-ile-canvas-prompt-bar");
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(phases).toContain("onAskSelected={handleAskSelected}");
 
     const box = ileWorkCanvasThinkingOverlayStyle();
@@ -597,13 +597,13 @@ describe("TAP Work canvas workspace+block domain context (shipped)", () => {
     expect(route).toContain("focusedBlockId: blockId || access.blockId");
     expect(route).toContain("body.canvasAsk === true");
     expect(route).toContain("ileSessionChatCanvasReply");
-    const flow = read("components/tap-score/use-tap-score-flow.ts");
+    const flow = read("components/verify-session/use-verify-session-flow.ts");
     expect(flow).toContain("postVerificationCanvasAsk");
     expect(flow).toContain("/api/verification-flow/public/");
     expect(flow).toContain("postIleSessionChat");
     expect(flow).toContain("ileWorkCanvasAskFromSessionChat");
     expect(flow).not.toContain("return { text: input.prompt, elements: null, origin: null, raw: input.prompt }");
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(phases).toContain("workspace: { workspaceTitle }");
     expect(phases).toContain("onAskSelected={handleAskSelected}");
     expect(phases).toContain("heliosBusy={heliosBusy}");
@@ -757,7 +757,7 @@ describe("TAP Work canvas non-overlap and session geometry (shipped)", () => {
     expect(ctx).not.toContain("TAP_DELETED_MARK");
     expect(ctx).not.toContain("cursor-agent-77");
 
-    const phases = read("components/tap-score/tap-score-phases.tsx");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
     const route = read("app/api/verify/session/chat/route.ts");
     expect(phases).toContain("applyTapHeliosReplyToWorkCanvas");
     expect(route).toContain("tapWorkCanvasTurnContextMessage");

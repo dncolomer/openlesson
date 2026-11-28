@@ -15,7 +15,7 @@ import {
   sessionPurityArmed,
   shouldPenalizeEnforcedChannelIdle,
 } from "@/lib/flow-channel-purity";
-import { TAP_SILENCE_AUTO_STASH_MS } from "@/lib/tap-session-purity";
+import { TAP_SILENCE_AUTO_STASH_MS } from "@/lib/verify-session-purity";
 
 const root = join(__dirname, "../..");
 
@@ -61,7 +61,7 @@ describe("enforced channel purity", () => {
   });
 
   it("wires sensor idle into Verify", () => {
-    const tap = read("components/TapScoreClient.tsx");
+    const tap = read("components/VerifySessionClient.tsx");
     const signals = read("components/session-view/session-signals.tsx");
     expect(tap).toContain("sessionPurityArmed(enforcedChannelsRef.current)");
     expect(tap).toContain("enforcedSensorChannelsMissing");

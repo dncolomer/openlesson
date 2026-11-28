@@ -5,7 +5,7 @@ import {
   getTapScoreBriefForUser,
   hashPrivateToken,
   type TapScoreBrief,
-} from "@/lib/tap-score";
+} from "@/lib/verify-session-brief";
 import type { TapPostSessionMode } from "@/lib/pow-api/tap-link-config";
 import type { EntryQueryParams } from "@/lib/guest-link-access";
 import { resolveGuestForLinkQueryParams } from "@/lib/guest-link-query-guest";

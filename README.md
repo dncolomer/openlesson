@@ -2,161 +2,71 @@
 
 **A Human Learning Harness — verify without a test.**
 
-Uncertain Systems is an open-source platform for knowledge acquisition and knowledge verification. Create **knowledge verification protocols** (`create_protocol` or cookie `POST /api/dashboard/protocols`) and **knowledge regions** (`create_knowledge_region` or the dashboard wizard). Agents integrate through `/api/v3/protocols`, `/api/v3/knowledge-regions`, plus MCP. Proof of work is recorded in the product UI.
+Uncertain Systems is an open-source platform for **Embeddable Knowledge Verification Protocols** (`create_protocol` / `POST /api/v3/protocols`) and **Knowledge Regions** (`create_knowledge_region` / `POST /api/v3/knowledge-regions`), with full JSON-RPC MCP parity at `/api/mcp` and OpenAPI spec at `/api/v3/openapi.json`. Proof of work is recorded in the product UI.
 
-Live at [uncertain.systems](https://uncertain.systems)
+Live at [uncertain.systems](https://uncertain.systems) · Architecture guide: [`ARCHITECTURE.md`](./ARCHITECTURE.md) · Self-hosting guide: [`docs/SELF_HOSTING.md`](./docs/SELF_HOSTING.md)
 
 ---
 
-## About
+## Quickstart (Zero-Config Local Dev)
 
-Uncertain Systems is built by [Uncertain Systems](https://x.com/uncertainsys). The product is a **Human Learning Harness**: uncheatable proof that knowledge is actually held, without a tutor and without a quiz-in-isolation. The scientific policy underneath it is [epistemic foraging](https://uncertain.systems/science#science-epistemic-foraging): an active search for information that reduces uncertainty, rather than chasing test scores.
+**Prerequisites:** Node.js `>= 20.9.0` and Docker Desktop (for local Supabase).
 
-The hosted product is **Embeddable Knowledge Verification Protocols**. Knowledge Regions stay as regions (no type). A protocol runs The Protocol Challenge against a region and records proof of work.
+```bash
+git clone https://github.com/dncolomer/openlesson.git
+cd openlesson
+npm install
+npm run dev:local
+```
+
+`npm run dev:local` automatically:
+1. Verifies Docker is running and boots local Supabase (`supabase/config.toml` + baseline migration).
+2. Reads local Supabase URL and keys from `supabase status -o env` and merges them into `.env.local` (backing up any existing `.env.local` first and preserving manually configured non-local values).
+3. Generates random local-only secrets (`ORG_SECRETS_ENCRYPTION_KEY`, `CRON_SECRET`, `MCP_OAUTH_SECRET`, `LTI_COOKIE_SECRET`) if missing.
+4. Starts local mock embeddings, OpenRouter, and OpenAI-compatible chat servers (pass `--real-ai` or `--real-embeddings` to use real keys from `.env.local`).
+5. Seeds a demo admin + non-admin user with credits and a sample protocol, then starts `next dev` at `http://localhost:3000`.
+
+Other local commands:
+- `npm run dev:local:reset` — wipe local DB and reseed demo users/protocol
+- `npm run dev:local:stop` — stop local Supabase and mock servers
+- `npm run e2e:local` — run the local end-to-end verification suite against PostgreSQL 16 + mocks
+
+---
 
 ## How It Works
 
-1. **Create a protocol** — MCP `create_protocol` / REST `POST /api/v3/protocols` with `challenge` (The Protocol Challenge). Cookie dashboard remains `POST /api/dashboard/protocols`. Do not send `kind`.
-2. **Read or update** — `get_protocol` / `update_protocol`. Upload context with `upload_protocol_file`; generate Unsys with `generate_protocol_unsys_seed`.
-3. **Create a knowledge region** — `get_knowledge_region_options` then `create_knowledge_region` with `protocol_ids`, `strategy_ids`, and optional `ai_use_catalog_ids`. Cookie dashboard remains `/regions/new`.
-4. **Learners run the protocol** in the product UI. Proof of work is recorded there.
+1. **Create a protocol** — MCP `create_protocol` / REST `POST /api/v3/protocols` with `challenge` (The Protocol Challenge), or via the dashboard (`POST /api/dashboard/protocols`).
+2. **Read or update** — `get_protocol` / `update_protocol`. Upload context with `upload_protocol_file`; generate the Unsys model with `generate_protocol_unsys_seed`.
+3. **Create a knowledge region** — `get_knowledge_region_options` then `create_knowledge_region` with `protocol_ids`, `strategy_ids`, and optional `ai_use_catalog_ids` (or via `/regions/new`).
+4. **Candidates run the protocol** at `/v/[token]`. Excalidraw canvas, speech, idle, thought-trace, and optional Muse EEG proof of work are persisted and embedded via the remote embeddings service.
 
-Agents authorize with a Bearer key (ChatGPT, Claude, coding agents, or any MCP client) and use protocol and knowledge-region management. Snapshot, Stash, and headless proof-of-work are not public agent surfaces.
+Full agent reference: [`public/skill.md`](./public/skill.md) (`/skill.md`).
 
-## Key Features
-
-- **Embeddable Knowledge Verification Protocols** — public protocol runs with The Protocol Challenge
-- **Knowledge Regions** — domain geometry for protocols, without a type field
-- **Public agent APIs + MCP** — Protocol API (`/api/v3/protocols`) and Knowledge Regions API (`/api/v3/knowledge-regions`) with JSON-RPC at `/api/mcp` (Bearer or OAuth)
-- **Work Canvas** — Excalidraw-based verification canvas with capture and proof-of-work tracking
-- **Muse EEG** — optional biosignal channel on verification proof of work
+---
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js (App Router) |
-| Language | TypeScript |
+| Framework | Next.js 16 (App Router, `proxy.ts`, standalone output) |
+| Language | TypeScript (strict) + Zod |
 | Styling | Tailwind CSS |
-| State | React Hooks & Context |
-| Database & Auth | Supabase (PostgreSQL + RLS + Auth), WorkOS SSO, LTI 1.3 |
-| LLM + STT + Files | xAI (api.x.ai) / OpenRouter |
-| Payments | Stripe |
-| Canvas | Excalidraw (`@excalidraw/excalidraw`) |
-| EEG | Muse headband via Web Bluetooth |
-| Deployment | Vercel |
+| Database & Auth | Supabase (PostgreSQL 16 + RLS + Auth), WorkOS SSO, LTI 1.3 |
+| LLM / AI | xAI, OpenRouter (AI-use simulations), or any OpenAI-compatible `AI_BASE_URL` |
+| Billing | Credits ledger (`credit_ledger`) + optional Stripe Checkout credit packs |
+| Canvas & Signals | Excalidraw (`@excalidraw/excalidraw`), Web Speech, optional Muse EEG (Web Bluetooth) |
 
-## Getting Started
+---
 
-### Prerequisites
-
-- Node.js 20.9+
-- A Supabase project
-- An xAI API key (https://console.x.ai)
-
-### Setup
-
-1. Clone the repository:
+## Common Scripts
 
 ```bash
-git clone https://github.com/dncolomer/openlesson.git
-cd openlesson
+npm run check            # lint (0 warnings) + typecheck (app & scripts) + knip + vitest + locale parity
+npm run build            # production Next.js build
+npm run dev:local        # zero-config full local stack
+npm run e2e:local        # local live E2E suite against PG16 + mocks
+npm run db:migrate       # apply pending SQL migrations
+npm run db:check-drift   # check schema drift
 ```
 
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Copy the environment template and fill in your keys:
-
-```bash
-cp .env.local.example .env.local
-```
-
-Required environment variables:
-
-| Variable | Description |
-|---|---|
-| `XAI_API_KEY` | xAI API key (cloud default for LLM, STT, files) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
-| `NEXT_PUBLIC_APP_URL` | App URL (default: `http://localhost:3000`) |
-
-Optional:
-
-| Variable | Description |
-|---|---|
-| `STRIPE_SECRET_KEY` | Stripe secret key for payments |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
-| `MCP_OAUTH_SECRET` | MCP OAuth signing secret (defaults to service role key in dev) |
-| `SUPABASE_DB_URL` | Session-mode pooler URL for migration scripts |
-| `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | OpenAI-compatible Chat Completions (default: xAI) |
-| `BLOB_STORE` / `BLOB_STORE_DIR` | `xai` (default) or `fs` with a disk directory for local/on-prem blobs |
-
-4. Set up the database by applying timestamped migrations in `supabase/migrations/`:
-
-```bash
-npm run db:migrate:staging # or npm run db:migrate for production
-```
-
-5. Start the development server:
-
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:3000`.
-
-## Project Structure
-
-```
-├── app/                  # Next.js App Router pages & API routes
-│   ├── api/              # REST/MCP routes (protocols, knowledge-regions, verify, orgs, billing, LTI)
-│   ├── protocols/        # Protocol authoring & management
-│   ├── regions/          # Knowledge Region authoring, inspection & simulation
-│   ├── v/                # Public verification protocol runner
-│   ├── verify/           # Guest verification session runner
-│   ├── dashboard/        # User dashboard & API key management
-│   └── docs/             # Interactive Proof-of-Work & Protocol API reference
-├── components/           # React components
-│   ├── TapScoreClient.tsx # Verification session runner UI
-│   ├── ExcalidrawCanvas.tsx # Verification work canvas
-│   ├── product-flow/     # Protocol & Knowledge Region views
-│   └── thought-ui/       # Shared dialogue / thought components
-├── lib/                  # Product runtime (PoW, Calibrate/Learn/Verify, xAI, maps, billing)
-│   ├── pow-api/          # PoW / Snapshot / Stash / MCP
-│   ├── xai-client.ts     # xAI API client
-│   └── workspace-kind.ts # standard vs knowledge_region
-├── scripts/              # Ops: migrations, seeds, e2e, one-off backfills
-├── docs/                 # Design notes and API docs
-├── supabase/             # Database schema & migrations
-├── tests/                # Vitest (tests/lib and tests/api)
-└── public/               # Static assets; skill.md for protocol & knowledge-region agent integrations
-```
-
-## Public agent APIs (v3)
-
-Uncertain Systems exposes **two** public agent families, with MCP parity at `POST /api/mcp`:
-
-- **Protocol API** (`/api/v3/protocols`) — create, list, update, and delete knowledge verification protocols (`create_protocol`, `challenge`).
-- **Knowledge Regions API** (`/api/v3/knowledge-regions`) — CRUD, simulation wizard, jobs, stored runs, candidate render, uncertainty-model walk.
-
-Headless proof-of-work, Snapshot, and Stash are not public agent families. Generate an API key from the dashboard (`/dashboard`).
-
-See [`public/skill.md`](public/skill.md), [`public/coding-agents.md`](public/coding-agents.md), [`docs/PROOF_OF_WORK_API.md`](docs/PROOF_OF_WORK_API.md), and [`docs/KNOWLEDGE_REGION_API.md`](docs/KNOWLEDGE_REGION_API.md). Interactive reference: [`/docs/proof-of-work-api`](/docs/proof-of-work-api).
-
-## Uncertain Systems
-
-Uncertain Systems is developed by **Uncertain Systems**, founded by [Daniel Colomer](https://x.com/uncertainsys). The mission is open infrastructure for verifying knowledge with proof of work — not quizzes in isolation.
-
-- Website: [uncertain.systems](https://uncertain.systems)
-- Twitter/X: [@uncertainsys](https://x.com/uncertainsys)
-- Email: daniel@uncertain.systems
-
-## License
-
-Copyright Uncertain Systems (Daniel Colomer). All rights reserved.
+See [`.env.local.example`](./.env.local.example) for all environment variables, [`ARCHITECTURE.md`](./ARCHITECTURE.md) for system design, and [`docs/SELF_HOSTING.md`](./docs/SELF_HOSTING.md) for single-VM Docker deployment.

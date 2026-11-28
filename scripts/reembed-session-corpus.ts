@@ -31,7 +31,7 @@ async function main() {
     const trimmed = line.trim();
     if (!trimmed) continue;
     const record = JSON.parse(trimmed) as SessionCorpusRecord;
-    const family = parseSessionKind(record.kind) ?? "learn";
+    const family = parseSessionKind(record.kind) ?? "verify";
     const embedded = await reembedSessionCorpus(record, family);
     output.write(
       `${JSON.stringify({

@@ -346,7 +346,7 @@ COMMENT ON COLUMN public.knowledge_regions.owner_user_id IS 'Owning user. Dashbo
 -- Name: COLUMN knowledge_regions.family_embedding_model_id; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.knowledge_regions.family_embedding_model_id IS 'Registry family (learn/calibrate/verify). Null means retired 64-d knowledgecfg — not a live Path point.';
+COMMENT ON COLUMN public.knowledge_regions.family_embedding_model_id IS 'Registry family (verify). Null means retired 64-d knowledgecfg — not a live Path point.';
 
 
 --
@@ -891,7 +891,7 @@ CREATE TABLE public.sessions (
 -- Name: COLUMN sessions.kind; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.sessions.kind IS 'learn | calibrate | verify. One session table for Learning Maps and product flows.';
+COMMENT ON COLUMN public.sessions.kind IS 'verify. Session table for knowledge verification protocols.';
 
 
 --

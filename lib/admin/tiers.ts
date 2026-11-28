@@ -1,26 +1,19 @@
 import type { PlanId } from "@/lib/plans";
-import { PLANS, TRIAL_ACCESS_DAYS, isTrialExpiredStatus, normalizePlanId } from "@/lib/plans";
-import { COMBO_PLAN_IDS, planDisplayName, priceCentsForPlan } from "@/lib/pricing/modules";
+import { PLANS, TRIAL_ACCESS_DAYS, isTrialExpiredStatus, normalizePlanId, planDisplayName } from "@/lib/plans";
 
 /** Admin-assignable subscription tiers (current product). */
 export const ADMIN_TIER_OPTIONS = [
   { id: "inactive" as const, label: "Inactive", description: "No paid entitlement · use for demotion" },
   {
     id: "trial" as const,
-    label: "Try everything",
-    description: "$24.99 one-time · all modules for 3 days",
+    label: "Trial",
+    description: "$24.99 one-time · 3 days",
   },
   {
     id: "api_metered" as const,
     label: "API Metered",
-    description:
-      "All modules · $99/mo platform · 0.05¢/API PoW · $1/timed session · $10/Learning session",
+    description: "API Metered · $99/mo platform",
   },
-  ...COMBO_PLAN_IDS.map((id) => ({
-    id,
-    label: planDisplayName(id),
-    description: `$${(priceCentsForPlan(id) / 100).toFixed(2)}/mo · ${planDisplayName(id)}`,
-  })),
 ] as const;
 
 export type AdminTierId = (typeof ADMIN_TIER_OPTIONS)[number]["id"];
@@ -84,7 +77,7 @@ export function describePlanLimits(plan: string, extraLessons = 0, _extraWorkspa
   if (!def) return "Unknown plan";
 
   if (normalized === "api_metered") {
-    return "Unlimited PoW · metered: 0.05¢/API PoW · $1/timed session · $10/Learning session · unlimited workspaces";
+    return "Unlimited PoW · metered: 0.05¢/API PoW · $1/verification session";
   }
 
   const proofOfWork =
@@ -94,14 +87,7 @@ export function describePlanLimits(plan: string, extraLessons = 0, _extraWorkspa
         ? "No Proof-of-Work entitlement"
         : `${(def.proofOfWorkPerPeriod ?? 0) + extraLessons} Proof-of-Work submissions / period`;
 
-  const workspaces =
-    def.workspacesPerPeriod === null
-      ? "Unlimited workspaces"
-      : def.workspacesPerPeriod === 0
-        ? "No workspace entitlement"
-        : `${def.workspacesPerPeriod} workspace(s)`;
-
-  return `${proofOfWork} · ${workspaces}`;
+  return proofOfWork;
 }
 
 export function tierChangeWarning(

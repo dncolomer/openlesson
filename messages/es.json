@@ -326,7 +326,7 @@
   "integrationAccess": {
     "quickStartTitle": "Conexión rápida",
     "quickStartSubtitle": "Copia lo que tu agente necesita: skill.md, MCP con clave Bearer u MCP con OAuth.",
-    "workspaceLevelNote": "Las claves API y los endpoints MCP se gestionan aquí. Los agentes crean y editan protocolos de verificación de conocimiento y knowledge regions a través de la Protocol API y Knowledge Regions API.",
+    "protocolApiNote": "Las claves API y los endpoints MCP se gestionan aquí. Los agentes crean y editan protocolos de verificación de conocimiento y knowledge regions a través de la Protocol API y Knowledge Regions API.",
     "copied": "¡Copiado!",
     "skillTitle": "skill.md",
     "skillDescription": "Protocol and knowledge-region MCP reference for agents that load a skill file. Create, list, update, and delete knowledge verification protocols and knowledge regions.",

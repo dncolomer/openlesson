@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
             : {}),
         },
         {
-          kind: access.sessionTable.includes("calibrate") ? "calibrate" : "verify",
+          kind: "verify",
           linkId: access.tapSessionId,
         },
       ),

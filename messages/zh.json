@@ -326,7 +326,7 @@
   "integrationAccess": {
     "quickStartTitle": "快速连接",
     "quickStartSubtitle": "复制智能体所需内容：skill.md、带 Bearer 的 MCP 或带 OAuth 的 MCP。",
-    "workspaceLevelNote": "在此管理 API 密钥和 MCP 端点。代理通过 Protocol API 与 Knowledge Regions API 创建和编辑 knowledge verification protocols 与 knowledge regions。",
+    "protocolApiNote": "在此管理 API 密钥和 MCP 端点。代理通过 Protocol API 与 Knowledge Regions API 创建和编辑 knowledge verification protocols 与 knowledge regions。",
     "copied": "已复制！",
     "skillTitle": "skill.md",
     "skillDescription": "Protocol and knowledge-region MCP reference for agents that load a skill file. Create, list, update, and delete knowledge verification protocols and knowledge regions.",

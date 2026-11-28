@@ -26,7 +26,6 @@ import {
 import { USE_CASES } from "@/lib/marketing/use-cases";
 import {
   DASHBOARD_FLOWS_PAGE_SIZE,
-  dashboardWorkspaceCounts,
   paginateDashboardFlows,
   presentDashboardRecentFlow,
   truncateDashboardFlowName,
@@ -186,21 +185,6 @@ describe("dashboard nav", () => {
 });
 
 describe("dashboard home summaries", () => {
-  it("counts workspaces by product shell", () => {
-    const counts = dashboardWorkspaceCounts([
-      { workspace_kind: "standard" },
-      {},
-      { workspace_kind: "knowledge_region" },
-      { workspace_kind: "calibration" },
-    ]);
-    expect(counts).toEqual({
-      learning: 4,
-      verification: 0,
-      calibration: 0,
-      total: 4,
-    });
-  });
-
   it("presents protocol rows, not workspaces", () => {
     const verify = presentDashboardRecentFlow({
       id: "vf1",
@@ -728,10 +712,10 @@ describe("dashboard platform surface", () => {
     expect(enMessages.integrationAccess.skillDescription.toLowerCase()).not.toContain(
       "learning map",
     );
-    expect(enMessages.integrationAccess.workspaceLevelNote.toLowerCase()).not.toContain(
+    expect(enMessages.integrationAccess.protocolApiNote.toLowerCase()).not.toContain(
       "workspace",
     );
-    expect(enMessages.integrationAccess.workspaceLevelNote.toLowerCase()).not.toContain(
+    expect(enMessages.integrationAccess.protocolApiNote.toLowerCase()).not.toContain(
       "learning map",
     );
     expect(enMessages.integrationAccess.mcpWorkspaceHint.toLowerCase()).not.toContain(

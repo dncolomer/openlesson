@@ -20,15 +20,15 @@ function read(rel: string): string {
 
 describe("flow-named session URLs", () => {
   it("share builders advertise verify session paths", () => {
-    expect(flowSessionPath("tap", "scout")).toBe("/verify/session");
-    expect(flowSessionPath("tap", "exercise")).toBe("/verify/session");
-    expect(buildGuestLinkUrl("https://app.example.com", "tap", "tok", "scout")).toBe(
+    expect(flowSessionPath("verify", "scout")).toBe("/verify/session");
+    expect(flowSessionPath("verify", "exercise")).toBe("/verify/session");
+    expect(buildGuestLinkUrl("https://app.example.com", "verify", "tok", "scout")).toBe(
       "https://app.example.com/verify/session/tok",
     );
     expect(buildTapScoreSessionUrl("https://app.example.com", "tok", "scout")).toBe(
       "https://app.example.com/verify/session/tok",
     );
-    expect(buildGuestLinkUrl("https://app.example.com", "tap", "tok", "scout")).not.toContain(
+    expect(buildGuestLinkUrl("https://app.example.com", "verify", "tok", "scout")).not.toContain(
       "/tap/session",
     );
   });
@@ -57,7 +57,7 @@ describe("flow-url evidence", () => {
       join(SCRATCH, "flow-urls.log"),
       [
         buildTapScoreSessionUrl("https://uncertain.systems", "abc", "scout"),
-        buildGuestLinkUrl("https://uncertain.systems", "tap", "abc"),
+        buildGuestLinkUrl("https://uncertain.systems", "verify", "abc"),
       ].join("\n"),
     );
   });

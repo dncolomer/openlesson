@@ -6,17 +6,80 @@
 
 import { isStoredFileId } from "@/lib/ai/stored-file-id";
 import { organizationIdJsonBody } from "@/lib/organization/active-organization-client";
-import {
-  HELIOS_MAP_FILE_ACCEPT,
-  HELIOS_MAP_MAX_FILE_BYTES,
-  isHeliosAllowedMimeType,
-  normalizeHeliosFileMime,
-} from "@/lib/workspace-helios-files";
 
 export const FLOW_ARTIFACTS_PATH = "/api/dashboard/protocols/files";
-export const FLOW_ARTIFACT_ACCEPT = HELIOS_MAP_FILE_ACCEPT;
-export const FLOW_ARTIFACT_MAX_BYTES = HELIOS_MAP_MAX_FILE_BYTES;
+export const FLOW_ARTIFACT_ACCEPT = ".pdf,.txt,.md,.jpg,.jpeg,.png,.webp";
+export const FLOW_ARTIFACT_MAX_BYTES = 10 * 1024 * 1024;
 export const FLOW_ARTIFACT_MAX_COUNT = 20;
+
+export const FLOW_ARTIFACT_ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "text/plain",
+  "text/markdown",
+  "text/x-markdown",
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+] as const;
+
+const ALLOWED_ARTIFACT_MIMES = new Set<string>(FLOW_ARTIFACT_ALLOWED_MIME_TYPES);
+
+const ARTIFACT_MIME_BY_EXT: Record<string, string> = {
+  pdf: "application/pdf",
+  txt: "text/plain",
+  md: "text/markdown",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+
+export function isFlowArtifactAllowedMimeType(mimeType: string): boolean {
+  return ALLOWED_ARTIFACT_MIMES.has(mimeType.trim().toLowerCase());
+}
+
+export function normalizeFlowArtifactMime(name: string, mimeType: string): string {
+  const mime = String(mimeType || "").trim().toLowerCase();
+  if (ALLOWED_ARTIFACT_MIMES.has(mime)) return mime === "image/jpg" ? "image/jpeg" : mime;
+  const ext = String(name || "")
+    .trim()
+    .toLowerCase()
+    .split(".")
+    .pop();
+  return (ext && ARTIFACT_MIME_BY_EXT[ext]) || mime;
+}
+
+export type AttachedArtifactFile = {
+  name: string;
+  mimeType: string;
+  data: string;
+  size: number;
+};
+
+export function parseAttachedArtifactFiles(raw: unknown): AttachedArtifactFile[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AttachedArtifactFile[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const name = String(rec.name || rec.fileName || rec.file_name || "").trim();
+    const data = String(rec.data || rec.base64 || "").replace(/\s+/g, "");
+    const mimeType = normalizeFlowArtifactMime(
+      name,
+      String(rec.mimeType || rec.mime_type || ""),
+    );
+    if (!name || !data || !isFlowArtifactAllowedMimeType(mimeType)) continue;
+    let size = Number(rec.size);
+    if (!Number.isFinite(size) || size <= 0) {
+      size = Math.ceil((data.length * 3) / 4);
+    }
+    if (size > FLOW_ARTIFACT_MAX_BYTES) continue;
+    out.push({ name, mimeType, data, size });
+    if (out.length >= 5) break;
+  }
+  return out;
+}
 
 export type FlowArtifact = {
   name: string;
@@ -135,8 +198,8 @@ export async function uploadFlowArtifact(input: {
   file: File;
   workspaceId?: string | null;
 }): Promise<FlowArtifact> {
-  const mimeType = normalizeHeliosFileMime(input.file.name, input.file.type);
-  if (!isHeliosAllowedMimeType(mimeType)) {
+  const mimeType = normalizeFlowArtifactMime(input.file.name, input.file.type);
+  if (!isFlowArtifactAllowedMimeType(mimeType)) {
     throw new Error("That file type is not supported.");
   }
   if (input.file.size > FLOW_ARTIFACT_MAX_BYTES) {

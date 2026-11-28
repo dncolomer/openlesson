@@ -66,7 +66,7 @@ describe("console theme shells", () => {
     );
     expectConsoleChrome(html);
     expect(html).toContain("data-ile-session-settings");
-    expect(html).toContain("Learn");
+    expect(html).toContain("Verify");
     expect(html).toContain("session.welcomeMessage");
     expect(html).toContain("data-ile-confirm-settings");
     expect(html).toContain("session.confirmSettings");
@@ -107,7 +107,7 @@ describe("console theme shells", () => {
     expect(confirmed).toContain("data-tap-aesthetic-section");
     expect(confirmed).toContain("data-ile-confirm-settings");
     expect(confirmed).not.toContain("session.getStarted");
-    expect(confirmed).toContain("Learn");
+    expect(confirmed).toContain("Verify");
 
     const solveHtml = renderToStaticMarkup(
       createElement(SessionWelcomeModal, {

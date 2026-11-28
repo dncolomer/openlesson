@@ -4,5 +4,5 @@ export default function VerifyGuestSessionPage(props: {
   params: Promise<{ token: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  return <PrivateTapSessionPage {...props} flow="verify" />;
+  return <PrivateTapSessionPage {...props} />;
 }

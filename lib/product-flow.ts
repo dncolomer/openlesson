@@ -157,8 +157,7 @@ export function sessionWantsExactProblemOnCanvas(metadata: unknown): boolean {
   );
 }
 
-/** Other protocol types are gone. Callers must not send a kind. */
-/** Residual. Protocol is the only product; callers must not send a kind. */
+/** Protocol is the only product; callers must not send a retired kind. */
 export type ProductFlowKind = "verification";
 
 export function parseProductFlowKind(value: unknown): null {
@@ -170,14 +169,7 @@ export function rejectedProtocolKind(value: unknown): boolean {
   const raw = String(value ?? "")
     .trim()
     .toLowerCase();
-  return (
-    raw === "solve" ||
-    raw === "calibration" ||
-    raw === "calibrate" ||
-    raw === "learn" ||
-    raw === "mapping" ||
-    raw === "map"
-  );
+  return Boolean(raw) && raw !== "verification" && raw !== "protocol";
 }
 
 export function productFlowNewPath(_kind?: unknown): string {
@@ -219,7 +211,7 @@ export function flowPublicHref(pathOrUrl: string): string {
 
 export function productFlowPagePath(_kind: unknown, flowId?: string): string {
   const id = String(flowId || _kind || "").trim();
-  if (!id || id === "verification" || id === "solve" || id === "calibration") {
+  if (!id || id === "verification") {
     return productFlowNewPath();
   }
   return `/protocols/${id}`;
@@ -231,7 +223,7 @@ export function productRegionNewPath(_kind?: unknown): string {
 
 export function productRegionPagePath(_kind: unknown, regionId?: string): string {
   const id = String(regionId || _kind || "").trim();
-  if (!id || id === "verification" || id === "solve" || id === "calibration") {
+  if (!id || id === "verification") {
     return productRegionNewPath();
   }
   return `/regions/${id}`;

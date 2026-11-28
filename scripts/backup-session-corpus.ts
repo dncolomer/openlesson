@@ -110,7 +110,7 @@ async function main() {
     const embBySession = new Map<string, Array<{
       id: string;
       embeddingModelId: string;
-      family: "learn" | "verify";
+      family: "verify";
       dim: number;
       createdAt: string | null;
     }>>();

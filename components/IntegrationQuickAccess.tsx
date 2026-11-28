@@ -12,35 +12,29 @@ import {
   buildSkillFileUrl,
   PROTOCOL_API_SKILL_PATH,
 } from "@/lib/pow-api/mcp-proof-of-work-catalog";
-import { isNoMapWorkspace } from "@/lib/workspace-kind";
 
 type IntegrationSection = "skill" | "bearer" | "oauth";
 
 type IntegrationQuickAccessProps = {
   origin: string;
   apiKeyPlaceholder?: string;
-  workspaceId?: string;
-  showWorkspaceLevelNote?: boolean;
+  showProtocolApiNote?: boolean;
   idPrefix?: string;
   layout?: "grid" | "stack";
   showHeader?: boolean;
   sections?: IntegrationSection[];
   skillSection?: ReactNode;
-  /** When Knowledge Region, never advertise global /skill.md (link-mint catalog). */
-  workspaceKind?: unknown;
 };
 
 export function IntegrationQuickAccess({
   origin,
   apiKeyPlaceholder = "YOUR_API_KEY",
-  workspaceId,
-  showWorkspaceLevelNote = false,
+  showProtocolApiNote = false,
   idPrefix = "integration",
   layout = "grid",
   showHeader = true,
   sections = ["skill", "bearer", "oauth"],
   skillSection,
-  workspaceKind,
 }: IntegrationQuickAccessProps) {
   const { t } = useI18n();
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -84,8 +78,7 @@ export function IntegrationQuickAccess({
   const copyLabel = (field: string) =>
     copiedField === field ? t("integrationAccess.copied") : t("common.copy");
 
-  const knowledgeRegion = isNoMapWorkspace(workspaceKind);
-  const showSkill = sections.includes("skill") && !knowledgeRegion;
+  const showSkill = sections.includes("skill");
   const showBearer = sections.includes("bearer");
   const showOAuth = sections.includes("oauth");
 
@@ -98,16 +91,10 @@ export function IntegrationQuickAccess({
         </div>
       ) : null}
 
-      {showWorkspaceLevelNote ? (
+      {showProtocolApiNote ? (
         <div className="rounded-none border border-neutral-800/40 bg-neutral-950/20 px-4 py-3 text-sm text-neutral-200/90">
-          {t("integrationAccess.workspaceLevelNote")}
+          {t("integrationAccess.protocolApiNote")}
         </div>
-      ) : null}
-
-      {workspaceId ? (
-        <p className="text-xs text-neutral-500">
-          {t("integrationAccess.mcpWorkspaceHint", { workspaceId })}
-        </p>
       ) : null}
 
       <div className={layout === "stack" ? "flex flex-col gap-5" : "grid gap-4 lg:grid-cols-3"}>

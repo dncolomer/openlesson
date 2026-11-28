@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
           transcript_snapshot: transcriptSnapshot || null,
         },
         {
-          kind: access.sessionTable.includes("calibrate") ? "calibrate" : "verify",
+          kind: "verify",
           linkId: access.tapSessionId,
         },
       ),

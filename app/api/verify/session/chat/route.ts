@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
 
     if (privateToken && access.tapSessionId) {
       const patch = buildTapInProgressPatch(existing);
-      await updateGuestSession(access.supabase, access.sessionTable, access.tapSessionId, patch);
+      await updateGuestSession(access.supabase, access.tapSessionId, patch);
 
       mode = "curious";
       minutes = Math.max(1, Math.round((existing?.requested_duration_seconds || 900) / 60));
@@ -188,7 +188,7 @@ export async function POST(req: NextRequest) {
             helios_reply: heliosReply,
           },
           {
-            kind: access.sessionTable.includes("calibrate") ? "calibrate" : "verify",
+            kind: "verify",
             linkId: access.tapSessionId,
           },
         ),

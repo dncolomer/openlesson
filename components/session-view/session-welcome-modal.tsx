@@ -15,7 +15,7 @@ import { coerceSpokenLocale } from "@/lib/tutoring-languages";
 
 export function SessionWelcomeModal({
   t,
-  title = FLOW_END_KICKERS.learn,
+  title = FLOW_END_KICKERS.verify,
   languageConfirmed: _languageConfirmed,
   planLoading: _planLoading,
   isPreparing,

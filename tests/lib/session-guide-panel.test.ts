@@ -16,7 +16,6 @@ import {
 } from "@/lib/work-canvas/work-canvas-commands";
 import { SESSION_BRIEFING_INTRO, SESSION_INSTRUCTIONS } from "@/lib/session-instructions";
 import {
-  LEARN_HIDDEN_STATES_BUTTON_LABEL,
   sessionHarnessExploreLine,
   sessionHarnessFocusLine,
   sessionHarnessHereLine,
@@ -405,14 +404,6 @@ describe("session guide panel", () => {
     expect(harness).not.toContain("SessionBranchFieldMap");
     expect(harness).not.toContain("data-session-branch-field-map");
     expect(harness).not.toContain("SESSION_HARNESS_FALLBACK[guide]");
-    expect(harness).toContain("LearnHiddenStatesModal");
-    expect(harness).toContain('guide === "learn"');
-    const learnHarness = renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "learn" }));
-    expect(learnHarness).toContain("data-session-harness-hidden-states");
-    expect(learnHarness).toContain(LEARN_HIDDEN_STATES_BUTTON_LABEL);
-    expect(
-      renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "calibrate" })),
-    ).not.toContain("data-session-harness-hidden-states");
     expect(
       renderToStaticMarkup(createElement(SessionHarnessPanel, { guide: "verification" })),
     ).not.toContain("data-session-harness-hidden-states");

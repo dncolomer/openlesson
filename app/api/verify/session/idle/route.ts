@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
           has_pending_transcription: hasPendingTranscription,
         },
         {
-          kind: access.sessionTable.includes("calibrate") ? "calibrate" : "verify",
+          kind: "verify",
           linkId: access.tapSessionId,
         },
       ),

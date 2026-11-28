@@ -52,8 +52,8 @@ describe("fingerprintEntryQueryParams", () => {
 describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
   it("builds stable emails per link+fingerprint", () => {
     const fp = fingerprintEntryQueryParams({ x: "1" });
-    const email = linkQueryGuestEmail("tap", "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", fp);
-    expect(email).toContain("linkq+tap.");
+    const email = linkQueryGuestEmail("verify", "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", fp);
+    expect(email).toContain("linkq+verify.");
     expect(email).toContain(fp);
     expect(email).toContain("@tap-link.uncertain-systems");
   });
@@ -62,7 +62,7 @@ describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
     const result = await resolveGuestForLinkQueryParams(
       { from: () => ({}) } as never,
       {
-        linkKind: "tap",
+        linkKind: "verify",
         linkId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         workspaceId: "aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff",
         organizationId: null,
@@ -83,7 +83,7 @@ describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
     const fp = fingerprintEntryQueryParams(params);
     const linkId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
     const workspaceId = "aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff";
-    const expectedEmail = linkQueryGuestEmail("ile", linkId, fp);
+    const expectedEmail = linkQueryGuestEmail("verify", linkId, fp);
 
     const supabase = {
       from(table: string) {
@@ -113,7 +113,7 @@ describe("linkQueryGuestEmail / resolveGuestForLinkQueryParams", () => {
     };
 
     const result = await resolveGuestForLinkQueryParams(supabase as never, {
-      linkKind: "ile",
+      linkKind: "verify",
       linkId,
       workspaceId,
       organizationId: null,

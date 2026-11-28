@@ -13,10 +13,8 @@ import { createAnonymousTapGuest } from "@/lib/pow-api/anonymous-tap-guest";
 import { resolveGuestLinkAttribution } from "@/lib/session-participant-identity";
 import {
   GUEST_SESSION_SELECT,
-  VERIFY_SESSIONS_TABLE,
-  findCalibrateOrVerifySessionById,
-  findCalibrateOrVerifySessionByToken,
-  type CalibrateVerifyTable,
+  findVerifySessionById,
+  findVerifySessionByToken,
 } from "@/lib/guest-session-tables";
 import { UNIFIED_SESSIONS_TABLE } from "@/lib/unified-sessions";
 
@@ -41,7 +39,6 @@ export interface ResolvedTapSessionContext {
   blockId: string | null;
   focusSessionId: string | null;
   tapSessionId: string;
-  sessionTable: CalibrateVerifyTable;
   postSession: TapPostSessionMode;
   redirectUrl: string | null;
   completionWebhookUrl: string | null;
@@ -196,16 +193,14 @@ export async function resolveTapSessionAccess(input: {
   if (privateToken) {
     const supabase = createAdminClient();
     const tokenHash = hashPrivateToken(privateToken);
-    const found = await findCalibrateOrVerifySessionByToken(
+    const session = await findVerifySessionByToken(
       supabase,
       tokenHash,
       privateToken,
       TAP_SESSION_SELECT,
     );
-    const session = found?.session ?? null;
-    const sessionTable = found?.table;
 
-    if (!session || !sessionTable) return { error: "Session not found", status: 404 };
+    if (!session) return { error: "Session not found", status: 404 };
     if (isGuestLinkRevoked(session.status as string | null | undefined)) {
       return { error: TAP_LINK_REVOKED_MESSAGE, status: 403 };
     }
@@ -249,7 +244,7 @@ export async function resolveTapSessionAccess(input: {
     let guestUserId = participant.guestUserId;
     if (!sessionRow.assigned_user_id && workspaceOwnerUserId) {
       const resolved = await resolveGuestForLinkQueryParams(supabase, {
-        linkKind: "tap",
+        linkKind: "verify",
         linkId: sessionRow.id,
         workspaceId: sessionRow.workspace_id,
         organizationId: sessionRow.organization_id,
@@ -295,7 +290,6 @@ export async function resolveTapSessionAccess(input: {
       blockId: sessionRow.block_id || null,
       focusSessionId: sessionRow.session_id || null,
       tapSessionId: sessionRow.id,
-      sessionTable,
       postSession: (sessionRow.post_session as TapPostSessionMode) || "redirect_workspace",
       redirectUrl: sessionRow.redirect_url || null,
       completionWebhookUrl: sessionRow.completion_webhook_url || null,
@@ -324,15 +318,13 @@ export async function resolveTapSessionAccess(input: {
 
   const supabase = createAdminClient();
   let existingSession: Record<string, unknown> | null = null;
-  let sessionTable: CalibrateVerifyTable = VERIFY_SESSIONS_TABLE;
 
   if (tapSessionId) {
-    const foundById = await findCalibrateOrVerifySessionById(
+    const session = await findVerifySessionById(
       supabase,
       tapSessionId,
       TAP_SESSION_SELECT_NO_JOIN,
     );
-    const session = foundById?.session ?? null;
 
     if (!session || (workspaceId && session.workspace_id !== workspaceId)) {
       return { error: "Session not found", status: 404 };
@@ -344,7 +336,6 @@ export async function resolveTapSessionAccess(input: {
       return { error: "Not authorized", status: 403 };
     }
     existingSession = session;
-    sessionTable = foundById!.table;
   }
 
   const resolvedWorkspaceId =
@@ -369,7 +360,6 @@ export async function resolveTapSessionAccess(input: {
     blockId: input.blockId || existingSession?.block_id?.toString() || null,
     focusSessionId: input.focusSessionId || existingSession?.session_id?.toString() || null,
     tapSessionId: tapSessionId || "",
-    sessionTable,
     postSession: (existingSession?.post_session as TapPostSessionMode) || "redirect_workspace",
     redirectUrl: (existingSession?.redirect_url as string | null) || null,
     completionWebhookUrl: (existingSession?.completion_webhook_url as string | null) || null,

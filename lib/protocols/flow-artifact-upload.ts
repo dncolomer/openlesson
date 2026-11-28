@@ -12,14 +12,12 @@ import {
 } from "@/lib/organization/org-xai-files";
 import {
   FLOW_ARTIFACT_MAX_BYTES,
+  isFlowArtifactAllowedMimeType,
+  normalizeFlowArtifactMime,
+  parseAttachedArtifactFiles,
   parseFlowArtifacts,
   type FlowArtifact,
 } from "@/lib/protocols/flow-artifacts";
-import {
-  isHeliosAllowedMimeType,
-  normalizeHeliosFileMime,
-  parseHeliosAttachedFiles,
-} from "@/lib/workspace-helios-files";
 
 function estimatedBase64Bytes(data: string): number {
   return Math.ceil((String(data || "").replace(/\s+/g, "").length * 3) / 4);
@@ -42,8 +40,8 @@ export async function uploadFlowArtifactBytes(
   if (!fileName || !data) {
     throw new Error("fileName and data are required");
   }
-  const mimeType = normalizeHeliosFileMime(fileName, String(input.mimeType || ""));
-  if (!isHeliosAllowedMimeType(mimeType)) {
+  const mimeType = normalizeFlowArtifactMime(fileName, String(input.mimeType || ""));
+  if (!isFlowArtifactAllowedMimeType(mimeType)) {
     throw new Error("That file type is not supported.");
   }
   if (estimatedBase64Bytes(data) > FLOW_ARTIFACT_MAX_BYTES) {
@@ -81,7 +79,7 @@ export async function resolveFlowArtifactsFromBody(input: {
   supabase?: SupabaseClient;
 }): Promise<FlowArtifact[]> {
   const pointers = parseFlowArtifacts(input.artifacts);
-  const inline = parseHeliosAttachedFiles(
+  const inline = parseAttachedArtifactFiles(
     input.files !== undefined ? input.files : input.artifacts,
   );
   const uploaded: FlowArtifact[] = [];

@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
         ? (body.metadata as Record<string, unknown>)
         : { source: "session" };
     const metadata = access.ileLinkId
-      ? stampSourceLinkMetadata(rawMetadata, { kind: "learn", linkId: access.ileLinkId })
+      ? stampSourceLinkMetadata(rawMetadata, { kind: "verify", linkId: access.ileLinkId })
       : rawMetadata;
     const workspaceId = access.workspaceId;
 

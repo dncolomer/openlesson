@@ -34,7 +34,6 @@ import {
   parseFlowUnsysSeed,
   studentModelFromFlowSeed,
 } from "@/lib/flow-unsys-seed";
-import { parseWorkspaceKind } from "@/lib/workspace-kind";
 import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import { FlowPublishReview } from "@/components/product-flow/flow-publish-review";
 import {
@@ -52,9 +51,7 @@ function read(rel: string): string {
 }
 
 describe("product flow owner_user_id", () => {
-  it("maps historical workspace kind aliases for reads", () => {
-    expect(parseWorkspaceKind("knowledge_region")).toBe("standard");
-    expect(parseWorkspaceKind("calibration")).toBe("standard");
+  it("uses Protocol labels", () => {
     expect(productFlowKindLabel()).toBe("Protocol");
     expect(productFlowOwnerTitle()).toBe("Protocols");
     expect(productFlowEmbeddingKind()).toBe("verify");

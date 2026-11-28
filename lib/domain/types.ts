@@ -1,7 +1,7 @@
 // Domain types and pure helpers (no I/O).
 // Import from here when you need types without pulling persistence modules.
 
-import type { SimulationCollection } from "@/lib/workspace-simulation-collection";
+// Core domain types for knowledge verification sessions and proof of work.
 
 export type BlockPracticeOptions = Record<string, unknown>;
 
@@ -262,11 +262,7 @@ export function endSession(
   };
 }
 
-export function getIlePostSessionPath(session: Pick<Session, "metadata">): string {
-  const workspaceId = session.metadata?.workspace_id;
-  if (typeof workspaceId === "string" && workspaceId) {
-    return `/workspace/${workspaceId}`;
-  }
+export function getIlePostSessionPath(_session?: Pick<Session, "metadata">): string {
   return "/dashboard";
 }
 
@@ -415,84 +411,6 @@ export interface UserCalibration {
   trend: "improving" | "declining" | "stable";
   recentTopics: string[];
   commonGaps: string[];
-}
-
-export type WorkspaceLifecycleStatus =
-  | "active"
-  | "completed"
-  | "paused"
-  | "archived";
-
-export interface Workspace {
-  id: string;
-  title: string;
-  root_topic: string;
-  status: WorkspaceLifecycleStatus;
-  created_at?: string;
-  user_id?: string;
-  /** Durable shell kind. Live rows are Learning (`standard`). */
-  workspace_kind?: "standard";
-  description?: string;
-  is_public?: boolean;
-  organization_id?: string | null;
-  author_id?: string;
-  remix_count?: number;
-  original_workspace_id?: string;
-  notes?: string;
-  cover_image_url?: string;
-  /** Unused optional. Legacy catalog size (4, 8, or 16). Learning workspaces only. */
-  learning_model_size?: 4 | 8 | 16;
-  is_all_you_can_learn?: boolean;
-  /** Permanent play-only copy from Home Add to my Maps or AYCL buy. */
-  is_play_copy?: boolean;
-  play_share_path?: boolean;
-  play_share_pow?: boolean;
-  play_share_insights?: boolean;
-  aycl_category?: string | null;
-  aycl_summary?: string | null;
-  aycl_author_name?: string | null;
-  aycl_author_avatar_url?: string | null;
-  aycl_learner_price_cents?: number | null;
-  aycl_full_price_cents?: number | null;
-  unusable_cells?: Array<{ row: number; col: number }> | null;
-  workspace_dags?: unknown[] | null;
-  workspace_map_types?: unknown | null;
-  simulation_collection?: SimulationCollection | null;
-}
-
-export interface Block {
-  id: string;
-  workspace_id?: string;
-  title: string;
-  description: string;
-  is_start: boolean;
-  next_block_ids: string[];
-  status: string;
-  planning_prompt?: string;
-  session_id?: string;
-  position_x?: number | null;
-  position_y?: number | null;
-  span_w?: number | null;
-  span_h?: number | null;
-  shape_cells?: Array<{ dr: number; dc: number }> | null;
-  lock_until_block_ids?: string[] | null;
-  local_context?: {
-    notes?: string | null;
-    local_files?: Array<{ name: string; excerpt?: string | null }> | null;
-    global_file_refs?: string[] | null;
-    external_resource_ids?: string[] | null;
-  } | null;
-  practice_options?: BlockPracticeOptions | null;
-  creator_effects?: unknown;
-  /** Author seed + Calibrate result for the block unsys answers-model. */
-  answers_model_seed?: unknown;
-  /**
-   * Learning Map block kind payload (Learn default when null).
-   * Calibration/verification link an existing owner flow; content stores files/links.
-   */
-  map_block?: unknown;
-  map_keyword?: string | null;
-  map_icon?: string | null;
 }
 
 export interface DeduplicatedSaveResult {

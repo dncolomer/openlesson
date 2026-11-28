@@ -102,6 +102,6 @@ describe("free tier surfaces", () => {
     expect(readRepo("lib/api/require-auth.ts")).toContain(
       "const requireProduct = options?.requireProductAccess === true",
     );
-    expect(readRepo("lib/pricing/modules.ts")).toContain('if (plan === "inactive") return "Free"');
+    expect(readRepo("lib/plans.ts")).toContain('return "Free"');
   });
 });

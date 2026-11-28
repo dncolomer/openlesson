@@ -16,7 +16,7 @@ import {
   tapSessionInsertRetryKind,
   type TapInteractionKind,
 } from "@/lib/pow-api/tap-link-config";
-import { insertGuestSession, storedCalibrateVerifyWrite, updateGuestSession } from "@/lib/guest-session-tables";
+import { insertGuestSession, sessionShellForVerifyKind, updateGuestSession } from "@/lib/guest-session-tables";
 import { looksLikeConversationalOpening, tapStartInteractionKind } from "@/lib/exercise-tap";
 import { generateTapExercisePrompt } from "@/lib/pow-api/tapbench-exercise-generate";
 
@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
     // Private TAP links are multi-use: reopening a completed link restarts a run
     // on the same row, preserving guest_user_id / assigned_user_id for identity.
     if (access.existingSession?.id) {
-      await updateGuestSession(access.supabase, access.sessionTable, String(access.existingSession.id), {
+      await updateGuestSession(access.supabase, String(access.existingSession.id), {
         status: "in_progress",
         started_at: new Date().toISOString(),
         completed_at: null,
@@ -186,12 +186,9 @@ export async function POST(req: NextRequest) {
     }
 
     const insertRow = (kind: TapInteractionKind) => {
-      const write = storedCalibrateVerifyWrite(kind);
       return insertGuestSession(
         access.supabase,
-        write.table,
         {
-          workspace_id: access.workspaceId || null,
           user_id: access.userId,
           block_id: blockId,
           session_id: focusSessionId,
@@ -199,8 +196,8 @@ export async function POST(req: NextRequest) {
           status: "in_progress",
           started_at: new Date().toISOString(),
           mode: "curious",
-          interaction_kind: write.interaction_kind,
-          session_shell: write.session_shell,
+          interaction_kind: "verify",
+          session_shell: sessionShellForVerifyKind(kind),
         },
         "id",
       );

@@ -17,9 +17,7 @@ import {
   TAP_PRACTICE_DURATION_SECONDS,
 } from "@/lib/verify-session/verify-session-practice";
 import {
-  CALIBRATE_SESSIONS_TABLE,
   insertGuestSession,
-  storedCalibrateVerifyWrite,
   updateGuestSession,
 } from "@/lib/guest-session-tables";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
@@ -138,7 +136,7 @@ export async function POST(req: NextRequest) {
               ? "complete_impure"
               : "complete",
       metadata: stampSourceLinkMetadata(transcriptMetadataBase, {
-        kind: access.sessionTable.includes("calibrate") ? "calibrate" : "verify",
+        kind: "verify",
         linkId: resolvedTapSessionId,
       }),
     });
@@ -158,22 +156,16 @@ export async function POST(req: NextRequest) {
       completed_at: completedAt,
     };
 
-    const write = storedCalibrateVerifyWrite(
-      access.sessionTable === CALIBRATE_SESSIONS_TABLE ? "calibrate" : "verify",
-    );
     const written = access.existingSession
       ? await updateGuestSession(
           access.supabase,
-          access.sessionTable,
           resolvedTapSessionId,
           sessionPayload,
           "id, status, guest_link",
         )
       : await insertGuestSession(
           access.supabase,
-          access.sessionTable,
           {
-            workspace_id: access.workspaceId || null,
             user_id: access.guestUserId ? access.workspaceOwnerUserId : access.userId,
             guest_user_id: access.guestUserId,
             organization_id: access.organizationId,
@@ -184,8 +176,8 @@ export async function POST(req: NextRequest) {
             status: "completed",
             completed_at: completedAt,
             private_token_hash: privateToken ? hashPrivateToken(privateToken) : null,
-            interaction_kind: write.interaction_kind,
-            session_shell: write.session_shell,
+            interaction_kind: "verify",
+            session_shell: "dialog",
           },
           "id, status, guest_link",
         );

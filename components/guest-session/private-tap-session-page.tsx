@@ -9,14 +9,9 @@ import {
   recordGuestLinkEntryQueryParams,
 } from "@/lib/guest-link-access";
 import {
-  CALIBRATE_SESSIONS_TABLE,
   GUEST_SESSION_OPEN_SELECT,
   VERIFY_SESSIONS_TABLE,
-  findCalibrateOrVerifySessionByToken,
-  findCalibrateSessionByToken,
   findVerifySessionByToken,
-  guestFlowFromStoredKind,
-  type CalibrateVerifyTable,
 } from "@/lib/guest-session-tables";
 import { buildPowParticipantIdentity } from "@/lib/session-participant-identity";
 import { resolveGuestForLinkQueryParams } from "@/lib/guest-link-query-guest";
@@ -25,46 +20,23 @@ import { resolveTapShellFromSession } from "@/lib/exercise-tap";
 interface PageProps {
   params: Promise<{ token: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-  flow?: "calibrate" | "verify";
 }
 
-export default async function PrivateTapSessionPage({ params, searchParams, flow }: PageProps) {
+export default async function PrivateTapSessionPage({ params, searchParams }: PageProps) {
   const { token } = await params;
   const query = await searchParams;
   const supabase = createAdminClient();
   const tokenHash = hashPrivateToken(token);
 
-  let table: CalibrateVerifyTable = flow === "calibrate" ? CALIBRATE_SESSIONS_TABLE : VERIFY_SESSIONS_TABLE;
-  let session: Record<string, unknown> | null = null;
-  if (flow === "calibrate") {
-    session = await findCalibrateSessionByToken(supabase, tokenHash, token, GUEST_SESSION_OPEN_SELECT);
-  } else if (flow === "verify") {
-    session = await findVerifySessionByToken(supabase, tokenHash, token, GUEST_SESSION_OPEN_SELECT);
-  } else {
-    const found = await findCalibrateOrVerifySessionByToken(
-      supabase,
-      tokenHash,
-      token,
-      GUEST_SESSION_OPEN_SELECT,
-    );
-    session = found?.session ?? null;
-    if (found) table = found.table;
-  }
+  const table = VERIFY_SESSIONS_TABLE;
+  const session = await findVerifySessionByToken(
+    supabase,
+    tokenHash,
+    token,
+    GUEST_SESSION_OPEN_SELECT,
+  );
 
   if (!session) notFound();
-
-  const storedFlow = guestFlowFromStoredKind(session.interaction_kind);
-  if (flow && storedFlow !== flow) {
-    const path = flowSessionPath("tap", storedFlow);
-    const sp = new URLSearchParams();
-    for (const [key, value] of Object.entries(query)) {
-      if (typeof value === "string") sp.set(key, value);
-      else if (Array.isArray(value)) for (const item of value) sp.append(key, item);
-    }
-    const qs = sp.toString();
-    redirect(`${path}/${token}${qs ? `?${qs}` : ""}`);
-  }
-  if (!flow) table = storedFlow === "calibrate" ? CALIBRATE_SESSIONS_TABLE : VERIFY_SESSIONS_TABLE;
 
   if (session.status === "revoked") {
     return (
@@ -80,7 +52,7 @@ export default async function PrivateTapSessionPage({ params, searchParams, flow
       data: { user },
     } = await authSupabase.auth.getUser();
     if (!user) {
-      const sessionPath = `${flowSessionPath("tap", String(session.interaction_kind || ""))}/${token}`;
+      const sessionPath = `${flowSessionPath("verify")}/${token}`;
       redirect(`/login?redirect=${encodeURIComponent(sessionPath)}`);
     }
     if (user.id !== session.assigned_user_id) {
@@ -110,7 +82,7 @@ export default async function PrivateTapSessionPage({ params, searchParams, flow
     if (ownerUserId) {
       try {
         const resolved = await resolveGuestForLinkQueryParams(supabase, {
-          linkKind: "tap",
+          linkKind: "verify",
           linkId: session.id,
           workspaceId: String(session.workspace_id),
           organizationId: (session.organization_id as string | null) ?? null,

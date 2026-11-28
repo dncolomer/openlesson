@@ -1,42 +1,9 @@
 /**
- * Home dashboard summaries: product counts and recent flows.
+ * Home dashboard summaries: recent protocols.
  */
 
-import {
-  workspaceMatchesDashboardTypeFilter,
-  type DashboardWorkspaceTypeFilter,
-} from "@/lib/dashboard-workspace-filters";
 import { verificationFlowPublicPath } from "@/lib/protocols/verification-flow";
 import { flowDisplayName, productFlowPagePath } from "@/lib/product-flow";
-
-export type DashboardWorkspaceCountKey = DashboardWorkspaceTypeFilter;
-
-export type DashboardWorkspaceCounts = {
-  learning: number;
-  verification: number;
-  calibration: number;
-  total: number;
-};
-
-export function dashboardWorkspaceCounts(
-  workspaces: readonly { workspace_kind?: string | null }[],
-): DashboardWorkspaceCounts {
-  const learning = workspaces.filter((row) =>
-    workspaceMatchesDashboardTypeFilter(row, "learning"),
-  ).length;
-  const verification = workspaces.filter((row) =>
-    workspaceMatchesDashboardTypeFilter(row, "verification"),
-  ).length;
-  const calibration = workspaces.filter((row) =>
-    workspaceMatchesDashboardTypeFilter(row, "calibration"),
-  ).length;
-  return {
-    learning,
-    verification,
-    calibration,
-    total: workspaces.length,
-  };
-}
 
 export type DashboardRecentFlow = {
   id: string;

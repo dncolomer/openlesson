@@ -84,13 +84,13 @@ describe("domain types pure helpers", () => {
     expect(ended.endedAt).toBeTruthy();
   });
 
-  it("getIlePostSessionPath prefers workspace when present", () => {
+  it("getIlePostSessionPath returns /dashboard", () => {
     expect(getIlePostSessionPath({ metadata: {} })).toBe("/dashboard");
     expect(
       getIlePostSessionPath({
         metadata: { workspace_id: "ws-abc" },
       })
-    ).toBe("/workspace/ws-abc");
+    ).toBe("/dashboard");
   });
 
   it("getSessionStats computes probe averages", () => {

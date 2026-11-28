@@ -1,0 +1,104 @@
+import { describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(async () => ({
+    get: () => undefined,
+    getAll: () => [],
+  })),
+}));
+
+vi.mock("@/lib/organization/protocol-settings-store", () => ({
+  resolveSidebarStyleForProtocol: vi.fn(async () => null),
+}));
+
+vi.mock("@/lib/supabase/admin", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/supabase/admin")>();
+  return {
+    ...actual,
+    createAdminClient: vi.fn(() => ({}) as never),
+  };
+});
+
+import { GET, POST } from "@/app/api/verification-flow/public/[token]/route";
+import { POST as POST_RESULTS } from "@/app/api/verification-flow/public/[token]/results/route";
+import { runVerificationCommand } from "@/lib/verification-flow-repository";
+
+describe("public verification flow routes (/api/verification-flow/public/[token])", () => {
+  it("serves public metadata, mints sessionId+privateToken on claim, and persists results embedding", async () => {
+    const created = await runVerificationCommand({
+      type: "create",
+      workspaceId: "ws-pub-route",
+      ownerUserId: "owner-pub-route",
+      topic: "Explain eigenvectors geometrically.",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok || !created.flow) return;
+    const token = created.flow.publicToken;
+
+    const getRes = await GET(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}`),
+      { params: Promise.resolve({ token }) },
+    );
+    expect(getRes.status).toBe(200);
+    const meta = await getRes.json();
+    expect(meta.topic).toContain("eigenvectors");
+
+    const blankClaim = await POST(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identity: "   " }),
+      }),
+      { params: Promise.resolve({ token }) },
+    );
+    expect(blankClaim.status).toBe(400);
+
+    const claimRes = await POST(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identity: "candidate@example.com" }),
+      }),
+      { params: Promise.resolve({ token }) },
+    );
+    expect(claimRes.status).toBe(200);
+    const claimed = await claimRes.json();
+    expect(claimed.identity).toBe("candidate@example.com");
+    expect(claimed.sessionId).toBeTruthy();
+    expect(claimed.privateToken).toBeTruthy();
+
+    const badSource = await POST_RESULTS(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}/results`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identity: "candidate@example.com", source: "invalid" }),
+      }),
+      { params: Promise.resolve({ token }) },
+    );
+    expect(badSource.status).toBe(400);
+
+    const okResult = await POST_RESULTS(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}/results`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identity: "candidate@example.com",
+          runId: claimed.sessionId,
+          source: "runner",
+          prompt: "Eigenvectors only scale under linear transformation.",
+        }),
+      }),
+      { params: Promise.resolve({ token }) },
+    );
+    expect(okResult.status).toBe(200);
+  });
+
+  it("returns 404 on unknown public token", async () => {
+    const res = await GET(
+      new NextRequest("http://localhost/api/verification-flow/public/does-not-exist"),
+      { params: Promise.resolve({ token: "does-not-exist" }) },
+    );
+    expect(res.status).toBe(404);
+  });
+});

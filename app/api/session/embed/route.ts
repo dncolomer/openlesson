@@ -3,6 +3,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { sessionEmbedBodySchema } from "@/lib/schemas/verify-session";
 import { persistCompletedFlowEmbedding } from "@/lib/flow-embedding-store";
 import { sessionBranchModelFromUnknown } from "@/lib/session-branch-model";
 import type { FlowPowRow } from "@/lib/flow-embedding";
@@ -23,7 +25,9 @@ function parsePow(raw: unknown): FlowPowRow[] {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const parsed = await parseJsonBody(req, sessionEmbedBodySchema, { allowEmpty: true });
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data as Record<string, unknown>;
     const access = await requireSessionProofAccess(sessionProofAccessFromBody(body));
     if (access instanceof NextResponse) return access;
 

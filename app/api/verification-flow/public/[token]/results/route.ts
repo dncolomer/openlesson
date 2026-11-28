@@ -4,6 +4,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { publicFlowResultsBodySchema } from "@/lib/schemas/verify-session";
 import { buildFlowEmbeddingRaw, FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding } from "@/lib/flow-embedding-store";
 import { addPublicFlowResult, getVerificationFlowByToken } from "@/lib/verification-flow-repository";
@@ -17,7 +19,9 @@ export async function POST(
   context: { params: Promise<{ token: string }> },
 ) {
   const { token } = await context.params;
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const parsed = await parseJsonBody(req, publicFlowResultsBodySchema, { allowEmpty: true });
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data as Record<string, unknown>;
   const source = body.source === "skill" ? "skill" : body.source === "runner" ? "runner" : null;
   if (!source) return jsonError(400, "source must be runner or skill");
   const prompt = String(body.prompt || "");

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { createOrganizationBodySchema } from "@/lib/schemas/api-keys";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -172,9 +174,10 @@ export async function POST(req: NextRequest) {
     if (!auth.ok) return auth.response;
     const { user } = auth;
 
-    const body = await req.json().catch(() => ({}));
-    const name = typeof body.name === "string" ? body.name.trim() : "";
-    if (!name) return jsonError(400, "Organization name is required");
+    const parsedOrg = await parseJsonBody(req, createOrganizationBodySchema);
+    if (!parsedOrg.ok) return parsedOrg.response;
+    const body = parsedOrg.data as Record<string, unknown>;
+    const name = parsedOrg.data.name;
     const logo = parseLogoPayload(body);
 
     const adminClient = getAdminClient();

@@ -4,6 +4,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { claimPublicFlowBodySchema } from "@/lib/schemas/verify-session";
 import {
   verificationQuestionStartingPrompt,
 } from "@/lib/verification-flow";
@@ -52,7 +54,9 @@ export async function POST(
   context: { params: Promise<{ token: string }> },
 ) {
   const { token } = await context.params;
-  const body = (await req.json().catch(() => ({}))) as { identity?: string };
+  const parsed = await parseJsonBody(req, claimPublicFlowBodySchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
   try {
   const claimed = await claimPublicIdentity(token, String(body.identity || ""), {
     runnerUserId: await runnerUserIdFromCookies(),

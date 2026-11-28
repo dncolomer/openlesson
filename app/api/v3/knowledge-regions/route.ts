@@ -1,4 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { createRegionBodySchema } from "@/lib/schemas/regions";
 import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
 import {
   createAgentKnowledgeRegion,
@@ -36,12 +38,9 @@ export async function POST(req: NextRequest) {
   if (result instanceof NextResponse) return result;
   const ownerUserId = String(result.auth.user_id || "").trim();
   if (!ownerUserId) return errorResponse(401, "auth_required", "Not authenticated");
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return errorResponse(400, "validation_error", "Invalid JSON body");
-  }
+  const parsed = await parseJsonBody(req, createRegionBodySchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data as Record<string, unknown>;
   const org = await requireAgentRequestOrganization(req, result.auth, body);
   if (!org.ok) return org.response;
   try {

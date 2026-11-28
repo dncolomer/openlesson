@@ -5,6 +5,8 @@
 // ============================================
 
 import { NextRequest, NextResponse } from "next/server";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { createApiKeyBodySchema } from "@/lib/schemas/api-keys";
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { errorResponse } from "@/lib/pow-api/auth";
@@ -98,12 +100,9 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Parse & validate body ───────────────────────────────────
-    let body: CreateKeyBody & Record<string, unknown> = {};
-    try {
-      body = await req.json();
-    } catch {
-      // Empty body is fine — all fields are optional
-    }
+    const parsedBody = await parseJsonBody(req, createApiKeyBodySchema, { allowEmpty: true });
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.data as CreateKeyBody & Record<string, unknown>;
 
     const org = await resolveDashboardOrganizationId({
       req,

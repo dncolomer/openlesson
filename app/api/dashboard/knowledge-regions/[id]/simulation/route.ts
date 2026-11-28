@@ -3,6 +3,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { simulateRegionBodySchema } from "@/lib/schemas/regions";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
@@ -180,7 +182,9 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    const body = (await req.json()) as Record<string, unknown>;
+    const parsedBody = await parseJsonBody(req, simulateRegionBodySchema);
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.data as Record<string, unknown>;
     const loaded = await loadOwnedParent(req, id, body);
     if (!loaded.ok) return loaded.response;
     let embeddings: Awaited<ReturnType<typeof listFlowEmbeddingsForOwner>> = [];

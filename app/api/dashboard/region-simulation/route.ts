@@ -4,6 +4,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { createRegionBodySchema } from "@/lib/schemas/regions";
 import { requireAuthenticatedUser } from "@/lib/api/require-auth";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
@@ -161,7 +163,9 @@ export async function POST(req: NextRequest) {
   try {
     const auth = await requireAuthenticatedUser();
     if (!auth.ok) return auth.response;
-    const body = (await req.json()) as Record<string, unknown>;
+    const parsedBody = await parseJsonBody(req, createRegionBodySchema);
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.data as Record<string, unknown>;
     const name = String(body.name || "").trim();
     if (!name) return jsonError(400, "name is required");
     const protocolIds = protocolIdsFromRequestBody(body);

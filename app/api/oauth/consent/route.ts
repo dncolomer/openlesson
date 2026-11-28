@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { oauthConsentBodySchema } from "@/lib/schemas/api-keys";
 import { createClient } from "@/lib/supabase/server";
 import { getServiceClient } from "@/lib/pow-api/auth";
 import { validateAssignableScopes } from "@/lib/pow-api/scopes";
@@ -17,7 +19,11 @@ export async function POST(req: NextRequest) {
     return jsonError(400, "expired_session");
   }
 
-  const body = (await req.json()) as { decision?: "approve" | "deny" };
+  const parsed = await parseJsonBody(req, oauthConsentBodySchema, {
+    fallbackMessage: "invalid_decision",
+  });
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
   const redirectUrl = new URL(pending.redirect_uri);
 
   if (body.decision === "deny") {

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { updateProtocolBodySchema } from "@/lib/schemas/protocols";
 import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
 import {
   deleteAgentProtocol,
@@ -35,12 +37,9 @@ export async function PATCH(req: NextRequest, { params }: RouteProps) {
   if (result instanceof NextResponse) return result;
   const { auth } = result;
   const { protocolId } = await params;
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return errorResponse(400, "validation_error", "Invalid JSON body");
-  }
+  const parsed = await parseJsonBody(req, updateProtocolBodySchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data as Record<string, unknown>;
   const org = await requireAgentRequestOrganization(req, auth, body);
   if (!org.ok) return org.response;
   try {

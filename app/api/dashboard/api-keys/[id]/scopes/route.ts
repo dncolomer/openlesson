@@ -4,6 +4,8 @@
 // ============================================
 
 import { NextRequest, NextResponse } from "next/server";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { updateApiKeyScopesBodySchema } from "@/lib/schemas/api-keys";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/domain/types";
@@ -40,12 +42,9 @@ export async function PATCH(
       return errorResponse(400, "validation_error", "Invalid key ID format");
     }
 
-    let body: { scopes?: unknown } = {};
-    try {
-      body = (await req.json()) as { scopes?: unknown };
-    } catch {
-      // Empty body defaults to wildcard scope
-    }
+    const parsedBody = await parseJsonBody(req, updateApiKeyScopesBodySchema, { allowEmpty: true });
+    if (!parsedBody.ok) return parsedBody.response;
+    const body = parsedBody.data;
     const parsedScopes = parseRequestedApiKeyScopes(body.scopes);
     if (!parsedScopes.ok) {
       return errorResponse(400, "validation_error", parsedScopes.message);

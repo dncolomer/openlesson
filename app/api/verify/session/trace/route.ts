@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/observability/logger";
 import { jsonError } from "@/lib/api-error-envelope";
+import { parseJsonBody } from "@/lib/api/parse-body";
+import { tracePowBodySchema } from "@/lib/schemas/verify-session";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session-auth";
 import {
   buildTapThoughtTracePayload,
@@ -36,7 +38,9 @@ const SYSTEM2_ACTIONS = new Set<TapSystem2Action>([
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const parsed = await parseJsonBody(req, tracePowBodySchema);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
     const privateToken = body.privateToken ? String(body.privateToken) : "";
     const workspaceId = body.workspaceId ? String(body.workspaceId) : "";
     const blockId = body.blockId ? String(body.blockId) : null;

@@ -104,17 +104,22 @@ export async function GET() {
               created_at: string;
             }> };
 
-      const { data: authUsers } = await adminClient.auth.admin.listUsers();
+      const emailByUserId = new Map<string, string | null>();
+      await Promise.all(
+        memberIds.map(async (id) => {
+          const { data } = await adminClient.auth.admin.getUserById(id).catch(() => ({ data: { user: null } }));
+          emailByUserId.set(id, data?.user?.email || null);
+        }),
+      );
 
       members = (membersData || [])
         .map((m) => {
-          const authUser = authUsers?.users?.find((a) => a.id === m.id);
           return {
             ...m,
             plan: "credits",
             subscription_status: "active",
             is_org_admin: adminByUserId.get(m.id) === true,
-            email: authUser?.email || null,
+            email: emailByUserId.get(m.id) ?? null,
           };
         })
         .sort((a, b) => {

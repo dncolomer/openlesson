@@ -70,9 +70,8 @@ async function listedSimulationFlows(input: {
     ownerUserId: input.ownerUserId,
     organizationId: input.organizationId,
   });
-  const listed = [];
-  for (const flow of flows) {
-    listed.push({
+  return Promise.all(
+    flows.map(async (flow) => ({
       id: flow.id,
       name: flow.name,
       challenge: flow.topic,
@@ -81,9 +80,8 @@ async function listedSimulationFlows(input: {
         flowId: flow.id,
         embeddings: input.embeddings,
       }),
-    });
-  }
-  return listed;
+    })),
+  );
 }
 
 async function ownedSimulationFlow(

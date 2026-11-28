@@ -19,6 +19,7 @@
     "test:rls": "node scripts/local-dev/test-rls-isolation.mjs",
     "db:check-parity": "node scripts/local-dev/check-schema-parity.mjs",
     "build": "next build",
+    "analyze": "ANALYZE=true next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
@@ -66,6 +67,7 @@
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.1.1",
+    "@next/bundle-analyzer": "^16.4.6",
     "@tailwindcss/postcss": "^4",
     "@types/katex": "^0.16.8",
     "@types/node": "^20",

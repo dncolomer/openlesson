@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import withBundleAnalyzer from "@next/bundle-analyzer";
 
 const supabaseImageHostname = (() => {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -46,4 +47,8 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const enableAnalyzer = withBundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+});
+
+export default enableAnalyzer(nextConfig);

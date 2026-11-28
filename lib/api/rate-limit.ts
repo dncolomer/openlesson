@@ -1,6 +1,16 @@
 import type { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { logger } from "@/lib/observability/logger";
 import { checkRateLimitAsync } from "@/lib/pow-api/rate-limit";
+
+let warnedInMemoryProdRateLimit = false;
+
+export function isDistributedRateLimitConfigured(): boolean {
+  return Boolean(
+    process.env.UPSTASH_REDIS_REST_URL?.trim() &&
+      process.env.UPSTASH_REDIS_REST_TOKEN?.trim(),
+  );
+}
 
 /**
  * Best-effort client IP extraction for serverless/edge rate limiting.
@@ -25,6 +35,14 @@ export async function enforceIpRateLimit(
   scope: string,
   limitPerMinute: number,
 ): Promise<NextResponse | null> {
+  if (
+    process.env.NODE_ENV === "production" &&
+    !isDistributedRateLimitConfigured() &&
+    !warnedInMemoryProdRateLimit
+  ) {
+    warnedInMemoryProdRateLimit = true;
+    logger.warn("rate_limit.in_memory_fallback_in_production", { scope });
+  }
   const ip = clientIpFromRequest(req);
   const result = await checkRateLimitAsync(`ip:${scope}:${ip}`, limitPerMinute);
   if (result.allowed) return null;

@@ -240,19 +240,20 @@ async function patchTapSessionProofOfWorkMetadata(
   if (error) throw new Error(error.message);
   if (!data.length) return 0;
 
-  let updated = 0;
-  for (const row of data) {
-    const nextMetadata = {
-      ...(row.metadata && typeof row.metadata === "object" ? row.metadata : {}),
-      ...patch,
-    };
-    const { error: updateError } = await supabase
-      .from("proof_of_work")
-      .update({ metadata: nextMetadata })
-      .eq("id", row.id);
-    if (!updateError) updated += 1;
-  }
-  return updated;
+  const results = await Promise.all(
+    data.map(async (row) => {
+      const nextMetadata = {
+        ...(row.metadata && typeof row.metadata === "object" ? row.metadata : {}),
+        ...patch,
+      };
+      const { error: updateError } = await supabase
+        .from("proof_of_work")
+        .update({ metadata: nextMetadata })
+        .eq("id", row.id);
+      return !updateError ? 1 : 0;
+    }),
+  );
+  return results.reduce<number>((sum, n) => sum + n, 0);
 }
 
 // xAI Responses allows at most 20 file attachments per request.

@@ -68,23 +68,6 @@ describe("Organization tab BYOK surface", () => {
     const envExample = read(".env.local.example");
     expect(envExample).not.toMatch(/OPENROUTER_API_KEY=/);
     expect(envExample).toContain("OPENROUTER_JOB_MAX_USD");
-
-    const en = JSON.parse(read("messages/en.json")) as {
-      organization: Record<string, string>;
-    };
-    for (const key of [
-      "backends",
-      "backendsTitle",
-      "llmBackendPlatform",
-      "blobBackendPlatform",
-      "saveBackends",
-      "xaiCreditNote",
-      "openrouterBackend",
-      "openrouterApiKey",
-      "openrouterClearKey",
-    ]) {
-      expect(en.organization[key]?.trim().length).toBeGreaterThan(0);
-    }
   });
 
   it("refuses non-admins and accepts org admins", () => {

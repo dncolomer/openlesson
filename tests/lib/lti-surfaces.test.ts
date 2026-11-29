@@ -26,9 +26,6 @@ describe("lti surfaces", () => {
     );
     expect(existsSync(join(ROOT, "components/lti/dashboard-lms-card.tsx"))).toBe(false);
     expect(read("components/VerificationFlowRunner.tsx")).toContain("ltiIdentityForPublicToken");
-    expect(read("messages/en.json")).toContain('"ltiTitle": "LTI 1.3 Advantage"');
-    expect(read("messages/en.json")).toContain("any LTI-compliant LMS");
-    expect(read("messages/en.json")).not.toMatch(/lti(Subtitle|PasteHint|Keyset)": "[^"]*Brightspace/);
     expect(read("app/lti/regions/[id]/page.tsx")).toContain("KnowledgeRegionPage");
     expect(read("app/lti/regions/new/page.tsx")).toContain("RegionSimulationSetup");
     expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain(

@@ -2,9 +2,34 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ThermosynthesisPage } from "@/components/community-events/ThermosynthesisPage";
+import { AYCL_HACKATHONS } from "@/lib/marketing/hackathons";
+import { COMMUNITY_EVENTS_COPY } from "@/lib/marketing/projects";
 import { THERMOSYNTHESIS } from "@/lib/marketing/thermosynthesis";
 
-describe("Community Events — Thermosynthesis page", () => {
+describe("Community Events — directory & Thermosynthesis page", () => {
+  it("lists both Thermosynthesis and Probabilistic Computing (Extropic) linking to their own pages", () => {
+    expect(AYCL_HACKATHONS).toHaveLength(2);
+
+    const thermo = AYCL_HACKATHONS.find((e) => e.id === "ground-state");
+    expect(thermo).toBeDefined();
+    expect(thermo?.title).toBe("Thermosynthesis");
+    expect(thermo?.href).toBe("/community-events/ground-state");
+    expect(thermo?.status).toBe("Upcoming");
+    expect(thermo?.description).toContain("Thermo AI");
+
+    const extropic = AYCL_HACKATHONS.find((e) => e.id === "pc-hackathon");
+    expect(extropic).toBeDefined();
+    expect(extropic?.title).toBe("Probabilistic Computing Hackathon");
+    expect(extropic?.href).toBe("/community-events/probabilistic-computing");
+    expect(extropic?.status).toBe("Past event");
+    expect(extropic?.host).toContain("Extropic");
+    expect(extropic?.description).toContain("Energy-Based Models, THRML");
+
+    for (const event of AYCL_HACKATHONS) {
+      expect(event.href).not.toBe("/community-events");
+    }
+  });
+
   it("renders the exact Thermosynthesis event content from thermopilled.eu", () => {
     const html = renderToStaticMarkup(createElement(ThermosynthesisPage, { showPastEvents: true }));
 
@@ -33,9 +58,10 @@ describe("Community Events — Thermosynthesis page", () => {
     expect(html).toContain("/community-events/probabilistic-computing");
   });
 
-  it("omits banned copy terms from Thermosynthesis data and rendered HTML", () => {
+  it("omits banned copy terms and openLesson branding from community events data and HTML", () => {
     const html = renderToStaticMarkup(createElement(ThermosynthesisPage, { showPastEvents: true }));
-    const combined = `${JSON.stringify(THERMOSYNTHESIS)}\n${html}`;
+    const combined = `${JSON.stringify(AYCL_HACKATHONS)}\n${JSON.stringify(COMMUNITY_EVENTS_COPY)}\n${JSON.stringify(THERMOSYNTHESIS)}\n${html}`;
     expect(combined).not.toMatch(/\b(skill|scoring|profiling|landed)\b/i);
+    expect(combined).not.toMatch(/openlesson/i);
   });
 });

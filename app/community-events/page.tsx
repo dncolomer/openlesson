@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/Footer";
-import { LandingNav } from "@/components/LandingNav";
-import { ThermosynthesisPage } from "@/components/community-events/ThermosynthesisPage";
-import { THERMOSYNTHESIS } from "@/lib/marketing/thermosynthesis";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { MarketingPageShell } from "@/components/marketing/MarketingChrome";
+import { MarketingDirectoryHero } from "@/components/marketing/MarketingDirectoryHero";
+import { AYCL_HACKATHONS } from "@/lib/marketing/hackathons";
+import { aestheticImageForId } from "@/lib/aesthetics";
+import {
+  COMMUNITY_EVENTS_COPY,
+  COMMUNITY_EVENTS_DIRECTORY,
+} from "@/lib/marketing/projects";
+import { MARKETING_MEDIA_FILL_CLASS, MARKETING_MEDIA_STAGE_CLASS, MARKETING_SHELL } from "@/lib/marketing/shell";
 import { standardShareSocialMetadata } from "@/lib/og/standard";
 
 const standardSocial = standardShareSocialMetadata({
@@ -10,8 +18,9 @@ const standardSocial = standardShareSocialMetadata({
 });
 
 export const metadata: Metadata = {
-  title: `${THERMOSYNTHESIS.name} · Community Events`,
-  description: `A thermodynamic computing gathering at ${THERMOSYNTHESIS.venueLine}. ${THERMOSYNTHESIS.dateStatus}.`,
+  title: "Community Events · Projects & Community",
+  description:
+    "In-person and online community events where curious people learn frontier knowledge by doing — lectures, mentors, teams, and demos.",
   alternates: {
     canonical: "https://uncertain.systems/community-events",
   },
@@ -19,12 +28,87 @@ export const metadata: Metadata = {
   twitter: standardSocial.twitter,
 };
 
+const BACKGROUND_IMAGE = aestheticImageForId("hackathons", [
+  "/aesthetics/Greco-futurism/HHnTrjJbQAAOz7K.jpeg",
+  "/aesthetics/piotr-binkowski/HGHQJOtWgAAOGtm.jpeg",
+]);
+
 export default function CommunityEventsPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5]" data-hackathons-page>
-      <LandingNav />
-      <ThermosynthesisPage showPastEvents />
-      <Footer />
-    </div>
+    <MarketingPageShell image={BACKGROUND_IMAGE}>
+      <div data-hackathons-page>
+        <MarketingDirectoryHero
+          eyebrows={[COMMUNITY_EVENTS_COPY.eyebrow]}
+          title={COMMUNITY_EVENTS_COPY.title}
+          directoryEyebrow={COMMUNITY_EVENTS_COPY.directoryEyebrow}
+          directoryTitle={COMMUNITY_EVENTS_COPY.directoryTitle}
+          directoryLead={COMMUNITY_EVENTS_COPY.directoryLead}
+          links={COMMUNITY_EVENTS_DIRECTORY}
+          marker="community-events"
+        >
+          <p>{COMMUNITY_EVENTS_COPY.lead}</p>
+        </MarketingDirectoryHero>
+
+        <section className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`} data-hackathons-grid>
+          <div className="console-copy overflow-hidden">
+            {AYCL_HACKATHONS.map((event, index) => (
+              <Link
+                key={event.id}
+                href={event.href}
+                className={`group grid lg:grid-cols-12 ${
+                  index > 0 ? "border-t border-zinc-800/90" : ""
+                }`}
+                data-hackathon-card={event.id}
+              >
+                <div
+                  className={`relative ${MARKETING_MEDIA_STAGE_CLASS} ${MARKETING_MEDIA_FILL_CLASS} lg:col-span-7`}
+                >
+                  <Image
+                    src={event.image}
+                    alt=""
+                    fill
+                    unoptimized
+                    className="object-cover object-center transition duration-500 group-hover:scale-[1.015]"
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                  />
+                  <span className="console-chip absolute left-4 top-4 px-2 py-1 font-mono text-[10px] uppercase tracking-[1.5px] text-zinc-300">
+                    {event.status}
+                  </span>
+                </div>
+                <div className="flex flex-col justify-center border-t border-zinc-800/90 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-7">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="console-chip px-2 py-1 font-mono text-[10px] uppercase tracking-[1.5px] text-neutral-300/90">
+                      {event.kind}
+                    </span>
+                    {event.host ? (
+                      <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-zinc-500">
+                        {event.host}
+                      </span>
+                    ) : null}
+                  </div>
+                  <h2 className="mt-4 text-xl font-medium leading-tight tracking-[-0.5px] text-white group-hover:text-zinc-100 sm:text-2xl">
+                    {event.title}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{event.description}</p>
+                  <div className="mt-5 flex items-end justify-between gap-3">
+                    <div className="space-y-1 text-xs text-zinc-500">
+                      {event.date ? <p>{event.date}</p> : null}
+                      {event.location ? <p>{event.location}</p> : null}
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+                      View event
+                      <ArrowRight
+                        size={14}
+                        className="transition group-hover:translate-x-0.5"
+                      />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+    </MarketingPageShell>
   );
 }

@@ -34,10 +34,11 @@ function allPricingText(): string {
 }
 
 describe("pricing page copy", () => {
-  it("reflects on-prem default, usage-based embeddings API, hosted pass-through, and setup", () => {
+  it("reflects on-prem default, institution + developer embeddings API, hosted pass-through, and setup", () => {
     expect(UNIFIED_PRICING_COPY.offers.map((offer) => offer.id)).toEqual([
       "self-host",
       "embeddings",
+      "embeddings-developers",
       "hosted",
     ]);
     expect(UNIFIED_PRICING_COPY.lead).toContain("open source");
@@ -47,7 +48,10 @@ describe("pricing page copy", () => {
     expect(UNIFIED_PRICING_COPY.custom.mailto).toBe(ENTERPRISE_SETUP_MAILTO);
 
     const text = allPricingText();
-    expect(text).not.toMatch(/\$\d/);
+    expect(text).toContain("€300/month");
+    expect(text).toContain("€1,000–2,000/month");
+    expect(text).toContain("$0.50–1 per active learner");
+    expect(text).toContain("request a key for current rates");
     expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles)\b/i);
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);

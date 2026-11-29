@@ -50,9 +50,10 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
     expect(EMBEDDINGS_PRODUCT_COPY.pricing.pricingHref).toBe(HARNESS_PRICING_PATH);
   });
 
-  it("uses plain copy with no forbidden words, no prices, and no model internals", () => {
+  it("uses plain copy with no forbidden words and no model internals", () => {
     const text = allEmbeddingsText();
-    expect(text).not.toMatch(/\$\d/);
+    expect(text).toContain("$0.50–1 per active learner per month");
+    expect(text).toContain("request a key for current rates");
     expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles)\b/i);
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);

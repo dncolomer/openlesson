@@ -88,8 +88,8 @@ Content-Type: application/json
 
   pricing: {
     eyebrow: "PRICING",
-    title: "Usage-based pricing",
-    body: "OpenLesson is open source and free to run on your own stack. The Proof-of-Work Embeddings API is billed on usage. Talk to us for an API key and volume terms.",
+    title: "Institution plans and developer pay-as-you-go",
+    body: "OpenLesson is open source and free to run on your own stack. For institutions, the Proof-of-Work Embeddings API is $0.50–1 per active learner per month on an annual commitment with a usage cap. For developers, there is a free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
     pricingCta: "View pricing",
     pricingHref: HARNESS_PRICING_PATH,
     contactCta: "Request an API key",

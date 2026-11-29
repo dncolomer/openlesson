@@ -1,6 +1,7 @@
 /**
- * Public pricing copy: open-source on-prem by default, usage-based Proof-of-Work
- * Embeddings API, optional managed hosting with pass-through xAI cost, and one-off setup.
+ * Public pricing copy: open-source on-prem by default, Proof-of-Work Embeddings API
+ * (institutions + developers), optional managed hosting with pass-through xAI cost,
+ * and one-off setup and calibration.
  */
 import {
   ACADEMY_K_HREF,
@@ -26,7 +27,7 @@ export type PricingOffer = {
 export const UNIFIED_PRICING_COPY = {
   eyebrow: "PRICING",
   title: "Open source software. Paid embeddings.",
-  lead: "OpenLesson is open source and runs on your own stack by default. You bring your own LLM keys and your own document store. No data leaves your servers. The paid piece is the Proof-of-Work Embeddings API, billed on usage.",
+  lead: "OpenLesson is open source and runs on your own stack by default. You bring your own LLM keys and your own document store. No data leaves your servers. The paid piece is the Proof-of-Work Embeddings API.",
   githubHref: GITHUB_REPO_HREF,
   githubCta: "GitHub",
   embeddingsHref: EMBEDDINGS_API_PATH,
@@ -39,27 +40,38 @@ export const UNIFIED_PRICING_COPY = {
       name: "On-prem / self-hosted",
       priceLabel: "Free",
       cadence: "open source",
-      body: "Run OpenLesson on your own servers with your own LLM keys and your own document store. No data leaves your network.",
+      body: "Free open-source software. Runs on your own stack with your own LLM keys and your own document store. No data leaves your servers.",
       cta: "GitHub",
       href: GITHUB_REPO_HREF,
     },
     {
       id: "embeddings",
-      name: "Proof-of-Work Embeddings API",
-      priceLabel: "Usage-based",
-      cadence: "talk to us",
-      body: "The one paid service. Send process traces from your on-prem deployment or your own app and get embeddings back. Billed on usage.",
+      name: "Proof-of-Work Embeddings API (institutions)",
+      priceLabel: "$0.50–1 per active learner / month",
+      cadence: "annual commitment with usage cap",
+      body: "Send process traces from your on-prem deployment or your own app and get embeddings back. Sold as an annual commitment with a usage cap.",
       cta: "Talk to us",
-      href: discoveryMailto("Proof-of-Work Embeddings API"),
+      href: discoveryMailto("Proof-of-Work Embeddings API (institutions)"),
+      secondaryCta: "How it works",
+      secondaryHref: EMBEDDINGS_API_PATH,
+    },
+    {
+      id: "embeddings-developers",
+      name: "Proof-of-Work Embeddings API (developers)",
+      priceLabel: "Free tier, then pay-as-you-go",
+      cadence: "per 1,000 calls",
+      body: "Free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
+      cta: "Request a key",
+      href: discoveryMailto("Proof-of-Work Embeddings API key"),
       secondaryCta: "How it works",
       secondaryHref: EMBEDDINGS_API_PATH,
     },
     {
       id: "hosted",
       name: "Hosted by us",
-      priceLabel: "Fixed monthly hosting fee",
-      cadence: "talk to us",
-      body: "We run OpenLesson for you. Each client gets its own xAI API key. Model usage passes through at exact cost with no markup, plus a fixed monthly hosting fee.",
+      priceLabel: "From €300/month",
+      cadence: "plus exact xAI cost",
+      body: "We run OpenLesson for you. Each client gets its own xAI API key. Model usage passes through at exact cost with no markup. Hosting starts at €300/month for small teams, and €1,000–2,000/month for universities depending on active learners.",
       cta: "Talk to us",
       href: discoveryMailto("Hosted OpenLesson"),
     },
@@ -71,7 +83,7 @@ export const UNIFIED_PRICING_COPY = {
     name: "Setup and calibration",
     priceLabel: "One-off fee",
     cadence: "talk to us",
-    body: "For institutions that want help deploying on-prem or calibrating their first verification protocols.",
+    body: "One-off setup and calibration for institutions deploying on-prem or setting up their first verification protocols.",
     cta: `Contact ${ENTERPRISE_SETUP_EMAIL}`,
     mailto: ENTERPRISE_SETUP_MAILTO,
   },

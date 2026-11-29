@@ -8,7 +8,6 @@ import {
   type IleThoughtMemoryRecord,
 } from "@/lib/session-context-auto-stash";
 import { decideSpokenCaptureKeyAction } from "@/lib/spoken-thought-shortcut";
-import { recordSpeech } from "@/lib/behavior-capture-house";
 import {
   THOUGHT_CONTEXT_AUTO_STASH_MAX_CHARS,
   shouldAutoStashOnContextFull,
@@ -553,12 +552,6 @@ export function useSessionThoughtInterface({
           } else {
             interim = normalize(`${interim} ${transcript}`);
           }
-          recordSpeech({
-            text: transcript,
-            isFinal: result.isFinal,
-            confidence: typeof alt?.confidence === "number" ? alt.confidence : null,
-            lang: recognitionRef.current?.lang || null,
-          });
         }
         finalBufferRef.current = finals;
         const displayText = normalize(`${finals.join(" ")} ${interim}`.trim());

@@ -34,7 +34,8 @@
     "email": "daniel@uncertain.systems",
     "copyright": "Uncertain Systems (Daniel Colomer). All rights reserved.",
     "tagline": "Building the open stack for educational technology",
-    "embeddingsApi": "Embeddings API"
+    "embeddingsApi": "Embeddings API",
+    "proofOfWork": "Proof of Work Model"
   },
   "session": {
     "welcomeMessage": "Choose the look, then work on the canvas. Think out loud the whole time.",

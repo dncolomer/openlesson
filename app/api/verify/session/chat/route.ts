@@ -19,6 +19,7 @@ import {
   TAP_CHAT_TOOL_NAME,
 } from "@/lib/verify-session/verify-session-traces";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
+import { stampPowModelMetadata } from "@/lib/pow-models/registry";
 import { updateGuestSession } from "@/lib/guest-session-tables";
 import { buildTapInProgressPatch } from "@/lib/verify-session/verify-session-started-at";
 import {stampSourceLinkMetadata, entryQueryParamsFromBody} from "@/lib/guest-link-access";
@@ -164,19 +165,21 @@ export async function POST(req: NextRequest) {
 
       const fileName = `tap-chat-${access.tapSessionId}-${timestampMs}.json`;
       const base64 = Buffer.from(JSON.stringify(payload, null, 2), "utf8").toString("base64");
-      const chatMetadata = stampPoWPracticeFlag(
-        stampSourceLinkMetadata(
-          {
-            tap_session_id: access.tapSessionId,
-            learner_thought: latestThought,
-            helios_reply: heliosReply,
-          },
-          {
-            kind: "verify",
-            linkId: access.tapSessionId,
-          },
+      const chatMetadata = stampPowModelMetadata(
+        stampPoWPracticeFlag(
+          stampSourceLinkMetadata(
+            {
+              tap_session_id: access.tapSessionId,
+              learner_thought: latestThought,
+              helios_reply: heliosReply,
+            },
+            {
+              kind: "verify",
+              linkId: access.tapSessionId,
+            },
+          ),
+          practice,
         ),
-        practice,
       );
 
       const workspace = await billingWorkspaceFromTapAccess(access);

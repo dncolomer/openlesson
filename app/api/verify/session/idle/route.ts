@@ -13,6 +13,7 @@ import {
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session/verify-session-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
+import { stampPowModelMetadata } from "@/lib/pow-models/registry";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -65,19 +66,21 @@ export async function POST(req: NextRequest) {
     const fileName = `tap-idle-${access.tapSessionId}-${timestampMs}.json`;
     const base64 = Buffer.from(JSON.stringify(payload, null, 2), "utf8").toString("base64");
 
-    const metadata = stampPoWPracticeFlag(
-      stampSourceLinkMetadata(
-        {
-          tap_session_id: access.tapSessionId,
-          idle_duration_ms: idleDurationMs,
-          has_pending_transcription: hasPendingTranscription,
-        },
-        {
-          kind: "verify",
-          linkId: access.tapSessionId,
-        },
+    const metadata = stampPowModelMetadata(
+      stampPoWPracticeFlag(
+        stampSourceLinkMetadata(
+          {
+            tap_session_id: access.tapSessionId,
+            idle_duration_ms: idleDurationMs,
+            has_pending_transcription: hasPendingTranscription,
+          },
+          {
+            kind: "verify",
+            linkId: access.tapSessionId,
+          },
+        ),
+        practice,
       ),
-      practice,
     );
 
     const workspace = await billingWorkspaceFromTapAccess(access);

@@ -34,7 +34,8 @@
     "science": "Science",
     "knowledgeVerification": "Protocols",
     "embedUs": "Embed us",
-    "embeddingsApi": "API Embeddings"
+    "embeddingsApi": "API Embeddings",
+    "proofOfWork": "Mô hình Proof of Work"
   },
   "session": {
     "welcomeMessage": "Choose the look, then work on the canvas. Think out loud the whole time.",

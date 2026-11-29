@@ -14,6 +14,8 @@ import {
   ileWorkCanvasZoomValue,
 } from "@/lib/work-canvas/work-canvas-chrome";
 import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
+import { DIGITAL_CANVAS_POW_MODEL_ID } from "@/lib/pow-models/digital-canvas-v1";
+import type { KeystrokeCadenceBurst } from "@/lib/pow-models/keystroke-cadence";
 
 export const ILE_WORK_CANVAS_POW_TOOL_NAME = "canvas" as const;
 
@@ -36,6 +38,14 @@ export const ILE_WORK_CANVAS_USE_AND_PROMPT_ACTIONS = [
   "pan",
   "zoom",
   "hover",
+  "paste",
+  "undo",
+  "redo",
+  "keystroke_cadence",
+  "window_focus",
+  "window_blur",
+  "visibility_change",
+  "behavior_batch",
   "expand_more",
   "board_prompt",
 ] as const;
@@ -681,6 +691,112 @@ export function buildIleWorkCanvasCommandPowEvent(
   };
 }
 
+export function buildIleWorkCanvasPastePowEvent(input: {
+  contentTypes?: readonly string[];
+  textLength?: number | null;
+  fileCount?: number;
+  hasImage?: boolean;
+}): IleWorkCanvasPowEvent {
+  const contentTypes = Array.from(
+    new Set(
+      (input.contentTypes ?? [])
+        .map((type) => String(type || "").trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+  const textLength =
+    typeof input.textLength === "number" && Number.isFinite(input.textLength)
+      ? Math.max(0, Math.trunc(input.textLength))
+      : null;
+  const fileCount =
+    typeof input.fileCount === "number" && Number.isFinite(input.fileCount)
+      ? Math.max(0, Math.trunc(input.fileCount))
+      : 0;
+  const hasImage =
+    Boolean(input.hasImage) || contentTypes.some((type) => type.startsWith("image/"));
+  return {
+    toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
+    toolAction: "paste",
+    metadata: {
+      via: "clipboard",
+      content_types: contentTypes,
+      text_length: textLength,
+      file_count: fileCount,
+      has_image: hasImage,
+      count: 1,
+      multi: false,
+    },
+  };
+}
+
+export function buildIleWorkCanvasHistoryPowEvent(
+  action: "undo" | "redo",
+  via: "keyboard" | "toolbar" = "keyboard",
+): IleWorkCanvasPowEvent {
+  return {
+    toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
+    toolAction: action,
+    metadata: {
+      via,
+      count: 1,
+      multi: false,
+    },
+  };
+}
+
+export function buildIleWorkCanvasKeystrokeCadencePowEvent(
+  burst: KeystrokeCadenceBurst,
+): IleWorkCanvasPowEvent {
+  return {
+    toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
+    toolAction: "keystroke_cadence",
+    metadata: {
+      via: "keyboard",
+      count: burst.count,
+      duration_ms: burst.duration_ms,
+      min_iki_ms: burst.min_iki_ms,
+      median_iki_ms: burst.median_iki_ms,
+      max_iki_ms: burst.max_iki_ms,
+      backspace_count: burst.backspace_count,
+      target_kind: burst.target_kind,
+      started_at_ms: burst.started_at_ms,
+      ended_at_ms: burst.ended_at_ms,
+    },
+  };
+}
+
+export function buildIleWorkCanvasAttentionPowEvent(
+  input:
+    | { kind: "window_focus" }
+    | { kind: "window_blur" }
+    | { kind: "visibility_change"; visibilityState: "visible" | "hidden" },
+): IleWorkCanvasPowEvent {
+  if (input.kind === "visibility_change") {
+    return {
+      toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
+      toolAction: "visibility_change",
+      metadata: {
+        via: "document",
+        visibility_state: input.visibilityState,
+        hidden: input.visibilityState === "hidden",
+        count: 1,
+        multi: false,
+      },
+    };
+  }
+  const focused = input.kind === "window_focus";
+  return {
+    toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
+    toolAction: input.kind,
+    metadata: {
+      via: "window",
+      focused,
+      count: 1,
+      multi: false,
+    },
+  };
+}
+
 export function buildIleWorkCanvasActionUploadItem(
   sessionId: string,
   event: {
@@ -700,7 +816,11 @@ export function buildIleWorkCanvasActionUploadItem(
     return null;
   }
   if (!toolAction || !POW_ACTION_SET.has(toolAction)) return null;
-  const metadata: Record<string, unknown> = { via: "excalidraw", ...(event.metadata ?? {}) };
+  const metadata: Record<string, unknown> = {
+    via: "excalidraw",
+    pow_model: DIGITAL_CANVAS_POW_MODEL_ID,
+    ...(event.metadata ?? {}),
+  };
   if (COMMAND_POW_ID_SET.has(toolAction) && typeof metadata.command_id !== "string") {
     metadata.command_id = toolAction;
   }
@@ -713,6 +833,7 @@ export function buildIleWorkCanvasActionUploadItem(
     fileName: `ile-canvas-${toolAction}-${timestampMs}.json`,
     payload: JSON.stringify({
       session_id: sessionId,
+      pow_model: metadata.pow_model,
       tool: ILE_WORK_CANVAS_POW_TOOL_NAME,
       action: toolAction,
       timestamp_ms: timestampMs,

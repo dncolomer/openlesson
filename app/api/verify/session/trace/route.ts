@@ -16,6 +16,7 @@ import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-l
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session/verify-session-practice";
 import { storedTraceFamily, storedTraceToolAction } from "@/lib/pow-trace-family";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
+import { stampPowModelMetadata } from "@/lib/pow-models/registry";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -98,25 +99,27 @@ export async function POST(req: NextRequest) {
     const fileName = `tap-trace-${traceType}-${action}-${thoughtId || timestampMs}.json`;
     const base64 = Buffer.from(JSON.stringify(payload, null, 2), "utf8").toString("base64");
 
-    const metadata = stampPoWPracticeFlag(
-      stampSourceLinkMetadata(
-        {
-          tap_session_id: access.tapSessionId,
-          trace_type: storedTraceFamily(traceType),
-          action,
-          thought_id: thoughtId || null,
-          thought_ids: thoughtIds || null,
-          chain_id: chainId || null,
-          text: text || null,
-          original_text: originalText || null,
-          combined,
-        },
-        {
-          kind: "verify",
-          linkId: access.tapSessionId,
-        },
+    const metadata = stampPowModelMetadata(
+      stampPoWPracticeFlag(
+        stampSourceLinkMetadata(
+          {
+            tap_session_id: access.tapSessionId,
+            trace_type: storedTraceFamily(traceType),
+            action,
+            thought_id: thoughtId || null,
+            thought_ids: thoughtIds || null,
+            chain_id: chainId || null,
+            text: text || null,
+            original_text: originalText || null,
+            combined,
+          },
+          {
+            kind: "verify",
+            linkId: access.tapSessionId,
+          },
+        ),
+        practice,
       ),
-      practice,
     );
 
     const workspace = await billingWorkspaceFromTapAccess(access);

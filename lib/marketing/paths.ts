@@ -5,6 +5,7 @@ export const KNOWLEDGE_VERIFICATION_PATH = VERIFY_PROTOCOLS_PATH;
 export const EMBED_US_PATH = "/embed" as const;
 export const EMBEDDINGS_API_PATH = "/embeddings" as const;
 export const USE_CASES_PATH = "/use-cases" as const;
+export const PROOF_OF_WORK_PATH = "/proof-of-work" as const;
 export const HARNESS_PRICING_PATH = "/pricing" as const;
 export const VERIFICATION_PRICING_PATH = "/pricing#verification" as const;
 export const ACADEMY_K_HREF = "https://academy-k.com/" as const;

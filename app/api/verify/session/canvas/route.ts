@@ -8,6 +8,7 @@ import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session/verify-session-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
+import { stampPowModelMetadata } from "@/lib/pow-models/registry";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -57,21 +58,23 @@ export async function POST(req: NextRequest) {
       ? payloadText
       : Buffer.from(payloadText, "utf8").toString("base64");
 
-    const metadata = stampPoWPracticeFlag(
-      stampSourceLinkMetadata(
-        {
-          tap_session_id: access.tapSessionId,
-          via: "excalidraw",
-          ...(body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
-            ? (body.metadata as Record<string, unknown>)
-            : {}),
-        },
-        {
-          kind: "verify",
-          linkId: access.tapSessionId,
-        },
+    const metadata = stampPowModelMetadata(
+      stampPoWPracticeFlag(
+        stampSourceLinkMetadata(
+          {
+            tap_session_id: access.tapSessionId,
+            via: "excalidraw",
+            ...(body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
+              ? (body.metadata as Record<string, unknown>)
+              : {}),
+          },
+          {
+            kind: "verify",
+            linkId: access.tapSessionId,
+          },
+        ),
+        practice,
       ),
-      practice,
     );
 
     const workspace = await billingWorkspaceFromTapAccess(access);

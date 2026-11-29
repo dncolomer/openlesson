@@ -28,8 +28,6 @@ import {
   type IleWorkCanvasScene,
   type IleWorkCanvasSkeleton,
 } from "@/lib/work-canvas/work-canvas";
-import { behaviorBoardSampler } from "@/lib/behavior-capture-pointer";
-import { recordCommandAttempt } from "@/lib/behavior-capture-house";
 import { syncIleDictatedTextOnWorkCanvas } from "@/lib/work-canvas/work-canvas-dictate";
 import type { IleWorkCanvasPowCollector, IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 import type { SessionPolicyInference } from "@/lib/session-policy-infer";
@@ -178,7 +176,7 @@ export function useWorkCanvasCommands(input: {
                 .map((el) => [el.id, true]),
             );
         const reveal = ileWorkCanvasRevealScroll(added, api.getAppState() ?? live.appState);
-        if (reveal) behaviorBoardSampler()?.markReveal();
+        // no-op: viewport reveal tracked via canvas diff
         commitScene(
           api,
           {
@@ -251,11 +249,9 @@ export function useWorkCanvasCommands(input: {
       const api = apiRef.current;
       const selected = selectedOverride?.length ? selectedOverride : selectedCanvasElements();
       if (!api) {
-        recordCommandAttempt({ command_id: action, path: "tile", ok: false, reason: "no_api" });
         return;
       }
       if (ileWorkCanvasCommandNeedsSelection(action) && !selected.length) {
-        recordCommandAttempt({ command_id: action, path: "tile", ok: false, reason: "needs_selection" });
         return;
       }
       const live = liveWorkCanvasScene(api);
@@ -276,7 +272,6 @@ export function useWorkCanvasCommands(input: {
         nextHiddenStateId: explore.toId,
       });
       const emitCommand = (commandId: IleWorkCanvasCommandId, prompt: string) => {
-        recordCommandAttempt({ command_id: commandId, path: selectedOverride?.length ? "laser" : "tile", ok: true });
         const powEvents = canvasPowCollectorRef.current.command(commandId, {
           prompt,
           selectedElements: outcome.selected,
@@ -290,7 +285,7 @@ export function useWorkCanvasCommands(input: {
       ) => {
         const selectedElementIds = Object.fromEntries(parts.map((part) => [part.id, true]));
         const reveal = ileWorkCanvasRevealScroll(parts, api.getAppState() ?? {});
-        if (reveal) behaviorBoardSampler()?.markReveal();
+        // no-op: viewport reveal tracked via canvas diff
         commitScene(
           api,
           {

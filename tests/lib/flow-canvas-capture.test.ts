@@ -172,7 +172,7 @@ describe("flow canvas capture", () => {
   it("classifies canvas actions for Unsys even when capture is off", async () => {
     const tap = read("components/verify-session/verify-session-phases.tsx");
     const tapUploadIdx = tap.indexOf("buildTapWorkCanvasActionUploadItem");
-    const tapClockIdx = tap.indexOf("clock.note(events.length)");
+    const tapClockIdx = tap.indexOf("clock.note(discreteCount)");
     expect(tapUploadIdx).toBeGreaterThan(0);
     expect(tapClockIdx).toBeGreaterThan(tapUploadIdx);
     const canvas = read("components/ExcalidrawCanvas.tsx");

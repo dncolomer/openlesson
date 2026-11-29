@@ -81,9 +81,9 @@ import { useWorkCanvasThinking } from "@/components/excalidraw-canvas/use-work-c
 import { useWorkCanvasCommands } from "@/components/excalidraw-canvas/use-work-canvas-commands";
 import { useWorkCanvasLaser } from "@/components/excalidraw-canvas/use-work-canvas-laser";
 import { useWorkCanvasLatex } from "@/components/excalidraw-canvas/use-work-canvas-latex";
+import { useWorkCanvasPowListeners } from "@/components/excalidraw-canvas/use-work-canvas-pow-listeners";
 import { WorkCanvasLatexLayer } from "@/components/excalidraw-canvas/work-canvas-latex-layer";
 import { IleLaserToolbarSlot } from "@/components/excalidraw-canvas/laser-toolbar-slot";
-import { behaviorBoardSampler, sampleBoardAppState } from "@/lib/behavior-capture-pointer";
 import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import {
   sessionCanvasExcalidrawChrome,
@@ -264,6 +264,11 @@ export function ExcalidrawCanvas({
     onCanvasPowActionsRef.current?.(powEvents);
     publishSessionProofRef.current(powEvents);
   };
+  useWorkCanvasPowListeners({
+    enabled: !viewModeEnabled && Boolean(onCanvasPowActions),
+    hostRef: canvasHostRef,
+    emit: (powEvents) => emitCanvasPowRef.current(powEvents),
+  });
   const canvasPowCollectorRef = useRef(new IleWorkCanvasPowCollector());
   const lastApplyNonceRef = useRef<string | number | null>(null);
   const pendingApplyRef = useRef<{
@@ -874,8 +879,6 @@ export function ExcalidrawCanvas({
       syncLatexOverlay(appState);
       const laserOn = ileWorkCanvasPointerToolActive(appState.activeTool);
       setLaserToolActive((prev) => (prev === laserOn ? prev : laserOn));
-      const sampler = behaviorBoardSampler();
-      if (sampler) sampleBoardAppState(sampler, appState);
     },
     [debouncedExportPNG, syncCanvasSelection, syncLatexOverlay, syncThinkingOverlay],
   );
@@ -886,7 +889,6 @@ export function ExcalidrawCanvas({
       button: "up" | "down";
     }) => {
       onLaserPointerUpdate(payload);
-      behaviorBoardSampler()?.onPointerUpdate(payload);
       const api = excalidrawAPIRef.current;
       if (payload.button === "down" && api) {
         syncCanvasSelection(api.getAppState?.() ?? {});
@@ -925,16 +927,6 @@ export function ExcalidrawCanvas({
       setIsSubmittingToHelios(false);
     }
   }, [onSubmitToHelios, isSubmittingToHelios, canSubmitToHelios, onCanvasChange, exportToPNG]);
-
-  useEffect(() => {
-    const host = canvasHostRef.current;
-    if (!host) return;
-    const onWheel = (event: WheelEvent) => {
-      behaviorBoardSampler()?.onWheel({ dx: event.deltaX, dy: event.deltaY });
-    };
-    host.addEventListener("wheel", onWheel, { passive: true });
-    return () => host.removeEventListener("wheel", onWheel);
-  }, []);
 
   useEffect(() => {
     return () => {

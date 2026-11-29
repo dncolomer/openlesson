@@ -148,6 +148,10 @@ async function postVerificationCanvasAsk(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          sessionId: s.sessionId,
+          privateToken: s.privateToken,
+          tapSessionId: s.tapSessionIdRef.current,
+          entryQueryParams: s.entryQueryParamsRef.current,
           thought: input.prompt,
           messages: s.messages,
           conversationLanguage: s.conversationLanguage,
@@ -544,6 +548,32 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
           .map((message) => String(message.content || "").trim())
           .filter(Boolean)
           .join("\n\n");
+        if (s.tapSessionIdRef.current && s.privateToken) {
+          const elapsedSeconds = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0;
+          const transcript = s.messages.map((message) => ({
+            role: message.role,
+            text: message.content,
+            at: message.at,
+          }));
+          const safeTranscript =
+            transcript.length > 0
+              ? transcript
+              : [{ role: "assistant", text: "Verify session", at: new Date().toISOString() }];
+          await postTutoringSessionComplete(
+            {
+              sessionId: s.sessionId,
+              privateToken: s.privateToken,
+              entryQueryParams: s.entryQueryParamsRef.current,
+              tapSessionId: s.tapSessionIdRef.current,
+              transcript: safeTranscript,
+              durationSeconds: elapsedSeconds,
+              requestedDurationSeconds: s.liveMinutes * 60,
+              sessionQuality: impure ? "impure" : "pure",
+              impure,
+            },
+            s.kind,
+          ).catch(() => {});
+        }
         await s.onLocalProof?.({
           prompt,
           practice: false,

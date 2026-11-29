@@ -10,10 +10,6 @@ import {
   envelopeBehaviorSample,
   quantizeCoord,
 } from "@/lib/behavior-capture";
-import {
-  BEHAVIOR_MAX_PENDING,
-  BehaviorChunker,
-} from "@/lib/behavior-capture-chunk";
 import { proofOfWorkTypeForSensor, sensorPowInsertPayload } from "@/lib/session-sensor-pow";
 
 const ROOT = join(__dirname, "../..");
@@ -91,71 +87,6 @@ describe("buildBehaviorUploadItem", () => {
   });
 });
 
-describe("BehaviorChunker", () => {
-  it("rotates before the open-byte cap and flush-and-drop leaves 0 open bytes", () => {
-    const chunker = new BehaviorChunker({
-      sessionId: "s1",
-      maxOpenBytes: 400,
-      maxOpenMs: 60_000,
-      maxPending: 8,
-    });
-    for (let i = 0; i < 50; i++) {
-      chunker.append({ t: i, stream: "hover", body: { x: i, y: 0 } });
-    }
-    expect(chunker.openByteLength).toBeLessThanOrEqual(400);
-    expect(chunker.pendingCount).toBeGreaterThan(0);
-    const flushed = chunker.flush();
-    expect(flushed).not.toBeNull();
-    expect(chunker.openByteLength).toBe(0);
-    expect(chunker.openSampleCount).toBe(0);
-    while (chunker.takePending()) {
-      /* drop */
-    }
-    expect(chunker.pendingCount).toBe(0);
-  });
-
-  it("keeps open bytes under the cap across 10k hover samples", () => {
-    const chunker = new BehaviorChunker({
-      sessionId: "s1",
-      maxOpenBytes: 800,
-      maxOpenMs: 60_000,
-      maxPending: BEHAVIOR_MAX_PENDING,
-    });
-    for (let i = 0; i < 10_000; i++) {
-      chunker.append({ t: i, stream: "hover", body: { x: i, y: 1 } });
-    }
-    expect(chunker.openByteLength).toBeLessThanOrEqual(800);
-    expect(chunker.pendingCount).toBeLessThanOrEqual(BEHAVIOR_MAX_PENDING);
-  });
-
-  it("drops hover under backpressure and still records pointer_edge", () => {
-    const chunker = new BehaviorChunker({
-      sessionId: "s1",
-      maxOpenBytes: 120,
-      maxOpenMs: 60_000,
-      maxPending: 2,
-    });
-    for (let i = 0; i < 40; i++) {
-      chunker.append({ t: i, stream: "hover", body: { x: i } });
-    }
-    chunker.markUploadStart();
-    chunker.markUploadStart();
-    const hover = chunker.append({ t: 100, stream: "hover", body: { x: 9 } });
-    expect(hover.dropped).toBe(true);
-    expect(hover.accepted).toBe(false);
-    const edge = chunker.append({ t: 101, stream: "pointer_edge", body: { type: "up" } });
-    expect(edge.accepted).toBe(true);
-    chunker.flush();
-    const lines: string[] = [];
-    let next = chunker.takePending();
-    while (next) {
-      lines.push(next.jsonl);
-      next = chunker.takePending();
-    }
-    expect(lines.join("\n")).toContain('"stream":"pointer_edge"');
-  });
-});
-
 describe("learner person A/V ban", () => {
   it("refuses sensor audio → stored video", () => {
     expect(() => proofOfWorkTypeForSensor("audio")).toThrow(PERSON_MEDIA_REFUSED);
@@ -174,8 +105,8 @@ describe("learner person A/V ban", () => {
 describe("behavior capture sources", () => {
   it("does not call Excalidraw serialize or export APIs", () => {
     const capture = readFileSync(join(ROOT, "lib/behavior-capture.ts"), "utf8");
-    const chunk = readFileSync(join(ROOT, "lib/behavior-capture-chunk.ts"), "utf8");
-    for (const src of [capture, chunk]) {
+    const batcher = readFileSync(join(ROOT, "lib/pow-models/batcher.ts"), "utf8");
+    for (const src of [capture, batcher]) {
       expect(src).not.toContain("exportToBlob");
       expect(src).not.toContain("serializeAsJSON");
     }

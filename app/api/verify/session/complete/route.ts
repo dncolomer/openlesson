@@ -21,6 +21,7 @@ import {
   updateGuestSession,
 } from "@/lib/guest-session-tables";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
+import { stampPowModelMetadata } from "@/lib/pow-models/registry";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -125,10 +126,12 @@ export async function POST(req: NextRequest) {
             : sessionQuality === "impure"
               ? "complete_impure"
               : "complete",
-      metadata: stampSourceLinkMetadata(transcriptMetadataBase, {
-        kind: "verify",
-        linkId: resolvedTapSessionId,
-      }),
+      metadata: stampPowModelMetadata(
+        stampSourceLinkMetadata(transcriptMetadataBase, {
+          kind: "verify",
+          linkId: resolvedTapSessionId,
+        }),
+      ),
     });
 
     const completedAt = new Date().toISOString();

@@ -18,6 +18,19 @@ import {
 } from "@/lib/protocols/verification-flow-chat";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
+import {
+  authContextFromTapAccess,
+  resolveTapSessionAccess,
+  tapProofSessionId,
+} from "@/lib/verify-session/verify-session-auth";
+import {
+  buildTapChatExchangePayload,
+  TAP_CHAT_TOOL_NAME,
+} from "@/lib/verify-session/verify-session-traces";
+import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
+import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
+import { entryQueryParamsFromBody, stampSourceLinkMetadata } from "@/lib/guest-link-access";
+import { stampPowModelMetadata } from "@/lib/pow-models/registry";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -75,9 +88,67 @@ export async function POST(
       return jsonError(500, response.error || "Failed to generate Verify response");
     }
 
-    const canvasReply = ileSessionChatCanvasReply(String(response.data));
+    const heliosReply = String(response.data);
+    const canvasReply = ileSessionChatCanvasReply(heliosReply);
+
+    const privateToken = typeof body.privateToken === "string" ? body.privateToken : "";
+    const tapSessionId = typeof body.tapSessionId === "string" ? body.tapSessionId : "";
+    const focusSessionId = typeof body.sessionId === "string" ? body.sessionId : null;
+    if (tapSessionId || privateToken) {
+      const access = await resolveTapSessionAccess({
+        privateToken: privateToken || undefined,
+        tapSessionId: tapSessionId || undefined,
+        focusSessionId,
+        entryQueryParams: entryQueryParamsFromBody(body),
+      }).catch(() => null);
+      if (access && !("error" in access) && access.tapSessionId) {
+        const timestampMs = Date.now();
+        const payload = buildTapChatExchangePayload({
+          tapSessionId: access.tapSessionId,
+          focusSessionId: focusSessionId || access.focusSessionId,
+          learnerThought: thought,
+          heliosReply,
+          timestampMs,
+        });
+        const fileName = `tap-chat-${access.tapSessionId}-${timestampMs}.json`;
+        const base64 = Buffer.from(JSON.stringify(payload, null, 2), "utf8").toString("base64");
+        const chatMetadata = stampPowModelMetadata(
+          stampSourceLinkMetadata(
+            {
+              tap_session_id: access.tapSessionId,
+              learner_thought: thought,
+              helios_reply: heliosReply,
+            },
+            {
+              kind: "verify",
+              linkId: access.tapSessionId,
+            },
+          ),
+        );
+        const workspace = await billingWorkspaceFromTapAccess(access);
+        await uploadWorkspaceProofOfWork(
+          access.supabase,
+          authContextFromTapAccess(access, "tap-chat"),
+          workspace,
+          {
+            type: "tool",
+            mime_type: "application/json",
+            data: base64,
+            session_id: tapProofSessionId(access, focusSessionId),
+            file_name: fileName,
+            timestamp_ms: timestampMs,
+            tool_name: TAP_CHAT_TOOL_NAME,
+            tool_action: "chat_exchange",
+            metadata: chatMetadata,
+          },
+        ).catch((err) => {
+          console.error("[verification-flow/public/chat] PoW upload failed:", err);
+        });
+      }
+    }
+
     return NextResponse.json({
-      message: canvasReply.message || String(response.data).trim(),
+      message: canvasReply.message || heliosReply.trim(),
       canvasElements: canvasReply.canvasElements,
       raw: canvasReply.raw,
     });

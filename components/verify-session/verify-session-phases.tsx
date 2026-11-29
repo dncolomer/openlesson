@@ -47,6 +47,12 @@ import { FLOW_END_KICKERS } from "@/lib/session-stage-progress";
 import type { TapProductKind } from "@/lib/verify-session/verify-session-runtime";
 import type { FlowEnforcedChannels } from "@/lib/flow-channels";
 import {
+  DIGITAL_CANVAS_POW_MODEL_ID,
+  DIGITAL_CANVAS_POW_MODEL_V1,
+  isPowActionBatched,
+  PowEventBatcher,
+} from "@/lib/pow-models";
+import {
   buildCanvasMermaidDocumentUploadItem,
   FlowCanvasCaptureClock,
   parseFlowCanvasCapture,
@@ -457,15 +463,86 @@ export function TapScorePhases(props: {
   const canvasCaptureClockRef = useRef(new FlowCanvasCaptureClock());
   canvasCaptureClockRef.current.setCapture(parseFlowCanvasCapture(canvasCaptureProp));
 
+  const uploadPowContextRef = useRef({
+    sessionId,
+    privateToken,
+    tapSessionId,
+    entryQueryParams,
+    kind,
+  });
+  uploadPowContextRef.current = {
+    sessionId,
+    privateToken,
+    tapSessionId,
+    entryQueryParams,
+    kind,
+  };
+
+  const powBatcherRef = useRef<PowEventBatcher | null>(null);
+  const activeBatchSessionKey = String(tapSessionId || sessionId || "").trim();
+
+  useEffect(() => {
+    if (phase !== "live" || !activeBatchSessionKey) {
+      powBatcherRef.current?.dispose();
+      powBatcherRef.current = null;
+      return;
+    }
+    const batcher = new PowEventBatcher({
+      sessionId: activeBatchSessionKey,
+      model: DIGITAL_CANVAS_POW_MODEL_V1,
+      onFlush: (item) => {
+        const ctx = uploadPowContextRef.current;
+        void uploadTapWorkCanvasPow({
+          sessionId: ctx.sessionId,
+          privateToken: ctx.privateToken,
+          tapSessionId: ctx.tapSessionId,
+          entryQueryParams: ctx.entryQueryParams,
+          practice: false,
+          kind: ctx.kind,
+          item,
+        });
+      },
+    });
+    powBatcherRef.current = batcher;
+
+    const flushOnHide = () => {
+      if (document.visibilityState === "hidden") batcher.flush();
+    };
+    const flushOnPageHide = () => {
+      batcher.flush();
+    };
+    document.addEventListener("visibilitychange", flushOnHide);
+    window.addEventListener("pagehide", flushOnPageHide);
+
+    return () => {
+      document.removeEventListener("visibilitychange", flushOnHide);
+      window.removeEventListener("pagehide", flushOnPageHide);
+      batcher.dispose();
+      if (powBatcherRef.current === batcher) {
+        powBatcherRef.current = null;
+      }
+    };
+  }, [phase, activeBatchSessionKey]);
+
   const handleCanvasPowActions = useCallback(
     (events: IleWorkCanvasPowEvent[]) => {
       const sessionKey = String(tapSessionId || sessionId || "").trim();
       if (!sessionKey) return;
-      // Classified canvas events always upload for Unsys, even when capture is off.
+      // Classified canvas events always upload under the active PoW model.
+      // High-frequency events (pan/zoom/hover/keystroke_cadence) are batched.
+      let discreteCount = 0;
       for (const event of events) {
+        if (isPowActionBatched(event.toolAction, DIGITAL_CANVAS_POW_MODEL_V1) && powBatcherRef.current) {
+          powBatcherRef.current.enqueue({
+            action: event.toolAction,
+            metadata: { ...event.metadata, product: "tap", pow_model: DIGITAL_CANVAS_POW_MODEL_ID },
+          });
+          continue;
+        }
+        discreteCount += 1;
         const item = buildTapWorkCanvasActionUploadItem(sessionKey, {
           ...event,
-          metadata: { ...event.metadata, product: "tap" },
+          metadata: { ...event.metadata, product: "tap", pow_model: DIGITAL_CANVAS_POW_MODEL_ID },
         });
         if (!item) continue;
         void uploadTapWorkCanvasPow({
@@ -479,7 +556,7 @@ export function TapScorePhases(props: {
         });
       }
       const clock = canvasCaptureClockRef.current;
-      if (!clock.note(events.length)) return;
+      if (!clock.note(discreteCount)) return;
       const stats = clock.stats();
       const documentItem = buildCanvasMermaidDocumentUploadItem(
         sessionKey,

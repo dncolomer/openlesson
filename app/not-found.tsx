@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { LandingNav } from "@/components/LandingNav";
 import {
@@ -21,16 +20,8 @@ export default function NotFound() {
               Page not found
             </h1>
             <p className="mt-4 text-base leading-relaxed text-neutral-300">
-              The page you requested does not exist.
+              The page you requested does not exist. You can close this now.
             </p>
-            <div className="mt-8">
-              <Link
-                href="/"
-                className="inline-block border border-white/40 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white hover:text-black"
-              >
-                Back to home
-              </Link>
-            </div>
           </div>
         </main>
         <Footer />

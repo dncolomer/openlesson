@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { type HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
 import { ImDoneAnsweringControl } from "@/components/thought-ui/ImDoneAnsweringButton";
 import { WorkCanvas } from "@/components/ExcalidrawCanvas";
@@ -856,30 +855,12 @@ export function TapScorePhases(props: {
               kicker={FLOW_END_KICKERS.verify}
               title={t("tap.postSession.thankYouTitle")}
               body={t("tap.postSession.thankYouVerifyBody")}
-              actions={
-                <Link
-                  href="/"
-                  data-tap-back-dashboard
-                  className="inline-flex items-center justify-center rounded-none bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-neutral-200"
-                >
-                  {t("tap.postSession.backToDashboard")}
-                </Link>
-              }
             />
           ) : privateToken ? (
             <SessionFinishedScreen
               data-tap-session-thank-you=""
               title={t("tap.postSession.thankYouTitle")}
               body={t("tap.postSession.thankYouBody")}
-              actions={
-                <Link
-                  href="/"
-                  data-tap-explore-uncertain-systems
-                  className="inline-flex items-center justify-center rounded-none bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-neutral-200"
-                >
-                  {t("tap.postSession.exploreUncertainSystems")}
-                </Link>
-              }
             >
               <SessionPolicyScoreResult score={policyScore} />
             </SessionFinishedScreen>

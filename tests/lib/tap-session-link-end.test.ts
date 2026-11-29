@@ -34,7 +34,7 @@ describe("TAP session link post-session thank-you", () => {
     // Guest private links no longer end on "Run again" only
   });
 
-  it("en i18n has PoW stored thank-you and explore CTA copy", () => {
+  it("en i18n has PoW stored thank-you and close copy, with no home CTA", () => {
     const en = JSON.parse(read("messages/en.json")) as {
       tap?: { postSession?: Record<string, string> };
     };
@@ -42,7 +42,16 @@ describe("TAP session link post-session thank-you", () => {
     expect(post.thankYouTitle?.toLowerCase()).toMatch(/thank you/);
     expect(post.thankYouVerifyBody?.toLowerCase()).toMatch(/thank you/);
     expect(post.thankYouVerifyBody?.toLowerCase()).toMatch(/stored/);
-    expect(post.exploreUncertainSystems).toMatch(/Uncertain Systems/i);
-    expect(post.backToDashboard).toMatch(/home/i);
+    expect(post.thankYouVerifyBody?.toLowerCase()).toMatch(/close this now/);
+    expect(post.thankYouBody?.toLowerCase()).toMatch(/close this now/);
+    const phases = read("components/verify-session/verify-session-phases.tsx");
+    expect(phases).toContain("data-tap-session-thank-you");
+    expect(phases).not.toContain("data-tap-back-dashboard");
+    expect(phases).not.toContain("data-tap-explore-uncertain-systems");
+    expect(phases).not.toMatch(/href=["']\/["']/);
+    const notFound = read("app/not-found.tsx");
+    expect(notFound.toLowerCase()).toMatch(/close this now/);
+    expect(notFound).not.toMatch(/Back to home/i);
+    expect(notFound).not.toContain('href="/"');
   });
 });

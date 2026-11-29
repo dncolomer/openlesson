@@ -18,13 +18,13 @@ export const AYCL_HACKATHONS = [
     id: "ground-state",
     title: "Thermosynthesis",
     kind: "3 Day Event",
-    host: "",
-    date: "",
-    location: "",
-    status: "To be announced" as const,
-    description: "To be Announced soon",
-    href: "/community-events/ground-state",
-    // In-repo copy of https://ground-state.grok.me/images/hero-chip.jpg
-    image: "/hackathons/ground-state-hero.jpg",
+    host: "Uncertain Systems & Marvin Baumann",
+    date: "26-28 February 2027",
+    location: "Gray's Inn, London",
+    status: "Upcoming" as const,
+    description:
+      "A global gathering for researchers and builders in Thermo AI: thermodynamic computing, energy-based models, and Active Inference.",
+    href: "/community-events",
+    image: "/community-events/thermosynthesis/hero-thermal.webp",
   },
 ] as const;

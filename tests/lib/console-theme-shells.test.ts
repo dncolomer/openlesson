@@ -209,8 +209,8 @@ describe("console theme shells", () => {
     expect(existsSync(join(ROOT, "app/register/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "app/reset-password/page.tsx"))).toBe(false);
     const events = read("app/community-events/page.tsx");
-    expect(events).toContain("MarketingPageShell");
-    expect(events).toContain("MarketingDirectoryHero");
+    expect(events).toContain("ThermosynthesisPage");
+    expect(events).toContain("LandingNav");
     expect(read("components/marketing/MarketingChrome.tsx")).toContain("<PublicConsoleWash />");
     expect(read("components/marketing/MarketingChrome.tsx")).toContain("border-white/40");
     expect(events).not.toContain("6,182,212");
@@ -236,7 +236,7 @@ describe("console theme shells", () => {
 
     expect(existsSync(join(ROOT, "app/community/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "app/support/page.tsx"))).toBe(false);
-    expect(read("app/community-events/page.tsx")).toContain("MarketingPageShell");
+    expect(read("app/community-events/page.tsx")).toContain("ThermosynthesisPage");
     for (const rel of [
       "app/pricing/page.tsx",
       "app/legal/page.tsx",

@@ -857,13 +857,13 @@ export function TapScorePhases(props: {
               title={t("tap.postSession.thankYouTitle")}
               body={t("tap.postSession.thankYouVerifyBody")}
               actions={
-                <a
-                  href="/dashboard"
+                <Link
+                  href="/"
                   data-tap-back-dashboard
                   className="inline-flex items-center justify-center rounded-none bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-neutral-200"
                 >
                   {t("tap.postSession.backToDashboard")}
-                </a>
+                </Link>
               }
             />
           ) : privateToken ? (

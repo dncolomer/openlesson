@@ -43,6 +43,6 @@ describe("TAP session link post-session thank-you", () => {
     expect(post.thankYouVerifyBody?.toLowerCase()).toMatch(/thank you/);
     expect(post.thankYouVerifyBody?.toLowerCase()).toMatch(/stored/);
     expect(post.exploreUncertainSystems).toMatch(/Uncertain Systems/i);
-    expect(post.backToDashboard).toMatch(/dashboard/i);
+    expect(post.backToDashboard).toMatch(/home/i);
   });
 });

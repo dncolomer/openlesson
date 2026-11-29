@@ -575,7 +575,7 @@
     "desktopOnly": "This is a desktop tool",
     "desktopDescription": "Uncertain Systems sessions require a desktop browser with a microphone. Open this session on your computer to continue.",
     "chromeRecommended": "Chrome recommended for best experience",
-    "returnToDashboard": "Return to Dashboard"
+    "returnToDashboard": "Return home"
   },
   "invite": {
     "welcomeTo": "Welcome to {org}!",
@@ -703,7 +703,7 @@
       "thankYouBody": "The Distance on this screen has been stored.",
       "thankYouVerifyBody": "Your work has been stored. Thank you.",
       "exploreUncertainSystems": "Explore Uncertain Systems",
-      "backToDashboard": "Back to Dashboard",
+      "backToDashboard": "Back home",
       "impureTitle": "Session Invalidated",
       "impureBody": "This session was invalidated because you remained silent for too long.\n\nYou can start again. Remember to think out loud the whole time — including while reading the question(s).",
       "impureTryAgain": "Try again"

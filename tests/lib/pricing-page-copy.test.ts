@@ -42,5 +42,10 @@ describe("pricing page copy", () => {
     expect(nav).not.toContain("/login");
     expect(nav).not.toContain("/dashboard");
     expect(nav).toContain("ENTERPRISE_SETUP_MAILTO");
+    const legalNav = read("components/Navbar.tsx");
+    expect(legalNav).not.toContain("/login");
+    expect(legalNav).not.toContain("/dashboard");
+    expect(legalNav).not.toContain("signOut");
+    expect(legalNav).toContain("ENTERPRISE_SETUP_MAILTO");
   });
 });

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildAuthorizationServerMetadata,
@@ -30,6 +32,16 @@ describe("mcp oauth metadata", () => {
     expect(metadata.registration_endpoint).toBe("https://uncertain.systems/api/oauth/register");
     expect(metadata.code_challenge_methods_supported).toEqual(["S256"]);
     expect(metadata.client_id_metadata_document_supported).toBe(true);
+  });
+
+  it("does not send coding agents to login or consent pages", () => {
+    const authorize = readFileSync(
+      join(__dirname, "../../app/api/oauth/authorize/route.ts"),
+      "utf8",
+    );
+    expect(authorize).not.toContain("/login");
+    expect(authorize).not.toContain("/oauth/consent");
+    expect(authorize).toContain("access_denied");
   });
 
   it("builds dashboard discovery URLs", () => {

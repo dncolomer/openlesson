@@ -1,15 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { getOAuthClient, redirectUriAllowed } from "@/lib/pow-api/mcp-oauth/clients";
-import {
-  getAppOrigin,
-  getMcpResourceUri,
-  parseRequestedScopes,
-} from "@/lib/pow-api/mcp-oauth/config";
-import {
-  createPendingAuthorizationCookie,
-  MCP_OAUTH_PENDING_COOKIE,
-} from "@/lib/pow-api/mcp-oauth/pending-auth";
+import { getAppOrigin, getMcpResourceUri } from "@/lib/pow-api/mcp-oauth/config";
 import { getServiceClient } from "@/lib/pow-api/auth";
 
 export const runtime = "nodejs";
@@ -32,7 +23,6 @@ export async function GET(req: NextRequest) {
   const redirectUri = params.get("redirect_uri");
   const codeChallenge = params.get("code_challenge");
   const codeChallengeMethod = params.get("code_challenge_method") || "S256";
-  const scope = params.get("scope");
   const resource = params.get("resource") || getMcpResourceUri(origin);
   const state = params.get("state");
 
@@ -57,39 +47,5 @@ export async function GET(req: NextRequest) {
     return oauthErrorRedirect(redirectUri, "invalid_client", state);
   }
 
-  const scopes = parseRequestedScopes(scope);
-  const supabaseSession = await createClient();
-  const {
-    data: { user },
-  } = await supabaseSession.auth.getUser();
-
-  if (!user) {
-    const loginUrl = new URL("/login", origin);
-    loginUrl.searchParams.set("redirect", `${req.nextUrl.pathname}${req.nextUrl.search}`);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  const consentUrl = new URL("/oauth/consent", origin);
-  const response = NextResponse.redirect(consentUrl);
-  response.cookies.set(
-    MCP_OAUTH_PENDING_COOKIE,
-    createPendingAuthorizationCookie({
-      client_id: clientId,
-      client_name: client.client_name || clientId,
-      redirect_uri: redirectUri,
-      scopes,
-      resource,
-      code_challenge: codeChallenge,
-      code_challenge_method: codeChallengeMethod,
-      state: state || undefined,
-    }),
-    {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 600,
-    }
-  );
-  return response;
+  return oauthErrorRedirect(redirectUri, "access_denied", state);
 }

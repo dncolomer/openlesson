@@ -26,8 +26,8 @@ export const SCIENCE_HUB_COPY = {
     "Universities and employers can't trust answers anymore because AI writes them. We show how a person reasons through a real problem, with or without AI in the loop, so they can grade and hire with confidence.",
     "A finished answer can be generated. Understanding has to be shown as work: what someone asks, revises, and checks. That is why this page exists. The rest is the science that makes that work readable.",
   ],
-  workspaceCta: "Open dashboard",
-  workspaceHref: "/dashboard",
+  workspaceCta: "Verification protocols",
+  workspaceHref: "/verify-protocols",
   directoryEyebrow: "ON THIS PAGE",
   directoryTitle: "Jump to a section.",
   directoryLead:

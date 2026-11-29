@@ -575,7 +575,7 @@
     "desktopOnly": "仅桌面",
     "desktopDescription": "Uncertain Systems学习体验专为具有音频输入功能的桌面设备设计。",
     "chromeRecommended": "Chrome推荐以获得最佳体验",
-    "returnToDashboard": "返回仪表板"
+    "returnToDashboard": "返回首页"
   },
   "invite": {
     "welcomeTo": "欢迎来到{org}！",
@@ -609,7 +609,7 @@
       "thankYouBody": "The Distance on this screen has been stored.",
       "thankYouVerifyBody": "你的作答已保存。谢谢。",
       "exploreUncertainSystems": "Explore Uncertain Systems",
-      "backToDashboard": "返回仪表板",
+      "backToDashboard": "返回首页",
       "impureTitle": "Session Invalidated",
       "impureBody": "This session was invalidated because you remained silent for too long.\n\nYou can start again. Remember to think out loud the whole time — including while reading the question(s).",
       "impureTryAgain": "Try again"

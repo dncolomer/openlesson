@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ensurePersonalOrganization } from "@/lib/organization/ensure-personal-org";
 
 function safeRedirectPath(next: string | null) {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return "/dashboard";
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return "/";
   return next;
 }
 
@@ -67,5 +67,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(new URL("/login", requestUrl.origin));
+  return NextResponse.redirect(new URL("/", requestUrl.origin));
 }

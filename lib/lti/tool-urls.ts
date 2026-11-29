@@ -4,7 +4,6 @@ export const LTI_LOGIN_PATH = "/lti/login";
 export const LTI_LAUNCH_PATH = "/lti/launch";
 export const LTI_JWKS_PATH = "/lti/jwks";
 export const LTI_DEEP_LINK_PATH = "/lti/deep-link";
-export const LTI_DASHBOARD_PATH = "/api/dashboard/lti";
 
 export type LtiToolUrls = {
   origin: string;

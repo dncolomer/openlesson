@@ -575,7 +575,7 @@
     "desktopOnly": "Desktop Only",
     "desktopDescription": "The Uncertain Systems learning experience is designed for desktop devices with audio input capabilities.",
     "chromeRecommended": "Chrome recommended for best experience",
-    "returnToDashboard": "Return to Dashboard"
+    "returnToDashboard": "Return home"
   },
   "invite": {
     "welcomeTo": "Welcome to {org}!",
@@ -609,7 +609,7 @@
       "thankYouBody": "The Distance on this screen has been stored.",
       "thankYouVerifyBody": "Twoja praca została zapisana. Dziękujemy.",
       "exploreUncertainSystems": "Explore Uncertain Systems",
-      "backToDashboard": "Wróć do panelu",
+      "backToDashboard": "Wróć do strony głównej",
       "impureTitle": "Session Invalidated",
       "impureBody": "This session was invalidated because you remained silent for too long.\n\nYou can start again. Remember to think out loud the whole time — including while reading the question(s).",
       "impureTryAgain": "Try again"

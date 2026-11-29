@@ -7,7 +7,7 @@
 import { isStoredFileId } from "@/lib/ai/stored-file-id";
 import { organizationIdJsonBody } from "@/lib/organization/active-organization-client";
 
-export const FLOW_ARTIFACTS_PATH = "/api/dashboard/protocols/files";
+export const FLOW_ARTIFACTS_PATH = "/api/v3/protocols/files";
 export const FLOW_ARTIFACT_ACCEPT = ".pdf,.txt,.md,.jpg,.jpeg,.png,.webp";
 export const FLOW_ARTIFACT_MAX_BYTES = 10 * 1024 * 1024;
 export const FLOW_ARTIFACT_MAX_COUNT = 20;

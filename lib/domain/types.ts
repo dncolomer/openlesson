@@ -263,7 +263,7 @@ export function endSession(
 }
 
 export function getIlePostSessionPath(_session?: Pick<Session, "metadata">): string {
-  return "/dashboard";
+  return "/";
 }
 
 export function getSessionStats(session: Session) {

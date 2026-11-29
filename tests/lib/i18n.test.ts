@@ -22,17 +22,17 @@ describe("i18n lazy locale loading and translation", () => {
 
   it("lazy-loads non-English bundles and translates localized values", async () => {
     await loadLocaleBundle("es");
-    const enTitle = translateWithLocale("en", "organization.searchOrganizations");
-    const esTitle = translateWithLocale("es", "organization.searchOrganizations");
-    expect(esTitle).not.toBe("organization.searchOrganizations");
+    const enTitle = translateWithLocale("en", "footer.privacy");
+    const esTitle = translateWithLocale("es", "footer.privacy");
+    expect(esTitle).not.toBe("footer.privacy");
     expect(esTitle).not.toBe(enTitle);
   });
 
   it("interpolates named parameters", () => {
-    const rendered = translateWithLocale("en", "organization.organizationSwitcherMore", {
-      remaining: 7,
+    const rendered = translateWithLocale("en", "tap.briefing.minutes", {
+      minutes: 7,
     });
     expect(rendered).toContain("7");
-    expect(rendered).not.toContain("{remaining}");
+    expect(rendered).not.toContain("{minutes}");
   });
 });

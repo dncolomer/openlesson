@@ -65,20 +65,10 @@ describe("Proof-of-Work API v3 path contract", () => {
     expect(en).not.toContain("create_flow");
     expect(en).not.toContain("/api/v3/flows");
     expect(en).not.toContain("/api/v3/{pow,eval,stash}");
-    const enMessages = JSON.parse(en) as {
-      dashboard: Record<string, string>;
-      integrationAccess: Record<string, string>;
-      workspaceIntegration: Record<string, string>;
-    };
-    expect(enMessages.dashboard.proofOfWorkApi).toBe("Protocol API");
-    expect(enMessages.dashboard.mcpDocsLink).toBe("Protocol API docs");
-    expect(enMessages.dashboard.mcpSkillLink).toBe("Protocol API skill.md");
-    expect(enMessages.dashboard.proofOfWorkApi).not.toMatch(/Proof-of-Work API/i);
-    expect(enMessages.dashboard.mcpDocsLink).not.toMatch(/Proof-of-Work API/i);
-    expect(enMessages.dashboard.proofOfWorkApiDesc).not.toMatch(/Proof-of-Work API/i);
-    expect(enMessages.dashboard.apiExperimentalDesc).not.toMatch(/Proof-of-Work API/i);
-    expect(enMessages.integrationAccess.skillDescription).not.toMatch(/Proof-of-Work API/i);
-    expect(publicDocInstructsHeadlessPowLoop(enMessages.dashboard.mcpWorkflowSteps)).toBe(false);
+    const enMessages = JSON.parse(en) as Record<string, unknown>;
+    expect(enMessages.dashboard).toBeUndefined();
+    expect(enMessages.organization).toBeUndefined();
+    expect(enMessages.integrationAccess).toBeUndefined();
 
     expect(existsSync(join(ROOT, "components/dashboard/dashboard-integrations-tab.tsx"))).toBe(
       false,

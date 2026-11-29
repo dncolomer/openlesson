@@ -73,12 +73,12 @@ describe("UI i18n surface keys resolve in en.json", () => {
     expect(missing, `Missing en strings:\n${missing.join("\n")}`).toEqual([]);
   });
 
-  it("new keys exist on every locale file (parity for filled surface holes)", () => {
+  it("core keys exist on every locale file", () => {
     const required = [
-      "nav.signIn",
-      "dashboard.noApiKeysYet",
-      "organization.organizationId",
-      "organization.copyId",
+      "common.loading",
+      "nav.brandName",
+      "footer.privacy",
+      "whiteboard.submitToHelios",
     ];
     const localeFiles = fs
       .readdirSync(path.join(ROOT, "messages"))

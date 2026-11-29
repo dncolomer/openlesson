@@ -15,7 +15,7 @@ export type DigitalCanvasBatchedAction = (typeof DIGITAL_CANVAS_BATCHED_ACTIONS)
 export const DIGITAL_CANVAS_POW_MODEL_V1: PowModelDefinition = {
   id: DIGITAL_CANVAS_POW_MODEL_ID,
   interfaceKind: "digital-canvas",
-  name: "Digital Canvas PoW Model",
+  name: "Digital Canvas Model",
   version: 1,
   summary:
     "Defines every event recorded during an Uncertain Systems whiteboard verification session, including canvas edits, viewport navigation, clipboard and undo/redo history, keystroke timing cadence, focus and tab visibility, speech transcripts when audio is enabled, idle heartbeats, and session chat and completion transcripts.",

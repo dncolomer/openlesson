@@ -43,9 +43,13 @@ import type { SessionPolicyRecord } from "@/lib/session-policy-store";
 import {
   appendSessionPowLog,
   isSessionDeveloperModeShortcut,
+  mergeSessionPowLogCounts,
   sessionPowLogEntriesFromCanvas,
+  subscribeSessionPowHudEvents,
   type SessionPowLogEntry,
+  type SessionPowLogInputEvent,
 } from "@/lib/session-pow-log";
+import { DEFAULT_POW_MODEL_ID, type PowModelId } from "@/lib/pow-models";
 import { SessionCommandBridgeProvider } from "@/components/session-view/session-command-bridge";
 import type { SessionMarkMode, SessionMarkState } from "@/lib/session-marks";
 
@@ -89,7 +93,7 @@ const CanvasReadyContext = createContext(false);
 const BranchSlotContext = createContext<SessionBranchSlot | null>(null);
 const BranchPublishContext = createContext<Dispatch<SetStateAction<SessionBranchSlot>> | null>(null);
 const ProofPublishContext = createContext<
-  ((events: readonly { toolAction?: unknown; metadata?: unknown }[]) => void) | null
+  ((events: readonly SessionPowLogInputEvent[]) => void) | null
 >(null);
 const PreparePublishContext = createContext<((body: Record<string, unknown> | null) => void) | null>(null);
 const InferenceContext = createContext<readonly SessionPolicyInference[]>([]);
@@ -98,15 +102,20 @@ const RestoreContext = createContext<((record: SessionPolicyRecord) => void) | n
 
 export type SessionDeveloperHud = {
   enabled: boolean;
+  modelId: PowModelId;
   entries: readonly SessionPowLogEntry[];
+  counts: Readonly<Record<string, number>>;
   toggle: () => void;
 };
 
 const EMPTY_POW_LOG: readonly SessionPowLogEntry[] = [];
+const EMPTY_POW_COUNTS: Readonly<Record<string, number>> = {};
 function toggleDeveloperNowhere() {}
 const IDLE_DEVELOPER_HUD: SessionDeveloperHud = {
   enabled: false,
+  modelId: DEFAULT_POW_MODEL_ID,
   entries: EMPTY_POW_LOG,
+  counts: EMPTY_POW_COUNTS,
   toggle: toggleDeveloperNowhere,
 };
 const DeveloperHudContext = createContext<SessionDeveloperHud | null>(null);
@@ -128,7 +137,7 @@ function publishRevealNowhere(_next: SessionFieldReveal | null) {}
 function publishNowhere(_state: SessionMarkState) {}
 function publishDraftNowhere(_draft: SessionMarkDraft | null) {}
 function publishBranchNowhere(_slot: SetStateAction<SessionBranchSlot>) {}
-function publishProofNowhere(_events: readonly { toolAction?: unknown; metadata?: unknown }[]) {}
+function publishProofNowhere(_events: readonly SessionPowLogInputEvent[]) {}
 function publishPrepareNowhere(_body: Record<string, unknown> | null) {}
 function restoreNowhere(_record: SessionPolicyRecord) {}
 
@@ -151,6 +160,7 @@ export function SessionPolicyProvider({ children }: { children: ReactNode }) {
   const [proofVersion, setProofVersion] = useState(0);
   const [developerMode, setDeveloperMode] = useState(false);
   const [powLog, setPowLog] = useState<readonly SessionPowLogEntry[]>([]);
+  const [powCounts, setPowCounts] = useState<Readonly<Record<string, number>>>(EMPTY_POW_COUNTS);
   const powLogIdRef = useRef(0);
   const publishReveal = useCallback((next: SessionFieldReveal | null) => {
     setFieldReveal(next ?? EMPTY_FIELD_REVEAL);
@@ -194,23 +204,29 @@ export function SessionPolicyProvider({ children }: { children: ReactNode }) {
     }
     setSuggestion(null);
   }, []);
-  const publishProof = useCallback((events: readonly { toolAction?: unknown; metadata?: unknown }[]) => {
-    const mapped = sessionPolicyProofFromCanvas(events);
-    if (!mapped.length) return;
-    const pending = proofRef.current.concat(mapped);
-    proofRef.current = pending.length > 200 ? pending.slice(-200) : pending;
+  const recordHudEvents = useCallback((events: readonly SessionPowLogInputEvent[]) => {
     const logged = sessionPowLogEntriesFromCanvas(events, {
       fromId: powLogIdRef.current,
+      modelId: DEFAULT_POW_MODEL_ID,
     });
     powLogIdRef.current = logged.nextId;
     if (logged.entries.length) {
       setPowLog((current) => appendSessionPowLog(current, logged.entries));
+      setPowCounts((current) => mergeSessionPowLogCounts(current, logged.entries));
     }
-    setProofVersion((version) => version + 1);
   }, []);
+  const publishProof = useCallback((events: readonly SessionPowLogInputEvent[]) => {
+    recordHudEvents(events);
+    const mapped = sessionPolicyProofFromCanvas(events);
+    if (!mapped.length) return;
+    const pending = proofRef.current.concat(mapped);
+    proofRef.current = pending.length > 200 ? pending.slice(-200) : pending;
+    setProofVersion((version) => version + 1);
+  }, [recordHudEvents]);
   const toggleDeveloperMode = useCallback(() => {
     setDeveloperMode((on) => !on);
   }, []);
+  useEffect(() => subscribeSessionPowHudEvents(recordHudEvents), [recordHudEvents]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isSessionDeveloperModeShortcut(event)) return;
@@ -224,10 +240,12 @@ export function SessionPolicyProvider({ children }: { children: ReactNode }) {
   const developerHud = useMemo<SessionDeveloperHud>(
     () => ({
       enabled: developerMode,
+      modelId: DEFAULT_POW_MODEL_ID,
       entries: powLog,
+      counts: powCounts,
       toggle: toggleDeveloperMode,
     }),
-    [developerMode, powLog, toggleDeveloperMode],
+    [developerMode, powCounts, powLog, toggleDeveloperMode],
   );
   const publishPrepare = useCallback((body: Record<string, unknown> | null) => {
     prepareRef.current = body;
@@ -487,7 +505,7 @@ export function usePublishSessionBranchSlot(): Dispatch<SetStateAction<SessionBr
 
 /** No-op outside the provider. Drawing and commands on every field flow land here. */
 export function usePublishSessionProof(): (
-  events: readonly { toolAction?: unknown; metadata?: unknown }[],
+  events: readonly SessionPowLogInputEvent[],
 ) => void {
   return useContext(ProofPublishContext) ?? publishProofNowhere;
 }

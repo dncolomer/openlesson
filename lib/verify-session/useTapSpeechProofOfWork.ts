@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TAP_SPEECH_SEGMENT_GAP_MS } from "@/lib/verify-session/verify-session-speech-pow";
 import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 import { TAP_POW_API_PATHS } from "@/lib/session-pow-api-paths";
+import { emitSessionPowHudEvents } from "@/lib/session-pow-log";
 import { postTutoringSpeech } from "@/lib/tutoring-client";
 
 export function useTapSpeechProofOfWork(
@@ -84,6 +85,18 @@ export function useTapSpeechProofOfWork(
               `[tap-speech-pow] Speech PoW upload failed (${posted.status}) for speech_${current.event}`,
             );
           } else {
+            emitSessionPowHudEvents([
+              {
+                toolName: "speech-segment",
+                toolAction: current.event === "start" ? "speech_start" : "speech_stop",
+                metadata: {
+                  event: current.event,
+                  ...(typeof current.segmentDurationMs === "number"
+                    ? { segment_duration_ms: current.segmentDurationMs }
+                    : {}),
+                },
+              },
+            ]);
             onInterruptionRef.current?.(null);
           }
           if (pendingEventRef.current) {

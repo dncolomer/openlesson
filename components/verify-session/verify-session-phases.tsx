@@ -7,6 +7,7 @@ import { WorkCanvas } from "@/components/ExcalidrawCanvas";
 import { SessionBranchFieldBoundary } from "@/components/session-view/session-branch-prepare";
 import { SessionGuidePanel } from "@/components/session-view/session-guide-panel";
 import { SessionPolicyBridge, type SessionPolicySnapshot } from "@/components/session-view/session-policy-context";
+import { emitSessionPowHudEvents } from "@/lib/session-pow-log";
 import { ThoughtMemoryPanel } from "@/components/thought-ui/ThoughtMemoryPanel";
 import { ThoughtEditPanel } from "@/components/thought-ui/ThoughtEditPanel";
 import {
@@ -563,6 +564,16 @@ export function TapScorePhases(props: {
         sceneRef.current,
         stats,
       );
+      emitSessionPowHudEvents([
+        {
+          toolName: "canvas",
+          toolAction: "canvas_document",
+          metadata: {
+            action_count: stats.actionCount,
+            every_actions: stats.everyActions,
+          },
+        },
+      ]);
       void uploadTapWorkCanvasPow({
         sessionId,
         privateToken,

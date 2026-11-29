@@ -33,6 +33,7 @@ import {
 } from "@/lib/work-canvas/work-canvas";
 import { parseTapXaiCanvasTurn, serializeTapWorkCanvasScene } from "@/lib/verify-session/verify-session-canvas";
 import type { SessionPolicySnapshot } from "@/components/session-view/session-policy-context";
+import { emitSessionPowHudEvents } from "@/lib/session-pow-log";
 import { loadSessionBranchField, sessionClockMayStart } from "@/lib/session-branch-field-load";
 import { verificationFieldPrepareInput } from "@/lib/session-branch-prepare";
 import { localVerificationOpening } from "@/lib/protocols/verification-flow";
@@ -275,6 +276,7 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(errorMessageFromBody(payload, "Could not get Verify response"));
+      emitSessionPowHudEvents([{ toolName: "session-chat", toolAction: "chat_exchange" }]);
       const assistant: ChatMessage = { id: `a_${Date.now()}`, role: "assistant", content: payload.message, at: new Date().toISOString() };
       s.apply({ messages: (current) => [...current, assistant] });
     } catch (err) {
@@ -311,6 +313,7 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
       errorMessage: chat.errorMessage,
     });
     if (!chat.ok) throw new Error(asked.text || chat.errorMessage || "Could not get Verify response");
+    emitSessionPowHudEvents([{ toolName: "session-chat", toolAction: "chat_exchange" }]);
     const content = asked.text.trim() || String(chat.data.message || "").trim() || "No reply";
     const parsed = parseTapXaiCanvasTurn(asked.raw || content);
     return {
@@ -548,6 +551,18 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
             },
             s.kind,
           ).catch(() => {});
+          if (saveTranscript) {
+            emitSessionPowHudEvents([
+              {
+                toolName: "transcript",
+                toolAction: impure ? "complete_impure" : "complete",
+                metadata: {
+                  duration_seconds: elapsedSeconds,
+                  session_quality: impure ? "impure" : "pure",
+                },
+              },
+            ]);
+          }
         }
         await s.onLocalProof?.({
           prompt,

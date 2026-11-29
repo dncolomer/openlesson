@@ -5,6 +5,7 @@ import { TAP_IDLE_POW_INTERVAL_MS } from "@/lib/verify-session/verify-session-id
 import type { SessionPowContext } from "@/lib/session-pow-api-paths";
 import { ILE_POW_API_PATHS, TAP_POW_API_PATHS } from "@/lib/session-pow-api-paths";
 import { shouldSendIdleProofOfWork } from "@/lib/verify-session/verify-session-idle-gate";
+import { emitSessionPowHudEvents } from "@/lib/session-pow-log";
 import { postTutoringIdle } from "@/lib/tutoring-client";
 
 const IDLE_CHECK_MS = 5_000;
@@ -112,6 +113,16 @@ export function useTapIdleProofOfWork(
           console.warn(`[tap-idle-pow] Idle PoW upload failed (${posted.status})`);
           return;
         }
+        emitSessionPowHudEvents([
+          {
+            toolName: "tap-idle-heartbeat",
+            toolAction: "idle_heartbeat",
+            metadata: {
+              idle_duration_ms: idleDurationMs,
+              has_pending_transcription: hasPendingTranscription,
+            },
+          },
+        ]);
         onInterruptionRef.current?.(null);
       } catch (err) {
         console.warn("[tap-idle-pow] Idle PoW network error:", err);

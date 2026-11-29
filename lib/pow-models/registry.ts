@@ -1,5 +1,5 @@
 import { DIGITAL_CANVAS_POW_MODEL_ID, DIGITAL_CANVAS_POW_MODEL_V1 } from "./digital-canvas-v1";
-import type { PowModelDefinition, PowModelId } from "./types";
+import type { PowActionSpec, PowModelDefinition, PowModelId } from "./types";
 
 export const DEFAULT_POW_MODEL_ID: PowModelId = DIGITAL_CANVAS_POW_MODEL_ID;
 
@@ -23,6 +23,47 @@ export function resolvePowModelId(value: unknown): PowModelId {
 export function getPowModel(id?: string | null): PowModelDefinition {
   const resolved = resolvePowModelId(id);
   return POW_MODELS_REGISTRY[resolved];
+}
+
+export function powModelDisplayName(model: Pick<PowModelDefinition, "name" | "version">): string {
+  return `${model.name} v${model.version}`;
+}
+
+function normalizeToken(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+export function powActionToolActionVariants(spec: Pick<PowActionSpec, "toolAction">): string[] {
+  return spec.toolAction
+    .split("|")
+    .map((part) => normalizeToken(part))
+    .filter(Boolean);
+}
+
+export function findPowCatalogAction(
+  input: { toolName?: unknown; toolAction?: unknown },
+  model: PowModelDefinition = DIGITAL_CANVAS_POW_MODEL_V1,
+): PowActionSpec | null {
+  const toolAction = normalizeToken(input.toolAction);
+  if (!toolAction) return null;
+  const toolName = normalizeToken(input.toolName);
+
+  if (toolName) {
+    for (const spec of model.actions) {
+      if (normalizeToken(spec.toolName) !== toolName) continue;
+      if (powActionToolActionVariants(spec).includes(toolAction) || normalizeToken(spec.id) === toolAction) {
+        return spec;
+      }
+    }
+    return null;
+  }
+
+  for (const spec of model.actions) {
+    if (powActionToolActionVariants(spec).includes(toolAction) || normalizeToken(spec.id) === toolAction) {
+      return spec;
+    }
+  }
+  return null;
 }
 
 export function isPowActionBatched(

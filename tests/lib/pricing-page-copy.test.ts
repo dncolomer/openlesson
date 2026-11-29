@@ -43,7 +43,7 @@ describe("pricing page copy", () => {
     ]);
     expect(UNIFIED_PRICING_COPY.lead).toContain("Open source");
     expect(UNIFIED_PRICING_COPY.lead).toContain(
-      "Only the behavioral data the embeddings model needs is sent to our API.",
+      "Only the behavioral data the embeddings model needs is sent to our API, and it can be sent hashed for full privacy.",
     );
     expect(UNIFIED_PRICING_COPY.embeddingsHref).toBe(EMBEDDINGS_API_PATH);
     expect(UNIFIED_PRICING_COPY.githubHref).toBe(GITHUB_REPO_HREF);

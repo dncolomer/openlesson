@@ -27,7 +27,7 @@ export type PricingOffer = {
 export const UNIFIED_PRICING_COPY = {
   eyebrow: "PRICING",
   title: "Open source software. Paid embeddings.",
-  lead: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API.",
+  lead: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API, and it can be sent hashed for full privacy.",
   githubHref: GITHUB_REPO_HREF,
   githubCta: "GitHub",
   embeddingsHref: EMBEDDINGS_API_PATH,
@@ -40,7 +40,7 @@ export const UNIFIED_PRICING_COPY = {
       name: "On-prem / self-hosted",
       priceLabel: "Free",
       cadence: "open source",
-      body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API.",
+      body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API, and it can be sent hashed for full privacy.",
       cta: "GitHub",
       href: GITHUB_REPO_HREF,
     },

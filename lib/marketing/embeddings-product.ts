@@ -83,7 +83,7 @@ Content-Type: application/json
   privacy: {
     eyebrow: "PRIVACY",
     title: "Runs alongside on-prem deployments",
-    body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API.",
+    body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API, and it can be sent hashed for full privacy.",
   },
 
   pricing: {

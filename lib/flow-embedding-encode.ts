@@ -9,14 +9,18 @@ import {
   type FlowEmbeddingRaw,
   type FlowEmbeddingRecord,
 } from "@/lib/flow-embedding";
-import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
+import {
+  requestFlowcfgEmbeddings,
+  type RequestFlowcfgEmbeddingsOptions,
+} from "@/lib/flowcfg-embeddings-api";
 
 export async function encodeFlowRaw(
   rawInput: FlowEmbeddingRaw | unknown,
+  options?: RequestFlowcfgEmbeddingsOptions,
 ): Promise<FlowEmbeddingRecord> {
   const recovered = recoverFlowEmbeddingRaw(rawInput);
   if (!recovered) throw new Error("flowcfg embeddings: recoverable raw is required");
-  const encoded = await requestFlowcfgEmbeddings(recovered);
+  const encoded = await requestFlowcfgEmbeddings(recovered, options);
   return flowEmbeddingRecordFromHost({
     raw: recovered,
     embedding: encoded.embedding,

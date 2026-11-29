@@ -16,6 +16,7 @@ import {
   FLOW_EMBEDDING_MODEL_ID,
 } from "@/lib/flow-embedding";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
+import { resolveEmbeddingsBearerForPersist } from "@/lib/embeddings/org-keys";
 import {
   parseFlowEmbeddingChannelVectors,
   type FlowEmbeddingChannelVectors,
@@ -59,6 +60,7 @@ export type PersistFlowEmbeddingInput = {
   audioEnforced?: boolean;
   raw?: unknown;
   id?: string;
+  organizationId?: string | null;
 };
 
 type StoreGlobal = {
@@ -187,7 +189,12 @@ export async function persistCompletedFlowEmbedding(
         pow: input.pow,
         audioEnforced: input.audioEnforced,
       });
-  const encoded = await requestFlowcfgEmbeddings(raw);
+  const orgKey = await resolveEmbeddingsBearerForPersist({
+    organizationId: input.organizationId,
+    flowId: input.flowId,
+    ownerUserId: ownerUserId,
+  });
+  const encoded = await requestFlowcfgEmbeddings(raw, { apiKey: orgKey });
   const stored: StoredFlowEmbedding = {
     id: text(input.id) || makeId(),
     owner_user_id: ownerUserId,

@@ -8,7 +8,6 @@ import {
   UNSYS_STANDARD_SHARE_DESCRIPTION,
   unsysRootHtmlMetadata,
 } from "@/lib/og/standard";
-import { InsufficientCreditsIceHost } from "@/components/credits/InsufficientCreditsIceHost";
 import "./globals.css";
 
 const standardSocial = standardShareSocialMetadata({
@@ -127,7 +126,6 @@ export default function RootLayout({
         </a>
         <I18nProvider>
           <div id="main-content">{children}</div>
-          <InsufficientCreditsIceHost />
         </I18nProvider>
         <Analytics />
         <SpeedInsights />

@@ -6,13 +6,20 @@ import { connectTarget } from "./db-connection.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 
-function listMigrations() {
-  const dir = path.join(root, "supabase/migrations");
+function listSqlVersions(dir) {
   return fs
     .readdirSync(dir)
     .filter((name) => name.endsWith(".sql"))
     .map((name) => name.replace(/\.sql$/, ""))
     .sort();
+}
+
+function listMigrations() {
+  return listSqlVersions(path.join(root, "supabase/migrations"));
+}
+
+function listUpgrades() {
+  return listSqlVersions(path.join(root, "supabase/upgrade"));
 }
 
 async function ensureTrackingTable(client) {
@@ -99,6 +106,23 @@ async function main() {
         await client.query("ROLLBACK");
         throw error;
       }
+    }
+
+    applied = await getAppliedVersions(client);
+    for (const version of listUpgrades()) {
+      if (applied.has(version)) {
+        console.log(`Skip upgrade ${version} (already applied)`);
+        continue;
+      }
+      const sql = fs.readFileSync(
+        path.join(root, "supabase/upgrade", `${version}.sql`),
+        "utf8"
+      );
+      console.log(`Applying upgrade ${version}...`);
+      // Upgrade files wrap their own BEGIN/COMMIT.
+      await client.query(sql);
+      await recordMigration(client, version);
+      console.log(`Applied upgrade ${version}`);
     }
 
     const final = await client.query(

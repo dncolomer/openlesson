@@ -35,6 +35,7 @@
     "db:build-baseline": "node scripts/build-baseline-migration.mjs",
     "db:migrate": "node scripts/apply-migrations.mjs",
     "db:migrate:staging": "node scripts/apply-migrations.mjs --staging",
+    "org:provision": "node scripts/provision-org.mjs",
     "db:check-drift": "node scripts/check-migration-drift.mjs",
     "db:check-drift:staging": "node scripts/check-migration-drift.mjs --staging",
     "db:verify-rls": "node scripts/verify-rls-policies.mjs",

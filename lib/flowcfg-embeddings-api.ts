@@ -47,12 +47,18 @@ function embedRequestBody(raw: FlowEmbeddingRaw) {
   };
 }
 
+export type RequestFlowcfgEmbeddingsOptions = {
+  /** Org `emb_` key when present. Falls back to `FLOWCFG_EMBEDDINGS_API_KEY`. */
+  apiKey?: string | null;
+};
+
 export async function requestFlowcfgEmbeddings(
   rawInput: FlowEmbeddingRaw | unknown,
+  options?: RequestFlowcfgEmbeddingsOptions,
 ): Promise<FlowcfgEmbeddingsResult> {
   const raw = asRaw(rawInput);
   const origin = baseUrl();
-  const key = apiKey();
+  const key = String(options?.apiKey || "").trim() || apiKey();
   if (!origin || !key) {
     throw new Error("FLOWCFG_EMBEDDINGS_BASE_URL and FLOWCFG_EMBEDDINGS_API_KEY are required");
   }

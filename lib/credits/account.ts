@@ -1,12 +1,10 @@
 /**
  * Credit account operations over a CreditStore.
- * Session-start paths call debitFlowSessionCredits / startBillableFlowSession
- * before persisting a session.
+ * Session starts no longer debit. Ledger helpers remain until the Usage tab is removed.
  */
 
 import type { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { jsonError } from "@/lib/api-error-envelope";
 import { orgLlmIsXai } from "@/lib/organization/org-backends";
 import {
   GUEST_CREDIT_GRANT,
@@ -190,8 +188,8 @@ export async function refundFlowSessionCredits(
 }
 
 /**
- * Representative session-start path: debit first; persist only after a successful debit.
- * If persist throws, credits are refunded and the error rethrown.
+ * Session start no longer meters credits. Persist immediately.
+ * Ledger helpers (`debitFlowSessionCredits`) remain for leftover Usage UI until that tab is removed.
  */
 export async function startBillableFlowSession<T>(
   store: CreditStore,
@@ -208,35 +206,15 @@ export async function startBillableFlowSession<T>(
       reason: string;
     }
 > {
-  const charge = await debitFlowSessionCredits(store, input);
-  if (!charge.ok) {
-    return {
-      ok: false,
-      code: "insufficient_credits",
-      billedUserId: charge.billedUserId,
-      balance: charge.balance,
-      amount: charge.amount,
-      reason: charge.reason,
-    };
-  }
-  try {
-    const value = await persist();
-    return {
-      ok: true,
-      value,
-      billedUserId: charge.billedUserId,
-      balanceAfter: charge.balanceAfter,
-    };
-  } catch (error) {
-    if (!charge.skipped && charge.entry) {
-      await refundFlowSessionCredits(
-        store,
-        charge.billedUserId,
-        charge.entry.amount < 0 ? -charge.entry.amount : undefined,
-      );
-    }
-    throw error;
-  }
+  const billedUserId = billedUserIdForSession(input);
+  const snapshot = await store.load(billedUserId);
+  const value = await persist();
+  return {
+    ok: true,
+    value,
+    billedUserId,
+    balanceAfter: snapshot.balance,
+  };
 }
 
 export async function loadCreditSummary(store: CreditStore, userId: string) {
@@ -295,38 +273,16 @@ export async function resolveLlmIsXaiForUser(
   return orgLlmIsXai(org);
 }
 
-async function chargeInputWithOrgLlm(
-  client: SupabaseClient,
-  input: FlowSessionChargeInput,
-): Promise<FlowSessionChargeInput> {
-  if (typeof input.llmIsXai === "boolean") return input;
-  const billedUserId = billedUserIdForSession(input);
-  const llmIsXai = await resolveLlmIsXaiForUser(client, billedUserId);
-  return { ...input, llmIsXai };
-}
-
 export async function rejectIfInsufficientSessionCredits(
-  client: SupabaseClient,
-  input: FlowSessionChargeInput,
+  _client: SupabaseClient,
+  _input: FlowSessionChargeInput,
 ): Promise<NextResponse | null> {
-  const store = creditStoreFromClient(client);
-  const charge = await debitFlowSessionCredits(store, await chargeInputWithOrgLlm(client, input));
-  if (charge.ok) return null;
-  return jsonError(402, charge.reason, "insufficient_credits", {
-    balance: charge.balance,
-    cost: charge.amount,
-    billedUserId: charge.billedUserId,
-    renew_url: "/pricing",
-  });
+  return null;
 }
 
 export async function chargeFlowSessionOrThrow(
-  client: SupabaseClient,
-  input: FlowSessionChargeInput,
+  _client: SupabaseClient,
+  _input: FlowSessionChargeInput,
 ): Promise<void> {
-  const store = creditStoreFromClient(client);
-  const charge = await debitFlowSessionCredits(store, await chargeInputWithOrgLlm(client, input));
-  if (!charge.ok) {
-    throw new InsufficientCreditsError(charge.balance, charge.amount);
-  }
+  return;
 }

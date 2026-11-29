@@ -9,6 +9,7 @@ const EXPECTED_TABLES: readonly PublicTableName[] = [
   "agent_api_keys",
   "credit_ledger",
   "embedding_models",
+  "embeddings_api_keys",
   "flow_links",
   "knowledge_regions",
   "lti_context_regions",
@@ -41,7 +42,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(entries).toEqual(["20261128120000_baseline.sql"]);
   });
 
-  it("baseline defines all 25 active tables, 4 active functions, 2 storage buckets, and no dropped legacy tables/columns", () => {
+  it("baseline defines all 26 active tables, 4 active functions, 2 storage buckets, and no dropped legacy tables/columns", () => {
     const sql = readFileSync(
       join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
       "utf8",
@@ -99,5 +100,23 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(sql).toContain("DROP COLUMN IF EXISTS probes");
     expect(sql).toContain("DROP COLUMN IF EXISTS planning_prompt");
     expect(sql).toContain("DROP EXTENSION IF EXISTS vector;");
+  });
+
+  it("ships an idempotent upgrade that adds embeddings_api_keys for existing databases", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261129120000_embeddings_api_keys.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.embeddings_api_keys");
+    expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("CREATE TABLE public.embeddings_api_keys (");
   });
 });

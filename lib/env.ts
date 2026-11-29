@@ -22,6 +22,8 @@ const serverEnvSchema = z.object({
   OPENROUTER_JOB_MAX_USD: optionalNonEmpty,
   REGION_SIM_AI_USE: optionalNonEmpty,
   CRON_SECRET: optionalNonEmpty,
+  EMBEDDINGS_INTERNAL_SECRET: optionalNonEmpty,
+  OPERATOR_SECRET: optionalNonEmpty,
   ORG_SECRETS_ENCRYPTION_KEY: optionalNonEmpty,
   MCP_OAUTH_SECRET: optionalNonEmpty,
   LTI_COOKIE_SECRET: optionalNonEmpty,

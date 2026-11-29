@@ -276,6 +276,34 @@ COMMENT ON TABLE public.embedding_models IS 'Versioned embedding families. Vecto
 
 
 --
+-- Name: embeddings_api_keys; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.embeddings_api_keys (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    key_hash text NOT NULL,
+    key_prefix text DEFAULT 'emb_'::text NOT NULL,
+    last_four text NOT NULL,
+    key_ciphertext text NOT NULL,
+    monthly_limit integer DEFAULT 100000 NOT NULL,
+    period_start timestamp with time zone DEFAULT now() NOT NULL,
+    period_used integer DEFAULT 0 NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT embeddings_api_keys_monthly_limit_check CHECK ((monthly_limit >= 0)),
+    CONSTRAINT embeddings_api_keys_period_used_check CHECK ((period_used >= 0))
+);
+
+
+--
+-- Name: TABLE embeddings_api_keys; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.embeddings_api_keys IS 'Org Path embeddings keys (emb_). Hash + sealed plaintext. Monthly usage cap. Service-role only.';
+
+
+--
 -- Name: flow_links; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1061,6 +1089,22 @@ ALTER TABLE ONLY public.embedding_models
 
 
 --
+-- Name: embeddings_api_keys embeddings_api_keys_key_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.embeddings_api_keys
+    ADD CONSTRAINT embeddings_api_keys_key_hash_key UNIQUE (key_hash);
+
+
+--
+-- Name: embeddings_api_keys embeddings_api_keys_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.embeddings_api_keys
+    ADD CONSTRAINT embeddings_api_keys_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: flow_links flow_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1368,6 +1412,20 @@ CREATE INDEX idx_agent_api_keys_org ON public.agent_api_keys USING btree (organi
 --
 
 CREATE INDEX idx_agent_api_keys_user_id ON public.agent_api_keys USING btree (user_id);
+
+
+--
+-- Name: idx_embeddings_api_keys_key_hash; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_embeddings_api_keys_key_hash ON public.embeddings_api_keys USING btree (key_hash);
+
+
+--
+-- Name: idx_embeddings_api_keys_org; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_embeddings_api_keys_org ON public.embeddings_api_keys USING btree (organization_id);
 
 
 --
@@ -1728,6 +1786,14 @@ ALTER TABLE ONLY public.agent_api_keys
 
 ALTER TABLE ONLY public.agent_api_keys
     ADD CONSTRAINT agent_api_keys_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: embeddings_api_keys embeddings_api_keys_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.embeddings_api_keys
+    ADD CONSTRAINT embeddings_api_keys_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -2425,6 +2491,12 @@ ALTER TABLE public.agent_api_keys ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.credit_ledger ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: embeddings_api_keys; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.embeddings_api_keys ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: flow_links; Type: ROW SECURITY; Schema: public; Owner: -

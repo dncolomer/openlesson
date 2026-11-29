@@ -69,10 +69,8 @@ describe("insufficient credits ice screen", () => {
     expect(signedIn).not.toContain("data-insufficient-credits-register");
   });
 
-  it("installs the ice host on every page and intercepts 402 fetches", () => {
-    expect(read("app/layout.tsx")).toContain("InsufficientCreditsIceHost");
-    const host = read("components/credits/InsufficientCreditsIceHost.tsx");
-    expect(host).toContain("installInsufficientCreditsFetchGuard");
+  it("does not mount the ice host on every page", () => {
+    expect(read("app/layout.tsx")).not.toContain("InsufficientCreditsIceHost");
     expect(read("lib/credits/insufficient.ts")).toContain("window.fetch");
     expect(read("lib/credits/insufficient.ts")).toContain("res.status === 402");
     expect(read("lib/credits/insufficient.ts")).toContain("isBrowserNetworkFetchError");

@@ -70,9 +70,8 @@ describe("starter grant on free signup", () => {
 
 describe("flow session debit", () => {
   it.each(FLOW_SESSION_KINDS)(
-    "%s start deducts flowSessionCreditCost and persists a lower balance",
+    "%s start persists without deducting credits",
     async (flowKind) => {
-      const cost = flowSessionCreditCost(flowKind);
       const store = createMemoryCreditStore({ runner: STARTER_CREDIT_GRANT });
       let created = false;
       const result = await startBillableFlowSession(
@@ -87,35 +86,28 @@ describe("flow session debit", () => {
       if (!result.ok) return;
       expect(created).toBe(true);
       expect(result.value).toEqual({ sessionId: `${flowKind}-1` });
-      expect(result.balanceAfter).toBe(STARTER_CREDIT_GRANT - cost);
+      expect(result.balanceAfter).toBe(STARTER_CREDIT_GRANT);
       const summary = await loadCreditSummary(store, "runner");
-      expect(summary.balance).toBe(STARTER_CREDIT_GRANT - cost);
-      expect(summary.debits).toHaveLength(1);
-      expect(summary.debits[0]?.flowKind).toBe(flowKind);
-      expect(Math.abs(summary.debits[0]?.amount ?? 0)).toBe(cost);
+      expect(summary.balance).toBe(STARTER_CREDIT_GRANT);
+      expect(summary.debits).toHaveLength(0);
     },
   );
 
-  it("rejects an insufficient start and does not create a billable session", async () => {
-    const cost = flowSessionCreditCost("learn");
-    const store = createMemoryCreditStore({ broke: cost - 1 });
+  it("starts a session at a zero balance", async () => {
+    const store = createMemoryCreditStore({ broke: 0 });
     let created = false;
     const result = await startBillableFlowSession(
       store,
       { runnerUserId: "broke", ownerUserId: "broke", flowKind: "learn" },
       async () => {
         created = true;
-        return { sessionId: "should-not-exist" };
+        return { sessionId: "zero-balance" };
       },
     );
-    expect(result.ok).toBe(false);
-    expect(created).toBe(false);
-    if (result.ok) return;
-    expect(result.code).toBe("insufficient_credits");
-    expect(result.balance).toBe(cost - 1);
-    expect(result.amount).toBe(cost);
+    expect(result.ok).toBe(true);
+    expect(created).toBe(true);
     const summary = await loadCreditSummary(store, "broke");
-    expect(summary.balance).toBe(cost - 1);
+    expect(summary.balance).toBe(0);
     expect(summary.debits).toHaveLength(0);
   });
 
@@ -190,7 +182,7 @@ describe("guest vs signed-in billed account", () => {
     expect((await store.load("runner-1")).balance).toBe(STARTER_CREDIT_GRANT);
   });
 
-  it("bills the signed-in runner when they have an account", async () => {
+  it("does not bill the signed-in runner on session start", async () => {
     expect(
       billedUserIdForSession({ runnerUserId: "runner-1", ownerUserId: "owner-1" }),
     ).toBe("runner-1");
@@ -204,29 +196,19 @@ describe("guest vs signed-in billed account", () => {
       async () => ({ sessionId: "shared-verify" }),
     );
     expect(result.ok).toBe(true);
-    expect((await store.load("runner-1")).balance).toBe(
-      STARTER_CREDIT_GRANT - flowSessionCreditCost("verify"),
-    );
+    expect((await store.load("runner-1")).balance).toBe(STARTER_CREDIT_GRANT);
     expect((await store.load("owner-1")).balance).toBe(STARTER_CREDIT_GRANT);
   });
 });
 
-describe("session-start routes debit shipped credits", () => {
-  it("wires verification starts onto the debit helper", () => {
+describe("session-start routes skip credits", () => {
+  it("claim helper does not charge the ledger", () => {
     const root = join(__dirname, "../..");
-    const files = [
-      "lib/protocols/verification-flow-repository.ts",
-    ];
-    for (const rel of files) {
-      const src = readFileSync(join(root, rel), "utf8");
-      expect(src).toMatch(/rejectIfInsufficientSessionCredits|debitClaimedFlowSession/);
-    }
+    const src = readFileSync(join(root, "lib/protocols/verification-flow-repository.ts"), "utf8");
+    expect(src).toContain("debitClaimedFlowSession");
     const startFlow = readFileSync(join(root, "lib/credits/claim-charge.ts"), "utf8");
-    expect(startFlow).toContain("chargeFlowSessionOrThrow");
-    const supabaseStore = readFileSync(join(root, "lib/credits/supabase-store.ts"), "utf8");
-    expect(supabaseStore).toContain("credit_balance, is_admin");
-    expect(supabaseStore).toContain("isUnmeteredCreditsProfile");
-    expect(supabaseStore).toContain("skipped: true");
+    expect(startFlow).not.toContain("chargeFlowSessionOrThrow");
+    expect(startFlow).toContain("Do not write credit_ledger");
   });
 });
 
@@ -259,34 +241,18 @@ describe("xAI session credit discount", () => {
     expect((await otherStore.load("runner")).balance).toBe(STARTER_CREDIT_GRANT - otherCost);
   });
 
-  it("refunds the charged amount when persist fails for xAI and non-xAI", async () => {
-    const xaiCost = flowSessionCreditCost("learn", { llmIsXai: true });
-    const otherCost = flowSessionCreditCost("learn", { llmIsXai: false });
-    expect(otherCost).toBeGreaterThan(xaiCost);
-
-    const xaiStore = createMemoryCreditStore({ runner: STARTER_CREDIT_GRANT });
+  it("does not touch the ledger when persist fails", async () => {
+    const store = createMemoryCreditStore({ runner: STARTER_CREDIT_GRANT });
     await expect(
       startBillableFlowSession(
-        xaiStore,
+        store,
         { runnerUserId: "runner", ownerUserId: "runner", flowKind: "learn", llmIsXai: true },
         async () => {
           throw new Error("persist failed");
         },
       ),
     ).rejects.toThrow("persist failed");
-    expect((await xaiStore.load("runner")).balance).toBe(STARTER_CREDIT_GRANT);
-
-    const otherStore = createMemoryCreditStore({ runner: STARTER_CREDIT_GRANT });
-    await expect(
-      startBillableFlowSession(
-        otherStore,
-        { runnerUserId: "runner", ownerUserId: "runner", flowKind: "learn", llmIsXai: false },
-        async () => {
-          throw new Error("persist failed");
-        },
-      ),
-    ).rejects.toThrow("persist failed");
-    expect((await otherStore.load("runner")).balance).toBe(STARTER_CREDIT_GRANT);
+    expect((await store.load("runner")).balance).toBe(STARTER_CREDIT_GRANT);
   });
 
   it("refundFlowSessionCredits without an amount refunds the last session debit", async () => {

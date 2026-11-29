@@ -1,6 +1,6 @@
 /**
  * Auto-generated TypeScript schema types for the verification-only public schema
- * (25 tables, 5 functions) matching supabase/migrations/20261128120000_baseline.sql.
+ * (26 tables, 5 functions) matching supabase/migrations/20261128120000_baseline.sql.
  *
  * Regenerate against a linked Supabase project with: npm run db:types
  */
@@ -126,6 +126,48 @@ export type Database = {
           version?: string;
           algorithm_id?: string;
           dim?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      embeddings_api_keys: {
+        Row: {
+          id: string;
+          organization_id: string;
+          key_hash: string;
+          key_prefix: string;
+          last_four: string;
+          key_ciphertext: string;
+          monthly_limit: number;
+          period_start: string;
+          period_used: number;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          key_hash: string;
+          key_prefix?: string;
+          last_four: string;
+          key_ciphertext: string;
+          monthly_limit?: number;
+          period_start?: string;
+          period_used?: number;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          key_hash?: string;
+          key_prefix?: string;
+          last_four?: string;
+          key_ciphertext?: string;
+          monthly_limit?: number;
+          period_start?: string;
+          period_used?: number;
+          is_active?: boolean;
           created_at?: string;
         };
         Relationships: [];

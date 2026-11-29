@@ -316,10 +316,8 @@ describe("policy score against the prepared tree", () => {
     const results = read("app/api/verification-flow/public/[token]/results/route.ts");
 
     const verificationFinish = verificationEnd.slice(verificationEnd.indexOf("async function endSession"));
-    expect(verificationFinish.indexOf("postWorkspaceFlowEmbedding")).toBeLessThan(
-      verificationFinish.indexOf("postTutoringSessionComplete"),
-    );
-    expect(verificationFinish).toContain('flowKind: "verify"');
+    expect(verificationFinish).toContain("postTutoringSessionComplete");
+    expect(verificationFinish).toContain("onLocalProof");
     expect(verificationFinish).toContain('if (s.kind === "verify") {');
     expect(verificationFinish.indexOf('if (s.kind === "verify") {')).toBeLessThan(
       verificationFinish.indexOf("getIlePostSessionPath"),

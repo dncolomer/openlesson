@@ -62,6 +62,8 @@ export async function POST(
     raw,
     audioEnforced: flow.enforcedChannels.audio,
   });
+  const { maybePostLtiUnsysGrades } = await import("@/lib/lti/maybe-post-grades");
+  await maybePostLtiUnsysGrades({ stored });
   const saved = await addPublicFlowResult({
     token,
     identity: String(body.identity || ""),

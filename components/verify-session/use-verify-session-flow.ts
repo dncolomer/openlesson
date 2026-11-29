@@ -32,7 +32,6 @@ import {
   type IleWorkCanvasSkeleton,
 } from "@/lib/work-canvas/work-canvas";
 import { parseTapXaiCanvasTurn, serializeTapWorkCanvasScene } from "@/lib/verify-session/verify-session-canvas";
-import { postWorkspaceFlowEmbedding } from "@/lib/flow-embedding-client";
 import type { SessionPolicySnapshot } from "@/components/session-view/session-policy-context";
 import { loadSessionBranchField, sessionClockMayStart } from "@/lib/session-branch-field-load";
 import { verificationFieldPrepareInput } from "@/lib/session-branch-prepare";
@@ -67,6 +66,8 @@ export type TapScoreSession = {
   workCanvasSceneRef: MutableRefObject<TapWorkCanvasScene | null>;
   /** Skip tutoring start/complete and open the canvas from the pooled question. Canvas asks still call xAI. */
   localOpening?: boolean;
+  /** Final session transcript PoW is saved only when audio/voice is on for the run. */
+  audioEnforced?: boolean;
   localQuestionIdRef?: MutableRefObject<string | null>;
   onLocalProof?: (input: {
     prompt: string;
@@ -516,32 +517,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
     s.tapThoughtSpeech.pauseLiveSpeech();
     const snapshot = s.policyRef?.current;
     const policy = snapshot?.model ? { model: snapshot.model, sequence: snapshot.sequence } : null;
-    if (s.kind === "verify" && policy && !s.localOpening) {
-      const prompt = s.messages
-        .map((message) => String(message.content || "").trim())
-        .filter(Boolean)
-        .join("\n\n");
-      await postWorkspaceFlowEmbedding({
-        flowKind: "verify",
-        runId: s.tapSessionIdRef.current || s.sessionId || null,
-        source: "runner",
-        model: policy.model,
-        sequence: policy.sequence,
-        pow: [
-          { type: "speech", tool_name: "runner", timestamp_ms: 1, payload: prompt },
-          ...policy.sequence.map((action, index) => ({
-            type: "tool" as const,
-            tool_name: "session_policy",
-            tool_action: action,
-            timestamp_ms: index + 2,
-          })),
-        ],
-        sessionId: s.sessionId,
-        privateToken: s.privateToken,
-        tapSessionId: s.tapSessionIdRef.current,
-        entryQueryParams: s.entryQueryParamsRef.current,
-      });
-    }
     if (s.localOpening) {
       try {
         const prompt = s.messages
@@ -550,22 +525,22 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
           .join("\n\n");
         if (s.tapSessionIdRef.current && s.privateToken) {
           const elapsedSeconds = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0;
-          const transcript = s.messages.map((message) => ({
-            role: message.role,
-            text: message.content,
-            at: message.at,
-          }));
-          const safeTranscript =
-            transcript.length > 0
-              ? transcript
-              : [{ role: "assistant", text: "Verify session", at: new Date().toISOString() }];
+          const saveTranscript = s.audioEnforced === true;
+          const transcript = saveTranscript
+            ? s.messages.map((message) => ({
+                role: message.role,
+                text: message.content,
+                at: message.at,
+              }))
+            : [];
           await postTutoringSessionComplete(
             {
               sessionId: s.sessionId,
               privateToken: s.privateToken,
               entryQueryParams: s.entryQueryParamsRef.current,
               tapSessionId: s.tapSessionIdRef.current,
-              transcript: safeTranscript,
+              transcript,
+              saveTranscript,
               durationSeconds: elapsedSeconds,
               requestedDurationSeconds: s.liveMinutes * 60,
               sessionQuality: impure ? "impure" : "pure",

@@ -4,7 +4,7 @@
  * Drives shipped helpers; TAP convo + exercise surfaces must not multi-select submit.
  */
 import { describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { emptyExerciseDualLists, stashExerciseSpeech } from "@/lib/exercise-tap";
 import {
@@ -18,16 +18,9 @@ import {
 } from "@/lib/verify-session/verify-session-thought-memory";
 import { tmpdir } from "node:os";
 
-const ROOT = join(__dirname, "../..");
 const SCRATCH =
   process.env.GROK_GOAL_SCRATCH ||
   join(tmpdir(), "openlesson-scratch", "grok-goal-cdad02195afd/implementer");
-
-function read(rel: string) {
-  const path = join(ROOT, rel);
-  expect(existsSync(path), `missing ${rel}`).toBe(true);
-  return readFileSync(path, "utf8");
-}
 
 function _writeScratch(name: string, body: string) {
   mkdirSync(SCRATCH, { recursive: true });
@@ -96,8 +89,5 @@ describe("TAP local thought edit/delete helpers", () => {
       thoughtId: "t1",
       text: "gone",
     });
-    const route = read("app/api/verify/session/trace/route.ts");
-    expect(route).toContain('"edit"');
-    expect(route).toContain('"remove"');
   });
 });

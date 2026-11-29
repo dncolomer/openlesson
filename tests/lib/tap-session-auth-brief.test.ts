@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -273,24 +273,14 @@ describe("TAP session auth brief vs participant", () => {
     expect(getTapScoreBrief).not.toHaveBeenCalled();
   });
 
-  it("chat/start/topics routes load brief via loadTapScoreBriefForAccess (not access.userId)", () => {
+  it("private chat/start/topics routes are removed", () => {
     const root = process.cwd();
-    const routes = [
+    for (const rel of [
       "app/api/verify/session/chat/route.ts",
       "app/api/verify/session/start/route.ts",
       "app/api/verify/session/topics/route.ts",
-    ];
-
-    for (const rel of routes) {
-      const src = readFileSync(join(root, rel), "utf8");
-      expect(src, rel).toContain("loadTapScoreBriefForAccess");
-      // Must not pass participant userId into ownership-gated brief loader.
-      expect(src, rel).not.toMatch(
-        /getTapScoreBriefForUser\(\s*access\.workspaceId,\s*access\.userId/
-      );
-      expect(src, rel).not.toMatch(
-        /access\.userId\s*\?\s*await getTapScoreBriefForUser/
-      );
+    ]) {
+      expect(existsSync(join(root, rel)), rel).toBe(false);
     }
   });
 });

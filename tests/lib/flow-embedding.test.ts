@@ -221,13 +221,8 @@ describe("completion paths persist flow embeddings instead of snapshots", () => 
     expect(results).not.toContain("lwm_snapshot");
     expect(results).not.toContain("insertKnowledgeConfigSnapshot");
 
-    const listRoute = read("app/api/session/embed/route.ts");
-    expect(listRoute).toContain("export async function POST");
-    expect(listRoute).toContain("persistCompletedFlowEmbedding");
-    expect(listRoute).not.toContain("persistSolveCompletedEmbedding");
-    const client = read("lib/flow-embedding-client.ts");
-    expect(client).not.toContain("listWorkspaceFlowEmbeddings");
-    expect(client).toContain("/api/session/embed");
+    expect(existsSync(join(ROOT, "app/api/session/embed/route.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/flow-embedding-client.ts"))).toBe(false);
     expect(existsSync(join(ROOT, "app/api/calibration-flow/public/[token]/proof/route.ts"))).toBe(
       false,
     );

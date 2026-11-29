@@ -50,7 +50,7 @@ export async function proxy(request: NextRequest) {
 
   const publicRoutes = [
     "/pricing",
-    "/verify/session",
+    "/proof-of-work",
     "/v/",
     "/prepare/",
     "/preview/",

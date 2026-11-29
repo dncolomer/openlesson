@@ -88,8 +88,8 @@ describe("uploadOrgScopedXaiFile", () => {
 
 describe("live surfaces use the org-scoped Files path", () => {
 
-  it("thought-trace still goes through the shared PoW uploader", () => {
-    expect(read("app/api/verify/session/trace/route.ts")).toContain(
+  it("canvas PoW still goes through the shared PoW uploader", () => {
+    expect(read("app/api/verify/session/canvas/route.ts")).toContain(
       "uploadWorkspaceProofOfWork",
     );
     expect(read("lib/pow-api/mcp-tools/dispatch.ts")).not.toContain(

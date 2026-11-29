@@ -135,8 +135,8 @@ export default function ProofOfWorkPage() {
                 </p>
                 <p className="mt-1 font-mono text-sm text-white">{model.id}</p>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  Recorded on every stored event across public links, private
-                  links, embeds, and LTI launches.
+                  Recorded on every stored event across verification links,
+                  embeds, and LTI launches.
                 </p>
               </div>
               <div className="border border-zinc-800/80 bg-black/50 p-4">

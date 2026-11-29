@@ -590,13 +590,9 @@ describe("TAP Work canvas workspace+block domain context (shipped)", () => {
     expect(ctx).toContain("Name the parent index.");
     expect(ctx).toMatch(/do not invent unrelated topics/i);
 
-    const route = read("app/api/verify/session/chat/route.ts");
-    expect(route).toContain("tapWorkCanvasTurnContextMessage");
-    expect(route).toContain("tapScoreBriefToPromptWorkspaceInput");
-    expect(route).toContain("assemblePromptWorkspaceContext");
-    expect(route).toContain("focusedBlockId: null");
-    expect(route).toContain("body.canvasAsk === true");
+    const route = read("app/api/verification-flow/public/[token]/chat/route.ts");
     expect(route).toContain("ileSessionChatCanvasReply");
+    expect(route).toContain("uploadWorkspaceProofOfWork");
     const flow = read("components/verify-session/use-verify-session-flow.ts");
     expect(flow).toContain("postVerificationCanvasAsk");
     expect(flow).toContain("/api/verification-flow/public/");
@@ -758,9 +754,9 @@ describe("TAP Work canvas non-overlap and session geometry (shipped)", () => {
     expect(ctx).not.toContain("cursor-agent-77");
 
     const phases = read("components/verify-session/verify-session-phases.tsx");
-    const route = read("app/api/verify/session/chat/route.ts");
+    const route = read("app/api/verification-flow/public/[token]/chat/route.ts");
     expect(phases).toContain("applyTapHeliosReplyToWorkCanvas");
-    expect(route).toContain("tapWorkCanvasTurnContextMessage");
+    expect(route).toContain("buildVerificationFlowChatUserMessage");
 
     writeScratch(
       "canvas-nonoverlap-tap.txt",

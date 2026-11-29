@@ -62,11 +62,11 @@ describe("guest-link attribution wiring", () => {
       "utf8",
     );
     expect(auth).toContain("user_id: access.guestUserId ? null : access.userId");
-    const trace = fs.readFileSync(
-      path.join(ROOT, "app/api/verify/session/trace/route.ts"),
+    const canvas = fs.readFileSync(
+      path.join(ROOT, "app/api/verify/session/canvas/route.ts"),
       "utf8",
     );
-    expect(trace).toContain("authContextFromTapAccess");
+    expect(canvas).toContain("authContextFromTapAccess");
     const tapSpeech = fs.readFileSync(
       path.join(ROOT, "app/api/verify/session/speech/route.ts"),
       "utf8",

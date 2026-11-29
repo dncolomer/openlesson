@@ -190,16 +190,11 @@ describe("TAP client wires purity UX", () => {
     // Practice purity-close uses the same invalidated copy, not practice-done.
   });
 
-  it("trace route accepts auto_stash and complete flags session PoW impure", () => {
-    const trace = fs.readFileSync(
-      path.join(ROOT, "app/api/verify/session/trace/route.ts"),
-      "utf8",
-    );
+  it("complete route flags session PoW impure", () => {
     const complete = fs.readFileSync(
       path.join(ROOT, "app/api/verify/session/complete/route.ts"),
       "utf8",
     );
-    expect(trace).toContain("auto_stash");
     expect(complete).toContain("flagTapSessionProofOfWorkImpure");
     expect(complete).toContain('sessionQuality === "impure"');
   });

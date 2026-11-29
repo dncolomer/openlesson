@@ -183,15 +183,6 @@ describe("Practice topic language structural wiring", () => {
     expect(tapFlow).toMatch(/conversationLanguage/);
   });
 
-  it("topics + start API routes pass conversationLanguage into Practice generators", () => {
-    const topics = read("app/api/verify/session/topics/route.ts");
-    expect(topics).toMatch(/generateTapStartingTopics\([\s\S]*conversationLanguage/);
-
-    const start = read("app/api/verify/session/start/route.ts");
-    expect(start).toMatch(/generateTapOpeningQuestion\([\s\S]*practice[\s\S]*conversationLanguage/);
-    expect(start).toMatch(/generateTapExercisePrompt\([\s\S]*conversationLanguage/);
-  });
-
   it("topic + practice tasks require conversation-language field values when instruction present", () => {
     const topicsTask = buildTapStartingTopicsTask(3);
     expect(topicsTask).toMatch(/conversation-language|conversation language/i);

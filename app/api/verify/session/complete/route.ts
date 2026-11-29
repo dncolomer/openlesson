@@ -38,10 +38,11 @@ export async function POST(req: NextRequest) {
       : Number(body.requestedDurationSeconds || 0);
     const focusSessionId = body.sessionId ? String(body.sessionId) : null;
     const tapSessionId = body.tapSessionId ? String(body.tapSessionId) : "";
+    const saveTranscript = body.saveTranscript === true;
     const sessionQuality =
       body.sessionQuality === "impure" || body.impure === true ? "impure" : "pure";
 
-    if (transcript.length === 0) {
+    if (saveTranscript && transcript.length === 0) {
       return jsonError(400, "transcript is required");
     }
 
@@ -85,54 +86,56 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const transcriptPayload = buildTapTranscriptPayload({
-      tapSessionId: resolvedTapSessionId,
-      focusSessionId: focusSessionId || access.focusSessionId,
-      transcript: transcript.map((entry: { role?: string; text?: string; content?: string; at?: string }) => ({
-        role: String(entry.role || "unknown"),
-        text: String(entry.text || entry.content || ""),
-        at: entry.at ? String(entry.at) : undefined,
-      })),
-      durationSeconds,
-      sessionQuality,
-      practice,
-    });
+    if (saveTranscript && transcript.length > 0) {
+      const transcriptPayload = buildTapTranscriptPayload({
+        tapSessionId: resolvedTapSessionId,
+        focusSessionId: focusSessionId || access.focusSessionId,
+        transcript: transcript.map((entry: { role?: string; text?: string; content?: string; at?: string }) => ({
+          role: String(entry.role || "unknown"),
+          text: String(entry.text || entry.content || ""),
+          at: entry.at ? String(entry.at) : undefined,
+        })),
+        durationSeconds,
+        sessionQuality,
+        practice,
+      });
 
-    const transcriptJson = JSON.stringify(transcriptPayload, null, 2);
-    const transcriptMetadataBase = stampPoWPracticeFlag(
-      {
-        tap_session_id: resolvedTapSessionId,
-        duration_seconds: durationSeconds,
-        message_count: transcript.length,
-        ...(sessionQuality === "impure"
-          ? { quality: "impure", impure: true, session_quality: "impure" }
-          : {}),
-      },
-      practice,
-    );
-    await uploadWorkspaceProofOfWork(access.supabase, auth, workspace, {
-      type: "tool",
-      mime_type: "application/json",
-      data: Buffer.from(transcriptJson, "utf8").toString("base64"),
-      session_id: tapProofSessionId(access, focusSessionId),
-      file_name: `tap-transcript-${resolvedTapSessionId}.json`,
-      timestamp_ms: Date.now(),
-      tool_name: TAP_TRANSCRIPT_TOOL_NAME,
-      tool_action:
-        practice && sessionQuality === "impure"
-          ? "complete_practice_impure"
-          : practice
-            ? "complete_practice"
-            : sessionQuality === "impure"
-              ? "complete_impure"
-              : "complete",
-      metadata: stampPowModelMetadata(
-        stampSourceLinkMetadata(transcriptMetadataBase, {
-          kind: "verify",
-          linkId: resolvedTapSessionId,
-        }),
-      ),
-    });
+      const transcriptJson = JSON.stringify(transcriptPayload, null, 2);
+      const transcriptMetadataBase = stampPoWPracticeFlag(
+        {
+          tap_session_id: resolvedTapSessionId,
+          duration_seconds: durationSeconds,
+          message_count: transcript.length,
+          ...(sessionQuality === "impure"
+            ? { quality: "impure", impure: true, session_quality: "impure" }
+            : {}),
+        },
+        practice,
+      );
+      await uploadWorkspaceProofOfWork(access.supabase, auth, workspace, {
+        type: "tool",
+        mime_type: "application/json",
+        data: Buffer.from(transcriptJson, "utf8").toString("base64"),
+        session_id: tapProofSessionId(access, focusSessionId),
+        file_name: `tap-transcript-${resolvedTapSessionId}.json`,
+        timestamp_ms: Date.now(),
+        tool_name: TAP_TRANSCRIPT_TOOL_NAME,
+        tool_action:
+          practice && sessionQuality === "impure"
+            ? "complete_practice_impure"
+            : practice
+              ? "complete_practice"
+              : sessionQuality === "impure"
+                ? "complete_impure"
+                : "complete",
+        metadata: stampPowModelMetadata(
+          stampSourceLinkMetadata(transcriptMetadataBase, {
+            kind: "verify",
+            linkId: resolvedTapSessionId,
+          }),
+        ),
+      });
+    }
 
     const completedAt = new Date().toISOString();
     const existingRequested =

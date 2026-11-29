@@ -49,11 +49,10 @@ const ACTIVE_CORE_FILES = [
   "app/api/verify/session/canvas/route.ts",
   "app/api/verify/session/speech/route.ts",
   "app/api/verify/session/idle/route.ts",
-  "app/api/verify/session/trace/route.ts",
   "app/api/verify/session/branch-model/route.ts",
   "app/api/verify/session/policy-infer/route.ts",
-  "app/api/session/embed/route.ts",
   "app/api/verification-flow/public/[token]/route.ts",
+  "app/api/verification-flow/public/[token]/chat/route.ts",
   "app/api/verification-flow/public/[token]/results/route.ts",
 ];
 

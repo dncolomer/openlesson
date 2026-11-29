@@ -244,17 +244,20 @@ describe("Unified entry points & pow_model stamping", () => {
     expect(flow).toContain("tapSessionId: s.tapSessionIdRef.current");
   });
 
-  it("stamps pow_model metadata across all /api/verify/session PoW routes", () => {
+  it("stamps pow_model metadata across all active /api/verify/session PoW routes", () => {
     for (const route of [
       "app/api/verify/session/canvas/route.ts",
       "app/api/verify/session/speech/route.ts",
       "app/api/verify/session/idle/route.ts",
-      "app/api/verify/session/trace/route.ts",
-      "app/api/verify/session/chat/route.ts",
       "app/api/verify/session/complete/route.ts",
     ]) {
       expect(read(route)).toContain("stampPowModelMetadata");
     }
+    const complete = read("app/api/verify/session/complete/route.ts");
+    expect(complete).toContain("saveTranscript");
+    const flow = read("components/verify-session/use-verify-session-flow.ts");
+    expect(flow).toContain("saveTranscript");
+    expect(flow).toContain("s.audioEnforced === true");
   });
 });
 

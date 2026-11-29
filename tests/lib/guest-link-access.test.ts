@@ -169,24 +169,13 @@ describe("PoW source link traceability", () => {
 });
 
 describe("session page wiring (static)", () => {
-  it("Verify session page captures searchParams via collectEntryQueryParams", async () => {
-    const { readFileSync } = await import("node:fs");
-    const { join } = await import("node:path");
-    const root = join(__dirname, "../..");
-    const tap = readFileSync(join(root, "components/guest-session/private-tap-session-page.tsx"), "utf8");
-    expect(tap).toContain("collectEntryQueryParams");
-    expect(tap).toContain("recordGuestLinkEntryQueryParams");
-    expect(tap).toContain("searchParams");
-    expect(tap).toContain("findVerifySessionByToken");
-  });
-
   it("Verify PoW routes stamp source_link via stampSourceLinkMetadata", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const root = join(__dirname, "../..");
     for (const rel of [
-      "app/api/verify/session/trace/route.ts",
-      "app/api/verify/session/chat/route.ts",
+      "app/api/verification-flow/public/[token]/chat/route.ts",
+      "app/api/verify/session/canvas/route.ts",
       "app/api/verify/session/speech/route.ts",
       "app/api/verify/session/idle/route.ts",
       "app/api/verify/session/complete/route.ts",

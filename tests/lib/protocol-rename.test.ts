@@ -139,7 +139,6 @@ describe("knowledge verification protocols only", () => {
     expect(migration).toContain("DROP TABLE IF EXISTS public.insights");
     expect(migration).toContain("DROP COLUMN IF EXISTS product");
     expect(migration).toContain("solve-flowcfg-v1-d96");
-    expect(read("lib/flow-embedding-client.ts")).toContain('flowKind: "verify"');
     expect(existsSync(join(ROOT, "app/play/calibrate/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "app/calibrate/session/[token]/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "components/VerificationFlowsPanel.tsx"))).toBe(false);

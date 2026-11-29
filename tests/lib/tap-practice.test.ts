@@ -132,18 +132,14 @@ describe("TAP client practice surface (not TAP Learning)", () => {
 
   it("API write paths accept practice and stamp Practice PoW", () => {
     for (const rel of [
-      "app/api/verify/session/trace/route.ts",
+      "app/api/verify/session/canvas/route.ts",
       "app/api/verify/session/speech/route.ts",
       "app/api/verify/session/idle/route.ts",
-      "app/api/verify/session/chat/route.ts",
       "app/api/verify/session/complete/route.ts",
-      "app/api/verify/session/start/route.ts",
     ]) {
       const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
       expect(src, rel).toContain("isTapPracticeRequest");
-      if (rel.includes("complete") || rel.includes("trace") || rel.includes("speech") || rel.includes("idle") || rel.includes("chat")) {
-        expect(src, rel).toMatch(/stampPoWPracticeFlag|flagTapSessionProofOfWorkPractice|practice/);
-      }
+      expect(src, rel).toMatch(/stampPoWPracticeFlag|flagTapSessionProofOfWorkPractice|practice/);
     }
   });
 

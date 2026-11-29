@@ -779,6 +779,7 @@ export function TapScoreClient({
     verificationToken,
     startingTopics,
     localOpening,
+    audioEnforced: enforcedChannels.audio,
     localQuestionIdRef,
     policyRef,
     onLocalProof: (input) => onLocalProofRef.current?.(input),

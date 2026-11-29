@@ -51,7 +51,7 @@ export const EMBEDDINGS_PRODUCT_COPY = {
       {
         id: "lms-plugins",
         title: "LMS plugins",
-        body: "Run OpenLesson or your own capture client inside an LMS and send traces to the API for cohort review.",
+        body: "Run Uncertain Systems or your own capture client inside an LMS and send traces to the API for cohort review.",
       },
     ],
   },
@@ -89,7 +89,7 @@ Content-Type: application/json
   pricing: {
     eyebrow: "PRICING",
     title: "Institution plans and developer pay-as-you-go",
-    body: "OpenLesson is open source and free to run on your own stack. For institutions, our hosted Proof-of-Work Embeddings API is €0.50–1 per active learner per month on an annual commitment with a usage cap. On-prem deployment of the embeddings model is also available for institutions; talk to us for pricing. For developers, there is a free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
+    body: "Uncertain Systems is open source and free to run on your own stack. For institutions, our hosted Proof-of-Work Embeddings API is €0.50–1 per active learner per month on an annual commitment with a usage cap. On-prem deployment of the embeddings model is also available for institutions; talk to us for pricing. For developers, there is a free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
     pricingCta: "View pricing",
     pricingHref: HARNESS_PRICING_PATH,
     contactCta: "Request an API key",

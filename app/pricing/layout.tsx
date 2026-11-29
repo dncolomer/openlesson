@@ -8,7 +8,7 @@ const standardSocial = standardShareSocialMetadata({
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "OpenLesson is open source and runs on-prem by default. Pay only for usage on the Proof-of-Work Embeddings API, or choose optional managed hosting.",
+    "Uncertain Systems is open source and runs on your own stack by default. Use the Proof-of-Work Embeddings API or deploy it on-prem, or choose optional managed hosting.",
   keywords: [
     "open source verification",
     "on-prem deployment",

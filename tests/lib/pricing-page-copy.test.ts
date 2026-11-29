@@ -55,6 +55,8 @@ describe("pricing page copy", () => {
     expect(text).toContain("On-prem deployment of the embeddings model is also available; talk to us for pricing.");
     expect(text).toContain("request a key for current rates");
     expect(text).not.toMatch(/\$\d/);
+    expect(text).not.toMatch(/openlesson/i);
+    expect(read("app/pricing/layout.tsx")).not.toMatch(/openlesson/i);
     expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles)\b/i);
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);

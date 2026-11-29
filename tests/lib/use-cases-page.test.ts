@@ -49,7 +49,10 @@ describe("use cases page", () => {
     expect(page).toContain("data-use-cases-page");
     expect(page).toContain("data-use-cases-list");
     expect(page).toContain("data-use-case-video");
+    expect(page).toContain("overflow-x-clip");
     expect(page).toContain("aspect-video");
+    expect(page).toContain("box-border");
+    expect(page).toContain("absolute inset-0");
     expect(page).toContain('loading="lazy"');
     expect(page).toContain("USE_CASES_COPY.closeHref");
 

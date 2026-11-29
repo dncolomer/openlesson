@@ -46,7 +46,7 @@ function DiscoveryCta({ location }: { location: string }) {
 export default function UseCasesPage() {
   return (
     <MarketingPageShell>
-      <div data-use-cases-page>
+      <div data-use-cases-page className="overflow-x-clip">
         <MarketingDirectoryHero
           data-use-cases-hero
           eyebrows={[USE_CASES_COPY.eyebrow]}
@@ -72,7 +72,7 @@ export default function UseCasesPage() {
               data-use-case={item.id}
               aria-labelledby={`use-case-${item.id}-heading`}
             >
-              <article className="console-copy overflow-hidden">
+              <article className="console-copy min-w-0 max-w-full overflow-hidden">
                 <div className="border-b border-zinc-800/90 p-5 sm:p-6 lg:p-7">
                   <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
                     {String(index + 1).padStart(2, "0")} · {item.eyebrow}
@@ -88,13 +88,16 @@ export default function UseCasesPage() {
                   </p>
                 </div>
 
-                <div className="border-b border-zinc-800/90 bg-black p-4 sm:p-6 lg:p-7" data-use-case-video>
-                  <div className="relative aspect-video w-full overflow-hidden border border-zinc-800 bg-black">
+                <div
+                  className="box-border min-w-0 w-full max-w-full border-b border-zinc-800/90 bg-black p-4 sm:p-6 lg:p-7"
+                  data-use-case-video
+                >
+                  <div className="relative box-border aspect-video w-full max-w-full overflow-hidden border border-zinc-800 bg-black">
                     <iframe
                       src={item.videoEmbedUrl}
                       title={item.videoTitle}
                       loading="lazy"
-                      className="h-full w-full border-0"
+                      className="absolute inset-0 block h-full w-full max-w-full border-0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       referrerPolicy="strict-origin-when-cross-origin"
                       allowFullScreen

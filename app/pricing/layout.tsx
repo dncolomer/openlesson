@@ -8,13 +8,12 @@ const standardSocial = standardShareSocialMetadata({
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Sign up free, get starter credits, and buy one-time credit packs to run Embeddable Knowledge Verification Protocols.",
+    "OpenLesson is open source and runs on-prem by default. Pay only for usage on the Proof-of-Work Embeddings API, or choose optional managed hosting.",
   keywords: [
-    "AI tutor pricing",
-    "learning platform cost",
-    "usage credits",
-    "educational AI pricing",
-    "open source AI tutor",
+    "open source verification",
+    "on-prem deployment",
+    "proof of work embeddings API",
+    "managed hosting",
   ],
   openGraph: standardSocial.openGraph,
   twitter: standardSocial.twitter,

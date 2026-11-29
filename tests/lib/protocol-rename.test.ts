@@ -180,9 +180,8 @@ describe("knowledge verification protocols only", () => {
   });
 
   it("pricing, ontology, science, and dashboard payloads are protocol-only", () => {
-    expect(UNIFIED_PRICING_COPY.lead).toContain("Embeddable Knowledge Verification Protocols");
     expect(UNIFIED_PRICING_COPY.lead).not.toMatch(/Calibrate|Solve/);
-    expect(UNIFIED_PRICING_COPY.offers.some((offer) => offer.body.includes("Protocols"))).toBe(true);
+    expect(UNIFIED_PRICING_COPY.custom.body).toContain("verification protocols");
     expect(WORKSPACE_ONTOLOGY).toContain("Protocols");
     expect(WORKSPACE_ONTOLOGY).toContain("The Protocol Challenge");
     expect(WORKSPACE_ONTOLOGY).not.toContain("Solve, Calibration, and Verification flows");

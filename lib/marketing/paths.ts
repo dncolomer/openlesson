@@ -3,6 +3,7 @@
 export const VERIFY_PROTOCOLS_PATH = "/verify-protocols" as const;
 export const KNOWLEDGE_VERIFICATION_PATH = VERIFY_PROTOCOLS_PATH;
 export const EMBED_US_PATH = "/embed" as const;
+export const EMBEDDINGS_API_PATH = "/embeddings" as const;
 export const USE_CASES_PATH = "/use-cases" as const;
 export const HARNESS_PRICING_PATH = "/pricing" as const;
 export const VERIFICATION_PRICING_PATH = "/pricing#verification" as const;

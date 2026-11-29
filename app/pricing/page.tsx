@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LandingNav } from "@/components/LandingNav";
 import { Footer } from "@/components/Footer";
 import { UNIFIED_PRICING_COPY } from "@/lib/pricing/unified-copy";
@@ -37,6 +38,13 @@ export default function PricingPage() {
                   >
                     {UNIFIED_PRICING_COPY.githubCta}
                   </a>
+                  <Link
+                    href={UNIFIED_PRICING_COPY.embeddingsHref}
+                    data-testid="pricing-embeddings-link"
+                    className="inline-flex items-center text-neutral-200 underline decoration-neutral-700 underline-offset-4 hover:text-white"
+                  >
+                    {UNIFIED_PRICING_COPY.embeddingsCta}
+                  </Link>
                   <a
                     href={UNIFIED_PRICING_COPY.academyHref}
                     data-testid="pricing-academy-k-link"
@@ -69,18 +77,28 @@ export default function PricingPage() {
                           <p className="mt-1 text-sm text-neutral-500">
                             {offer.priceLabel} · {offer.cadence}
                           </p>
-                          <p className="mt-1 text-sm text-neutral-500">{offer.body}</p>
+                          <p className="mt-1 text-sm text-neutral-400">{offer.body}</p>
                         </div>
-                        <a
-                          href={offer.href}
-                          data-testid={`pricing-cta-${offer.id}`}
-                          {...(external
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                          className="rounded-none border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-neutral-400"
-                        >
-                          {offer.cta}
-                        </a>
+                        <div className="flex shrink-0 flex-wrap items-center gap-3">
+                          {offer.secondaryHref && offer.secondaryCta ? (
+                            <Link
+                              href={offer.secondaryHref}
+                              className="text-sm text-neutral-300 underline decoration-neutral-700 underline-offset-4 transition hover:text-white"
+                            >
+                              {offer.secondaryCta}
+                            </Link>
+                          ) : null}
+                          <a
+                            href={offer.href}
+                            data-testid={`pricing-cta-${offer.id}`}
+                            {...(external
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                            className="rounded-none border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-neutral-400"
+                          >
+                            {offer.cta}
+                          </a>
+                        </div>
                       </div>
                     );
                   })}
@@ -96,13 +114,16 @@ export default function PricingPage() {
                           {UNIFIED_PRICING_COPY.custom.name}
                         </h2>
                         <p className="mt-1 text-sm text-neutral-500">
+                          {UNIFIED_PRICING_COPY.custom.priceLabel} · {UNIFIED_PRICING_COPY.custom.cadence}
+                        </p>
+                        <p className="mt-1 text-sm text-neutral-400">
                           {UNIFIED_PRICING_COPY.custom.body}
                         </p>
                       </div>
                       <a
                         href={UNIFIED_PRICING_COPY.custom.mailto}
                         data-testid="pricing-cta-custom"
-                        className="rounded-none border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-neutral-400"
+                        className="shrink-0 rounded-none border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-neutral-400"
                       >
                         {UNIFIED_PRICING_COPY.custom.cta}
                       </a>

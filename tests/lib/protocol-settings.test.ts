@@ -91,113 +91,35 @@ describe("named protocol settings", () => {
     expect(sql).toContain("ON DELETE SET NULL");
   });
 
-  it("exposes dashboard CRUD and a protocol picker", () => {
-    expect(existsSync(join(ROOT, "app/api/organization/protocol-settings/route.ts"))).toBe(true);
-    expect(existsSync(join(ROOT, "app/api/organization/protocol-settings/[id]/route.ts"))).toBe(true);
-    expect(existsSync(join(ROOT, "app/api/organization/protocol-settings/[id]/style/route.ts"))).toBe(
-      true,
+  it("exposes Protocol API CRUD and a settings preview", () => {
+    expect(existsSync(join(ROOT, "app/api/organization/protocol-settings/route.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/organization/protocol-settings-tab.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/organization/protocol-settings-editor.tsx"))).toBe(
+      false,
     );
+    expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "app/api/v3/protocol-settings/route.ts"))).toBe(true);
     expect(PROTOCOL_SETTINGS_API_BASE).toBe("/api/v3/protocol-settings");
-    const tab = read("components/organization/protocol-settings-tab.tsx");
-    expect(tab).toContain("data-org-protocol-settings-table");
-    expect(tab).toContain("console-copy");
-    expect(tab).toContain("space-y-6");
-    expect(tab).toContain("FLOW_PRIMARY_BTN");
-    expect(tab).toContain("data-org-protocol-setting-new");
-    expect(tab).toContain("handleCreateSetting");
-    expect(tab).toContain("handleDeleteSetting");
-    expect(tab).toContain("handleSetDefault");
-    expect(tab).toContain("ProtocolSettingsEditor");
-    expect(tab).toContain("data-org-protocol-settings-edit");
-    expect(tab).toContain("protocolSettingLocked");
-    expect(tab).toContain("protocolSettingsView");
-    expect(tab).toContain("data-org-protocol-settings-view");
-    expect(tab).not.toContain("if (row && protocolSettingLocked(row))");
-    expect(tab).not.toContain("CustomAestheticsStyler");
-    const editor = read("components/organization/protocol-settings-editor.tsx");
-    expect(editor).toContain("data-org-protocol-settings-editor");
-    expect(editor).toContain("data-org-protocol-settings-name");
-    expect(editor).toContain("data-org-protocol-settings-preview-frame");
-    expect(editor).toContain("data-org-protocol-settings-editor-actions");
-    expect(editor).toContain("data-org-protocol-settings-rail");
-    expect(editor).toContain("lg:w-[18rem]");
-    expect(editor).toContain("min-h-0");
-    expect(editor).toContain("lg:h-[calc(100dvh-6rem)]");
-    expect(editor.match(/className="console-copy/g)?.length).toBe(2);
-    expect(editor).toContain("ProtocolSettingsCanvasMock");
-    expect(editor).toContain("CustomAestheticsStyler");
-    expect(editor).toContain("compact");
-    expect(editor).toContain("viewOnly={locked}");
-    expect(editor).toContain("editable={canEdit}");
-    expect(editor).toContain("protocolSettingsDefaultLocked");
-    expect(editor).not.toContain("pointer-events-none");
-    expect(editor).toContain("data-org-protocol-settings-reset-default");
-    expect(editor).toContain("handleResetSidebarStyle");
-    expect(editor).toContain("protocolSettingsResetToDefault");
-    expect(editor).toContain("data-org-protocol-settings-save");
-    expect(editor).toContain("handleSaveSetting");
-    expect(editor).toContain("protocolSettingsSaveStyle");
-    expect(editor).toContain("data-org-protocol-settings-presets");
-    expect(editor).toContain("data-org-protocol-settings-preset");
-    expect(editor).toContain("handleApplyPreset");
-    expect(editor).toContain("protocolSettingsPresetDark");
-    expect(editor).toContain("protocolSettingsPresetLight");
-    expect(editor).toContain("protocolSettingsPresetHighContrast");
-    expect(editor).toContain("ArrowLeft");
-    expect(editor).toContain("h-8 w-8");
-    expect(editor).not.toContain("FLOW_PRIMARY_BTN");
-    expect(editor).not.toContain("handleRenameSetting");
-    expect(editor).not.toContain("protocolSettingsRename");
+    expect(read("app/api/v3/protocol-settings/route.ts")).toContain("requireAgentRequestOrganization");
+    expect(read("app/api/v3/protocol-settings/[id]/preview/route.ts")).toContain(
+      "mintProtocolSettingPreview",
+    );
+    expect(read("lib/organization/protocol-settings-store.ts")).toContain("protocolSettingLocked");
     const factory = read("supabase/archive/migrations-pre-20261128/20261127140000_protocol_settings_factory_default.sql");
     expect(factory).toContain("WHERE is_default");
     expect(factory).toContain('"background": "#000000"');
     expect(factory).toContain('"background": "#0a0a0a"');
     expect(factory).toContain('"stroke": "#e1e1e1"');
     expect(factory).toContain("UPDATE public.organizations");
-    const mock = read("components/organization/protocol-settings-canvas-mock.tsx");
-    expect(mock).toContain("SessionWorkSurface");
-    expect(mock).toContain("ExcalidrawCanvas");
-    expect(mock).toContain("liveCanvasChrome");
-    expect(mock).toContain("inertCommands");
-    expect(mock).toContain("viewModeEnabled={viewOnly}");
-    expect(mock).toContain("zenMode: false");
-    expect(mock).toContain("FALLBACK_AESTHETIC_IMAGES");
-    expect(mock).toContain("backgroundImage: null");
-    expect(mock).not.toContain("sessionMarkMode");
-    expect(editor).toContain("urls={brandStill}");
-    expect(mock).toContain("image={brandStill || null}");
     expect(read("components/session-view/work-canvas-dock-bar.tsx")).not.toContain(
       "data-session-topic-card-title",
     );
-    expect(mock).toContain("key={brandStill || \"system\"}");
-    expect(mock).toContain("boardStyle.backgroundImage || urls[0]");
-    expect(editor).toContain("protocolSettingsUploadImage");
-    expect(editor).toContain("protocolSettingsGenerate");
-    expect(editor).not.toContain("style.aestheticUrls");
-    const page = read("app/dashboard/page.tsx");
-    expect(page).toContain("overflow-x-hidden p-4 py-8 sm:px-6 lg:px-8");
-    expect(page).not.toContain("protocolSettingsEditorOpen");
     const store = read("lib/organization/protocol-settings-store.ts");
     expect(store).toContain("PROTOCOL_SETTING_DEFAULT_LOCKED");
     expect(store).toContain("protocolSettingLocked");
-    expect(read("components/organization/use-org-protocol-style.ts")).toContain(
-      "protocolSettingLocked",
-    );
-    expect(read("app/api/organization/protocol-settings/[id]/style/route.ts")).toContain(
-      "protocolSettingLocked",
-    );
     expect(read("lib/organization/apply-sidebar-style.ts")).toContain("body.preset");
-    expect(read("components/organization/use-org-protocol-style.ts")).toContain(
-      "handleApplyPreset",
-    );
-    expect(read("components/organization/use-org-protocol-style.ts")).toContain(
-      "organizationIdJsonBody({ preset: presetId })",
-    );
-    expect(read("components/product-flow/product-flow-wizard.tsx")).toContain("ProtocolSettingSelect");
-    expect(read("components/product-flow/product-flow-page.tsx")).toContain("ProtocolSettingSelect");
-    expect(read("components/product-flow/protocol-setting-select.tsx")).toContain(
-      'data-flow-protocol-setting=""',
+    expect(existsSync(join(ROOT, "components/product-flow/protocol-setting-select.tsx"))).toBe(
+      false,
     );
     expect(read("lib/protocols/verification-flow.ts")).toContain("protocolSettingId");
     expect(read("lib/protocols/verification-flow-repository.ts")).toContain("protocol_setting_id");

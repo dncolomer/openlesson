@@ -80,13 +80,9 @@ describe("Proof-of-Work API v3 path contract", () => {
     expect(enMessages.integrationAccess.skillDescription).not.toMatch(/Proof-of-Work API/i);
     expect(publicDocInstructsHeadlessPowLoop(enMessages.dashboard.mcpWorkflowSteps)).toBe(false);
 
-    const integrationsTab = readFileSync(
-      join(ROOT, "components/dashboard/dashboard-integrations-tab.tsx"),
-      "utf8",
+    expect(existsSync(join(ROOT, "components/dashboard/dashboard-integrations-tab.tsx"))).toBe(
+      false,
     );
-    expect(integrationsTab).not.toContain("Proof-of-Work API");
-    expect(integrationsTab).toContain('t("dashboard.proofOfWorkApi")');
-    expect(integrationsTab).toContain('t("dashboard.apiKeys")');
 
     const readme = readFileSync(join(ROOT, "README.md"), "utf8");
     expect(readme).toContain("/api/v3/protocols");

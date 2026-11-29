@@ -68,6 +68,7 @@ function restPathToRouteFile(path: string): string {
     .replace(/\{session_id\}/g, "[sessionId]")
     .replace(/\{flow_id\}/g, "[flowId]")
     .replace(/\{protocol_id\}/g, "[protocolId]")
+    .replace(/\{link_id\}/g, "[linkId]")
     .replace(/\{block_id\}/g, "[blockId]")
     .replace(/\{knowledge_region_id\}/g, "[id]")
     .replace(/\{candidate_id\}/g, "[candidateId]")

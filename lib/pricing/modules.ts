@@ -40,7 +40,7 @@ export const CREDIT_PACK_CARDS: readonly PublicSkuCard[] = CREDIT_PACKS.map((pac
   highlighted: pack.highlighted,
 }));
 
-/** Public /pricing list: free signup plus one-time credit packs. */
+/** Leftover dashboard Usage packs. Public /pricing uses UNIFIED_PRICING_COPY.offers. */
 export const PRICING_PAGE_SKUS: readonly PublicSkuCard[] = CREDIT_PACK_CARDS;
 
 export type PricingPageSkuId = CreditPackSkuId;

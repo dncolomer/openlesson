@@ -32,8 +32,9 @@ export default function ProtocolApiPage() {
         <section className={`${sectionClass} mb-6`}>
           <h2 className="text-lg font-medium text-white">Authentication</h2>
           <p className="mt-2 text-sm text-neutral-400">
-            Mint a key in the dashboard Integrations tab. Bearer endpoints require an active API Metered
-            plan. Cookie dashboard and in-app sessions do not.
+            Mint a key with an operator-provisioned org, or with{" "}
+            <code className="text-neutral-300">POST /api/v3/pow/keys</code> using an existing Bearer key.
+            Access is a valid active key plus org membership.
           </p>
           <pre className={codeBlockClass}>{`Authorization: Bearer sk_…
 Content-Type: application/json`}</pre>
@@ -73,9 +74,8 @@ Content-Type: application/json`}</pre>
             <li>
               <strong className="font-medium text-neutral-200">Knowledge regions</strong> — separate
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
-              matches the dashboard wizard: protocols, exploration strategies, optional AI-use
-              simulation. Retrieve clusters, samples, stored runs, candidate metrics, and the
-              uncertainty-model walk.
+              takes protocols, exploration strategies, and optional AI-use simulation. Retrieve
+              clusters, samples, stored runs, candidate metrics, and the uncertainty-model walk.
             </li>
           </ul>
           <p className="mt-4 text-sm text-neutral-400">

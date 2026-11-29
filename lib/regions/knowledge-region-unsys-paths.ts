@@ -4,7 +4,7 @@ import type {
 } from "@/lib/session-branch-model";
 
 export const DASHBOARD_KNOWLEDGE_REGION_UNSYS_PATH =
-  "/api/dashboard/knowledge-regions";
+  "/api/lti/knowledge-regions";
 
 export type UnsysWalkEdge = {
   to_id: string;

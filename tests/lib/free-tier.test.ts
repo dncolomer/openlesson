@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { readDashboardSurface, readRepo } from "../helpers/surface-source";
+import { readRepo } from "../helpers/surface-source";
 import {
   FREE_WEEKLY_SESSION_LIMIT,
   clampDashboardTabForAccess,
@@ -67,37 +67,23 @@ describe("free tier dashboard and paths", () => {
 });
 
 describe("free tier surfaces", () => {
-  it("opens Free signup, dashboard, and weekly session gates", () => {
+  it("keeps public protocol paths and drops office signup", () => {
     const middleware = readRepo("proxy.ts");
     expect(middleware).toContain("isFreeTierAllowedPath");
     expect(middleware).not.toContain("Paid checkout (session_id) or organization invite signup only.");
-    expect(middleware).toContain('new URL("/dashboard", request.url)');
+    expect(middleware).not.toContain('new URL("/dashboard", request.url)');
 
-    const registerPage = readRepo("app/register/page.tsx");
-    expect(registerPage).toContain("handleFreeRegister");
-    expect(registerPage).not.toContain('router.replace("/pricing")');
-
-    const registerApi = readRepo("app/api/auth/register/route.ts");
-    expect(registerApi).toContain("registerFromFree");
-
-    const login = readRepo("app/login/page.tsx");
-    expect(login).toContain('href="/register"');
+    expect(existsSync(join(__dirname, "../../app/register/page.tsx"))).toBe(false);
+    expect(existsSync(join(__dirname, "../../app/login/page.tsx"))).toBe(false);
+    expect(existsSync(join(__dirname, "../../app/api/auth/register/route.ts"))).toBe(false);
+    expect(existsSync(join(__dirname, "../../app/dashboard/page.tsx"))).toBe(false);
 
     expect(existsSync(join(__dirname, "../../app/api/play/start/route.ts"))).toBe(false);
     expect(existsSync(join(__dirname, "../../app/api/workspace/learner-launch/route.ts"))).toBe(
       false,
     );
-    const checkUsage = readRepo("app/api/check-usage/route.ts");
-    expect(checkUsage).toContain("creditBalance");
-    expect(checkUsage).toContain("loadCreditSummary");
-
-    const dash = readDashboardSurface();
-    expect(dash).toContain("dashboardNavGroupsForAccess");
-    expect(dash).toContain("clampDashboardTabForAccess");
     expect(existsSync(join(__dirname, "../../lib/dashboard-play.ts"))).toBe(false);
-    expect(readRepo("components/dashboard/dashboard-usage-tab.tsx")).toContain("data-dashboard-credits");
     expect(existsSync(join(__dirname, "../../app/api/workspace/generate/route.ts"))).toBe(false);
-    expect(readRepo("app/api/dashboard/knowledge-regions/route.ts")).not.toContain("rejectIfInsufficientSessionCredits");
 
     expect(readRepo("lib/api/require-auth.ts")).toContain(
       "const requireProduct = options?.requireProductAccess === true",

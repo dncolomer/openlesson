@@ -65,14 +65,6 @@ export const AGENT_API_PUBLIC_ERRORS: readonly AgentApiErrorDoc[] = [
     tools: "all",
   },
   {
-    id: "api_plan_required",
-    code: "api_plan_required",
-    status: 403,
-    message: "API Metered plan required",
-    summary: "Bearer endpoints require an active API Metered plan.",
-    tools: "all",
-  },
-  {
     id: "forbidden",
     code: "forbidden",
     status: 403,
@@ -235,6 +227,41 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       identity: "learner-42",
     },
     tools: ["get_protocol_url"],
+  },
+  {
+    id: "protocol_setting_style",
+    title: "protocol setting style (paintable parts)",
+    kind: "request",
+    summary:
+      "No prompt. Set tokens (rail), canvas (board fill/ink/zen/grid), and background_image. Colors: hex or rgb/rgba. Optional preset dark|light|high_contrast fills tokens + canvas fill/ink.",
+    example: {
+      name: "Night rail",
+      preset: "dark",
+      style: {
+        tokens: {
+          background: "#000000",
+          panel: "#000000",
+          border: "rgba(255,255,255,0.3)",
+          text: "#ffffff",
+          muted: "rgba(255,255,255,0.4)",
+          accent: "#ffffff",
+          overlay: "rgba(0,0,0,0.55)",
+        },
+        canvas: {
+          background: "#0a0a0a",
+          stroke: "#e1e1e1",
+          zen_mode: true,
+          grid_mode: true,
+        },
+        background_image: "https://example.com/still.png",
+      },
+    },
+    tools: [
+      "create_protocol_setting",
+      "update_protocol_setting",
+      "list_protocol_settings",
+      "get_protocol_setting",
+    ],
   },
   {
     id: "custom_strategies",
@@ -868,24 +895,25 @@ export function protocolApiSkillMarkdown(): string {
   const tools = AGENT_TOOL_SURFACE.map((tool) => `\`${tool.name}\``).join(", ");
   return `---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols and knowledge regions over REST (/api/v3/protocols, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
 ---
 
 # Uncertain Systems Protocol API skill
 
-Use this skill when ChatGPT, Claude, or another agent should authorize against Uncertain Systems and **manage knowledge verification protocols** or **knowledge regions**.
+Use this skill when ChatGPT, Claude, or another agent should authorize against Uncertain Systems and **manage knowledge verification protocols**, **protocol settings**, or **knowledge regions**.
 
 Public agent families:
 
-1. **Protocol API** — \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/files\`, \`POST /api/v3/protocols/unsys-seed\`. Create with \`create_protocol\` using one Author source: written \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`), files (challenge generated when a learner opens), or \`opening_canvas_scene\`. Protocols are independent. Do not send \`kind\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it.
-2. **Knowledge Regions API** — \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create matches the dashboard wizard: protocols, exploration strategies, optional AI-use simulation.
+1. **Protocol API** — \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/files\`, \`POST /api/v3/protocols/unsys-seed\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Create with \`create_protocol\` using one Author source: written \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`), files (challenge generated when a learner opens), or \`opening_canvas_scene\`. Protocols are independent. Do not send \`kind\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL — hand that URL to the user; do not invent board pixels.
+2. **Protocol settings** — \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Paintable parts only. **Do not send \`prompt\`**. Optional \`preset\`: \`dark\` | \`light\` | \`high_contrast\`. Field map: \`style.tokens.background\` rail fill; \`panel\` inner panels; \`border\` hairline; \`text\` labels; \`muted\` secondary tabs; \`accent\` selected tabs / Exit; \`overlay\` tint over the topic-card still; \`style.canvas.background\` board fill; \`style.canvas.stroke\` default ink; \`style.canvas.zen_mode\` hide Excalidraw chrome; \`style.canvas.grid_mode\` grid on open; \`style.background_image\` topic-card still URL. Colors: hex (\`#rgb\` / \`#rrggbb\` / \`#rrggbbaa\`) or \`rgb()\` / \`rgba()\`. \`preview_protocol_setting\` returns a human \`/preview/{token}\` URL.
+3. **Knowledge Regions API** — \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create takes protocols, exploration strategies, and optional AI-use simulation.
 
 **Skill file:** \`/skill.md\`
 **Human docs:** \`/docs/proof-of-work-api\`
 **Base URL:** \`https://uncertain.systems\` (or your self-hosted origin)
 **MCP:** \`POST /api/mcp\` with \`Authorization: Bearer <api_key>\`
 
-**API Metered plan required.** Plan-gate failures return **\`403\` with \`error.code = "api_plan_required"\`**.
+Bearer access is a valid active key plus membership in the requested org. There is no plan gate.
 
 **\`organization_id\` is required** on every protocol and knowledge-region call (users belong to multiple orgs). REST: body, query, or header \`X-Organization-Id\`. MCP: tool argument \`organization_id\`. Missing → \`400\` \`organization_id_required\`.
 
@@ -900,7 +928,7 @@ Content-Type: application/json
 
 | Key type | Prefix | Created via |
 |----------|--------|-------------|
-| Organization member | \`sk_\` | Dashboard Integrations |
+| Organization member | \`sk_\` | Operator provision, or \`POST /api/v3/pow/keys\` with an existing key |
 
 Each key is a single full-access token.
 
@@ -923,7 +951,7 @@ Content-Type: application/json
 
 ${tools}
 
-**Partner agents:** \`list_protocols\`, then \`upload_protocol_file\` (optional) → \`generate_protocol_unsys_seed\` (optional) → \`create_protocol\` → \`get_protocol\` → \`get_protocol_url\` → \`update_protocol\`. Use \`delete_protocol\` when a protocol should be removed. Regions: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Render a learner with \`get_knowledge_region_candidate\`.
+**Partner agents:** \`list_protocols\`, then \`upload_protocol_file\` (optional) → \`generate_protocol_unsys_seed\` (optional) → \`create_protocol\` → \`prepare_protocol_board\` (hand the URL to a human) → \`get_protocol\` → \`get_protocol_url\` → \`update_protocol\`. Use \`delete_protocol\` when a protocol should be removed. Looks: \`create_protocol_setting\` (tokens / preset / uploaded still) → \`preview_protocol_setting\` (hand the URL to a human) → \`update_protocol\` with \`protocol_setting_id\`. Regions: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Render a learner with \`get_knowledge_region_candidate\`.
 
 ---
 
@@ -932,18 +960,20 @@ ${tools}
 1. \`list_protocols\` — knowledge verification protocols owned by this key
 2. \`upload_protocol_file\` for Protocol Challenge context files (PDF, text, image)
 3. \`generate_protocol_unsys_seed\` from The Protocol Challenge and artifacts (or pass \`answers_model_seed\` / \`generate_unsys\` on create)
-4. \`create_protocol\` with \`challenge\`. Choose one Author source: \`challenge\` (optional \`exact_problem_on_canvas\`), \`artifacts\` (\`generate_problem_on_open\` — a new challenge when a learner opens), or \`opening_canvas_scene\`. Also \`enforced_channels\`, \`answers_model_seed\`, \`duration_minutes\`. Do not send \`kind\`.
-5. \`get_protocol\`
-6. \`get_protocol_url\` — public launch URL. Query \`identity\` (aliases \`id\`, \`candidate_id\`) to skip Identify yourself
-7. \`update_protocol\`
-8. \`delete_protocol\` when a protocol should be removed
-9. \`get_knowledge_region_options\` — protocols, exploration strategies, AI-use catalog, sample bounds
-10. \`create_knowledge_region\` with \`name\`, \`protocol_ids\`, \`strategy_ids\` (${AGENT_API_STRATEGY_IDS.join(", ")}). Optional \`custom_strategies\` as a prompt string or \`{ prompt }\`, \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`
-11. \`get_knowledge_region_job\` while status is \`queued\` or \`running\`
-12. \`get_knowledge_region\` — clusters, strategies, AI-use clusters, samples
-13. \`get_knowledge_region_run\` with \`run_id\` from a sample
-14. \`get_knowledge_region_candidate\` with \`knowledge_region_id\` and \`candidate_id\` (optional \`space\`)
-15. \`get_knowledge_region_uncertainty_model\` for the hidden-state walk overlay
+4. \`create_protocol\` with \`challenge\`. Choose one Author source: \`challenge\` (optional \`exact_problem_on_canvas\`), \`artifacts\` (\`generate_problem_on_open\` — a new challenge when a learner opens), or \`opening_canvas_scene\` (or mint \`prepare_protocol_board\` and let a human draw). Also \`enforced_channels\`, \`answers_model_seed\`, \`duration_minutes\`. Do not send \`kind\`.
+5. \`prepare_protocol_board\` — return the \`/prepare/{token}\` URL to the user
+6. \`get_protocol\`
+7. \`get_protocol_url\` — public launch URL. Query \`identity\` (aliases \`id\`, \`candidate_id\`) to skip Identify yourself
+8. \`create_protocol_setting\` with paintable parts or \`preset\`. Never send \`prompt\`. \`preview_protocol_setting\` returns a human URL
+9. \`update_protocol\`
+10. \`delete_protocol\` when a protocol should be removed
+11. \`get_knowledge_region_options\` — protocols, exploration strategies, AI-use catalog, sample bounds
+12. \`create_knowledge_region\` with \`name\`, \`protocol_ids\`, \`strategy_ids\` (${AGENT_API_STRATEGY_IDS.join(", ")}). Optional \`custom_strategies\` as a prompt string or \`{ prompt }\`, \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`
+13. \`get_knowledge_region_job\` while status is \`queued\` or \`running\`
+14. \`get_knowledge_region\` — clusters, strategies, AI-use clusters, samples
+15. \`get_knowledge_region_run\` with \`run_id\` from a sample
+16. \`get_knowledge_region_candidate\` with \`knowledge_region_id\` and \`candidate_id\` (optional \`space\`)
+17. \`get_knowledge_region_uncertainty_model\` for the hidden-state walk overlay
 
 Do not call \`start_session\`, \`upload_proof_of_work\`, or \`end_session\`. Those tools are not on the public catalog.
 

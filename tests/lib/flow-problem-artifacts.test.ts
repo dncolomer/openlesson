@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -130,9 +130,10 @@ describe("flow authoring: name + Problem + artifacts", () => {
   });
 
   it("uploads flow artifacts through org-scoped xAI Files", () => {
-    const route = read("app/api/dashboard/protocols/files/route.ts");
+    const route = read("app/api/v3/protocols/files/route.ts");
     const helper = read("lib/protocols/flow-artifact-upload.ts");
-    expect(route).toContain("uploadFlowArtifactBytes");
+    expect(route).toContain("uploadAgentFlowFile");
+    expect(helper).toContain("uploadFlowArtifactBytes");
     expect(route).not.toMatch(/uploadFileToXAI\(/);
     expect(helper).toContain("uploadOrgScopedXaiFile");
     expect(helper).toContain("organizationIdFromUser");
@@ -213,12 +214,9 @@ describe("flow exact problem on canvas", () => {
     expect(sql).toContain("exact_problem_on_canvas");
     expect(sql).toContain("verify_flows");
 
-    const wizard = read("components/product-flow/product-flow-wizard.tsx");
-    const page = read("components/product-flow/product-flow-page.tsx");
-    expect(wizard).toContain("onExactProblemOnCanvasChange");
-    expect(page).toContain("onExactProblemOnCanvasChange");
-    expect(page).toContain("problemReadOnly");
-    expect(read("app/api/dashboard/protocols/route.ts")).toContain("exactProblemOnCanvas");
+    expect(existsSync(join(ROOT, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/product-flow/product-flow-page.tsx"))).toBe(false);
+    expect(read("lib/pow-api/agent-flow-management.ts")).toContain("exactProblemOnCanvas");
   });
 });
 
@@ -330,44 +328,14 @@ describe("flow opening canvas", () => {
     expect(sql).toContain("verify_flows");
     expect(sql).not.toMatch(/calibrate_flows[\s\S]*opening_canvas_scene/);
 
-    const fields = read("components/product-flow/flow-problem-fields.tsx");
-    const wizard = read("components/product-flow/product-flow-wizard.tsx");
-    const page = read("components/product-flow/product-flow-page.tsx");
-    const host = read("components/product-flow/flow-opening-canvas-host.tsx");
-    const preview = read("components/product-flow/flow-opening-canvas-preview.tsx");
-    const surface = read("components/session-view/session-work-surface.tsx");
-    expect(fields).toContain("FLOW_OPENING_CANVAS_LABEL");
-    expect(fields).toContain("data-flow-opening-canvas-open");
-    expect(fields).toContain("FlowOpeningCanvasPreview");
-    expect(fields).toContain("openingCanvasScene");
-    expect(wizard).toContain("FlowOpeningCanvasHost");
-    expect(read("components/product-flow/flow-publish-review.tsx")).toContain(
-      "FLOW_OPENING_CANVAS_LABEL",
-    );
-    expect(wizard).toContain("openingCanvasScene={draft.openingCanvasScene}");
-    expect(wizard).toContain("sidebarStyle={protocolStyle}");
-    expect(page).toContain("sidebarStyle={protocolStyle}");
-    expect(page).toContain("openingCanvasScene={openingCanvasScene}");
-    expect(wizard).not.toContain("window.open");
-    expect(page).toContain("FlowOpeningCanvasHost");
-    expect(host).toContain("data-flow-opening-canvas-authoring");
-    expect(host).toContain("data-flow-opening-canvas-save");
-    expect(preview).toContain("data-flow-opening-canvas-preview");
-    expect(preview).toContain("data-flow-opening-canvas-preview-img");
-    expect(preview).toContain("exportWorkCanvasPngDataUrl");
-    expect(preview).toContain("Edit canvas");
-    expect(preview).toContain("data-flow-opening-canvas-open");
-    expect(host).toContain("authoringOpeningCanvasScene");
-    expect(host).toContain("ExcalidrawCanvas");
-    expect(host).toContain("sidebarStyle");
-    expect(host).toContain("liveCanvasChrome");
-    expect(host).not.toContain("SessionWorkSurface");
-    expect(host).not.toMatch(/<SessionSidebar\b/);
-    expect(host).not.toContain("SessionGuidePanel");
-    expect(surface).not.toContain("data-flow-opening-canvas-sidebar");
-    expect(surface).not.toContain("data-flow-opening-canvas-authoring-surface");
-    expect(read("app/api/dashboard/protocols/route.ts")).toContain("openingCanvasScene");
+    expect(existsSync(join(ROOT, "components/product-flow/flow-problem-fields.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/product-flow/flow-opening-canvas-host.tsx"))).toBe(false);
+    expect(read("lib/pow-api/agent-flow-management.ts")).toContain("openingCanvasScene");
     expect(read("lib/protocols/verification-flow-repository.ts")).toContain("opening_canvas_scene");
+    expect(read("app/api/v3/protocols/[protocolId]/prepare-board/route.ts")).toContain(
+      "mintProtocolPrepareBoard",
+    );
 
     writeFileSync(
       join(scratch, "author-canvas-tests.log"),
@@ -375,7 +343,6 @@ describe("flow opening canvas", () => {
         `label=${FLOW_OPENING_CANVAS_LABEL}`,
         `verifyStored=${flowOpeningCanvasHasContent(verify.flow?.openingCanvasScene)}`,
         `roundTripFiles=${Boolean(restored?.files["file-1"])}`,
-        `wizardHost=${wizard.includes("FlowOpeningCanvasHost")}`,
       ].join("\n"),
       "utf8",
     );

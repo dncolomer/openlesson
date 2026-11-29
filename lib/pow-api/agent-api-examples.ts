@@ -13,6 +13,8 @@ export const AGENT_API_EXAMPLE_JOB_ID = "33333333-3333-3333-3333-333333333333";
 export const AGENT_API_EXAMPLE_RUN_ID = "44444444-4444-4444-4444-444444444444";
 export const AGENT_API_EXAMPLE_CANDIDATE_ID = "learner-42";
 export const AGENT_API_EXAMPLE_IDENTITY = "learner-42";
+export const AGENT_API_EXAMPLE_SETTING_ID = "55555555-5555-5555-5555-555555555555";
+export const AGENT_API_EXAMPLE_LINK_ID = "66666666-6666-6666-6666-666666666666";
 
 export type AgentApiExampleLanguage = "curl" | "javascript" | "python";
 
@@ -36,6 +38,8 @@ const PATH_SAMPLES: Record<string, string> = {
   job_id: AGENT_API_EXAMPLE_JOB_ID,
   run_id: AGENT_API_EXAMPLE_RUN_ID,
   candidate_id: AGENT_API_EXAMPLE_CANDIDATE_ID,
+  id: AGENT_API_EXAMPLE_SETTING_ID,
+  link_id: AGENT_API_EXAMPLE_LINK_ID,
 };
 
 function interpolatePath(path: string): string {
@@ -58,6 +62,11 @@ function exampleQueryAndBody(name: string): {
     case "list_protocols":
     case "get_protocol":
     case "delete_protocol":
+    case "list_protocol_links":
+    case "delete_protocol_link":
+    case "list_protocol_settings":
+    case "get_protocol_setting":
+    case "delete_protocol_setting":
     case "list_knowledge_regions":
     case "get_knowledge_region_options":
     case "get_knowledge_region":
@@ -106,6 +115,40 @@ function exampleQueryAndBody(name: string): {
       return {
         query: withOrgQuery(),
         body: withOrgBody({ name: "Linear systems (revised)" }),
+      };
+    case "create_protocol_link":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({ label: "cohort-a" }),
+      };
+    case "prepare_protocol_board":
+    case "preview_protocol_setting":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({ expires_in_hours: 24 }),
+      };
+    case "create_protocol_setting":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({
+          name: "Night rail",
+          preset: "dark",
+        }),
+      };
+    case "update_protocol_setting":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({
+          style: { canvas: { zen_mode: false } },
+        }),
+      };
+    case "upload_protocol_setting_asset":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({
+          mime_type: "image/png",
+          data: "<base64>",
+        }),
       };
     case "create_knowledge_region":
       return {

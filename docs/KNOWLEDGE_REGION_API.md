@@ -4,9 +4,9 @@ Public agent family for **Knowledge Regions**. Separate from Protocol API (`crea
 
 See `/docs/proof-of-work-api`, `/skill.md`, and `/coding-agents.md`.
 
-Cookie dashboard twins remain `/api/dashboard/knowledge-regions` and `/api/dashboard/region-simulation`. Agents use Bearer `/api/v3/knowledge-regions` (options at `/api/v3/knowledge-regions/options`).
+Agents use Bearer `/api/v3/knowledge-regions` (options at `/api/v3/knowledge-regions/options`).
 
-**MCP (`POST /api/mcp`)** has 100% tool ↔ REST parity. Public bodies are **snake_case**. Plan-gate failures return **`403` with `error.code = "api_plan_required"`**.
+**MCP (`POST /api/mcp`)** has 100% tool ↔ REST parity. Public bodies are **snake_case**. Bearer access is a valid active key plus org membership.
 
 Every call requires **`organization_id`** (query, JSON body, or header `X-Organization-Id`; MCP argument). Missing → `400` `organization_id_required`. The request org must be one the caller belongs to.
 

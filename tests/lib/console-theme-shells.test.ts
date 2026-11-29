@@ -205,17 +205,9 @@ describe("console theme shells", () => {
     expect(html).toContain("data-console-field");
     expect(html).toContain(">Auth<");
     expect(html).toContain("Sign in");
-    const login = read("app/login/page.tsx");
-    const register = read("app/register/page.tsx");
-    const reset = read("app/reset-password/page.tsx");
-    for (const src of [login, register, reset]) {
-      expect(src).toContain('<ConsolePage label="Auth">');
-      expect(src).not.toContain("rounded-xl");
-      expect(src).not.toContain("text-red-400");
-      expect(src).not.toContain("text-emerald-400");
-      expect(src).not.toContain("bg-red-500");
-      expect(src).not.toContain("bg-emerald-500");
-    }
+    expect(existsSync(join(ROOT, "app/login/page.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/register/page.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/reset-password/page.tsx"))).toBe(false);
     const events = read("app/community-events/page.tsx");
     expect(events).toContain("MarketingPageShell");
     expect(events).toContain("MarketingDirectoryHero");
@@ -240,15 +232,7 @@ describe("console theme shells", () => {
     expect(rootLiteral).not.toContain("overflow-hidden");
     expect(pageFn).toContain("absolute inset-0 overflow-hidden");
 
-    const dash = read("app/dashboard/page.tsx");
-    const shell = dash.slice(dash.lastIndexOf("data-workspace-shell"));
-    const shellClass = shell.match(/className="([^"]+)"/)?.[1] ?? "";
-    expect(shell).not.toContain("<Navbar");
-    expect(shell).toContain("DashboardSidebar");
-    expect(shellClass).toContain("md:overflow-hidden");
-    expect(shellClass).toContain("border-white/40");
-    expect(shell).not.toContain("data-console-frame-label");
-    expect(shell).not.toContain("dashboardFrameLabel");
+    expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
 
     expect(existsSync(join(ROOT, "app/community/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "app/support/page.tsx"))).toBe(false);
@@ -256,8 +240,6 @@ describe("console theme shells", () => {
     for (const rel of [
       "app/pricing/page.tsx",
       "app/legal/page.tsx",
-      "app/pricing/success/page.tsx",
-      "app/invite/[token]/page.tsx",
     ]) {
       const src = read(rel);
       expect(src, rel).toMatch(/PublicConsoleWash|<ConsolePage|data-console-frame/);
@@ -268,7 +250,7 @@ describe("console theme shells", () => {
       expect(src, rel).not.toMatch(/\b(bg|text|border)-(emerald|green|cyan|violet)-/);
     }
     expect(read("app/pricing/page.tsx")).toContain("UNIFIED_PRICING_COPY.title");
-    expect(read("app/pricing/success/page.tsx")).toContain("pricing.allSet");
+    expect(existsSync(join(ROOT, "app/pricing/success/page.tsx"))).toBe(false);
     expect(read("components/marketing/MarketingChrome.tsx")).not.toContain("overflow-hidden");
     for (const rel of [
       "components/TapbenchShell.tsx",

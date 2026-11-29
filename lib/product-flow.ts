@@ -37,13 +37,12 @@ export const PROTOCOL_PRODUCT_NAME = "Embeddable Knowledge Verification Protocol
 export const PROTOCOL_CHALLENGE_LABEL = "The Protocol Challenge" as const;
 export const PROTOCOL_LABEL = "Protocol" as const;
 
-export const DASHBOARD_PROTOCOLS_PATH = "/api/dashboard/protocols";
+export const DASHBOARD_PROTOCOLS_PATH = "/api/v3/protocols";
 export const DASHBOARD_FLOWS_PATH = DASHBOARD_PROTOCOLS_PATH;
-export const DASHBOARD_FLOWS_GENERATE_PATH = "/api/dashboard/protocols/generate-questions";
-export const DASHBOARD_FLOW_FILES_PATH = "/api/dashboard/protocols/files";
-/** Client-safe path. Do not import `@/lib/flow-problem-generate` from client components. */
-export const DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH =
-  "/api/dashboard/protocols/generate-problem";
+export const DASHBOARD_FLOWS_GENERATE_PATH = "/api/v3/protocols";
+export const DASHBOARD_FLOW_FILES_PATH = "/api/v3/protocols/files";
+/** Problem generation runs on protocol create. No dedicated generate-problem HTTP route. */
+export const DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH = "/api/v3/protocols";
 
 export const PRODUCT_FLOW_WIZARD_STEPS = ["name", "author", "model", "channels", "publish"] as const;
 
@@ -173,15 +172,15 @@ export function rejectedProtocolKind(value: unknown): boolean {
 }
 
 export function productFlowNewPath(_kind?: unknown): string {
-  return "/protocols/new";
+  return "/";
 }
 
 export function productFlowDashboardPath(_kind?: unknown): string {
-  return "/dashboard?tab=protocols";
+  return "/";
 }
 
 export function productRegionDashboardPath(_kind?: unknown): string {
-  return "/dashboard?tab=regions";
+  return "/lti/regions/new";
 }
 
 /** Public run URL for clipboard copy. Paths become origin + path. */
@@ -214,11 +213,11 @@ export function productFlowPagePath(_kind: unknown, flowId?: string): string {
   if (!id || id === "verification") {
     return productFlowNewPath();
   }
-  return `/protocols/${id}`;
+  return `/`;
 }
 
 export function productRegionNewPath(_kind?: unknown): string {
-  return "/regions/new";
+  return "/lti/regions/new";
 }
 
 export function productRegionPagePath(_kind: unknown, regionId?: string): string {
@@ -226,7 +225,7 @@ export function productRegionPagePath(_kind: unknown, regionId?: string): string
   if (!id || id === "verification") {
     return productRegionNewPath();
   }
-  return `/regions/${id}`;
+  return `/lti/regions/${id}`;
 }
 
 export function productRegionEditPath(kindOrId: unknown, regionId?: string): string {

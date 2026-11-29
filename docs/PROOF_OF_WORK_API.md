@@ -9,11 +9,11 @@ Public families:
 
 Headless proof-of-work (`/api/v3/pow` sessions, upload, end, embeddings, schema), Snapshot, and Stash are not public agent APIs. Proof of work is recorded in the product UI (knowledge verification protocols).
 
-**MCP (`POST /api/mcp`)** exposes the same family with 100% tool ↔ REST parity. Key CRUD remains browser-session (`/api/dashboard/api-keys`).
+**MCP (`POST /api/mcp`)** exposes the same family with 100% tool ↔ REST parity. Mint extra keys with Bearer `POST /api/v3/pow/keys`.
 
 There is no `/api/v2/*` agent surface.
 
-Public agent bodies use **snake_case**. Plan-gate failures return **`403` with `error.code = "api_plan_required"`** (API Metered).
+Public agent bodies use **snake_case**. Bearer access is a valid active key plus org membership.
 
 Every protocol and knowledge-region call requires **`organization_id`** (JSON, query `?organization_id=`, or header `X-Organization-Id`; MCP argument). Users belong to multiple orgs. Missing → `400` `organization_id_required`. Not a member → `403` `forbidden`.
 

@@ -12,6 +12,7 @@ import {
   parseProductFlowKind,
   productFlowNewPath,
   productFlowPagePath,
+  PROTOCOL_CHALLENGE_LABEL,
   PROTOCOL_PRODUCT_NAME,
   rejectedProtocolKind,
 } from "@/lib/product-flow";
@@ -51,14 +52,12 @@ describe("knowledge verification protocols only", () => {
     expect(parseProductFlowKind("verification")).toBeNull();
     expect(rejectedProtocolKind("solve")).toBe(true);
     expect(rejectedProtocolKind("calibration")).toBe(true);
-    expect(productFlowNewPath()).toBe("/protocols/new");
-    expect(productFlowPagePath("p1")).toBe("/protocols/p1");
-    expect(DASHBOARD_PROTOCOLS_PATH).toBe("/api/dashboard/protocols");
-    const wizard = read("components/product-flow/product-flow-wizard.tsx");
-    expect(wizard).not.toMatch(/data-flow-kind/);
-    expect(wizard).toContain("PROTOCOL_CHALLENGE_LABEL");
-    expect(wizard).toContain("PROTOCOL_LABEL");
-    expect(wizard).not.toContain("PRODUCT_FLOW_KINDS");
+    expect(productFlowNewPath()).toBe("/");
+    expect(productFlowPagePath("p1")).toBe("/");
+    expect(DASHBOARD_PROTOCOLS_PATH).toBe("/api/v3/protocols");
+    expect(existsSync(join(ROOT, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
+    expect(PROTOCOL_CHALLENGE_LABEL.toLowerCase()).toContain("protocol");
+    expect(PROTOCOL_PRODUCT_NAME.toLowerCase()).toContain("protocol");
   });
 
   it("create/present path uses Protocol Challenge and no kind enum", () => {
@@ -125,7 +124,7 @@ describe("knowledge verification protocols only", () => {
     expect(agentToolNames()).not.toEqual(expect.arrayContaining(["create_flow", "list_flows"]));
     expect(existsSync(join(ROOT, "app/api/v3/protocols/route.ts"))).toBe(true);
     expect(existsSync(join(ROOT, "app/api/v3/flows/route.ts"))).toBe(false);
-    expect(existsSync(join(ROOT, "app/api/dashboard/protocols/route.ts"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/api/dashboard/protocols/route.ts"))).toBe(false);
     const create = AGENT_TOOL_SURFACE.find((t) => t.name === "create_protocol");
     expect(create?.rest.path).toBe("/api/v3/protocols");
     const route = read("app/api/v3/protocols/route.ts");
@@ -185,7 +184,7 @@ describe("knowledge verification protocols only", () => {
   it("pricing, ontology, science, and dashboard payloads are protocol-only", () => {
     expect(UNIFIED_PRICING_COPY.lead).toContain("Embeddable Knowledge Verification Protocols");
     expect(UNIFIED_PRICING_COPY.lead).not.toMatch(/Calibrate|Solve/);
-    expect(UNIFIED_PRICING_COPY.free.body).toContain("Protocols");
+    expect(UNIFIED_PRICING_COPY.offers.some((offer) => offer.body.includes("Protocols"))).toBe(true);
     expect(CREDIT_PACK_CARDS.every((card) => card.features.join(" ").includes("protocol"))).toBe(
       true,
     );
@@ -203,12 +202,12 @@ describe("knowledge verification protocols only", () => {
     const docs = read("docs/core-data-model.md");
     expect(docs).toContain("Embeddable Knowledge Verification Protocols");
     expect(docs).not.toContain("two product flows");
-    const listRoute = read("app/api/dashboard/protocols/route.ts");
-    expect(listRoute).toContain("protocols: listed");
+    const listRoute = read("app/api/v3/protocols/route.ts");
+    expect(listRoute).toContain("createAgentProtocol");
     expect(listRoute).not.toContain("flows: listed");
     expect(listRoute).not.toContain("flow: created.flow");
     expect(listRoute).not.toContain("flowPath:");
-    const oneRoute = read("app/api/dashboard/protocols/[id]/route.ts");
+    const oneRoute = read("app/api/v3/protocols/[protocolId]/route.ts");
     expect(oneRoute).not.toContain("flow: loaded.flow");
     expect(oneRoute).not.toContain("flowPath:");
     const presented = presentDashboardRecentFlow({
@@ -216,7 +215,7 @@ describe("knowledge verification protocols only", () => {
       name: "Bayes",
       challenge: "State Bayes rule",
     });
-    expect(presented?.protocolPath).toBe("/protocols/p1");
+    expect(presented?.protocolPath).toBe("/");
     expect(presented).not.toHaveProperty("flowPath");
     const payload = unifiedSessionInsertPayload({
       kind: "verify",
@@ -224,10 +223,8 @@ describe("knowledge verification protocols only", () => {
     });
     expect(payload.kind).toBe("verify");
     expect(payload).not.toHaveProperty("calibrate_flow_id");
-    const sim = read("app/api/dashboard/region-simulation/route.ts");
-    expect(sim).toContain("protocols: listed");
+    const sim = read("app/api/v3/knowledge-regions/route.ts");
     expect(sim).not.toContain("flows: listed");
-    expect(sim).toContain("protocolIdsFromRequestBody");
     expect(sim).not.toContain("body.flowIds");
     const ltiSim = read("app/api/lti/region-simulation/route.ts");
     expect(ltiSim).toContain("protocols: listed");

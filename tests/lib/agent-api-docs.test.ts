@@ -26,7 +26,6 @@ describe("agent API docs catalog", () => {
     expect(AGENT_API_PUBLIC_ERRORS.map((error) => error.code)).toEqual(
       expect.arrayContaining([
         "unauthorized",
-        "api_plan_required",
         "organization_id_required",
         "rate_limit_exceeded",
         "not_found",
@@ -65,6 +64,8 @@ describe("agent API docs catalog", () => {
     }
     expect(skill).toContain("{ prompt }");
     expect(skill).toContain("error.code");
+    expect(skill).not.toContain("api_plan_required");
+    expect(skill).not.toContain("Dashboard Integrations");
     expect(skill).toContain("answers_model_seed");
     expect(skill).toContain("file_id");
     expect(skill).not.toContain("xai_file_id");

@@ -67,7 +67,6 @@ describe("agent API endpoint examples", () => {
     expect(html).toContain("data-error-catalog");
     expect(html).toContain('data-docs-tab-labels="code"');
     expect(html).toContain('data-docs-tab="organization_id_required"');
-    expect(html).toContain('data-docs-tab="api_plan_required"');
     expect(html).toContain("data-schema-catalog");
     expect(html).toContain('data-docs-tabs="schema-catalog"');
     expect(html).toContain('data-docs-tab-labels="code"');
@@ -95,7 +94,6 @@ describe("agent API endpoint examples", () => {
     expect(html).toContain("balanced");
     expect(html).toContain("narrow-and-deep");
     expect(html).toContain("{ prompt }");
-    expect(html).toContain("api_plan_required");
     expect(html).toContain("organization_id_required");
     expect(html).toContain("answers_model_seed");
     expect(html).toContain("/api/v3/protocols/{protocol_id}/url");

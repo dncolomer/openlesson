@@ -118,74 +118,15 @@ describe("organization membership", () => {
     expect(rpc).toContain("already_member");
     expect(rpc).not.toContain("AND kind = 'personal'");
 
-    const orgRoute = readRepo("app/api/organization/route.ts");
-    expect(orgRoute).toContain("listOrganizationMemberRows");
-    expect(orgRoute).toContain("resolveDashboardOrganizationId");
-    expect(orgRoute).toContain("userIsOrgAdminForOrganization");
-    expect(orgRoute).toContain("export async function GET(req: NextRequest)");
-    expect(orgRoute).not.toContain(
-      "You already belong to a multi-member organization. Leave it before creating another.",
-    );
-
-    const members = readRepo("app/api/organization/members/route.ts");
-    expect(members).toContain("removeOrganizationMembership");
-    expect(members).toContain("listOrganizationMemberRows");
-    expect(members).toContain("export async function PATCH");
-    expect(members).toContain("setOrganizationMemberRole");
-    expect(members).toContain("Only org admins can change member roles");
-    expect(members).toContain("Cannot demote the last org admin");
-
     const store = readRepo("lib/organization/membership-store.ts");
     expect(store).toContain("export async function setOrganizationMemberRole");
     expect(store).toContain("export async function loadActiveOrganizationId");
     expect(store).toContain("listOrganizationMemberships");
     expect(store).toContain("switchActiveOrganization");
+    expect(store).toContain("listOrganizationMemberRows");
+    expect(store).toContain("removeOrganizationMembership");
 
-    const orgTab = [
-      readRepo("components/OrganizationDashboardTab.tsx"),
-      readRepo("components/organization/OrgMembersSection.tsx"),
-    ].join("\n");
-    expect(orgTab).toContain("data-org-id");
-    expect(orgTab).toContain("data-org-id-value");
-    expect(orgTab).toContain("data-org-copy-id");
-    expect(orgTab).toContain("copyOrganizationId");
-    expect(orgTab).toContain("organization.organizationId");
-    expect(orgTab).toContain("organization.copyId");
-    expect(orgTab).toContain("handleChangeMemberRole");
-    expect(orgTab).toContain("data-org-member-role");
-    expect(orgTab).toContain('method: "PATCH"');
-    expect(orgTab).toContain("organization.makeAdmin");
-    expect(orgTab).toContain("organization.makeMember");
-
-    const membershipsApi = readRepo("app/api/organization/memberships/route.ts");
-    expect(membershipsApi).toContain("listOrganizationMemberships");
-    expect(membershipsApi).toContain("canListAllOrganizations");
-    expect(membershipsApi).toContain("loadActiveOrganizationId");
-
-    const switchApi = readRepo("app/api/organization/switch/route.ts");
-    expect(switchApi).toContain("switchActiveOrganization");
-
-    const sidebar = readRepo("components/dashboard/dashboard-sidebar.tsx");
-    expect(sidebar).toContain("dispatchOrganizationSwitched");
-    expect(readRepo("components/dashboard/dashboard-flows-tab.tsx")).toContain(
-      "ORGANIZATION_SWITCHED_EVENT",
-    );
-    expect(readRepo("components/dashboard/dashboard-knowledge-regions-tab.tsx")).toContain(
-      "ORGANIZATION_SWITCHED_EVENT",
-    );
-    expect(readRepo("components/OrganizationDashboardTab.tsx")).toContain(
-      "ORGANIZATION_SWITCHED_EVENT",
-    );
-    expect(readRepo("components/OrganizationDashboardTab.tsx")).toContain(
-      'withOrganizationId("/api/organization")',
-    );
-    expect(readRepo("components/organization/use-org-protocol-style.ts")).toContain(
-      'withOrganizationId("/api/organization")',
-    );
-    expect(readRepo("app/dashboard/page.tsx")).toContain(
-      'withOrganizationId("/api/check-usage")',
-    );
-    expect(readRepo("app/dashboard/page.tsx")).toContain("ORGANIZATION_SWITCHED_EVENT");
+    expect(readRepo("scripts/provision-org.mjs")).toContain("add-user");
     expect(ORGANIZATION_SWITCHED_EVENT).toBe("openlesson:organization-switched");
 
     const protocolOrg = readRepo(
@@ -200,11 +141,9 @@ describe("organization membership", () => {
     );
     expect(isMissingOrganizationIdColumn({ message: "owner_user_id missing" })).toBe(false);
 
-    const protocols = readRepo("app/api/dashboard/protocols/route.ts");
-    expect(protocols).toContain("listVerificationFlowsForDashboard");
-    expect(protocols).toContain("resolveDashboardOrganizationId");
-    expect(readRepo("app/api/dashboard/knowledge-regions/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/protocols/route.ts")).toContain("requireAgentRequestOrganization");
+    expect(readRepo("app/api/v3/knowledge-regions/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
     expect(readRepo("lib/regions/region-simulation-persistence.ts")).toContain("organization_id");
   });

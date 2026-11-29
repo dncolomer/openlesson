@@ -1,6 +1,6 @@
 /**
  * Public create_protocol / update_protocol Author contract.
- * Same exclusive sources and overlaps as the dashboard wizard.
+ * Same exclusive sources and overlaps as the protocol create contract.
  * There is no kind picker — only knowledge verification protocols.
  */
 

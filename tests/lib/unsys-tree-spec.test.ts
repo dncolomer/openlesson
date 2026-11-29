@@ -131,8 +131,8 @@ describe("generic uncertainty model tree spec", () => {
     const seedDoc = JSON.stringify(properties.answers_model_seed || {});
     expect(seedDoc).toContain("nodes");
     expect(seedDoc).toContain("weight");
-    const dashboard = read("app/api/dashboard/protocols/route.ts");
-    expect(dashboard).toContain("unsysSeedFromRequestBody");
+    const generate = read("lib/protocols/flow-unsys-generate.ts");
+    expect(generate).toContain("unsysSeedFromRequestBody");
     const agent = read("lib/pow-api/agent-flow-management.ts");
     expect(agent).toContain("requestHasUnsysSeed");
     const helpers = read("lib/pow-api/mcp-tools/helpers.ts");

@@ -49,15 +49,12 @@ export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Protected routes - require authentication
-  const protectedRoutes = ["/dashboard"];
-  const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
-
-  // Public routes that skip all auth redirects (shareable session links)
   const publicRoutes = [
     "/pricing",
     "/verify/session",
     "/v/",
+    "/prepare/",
+    "/preview/",
   ];
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 
@@ -65,40 +62,8 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse;
   }
 
-  const authRoutes = ["/login", "/register"];
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
-
-  if (isProtectedRoute && !user) {
-    const redirectUrl = new URL("/login", request.url);
-    redirectUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(redirectUrl);
-  }
-
-  if (user && isAuthRoute) {
-    // Prefer completing an invite over redirecting straight to dashboard.
-    const inviteTokenParam =
-      request.nextUrl.searchParams.get("inviteToken") ||
-      request.nextUrl.searchParams.get("invite");
-    const inviteReturn = request.nextUrl.searchParams.get("returnUrl");
-    const postAuthRedirect = request.nextUrl.searchParams.get("redirect");
-
-    if (inviteTokenParam?.trim()) {
-      return NextResponse.redirect(
-        new URL(`/invite/${encodeURIComponent(inviteTokenParam.trim())}`, request.url)
-      );
-    }
-    if (inviteReturn?.startsWith("/invite/")) {
-      return NextResponse.redirect(new URL(inviteReturn, request.url));
-    }
-    if (postAuthRedirect?.startsWith("/invite/")) {
-      return NextResponse.redirect(new URL(postAuthRedirect, request.url));
-    }
-
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  // Keep helper referenced for path checks; credits gate session claims, not page routes.
   void isFreeTierAllowedPath;
+  void user;
 
   return supabaseResponse;
 }

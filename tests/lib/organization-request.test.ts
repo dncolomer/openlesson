@@ -53,69 +53,37 @@ describe("organization request targeting", () => {
     expect(readRepo("lib/api/error-codes.ts")).toContain("organization_id_required");
   });
 
-  it("dashboard protocol and region lists honor request org then active org", () => {
-    expect(readRepo("app/api/dashboard/protocols/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+  it("v3 protocol and region APIs require organization_id on the request", () => {
+    expect(readRepo("app/api/v3/protocols/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/dashboard/knowledge-regions/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/knowledge-regions/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/dashboard/region-simulation/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
-    );
-    expect(readRepo("app/api/dashboard/recent-protocols/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/knowledge-regions/[id]/simulation/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
     expect(
-      readRepo("app/api/dashboard/knowledge-regions/[id]/simulation/route.ts"),
-    ).toContain("resolveDashboardOrganizationId");
-    expect(
-      readRepo("app/api/dashboard/knowledge-regions/[id]/uncertainty-model/route.ts"),
-    ).toContain("resolveDashboardOrganizationId");
-    expect(readRepo("app/api/dashboard/knowledge-regions/run/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+      readRepo(
+        "app/api/v3/knowledge-regions/[id]/candidates/[candidateId]/uncertainty-model/route.ts",
+      ),
+    ).toContain("requireAgentRequestOrganization");
+    expect(readRepo("app/api/v3/knowledge-regions/[id]/runs/[runId]/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/dashboard/region-simulation/jobs/[id]/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/knowledge-regions/jobs/[jobId]/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/dashboard/api-keys/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/pow/keys/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/organization/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/protocols/files/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/check-usage/route.ts")).toContain("resolveDashboardOrgAccess");
-    expect(readRepo("app/api/organization/backends/route.ts")).toContain(
-      "resolveDashboardOrgAccess",
-    );
-    expect(readRepo("app/api/organization/xai-usage/route.ts")).toContain(
-      "resolveDashboardOrgAccess",
-    );
-    expect(readRepo("app/api/organization/aesthetics/route.ts")).toContain(
-      "resolveDashboardOrgAccess",
-    );
-    expect(readRepo("app/api/organization/invites/route.ts")).toContain(
-      "resolveDashboardOrgAccess",
-    );
-    expect(readRepo("app/api/organization/logo/route.ts")).toContain(
-      "resolveDashboardOrgAccess",
-    );
-    expect(readRepo("lib/organization/dashboard-organization.ts")).toContain(
-      "resolveDashboardOrgAccess",
-    );
-    expect(readRepo("app/api/dashboard/protocols/files/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
-    );
-    expect(readRepo("app/api/dashboard/protocols/unsys-seed/route.ts")).toContain(
-      "resolveDashboardOrganizationId",
+    expect(readRepo("app/api/v3/protocols/unsys-seed/route.ts")).toContain(
+      "requireAgentRequestOrganization",
     );
     expect(readRepo("lib/regions/region-simulation-jobs.ts")).toContain("jobMatchesOrganization");
-    expect(readRepo("components/dashboard/dashboard-sidebar.tsx")).toContain(
-      "dispatchOrganizationSwitched",
-    );
-    expect(readRepo("components/dashboard/dashboard-flows-tab.tsx")).toContain(
-      "withOrganizationId",
-    );
     expect(ACTIVE_ORGANIZATION_STORAGE_KEY).toBe("openlesson.activeOrganizationId");
   });
 

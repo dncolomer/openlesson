@@ -327,6 +327,31 @@ COMMENT ON TABLE public.flow_links IS 'Extra public flow URLs. Optional label ta
 
 
 --
+-- Name: interface_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.interface_tokens (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    kind text NOT NULL,
+    organization_id uuid NOT NULL,
+    protocol_id uuid,
+    protocol_setting_id uuid,
+    token_hash text NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    created_by_api_key_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT interface_tokens_kind_check CHECK ((kind = ANY (ARRAY['prepare_board'::text, 'settings_preview'::text])))
+);
+
+
+--
+-- Name: TABLE interface_tokens; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.interface_tokens IS 'Opaque prepare-board and settings-preview URLs. Hash only. Service-role only.';
+
+
+--
 -- Name: knowledge_regions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1113,6 +1138,22 @@ ALTER TABLE ONLY public.flow_links
 
 
 --
+-- Name: interface_tokens interface_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.interface_tokens
+    ADD CONSTRAINT interface_tokens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: interface_tokens interface_tokens_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.interface_tokens
+    ADD CONSTRAINT interface_tokens_token_hash_key UNIQUE (token_hash);
+
+
+--
 -- Name: lti_context_regions lti_context_regions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1370,6 +1411,27 @@ CREATE INDEX flow_links_flow_idx ON public.flow_links USING btree (owner_user_id
 --
 
 CREATE UNIQUE INDEX flow_links_public_token_uidx ON public.flow_links USING btree (public_token);
+
+
+--
+-- Name: idx_interface_tokens_expires; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_interface_tokens_expires ON public.interface_tokens USING btree (expires_at);
+
+
+--
+-- Name: idx_interface_tokens_org; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_interface_tokens_org ON public.interface_tokens USING btree (organization_id);
+
+
+--
+-- Name: idx_interface_tokens_token_hash; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_interface_tokens_token_hash ON public.interface_tokens USING btree (token_hash);
 
 
 --
@@ -1842,6 +1904,38 @@ ALTER TABLE ONLY public.knowledge_regions
 
 ALTER TABLE ONLY public.flow_links
     ADD CONSTRAINT flow_links_owner_user_id_fkey FOREIGN KEY (owner_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: interface_tokens interface_tokens_created_by_api_key_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.interface_tokens
+    ADD CONSTRAINT interface_tokens_created_by_api_key_id_fkey FOREIGN KEY (created_by_api_key_id) REFERENCES public.agent_api_keys(id) ON DELETE SET NULL;
+
+
+--
+-- Name: interface_tokens interface_tokens_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.interface_tokens
+    ADD CONSTRAINT interface_tokens_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: interface_tokens interface_tokens_protocol_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.interface_tokens
+    ADD CONSTRAINT interface_tokens_protocol_id_fkey FOREIGN KEY (protocol_id) REFERENCES public.verify_flows(id) ON DELETE CASCADE;
+
+
+--
+-- Name: interface_tokens interface_tokens_protocol_setting_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.interface_tokens
+    ADD CONSTRAINT interface_tokens_protocol_setting_id_fkey FOREIGN KEY (protocol_setting_id) REFERENCES public.protocol_settings(id) ON DELETE CASCADE;
 
 
 --
@@ -2503,6 +2597,13 @@ ALTER TABLE public.embeddings_api_keys ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.flow_links ENABLE ROW LEVEL SECURITY;
+
+
+--
+-- Name: interface_tokens; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.interface_tokens ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: knowledge_regions; Type: ROW SECURITY; Schema: public; Owner: -

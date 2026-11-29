@@ -1,5 +1,3 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,14 +33,12 @@ import {
   studentModelFromFlowSeed,
 } from "@/lib/flow-unsys-seed";
 import { serializeFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
-import { FlowPublishReview } from "@/components/product-flow/flow-publish-review";
 import {
   FLOW_COMPACT_GHOST_BTN,
   FLOW_COMPACT_PRIMARY_BTN,
   FLOW_DANGER_BTN,
   FLOW_PRIMARY_BTN,
 } from "@/components/product-flow/product-flow-form";
-import { FlowProblemFields } from "@/components/product-flow/flow-problem-fields";
 
 const root = join(__dirname, "../..");
 
@@ -66,9 +62,9 @@ describe("product flow owner_user_id", () => {
     expect(parseExactProblemOnCanvas(undefined)).toBe(false);
     expect(parseProductFlowKind("practice")).toBeNull();
     expect(flowAuthorShowsCountdown()).toBe(true);
-    expect(productFlowNewPath()).toBe("/protocols/new");
-    expect(productFlowPagePath("sf1")).toBe("/protocols/sf1");
-    expect(productRegionEditPath("r1")).toBe("/regions/r1/edit");
+    expect(productFlowNewPath()).toBe("/");
+    expect(productFlowPagePath("sf1")).toBe("/");
+    expect(productRegionEditPath("r1")).toBe("/lti/regions/r1/edit");
   });
 
   it("accepts a publish draft without a workspace", () => {
@@ -268,43 +264,6 @@ describe("product flow owner_user_id", () => {
     if (!verify.ok) return;
     expect(verify.flow?.answersModelSeed?.model.rootId).toBe(seed.model.rootId);
 
-    const wizard = read("components/product-flow/product-flow-wizard.tsx");
-    const step = read("components/product-flow/flow-unsys-model-step.tsx");
-    const page = read("components/product-flow/product-flow-page.tsx");
-    const create = read("app/api/dashboard/protocols/route.ts");
-    const update = read("app/api/dashboard/protocols/[id]/route.ts");
-    const generate = read("app/api/dashboard/protocols/unsys-seed/route.ts");
-    const sql = read("supabase/archive/migrations-pre-20261128/20261116140000_flow_answers_model_seed.sql");
-    expect(wizard).toContain("FlowUnsysModelStep");
-    expect(wizard).toContain('step === "model"');
-    expect(wizard).toContain("answersModelSeed: accepted.answersModelSeed");
-    expect(wizard).toContain("data-flow-unsys-step");
-    expect(wizard).toContain("FlowPublishReview");
-    const review = read("components/product-flow/flow-publish-review.tsx");
-    expect(review).toContain("data-flow-publish-unsys");
-    expect(review).toContain("data-flow-publish-review");
-    expect(review).toContain("ProtocolUnsysSeedGraph");
-    expect(review).toContain("FlowOpeningCanvasPreview");
-    expect(step).toContain('data-flow-unsys-reset=""');
-    expect(step).toContain('data-flow-unsys-prompt=""');
-    expect(step).toContain('data-flow-unsys-prompt-files=""');
-    expect(step).toContain('data-flow-unsys-explainer=""');
-    expect(step).toContain("FLOW_UNSYS_SCIENCE_HREF");
-    expect(step).toContain("FLOW_ARTIFACT_ACCEPT");
-    expect(step).not.toContain("Regenerate");
-    expect(step).not.toContain('data-flow-unsys-import=""');
-    expect(step).not.toContain('data-flow-unsys-generate=""');
-    expect(step).toContain("FLOW_UNSYS_SEED_PATH");
-    expect(step).toContain("ProtocolUnsysSeedGraph");
-    expect(step).toContain("ProtocolUnsysSeedInspector");
-    expect(step).toContain("showFieldHints");
-    expect(step).toContain("fillViewport");
-    expect(wizard).toContain("fillViewport");
-    expect(step).toContain('data-flow-unsys-controls=""');
-    expect(step).toContain("FLOW_COMPACT_PRIMARY_BTN");
-    expect(step).toContain("FLOW_COMPACT_GHOST_BTN");
-    expect(step).not.toContain("FLOW_PRIMARY_BTN");
-    expect(wizard).toContain("FLOW_COMPACT_PRIMARY_BTN");
     expect(FLOW_COMPACT_PRIMARY_BTN).toContain("h-7");
     expect(FLOW_COMPACT_GHOST_BTN).toContain("h-7");
     expect(FLOW_UNSYS_SCIENCE_HREF).toBe("/science#science-unsys-model");
@@ -318,14 +277,9 @@ describe("product flow owner_user_id", () => {
     const inspector = read("components/ProtocolUnsysSeedInspector.tsx");
     expect(inspector).toContain("data-author-unsys-branch-question");
     expect(inspector).toContain("data-author-unsys-branch-observation");
-    expect(page).toContain("FlowUnsysModelStep");
-    expect(page).toContain("answersModelSeed");
-    expect(create).toContain("answersModelSeed: accepted.answersModelSeed");
-    expect(update).toContain("parseFlowUnsysSeed");
-    expect(generate).toContain("runProductFlowUnsysGenerate");
-    expect(generate).toContain("requireAuthenticatedUser");
     expect(read("lib/protocols/flow-unsys-generate.ts")).toContain("generateAuthorUnsysSessionField");
-    expect(FLOW_UNSYS_SEED_PATH).toBe("/api/dashboard/protocols/unsys-seed");
+    expect(FLOW_UNSYS_SEED_PATH).toBe("/api/v3/protocols/unsys-seed");
+    const sql = read("supabase/archive/migrations-pre-20261128/20261116140000_flow_answers_model_seed.sql");
     expect(sql).toContain("verify_flows");
     expect(sql).toContain("answers_model_seed");
   });
@@ -346,9 +300,6 @@ describe("product flow owner_user_id", () => {
     expect(FLOW_DANGER_BTN).not.toContain("h-10");
     expect(FLOW_DANGER_BTN).not.toContain("text-xs");
     expect(FLOW_DANGER_BTN).not.toContain("px-4");
-    const page = read("components/product-flow/product-flow-page.tsx");
-    expect(page).toContain("FLOW_PRIMARY_BTN");
-    expect(page).toContain("FLOW_DANGER_BTN");
   });
 
   it("accepts a protocol from name + The Protocol Challenge without extra questions", () => {
@@ -391,14 +342,10 @@ describe("product flow owner_user_id", () => {
   });
 
   it("writes owner_user_id on create and does not insert an owner workspace", () => {
-    const route = read("app/api/dashboard/protocols/route.ts");
-    expect(route).toContain("ownerUserId: auth.user.id");
-    expect(route).toContain("listVerificationFlowsForDashboard");
-    expect(route).toContain("organizationId");
+    const route = read("app/api/v3/protocols/route.ts");
+    expect(route).toContain("ownerUserId");
     expect(route).not.toContain("listCalibrationFlowsForOwnerUserId");
     expect(route).not.toContain("listSolveFlowsForOwnerUserId");
-    expect(route).toContain("sortDashboardFlowsByCreatedAt");
-    expect(route).not.toContain("sortDashboardRecentFlows");
     expect(route).not.toContain("ensureProductFlowOwnerWorkspace");
     expect(route).not.toContain("listProductFlowWorkspaceIds");
     expect(route).not.toMatch(/from\("workspaces"\)[\s\S]{0,200}\.insert\(/);
@@ -408,156 +355,5 @@ describe("product flow owner_user_id", () => {
     expect(productFlow).not.toContain("productFlowOwnerWorkspaceKind");
     expect(productFlow).not.toContain("ensureProductFlowOwnerWorkspace");
     expect(existsSync(join(root, "lib/product-flow-owner.ts"))).toBe(false);
-
-    const one = read("app/api/dashboard/protocols/[id]/route.ts");
-    expect(one).toContain("flowOwnedByUser");
-    expect(one).toContain("ownerUserId: loaded.ownerUserId");
-    expect(one).not.toContain("listProductFlowWorkspaceIds");
-  });
-
-  it("splits the Author step: one source, details beside countdown", () => {
-    const html = renderToStaticMarkup(
-      createElement(FlowProblemFields, {
-        layout: "split",
-        problem: "Define a limit",
-        onProblemChange: () => {},
-        artifacts: [],
-        onArtifactsChange: () => {},
-        onExactProblemOnCanvasChange: () => {},
-        onPrepareOpeningCanvas: () => {},
-        aside: createElement("p", { "data-flow-countdown": "" }, "15 min"),
-      }),
-    );
-    expect(html).toContain('data-flow-problem-layout="split"');
-    expect(html).toContain("lg:grid-cols-2");
-    expect(html).toContain('data-flow-author-source="problem"');
-    expect(html).toContain('data-flow-author-panel="problem"');
-    expect(html).toContain("The Protocol Challenge");
-    expect(html).toContain("From files");
-    expect(html).toContain("Prepared board");
-    expect(html).toContain("Exact problem on canvas");
-    expect(html).toContain("data-flow-countdown");
-    expect(html).toContain("Define a limit");
-    expect(html).not.toContain("data-flow-author-panel=\"artifacts\"");
-    expect(html).not.toContain("data-flow-author-panel=\"canvas\"");
-
-    const fromFiles = renderToStaticMarkup(
-      createElement(FlowProblemFields, {
-        layout: "split",
-        problem: "",
-        onProblemChange: () => {},
-        artifacts: [
-          {
-            name: "brief.pdf",
-            mimeType: "application/pdf",
-            xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-          },
-        ],
-        onArtifactsChange: () => {},
-        generateProblemOnOpen: true,
-        onGenerateProblemOnOpenChange: () => {},
-        onExactProblemOnCanvasChange: () => {},
-        onPrepareOpeningCanvas: () => {},
-      }),
-    );
-    expect(fromFiles).toContain('data-flow-author-source="artifacts"');
-    expect(fromFiles).toContain('data-flow-author-panel="artifacts"');
-    expect(fromFiles).toContain("A new problem is written from these files when a learner opens.");
-    expect(fromFiles).not.toContain("Generate problem from artifacts");
-    expect(fromFiles).not.toContain("Generate problem when a learner opens");
-    expect(fromFiles).not.toContain("Exact problem on canvas");
-
-    const scene = serializeFlowOpeningCanvasScene({
-      elements: [
-        {
-          id: "n1",
-          type: "text",
-          x: 0,
-          y: 0,
-          width: 120,
-          height: 32,
-          text: "Board-only problem",
-          originalText: "Board-only problem",
-          isDeleted: false,
-        },
-      ],
-      appState: {},
-      files: {},
-    });
-    const prepared = renderToStaticMarkup(
-      createElement(FlowProblemFields, {
-        layout: "split",
-        problem: "",
-        onProblemChange: () => {},
-        artifacts: [],
-        onArtifactsChange: () => {},
-        openingCanvasScene: scene,
-        openingCanvasPrepared: true,
-        onPrepareOpeningCanvas: () => {},
-        onClearOpeningCanvas: () => {},
-      }),
-    );
-    expect(prepared).toContain("data-flow-opening-canvas-preview");
-    expect(prepared).toContain("data-flow-opening-canvas-preview-open");
-    expect(prepared).toContain("Edit canvas");
-    expect(prepared).toContain("Board-only problem");
-    expect(prepared).toContain("data-flow-opening-canvas-open");
-    expect(prepared).toContain("data-flow-opening-canvas-clear");
-    expect(prepared).toContain('data-flow-author-source="canvas"');
-    expect(prepared).toContain('data-flow-author-panel="canvas"');
-    expect(prepared).not.toContain("Exact problem on canvas");
-
-    const stacked = renderToStaticMarkup(
-      createElement(FlowProblemFields, {
-        problem: "Define a limit",
-        onProblemChange: () => {},
-        artifacts: [],
-        onArtifactsChange: () => {},
-        onExactProblemOnCanvasChange: () => {},
-        onPrepareOpeningCanvas: () => {},
-      }),
-    );
-    expect(stacked).toContain('data-flow-problem-layout="stack"');
-    expect(stacked).toContain("The Protocol Challenge");
-    expect(stacked).toContain("Exact problem on canvas");
-    expect(stacked).not.toContain("data-flow-author-panel");
-
-    const wizard = read("components/product-flow/product-flow-wizard.tsx");
-    const host = read("components/product-flow/flow-opening-canvas-host.tsx");
-    expect(wizard).toContain('layout="split"');
-    expect(wizard).toContain("PRODUCT_CREATE_SHELL");
-    expect(wizard).not.toContain("max-w-3xl");
-    expect(wizard).not.toContain("max-w-6xl");
-    expect(host).not.toContain("SessionWorkSurface");
-    expect(host).toContain("ExcalidrawCanvas");
-  });
-
-  it("reviews configured name, author source, channels, model, and visuals", () => {
-    const seed = authorUnsysSeedForPersist(exampleAuthorUnsysModel("Review"));
-    const html = renderToStaticMarkup(
-      createElement(FlowPublishReview, {
-        draft: {
-          ...emptyProductFlowDraft(),
-          name: "Limits protocol",
-          challenge: "Define a limit",
-          answersModelSeed: seed,
-          durationMinutes: 25,
-          canvasCapture: { enabled: true, everyActions: 8 },
-        },
-        problem: "Define a limit",
-        actions: null,
-      }),
-    );
-    expect(html).toContain("data-flow-publish-review");
-    expect(html).toContain("data-flow-publish-summary");
-    expect(html).toContain("Limits protocol");
-    expect(html).toContain("Write the protocol challenge");
-    expect(html).toContain("25 min");
-    expect(html).toContain("Audio");
-    expect(html).toContain("Capture Canvas every 8 actions");
-    expect(html).toContain("Define a limit");
-    expect(html).toContain("data-flow-publish-visuals");
-    expect(html).toContain("data-flow-publish-unsys-graph");
-    expect(html).toContain("hidden state");
   });
 });

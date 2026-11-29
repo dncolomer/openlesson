@@ -1,6 +1,6 @@
 /**
- * Public agent Knowledge Region CRUD — same store as cookie
- * `/api/dashboard/knowledge-regions` and the region-simulation wizard.
+ * Public agent Knowledge Region CRUD — same store as LTI polar-figure
+ * inspect and the region-simulation setup.
  */
 
 import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
@@ -770,6 +770,7 @@ export async function getAgentKnowledgeRegionRun(input: {
   knowledgeRegionId: string;
   runId: string;
   organizationId: string;
+  filePath?: string | null;
 }) {
   const region = await loadAccessibleRegionRow(
     input.ownerUserId,
@@ -826,7 +827,7 @@ export async function getAgentKnowledgeRegionRun(input: {
     record: presentStoredRecord({
       rows: pow,
       bodies,
-      filePath: DASHBOARD_KNOWLEDGE_REGION_FILE_PATH,
+      filePath: input.filePath ?? DASHBOARD_KNOWLEDGE_REGION_FILE_PATH,
     }),
   };
 }

@@ -19,7 +19,7 @@ import {
 } from "@/components/product-flow/product-flow-form";
 import { dashboardTabForProductSurface } from "@/lib/dashboard-nav";
 import {
-  DASHBOARD_KNOWLEDGE_REGION_RUN_PATH,
+  knowledgeRegionRunPath,
   STUDIO_HUMAN_FILL,
   STUDIO_SIMULATED_FILL,
   buildDataStudioProjectionView,
@@ -104,7 +104,7 @@ import {
   type KnowledgeRegionDetails,
   type KnowledgeRegionDetailsSample,
 } from "@/lib/regions/knowledge-region-details";
-import { PROTOCOL_LABEL } from "@/lib/product-flow";
+import { PROTOCOL_LABEL, productRegionNewPath } from "@/lib/product-flow";
 import { parseLtiRosterNames } from "@/lib/lti/nrps";
 
 const FIGURE_SCREEN = {
@@ -283,9 +283,7 @@ export function KnowledgeRegionPage({
       return;
     }
     let cancelled = false;
-    const params = new URLSearchParams();
-    params.set("runId", selectedSample.run_id);
-    void fetch(withOrganizationId(`${DASHBOARD_KNOWLEDGE_REGION_RUN_PATH}?${params.toString()}`))
+    void fetch(withOrganizationId(knowledgeRegionRunPath(regionId, selectedSample.run_id)))
       .then(async (response) => {
         const body = (await response.json().catch(() => ({}))) as {
           pow?: FlowPowRow[];
@@ -305,7 +303,7 @@ export function KnowledgeRegionPage({
     return () => {
       cancelled = true;
     };
-  }, [selectedSample?.id, selectedSample?.run_id]);
+  }, [regionId, selectedSample?.id, selectedSample?.run_id]);
 
   useEffect(() => {
     if (!details?.id || !selectedSample) {
@@ -621,7 +619,7 @@ export function KnowledgeRegionPage({
       if (!response.ok) {
         throw new Error(errorMessageFromBody(payload, "Could not trash knowledge region"));
       }
-      router.push("/dashboard?tab=regions");
+      router.push(productRegionNewPath());
     } catch (err) {
       setSimError(err instanceof Error ? err.message : "Could not trash knowledge region");
       setSimBusy(false);
@@ -639,7 +637,7 @@ export function KnowledgeRegionPage({
         data-knowledge-region-mode={mode}
       >
           <FlowFormHeader
-            backHref="/dashboard?tab=regions"
+            backHref={productRegionNewPath()}
             backLabel="Back to knowledge regions"
             title={
               details

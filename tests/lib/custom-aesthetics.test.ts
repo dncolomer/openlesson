@@ -35,7 +35,6 @@ import {
   BACKGROUND_IMAGES,
   pickTapBackgroundImage,
 } from "@/lib/verify-session/verify-session-client-helpers";
-import { CustomAestheticsStyler } from "@/components/organization/custom-aesthetics-styler";
 import { protocolSettingsPreviewScene } from "@/lib/organization/protocol-settings-preview";
 import { sidebarStyleUserContent } from "@/lib/organization/sidebar-style-generate";
 import {
@@ -222,163 +221,13 @@ describe("session sidebar style", () => {
     });
   });
 
-  it("renders a live session rail and work board instead of a dummy preview", () => {
-    const html = renderToStaticMarkup(
-      createElement(CustomAestheticsStyler, {
-        urls: ["https://cdn.example/a.png"],
-        style: parseSessionSidebarStyle({
-          prompt: "brass on ink",
-          backgroundImage: "https://cdn.example/sidebar.jpg",
-          tokens: { background: "#120800", accent: "#f4e1b0" },
-        }),
-        prompt: "brass on ink",
-        onPromptChange: () => {},
-        uploading: false,
-        generating: false,
-        removingUrl: null,
-        onUpload: () => {},
-        onRemove: () => {},
-        onGenerate: () => {},
-        onReset: () => {},
-        labels: {
-          kicker: "Custom aesthetics",
-          title: "Canvas sidebar styler",
-          helper: "Upload assets, then prompt the look of the 16rem session rail.",
-          prompt: "Style prompt",
-          promptPlaceholder: "Brass on ink",
-          apply: "Style sidebar",
-          applying: "Styling…",
-          reset: "Reset style",
-          upload: "Upload assets",
-          uploading: "Uploading…",
-          empty: "No assets",
-          remove: "Remove",
-          removing: "Removing…",
-          canvas: "Work canvas",
-          canvasHelper: "Board fill",
-          canvasBackground: "Background",
-          canvasStroke: "Stroke",
-          canvasZen: "Zen mode by default",
-          canvasGrid: "Grid by default",
-        },
-      }),
-    );
-    expect(html).toContain("data-org-custom-aesthetics");
-    expect(html).toContain("data-org-canvas-background");
-    expect(html).toContain("data-org-canvas-stroke");
-    expect(html).toContain("data-org-canvas-zen");
-    expect(html).toContain("data-org-canvas-grid");
-    expect(html).not.toContain("data-org-protocol-settings-preview");
-    expect(html).not.toContain("data-session-work-surface");
-    expect(html).toContain("data-org-sidebar-style-prompt");
-    expect(html).toContain("data-org-sidebar-style-apply");
-    expect(html).toContain("data-org-sidebar-style-reset");
-    expect(html).toContain("data-org-aesthetic-upload");
-    expect(html).toContain("Canvas sidebar styler");
-    expect(html).toContain("https://cdn.example/a.png");
-    expect(html).not.toContain("data-org-canvas-preview");
-    const editor = read("components/organization/protocol-settings-editor.tsx");
-    expect(editor).toContain("data-org-protocol-settings-editor");
-    expect(editor).toContain("ProtocolSettingsCanvasMock");
-    expect(editor).toContain("data-org-protocol-settings-preview-frame");
-    expect(editor).toContain("CustomAestheticsStyler");
-    expect(editor).not.toContain("SessionSidebar");
-    const mock = read("components/organization/protocol-settings-canvas-mock.tsx");
-    expect(mock).toContain("ExcalidrawCanvas");
-    expect(mock).toContain("liveCanvasChrome");
-    expect(mock).toContain("protocolSettingsPreviewScene");
-    expect(mock).toContain("SessionWorkSurface");
-    expect(mock).toContain("SessionGuidePanel");
-    expect(mock).toContain("inertCommands");
+  it("builds a protocol-settings preview scene for the verification board", () => {
     const scene = protocolSettingsPreviewScene();
     expect(scene.elements.length).toBeGreaterThan(0);
     expect(
       scene.elements.filter((el) => el.customData?.boardInstructionNote === "body"),
     ).toHaveLength(1);
     expect(scene.appState).toBeTruthy();
-    expect(mock).not.toContain("data-session-topic-card-title");
-    const uploadedOnly = renderToStaticMarkup(
-      createElement(CustomAestheticsStyler, {
-        urls: ["https://cdn.example/a.png", "https://cdn.example/b.webp"],
-        style: EMPTY_SESSION_SIDEBAR_STYLE,
-        prompt: "",
-        onPromptChange: () => {},
-        uploading: false,
-        generating: false,
-        removingUrl: null,
-        onUpload: () => {},
-        onRemove: () => {},
-        onGenerate: () => {},
-        onReset: () => {},
-        labels: {
-          kicker: "Custom aesthetics",
-          title: "Canvas sidebar styler",
-          helper: "helper",
-          prompt: "Style prompt",
-          promptPlaceholder: "Brass on ink",
-          apply: "Style sidebar",
-          applying: "Styling…",
-          reset: "Reset style",
-          upload: "Upload assets",
-          uploading: "Uploading…",
-          empty: "No assets",
-          remove: "Remove",
-          removing: "Removing…",
-          canvas: "Work canvas",
-          canvasHelper: "Board fill",
-          canvasBackground: "Background",
-          canvasStroke: "Stroke",
-          canvasZen: "Zen mode by default",
-          canvasGrid: "Grid by default",
-        },
-      }),
-    );
-    expect(uploadedOnly).toContain("https://cdn.example/b.webp");
-    const compactRail = renderToStaticMarkup(
-      createElement(CustomAestheticsStyler, {
-        compact: true,
-        urls: ["https://cdn.example/a.png", "https://cdn.example/b.webp"],
-        style: EMPTY_SESSION_SIDEBAR_STYLE,
-        prompt: "brass on ink",
-        onPromptChange: () => {},
-        uploading: false,
-        generating: false,
-        removingUrl: null,
-        onUpload: () => {},
-        onRemove: () => {},
-        onGenerate: () => {},
-        onReset: () => {},
-        labels: {
-          kicker: "Custom aesthetics",
-          title: "Canvas sidebar styler",
-          helper: "helper",
-          prompt: "Style prompt",
-          promptPlaceholder: "Brass on ink",
-          apply: "Generate",
-          applying: "Generating…",
-          reset: "Reset style",
-          upload: "Upload image",
-          uploading: "Uploading…",
-          empty: "No assets",
-          remove: "Remove",
-          removing: "Removing…",
-          canvas: "Work canvas",
-          canvasHelper: "Board fill",
-          canvasBackground: "Background",
-          canvasStroke: "Stroke",
-          canvasZen: "Zen mode by default",
-          canvasGrid: "Grid by default",
-        },
-      }),
-    );
-    expect(compactRail).toContain("data-org-aesthetic-upload");
-    expect(compactRail).toContain("Upload image");
-    expect(compactRail).toContain("Generate");
-    expect(compactRail).toContain("aria-label=\"Generate\"");
-    expect(compactRail).toContain("h-8 w-8");
-    expect(compactRail).not.toContain("data-org-custom-aesthetics-assets");
-    expect(compactRail).not.toContain("https://cdn.example/a.png");
-    expect(compactRail).not.toContain("data-org-sidebar-style-reset");
   });
 });
 
@@ -702,94 +551,16 @@ describe("custom aesthetic uploads", () => {
 });
 
 describe("custom aesthetic surfaces", () => {
-  it("wires multi-upload and remove on the org admin surface to the mutation path", () => {
-    const dashboard = read("components/OrganizationDashboardTab.tsx");
-    const settings = read("components/organization/protocol-settings-tab.tsx");
-    const hook = read("components/organization/use-org-protocol-style.ts");
-    const styler = read("components/organization/custom-aesthetics-styler.tsx");
-    const page = read("app/dashboard/page.tsx");
-    expect(dashboard).not.toContain("CustomAestheticsStyler");
-    expect(settings).not.toContain("CustomAestheticsStyler");
-    expect(settings).toContain("ProtocolSettingsEditor");
-    expect(settings).toContain("data-org-protocol-settings-table");
-    expect(settings).toContain("data-org-protocol-settings-edit");
-    expect(read("components/organization/protocol-settings-editor.tsx")).toContain(
-      "CustomAestheticsStyler",
-    );
-    expect(page).toContain("ProtocolSettingsTab");
-    expect(page).toContain('activeTab === "protocol_settings"');
-    expect(page).not.toContain("protocolSettingsEditorOpen");
-    expect(page).toContain("overflow-x-hidden p-4 py-8 sm:px-6 lg:px-8");
-    expect(styler).toContain('data-org-custom-aesthetics');
-    expect(styler).toContain('data-org-aesthetic-upload');
-    expect(styler).toContain("multiple={!compact}");
-    expect(styler).toContain('accept="image/png,image/jpeg,image/webp,image/gif"');
-    expect(styler).toContain('data-org-aesthetic-remove');
-    expect(styler).toContain("data-org-custom-aesthetics-assets");
-    expect(styler).toContain("{compact ? null : editable && urls.length === 0");
-    expect(styler).toContain("data-org-sidebar-style-prompt");
-    expect(styler).toContain("data-org-sidebar-style-apply");
-    expect(styler).not.toContain("ProtocolSettingsCanvasMock");
-    expect(read("components/organization/protocol-settings-editor.tsx")).toContain(
-      "ProtocolSettingsCanvasMock",
-    );
-    expect(styler).toContain("data-org-canvas-grid");
-    expect(hook).toContain('withOrganizationId("/api/organization/aesthetics")');
-    expect(hook).toContain("/api/organization/protocol-settings");
-    expect(hook).toContain("/style");
-    expect(hook).toContain('method: "POST"');
-    expect(hook).toContain('method: "DELETE"');
-    expect(hook).toContain("handleAestheticUpload");
-    expect(hook).toContain("slice(0, 1)");
-    expect(hook).toContain("backgroundImage: nextUrl");
-    expect(hook).toContain("(data as { added?: unknown }).added");
-    expect(hook).toContain("storedUrls");
-    expect(read("components/organization/protocol-settings-canvas-mock.tsx")).toContain(
-      "key={brandStill || \"system\"}",
-    );
-    expect(read("components/organization/protocol-settings-canvas-mock.tsx")).toContain(
-      "image={brandStill || null}",
-    );
-    expect(hook).toContain("handleRemoveAesthetic");
-    expect(hook).toContain("applyStyle: false");
-    expect(hook).toContain("handleStyleSidebar");
-    expect(hook).toContain("handleCanvasStyle");
-    expect(styler).toContain("data-org-canvas-background");
-    expect(styler).toContain("data-org-canvas-stroke");
-    expect(styler).toContain("data-org-canvas-zen");
+  it("keeps protocol-settings preview and session canvas chrome without office stylers", () => {
+    expect(existsSync(join(ROOT, "components/organization/custom-aesthetics-styler.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
     expect(read("lib/organization/sidebar-style-generate.ts")).toContain("gridMode: keepGrid");
     expect(read("lib/organization/apply-sidebar-style.ts")).toContain("parseSessionCanvasStyle");
-    expect(read("lib/organization/apply-sidebar-style.ts")).toContain("body.backgroundImage");
-    expect(read("lib/organization/apply-sidebar-style.ts")).toContain("body.preset");
-    expect(styler).toContain("Sparkles");
-    expect(styler).toContain("ImagePlus");
-    expect(read("app/api/organization/aesthetics/style/route.ts")).toContain("applySidebarStyleBody");
     expect(read("components/ExcalidrawCanvas.tsx")).toContain("sessionCanvasExcalidrawChrome");
-    expect(read("components/ExcalidrawCanvas.tsx")).toContain("useSessionSidebarStyle");
-    expect(read("components/ExcalidrawCanvas.tsx")).toContain("liveCanvasChrome");
-    expect(read("components/ExcalidrawCanvas.tsx")).toContain("ileWorkCanvasRestyleChromeInk");
-    expect(hook).toContain("ORGANIZATION_SWITCHED_EVENT");
-    expect(hook).toContain("isOrgAdmin");
-    expect(read("lib/use-session-sidebar-style.ts")).toContain("ORGANIZATION_SWITCHED_EVENT");
-    expect(read("app/api/organization/aesthetics/style/route.ts")).toContain("reset");
-    expect(read("app/api/aesthetics/route.ts")).toContain("sidebarStyle");
-
-    const route = read("app/api/organization/aesthetics/route.ts");
-    expect(route).toContain("authorizeCustomAestheticEdit");
-    expect(route).toContain("applyCustomAestheticUploads");
-    expect(route).toContain("removeCustomAestheticUrl");
-    expect(route).toContain("addCustomAestheticUrls");
-    expect(route).toContain("added: published");
-
+    expect(read("components/session-view/session-sidebar.tsx")).toContain("sessionSidebarStyleCssVars");
     const migration = read("supabase/archive/migrations-pre-20261128/20260923120000_organization_custom_aesthetics.sql");
     expect(migration).toContain("custom_aesthetic_urls");
     expect(migration).toContain("org-aesthetics");
-    expect(read("supabase/archive/migrations-pre-20261128/20261126160000_sidebar_style.sql")).toContain("sidebar_style");
-    expect(read("lib/organization/apply-sidebar-style.ts")).toContain("generateSessionSidebarStyle");
-    expect(read("app/api/organization/protocol-settings/[id]/style/route.ts")).toContain(
-      "applySidebarStyleBody",
-    );
-    expect(read("components/session-view/session-sidebar.tsx")).toContain("sessionSidebarStyleCssVars");
   });
 
   it("session start picks a random package (org custom set when present) without a picker", () => {

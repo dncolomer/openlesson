@@ -111,7 +111,7 @@ describe("retired product language is gone from shipped prose", () => {
   });
 
   it("keeps the stored meter and proof id", () => {
-    expect(read("app/api/stripe/webhook/route.ts")).not.toContain("TAP Learning session");
+    expect(existsSync(join(ROOT, "app/api/stripe/webhook/route.ts"))).toBe(false);
   });
 
   it("translated locales drop the retired environment names", () => {

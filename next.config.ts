@@ -29,6 +29,18 @@ const nextConfig: NextConfig = {
         destination: "/unsyslogo.jpeg",
         permanent: true,
       },
+      { source: "/dashboard", destination: "/", permanent: true },
+      { source: "/dashboard/:path*", destination: "/", permanent: true },
+      { source: "/login", destination: "/", permanent: true },
+      { source: "/register", destination: "/", permanent: true },
+      { source: "/reset-password", destination: "/", permanent: true },
+      { source: "/invite/:path*", destination: "/", permanent: true },
+      { source: "/organization", destination: "/", permanent: true },
+      { source: "/protocols", destination: "/", permanent: true },
+      { source: "/protocols/:path*", destination: "/", permanent: true },
+      { source: "/regions", destination: "/", permanent: true },
+      { source: "/regions/:path*", destination: "/", permanent: true },
+      { source: "/pricing/success", destination: "/pricing", permanent: true },
     ];
   },
   async rewrites() {

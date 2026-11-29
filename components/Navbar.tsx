@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
 import { COMMUNITY_LINKS } from "@/lib/marketing/nav";
+import { ENTERPRISE_SETUP_MAILTO } from "@/lib/marketing/paths";
 
 interface BreadcrumbItem {
   label: string;
@@ -197,9 +198,12 @@ export function Navbar({
                 {t('nav.signOut')}
               </button>
             ) : isLoggedIn === false && (
-              <Link href="/login" className="px-3 sm:px-3.5 py-1.5 text-sm sm:text-base bg-neutral-800 hover:bg-neutral-700 text-white rounded-sm transition-colors">
-                {t('nav.signIn')}
-              </Link>
+              <a
+                href={ENTERPRISE_SETUP_MAILTO}
+                className="px-3 sm:px-3.5 py-1.5 text-sm sm:text-base bg-neutral-800 hover:bg-neutral-700 text-white rounded-sm transition-colors"
+              >
+                Contact
+              </a>
             )}
           </div>
         )}
@@ -232,12 +236,12 @@ export function Navbar({
                 {t("nav.signOut")}
               </button>
             ) : isLoggedIn === false ? (
-              <Link
-                href="/login"
+              <a
+                href={ENTERPRISE_SETUP_MAILTO}
                 className="px-3 py-1.5 text-xs bg-neutral-800 hover:bg-neutral-700 text-white rounded-sm transition-colors"
               >
-                {t("nav.signIn")}
-              </Link>
+                Contact
+              </a>
             ) : null}
           </div>
         )}
@@ -335,13 +339,13 @@ export function Navbar({
                 {t('nav.signOut')}
               </button>
             ) : isLoggedIn === false && (
-              <Link 
-                href="/login" 
+              <a
+                href={ENTERPRISE_SETUP_MAILTO}
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-base text-neutral-400 hover:text-white transition-colors"
               >
-                {t('nav.signIn')}
-              </Link>
+                Contact
+              </a>
             )}
           </nav>
         </div>

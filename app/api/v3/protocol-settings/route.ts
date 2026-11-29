@@ -1,28 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
+import { authenticateRequest } from "@/lib/pow-api/auth";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
-import { presentProtocolSettingJson } from "@/lib/organization/protocol-settings";
-import { listProtocolSettings } from "@/lib/organization/protocol-settings-store";
-import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  createAgentProtocolSetting,
+  listAgentProtocolSettings,
+  protocolSettingsErrorResponse,
+} from "@/lib/pow-api/agent-protocol-settings";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
-  const result = await authenticateRequest(req, "protocols:read");
+  const result = await authenticateRequest(req, "org:read");
   if (result instanceof NextResponse) return result;
   const { auth } = result;
   const org = await requireAgentRequestOrganization(req, auth);
   if (!org.ok) return org.response;
   try {
-    const listed = await listProtocolSettings(createAdminClient(), org.organizationId);
-    return NextResponse.json({
-      protocol_settings: listed.settings.map(presentProtocolSettingJson),
-    });
+    return NextResponse.json(await listAgentProtocolSettings(org.organizationId));
   } catch (error) {
-    return errorResponse(
-      500,
-      "internal_error",
-      error instanceof Error ? error.message : "Failed to list protocol settings",
-    );
+    return protocolSettingsErrorResponse(error);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const result = await authenticateRequest(req, "org:write");
+  if (result instanceof NextResponse) return result;
+  const { auth } = result;
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const org = await requireAgentRequestOrganization(req, auth, body);
+  if (!org.ok) return org.response;
+  try {
+    const created = await createAgentProtocolSetting(org.organizationId, body);
+    return NextResponse.json(created, { status: 201 });
+  } catch (error) {
+    return protocolSettingsErrorResponse(error);
   }
 }

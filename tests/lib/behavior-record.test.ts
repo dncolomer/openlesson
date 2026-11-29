@@ -10,7 +10,7 @@ import {
   storedRecordFileKind,
 } from "@/lib/behavior-record";
 
-const FILE_PATH = "/api/dashboard/knowledge-regions/file";
+const FILE_PATH = "/api/lti/knowledge-regions/file";
 
 function jsonl(samples: ReturnType<typeof envelopeBehaviorSample>[]): string {
   return samples.map((sample) => JSON.stringify(sample)).join("\n") + "\n";

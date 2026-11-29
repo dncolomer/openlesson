@@ -137,8 +137,12 @@ export type DataStudioInspectPayload = {
 export const STUDIO_INSPECT_WIDTH_MIN = 280;
 export const STUDIO_INSPECT_WIDTH_DEFAULT = 440;
 export const STUDIO_INSPECT_WIDTH_MAX = 960;
-export const DASHBOARD_KNOWLEDGE_REGION_RUN_PATH = "/api/dashboard/knowledge-regions/run";
-export const DASHBOARD_KNOWLEDGE_REGION_FILE_PATH = "/api/dashboard/knowledge-regions/file";
+export const DASHBOARD_KNOWLEDGE_REGION_RUN_PATH = "/api/lti/knowledge-regions";
+export const DASHBOARD_KNOWLEDGE_REGION_FILE_PATH = "/api/lti/knowledge-regions/file";
+
+export function knowledgeRegionRunPath(regionId: string, runId: string): string {
+  return `${DASHBOARD_KNOWLEDGE_REGION_RUN_PATH}/${encodeURIComponent(regionId)}/runs/${encodeURIComponent(runId)}`;
+}
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";

@@ -13,6 +13,7 @@ import {
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
   PROTOCOL_API_BASE,
+  PROTOCOL_SETTINGS_API_BASE,
   type PublicAgentApiFamily,
 } from "@/lib/api/agent-api-paths";
 import type { ApiKeyScope } from "./types";
@@ -109,6 +110,120 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "DELETE",
       path: `${PROTOCOL_API_BASE}/{protocol_id}`,
+    },
+  },
+  {
+    name: "list_protocol_links",
+    family: "protocol",
+    scope: "protocols:read",
+    summary: "List extra labeled public URLs for a protocol.",
+    rest: {
+      method: "GET",
+      path: `${PROTOCOL_API_BASE}/{protocol_id}/links`,
+    },
+  },
+  {
+    name: "create_protocol_link",
+    family: "protocol",
+    scope: "protocols:write",
+    summary: "Mint an extra labeled public URL for a protocol.",
+    rest: {
+      method: "POST",
+      path: `${PROTOCOL_API_BASE}/{protocol_id}/links`,
+    },
+  },
+  {
+    name: "delete_protocol_link",
+    family: "protocol",
+    scope: "protocols:write",
+    summary: "Remove an extra labeled public URL from a protocol.",
+    rest: {
+      method: "DELETE",
+      path: `${PROTOCOL_API_BASE}/{protocol_id}/links/{link_id}`,
+    },
+  },
+  {
+    name: "prepare_protocol_board",
+    family: "protocol",
+    scope: "protocols:write",
+    summary:
+      "Mint a /prepare/{token} URL so a human can draw the protocol starting board in the verification interface.",
+    rest: {
+      method: "POST",
+      path: `${PROTOCOL_API_BASE}/{protocol_id}/prepare-board`,
+    },
+  },
+  {
+    name: "list_protocol_settings",
+    family: "protocol",
+    scope: "org:read",
+    summary: "List named protocol canvas settings in the requested organization.",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_SETTINGS_API_BASE,
+    },
+  },
+  {
+    name: "create_protocol_setting",
+    family: "protocol",
+    scope: "org:write",
+    summary:
+      "Create a named protocol canvas setting from paintable parts (tokens, canvas, still). No prompt.",
+    rest: {
+      method: "POST",
+      path: PROTOCOL_SETTINGS_API_BASE,
+    },
+  },
+  {
+    name: "get_protocol_setting",
+    family: "protocol",
+    scope: "org:read",
+    summary: "Read one named protocol canvas setting.",
+    rest: {
+      method: "GET",
+      path: `${PROTOCOL_SETTINGS_API_BASE}/{id}`,
+    },
+  },
+  {
+    name: "update_protocol_setting",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Update a named protocol canvas setting (partial style merge, optional preset).",
+    rest: {
+      method: "PATCH",
+      path: `${PROTOCOL_SETTINGS_API_BASE}/{id}`,
+    },
+  },
+  {
+    name: "delete_protocol_setting",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Delete a named protocol canvas setting (not the last row, not the factory lock).",
+    rest: {
+      method: "DELETE",
+      path: `${PROTOCOL_SETTINGS_API_BASE}/{id}`,
+    },
+  },
+  {
+    name: "upload_protocol_setting_asset",
+    family: "protocol",
+    scope: "org:write",
+    summary:
+      "Upload a PNG/JPEG/WebP/GIF still for a protocol setting. PATCH background_image with the returned URL.",
+    rest: {
+      method: "POST",
+      path: `${PROTOCOL_SETTINGS_API_BASE}/{id}/assets`,
+    },
+  },
+  {
+    name: "preview_protocol_setting",
+    family: "protocol",
+    scope: "org:write",
+    summary:
+      "Mint a /preview/{token} URL so a human can see this setting on the real verification interface.",
+    rest: {
+      method: "POST",
+      path: `${PROTOCOL_SETTINGS_API_BASE}/{id}/preview`,
     },
   },
   {
@@ -280,5 +395,4 @@ export function textExposesKnowledgeLinkMint(text: string): boolean {
   );
 }
 
-/** Canonical plan-gate error code for Teams/API plan requirements. */
-export const PLAN_GATE_ERROR_CODE = "api_plan_required" as const;
+

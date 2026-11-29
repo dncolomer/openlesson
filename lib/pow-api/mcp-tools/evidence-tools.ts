@@ -10,6 +10,7 @@ import {
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
   PROTOCOL_API_BASE,
+  PROTOCOL_SETTINGS_API_BASE,
 } from "@/lib/api/agent-api-paths";
 import { FLOW_CHANNEL_IDS } from "@/lib/flow-channels";
 import { FLOW_AUTHORING_CREATE_SPEC } from "@/lib/flow-authoring-spec";
@@ -145,6 +146,51 @@ const PROTOCOL_WRITE_PROPERTIES = {
   },
 } as const;
 
+const PROTOCOL_SETTING_WRITE_PROPERTIES = {
+  name: { type: "string" },
+  preset: {
+    type: "string",
+    enum: ["dark", "light", "high_contrast"],
+    description: "Fills rail tokens and board fill/ink only. Not a prompt.",
+  },
+  is_default: {
+    type: "boolean",
+    description: "Promote this row to the organization default. Factory Uncertain Systems stays locked.",
+  },
+  style: {
+    type: "object",
+    description:
+      "Paintable parts. tokens.background (rail), panel, border, text, muted, accent, overlay; canvas.background, canvas.stroke, canvas.zen_mode, canvas.grid_mode; background_image (URL). Hex or rgb/rgba. No prompt.",
+    properties: {
+      tokens: {
+        type: "object",
+        properties: {
+          background: { type: "string" },
+          panel: { type: "string" },
+          border: { type: "string" },
+          text: { type: "string" },
+          muted: { type: "string" },
+          accent: { type: "string" },
+          overlay: { type: "string" },
+        },
+        additionalProperties: false,
+      },
+      canvas: {
+        type: "object",
+        properties: {
+          background: { type: "string" },
+          stroke: { type: "string" },
+          zen_mode: { type: "boolean" },
+          grid_mode: { type: "boolean" },
+        },
+        additionalProperties: false,
+      },
+      background_image: { type: "string" },
+    },
+    additionalProperties: false,
+  },
+} as const;
+
 const CUSTOM_STRATEGY_SCHEMA = {
   type: "object",
   properties: {
@@ -275,7 +321,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   create_protocol: {
-    description: `Create a knowledge verification protocol (same Author sources as the dashboard wizard). REST: POST ${PROTOCOL_API_BASE}. ${FLOW_AUTHORING_CREATE_SPEC}`,
+    description: `Create a knowledge verification protocol. REST: POST ${PROTOCOL_API_BASE}. ${FLOW_AUTHORING_CREATE_SPEC}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -367,6 +413,137 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
       type: "object",
       properties: { protocol_id: { type: "string" } },
       required: ["protocol_id"],
+      additionalProperties: false,
+    },
+  },
+  list_protocol_links: {
+    description: `List extra labeled public URLs for a protocol. REST: GET ${PROTOCOL_API_BASE}/{protocol_id}/links.`,
+    inputSchema: {
+      type: "object",
+      properties: { protocol_id: { type: "string" } },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  create_protocol_link: {
+    description: `Mint an extra labeled public URL. The label stamps session metadata and embeddings. REST: POST ${PROTOCOL_API_BASE}/{protocol_id}/links.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        label: { type: "string", description: "Cohort label on this public URL." },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+  },
+  delete_protocol_link: {
+    description: `Remove an extra labeled public URL. REST: DELETE ${PROTOCOL_API_BASE}/{protocol_id}/links/{link_id}.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        link_id: { type: "string" },
+      },
+      required: ["protocol_id", "link_id"],
+      additionalProperties: false,
+    },
+  },
+  prepare_protocol_board: {
+    description: `Mint a human /prepare/{token} URL to draw the protocol starting board in the verification interface. Return this URL to the user; do not invent board pixels. REST: POST ${PROTOCOL_API_BASE}/{protocol_id}/prepare-board.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        expires_in_hours: {
+          type: "integer",
+          minimum: 1,
+          maximum: 168,
+          description: "Token lifetime. Default 24, max 168.",
+        },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+  },
+  list_protocol_settings: {
+    description: `List named protocol canvas settings. REST: GET ${PROTOCOL_SETTINGS_API_BASE}. Paintable parts only — no prompt.`,
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  create_protocol_setting: {
+    description: `Create a named protocol canvas setting from paintable parts (tokens, canvas, background_image) or a preset (dark|light|high_contrast). Do not send prompt. REST: POST ${PROTOCOL_SETTINGS_API_BASE}.`,
+    inputSchema: {
+      type: "object",
+      properties: PROTOCOL_SETTING_WRITE_PROPERTIES,
+      required: ["name"],
+      additionalProperties: false,
+    },
+  },
+  get_protocol_setting: {
+    description: `Read one named protocol canvas setting. REST: GET ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string", description: "Protocol setting id." } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  update_protocol_setting: {
+    description: `Update a named protocol canvas setting. Style is a partial merge. Do not send prompt. REST: PATCH ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        ...PROTOCOL_SETTING_WRITE_PROPERTIES,
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
+  delete_protocol_setting: {
+    description: `Delete a named protocol canvas setting. Cannot delete the last row or the locked factory Uncertain Systems row. REST: DELETE ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
+  upload_protocol_setting_asset: {
+    description: `Upload one PNG/JPEG/WebP/GIF ≤4MB. Returns a URL; PATCH style.background_image with it. REST: POST ${PROTOCOL_SETTINGS_API_BASE}/{id}/assets.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        data: { type: "string", description: "Base64 file bytes." },
+        mime_type: { type: "string" },
+        name: { type: "string" },
+      },
+      required: ["id", "data"],
+      additionalProperties: false,
+    },
+  },
+  preview_protocol_setting: {
+    description: `Mint a human /preview/{token} URL to see this setting on the real verification interface. Return this URL to the user. REST: POST ${PROTOCOL_SETTINGS_API_BASE}/{id}/preview.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        expires_in_hours: {
+          type: "integer",
+          minimum: 1,
+          maximum: 168,
+          description: "Token lifetime. Default 24, max 168.",
+        },
+      },
+      required: ["id"],
       additionalProperties: false,
     },
   },

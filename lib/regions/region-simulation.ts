@@ -26,8 +26,8 @@ export const REGION_SIMULATION_DEFAULT_SAMPLES = 12;
 export const REGION_SIMULATION_MIN_SAMPLES = 3;
 export const REGION_SIMULATION_MAX_SAMPLES = 48;
 export const REGION_SIMULATION_FLOW_MATCH_LIMIT = 4;
-export const DASHBOARD_REGION_SIMULATION_PATH = "/api/dashboard/region-simulation";
-export const DASHBOARD_REGION_SIMULATION_JOBS_PATH = "/api/dashboard/region-simulation/jobs";
+export const DASHBOARD_REGION_SIMULATION_PATH = "/api/lti/region-simulation";
+export const DASHBOARD_REGION_SIMULATION_JOBS_PATH = "/api/lti/region-simulation/jobs";
 
 export const REGION_SIMULATION_WIZARD_STEPS = [
   "name",

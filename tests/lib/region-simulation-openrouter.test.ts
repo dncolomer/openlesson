@@ -379,9 +379,8 @@ describe("jobs drain", () => {
 describe("org OpenRouter gate", () => {
   it("refuses AI-use enqueue when the org has no OpenRouter key", () => {
     for (const rel of [
-      "app/api/dashboard/region-simulation/route.ts",
-      "app/api/dashboard/knowledge-regions/[id]/simulation/route.ts",
       "app/api/lti/region-simulation/route.ts",
+      "lib/pow-api/agent-knowledge-region-management.ts",
     ]) {
       const source = readFileSync(join(__dirname, "../..", rel), "utf8");
       expect(source).toContain("loadOpenRouterApiKeyForOwnerUser");
@@ -411,7 +410,7 @@ describe("cron drain route", () => {
       schedule: "* * * * *",
     });
     const tickRoute = readFileSync(
-      join(__dirname, "../../app/api/dashboard/region-simulation/jobs/[id]/tick/route.ts"),
+      join(__dirname, "../../app/api/lti/region-simulation/jobs/[id]/tick/route.ts"),
       "utf8",
     );
     expect(tickRoute).not.toContain("after(");

@@ -5,7 +5,7 @@
  *   - Protocol Settings `/api/v3/protocol-settings`
  *   - Account `/api/v3/account`
  *
- * API-key CRUD stays on `/api/dashboard/api-keys`.
+ * API-key CRUD: Bearer `/api/v3/pow/keys`.
  */
 
 export const PROTOCOL_API_BASE = "/api/v3/protocols" as const;

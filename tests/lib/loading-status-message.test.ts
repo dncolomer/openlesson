@@ -13,10 +13,8 @@ function readRepoFile(relativePath: string): string {
 
 /** Full-page / primary gate screens that must use the shared CREATING WORKSPACE treatment. */
 const GATE_FILES = [
-  "app/dashboard/page.tsx",
-  "app/organization/page.tsx",
-  "app/invite/[token]/page.tsx",
-  "app/login/page.tsx",
+  "components/session-view/session-start-loading.tsx",
+  "components/verify-session/verify-session-phases.tsx",
 ] as const;
 
 describe("LoadingStatusMessage (CREATING WORKSPACE treatment)", () => {

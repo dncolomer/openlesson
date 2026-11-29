@@ -80,9 +80,9 @@ describe("dashboard knowledge regions", () => {
     );
     expect(leftoverSolve[0]?.workspaceTitle).toBe("Protocols");
     expect(dashboardKnowledgeRegionHref("r-s")).toBe(productRegionPagePath("r-s"));
-    expect(dashboardKnowledgeRegionHref("r-1")).toBe("/regions/r-1");
-    expect(productRegionPagePath("r-c")).toBe("/regions/r-c");
-    expect(productRegionEditPath("r-1")).toBe("/regions/r-1/edit");
+    expect(dashboardKnowledgeRegionHref("r-1")).toBe("/lti/regions/r-1");
+    expect(productRegionPagePath("r-c")).toBe("/lti/regions/r-c");
+    expect(productRegionEditPath("r-1")).toBe("/lti/regions/r-1/edit");
     expect(dashboardKnowledgeRegionCreateHref()).toBe(productRegionNewPath());
     expect(knowledgeRegionCreateOffersFlowSelect(0)).toEqual({
       canSelectExistingFlow: false,

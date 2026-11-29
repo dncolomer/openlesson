@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
+import { requireLtiOrgOwner } from "@/lib/lti/launch-auth";
 import { organizationMemberIds } from "@/lib/lti/store";
 import { ownerInOrganization } from "@/lib/lti/resource-link";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,6 +12,7 @@ import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import type { DataStudioEmbeddingRow } from "@/lib/regions/knowledge-region-view";
 import { ltiRosterNamesForIdentities } from "@/lib/lti/nrps-fetch";
+import { deleteAgentKnowledgeRegion } from "@/lib/pow-api/agent-knowledge-region-management";
 
 export const runtime = "nodejs";
 
@@ -98,5 +100,28 @@ export async function GET(
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load knowledge region";
     return jsonError(500, message);
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  void req;
+  try {
+    const auth = await requireLtiOrgOwner({ instructor: true });
+    if ("error" in auth) return auth.error;
+    const { id } = await context.params;
+    const deleted = await deleteAgentKnowledgeRegion(
+      auth.ownerUserId,
+      id,
+      auth.organizationId,
+    );
+    return NextResponse.json(deleted);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to delete knowledge region";
+    const status = /not found/i.test(message) ? 404 : 400;
+    return jsonError(status, message);
   }
 }

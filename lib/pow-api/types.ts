@@ -96,7 +96,8 @@ export type SessionStatus = "active" | "paused" | "completed" | "ended_by_tutor"
 export const ENDPOINT_SCOPES: Record<string, ApiKeyScope> = {
   "GET /api/v3/protocols": "protocols:read",
   "POST /api/v3/protocols": "protocols:write",
-  "GET /api/v3/protocol-settings": "protocols:read",
+  "GET /api/v3/protocol-settings": "org:read",
+  "POST /api/v3/protocol-settings": "org:write",
   "GET /api/v3/knowledge-regions": "knowledge-regions:read",
   "POST /api/v3/knowledge-regions": "knowledge-regions:write",
 };

@@ -8,6 +8,21 @@ import {
   updateAgentProtocol,
   uploadAgentFlowFile,
 } from "../agent-flow-management";
+import {
+  createAgentProtocolLink,
+  deleteAgentProtocolLink,
+  listAgentProtocolLinks,
+  mintProtocolPrepareBoard,
+} from "../agent-flow-links";
+import {
+  createAgentProtocolSetting,
+  deleteAgentProtocolSetting,
+  getAgentProtocolSetting,
+  listAgentProtocolSettings,
+  mintProtocolSettingPreview,
+  updateAgentProtocolSetting,
+  uploadAgentProtocolSettingAsset,
+} from "../agent-protocol-settings";
 import { loadKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-candidate";
 import { loadKnowledgeRegionUncertaintyModel } from "@/lib/regions/knowledge-region-unsys";
 import {
@@ -136,6 +151,123 @@ export async function callMcpProofOfWorkTool(
     if (!protocolId) throw new Error("protocol_id is required.");
     const deleted = await deleteAgentProtocol(auth, protocolId, organizationId);
     return await evidenceToolResult(deleted, { endpoint: "delete_protocol" });
+  }
+
+  if (name === "list_protocol_links") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId = stringArg(args, "protocol_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const listed = await listAgentProtocolLinks({
+      auth,
+      organizationId,
+      protocolId,
+      origin: ctx.origin,
+    });
+    return await evidenceToolResult(listed, { endpoint: "list_protocol_links" });
+  }
+
+  if (name === "create_protocol_link") {
+    requireScope(auth.scopes, "protocols:write");
+    const protocolId = stringArg(args, "protocol_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const created = await createAgentProtocolLink({
+      auth,
+      organizationId,
+      protocolId,
+      body: args,
+      origin: ctx.origin,
+    });
+    return await evidenceToolResult(created, { endpoint: "create_protocol_link" });
+  }
+
+  if (name === "delete_protocol_link") {
+    requireScope(auth.scopes, "protocols:write");
+    const protocolId = stringArg(args, "protocol_id");
+    const linkId = stringArg(args, "link_id");
+    if (!protocolId || !linkId) throw new Error("protocol_id and link_id are required.");
+    const deletedLink = await deleteAgentProtocolLink({
+      auth,
+      organizationId,
+      protocolId,
+      linkId,
+    });
+    return await evidenceToolResult(deletedLink, { endpoint: "delete_protocol_link" });
+  }
+
+  if (name === "prepare_protocol_board") {
+    requireScope(auth.scopes, "protocols:write");
+    const protocolId = stringArg(args, "protocol_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const minted = await mintProtocolPrepareBoard({
+      origin: ctx.origin,
+      auth,
+      organizationId,
+      protocolId,
+      body: args,
+    });
+    return await evidenceToolResult(minted, { endpoint: "prepare_protocol_board" });
+  }
+
+  if (name === "list_protocol_settings") {
+    requireScope(auth.scopes, "org:read");
+    const listed = await listAgentProtocolSettings(organizationId);
+    return await evidenceToolResult(listed, { endpoint: "list_protocol_settings" });
+  }
+
+  if (name === "create_protocol_setting") {
+    requireScope(auth.scopes, "org:write");
+    const created = await createAgentProtocolSetting(organizationId, args);
+    return await evidenceToolResult(created, { endpoint: "create_protocol_setting" });
+  }
+
+  if (name === "get_protocol_setting") {
+    requireScope(auth.scopes, "org:read");
+    const id = stringArg(args, "id");
+    if (!id) throw new Error("id is required.");
+    const setting = await getAgentProtocolSetting(organizationId, id);
+    return await evidenceToolResult(setting, { endpoint: "get_protocol_setting" });
+  }
+
+  if (name === "update_protocol_setting") {
+    requireScope(auth.scopes, "org:write");
+    const id = stringArg(args, "id");
+    if (!id) throw new Error("id is required.");
+    const updated = await updateAgentProtocolSetting(organizationId, id, args);
+    return await evidenceToolResult(updated, { endpoint: "update_protocol_setting" });
+  }
+
+  if (name === "delete_protocol_setting") {
+    requireScope(auth.scopes, "org:write");
+    const id = stringArg(args, "id");
+    if (!id) throw new Error("id is required.");
+    const deletedSetting = await deleteAgentProtocolSetting(organizationId, id);
+    return await evidenceToolResult(deletedSetting, { endpoint: "delete_protocol_setting" });
+  }
+
+  if (name === "upload_protocol_setting_asset") {
+    requireScope(auth.scopes, "org:write");
+    const id = stringArg(args, "id");
+    if (!id) throw new Error("id is required.");
+    const uploaded = await uploadAgentProtocolSettingAsset({
+      organizationId,
+      id,
+      body: args,
+    });
+    return await evidenceToolResult(uploaded, { endpoint: "upload_protocol_setting_asset" });
+  }
+
+  if (name === "preview_protocol_setting") {
+    requireScope(auth.scopes, "org:write");
+    const id = stringArg(args, "id");
+    if (!id) throw new Error("id is required.");
+    const preview = await mintProtocolSettingPreview({
+      origin: ctx.origin,
+      auth,
+      organizationId,
+      id,
+      body: args,
+    });
+    return await evidenceToolResult(preview, { endpoint: "preview_protocol_setting" });
   }
 
   if (name === "list_knowledge_regions") {

@@ -148,10 +148,10 @@ describe("flow canvas capture", () => {
     expect(existsSync(join(root, "supabase/archive/migrations-pre-20261128/20261125140000_flow_canvas_capture.sql"))).toBe(
       true,
     );
-    expect(read("components/product-flow/flow-channels-fields.tsx")).toContain("data-flow-canvas-capture");
-    expect(read("components/product-flow/flow-channels-fields.tsx")).toContain(">Capture Canvas<");
-    expect(read("components/product-flow/product-flow-wizard.tsx")).toContain("canvasCapture");
-    expect(read("components/product-flow/flow-publish-review.tsx")).toContain("Capture Canvas every");
+    expect(existsSync(join(root, "components/product-flow/flow-channels-fields.tsx"))).toBe(false);
+    expect(existsSync(join(root, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
+    expect(existsSync(join(root, "components/product-flow/flow-publish-review.tsx"))).toBe(false);
+    expect(read("lib/pow-api/agent-flow-management.ts")).toContain("canvasCapture");
     expect(read("lib/protocols/verification-flow-repository.ts")).toContain("canvas_capture");
     expect(read("lib/protocols/verification-flow-repository.ts")).toContain("withCanvasCaptureMetadata");
     expect(read("components/verify-session/verify-session-phases.tsx")).toContain(

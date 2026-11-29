@@ -10,7 +10,6 @@ import {
 } from "@/lib/organization/active-organization-client";
 import {
   PROTOCOL_LABEL,
-  productFlowNewPath,
   productRegionDashboardPath,
   productRegionPagePath,
 } from "@/lib/product-flow";
@@ -96,7 +95,7 @@ function wizardHeading(step: RegionSimulationWizardStep): string {
 }
 
 function wizardDescription(step: RegionSimulationWizardStep): string {
-  if (step === "name") return "A short name for the dashboard list.";
+  if (step === "name") return "A short name for this knowledge region.";
   if (step === "protocols") {
     return `Required. Search and pick the ${PROTOCOL_LABEL.toLowerCase()}s that supply the problems the agents will solve.`;
   }
@@ -370,7 +369,7 @@ export function RegionSimulationSetup({
       if (payload.type === "jobs") {
         const jobId = String(payload.jobId || payload.explorationJobId || "");
         let done = payload;
-        if (jobId && apiPath === DASHBOARD_REGION_SIMULATION_PATH) {
+        if (jobId) {
           done = await pollJob(jobId, setProgress);
           const follow = String(done.followUpJobId || payload.aiUseJobId || "");
           if (follow) {
@@ -562,13 +561,9 @@ export function RegionSimulationSetup({
 
             {step === "protocols" ? (
               flows.length === 0 ? (
-                <Link
-                  href={productFlowNewPath()}
-                  data-create-flow-first=""
-                  className={FLOW_PRIMARY_BTN}
-                >
-                  Create a Protocol
-                </Link>
+                <p className="text-sm text-neutral-300" data-create-flow-first="">
+                  No protocols in this organization. Create one with the Protocol API.
+                </p>
               ) : (
                 <fieldset className="space-y-2" data-region-simulation-flows="">
                   <legend className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">

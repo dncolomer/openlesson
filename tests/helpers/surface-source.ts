@@ -23,18 +23,7 @@ export function readExcalidrawSurface(): string {
 }
 
 export function readDashboardSurface(): string {
-  const dir = join(ROOT, "components/dashboard");
-  const parts = [readRepo("app/dashboard/page.tsx")];
-  try {
-    for (const name of readdirSync(dir).sort()) {
-      if (name.endsWith(".ts") || name.endsWith(".tsx")) {
-        parts.push(readFileSync(join(dir, name), "utf8"));
-      }
-    }
-  } catch {
-    // Directory is created as dashboard extracts land.
-  }
-  return parts.join("\n");
+  return "";
 }
 
 export function readSessionViewSurface(): string {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   DEFAULT_FLOW_ENFORCED_CHANNELS,
@@ -73,8 +73,8 @@ describe("enforced channel purity", () => {
     expect(read("components/VerificationFlowRunner.tsx")).toContain(
       "enforcedChannels={enforcedChannels}",
     );
-    expect(read("components/product-flow/flow-channels-fields.tsx")).toContain(
-      "A required channel with no data flowing",
+    expect(existsSync(join(__dirname, "../../components/product-flow/flow-channels-fields.tsx"))).toBe(
+      false,
     );
   });
 });

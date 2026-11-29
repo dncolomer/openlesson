@@ -11,7 +11,7 @@ import {
   productRegionPagePath,
 } from "@/lib/product-flow";
 
-export const DASHBOARD_KNOWLEDGE_REGIONS_PATH = "/api/dashboard/knowledge-regions";
+export const DASHBOARD_KNOWLEDGE_REGIONS_PATH = "/api/lti/knowledge-regions";
 
 export function dashboardKnowledgeRegionSimulationPath(regionId: string): string {
   const id = String(regionId || "").trim();

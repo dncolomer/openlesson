@@ -277,13 +277,13 @@ describe("region simulation", () => {
     expect(setup).toContain("customStrategies");
     expect(setup).toContain("REGION_SIMULATION_FLOW_MATCH_LIMIT");
     expect(setup).not.toContain("kind=${kind}");
-    const route = read("app/api/dashboard/region-simulation/route.ts");
+    const route = read("app/api/lti/region-simulation/route.ts");
     expect(route).toContain("customStrategies: body.customStrategies");
     expect(route).toContain("parseSimulationStrategies");
     expect(route).toContain("enqueueRegionSimulation");
     expect(route).toContain("defaultChecked: AI_USE_DEFAULT_CHECKED");
-    expect(route).toContain("requireAuthenticatedUser");
-    expect(route).toContain("listVerificationFlowsForDashboard");
+    expect(route).toContain("readLtiLaunchSession");
+    expect(route).toContain("listVerificationFlowsForOwnerUserId");
     expect(route).not.toContain("listSolveFlowsForOwnerUserId");
     expect(route).not.toContain("listCalibrationFlowsForOwnerUserId");
     expect(route).toContain("productFlowEmbeddingKind");
@@ -292,7 +292,7 @@ describe("region simulation", () => {
     expect(route).toContain("protocolIdsFromRequestBody");
     expect(route).not.toContain("body.flowIds");
     expect(route).not.toContain("flow.goal");
-    expect(read("app/regions/new/page.tsx")).toContain("KnowledgeRegionCreate");
+    expect(read("app/lti/regions/new/page.tsx")).toContain("RegionSimulationSetup");
     expect(setup).toContain("REGION_SIMULATION_FINISHED_WITHOUT_REGION");
     expect(setup).toContain("splitRegionSimulationNdjson");
     expect(setup).toContain("regionIdFromSimulationJobPayload");
@@ -668,7 +668,7 @@ describe("region simulation", () => {
       strategies: [{ id: "exploit-heavy", name: "Exploit-heavy" }],
     });
     expect(ids).toEqual(["flow-a"]);
-    const route = read("app/api/dashboard/knowledge-regions/[id]/simulation/route.ts");
+    const route = read("lib/pow-api/agent-knowledge-region-management.ts");
     expect(route).toContain("regionSimulationFlowIds");
     expect(route).toContain("parseSimulationStrategiesWithRecovered");
     expect(route).not.toContain("listVerificationFlowsForOwnerUserId");
@@ -794,13 +794,13 @@ describe("region simulation", () => {
       "data-run-simulation",
     );
     expect(read("lib/regions/region-simulation-run.ts")).toContain("export async function trashRegionSimulation");
-    expect(read("app/api/dashboard/knowledge-regions/[id]/route.ts")).not.toContain(
+    expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).not.toContain(
       "deleteFlowEmbeddings",
     );
-    expect(read("app/api/dashboard/knowledge-regions/[id]/simulation/route.ts")).toContain(
+    expect(read("lib/pow-api/agent-knowledge-region-management.ts")).toContain(
       "enqueueRegionSimulation",
     );
-    expect(read("app/api/dashboard/knowledge-regions/[id]/simulation/route.ts")).not.toContain(
+    expect(read("app/api/lti/knowledge-regions/[id]/simulation/route.ts")).not.toContain(
       "removeRegionSimulationSamples",
     );
   });

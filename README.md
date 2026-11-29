@@ -24,7 +24,7 @@ npm run dev:local
 2. Reads local Supabase URL and keys from `supabase status -o env` and merges them into `.env.local` (backing up any existing `.env.local` first and preserving manually configured non-local values).
 3. Generates random local-only secrets (`ORG_SECRETS_ENCRYPTION_KEY`, `CRON_SECRET`, `MCP_OAUTH_SECRET`, `LTI_COOKIE_SECRET`) if missing.
 4. Starts local mock embeddings, OpenRouter, and OpenAI-compatible chat servers (pass `--real-ai` or `--real-embeddings` to use real keys from `.env.local`).
-5. Seeds a demo admin + non-admin user with credits and a sample protocol, then starts `next dev` at `http://localhost:3000`.
+5. Seeds a demo admin + non-admin user and a sample protocol, then starts `next dev` at `http://localhost:3000`.
 
 Other local commands:
 - `npm run dev:local:reset` — wipe local DB and reseed demo users/protocol
@@ -35,14 +35,16 @@ Other local commands:
 
 ## How It Works
 
-Live objects: **Organization** → **Protocol** + **Knowledge Region**. A **session** is one person on one protocol. **Proof of work** is the corpus. **Path embeddings** are derived. **Distance** is the candidate against the region. Access is **credits**, not a subscription plan.
+Live objects: **Organization** → **Protocol** + **Knowledge Region**. A **session** is one person on one protocol. **Proof of work** is the corpus. **Path embeddings** are derived. **Distance** is the candidate against the region.
 
-1. **Create a protocol** — MCP `create_protocol` / REST `POST /api/v3/protocols` with `challenge` (The Protocol Challenge), or via the dashboard (`POST /api/dashboard/protocols`).
+Hosted access is operator-provisioned (org, users, LLM/store/embeddings keys, first `sk_` key). Agents talk to REST `/api/v3/*` and MCP `/api/mcp`. Self-host this repo; Path embeddings are a licensed monthly fee with a usage cap. Hosted also pays a monthly platform fee. There is no self-serve signup and no in-app checkout.
+
+1. **Create a protocol** — MCP `create_protocol` / REST `POST /api/v3/protocols` with `challenge` (The Protocol Challenge), files, or `opening_canvas_scene`. Mint `/prepare/{token}` when a human should draw the starting board.
 2. **Read or update** — `get_protocol` / `update_protocol`. Upload context with `upload_protocol_file`; generate the Unsys model with `generate_protocol_unsys_seed`.
-3. **Create a knowledge region** — `get_knowledge_region_options` then `create_knowledge_region` with `protocol_ids`, `strategy_ids`, and optional `ai_use_catalog_ids` (or via `/regions/new`).
+3. **Create a knowledge region** — `get_knowledge_region_options` then `create_knowledge_region` with `protocol_ids`, `strategy_ids`, and optional `ai_use_catalog_ids`.
 4. **Candidates run the protocol** at `/v/[token]`. Excalidraw canvas, speech, idle, thought-trace, and optional Muse EEG proof of work are persisted and embedded via the remote embeddings service.
 
-There is no Learning Map, workspace, Calibrate, or Solve product. Dashboard: Home, Protocols, Knowledge Regions, Usage, Organization, Protocol Settings, Integrations. Session kind is `verify` only.
+There is no Learning Map, workspace, Calibrate, or Solve product. Session kind is `verify` only.
 
 Full agent reference: [`public/skill.md`](./public/skill.md) (`/skill.md`).
 
@@ -55,9 +57,9 @@ Full agent reference: [`public/skill.md`](./public/skill.md) (`/skill.md`).
 | Framework | Next.js 16 (App Router, `proxy.ts`, standalone output) |
 | Language | TypeScript (strict) + Zod |
 | Styling | Tailwind CSS |
-| Database & Auth | Supabase (PostgreSQL 16 + RLS + Auth), WorkOS SSO, LTI 1.3 |
+| Database & Auth | Supabase (PostgreSQL 16 + RLS + Auth), LTI 1.3 |
 | LLM / AI | xAI, OpenRouter (AI-use simulations), or any OpenAI-compatible `AI_BASE_URL` |
-| Billing | Credits ledger (`credit_ledger`) + optional Stripe Checkout credit packs |
+| Billing | Hosted monthly platform fee + Path embeddings monthly fee (invoices outside the app) |
 | Canvas & Signals | Excalidraw (`@excalidraw/excalidraw`), Web Speech, optional Muse EEG (Web Bluetooth) |
 
 ---

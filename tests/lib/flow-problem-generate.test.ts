@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH,
@@ -30,7 +30,7 @@ const ARTIFACT = {
 
 describe("generate problem from artifacts", () => {
   it("parses author input and refuses empty artifacts", async () => {
-    expect(DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH).toBe("/api/dashboard/protocols/generate-problem");
+    expect(DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH).toBe("/api/v3/protocols");
     expect(flowCanGenerateProblemFromArtifacts([])).toBe(false);
     expect(flowCanGenerateProblemFromArtifacts([ARTIFACT])).toBe(true);
     expect(parseGenerateProblemOnOpen("true")).toBe(true);
@@ -138,31 +138,13 @@ describe("generate problem from artifacts", () => {
     ).toBeNull();
   });
 
-  it("wires Author UI, dashboard generate, persist, and session open", () => {
-    const fields = read("components/product-flow/flow-problem-fields.tsx");
-    expect(fields).toContain("data-flow-generate-from-artifacts");
-    expect(fields).toContain("A new problem is written from these files when a learner opens.");
-    expect(fields).toContain('from "@/lib/product-flow"');
-    expect(fields).not.toContain("@/lib/protocols/flow-problem-generate");
-    expect(fields).not.toContain("Generate problem from artifacts");
-    expect(fields).not.toContain("Generate problem when a learner opens");
-    expect(fields).not.toContain("DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH");
-    expect(fields).not.toContain("data-flow-generate-problem");
-    expect(fields).not.toContain("data-flow-generate-problem-on-open");
-    const wizard = read("components/product-flow/product-flow-wizard.tsx");
-    expect(wizard).toContain("onGenerateProblemOnOpenChange");
-    expect(wizard).toContain("generateProblemOnOpen: accepted.generateProblemOnOpen");
-    expect(read("components/product-flow/flow-publish-review.tsx")).toContain(
-      "data-flow-publish-generate-on-open",
+  it("wires persist and session open through the Protocol API", () => {
+    expect(existsSync(join(ROOT, "components/product-flow/flow-problem-fields.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/api/dashboard/protocols/generate-problem/route.ts"))).toBe(
+      false,
     );
-    const page = read("components/product-flow/product-flow-page.tsx");
-    expect(page).toContain("onGenerateProblemOnOpenChange");
-    expect(page).toContain("generateProblemOnOpen");
-    expect(read("app/api/dashboard/protocols/generate-problem/route.ts")).toContain(
-      "generateFlowProblemFromArtifacts",
-    );
-    expect(read("app/api/dashboard/protocols/route.ts")).toContain("generateProblemOnOpen");
-    expect(read("app/api/dashboard/protocols/[id]/route.ts")).toContain("generateProblemOnOpen");
+    expect(read("lib/pow-api/agent-flow-management.ts")).toContain("generateProblemOnOpen");
     expect(read("lib/protocols/verification-flow-repository.ts")).toContain("generate_problem_on_open");
     const sql = read("supabase/archive/migrations-pre-20261128/20261121160000_flow_generate_problem_on_open.sql");
     expect(sql).toContain("solve_flows");

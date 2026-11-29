@@ -28,6 +28,8 @@ const FREE_TIER_ALLOWED_PREFIXES = [
   "/dashboard",
   "/protocols",
   "/v",
+  "/prepare",
+  "/preview",
   "/verify/session",
   "/regions",
   "/organization",

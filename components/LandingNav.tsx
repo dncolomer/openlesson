@@ -13,7 +13,7 @@ import {
   TOP_LINKS,
   USE_CASES_NAV_LINK,
 } from "@/lib/marketing/nav";
-import { createClient } from "@/lib/supabase/client";
+import { ENTERPRISE_SETUP_MAILTO } from "@/lib/marketing/paths";
 
 type LandingNavProps = {
   overlay?: boolean;
@@ -35,22 +35,6 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
   const [communityOpen, setCommunityOpen] = useState(false);
   const [mobileCommunityOpen, setMobileCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setIsLoggedIn(!!data.user);
-    });
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsLoggedIn(!!session);
-    });
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
 
   useEffect(() => {
     if (!communityOpen) return;
@@ -152,18 +136,12 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {isLoggedIn === true ? (
-            <Link
-              href="/dashboard"
-              className="px-2 py-2 text-base text-zinc-500 transition hover:text-white"
-            >
-              Dashboard
-            </Link>
-          ) : isLoggedIn === false ? (
-            <Link href="/login" className="px-2 py-2 text-base text-zinc-500 transition hover:text-white">
-              Login
-            </Link>
-          ) : null}
+          <a
+            href={ENTERPRISE_SETUP_MAILTO}
+            className="px-2 py-2 text-base text-zinc-500 transition hover:text-white"
+          >
+            Contact
+          </a>
         </div>
 
         <button
@@ -252,27 +230,15 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
                 </ul>
               )}
             </li>
-            {isLoggedIn === true ? (
-              <li>
-                <Link
-                  href="/dashboard"
-                  className="block rounded-sm px-2 py-2 text-zinc-300"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Dashboard
-                </Link>
-              </li>
-            ) : isLoggedIn === false ? (
-              <li>
-                <Link
-                  href="/login"
-                  className="block rounded-sm px-2 py-2 text-zinc-300"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Login
-                </Link>
-              </li>
-            ) : null}
+            <li>
+              <a
+                href={ENTERPRISE_SETUP_MAILTO}
+                className="block rounded-sm px-2 py-2 text-zinc-300"
+                onClick={() => setMobileOpen(false)}
+              >
+                Contact
+              </a>
+            </li>
           </ul>
         </nav>
       )}

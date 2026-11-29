@@ -96,10 +96,8 @@ describe("core data model contract", () => {
     expect(sql).not.toContain("drop table if exists public.credit_ledger");
   });
 
-  it("stripe webhook handles credit packs only and ignores legacy checkouts", () => {
-    const webhook = readFileSync(join(ROOT, "app/api/stripe/webhook/route.ts"), "utf8");
-    expect(webhook).toContain("isCreditPackSkuId");
-    expect(webhook).toContain("grantCreditPack");
-    expect(webhook).not.toContain("fulfillAyclPurchase");
+  it("stripe checkout is gone from the app", () => {
+    expect(existsSync(join(ROOT, "app/api/stripe/webhook/route.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/api/stripe/create-checkout/route.ts"))).toBe(false);
   });
 });

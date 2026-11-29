@@ -82,15 +82,9 @@ describe("flow enforced channels", () => {
       topic: "epsilon-delta limits",
     };
     expect(productFlowWizardCanAdvance("channels", draft)).toBe(true);
-    expect(read("components/product-flow/product-flow-wizard.tsx")).toContain(
-      "data-flow-channels-step",
-    );
-    expect(read("components/product-flow/flow-channels-fields.tsx")).toContain(
-      "data-flow-channel",
-    );
-    expect(read("components/product-flow/flow-channels-fields.tsx")).toContain(
-      "data-flow-canvas-capture",
-    );
+    expect(existsSync(join(root, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
+    expect(existsSync(join(root, "components/product-flow/flow-channels-fields.tsx"))).toBe(false);
+    expect(read("lib/pow-api/agent-flow-management.ts")).toContain("enforcedChannels");
     expect(
       existsSync(join(root, "supabase/archive/migrations-pre-20261128/20261117120000_flow_enforced_channels.sql")),
     ).toBe(true);
@@ -111,9 +105,7 @@ describe("flow enforced channels", () => {
     expect(emptyProductFlowDraft().enforcedChannels).toEqual(
       DEFAULT_FLOW_ENFORCED_CHANNELS,
     );
-    expect(read("components/product-flow/product-flow-wizard.tsx")).toContain(
-      "data-flow-channels-step",
-    );
+    expect(existsSync(join(root, "components/product-flow/product-flow-wizard.tsx"))).toBe(false);
   });
 
   it("skips the voice challenge when audio is not enforced", async () => {

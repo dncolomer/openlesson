@@ -133,7 +133,8 @@ describe("data studio overlay retired", () => {
 
     expect(existsSync(join(ROOT, "components/knowledge-region/KnowledgeRegionInspect.tsx"))).toBe(true);
     expect(existsSync(join(ROOT, "components/knowledge-region/RegionMultiSelect.tsx"))).toBe(true);
-    expect(existsSync(join(ROOT, "app/api/dashboard/knowledge-regions/run/route.ts"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/api/dashboard/knowledge-regions/run/route.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
     const inspect = readFileSync(join(ROOT, "components/knowledge-region/KnowledgeRegionInspect.tsx"), "utf8");
     expect(inspect).toContain("export function DataStudioInspectFields");
     expect(inspect).not.toContain("export function DataStudioInspect(");
@@ -143,21 +144,15 @@ describe("data studio overlay retired", () => {
     const select = readFileSync(join(ROOT, "components/knowledge-region/RegionMultiSelect.tsx"), "utf8");
     expect(select).toContain("data-data-studio-select-search");
     expect(select).toContain("data-data-studio-select-option");
-    const run = readFileSync(join(ROOT, "app/api/dashboard/knowledge-regions/run/route.ts"), "utf8");
-    expect(run).toContain("flowPowFromWorkspaceRow");
-    expect(run).toContain("extractStudioSpeechTranscripts");
-    expect(run).toContain("presentStoredRecord");
-    expect(run).toContain("xai_file_id");
-    expect(run).toContain("requireAuthenticatedUser");
-    expect(run).toContain("runId is required");
-    expect(run).toContain('eq("owner_user_id", auth.user.id)');
-    expect(existsSync(join(ROOT, "app/api/dashboard/knowledge-regions/file/route.ts"))).toBe(true);
+    const run = readFileSync(
+      join(ROOT, "app/api/lti/knowledge-regions/[id]/runs/[runId]/route.ts"),
+      "utf8",
+    );
+    expect(run).toContain("getAgentKnowledgeRegionRun");
+    expect(existsSync(join(ROOT, "app/api/lti/knowledge-regions/file/route.ts"))).toBe(true);
     const page = readFileSync(join(ROOT, "components/product-flow/knowledge-region-page.tsx"), "utf8");
-    expect(page).toContain("DASHBOARD_KNOWLEDGE_REGION_RUN_PATH");
+    expect(page).toContain("knowledgeRegionRunPath");
     expect(page).not.toContain("Open in Data Studio");
-    const dash = readFileSync(join(ROOT, "app/dashboard/page.tsx"), "utf8");
-    expect(dash).not.toContain("DashboardDataStudioTab");
-    expect(dash).toContain("DashboardKnowledgeRegionsTab");
     expect(existsSync(join(ROOT, "lib/workspace-sections.ts"))).toBe(false);
     expect(
       DASHBOARD_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.label)),

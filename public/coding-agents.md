@@ -4,10 +4,11 @@ The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, e
 
 ## What you can do
 
-Two public families, 1:1 REST ↔ MCP:
+Three public families, 1:1 REST ↔ MCP:
 
-1. **Protocol API** (`/api/v3/protocols`) — create, list, update, delete knowledge verification protocols. Match the protocol wizard: one Author source (`challenge`, files, or `opening_canvas_scene`), Unsys seed, enforced channels.
-2. **Knowledge Regions API** (`/api/v3/knowledge-regions`) — full CRUD plus the region wizard (protocols, exploration strategies, AI-use simulation) and retrieve (details, jobs, stored runs, candidate render, uncertainty-model walk).
+1. **Protocol API** (`/api/v3/protocols`) — create, list, update, delete knowledge verification protocols. One Author source (`challenge`, files, or `opening_canvas_scene`), Unsys seed, enforced channels, labeled links, prepare-board URL.
+2. **Protocol settings** (`/api/v3/protocol-settings`) — named canvas looks from paintable parts. Do not send `prompt`. Mint `/preview/{token}` for a human.
+3. **Knowledge Regions API** (`/api/v3/knowledge-regions`) — full CRUD plus options (protocols, exploration strategies, AI-use simulation) and retrieve (details, jobs, stored runs, candidate render, uncertainty-model walk).
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Do not send `kind` on protocols. Bodies are **snake_case**.
 
@@ -22,7 +23,7 @@ Authorization: Bearer sk_…
 Content-Type: application/json
 ```
 
-Mint the key in dashboard Integrations. API Metered plan required (`403` `api_plan_required`). Rate limit 120 req/min (`429` `rate_limit_exceeded`).
+Mint the first key when the org is provisioned, or with `POST /api/v3/pow/keys` using an existing Bearer key. Rate limit 120 req/min (`429` `rate_limit_exceeded`).
 
 MCP:
 
@@ -44,6 +45,10 @@ Authorization: Bearer sk_…
 | `GET` | `/api/v3/protocols/{protocol_id}/url` | `get_protocol_url` |
 | `PATCH` | `/api/v3/protocols/{protocol_id}` | `update_protocol` |
 | `DELETE` | `/api/v3/protocols/{protocol_id}` | `delete_protocol` |
+| `GET` | `/api/v3/protocols/{protocol_id}/links` | `list_protocol_links` |
+| `POST` | `/api/v3/protocols/{protocol_id}/links` | `create_protocol_link` |
+| `DELETE` | `/api/v3/protocols/{protocol_id}/links/{link_id}` | `delete_protocol_link` |
+| `POST` | `/api/v3/protocols/{protocol_id}/prepare-board` | `prepare_protocol_board` |
 
 Create example:
 
@@ -63,7 +68,7 @@ Launch URL: `GET /api/v3/protocols/{protocol_id}/url?organization_id=<uuid>`. Ad
 
 ## Knowledge Regions API
 
-Create uses the same options as `/regions/new`: name → protocols → exploration strategies → optional AI-use → run.
+Create uses the same options as `GET /api/v3/knowledge-regions/options`: name → protocols → exploration strategies → optional AI-use → run.
 
 | Method | Path | MCP |
 | :--- | :--- | :--- |

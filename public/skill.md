@@ -1,23 +1,24 @@
 ---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols and knowledge regions over REST (/api/v3/protocols, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
 ---
 
 # Uncertain Systems Protocol API skill
 
-Use this skill when ChatGPT, Claude, or another agent should authorize against Uncertain Systems and **manage knowledge verification protocols** or **knowledge regions**.
+Use this skill when ChatGPT, Claude, or another agent should authorize against Uncertain Systems and **manage knowledge verification protocols**, **protocol settings**, or **knowledge regions**.
 
 Public agent families:
 
-1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it.
-2. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create matches the dashboard wizard: protocols, exploration strategies, optional AI-use simulation.
+1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL — hand that URL to the user; do not invent board pixels.
+2. **Protocol settings** — `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Paintable parts only. **Do not send `prompt`**. Optional `preset`: `dark` | `light` | `high_contrast`. Field map: `style.tokens.background` rail fill; `panel` inner panels; `border` hairline; `text` labels; `muted` secondary tabs; `accent` selected tabs / Exit; `overlay` tint over the topic-card still; `style.canvas.background` board fill; `style.canvas.stroke` default ink; `style.canvas.zen_mode` hide Excalidraw chrome; `style.canvas.grid_mode` grid on open; `style.background_image` topic-card still URL. Colors: hex (`#rgb` / `#rrggbb` / `#rrggbbaa`) or `rgb()` / `rgba()`. `preview_protocol_setting` returns a human `/preview/{token}` URL.
+3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, exploration strategies, and optional AI-use simulation.
 
 **Skill file:** `/skill.md`
 **Human docs:** `/docs/proof-of-work-api`
 **Base URL:** `https://uncertain.systems` (or your self-hosted origin)
 **MCP:** `POST /api/mcp` with `Authorization: Bearer <api_key>`
 
-**API Metered plan required.** Plan-gate failures return **`403` with `error.code = "api_plan_required"`**.
+Bearer access is a valid active key plus membership in the requested org. There is no plan gate.
 
 **`organization_id` is required** on every protocol and knowledge-region call (users belong to multiple orgs). REST: body, query, or header `X-Organization-Id`. MCP: tool argument `organization_id`. Missing → `400` `organization_id_required`.
 
@@ -32,7 +33,7 @@ Content-Type: application/json
 
 | Key type | Prefix | Created via |
 |----------|--------|-------------|
-| Organization member | `sk_` | Dashboard Integrations |
+| Organization member | `sk_` | Operator provision, or `POST /api/v3/pow/keys` with an existing key |
 
 Each key is a single full-access token.
 
@@ -53,9 +54,9 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`
+`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`
 
-**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
+**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `prepare_protocol_board` (hand the URL to a human) → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Looks: `create_protocol_setting` (tokens / preset / uploaded still) → `preview_protocol_setting` (hand the URL to a human) → `update_protocol` with `protocol_setting_id`. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
 
 ---
 
@@ -64,18 +65,20 @@ Content-Type: application/json
 1. `list_protocols` — knowledge verification protocols owned by this key
 2. `upload_protocol_file` for Protocol Challenge context files (PDF, text, image)
 3. `generate_protocol_unsys_seed` from The Protocol Challenge and artifacts (or pass `answers_model_seed` / `generate_unsys` on create)
-4. `create_protocol` with `challenge`. Choose one Author source: `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open` — a new challenge when a learner opens), or `opening_canvas_scene`. Also `enforced_channels`, `answers_model_seed`, `duration_minutes`. Do not send `kind`.
-5. `get_protocol`
-6. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`) to skip Identify yourself
-7. `update_protocol`
-8. `delete_protocol` when a protocol should be removed
-9. `get_knowledge_region_options` — protocols, exploration strategies, AI-use catalog, sample bounds
-10. `create_knowledge_region` with `name`, `protocol_ids`, `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional `custom_strategies` as a prompt string or `{ prompt }`, `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`
-11. `get_knowledge_region_job` while status is `queued` or `running`
-12. `get_knowledge_region` — clusters, strategies, AI-use clusters, samples
-13. `get_knowledge_region_run` with `run_id` from a sample
-14. `get_knowledge_region_candidate` with `knowledge_region_id` and `candidate_id` (optional `space`)
-15. `get_knowledge_region_uncertainty_model` for the hidden-state walk overlay
+4. `create_protocol` with `challenge`. Choose one Author source: `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open` — a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw). Also `enforced_channels`, `answers_model_seed`, `duration_minutes`. Do not send `kind`.
+5. `prepare_protocol_board` — return the `/prepare/{token}` URL to the user
+6. `get_protocol`
+7. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`) to skip Identify yourself
+8. `create_protocol_setting` with paintable parts or `preset`. Never send `prompt`. `preview_protocol_setting` returns a human URL
+9. `update_protocol`
+10. `delete_protocol` when a protocol should be removed
+11. `get_knowledge_region_options` — protocols, exploration strategies, AI-use catalog, sample bounds
+12. `create_knowledge_region` with `name`, `protocol_ids`, `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional `custom_strategies` as a prompt string or `{ prompt }`, `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`
+13. `get_knowledge_region_job` while status is `queued` or `running`
+14. `get_knowledge_region` — clusters, strategies, AI-use clusters, samples
+15. `get_knowledge_region_run` with `run_id` from a sample
+16. `get_knowledge_region_candidate` with `knowledge_region_id` and `candidate_id` (optional `space`)
+17. `get_knowledge_region_uncertainty_model` for the hidden-state walk overlay
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog.
 
@@ -253,64 +256,6 @@ if not response.ok:
     #   "error": {
     #     "code": "key_expired",
     #     "message": "API key has expired"
-    #   }
-    # }
-```
-
-### `api_plan_required` (HTTP 403)
-
-Bearer endpoints require an active API Metered plan.
-
-```json
-{
-  "error": {
-    "code": "api_plan_required",
-    "message": "API Metered plan required"
-  }
-}
-```
-
-#### curl
-
-```curl
-# HTTP 403
-{
-  "error": {
-    "code": "api_plan_required",
-    "message": "API Metered plan required"
-  }
-}
-```
-
-#### JavaScript
-
-```javascript
-if (!response.ok) {
-  const payload = await response.json();
-  // HTTP 403
-  // payload.error.code === "api_plan_required"
-  console.error(payload);
-  // {
-  //   "error": {
-  //     "code": "api_plan_required",
-  //     "message": "API Metered plan required"
-  //   }
-  // }
-}
-```
-
-#### Python
-
-```python
-if not response.ok:
-    payload = response.json()
-    # HTTP 403
-    # payload["error"]["code"] == "api_plan_required"
-    print(payload)
-    # {
-    #   "error": {
-    #     "code": "api_plan_required",
-    #     "message": "API Metered plan required"
     #   }
     # }
 ```
@@ -770,6 +715,37 @@ Used by: `get_protocol_url`
 }
 ```
 
+### protocol setting style (paintable parts) (request)
+
+No prompt. Set tokens (rail), canvas (board fill/ink/zen/grid), and background_image. Colors: hex or rgb/rgba. Optional preset dark|light|high_contrast fills tokens + canvas fill/ink.
+
+Used by: `create_protocol_setting`, `update_protocol_setting`, `list_protocol_settings`, `get_protocol_setting`
+
+```json
+{
+  "name": "Night rail",
+  "preset": "dark",
+  "style": {
+    "tokens": {
+      "background": "#000000",
+      "panel": "#000000",
+      "border": "rgba(255,255,255,0.3)",
+      "text": "#ffffff",
+      "muted": "rgba(255,255,255,0.4)",
+      "accent": "#ffffff",
+      "overlay": "rgba(0,0,0,0.55)"
+    },
+    "canvas": {
+      "background": "#0a0a0a",
+      "stroke": "#e1e1e1",
+      "zen_mode": true,
+      "grid_mode": true
+    },
+    "background_image": "https://example.com/still.png"
+  }
+}
+```
+
 ### custom_strategies (request)
 
 Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
@@ -1219,7 +1195,6 @@ Presented knowledge verification protocol.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -1274,7 +1249,7 @@ print(response.json())
 
 Create a knowledge verification protocol.
 
-Create a knowledge verification protocol (same Author sources as the dashboard wizard). REST: POST /api/v3/protocols. Choose exactly one Author source.
+Create a knowledge verification protocol. REST: POST /api/v3/protocols. Choose exactly one Author source.
 
 1. Written Protocol Challenge — send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
 2. From files — send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
@@ -1690,7 +1665,6 @@ Presented knowledge verification protocol.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -1859,7 +1833,6 @@ Upload a Protocol Challenge context file (PDF, text, image). REST: POST /api/v3/
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -2156,7 +2129,6 @@ From files source, or Unsys context on a written challenge. Pass file_id from up
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -2347,7 +2319,6 @@ Presented knowledge verification protocol.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -2487,7 +2458,6 @@ Public launch URL. identity is null when the learner will be asked for an ID.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -2960,7 +2930,6 @@ Presented knowledge verification protocol.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -3080,7 +3049,6 @@ Delete a knowledge verification protocol. REST: DELETE /api/v3/protocols/{protoc
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -3120,6 +3088,1537 @@ response = requests.request(
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### list_protocol_links
+
+- **MCP:** `list_protocol_links`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/links`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List extra labeled public URLs for a protocol.
+
+List extra labeled public URLs for a protocol. REST: GET /api/v3/protocols/{protocol_id}/links.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### create_protocol_link
+
+- **MCP:** `create_protocol_link`
+- **REST:** `POST /api/v3/protocols/{protocol_id}/links`
+- **Family:** Protocol API
+- **Scope:** `protocols:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Mint an extra labeled public URL for a protocol.
+
+Mint an extra labeled public URL. The label stamps session metadata and embeddings. REST: POST /api/v3/protocols/{protocol_id}/links.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "label": "cohort-a"
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `label` (optional, string · Cohort label on this public URL.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string",
+      "description": "Cohort label on this public URL."
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "label": "cohort-a"
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "label": "cohort-a"
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "label": "cohort-a"
+    },
+)
+print(response.json())
+```
+
+### delete_protocol_link
+
+- **MCP:** `delete_protocol_link`
+- **REST:** `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`
+- **Family:** Protocol API
+- **Scope:** `protocols:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Remove an extra labeled public URL from a protocol.
+
+Remove an extra labeled public URL. REST: DELETE /api/v3/protocols/{protocol_id}/links/{link_id}.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+- `link_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `link_id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "link_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id",
+    "link_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X DELETE 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links/66666666-6666-6666-6666-666666666666?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links/66666666-6666-6666-6666-666666666666?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "DELETE",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "DELETE",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/links/66666666-6666-6666-6666-666666666666?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### prepare_protocol_board
+
+- **MCP:** `prepare_protocol_board`
+- **REST:** `POST /api/v3/protocols/{protocol_id}/prepare-board`
+- **Family:** Protocol API
+- **Scope:** `protocols:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Mint a /prepare/{token} URL so a human can draw the protocol starting board in the verification interface.
+
+Mint a human /prepare/{token} URL to draw the protocol starting board in the verification interface. Return this URL to the user; do not invent board pixels. REST: POST /api/v3/protocols/{protocol_id}/prepare-board.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "expires_in_hours": 24
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `expires_in_hours` (optional, integer, min 1, max 168 · Token lifetime. Default 24, max 168.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "expires_in_hours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 168,
+      "description": "Token lifetime. Default 24, max 168."
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/prepare-board?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "expires_in_hours": 24
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/prepare-board?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "expires_in_hours": 24
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/prepare-board?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "expires_in_hours": 24
+    },
+)
+print(response.json())
+```
+
+### list_protocol_settings
+
+- **MCP:** `list_protocol_settings`
+- **REST:** `GET /api/v3/protocol-settings`
+- **Family:** Protocol API
+- **Scope:** `org:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List named protocol canvas settings in the requested organization.
+
+List named protocol canvas settings. REST: GET /api/v3/protocol-settings. Paintable parts only — no prompt.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Schemas**
+
+#### protocol setting style (paintable parts) (request)
+
+No prompt. Set tokens (rail), canvas (board fill/ink/zen/grid), and background_image. Colors: hex or rgb/rgba. Optional preset dark|light|high_contrast fills tokens + canvas fill/ink.
+
+```json
+{
+  "name": "Night rail",
+  "preset": "dark",
+  "style": {
+    "tokens": {
+      "background": "#000000",
+      "panel": "#000000",
+      "border": "rgba(255,255,255,0.3)",
+      "text": "#ffffff",
+      "muted": "rgba(255,255,255,0.4)",
+      "accent": "#ffffff",
+      "overlay": "rgba(0,0,0,0.55)"
+    },
+    "canvas": {
+      "background": "#0a0a0a",
+      "stroke": "#e1e1e1",
+      "zen_mode": true,
+      "grid_mode": true
+    },
+    "background_image": "https://example.com/still.png"
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocol-settings?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocol-settings?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### create_protocol_setting
+
+- **MCP:** `create_protocol_setting`
+- **REST:** `POST /api/v3/protocol-settings`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Create a named protocol canvas setting from paintable parts (tokens, canvas, still). No prompt.
+
+Create a named protocol canvas setting from paintable parts (tokens, canvas, background_image) or a preset (dark|light|high_contrast). Do not send prompt. REST: POST /api/v3/protocol-settings.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "name": "Night rail",
+  "preset": "dark"
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `name` (required, string)
+- `preset` (optional, string, one of dark, light, high_contrast · Fills rail tokens and board fill/ink only. Not a prompt.)
+- `is_default` (optional, boolean · Promote this row to the organization default. Factory Uncertain Systems stays locked.)
+- `style` (optional, object · Paintable parts. tokens.background (rail), panel, border, text, muted, accent, overlay; canvas.background, canvas.stroke, canvas.zen_mode, canvas.grid_mode; background_image (URL). Hex or rgb/rgba. No prompt.)
+- `style.tokens` (optional, object)
+- `style.tokens.background` (optional, string)
+- `style.tokens.panel` (optional, string)
+- `style.tokens.border` (optional, string)
+- `style.tokens.text` (optional, string)
+- `style.tokens.muted` (optional, string)
+- `style.tokens.accent` (optional, string)
+- `style.tokens.overlay` (optional, string)
+- `style.canvas` (optional, object)
+- `style.canvas.background` (optional, string)
+- `style.canvas.stroke` (optional, string)
+- `style.canvas.zen_mode` (optional, boolean)
+- `style.canvas.grid_mode` (optional, boolean)
+- `style.background_image` (optional, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "name": {
+      "type": "string"
+    },
+    "preset": {
+      "type": "string",
+      "enum": [
+        "dark",
+        "light",
+        "high_contrast"
+      ],
+      "description": "Fills rail tokens and board fill/ink only. Not a prompt."
+    },
+    "is_default": {
+      "type": "boolean",
+      "description": "Promote this row to the organization default. Factory Uncertain Systems stays locked."
+    },
+    "style": {
+      "type": "object",
+      "description": "Paintable parts. tokens.background (rail), panel, border, text, muted, accent, overlay; canvas.background, canvas.stroke, canvas.zen_mode, canvas.grid_mode; background_image (URL). Hex or rgb/rgba. No prompt.",
+      "properties": {
+        "tokens": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string"
+            },
+            "panel": {
+              "type": "string"
+            },
+            "border": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "muted": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            },
+            "overlay": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "zen_mode": {
+              "type": "boolean"
+            },
+            "grid_mode": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "background_image": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "organization_id",
+    "name"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol setting style (paintable parts) (request)
+
+No prompt. Set tokens (rail), canvas (board fill/ink/zen/grid), and background_image. Colors: hex or rgb/rgba. Optional preset dark|light|high_contrast fills tokens + canvas fill/ink.
+
+```json
+{
+  "name": "Night rail",
+  "preset": "dark",
+  "style": {
+    "tokens": {
+      "background": "#000000",
+      "panel": "#000000",
+      "border": "rgba(255,255,255,0.3)",
+      "text": "#ffffff",
+      "muted": "rgba(255,255,255,0.4)",
+      "accent": "#ffffff",
+      "overlay": "rgba(0,0,0,0.55)"
+    },
+    "canvas": {
+      "background": "#0a0a0a",
+      "stroke": "#e1e1e1",
+      "zen_mode": true,
+      "grid_mode": true
+    },
+    "background_image": "https://example.com/still.png"
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/protocol-settings?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "name": "Night rail",
+    "preset": "dark"
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "name": "Night rail",
+    "preset": "dark"
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/protocol-settings?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "name": "Night rail",
+        "preset": "dark"
+    },
+)
+print(response.json())
+```
+
+### get_protocol_setting
+
+- **MCP:** `get_protocol_setting`
+- **REST:** `GET /api/v3/protocol-settings/{id}`
+- **Family:** Protocol API
+- **Scope:** `org:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Read one named protocol canvas setting.
+
+Read one named protocol canvas setting. REST: GET /api/v3/protocol-settings/{id}.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string · Protocol setting id.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string",
+      "description": "Protocol setting id."
+    }
+  },
+  "required": [
+    "organization_id",
+    "id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol setting style (paintable parts) (request)
+
+No prompt. Set tokens (rail), canvas (board fill/ink/zen/grid), and background_image. Colors: hex or rgb/rgba. Optional preset dark|light|high_contrast fills tokens + canvas fill/ink.
+
+```json
+{
+  "name": "Night rail",
+  "preset": "dark",
+  "style": {
+    "tokens": {
+      "background": "#000000",
+      "panel": "#000000",
+      "border": "rgba(255,255,255,0.3)",
+      "text": "#ffffff",
+      "muted": "rgba(255,255,255,0.4)",
+      "accent": "#ffffff",
+      "overlay": "rgba(0,0,0,0.55)"
+    },
+    "canvas": {
+      "background": "#0a0a0a",
+      "stroke": "#e1e1e1",
+      "zen_mode": true,
+      "grid_mode": true
+    },
+    "background_image": "https://example.com/still.png"
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### update_protocol_setting
+
+- **MCP:** `update_protocol_setting`
+- **REST:** `PATCH /api/v3/protocol-settings/{id}`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Update a named protocol canvas setting (partial style merge, optional preset).
+
+Update a named protocol canvas setting. Style is a partial merge. Do not send prompt. REST: PATCH /api/v3/protocol-settings/{id}.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "style": {
+    "canvas": {
+      "zen_mode": false
+    }
+  }
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string)
+- `name` (optional, string)
+- `preset` (optional, string, one of dark, light, high_contrast · Fills rail tokens and board fill/ink only. Not a prompt.)
+- `is_default` (optional, boolean · Promote this row to the organization default. Factory Uncertain Systems stays locked.)
+- `style` (optional, object · Paintable parts. tokens.background (rail), panel, border, text, muted, accent, overlay; canvas.background, canvas.stroke, canvas.zen_mode, canvas.grid_mode; background_image (URL). Hex or rgb/rgba. No prompt.)
+- `style.tokens` (optional, object)
+- `style.tokens.background` (optional, string)
+- `style.tokens.panel` (optional, string)
+- `style.tokens.border` (optional, string)
+- `style.tokens.text` (optional, string)
+- `style.tokens.muted` (optional, string)
+- `style.tokens.accent` (optional, string)
+- `style.tokens.overlay` (optional, string)
+- `style.canvas` (optional, object)
+- `style.canvas.background` (optional, string)
+- `style.canvas.stroke` (optional, string)
+- `style.canvas.zen_mode` (optional, boolean)
+- `style.canvas.grid_mode` (optional, boolean)
+- `style.background_image` (optional, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "preset": {
+      "type": "string",
+      "enum": [
+        "dark",
+        "light",
+        "high_contrast"
+      ],
+      "description": "Fills rail tokens and board fill/ink only. Not a prompt."
+    },
+    "is_default": {
+      "type": "boolean",
+      "description": "Promote this row to the organization default. Factory Uncertain Systems stays locked."
+    },
+    "style": {
+      "type": "object",
+      "description": "Paintable parts. tokens.background (rail), panel, border, text, muted, accent, overlay; canvas.background, canvas.stroke, canvas.zen_mode, canvas.grid_mode; background_image (URL). Hex or rgb/rgba. No prompt.",
+      "properties": {
+        "tokens": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string"
+            },
+            "panel": {
+              "type": "string"
+            },
+            "border": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "muted": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            },
+            "overlay": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "zen_mode": {
+              "type": "boolean"
+            },
+            "grid_mode": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "background_image": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "organization_id",
+    "id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol setting style (paintable parts) (request)
+
+No prompt. Set tokens (rail), canvas (board fill/ink/zen/grid), and background_image. Colors: hex or rgb/rgba. Optional preset dark|light|high_contrast fills tokens + canvas fill/ink.
+
+```json
+{
+  "name": "Night rail",
+  "preset": "dark",
+  "style": {
+    "tokens": {
+      "background": "#000000",
+      "panel": "#000000",
+      "border": "rgba(255,255,255,0.3)",
+      "text": "#ffffff",
+      "muted": "rgba(255,255,255,0.4)",
+      "accent": "#ffffff",
+      "overlay": "rgba(0,0,0,0.55)"
+    },
+    "canvas": {
+      "background": "#0a0a0a",
+      "stroke": "#e1e1e1",
+      "zen_mode": true,
+      "grid_mode": true
+    },
+    "background_image": "https://example.com/still.png"
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X PATCH 'https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "style": {
+      "canvas": {
+        "zen_mode": false
+      }
+    }
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "PATCH",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "style": {
+      "canvas": {
+        "zen_mode": false
+      }
+    }
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "PATCH",
+    "https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "style": {
+            "canvas": {
+                "zen_mode": false
+            }
+        }
+    },
+)
+print(response.json())
+```
+
+### delete_protocol_setting
+
+- **MCP:** `delete_protocol_setting`
+- **REST:** `DELETE /api/v3/protocol-settings/{id}`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Delete a named protocol canvas setting (not the last row, not the factory lock).
+
+Delete a named protocol canvas setting. Cannot delete the last row or the locked factory Uncertain Systems row. REST: DELETE /api/v3/protocol-settings/{id}.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X DELETE 'https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "DELETE",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "DELETE",
+    "https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### upload_protocol_setting_asset
+
+- **MCP:** `upload_protocol_setting_asset`
+- **REST:** `POST /api/v3/protocol-settings/{id}/assets`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Upload a PNG/JPEG/WebP/GIF still for a protocol setting. PATCH background_image with the returned URL.
+
+Upload one PNG/JPEG/WebP/GIF ≤4MB. Returns a URL; PATCH style.background_image with it. REST: POST /api/v3/protocol-settings/{id}/assets.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "mime_type": "image/png",
+  "data": "<base64>"
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string)
+- `data` (required, string · Base64 file bytes.)
+- `mime_type` (optional, string)
+- `name` (optional, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string"
+    },
+    "data": {
+      "type": "string",
+      "description": "Base64 file bytes."
+    },
+    "mime_type": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "id",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555/assets?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "mime_type": "image/png",
+    "data": "<base64>"
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555/assets?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "mime_type": "image/png",
+    "data": "<base64>"
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555/assets?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "mime_type": "image/png",
+        "data": "<base64>"
+    },
+)
+print(response.json())
+```
+
+### preview_protocol_setting
+
+- **MCP:** `preview_protocol_setting`
+- **REST:** `POST /api/v3/protocol-settings/{id}/preview`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Mint a /preview/{token} URL so a human can see this setting on the real verification interface.
+
+Mint a human /preview/{token} URL to see this setting on the real verification interface. Return this URL to the user. REST: POST /api/v3/protocol-settings/{id}/preview.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "expires_in_hours": 24
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string)
+- `expires_in_hours` (optional, integer, min 1, max 168 · Token lifetime. Default 24, max 168.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string"
+    },
+    "expires_in_hours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 168,
+      "description": "Token lifetime. Default 24, max 168."
+    }
+  },
+  "required": [
+    "organization_id",
+    "id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555/preview?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "expires_in_hours": 24
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555/preview?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "expires_in_hours": 24
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/protocol-settings/55555555-5555-5555-5555-555555555555/preview?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "expires_in_hours": 24
     },
 )
 print(response.json())
@@ -3242,7 +4741,6 @@ Region with clusters, strategies, and samples. No vectors.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -3450,7 +4948,6 @@ Wizard options: protocols, built-in strategies, AI-use catalog, sample bounds.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -3731,7 +5228,6 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -3990,7 +5486,6 @@ Region with clusters, strategies, and samples. No vectors.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -4114,7 +5609,6 @@ Rename a knowledge region. REST: PATCH /api/v3/knowledge-regions/{knowledge_regi
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -4236,7 +5730,6 @@ Delete a knowledge region and its simulation clusters. REST: DELETE /api/v3/know
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -4514,7 +6007,6 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -4683,7 +6175,6 @@ Read a knowledge-region simulation job. REST: GET /api/v3/knowledge-regions/jobs
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -4798,7 +6289,6 @@ Retrieve stored proof-of-work for one sample run (no person audio or video). RES
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -5034,7 +6524,6 @@ Closed metrics for one candidate in a named embedding space (default path).
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
@@ -5216,7 +6705,6 @@ Reference hidden-state tree plus the candidate walk overlay.
 - `unauthorized` · HTTP 401 · Bearer key missing or invalid.
 - `key_revoked` · HTTP 401 · Key is inactive.
 - `key_expired` · HTTP 401 · Key past expires_at.
-- `api_plan_required` · HTTP 403 · Bearer endpoints require an active API Metered plan.
 - `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
 - `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
 - `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.

@@ -160,18 +160,21 @@ describe("presentKnowledgeRegionUncertaintyModel", () => {
     expect(payload.overlay.hidden_states.every((row) => row.sequence == null)).toBe(true);
   });
 
-  it("ships the v3 and dashboard routes", async () => {
+  it("ships the v3 and LTI routes", async () => {
     const v3 = join(
       ROOT,
       "app/api/v3/knowledge-regions/[id]/candidates/[candidateId]/uncertainty-model/route.ts",
     );
-    const dashboard = join(
+    const lti = join(
       ROOT,
-      "app/api/dashboard/knowledge-regions/[id]/uncertainty-model/route.ts",
+      "app/api/lti/knowledge-regions/[id]/uncertainty-model/route.ts",
     );
     expect(existsSync(v3)).toBe(true);
-    expect(existsSync(dashboard)).toBe(true);
+    expect(existsSync(lti)).toBe(true);
+    expect(existsSync(join(ROOT, "app/api/dashboard/knowledge-regions/[id]/uncertainty-model/route.ts"))).toBe(
+      false,
+    );
     expect(readFileSync(v3, "utf8")).toContain("loadKnowledgeRegionUncertaintyModel");
-    expect(readFileSync(dashboard, "utf8")).toContain("loadKnowledgeRegionUncertaintyModel");
+    expect(readFileSync(lti, "utf8")).toContain("loadKnowledgeRegionUncertaintyModel");
   });
 });

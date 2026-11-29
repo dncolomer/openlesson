@@ -124,9 +124,9 @@ export function parseSessionCanvasStyle(value: unknown): SessionCanvasStyle {
   const stroke = isSessionSidebarColor(strokeSrc)
     ? String(strokeSrc).trim()
     : DEFAULT_SESSION_CANVAS_STYLE.stroke;
-  const zenRaw = row.zenMode ?? row.zenModeEnabled ?? row.zen;
+  const zenRaw = row.zenMode ?? row.zenModeEnabled ?? row.zen_mode ?? row.zen;
   const zenMode = typeof zenRaw === "boolean" ? zenRaw : DEFAULT_SESSION_CANVAS_STYLE.zenMode;
-  const gridRaw = row.gridMode ?? row.gridModeEnabled ?? row.grid;
+  const gridRaw = row.gridMode ?? row.gridModeEnabled ?? row.grid_mode ?? row.grid;
   const gridMode = typeof gridRaw === "boolean" ? gridRaw : DEFAULT_SESSION_CANVAS_STYLE.gridMode;
   return { background, stroke, zenMode, gridMode };
 }

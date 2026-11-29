@@ -6,6 +6,7 @@ export const USE_CASES_PATH = "/use-cases" as const;
 export const HARNESS_PRICING_PATH = "/pricing" as const;
 export const VERIFICATION_PRICING_PATH = "/pricing#verification" as const;
 export const ACADEMY_K_HREF = "https://academy-k.com/" as const;
+export const GITHUB_REPO_HREF = "https://github.com/dncolomer/openlesson" as const;
 
 export const ENTERPRISE_SETUP_EMAIL = "daniel@uncertain.systems" as const;
 export const ENTERPRISE_SETUP_MAILTO = `mailto:${ENTERPRISE_SETUP_EMAIL}` as const;

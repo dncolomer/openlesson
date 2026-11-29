@@ -41,43 +41,23 @@ function read(rel: string) {
 const SEAL_SECRET = "org-byok-test-seal-secret";
 
 describe("Organization tab BYOK surface", () => {
-  it("exposes LLM and document-storage save/load for org admins only", () => {
-    const dashboard = read("components/OrganizationDashboardTab.tsx");
-    expect(dashboard).toContain("data-org-id");
-    expect(dashboard).toContain("data-org-copy-id");
-    expect(dashboard).toContain('data-org-backends');
-    expect(dashboard).toContain('data-org-llm-backend');
-    expect(dashboard).toContain('data-org-blob-backend');
-    expect(dashboard).toContain('data-org-openrouter-backend');
-    expect(dashboard).toContain('data-org-openrouter-api-key');
-    expect(dashboard).toContain('data-org-llm-mode="platform"');
-    expect(dashboard).toContain('data-org-backends-save');
-    expect(dashboard).toContain('withOrganizationId("/api/organization/backends")');
-    expect(dashboard).toContain('method: "PUT"');
-    expect(dashboard).toContain("handleSaveBackends");
-    expect(dashboard).toContain("openrouter:");
-    expect(dashboard).toContain("isOrgAdmin");
-    expect(dashboard).toContain('t("organization.llmBackendPlatform")');
-    expect(dashboard).toContain('t("organization.blobBackendPlatform")');
+  it("exposes LLM and document-storage save/load for operators", () => {
+    expect(existsSync(join(ROOT, "components/OrganizationDashboardTab.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/api/organization/backends/route.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/organization/page.tsx"))).toBe(false);
 
-    const route = read("app/api/organization/backends/route.ts");
-    expect(route).toContain("resolveDashboardOrgAccess");
-    expect(route).toContain("authorizeOrgBackendEdit");
-    expect(route).toContain("parseOrgBackendMutation");
-    expect(route).toContain("applyOrgBackendMutation");
-    expect(route).toContain("sealString");
-    expect(route).toContain("presentOrgBackends");
-    expect(route).toContain("openrouter_api_key_ciphertext");
+    const cli = read("scripts/provision-org.mjs");
+    expect(cli).toContain("set-backend");
+    expect(cli).toContain("sealString");
+    expect(cli).toContain("openrouter");
 
-    const orgGet = read("app/api/organization/route.ts");
-    expect(orgGet).toContain("presentOrganizationRow");
-
-    const page = read("app/dashboard/page.tsx");
-    expect(page).toContain('activeTab === "organization"');
-    expect(page).toContain("OrganizationDashboardTab");
-
-    const legacy = read("app/organization/page.tsx");
-    expect(legacy).toContain("/dashboard?tab=organization");
+    const lib = read("lib/organization/org-backends.ts");
+    expect(lib).toContain("authorizeOrgBackendEdit");
+    expect(lib).toContain("parseOrgBackendMutation");
+    expect(lib).toContain("applyOrgBackendMutation");
+    expect(lib).toContain("presentOrgBackends");
+    expect(lib).toContain("openrouter_api_key_ciphertext");
 
     const migration = read("supabase/archive/migrations-pre-20261128/20261120120000_organization_backends.sql");
     expect(migration).toContain("llm_api_key_ciphertext");

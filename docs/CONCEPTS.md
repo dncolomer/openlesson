@@ -15,7 +15,7 @@ Two owner objects:
 
 A **session** is one person, one protocol run. **Proof of work** is the timestamped corpus of that run. **Embeddings** are derived from that corpus. **Distance** is how a candidate sits relative to a region.
 
-There is no Learning Map, workspace, Calibrate, Solve, or All You Can Learn product. Dashboard tabs are Home, Protocols, Knowledge Regions, Usage, Organization, Protocol Settings, Integrations.
+There is no Learning Map, workspace, Calibrate, Solve, or All You Can Learn product. Authoring is REST `/api/v3/*` and MCP `/api/mcp`. Humans run protocols at `/v/{token}` and open `/prepare/{token}` or `/preview/{token}` when they need the real board.
 
 ---
 
@@ -53,9 +53,9 @@ Organization
 
 Tenancy. Every protocol, region, API key, and LTI platform belongs to one org. Members switch orgs (`X-Organization-Id` / `organization_id` on every agent call). Personal orgs exist; teams add invites and guests.
 
-### Credits
+### Access and fees
 
-Access is a credit balance, not a subscription plan. Signup grants starter credits. Each protocol run debits the ledger. Stripe sells one-time packs (`credits_100`, `credits_500`, `credits_2000`).
+Organizations are operator-provisioned. Agents authorize with `sk_` keys. Hosted billing is a monthly platform fee plus a Path embeddings monthly fee with a usage cap. Self-host pays the embeddings license. Credit-ledger tables remain in Postgres as leftover storage; protocol starts do not debit them.
 
 ### Protocol
 
@@ -138,7 +138,7 @@ These are storage or canvas names, not dashboard objects.
 | `WORKSPACES_TABLE` / `BLOCKS_TABLE` | Constants; tables dropped |
 | `FLOW_SESSION_KINDS` includes `learn` | Credit helper leftover |
 | `tap_guest` | Request principal kind for token guests |
-| `api_plan_required` | Error code still documented in `/skill.md`; access is credits |
+| `api_plan_required` | Retired plan-gate leftover; Bearer access is key + org |
 | `lib/admin/data-studio.ts` | Projection helper used by region inspect |
 
 Do not document Learning Maps, Calibrate, Solve, or workspaces as live surfaces.

@@ -9,7 +9,6 @@ import {
   CANVAS_COMMAND_MODEL,
   DEFAULT_MODEL,
 } from "@/lib/xai-models";
-import { flowSessionCreditCost } from "@/lib/credits/ledger";
 
 /** Matches `ChatConfig` in lib/ai/chat.ts without importing that module. */
 export type OrgChatConfig = {
@@ -254,7 +253,9 @@ export function sessionCreditCostForOrg(
   org: OrgBackendRecord | null | undefined,
   platform: Pick<OrgChatConfig, "baseURL"> = { baseURL: DEFAULT_XAI_CHAT_BASE_URL },
 ): number {
-  return flowSessionCreditCost(undefined, { llmIsXai: orgLlmIsXai(org, platform) });
+  void org;
+  void platform;
+  return 0;
 }
 
 export function platformChatConfigFromEnv(
@@ -346,7 +347,7 @@ export function resolveOrgRuntime(
     chat,
     blob,
     llmIsXai,
-    sessionCreditCost: flowSessionCreditCost(undefined, { llmIsXai }),
+    sessionCreditCost: 0,
     source: usedOrgChat || usedOrgBlob ? "org" : "platform",
   };
 }
@@ -378,7 +379,7 @@ export function presentOrgBackends(
       lastFour: stored.openrouter_api_key_last_four,
     },
     llmIsXai,
-    sessionCreditCost: flowSessionCreditCost(undefined, { llmIsXai }),
+    sessionCreditCost: 0,
   };
 }
 

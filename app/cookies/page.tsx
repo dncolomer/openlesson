@@ -35,9 +35,6 @@ export default function CookiesPage() {
                 <strong className="text-neutral-300">{t('cookies.essentialCookiesLabel')}:</strong> {t('cookies.essentialCookiesDesc')}
               </li>
               <li>
-                <strong className="text-neutral-300">{t('cookies.paymentCookiesLabel')}:</strong> {t('cookies.paymentCookiesDesc')}
-              </li>
-              <li>
                 <strong className="text-neutral-300">{t('cookies.analyticsLabel')}:</strong> {t('cookies.analyticsDesc')}
               </li>
             </ul>
@@ -84,7 +81,6 @@ export default function CookiesPage() {
             <p className="mb-3">{t('cookies.thirdPartyCookiesIntro')}</p>
             <ul className="list-disc pl-5 space-y-1">
               <li><strong className="text-neutral-300">Supabase:</strong> {t('cookies.supabaseDesc')}</li>
-              <li><strong className="text-neutral-300">Stripe:</strong> {t('cookies.stripeDesc')}</li>
               <li><strong className="text-neutral-300">Vercel:</strong> {t('cookies.vercelAnalyticsDesc')}</li>
             </ul>
           </section>

@@ -1,19 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { applyStarterGrantIfNeeded, creditStoreFromClient } from "@/lib/credits/account";
 
 /**
  * Ensure a public.profiles row exists for an auth user.
  *
  * Profile creation is normally handled by the on_auth_user_created trigger.
  * That trigger has been missing in some environments; this helper makes
- * signup / invite accept resilient when the trigger does not fire.
+ * operator provision / invite accept resilient when the trigger does not fire.
  */
 export async function ensureUserProfile(
   admin: SupabaseClient,
   userId: string,
   options?: { email?: string | null; username?: string | null; starterGrant?: boolean }
 ): Promise<{ id: string; created: boolean }> {
-  const grantStarter = options?.starterGrant !== false;
+  void options?.starterGrant;
   const { data: existing, error: existingError } = await admin
     .from("profiles")
     .select("id")
@@ -24,9 +23,6 @@ export async function ensureUserProfile(
     throw new Error(existingError.message || "Failed to load profile");
   }
   if (existing?.id) {
-    if (grantStarter) {
-      await applyStarterGrantIfNeeded(creditStoreFromClient(admin), userId).catch(() => {});
-    }
     return { id: existing.id, created: false };
   }
 
@@ -45,9 +41,6 @@ export async function ensureUserProfile(
     .single();
 
   if (!insertError && inserted?.id) {
-    if (grantStarter) {
-      await applyStarterGrantIfNeeded(creditStoreFromClient(admin), inserted.id).catch(() => {});
-    }
     return { id: inserted.id, created: true };
   }
 
@@ -59,9 +52,6 @@ export async function ensureUserProfile(
       .eq("id", userId)
       .maybeSingle();
     if (again?.id) {
-      if (grantStarter) {
-        await applyStarterGrantIfNeeded(creditStoreFromClient(admin), again.id).catch(() => {});
-      }
       return { id: again.id, created: false };
     }
   }

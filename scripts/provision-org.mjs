@@ -5,7 +5,7 @@
  *   node scripts/provision-org.mjs create --target=staging --name "Acme" --slug acme \
  *     --admin-email ops@acme.example --llm-key ... --blob-key ... --embeddings-cap 100000
  *
- * Subcommands: create | add-user | set-backend | set-embeddings-cap | rotate-key | revoke
+ * Subcommands: create | add-user | set-backend | set-embeddings-cap | rotate-key | revoke | register-lti
  *
  * Prints secrets once. Does not log them after that.
  */
@@ -29,6 +29,8 @@ function usage(exit = 1) {
   node scripts/provision-org.mjs set-embeddings-cap --target=... --org-id=... --cap=100000
   node scripts/provision-org.mjs rotate-key --target=... --org-id=... --kind=protocol|embeddings [--user-id=...]
   node scripts/provision-org.mjs revoke --target=... --kind=protocol|embeddings --key-id=...
+  node scripts/provision-org.mjs register-lti --target=... --org-id=... --issuer=... --client-id=... --auth-login-url=... --keyset-url=...
+      [--auth-token-url ...] [--deployment-ids id1,id2]
 `);
   process.exit(exit);
 }
@@ -561,6 +563,68 @@ async function cmdRevoke(args) {
   console.log(JSON.stringify({ ok: true, kind, key_id: keyId, is_active: false }, null, 2));
 }
 
+async function cmdRegisterLti(args) {
+  const target = requireArg(args, "target");
+  const orgId = requireArg(args, "org-id");
+  const issuer = requireArg(args, "issuer");
+  const clientId = requireArg(args, "client-id");
+  const authLoginUrl = requireArg(args, "auth-login-url");
+  const keysetUrl = requireArg(args, "keyset-url");
+  const authTokenUrl = args["auth-token-url"] ? String(args["auth-token-url"]).trim() : "";
+  const deploymentIds = String(args["deployment-ids"] || "")
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const cfg = targetEnv(target);
+  const admin = adminClient(cfg);
+  const org = await must(
+    "org",
+    await admin.from("organizations").select("id, slug").eq("id", orgId).maybeSingle(),
+  );
+  if (!org?.id) throw new Error(`organization not found: ${orgId}`);
+  const existing = await admin
+    .from("lti_platforms")
+    .select("id")
+    .eq("issuer", issuer)
+    .eq("client_id", clientId)
+    .maybeSingle();
+  const id = existing.data?.id || crypto.randomUUID();
+  const row = await must(
+    "lti_platforms",
+    await admin
+      .from("lti_platforms")
+      .upsert({
+        id,
+        organization_id: orgId,
+        issuer,
+        client_id: clientId,
+        auth_login_url: authLoginUrl,
+        auth_token_url: authTokenUrl,
+        keyset_url: keysetUrl,
+        deployment_ids: deploymentIds,
+        updated_at: new Date().toISOString(),
+      })
+      .select("id, organization_id, issuer, client_id")
+      .single(),
+  );
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        lti_platform_id: row.id,
+        organization_id: row.organization_id,
+        issuer: row.issuer,
+        client_id: row.client_id,
+        launch_url: `${cfg.publicOrigin}/api/lti/launch`,
+        oidc_login_url: `${cfg.publicOrigin}/api/lti/login`,
+        jwks_url: `${cfg.publicOrigin}/lti/jwks`,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) usage(0);
@@ -571,6 +635,7 @@ async function main() {
   else if (command === "set-embeddings-cap") await cmdSetEmbeddingsCap(args);
   else if (command === "rotate-key") await cmdRotateKey(args);
   else if (command === "revoke") await cmdRevoke(args);
+  else if (command === "register-lti") await cmdRegisterLti(args);
   else usage();
 }
 

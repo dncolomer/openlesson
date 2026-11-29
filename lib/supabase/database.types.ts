@@ -1,6 +1,6 @@
 /**
  * Auto-generated TypeScript schema types for the verification-only public schema
- * (27 tables, 5 functions) matching supabase/migrations/20261128120000_baseline.sql.
+ * (25 tables, 5 functions) matching supabase/migrations/20261128120000_baseline.sql.
  *
  * Regenerate against a linked Supabase project with: npm run db:types
  */
@@ -61,45 +61,6 @@ export type Database = {
           expires_at?: string | null;
           organization_id?: string | null;
           guest_user_id?: string | null;
-        };
-        Relationships: [];
-      };
-      credit_ledger: {
-        Row: {
-          id: string;
-          user_id: string;
-          entry_kind: string;
-          amount: number;
-          balance_after: number;
-          reason: string;
-          flow_kind: string | null;
-          stripe_checkout_session_id: string | null;
-          metadata: Json;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          entry_kind: string;
-          amount: number;
-          balance_after: number;
-          reason: string;
-          flow_kind?: string | null;
-          stripe_checkout_session_id?: string | null;
-          metadata?: Json;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          entry_kind?: string;
-          amount?: number;
-          balance_after?: number;
-          reason?: string;
-          flow_kind?: string | null;
-          stripe_checkout_session_id?: string | null;
-          metadata?: Json;
-          created_at?: string;
         };
         Relationships: [];
       };
@@ -706,7 +667,6 @@ export type Database = {
           created_at: string | null;
           updated_at: string | null;
           kind: string;
-          stripe_customer_id: string | null;
           billing_email: string | null;
           archived_at: string | null;
           xai_api_key_id: string | null;
@@ -732,7 +692,6 @@ export type Database = {
           blob_base_url: string | null;
           blob_api_key_ciphertext: string | null;
           blob_api_key_last_four: string | null;
-          workos_organization_id: string | null;
           openrouter_api_key_ciphertext: string | null;
           openrouter_api_key_last_four: string | null;
           sidebar_style: Json | null;
@@ -745,7 +704,6 @@ export type Database = {
           created_at?: string | null;
           updated_at?: string | null;
           kind?: string;
-          stripe_customer_id?: string | null;
           billing_email?: string | null;
           archived_at?: string | null;
           xai_api_key_id?: string | null;
@@ -771,7 +729,6 @@ export type Database = {
           blob_base_url?: string | null;
           blob_api_key_ciphertext?: string | null;
           blob_api_key_last_four?: string | null;
-          workos_organization_id?: string | null;
           openrouter_api_key_ciphertext?: string | null;
           openrouter_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
@@ -784,7 +741,6 @@ export type Database = {
           created_at?: string | null;
           updated_at?: string | null;
           kind?: string;
-          stripe_customer_id?: string | null;
           billing_email?: string | null;
           archived_at?: string | null;
           xai_api_key_id?: string | null;
@@ -810,55 +766,9 @@ export type Database = {
           blob_base_url?: string | null;
           blob_api_key_ciphertext?: string | null;
           blob_api_key_last_four?: string | null;
-          workos_organization_id?: string | null;
           openrouter_api_key_ciphertext?: string | null;
           openrouter_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
-        };
-        Relationships: [];
-      };
-      pending_checkouts: {
-        Row: {
-          id: string;
-          stripe_session_id: string;
-          stripe_customer_id: string | null;
-          stripe_subscription_id: string | null;
-          email: string;
-          price_type: string;
-          plan: string;
-          monthly_volume: number | null;
-          current_period_end: string | null;
-          claimed_at: string | null;
-          claimed_by: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          stripe_session_id: string;
-          stripe_customer_id?: string | null;
-          stripe_subscription_id?: string | null;
-          email: string;
-          price_type: string;
-          plan: string;
-          monthly_volume?: number | null;
-          current_period_end?: string | null;
-          claimed_at?: string | null;
-          claimed_by?: string | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          stripe_session_id?: string;
-          stripe_customer_id?: string | null;
-          stripe_subscription_id?: string | null;
-          email?: string;
-          price_type?: string;
-          plan?: string;
-          monthly_volume?: number | null;
-          current_period_end?: string | null;
-          claimed_at?: string | null;
-          claimed_by?: string | null;
-          created_at?: string;
         };
         Relationships: [];
       };
@@ -869,12 +779,9 @@ export type Database = {
           metadata: Json | null;
           created_at: string | null;
           updated_at: string | null;
-          stripe_customer_id: string | null;
           is_admin: boolean | null;
           organization_id: string | null;
           is_org_admin: boolean | null;
-          credit_balance: number;
-          workos_user_id: string | null;
         };
         Insert: {
           id: string;
@@ -882,12 +789,9 @@ export type Database = {
           metadata?: Json | null;
           created_at?: string | null;
           updated_at?: string | null;
-          stripe_customer_id?: string | null;
           is_admin?: boolean | null;
           organization_id?: string | null;
           is_org_admin?: boolean | null;
-          credit_balance?: number;
-          workos_user_id?: string | null;
         };
         Update: {
           id?: string;
@@ -895,12 +799,9 @@ export type Database = {
           metadata?: Json | null;
           created_at?: string | null;
           updated_at?: string | null;
-          stripe_customer_id?: string | null;
           is_admin?: boolean | null;
           organization_id?: string | null;
           is_org_admin?: boolean | null;
-          credit_balance?: number;
-          workos_user_id?: string | null;
         };
         Relationships: [];
       };

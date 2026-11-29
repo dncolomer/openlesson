@@ -92,8 +92,8 @@ async function main() {
     [orgAlice, aliceId, orgBob, bobId],
   );
   await asRole("service_role", null, async (c) => {
-    await c.query(`UPDATE public.profiles SET organization_id = $1, credit_balance = 100 WHERE id = $2`, [orgAlice, aliceId]);
-    await c.query(`UPDATE public.profiles SET organization_id = $1, credit_balance = 50 WHERE id = $2`, [orgBob, bobId]);
+    await c.query(`UPDATE public.profiles SET organization_id = $1 WHERE id = $2`, [orgAlice, aliceId]);
+    await c.query(`UPDATE public.profiles SET organization_id = $1 WHERE id = $2`, [orgBob, bobId]);
   });
 
   await pool.query(
@@ -131,12 +131,6 @@ async function main() {
      VALUES ($1, $2, 'hash-alice', 'sk_alice', ARRAY['protocols:read'])`,
     [aliceId, orgAlice],
   );
-  await pool.query(
-    `INSERT INTO public.credit_ledger (user_id, entry_kind, amount, balance_after, reason)
-     VALUES ($1, 'grant', 50, 100, 'signup_starter')`,
-    [aliceId],
-  );
-
   // 1. Alice can read her own rows
   await check("1. Authenticated Alice reads her own rows", async () => {
     const counts = await asRole("authenticated", aliceId, async (c) => {
@@ -144,10 +138,9 @@ async function main() {
       const s = (await c.query("SELECT id FROM public.sessions")).rows.length;
       const pow = (await c.query("SELECT id FROM public.proof_of_work")).rows.length;
       const k = (await c.query("SELECT id FROM public.agent_api_keys")).rows.length;
-      const cl = (await c.query("SELECT id FROM public.credit_ledger")).rows.length;
-      return { p, s, pow, k, cl };
+      return { p, s, pow, k };
     });
-    if (counts.p !== 1 || counts.s !== 1 || counts.pow !== 1 || counts.k !== 1 || counts.cl !== 1) {
+    if (counts.p !== 1 || counts.s !== 1 || counts.pow !== 1 || counts.k !== 1) {
       throw new Error(`Unexpected Alice row counts: ${JSON.stringify(counts)}`);
     }
     return JSON.stringify(counts);
@@ -162,7 +155,6 @@ async function main() {
       "knowledge_regions",
       "region_simulation_jobs",
       "agent_api_keys",
-      "credit_ledger",
       "verify_flows",
     ];
     const leaked = {};
@@ -183,11 +175,10 @@ async function main() {
   });
 
   // 3. Privilege escalation trigger blocks authenticated user from mutating privileged columns
-  await check("3. prevent_privileged_profile_escalation blocks is_admin, organization_id, credit_balance", async () => {
+  await check("3. prevent_privileged_profile_escalation blocks is_admin, organization_id", async () => {
     for (const [col, sql] of [
       ["is_admin", `UPDATE public.profiles SET is_admin = true WHERE id = $1`],
       ["organization_id", `UPDATE public.profiles SET organization_id = $2 WHERE id = $1`],
-      ["credit_balance", `UPDATE public.profiles SET credit_balance = 999999 WHERE id = $1`],
     ]) {
       let threw = false;
       try {
@@ -199,14 +190,14 @@ async function main() {
       }
       if (!threw) throw new Error(`Privilege escalation on ${col} was NOT blocked!`);
     }
-    return "blocked is_admin, organization_id, credit_balance";
+    return "blocked is_admin, organization_id";
   });
 
   // 4. Anon role cannot read sensitive tables
   await check("4. Anon role sees 0 rows in sensitive tables", async () => {
     const leaked = {};
     await asRole("anon", null, async (c) => {
-      for (const t of ["profiles", "sessions", "proof_of_work", "agent_api_keys", "credit_ledger", "region_simulation_jobs", "organizations"]) {
+      for (const t of ["profiles", "sessions", "proof_of_work", "agent_api_keys", "region_simulation_jobs", "organizations"]) {
         const { rows } = await c.query(`SELECT count(*)::int AS c FROM public.${t}`);
         if (rows[0].c > 0) leaked[t] = rows[0].c;
       }

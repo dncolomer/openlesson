@@ -61,7 +61,7 @@ describe("product access + ownership helpers", () => {
     ).toBe(false);
   });
 
-  it("requireProductAccess allows authenticated accounts under credits-only billing", async () => {
+  it("requireProductAccess allows authenticated accounts with a profile", async () => {
     const single = vi.fn().mockResolvedValue({
       data: {
         is_admin: false,

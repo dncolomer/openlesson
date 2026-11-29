@@ -50,8 +50,8 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
 8. **UI adapters.** Protocols, work-canvas session kernel, and MCP screens
    keep working. No restyle in this plan.
 9. **Knowledge Regions** stay named Knowledge Regions and have no type.
-10. **Credits-only billing.** `credit_ledger` + `profiles.credit_balance`. No
-    subscription columns on profiles.
+10. **Hosted platform + embeddings fees.** Invoices happen outside the app.
+    There is no credit ledger or in-product checkout.
 
 ## Target tables (25 public)
 
@@ -59,8 +59,8 @@ Keep: `profiles`, `organizations`, `organization_members`,
 `organization_invites`, `organization_guest_users`, `protocol_settings`,
 `verify_flows` (Protocols), `flow_links`, `sessions`, `proof_of_work`,
 `embedding_models`, `session_embeddings`, `knowledge_regions`,
-`region_simulation_jobs`, `credit_ledger`, `pending_checkouts`,
-`agent_api_keys`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
+`region_simulation_jobs`, `agent_api_keys`, `embeddings_api_keys`,
+`interface_tokens`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
 `mcp_oauth_tokens`, `lti_platforms`, `lti_tool_keys`, `lti_oidc_state`,
 `lti_launches`, `lti_context_regions`.
 

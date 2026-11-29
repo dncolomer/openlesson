@@ -69,7 +69,6 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li><strong className="text-neutral-300">Supabase</strong> — {t('privacy.thirdPartySupabase')}</li>
               <li><strong className="text-neutral-300">xAI</strong> — {t('privacy.thirdPartyXai')}</li>
-              <li><strong className="text-neutral-300">Stripe</strong> — {t('privacy.thirdPartyStripe')}</li>
               <li><strong className="text-neutral-300">Vercel</strong> — {t('privacy.thirdPartyVercel')}</li>
             </ul>
             <p className="mt-3">{t('privacy.noSellData')}</p>

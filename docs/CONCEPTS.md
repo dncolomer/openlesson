@@ -26,7 +26,7 @@ Organization
   members, invites, guests
   protocol_settings (live-board aesthetics)
   sealed backends (xAI / OpenRouter / blob)
-  credit_ledger (via members' profiles)
+  embeddings_api_keys (emb_)
     Protocol  (verify_flows)
       public_token → /v/{token}
       The Protocol Challenge (stored topic)

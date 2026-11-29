@@ -17,8 +17,8 @@ export type ProductAccessSnapshot =
   | { ok: false; response: NextResponse };
 
 /**
- * Credits-only product access: every authenticated account with a profile has
- * product access; individual verification sessions debit credits at claim time.
+ * Cookie product access: every authenticated account with a profile may
+ * use leftover cookie routes. Protocol hosting is billed outside the app.
  */
 export async function loadProductAccessSnapshot(
   supabase: SupabaseClient,
@@ -26,7 +26,7 @@ export async function loadProductAccessSnapshot(
 ): Promise<ProductAccessSnapshot> {
   const { data: rawProfile, error } = await supabase
     .from("profiles")
-    .select("is_admin, organization_id, credit_balance")
+    .select("is_admin, organization_id")
     .eq("id", userId)
     .single();
 

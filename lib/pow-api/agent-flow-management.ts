@@ -1,6 +1,6 @@
 /**
  * Public agent protocol CRUD — same knowledge-verification store
- * as cookie `/api/dashboard/protocols`.
+ * as the Protocol API.
  */
 
 import {

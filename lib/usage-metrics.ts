@@ -12,10 +12,9 @@ export type UsageProfileRow = {
   token_validity_expires_at?: string | null;
   organization_id: string | null;
   is_org_admin: boolean;
-  credit_balance?: number;
 };
 
-const PROFILE_FIELDS = "is_admin, organization_id, is_org_admin, credit_balance";
+const PROFILE_FIELDS = "is_admin, organization_id, is_org_admin";
 
 /**
  * TAP statuses that represent a real session run (billable at $1).
@@ -140,7 +139,6 @@ export async function loadUsageProfile(
     is_admin: row.is_admin === true,
     organization_id: typeof row.organization_id === "string" ? row.organization_id : null,
     is_org_admin: row.is_org_admin === true,
-    credit_balance: typeof row.credit_balance === "number" ? row.credit_balance : 0,
     plan: "api_metered",
     subscription_status: "active",
     extra_lessons: 0,

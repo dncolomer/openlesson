@@ -38,7 +38,7 @@ describe("repository hygiene guardrails", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("centralizes Stripe instantiation in lib/stripe/client.ts", () => {
+  it("does not instantiate Stripe in app, components, or lib", () => {
     const files = [
       ...walkFiles(join(ROOT, "app"), /\.(ts|tsx)$/),
       ...walkFiles(join(ROOT, "components"), /\.(ts|tsx)$/),

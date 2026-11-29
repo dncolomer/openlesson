@@ -7,7 +7,6 @@ const ROOT = join(__dirname, "../..");
 
 const EXPECTED_TABLES: readonly PublicTableName[] = [
   "agent_api_keys",
-  "credit_ledger",
   "embedding_models",
   "embeddings_api_keys",
   "flow_links",
@@ -25,7 +24,6 @@ const EXPECTED_TABLES: readonly PublicTableName[] = [
   "organization_invites",
   "organization_members",
   "organizations",
-  "pending_checkouts",
   "profiles",
   "proof_of_work",
   "protocol_settings",
@@ -43,7 +41,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(entries).toEqual(["20261128120000_baseline.sql"]);
   });
 
-  it("baseline defines all 27 active tables, 4 active functions, 2 storage buckets, and no dropped legacy tables/columns", () => {
+  it("baseline defines all 25 active tables, privilege trigger, 2 storage buckets, and no dropped legacy tables/columns", () => {
     const sql = readFileSync(
       join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
       "utf8",
@@ -65,6 +63,12 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(sql).not.toContain("extra_workspaces");
     expect(sql).not.toContain("token_tier");
     expect(sql).not.toContain("token_validity_expires_at");
+    expect(sql).not.toContain("credit_ledger");
+    expect(sql).not.toContain("pending_checkouts");
+    expect(sql).not.toContain("credit_balance");
+    expect(sql).not.toContain("stripe_customer_id");
+    expect(sql).not.toContain("workos_user_id");
+    expect(sql).not.toContain("workos_organization_id");
     expect(sql).toContain("CONSTRAINT embedding_models_family_check CHECK ((family = 'verify'::text))");
 
     for (const fn of [
@@ -119,6 +123,31 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "utf8",
     );
     expect(baseline).toContain("CREATE TABLE public.embeddings_api_keys (");
+  });
+
+  it("ships an idempotent upgrade that drops leftover billing and office columns", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261129160000_drop_billing_office_schema.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("DROP TABLE IF EXISTS public.credit_ledger CASCADE;");
+    expect(sql).toContain("DROP TABLE IF EXISTS public.pending_checkouts CASCADE;");
+    expect(sql).toContain("DROP COLUMN IF EXISTS stripe_customer_id");
+    expect(sql).toContain("DROP COLUMN IF EXISTS credit_balance");
+    expect(sql).toContain("DROP COLUMN IF EXISTS workos_user_id");
+    expect(sql).toContain("DROP COLUMN IF EXISTS workos_organization_id");
+    expect(sql).not.toContain("Cannot modify stripe_customer_id");
+    expect(sql).not.toContain("Cannot modify credit_balance");
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).not.toContain("CREATE TABLE public.credit_ledger");
+    expect(baseline).not.toContain("CREATE TABLE public.pending_checkouts");
   });
 
   it("ships an idempotent upgrade that adds interface_tokens for existing databases", () => {

@@ -2,8 +2,8 @@
 /**
  * One-command local E2E verification harness (`npm run e2e:local`):
  * Boots mock-services.mjs (PG16 Supabase shim + mock embeddings + mock OpenRouter + mock AI chat)
- * and the built Next.js server (`npm run start`) on an isolated port, exercises 12 core flows
- * end-to-end against real PostgreSQL 16, and exits cleanly.
+ * and the built Next.js server (`npm run start`) on an isolated port, exercises
+ * v3 + `/v/{token}` flows against real PostgreSQL 16, and exits cleanly.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -56,18 +56,6 @@ async function assertStep(name, fn) {
     results.push({ name, ok: false, detail });
     console.log(`FAIL | ${name} | ${detail}`);
   }
-}
-
-function supabaseCookieHeader(session) {
-  const raw = JSON.stringify({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token,
-    expires_in: session.expires_in,
-    expires_at: session.expires_at,
-    token_type: "bearer",
-    user: session.user,
-  });
-  return `sb-127-auth-token=base64-${Buffer.from(raw, "utf8").toString("base64url")}`;
 }
 
 function sealSecret(plaintext, secret) {
@@ -125,7 +113,6 @@ async function main() {
     ORG_SECRETS_ENCRYPTION_KEY: ORG_SECRET,
     MCP_OAUTH_SECRET: "test-mcp-oauth-secret-0123456789",
     LTI_COOKIE_SECRET: "test-lti-cookie-secret-0123456789",
-    STRIPE_SECRET_KEY: "sk_test_mock_123",
     PORT: String(APP_PORT),
     HOSTNAME: "127.0.0.1",
   };
@@ -155,6 +142,16 @@ async function main() {
     await pool.query("TRUNCATE auth.users CASCADE");
     await pool.query("TRUNCATE public.organizations CASCADE");
 
+    const userId = crypto.randomUUID();
+    const orgId = crypto.randomUUID();
+    const protocolKey = `sk_${crypto.randomBytes(24).toString("hex")}`;
+    const protocolKeyHash = crypto.createHash("sha256").update(protocolKey).digest("hex");
+    const bearerHeaders = {
+      Authorization: `Bearer ${protocolKey}`,
+      "Content-Type": "application/json",
+      "X-Organization-Id": orgId,
+    };
+
     // 1. /api/health + dropped /tap/session redirect
     await assertStep("1. /api/health ready & legacy /tap/session returns 404", async () => {
       const h = await jsonFetch(`${BASE}/api/health`);
@@ -164,41 +161,41 @@ async function main() {
       return `health=200 tapRedirect=404`;
     });
 
-    // 2. Credits-only non-admin signup + login + /api/me/status + /api/check-usage
-    let authCookie = "";
-    let userId = "";
-    let orgId = "";
-    await assertStep("2. Credits-only non-admin signup, login, /api/me/status, /api/check-usage", async () => {
-      const email = "credits-only-owner@example.com";
-      const password = "StrongPassword!2026";
-      const reg = await jsonFetch(`${BASE}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, fullName: "Credits Owner" }),
-      });
-      if (reg.status !== 200) throw new Error(`/api/auth/register -> ${reg.status}: ${reg.text.slice(0, 300)}`);
-
-      const login = await jsonFetch(`${SUPA}/auth/v1/token?grant_type=password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (login.status !== 200) throw new Error(`login -> ${login.status}`);
-      userId = login.json.user.id;
-      authCookie = supabaseCookieHeader(login.json);
-
+    // 2. Operator-provisioned org + service user + Protocol API key
+    await assertStep("2. Seed org, service user, and sk_ Protocol API key", async () => {
+      await pool.query(
+        `INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, $2, $3::jsonb)`,
+        [userId, "e2e-owner@example.com", JSON.stringify({ username: "e2e-owner" })],
+      );
+      await pool.query(
+        `INSERT INTO public.organizations (id, name, slug, kind) VALUES ($1, 'E2E Org', 'e2e-org', 'team')`,
+        [orgId],
+      );
+      await pool.query(
+        `INSERT INTO public.profiles (id, username, organization_id, is_org_admin, is_admin)
+         VALUES ($1, 'e2e-owner', $2, true, false)
+         ON CONFLICT (id) DO UPDATE SET organization_id = EXCLUDED.organization_id, is_org_admin = true`,
+        [userId, orgId],
+      );
+      await pool.query(
+        `INSERT INTO public.organization_members (organization_id, user_id, is_org_admin)
+         VALUES ($1, $2, true)
+         ON CONFLICT DO NOTHING`,
+        [orgId, userId],
+      );
+      await pool.query(
+        `INSERT INTO public.agent_api_keys (user_id, organization_id, key_hash, key_prefix, label, scopes, is_active)
+         VALUES ($1, $2, $3, $4, 'e2e-master', ARRAY['*']::text[], true)`,
+        [userId, orgId, protocolKeyHash, protocolKey.slice(0, 12)],
+      );
       const prof = await pool.query(
-        "SELECT id, is_admin, credit_balance, organization_id FROM public.profiles WHERE id = $1",
+        "SELECT id, is_admin, organization_id FROM public.profiles WHERE id = $1",
         [userId],
       );
-      if (!prof.rows.length || prof.rows[0].is_admin !== false || prof.rows[0].credit_balance < 10) {
+      if (!prof.rows.length || prof.rows[0].is_admin !== false || prof.rows[0].organization_id !== orgId) {
         throw new Error(`Unexpected profile: ${JSON.stringify(prof.rows[0])}`);
       }
-      orgId = prof.rows[0].organization_id;
-
-      const usage = await jsonFetch(`${BASE}/api/check-usage`, { headers: { Cookie: authCookie } });
-      if (usage.status !== 200 || !usage.json?.canUseAgentApi) throw new Error(`/api/check-usage -> ${usage.status}`);
-      return `user=${userId.slice(0, 8)} is_admin=false credits=${prof.rows[0].credit_balance}`;
+      return `user=${userId.slice(0, 8)} org=${orgId.slice(0, 8)}`;
     });
 
     // 2b. Seal OpenRouter key via ORG_SECRETS_ENCRYPTION_KEY
@@ -211,34 +208,33 @@ async function main() {
       return `org=${orgId.slice(0, 8)}`;
     });
 
-    // 3. Create & publish protocol
+    // 3. Create protocol via v3
     let protocolId = "";
     let publicToken = "";
-    await assertStep("3. Create & publish verification protocol", async () => {
-      const created = await jsonFetch(`${BASE}/api/dashboard/protocols`, {
+    await assertStep("3. POST /api/v3/protocols creates a verification protocol", async () => {
+      const created = await jsonFetch(`${BASE}/api/v3/protocols`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: authCookie },
+        headers: bearerHeaders,
         body: JSON.stringify({
           name: "E2E Verification Protocol",
           topic: "Derive gradient descent update rule and explain learning rate divergence.",
           durationMinutes: 10,
         }),
       });
-      if (created.status >= 300) throw new Error(`POST protocols -> ${created.status}: ${created.text.slice(0, 300)}`);
-      const flow = created.json?.flow || created.json?.protocol || created.json;
+      if (created.status >= 300) throw new Error(`POST v3 protocols -> ${created.status}: ${created.text.slice(0, 300)}`);
+      const flow = created.json?.protocol || created.json;
       protocolId = flow?.id;
-      publicToken = flow?.publicToken || flow?.public_token;
-      if (!protocolId || !publicToken) throw new Error("Missing id/publicToken");
+      publicToken = flow?.public_token || flow?.publicToken;
+      if (!protocolId || !publicToken) throw new Error("Missing id/public_token");
       return `protocol=${protocolId.slice(0, 8)}`;
     });
 
-    // 4. Open /v/[token] & claim public identity
+    // 4. Open /v/[token] & claim public identity (no credit debit)
     let claimedSessionId = "";
     let claimedPrivateToken = "";
-    await assertStep("4. Open /v/[token] & claim identity (debits credits + mints session)", async () => {
+    await assertStep("4. Open /v/[token] & claim identity (no credit ledger)", async () => {
       const pageRes = await fetch(`${BASE}/v/${publicToken}`);
       if (pageRes.status !== 200) throw new Error(`GET /v/${publicToken} -> ${pageRes.status}`);
-      const balBefore = (await pool.query("SELECT credit_balance FROM public.profiles WHERE id = $1", [userId])).rows[0].credit_balance;
       const claim = await jsonFetch(`${BASE}/api/verification-flow/public/${publicToken}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -247,11 +243,15 @@ async function main() {
       if (claim.status !== 200) throw new Error(`POST claim -> ${claim.status}: ${claim.text.slice(0, 300)}`);
       claimedSessionId = claim.json?.sessionId;
       claimedPrivateToken = claim.json?.privateToken;
-      const balAfter = (await pool.query("SELECT credit_balance FROM public.profiles WHERE id = $1", [userId])).rows[0].credit_balance;
-      if (!claimedSessionId || !claimedPrivateToken || balAfter >= balBefore) {
-        throw new Error(`Claim failed: session=${claimedSessionId} bal=${balBefore}->${balAfter}`);
+      if (!claimedSessionId || !claimedPrivateToken) {
+        throw new Error(`Claim failed: session=${claimedSessionId}`);
       }
-      return `sessionId=${claimedSessionId.slice(0, 8)} credits:${balBefore}->${balAfter}`;
+      const sessions = await pool.query(
+        "SELECT id FROM public.sessions WHERE id = $1 AND kind = 'verify'",
+        [claimedSessionId],
+      );
+      if (!sessions.rows.length) throw new Error("Claim did not insert a verify session");
+      return `sessionId=${claimedSessionId.slice(0, 8)}`;
     });
 
     // 5. Branch-model & policy-infer
@@ -330,60 +330,68 @@ async function main() {
       return `idempotent=1 row (dim=96)`;
     });
 
-    // 8a + 8b. Region simulation exploration + AI-use (429 retry, cost cap, atomic lease)
+    // 8. Region simulation exploration + AI-use (429 retry, cost cap, atomic lease)
     let regionId = "";
     await assertStep("8. Region simulation (exploration cron drain + AI-use 429 retry & USD cap)", async () => {
       const unauth = await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST" });
       if (unauth.status !== 401) throw new Error(`Expected 401 unauth cron, got ${unauth.status}`);
-      const enq = await jsonFetch(`${BASE}/api/dashboard/region-simulation`, {
+      const enq = await jsonFetch(`${BASE}/api/v3/knowledge-regions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: authCookie },
-        body: JSON.stringify({ name: "E2E Region", kind: "verification", protocolIds: [protocolId], strategyIds: ["exploit-heavy"], samplesPerStrategy: 3 }),
+        headers: bearerHeaders,
+        body: JSON.stringify({
+          name: "E2E Region",
+          protocolIds: [protocolId],
+          strategyIds: ["exploit-heavy"],
+          samplesPerStrategy: 3,
+        }),
       });
-      const jobId = enq.json?.jobId;
+      const jobId = enq.json?.job_id || enq.json?.jobId;
       let status = enq.json?.status;
-      regionId = enq.json?.regionId || "";
+      regionId = enq.json?.knowledge_region_id || enq.json?.regionId || "";
       for (let i = 0; i < 6 && status !== "done" && status !== "failed"; i += 1) {
         await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST", headers: { Authorization: "Bearer test-cron-secret-12345" } });
-        const j = await jsonFetch(`${BASE}/api/dashboard/region-simulation/jobs/${jobId}`, { headers: { Cookie: authCookie } });
+        const j = await jsonFetch(`${BASE}/api/v3/knowledge-regions/jobs/${jobId}`, { headers: bearerHeaders });
         status = j.json?.status;
-        regionId = j.json?.regionId || regionId;
+        regionId = j.json?.knowledge_region_id || j.json?.regionId || regionId;
       }
-      if (status !== "done" || !regionId) throw new Error(`Exploration status=${status}`);
+      if (status !== "done" || !regionId) throw new Error(`Exploration status=${status} region=${regionId} job=${JSON.stringify(enq.json).slice(0, 200)}`);
 
       await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "rate-limit-once" }) });
-      const enqAi = await jsonFetch(`${BASE}/api/dashboard/knowledge-regions/${regionId}/simulation`, {
+      const enqAi = await jsonFetch(`${BASE}/api/v3/knowledge-regions/${regionId}/simulation`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: authCookie },
+        headers: bearerHeaders,
         body: JSON.stringify({ strategyIds: [], aiUseCatalogIds: ["gpt-mini-low"], samplesPerAiUse: 3 }),
       });
+      const aiJobId = enqAi.json?.job_id || enqAi.json?.jobId;
       await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "expensive" }) });
-      const tick2 = await jsonFetch(`${BASE}/api/dashboard/region-simulation/jobs/${enqAi.json?.jobId}/tick`, {
-        method: "POST",
-        headers: { Cookie: authCookie },
-      });
+      await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST", headers: { Authorization: "Bearer test-cron-secret-12345" } });
+      const tick2 = await jsonFetch(`${BASE}/api/v3/knowledge-regions/jobs/${aiJobId}`, { headers: bearerHeaders });
       if (tick2.json?.status !== "failed" || !String(tick2.json?.error || "").includes("USD cap")) {
         throw new Error(`Expected USD cap failure, got ${JSON.stringify(tick2.json)}`);
       }
       return `region=${regionId.slice(0, 8)} 429-retried=true costCap=enforced`;
     });
 
-    // 9. New API key scopes + v3 REST + MCP
+    // 9. Bearer key mint + v3 REST + MCP
     await assertStep("9. Scoped API keys + /api/v3/* REST + /api/mcp JSON-RPC", async () => {
-      const bad = await jsonFetch(`${BASE}/api/dashboard/api-keys`, {
+      const bad = await jsonFetch(`${BASE}/api/v3/pow/keys`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: authCookie },
-        body: JSON.stringify({ label: "Legacy", organization_id: orgId, scopes: ["workspaces:read"] }),
+        headers: bearerHeaders,
+        body: JSON.stringify({ label: "Legacy", scopes: ["workspaces:read"] }),
       });
       if (bad.status !== 400) throw new Error(`Expected 400 for workspaces:read, got ${bad.status}`);
 
-      const minted = await jsonFetch(`${BASE}/api/dashboard/api-keys`, {
+      const minted = await jsonFetch(`${BASE}/api/v3/pow/keys`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: authCookie },
-        body: JSON.stringify({ label: "Read Key", organization_id: orgId, scopes: ["protocols:read", "knowledge-regions:read"] }),
+        headers: bearerHeaders,
+        body: JSON.stringify({ label: "Read Key", scopes: ["protocols:read", "knowledge-regions:read"] }),
       });
-      const apiKey = minted.json?.api_key || minted.json?.key;
-      const authHeaders = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
+      const apiKey = minted.json?.key?.secret || minted.json?.api_key || minted.json?.key;
+      const authHeaders = {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "X-Organization-Id": orgId,
+      };
 
       const v3Get = await jsonFetch(`${BASE}/api/v3/protocols?organization_id=${orgId}`, { headers: authHeaders });
       const v3Write = await jsonFetch(`${BASE}/api/v3/protocols?organization_id=${orgId}`, {
@@ -400,20 +408,37 @@ async function main() {
       return `legacyRejected=400 readOnlyWriteDenied=403 v3=200 mcp=200`;
     });
 
-    // 10. Stripe credits-only + LTI + SSR pages
-    await assertStep("10. Stripe credits-only, LTI /lti/jwks, and core SSR pages", async () => {
-      const legacy = await jsonFetch(`${BASE}/api/stripe/create-checkout`, {
-        method: "POST", headers: { "Content-Type": "application/json", Cookie: authCookie },
+    // 10. Office gone + LTI + prepare URL + SSR pages
+    await assertStep("10. Office redirects, Stripe gone, LTI /lti/jwks, prepare URL, core SSR", async () => {
+      const legacy = await fetch(`${BASE}/api/stripe/create-checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ priceType: "api_metered" }),
+        redirect: "manual",
       });
-      if (legacy.status !== 400) throw new Error(`Expected 400 for api_metered, got ${legacy.status}`);
+      if (legacy.status !== 404) throw new Error(`Expected 404 for Stripe checkout, got ${legacy.status}`);
       const jwks = await jsonFetch(`${BASE}/lti/jwks`);
       if (jwks.status !== 200 || !jwks.json?.keys?.length) throw new Error(`/lti/jwks -> ${jwks.status}`);
-      for (const p of ["/", "/login", "/register", "/pricing", "/science", "/verify-protocols", `/v/${publicToken}`]) {
+      for (const p of ["/login", "/register", "/dashboard"]) {
+        const r = await fetch(`${BASE}${p}`, { redirect: "manual" });
+        if (![308, 301].includes(r.status)) throw new Error(`GET ${p} -> ${r.status}`);
+      }
+      const prepared = await jsonFetch(`${BASE}/api/v3/protocols/${protocolId}/prepare-board`, {
+        method: "POST",
+        headers: bearerHeaders,
+        body: JSON.stringify({}),
+      });
+      const prepareUrl = prepared.json?.url || "";
+      if (prepared.status >= 300 || !prepareUrl.includes("/prepare/")) {
+        throw new Error(`prepare-board -> ${prepared.status} ${prepared.text.slice(0, 200)}`);
+      }
+      const preparePage = await fetch(prepareUrl);
+      if (preparePage.status !== 200) throw new Error(`GET prepare URL -> ${preparePage.status}`);
+      for (const p of ["/", "/pricing", "/science", "/verify-protocols", `/v/${publicToken}`]) {
         const r = await fetch(`${BASE}${p}`);
         if (r.status !== 200) throw new Error(`GET ${p} -> ${r.status}`);
       }
-      return `legacyCheckout=400 ltiJwks=200 all7SSR=200`;
+      return `stripe=404 office308=true prepare=200 ltiJwks=200`;
     });
 
     const failed = results.filter((r) => !r.ok);

@@ -9,13 +9,7 @@ import { getChatConfig } from "@/lib/ai/chat";
 import { blobStoreKind } from "@/lib/ai/blob-store";
 import { runWithXaiContext } from "@/lib/xai-context";
 import { sealString } from "@/lib/crypto/seal";
-import {
-  FLOW_SESSION_CREDIT_COST,
-  debitFlowSessionCredits,
-  flowSessionCreditCost,
-  createMemoryCreditStore,
-  STARTER_CREDIT_GRANT,
-} from "@/lib/credits";
+
 import {
   applyOrgBackendMutation,
   authorizeOrgBackendEdit,
@@ -228,7 +222,7 @@ describe("org backend mutation and presenter", () => {
     expect(presented.blob.mode).toBe("platform");
     expect(presented.openrouter.configured).toBe(false);
     expect(presented.llmIsXai).toBe(true);
-    expect(presented.sessionCreditCost).toBe(flowSessionCreditCost(undefined, { llmIsXai: true }));
+    expect(presented.sessionCreditCost).toBe(0);
   });
 });
 
@@ -275,10 +269,10 @@ describe("org backend resolver vs process env", () => {
     expect(runtime.blob.apiKey).toBe("org-files-key");
     expect(runtime.blob.baseURL).toBe("https://files.example/v1");
     expect(runtime.llmIsXai).toBe(true);
-    expect(runtime.sessionCreditCost).toBe(flowSessionCreditCost(undefined, { llmIsXai: true }));
+    expect(runtime.sessionCreditCost).toBe(0);
   });
 
-  it("empty/default org record resolves to platform xAI credits", () => {
+  it("empty/default org record resolves to platform xAI", () => {
     delete process.env.AI_BASE_URL;
     delete process.env.AI_API_KEY;
     process.env.XAI_API_KEY = "platform-xai-key";
@@ -292,11 +286,10 @@ describe("org backend resolver vs process env", () => {
     expect(runtime.blob.kind).toBe("xai");
     expect(runtime.blob.baseURL).toBe(DEFAULT_XAI_FILES_BASE_URL);
     expect(runtime.llmIsXai).toBe(true);
-    expect(runtime.sessionCreditCost).toBe(flowSessionCreditCost(undefined, { llmIsXai: true }));
-    expect(runtime.sessionCreditCost).toBe(Math.max(1, Math.floor(FLOW_SESSION_CREDIT_COST / 2)));
+    expect(runtime.sessionCreditCost).toBe(0);
   });
 
-  it("non-xAI custom LLM uses the full session credit cost", async () => {
+  it("non-xAI custom LLM still reports zero session credit cost", async () => {
     const runtime = resolveOrgRuntime(
       {
         llm_backend: "custom",
@@ -311,20 +304,7 @@ describe("org backend resolver vs process env", () => {
       { llmApiKey: "sk-org" },
     );
     expect(runtime.llmIsXai).toBe(false);
-    expect(runtime.sessionCreditCost).toBe(flowSessionCreditCost(undefined, { llmIsXai: false }));
-    expect(runtime.sessionCreditCost).toBe(FLOW_SESSION_CREDIT_COST);
-
-    const store = createMemoryCreditStore({ runner: STARTER_CREDIT_GRANT });
-    const debit = await debitFlowSessionCredits(store, {
-      runnerUserId: "runner",
-      ownerUserId: "runner",
-      flowKind: "verify",
-      llmIsXai: runtime.llmIsXai,
-    });
-    expect(debit.ok).toBe(true);
-    expect((await store.load("runner")).balance).toBe(
-      STARTER_CREDIT_GRANT - runtime.sessionCreditCost,
-    );
+    expect(runtime.sessionCreditCost).toBe(0);
   });
 
   it("request-time getChatConfig and blobStoreKind follow the org runtime, not env", () => {

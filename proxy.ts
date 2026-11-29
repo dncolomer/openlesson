@@ -1,6 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isFreeTierAllowedPath } from "@/lib/free-tier";
 
 export async function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id")?.trim() || crypto.randomUUID();
@@ -62,7 +61,6 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse;
   }
 
-  void isFreeTierAllowedPath;
   void user;
 
   return supabaseResponse;

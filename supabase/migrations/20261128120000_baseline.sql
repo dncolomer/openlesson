@@ -190,12 +190,6 @@ begin
   if new.organization_id is distinct from old.organization_id then
     raise exception 'Cannot modify organization_id';
   end if;
-  if new.stripe_customer_id is distinct from old.stripe_customer_id then
-    raise exception 'Cannot modify stripe_customer_id';
-  end if;
-  if new.credit_balance is distinct from old.credit_balance then
-    raise exception 'Cannot modify credit_balance';
-  end if;
   return new;
 end;
 $$;
@@ -224,32 +218,6 @@ CREATE TABLE public.agent_api_keys (
     organization_id uuid,
     guest_user_id uuid
 );
-
-
---
--- Name: credit_ledger; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.credit_ledger (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
-    entry_kind text NOT NULL,
-    amount integer NOT NULL,
-    balance_after integer NOT NULL,
-    reason text NOT NULL,
-    flow_kind text,
-    stripe_checkout_session_id text,
-    metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT credit_ledger_entry_kind_check CHECK ((entry_kind = ANY (ARRAY['grant'::text, 'pack'::text, 'debit'::text, 'refund'::text])))
-);
-
-
---
--- Name: TABLE credit_ledger; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.credit_ledger IS 'Append-only usage-credit ledger. Session starts debit; signup and packs grant.';
 
 
 --
@@ -630,7 +598,6 @@ CREATE TABLE public.organizations (
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
     kind text DEFAULT 'team'::text NOT NULL,
-    stripe_customer_id text,
     billing_email text,
     archived_at timestamp with time zone,
     xai_api_key_id text,
@@ -656,7 +623,6 @@ CREATE TABLE public.organizations (
     blob_base_url text,
     blob_api_key_ciphertext text,
     blob_api_key_last_four text,
-    workos_organization_id text,
     openrouter_api_key_ciphertext text,
     openrouter_api_key_last_four text,
     sidebar_style jsonb,
@@ -678,26 +644,6 @@ COMMENT ON COLUMN public.organizations.sidebar_style IS 'Prompt-built tokens and
 
 
 --
--- Name: pending_checkouts; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.pending_checkouts (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    stripe_session_id text NOT NULL,
-    stripe_customer_id text,
-    stripe_subscription_id text,
-    email text NOT NULL,
-    price_type text NOT NULL,
-    plan text NOT NULL,
-    monthly_volume integer,
-    current_period_end timestamp with time zone,
-    claimed_at timestamp with time zone,
-    claimed_by uuid,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-
---
 -- Name: profiles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -707,20 +653,10 @@ CREATE TABLE public.profiles (
     metadata jsonb DEFAULT '{}'::jsonb,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
-    stripe_customer_id text,
     is_admin boolean DEFAULT false,
     organization_id uuid,
-    is_org_admin boolean DEFAULT false,
-    credit_balance integer DEFAULT 0 NOT NULL,
-    workos_user_id text
+    is_org_admin boolean DEFAULT false
 );
-
-
---
--- Name: COLUMN profiles.credit_balance; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.profiles.credit_balance IS 'Current usage-credit balance. Flow sessions debit this; packs and the free signup grant credit it.';
 
 
 --
@@ -1090,14 +1026,6 @@ ALTER TABLE ONLY public.agent_api_keys
 
 
 --
--- Name: credit_ledger credit_ledger_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.credit_ledger
-    ADD CONSTRAINT credit_ledger_pkey PRIMARY KEY (id);
-
-
---
 -- Name: knowledge_regions custom_verification_models_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1306,22 +1234,6 @@ ALTER TABLE ONLY public.organizations
 
 
 --
--- Name: pending_checkouts pending_checkouts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.pending_checkouts
-    ADD CONSTRAINT pending_checkouts_pkey PRIMARY KEY (id);
-
-
---
--- Name: pending_checkouts pending_checkouts_stripe_session_id_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.pending_checkouts
-    ADD CONSTRAINT pending_checkouts_stripe_session_id_key UNIQUE (stripe_session_id);
-
-
---
 -- Name: profiles profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1383,20 +1295,6 @@ ALTER TABLE ONLY public.verify_flows
 
 ALTER TABLE ONLY public.verify_flows
     ADD CONSTRAINT workspace_verification_flows_public_token_key UNIQUE (public_token);
-
-
---
--- Name: credit_ledger_user_id_created_at_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX credit_ledger_user_id_created_at_idx ON public.credit_ledger USING btree (user_id, created_at DESC);
-
-
---
--- Name: credit_ledger_user_reason_unique; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX credit_ledger_user_reason_unique ON public.credit_ledger USING btree (user_id, reason) WHERE ((reason = ANY (ARRAY['signup_starter'::text, 'guest_starter'::text])) OR (reason ~~ 'credit_pack:%'::text));
 
 
 --
@@ -1575,20 +1473,6 @@ CREATE INDEX idx_organizations_slug ON public.organizations USING btree (slug);
 
 
 --
--- Name: idx_pending_checkouts_customer; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_pending_checkouts_customer ON public.pending_checkouts USING btree (stripe_customer_id) WHERE (claimed_at IS NULL);
-
-
---
--- Name: idx_pending_checkouts_email_unclaimed; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_pending_checkouts_email_unclaimed ON public.pending_checkouts USING btree (lower(email)) WHERE (claimed_at IS NULL);
-
-
---
 -- Name: idx_profiles_org_admins; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1736,20 +1620,6 @@ CREATE INDEX organization_members_organization_id_idx ON public.organization_mem
 
 
 --
--- Name: organizations_workos_organization_id_uidx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX organizations_workos_organization_id_uidx ON public.organizations USING btree (workos_organization_id) WHERE (workos_organization_id IS NOT NULL);
-
-
---
--- Name: profiles_workos_user_id_uidx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX profiles_workos_user_id_uidx ON public.profiles USING btree (workos_user_id) WHERE (workos_user_id IS NOT NULL);
-
-
---
 -- Name: protocol_settings_org_default_uidx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1856,14 +1726,6 @@ ALTER TABLE ONLY public.agent_api_keys
 
 ALTER TABLE ONLY public.embeddings_api_keys
     ADD CONSTRAINT embeddings_api_keys_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
-
-
---
--- Name: credit_ledger credit_ledger_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.credit_ledger
-    ADD CONSTRAINT credit_ledger_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -2064,14 +1926,6 @@ ALTER TABLE ONLY public.organization_members
 
 ALTER TABLE ONLY public.organization_members
     ADD CONSTRAINT organization_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
-
-
---
--- Name: pending_checkouts pending_checkouts_claimed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.pending_checkouts
-    ADD CONSTRAINT pending_checkouts_claimed_by_fkey FOREIGN KEY (claimed_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
 
 
 --
@@ -2486,13 +2340,6 @@ CREATE POLICY "Users can insert own proof of work" ON public.proof_of_work FOR I
 
 
 --
--- Name: credit_ledger Users can read own credit ledger; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Users can read own credit ledger" ON public.credit_ledger FOR SELECT USING ((auth.uid() = user_id));
-
-
---
 -- Name: proof_of_work Users can read own proof of work; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -2579,12 +2426,6 @@ CREATE POLICY "Workspace owners manage custom verification models" ON public.kno
 --
 
 ALTER TABLE public.agent_api_keys ENABLE ROW LEVEL SECURITY;
-
---
--- Name: credit_ledger; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.credit_ledger ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: embeddings_api_keys; Type: ROW SECURITY; Schema: public; Owner: -
@@ -2682,12 +2523,6 @@ ALTER TABLE public.organization_members ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
-
---
--- Name: pending_checkouts; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.pending_checkouts ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: profiles; Type: ROW SECURITY; Schema: public; Owner: -

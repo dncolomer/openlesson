@@ -69,7 +69,7 @@ describe("free tier dashboard and paths", () => {
 describe("free tier surfaces", () => {
   it("keeps public protocol paths and drops office signup", () => {
     const middleware = readRepo("proxy.ts");
-    expect(middleware).toContain("isFreeTierAllowedPath");
+    expect(middleware).not.toContain("isFreeTierAllowedPath");
     expect(middleware).not.toContain("Paid checkout (session_id) or organization invite signup only.");
     expect(middleware).not.toContain('new URL("/dashboard", request.url)');
 

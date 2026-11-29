@@ -147,7 +147,7 @@ async function seedDemoData(env) {
     await fetch(`${supaUrl}/rest/v1/profiles?id=eq.${userId}`, {
       method: "PATCH",
       headers: { ...headers, Prefer: "return=minimal" },
-      body: JSON.stringify({ is_admin: isAdmin, credit_balance: isAdmin ? 5000 : 500 }),
+      body: JSON.stringify({ is_admin: isAdmin }),
     });
     return userId;
   }

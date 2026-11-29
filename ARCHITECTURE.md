@@ -13,10 +13,10 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
 | **Protocols** | `/v/[token]`, `/prepare/[token]`, `/preview/[token]`, `/api/v3/protocols/*`, `/api/v3/protocol-settings/*` | `lib/product-flow.ts`, `lib/protocols/*`, `lib/flow-unsys-seed.ts`, `lib/author-unsys-model.ts` |
 | **Live session & PoW** | `/v/[token]`, `/verify/session/[token]`, `/api/verification-flow/public/[token]/*`, `/api/verify/session/*`, `/api/session/proof-of-work` | `components/verify-session/*`, `lib/verify-session/*`, `lib/work-canvas/*`, `lib/pow-api/upload-proof-of-work.ts`, `lib/muse-athena.ts` |
 | **Remote embeddings** | `/api/session/embed`, `/api/verification-flow/public/[token]/results` | `lib/flow-embedding.ts`, `lib/flow-embedding-store.ts` (`FLOWCFG_EMBEDDINGS_BASE_URL/v1/embed`) |
-| **Knowledge regions & simulations** | `/regions/*`, `/api/dashboard/knowledge-regions/*`, `/api/dashboard/region-simulation/*`, `/api/cron/region-simulation-drain`, `/api/v3/knowledge-regions/*` | `lib/regions/*`, `lib/ai/openrouter.ts` |
+| **Knowledge regions & simulations** | `/api/v3/knowledge-regions/*`, `/api/cron/region-simulation-drain`, `/api/lti/*` | `lib/regions/*`, `lib/ai/openrouter.ts` |
 | **Public v3 REST + MCP + OAuth** | `/api/v3/*`, `/api/mcp`, `/api/oauth/*`, `/.well-known/oauth-*` | `lib/pow-api/auth.ts`, `lib/pow-api/scopes.ts`, `lib/pow-api/agent-tool-surface.ts`, `lib/pow-api/mcp-tools/*`, `lib/pow-api/mcp-oauth/*` |
 | **LTI 1.3 Advantage** | `/lti/*`, `/api/lti/*` | `lib/lti/*` |
-| **Organizations, SSO & credits** | `/organization`, `/pricing`, `/api/organization/*`, `/api/stripe/*`, `/api/check-usage`, `/auth/workos/*` | `lib/organization/*`, `lib/credits/*`, `lib/stripe/client.ts`, `lib/workos/*` |
+| **Organizations & hosted fees** | `/pricing`, operator CLI `scripts/provision-org.mjs` | `lib/organization/*`, `lib/embeddings/*` |
 
 ---
 
@@ -42,7 +42,7 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
 
 ### B. Durable Knowledge Region Simulation
 ```
-1. POST /api/dashboard/region-simulation (or /api/v3/knowledge-regions)
+1. POST /api/v3/knowledge-regions
    -> Enqueues public.region_simulation_jobs row (family: 'exploration' | 'ai_use') and runs 1 tick.
 2. Cron (Vercel Cron or self-hosted cron container) calls POST /api/cron/region-simulation-drain
    with Authorization: Bearer $CRON_SECRET every minute.
@@ -62,7 +62,7 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
 
 ---
 
-## 3. Database schema (27 public tables)
+## 3. Database schema (25 public tables)
 
 Single clean-start baseline: `supabase/migrations/20261128120000_baseline.sql`  
 Forward upgrades for existing DBs: `supabase/upgrade/*.sql`  
@@ -70,7 +70,6 @@ Generated TS types: `lib/supabase/database.types.ts` (wired into `lib/supabase/{
 
 - **Auth & Orgs:** `profiles`, `organizations`, `organization_members`, `organization_invites`, `organization_guest_users`, `protocol_settings`
 - **Verification & Regions:** `verify_flows`, `flow_links`, `sessions`, `proof_of_work`, `embedding_models`, `session_embeddings`, `knowledge_regions`, `region_simulation_jobs`
-- **Credits & Stripe:** `credit_ledger`, `pending_checkouts`
 - **API & MCP OAuth:** `agent_api_keys`, `embeddings_api_keys`, `interface_tokens`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`, `mcp_oauth_tokens`
 - **LTI 1.3:** `lti_platforms`, `lti_tool_keys`, `lti_oidc_state`, `lti_launches`, `lti_context_regions`
 
@@ -80,7 +79,7 @@ Generated TS types: `lib/supabase/database.types.ts` (wired into `lib/supabase/{
 
 - **Client-safe env:** `lib/env.public.ts` (`NEXT_PUBLIC_*` only).
 - **Server-only env:** `lib/env.ts` (`import "server-only"`) + `GET /api/health` (reports readiness without leaking secret values).
-- **Request proxy:** `proxy.ts` (Next.js 16 convention) refreshes Supabase auth cookies and gates `/dashboard`.
+- **Request proxy:** `proxy.ts` (Next.js 16 convention) refreshes Supabase auth cookies on public protocol routes.
 - **Blob storage:** Defaults to xAI Files (`BLOB_STORE=xai`); set `BLOB_STORE=fs` + `BLOB_STORE_DIR` for local or on-prem self-hosted deployments.
 - **LLM backend:** Defaults to xAI (`XAI_API_KEY`); set `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL` for any OpenAI-compatible on-prem/local server.
 - **Org secrets:** `ORG_SECRETS_ENCRYPTION_KEY` (AES-256-GCM). Cron drain: `CRON_SECRET`.

@@ -1,5 +1,6 @@
 import { withoutSessionBranchNotes } from "@/lib/session-branch-model";
 import {
+  ileWorkCanvasPersistableAppState,
   ileWorkCanvasWithScrollToContent,
   withIleWorkCanvasGridAppState,
   type IleWorkCanvasChrome,
@@ -22,12 +23,12 @@ function sanitizeSceneData(
       files: {},
     };
   }
-  const { collaborators: _collaborators, ...appState } = (scene.appState ?? {}) as Record<string, unknown> & {
-    collaborators?: unknown;
-  };
   return {
     elements: scene.elements ?? [],
-    appState: withIleWorkCanvasGridAppState(appState, options),
+    appState: withIleWorkCanvasGridAppState(
+      ileWorkCanvasPersistableAppState(scene.appState),
+      options,
+    ),
     files: scene.files ?? {},
   };
 }

@@ -96,6 +96,8 @@ export {
   type IleWorkCanvasChrome,
   type IleWorkCanvasGridAppStateOptions,
   emptyIleWorkCanvasScene,
+  ILE_WORK_CANVAS_EPHEMERAL_APP_STATE_KEYS,
+  ileWorkCanvasPersistableAppState,
   ILE_WORK_CANVAS_DEFAULT_APP_STATE_KEYS,
   ileWorkCanvasAppStateKeepingDefaultKeys,
   recordIleWorkCanvasTimerResetChapter,

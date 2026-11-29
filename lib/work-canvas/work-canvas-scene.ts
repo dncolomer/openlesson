@@ -317,6 +317,55 @@ export function emptyIleWorkCanvasScene(): IleWorkCanvasScene {
 }
 
 /**
+ * Excalidraw onChange includes in-progress editors. Restoring
+ * `editingTextElement` with empty text hides bound labels and leaves the
+ * container shape. Never persist these keys on a saved or opening scene.
+ */
+export const ILE_WORK_CANVAS_EPHEMERAL_APP_STATE_KEYS = [
+  "editingTextElement",
+  "newElement",
+  "multiElement",
+  "selectionElement",
+  "resizingElement",
+  "editingFrame",
+  "editingGroupId",
+  "croppingElementId",
+  "isResizing",
+  "isRotating",
+  "isCropping",
+  "isLoading",
+  "cursorButton",
+  "collaborators",
+  "suggestedBinding",
+  "contextMenu",
+  "openMenu",
+  "openPopup",
+  "openDialog",
+  "openSidebar",
+  "toast",
+  "searchMatches",
+  "elementsToHighlight",
+  "frameToHighlight",
+  "activeEmbeddable",
+  "snapLines",
+  "originSnapOffset",
+  "selectedElementsAreBeingDragged",
+  "textToolHover",
+] as const;
+
+export function ileWorkCanvasPersistableAppState(
+  appState: IleWorkCanvasAppState | null | undefined,
+): IleWorkCanvasAppState {
+  const rec = asRecord(appState);
+  const next: Record<string, unknown> = { ...rec };
+  for (const key of ILE_WORK_CANVAS_EPHEMERAL_APP_STATE_KEYS) {
+    delete next[key];
+  }
+  delete next.collaborators;
+  return next;
+}
+
+/**
  * Timer hit zero: clear learner work, then re-seed the original chapter
  * prompt as a single text element. Insights stay off-canvas.
  */
@@ -458,14 +507,13 @@ export function serializeIleWorkCanvasScene(
   scene: { elements?: unknown; appState?: unknown; files?: unknown } | null | undefined,
 ): IleWorkCanvasScene {
   if (!scene || typeof scene !== "object") return emptyIleWorkCanvasScene();
-  const appState = asRecord(scene.appState);
-  const { collaborators: _collaborators, ...restorableAppState } = appState;
+  const appState = ileWorkCanvasPersistableAppState(asRecord(scene.appState));
   const elements = Array.isArray(scene.elements)
     ? scene.elements.map(coerceElement).filter((el): el is IleWorkCanvasElement => Boolean(el))
     : [];
   return {
     elements: cloneJson(elements),
-    appState: cloneJson(withIleWorkCanvasGridAppState(restorableAppState)),
+    appState: cloneJson(withIleWorkCanvasGridAppState(appState)),
     files: cloneJson(asRecord(scene.files)),
   };
 }

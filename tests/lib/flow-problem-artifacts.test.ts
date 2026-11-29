@@ -221,6 +221,66 @@ describe("flow exact problem on canvas", () => {
 });
 
 describe("flow opening canvas", () => {
+  it("drops in-progress text editing so bound labels survive launch", () => {
+    const rectangleId = "rect-1";
+    const textId = "text-1";
+    const scene = {
+      elements: [
+        {
+          id: rectangleId,
+          type: "rectangle",
+          x: 340,
+          y: 160,
+          width: 220,
+          height: 100,
+          isDeleted: false,
+          boundElements: [{ id: textId, type: "text" }],
+        },
+        {
+          id: textId,
+          type: "text",
+          x: 393,
+          y: 197,
+          width: 114,
+          height: 25,
+          text: "Test Prepare",
+          originalText: "Test Prepare",
+          containerId: rectangleId,
+          textAlign: "center",
+          verticalAlign: "middle",
+          isDeleted: false,
+        },
+      ],
+      appState: {
+        editingTextElement: {
+          id: textId,
+          type: "text",
+          text: "",
+          originalText: "",
+          containerId: rectangleId,
+        },
+        collaborators: { ghost: { pointer: { x: 1, y: 2 } } },
+        zenModeEnabled: false,
+        gridModeEnabled: true,
+      },
+      files: {},
+    };
+    const stored = serializeFlowOpeningCanvasScene(scene);
+    expect(stored?.appState.editingTextElement).toBeUndefined();
+    expect(stored?.appState.collaborators).toBeUndefined();
+    const label = stored?.elements.find((el) => el.id === textId);
+    expect(label?.text).toBe("Test Prepare");
+    expect(label?.containerId).toBe(rectangleId);
+    const seeded = seedPreparedOpeningCanvas(null, stored);
+    expect(seeded.seeded).toBe(true);
+    expect(seeded.scene.appState.editingTextElement).toBeUndefined();
+    expect(
+      seeded.scene.elements.some(
+        (el) => el.id === textId && el.text === "Test Prepare" && el.containerId === rectangleId,
+      ),
+    ).toBe(true);
+  });
+
   it("lets Solve and Verification store a prepared scene and hides Calibration", () => {
     const scratch =
       process.env.GROK_GOAL_SCRATCH ||

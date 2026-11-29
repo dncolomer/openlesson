@@ -171,12 +171,25 @@ async function main() {
         `INSERT INTO public.organizations (id, name, slug, kind) VALUES ($1, 'E2E Org', 'e2e-org', 'team')`,
         [orgId],
       );
-      await pool.query(
-        `INSERT INTO public.profiles (id, username, organization_id, is_org_admin, is_admin)
-         VALUES ($1, 'e2e-owner', $2, true, false)
-         ON CONFLICT (id) DO UPDATE SET organization_id = EXCLUDED.organization_id, is_org_admin = true`,
-        [userId, orgId],
-      );
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          `SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true)`,
+        );
+        await client.query(
+          `INSERT INTO public.profiles (id, username, organization_id, is_org_admin, is_admin)
+           VALUES ($1, 'e2e-owner', $2, true, false)
+           ON CONFLICT (id) DO UPDATE SET organization_id = EXCLUDED.organization_id, is_org_admin = true`,
+          [userId, orgId],
+        );
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw err;
+      } finally {
+        client.release();
+      }
       await pool.query(
         `INSERT INTO public.organization_members (organization_id, user_id, is_org_admin)
          VALUES ($1, $2, true)
@@ -434,11 +447,67 @@ async function main() {
       }
       const preparePage = await fetch(prepareUrl);
       if (preparePage.status !== 200) throw new Error(`GET prepare URL -> ${preparePage.status}`);
+      const prepareToken = new URL(prepareUrl).pathname.split("/prepare/")[1];
+      const saveBoard = await jsonFetch(`${BASE}/api/prepare/${prepareToken}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          opening_canvas_scene: {
+            elements: [
+              {
+                id: "e2e-rect-1",
+                type: "rectangle",
+                x: 10,
+                y: 20,
+                width: 120,
+                height: 60,
+              },
+            ],
+            appState: { viewBackgroundColor: "#0a0a0a" },
+          },
+        }),
+      });
+      if (saveBoard.status !== 200 || !saveBoard.json?.ok) {
+        throw new Error(`POST /api/prepare -> ${saveBoard.status} ${saveBoard.text.slice(0, 200)}`);
+      }
+      const savedFlow = await pool.query(
+        "SELECT opening_canvas_scene FROM public.verify_flows WHERE id = $1",
+        [protocolId],
+      );
+      const savedElements = savedFlow.rows[0]?.opening_canvas_scene?.elements;
+      if (!Array.isArray(savedElements) || savedElements.length !== 1) {
+        throw new Error(`Expected 1 saved opening_canvas_scene element, got ${JSON.stringify(savedElements)}`);
+      }
+
+      const settingCreated = await jsonFetch(`${BASE}/api/v3/protocol-settings`, {
+        method: "POST",
+        headers: bearerHeaders,
+        body: JSON.stringify({
+          name: "E2E Preview Theme",
+          style: { canvas: { background: "#111111" } },
+        }),
+      });
+      const settingId = settingCreated.json?.protocol_setting?.id || settingCreated.json?.id;
+      if (settingCreated.status >= 300 || !settingId) {
+        throw new Error(`POST protocol-settings -> ${settingCreated.status} ${settingCreated.text.slice(0, 200)}`);
+      }
+      const previewed = await jsonFetch(`${BASE}/api/v3/protocol-settings/${settingId}/preview`, {
+        method: "POST",
+        headers: bearerHeaders,
+        body: JSON.stringify({}),
+      });
+      const previewUrl = previewed.json?.url || "";
+      if (previewed.status >= 300 || !previewUrl.includes("/preview/")) {
+        throw new Error(`protocol-settings preview -> ${previewed.status} ${previewed.text.slice(0, 200)}`);
+      }
+      const previewPage = await fetch(previewUrl);
+      if (previewPage.status !== 200) throw new Error(`GET preview URL -> ${previewPage.status}`);
+
       for (const p of ["/", "/pricing", "/science", "/verify-protocols", `/v/${publicToken}`]) {
         const r = await fetch(`${BASE}${p}`);
         if (r.status !== 200) throw new Error(`GET ${p} -> ${r.status}`);
       }
-      return `stripe=404 office308=true prepare=200 ltiJwks=200`;
+      return `stripe=404 office308=true prepareSave=200 preview=200 ltiJwks=200`;
     });
 
     const failed = results.filter((r) => !r.ok);

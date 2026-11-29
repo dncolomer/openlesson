@@ -83,13 +83,13 @@ Content-Type: application/json
   privacy: {
     eyebrow: "PRIVACY",
     title: "Runs alongside on-prem deployments",
-    body: "Keep your app, database, LLM keys, and document store on your own servers. Only the trace payload goes to the embeddings endpoint, and no raw content needs to be stored on our side.",
+    body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Only the behavioral data the embeddings model needs is sent to our API.",
   },
 
   pricing: {
     eyebrow: "PRICING",
     title: "Institution plans and developer pay-as-you-go",
-    body: "OpenLesson is open source and free to run on your own stack. For institutions, the Proof-of-Work Embeddings API is $0.50–1 per active learner per month on an annual commitment with a usage cap. For developers, there is a free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
+    body: "OpenLesson is open source and free to run on your own stack. For institutions, the Proof-of-Work Embeddings API is €0.50–1 per active learner per month on an annual commitment with a usage cap. For developers, there is a free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
     pricingCta: "View pricing",
     pricingHref: HARNESS_PRICING_PATH,
     contactCta: "Request an API key",

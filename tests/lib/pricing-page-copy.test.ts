@@ -41,8 +41,10 @@ describe("pricing page copy", () => {
       "embeddings-developers",
       "hosted",
     ]);
-    expect(UNIFIED_PRICING_COPY.lead).toContain("open source");
-    expect(UNIFIED_PRICING_COPY.lead).toContain("Proof-of-Work Embeddings API");
+    expect(UNIFIED_PRICING_COPY.lead).toContain("Open source");
+    expect(UNIFIED_PRICING_COPY.lead).toContain(
+      "Only the behavioral data the embeddings model needs is sent to our API.",
+    );
     expect(UNIFIED_PRICING_COPY.embeddingsHref).toBe(EMBEDDINGS_API_PATH);
     expect(UNIFIED_PRICING_COPY.githubHref).toBe(GITHUB_REPO_HREF);
     expect(UNIFIED_PRICING_COPY.custom.mailto).toBe(ENTERPRISE_SETUP_MAILTO);
@@ -50,8 +52,10 @@ describe("pricing page copy", () => {
     const text = allPricingText();
     expect(text).toContain("€300/month");
     expect(text).toContain("€1,000–2,000/month");
-    expect(text).toContain("$0.50–1 per active learner");
+    expect(text).toContain("€0.50–1 per active learner");
     expect(text).toContain("request a key for current rates");
+    expect(text).not.toMatch(/no data leav/i);
+    expect(text).not.toMatch(/\$\d/);
     expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles)\b/i);
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);

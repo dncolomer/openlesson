@@ -1,35 +1,48 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ProofOfWorkCheckResult } from "@/lib/plans";
-import { loadUsageProfile, type UsageProfileRow } from "@/lib/usage-metrics";
+
+export type ProofOfWorkAllowanceProfile = {
+  is_admin: boolean;
+  organization_id: string | null;
+  is_org_admin: boolean;
+};
+
+export type ProofOfWorkAllowanceResult = {
+  allowed: boolean;
+  reason?: string;
+  isAdmin: boolean;
+  profile: ProofOfWorkAllowanceProfile | null;
+};
 
 /**
- * Credits-only PoW submission allowance.
- * Session credits are debited at verification claim time; PoW uploads during a
- * live session are never blocked by legacy subscription plans.
+ * PoW submission allowance: verifies the owner profile exists.
+ * Hosting is billed outside the app; live session uploads are never quota-blocked.
  */
 export async function checkProofOfWorkSubmissionAllowance(
   supabase: SupabaseClient,
   userId: string
-): Promise<ProofOfWorkCheckResult & { profile: UsageProfileRow | null }> {
-  const { profile, error } = await loadUsageProfile(supabase, userId);
-  if (error || !profile) {
+): Promise<ProofOfWorkAllowanceResult> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("is_admin, organization_id, is_org_admin")
+    .eq("id", userId)
+    .single();
+  if (error || !data) {
     return {
       allowed: false,
       reason: "Profile not found",
-      plan: "inactive",
-      used: 0,
-      limit: null,
       isAdmin: false,
       profile: null,
     };
   }
-
+  const row = data as Record<string, unknown>;
+  const profile: ProofOfWorkAllowanceProfile = {
+    is_admin: row.is_admin === true,
+    organization_id: typeof row.organization_id === "string" ? row.organization_id : null,
+    is_org_admin: row.is_org_admin === true,
+  };
   return {
     allowed: true,
-    plan: "api_metered",
-    used: 0,
-    limit: null,
-    isAdmin: profile.is_admin === true,
+    isAdmin: profile.is_admin,
     profile,
   };
 }

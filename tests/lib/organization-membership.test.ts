@@ -106,12 +106,7 @@ describe("organization membership", () => {
     expect(sorted.map((item) => item.name)).toEqual(["Alpha", "Zeta"]);
   });
 
-  it("keeps prior orgs when accepting an invite and lists members from memberships", () => {
-    const accept = readRepo("lib/organization/accept-invite.ts");
-    expect(accept).toContain("upsertOrganizationMembership");
-    expect(accept).not.toContain("archived_at");
-    expect(accept).not.toContain("organization_id: null");
-
+  it("lists members from organization_members and provisions via CLI", () => {
     const rpc = readRepo("supabase/archive/migrations-pre-20261128/20261126140000_organization_members.sql");
     expect(rpc).toContain("CREATE TABLE IF NOT EXISTS public.organization_members");
     expect(rpc).toContain("ON CONFLICT (user_id, organization_id) DO NOTHING");

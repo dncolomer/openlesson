@@ -136,9 +136,7 @@ These are storage or canvas names, not dashboard objects.
 | `IleWorkCanvas*` | Verify / simulation canvas scene types |
 | `data-learn-*`, `data-ile-*` | DOM hooks on the live board |
 | `WORKSPACES_TABLE` / `BLOCKS_TABLE` | Constants; tables dropped |
-| `FLOW_SESSION_KINDS` includes `learn` | Credit helper leftover |
 | `tap_guest` | Request principal kind for token guests |
-| `api_plan_required` | Retired plan-gate leftover; Bearer access is key + org |
 | `lib/admin/data-studio.ts` | Projection helper used by region inspect |
 
 Do not document Learning Maps, Calibrate, Solve, or workspaces as live surfaces.

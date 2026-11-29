@@ -43,18 +43,12 @@ import { parseFlowArtifacts, serializeFlowArtifacts } from "@/lib/protocols/flow
 import { parseFlowUnsysSeed, serializeFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
 import { writeFlowRowWithOptionalColumns } from "@/lib/protocols/flow-row-write";
-import { billedUserIdForSession } from "@/lib/credits/ledger";
 
 function inviteFlowSessionOwner(input: {
   flowOwnerUserId: string;
-  runnerUserId?: string | null;
-}): { user_id: string; billedUserId: string } {
+}): { user_id: string } {
   const ownerUserId = String(input.flowOwnerUserId || "").trim();
-  const billedUserId = billedUserIdForSession({
-    runnerUserId: input.runnerUserId,
-    ownerUserId,
-  });
-  return { user_id: ownerUserId, billedUserId };
+  return { user_id: ownerUserId };
 }
 import { getFlowLinkByToken, withFlowLinkMetadata } from "@/lib/protocols/flow-links";
 import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
@@ -278,13 +272,6 @@ async function persistCommand(
       .maybeSingle();
     const owner = inviteFlowSessionOwner({
       flowOwnerUserId: String(flow?.owner_user_id || ""),
-      runnerUserId: command.runnerUserId,
-    });
-    const { debitClaimedFlowSession, refundClaimedFlowSession } = await import("@/lib/credits/claim-charge");
-    const charged = await debitClaimedFlowSession({
-      ownerUserId: flow?.owner_user_id,
-      runnerUserId: command.runnerUserId,
-      flowKind: "verify",
     });
     const mapped = flow ? mapFlow(flow as Record<string, unknown>) : null;
     const topic = String(mapped?.topic || "").trim();
@@ -331,7 +318,6 @@ async function persistCommand(
       .select("id")
       .single();
     if (error) {
-      await refundClaimedFlowSession(charged?.billedUserId);
       throw new Error(error.message);
     }
     return {

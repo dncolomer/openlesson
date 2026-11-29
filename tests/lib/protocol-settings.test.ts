@@ -117,7 +117,6 @@ describe("named protocol settings", () => {
     const store = read("lib/organization/protocol-settings-store.ts");
     expect(store).toContain("PROTOCOL_SETTING_DEFAULT_LOCKED");
     expect(store).toContain("protocolSettingLocked");
-    expect(read("lib/organization/apply-sidebar-style.ts")).toContain("body.preset");
     expect(existsSync(join(ROOT, "components/product-flow/protocol-setting-select.tsx"))).toBe(
       false,
     );

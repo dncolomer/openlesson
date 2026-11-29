@@ -1,17 +1,20 @@
 import type { NextResponse } from "next/server";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { jsonError } from "@/lib/api-error-envelope";
-import type { ProductAccessOrg, ProductAccessProfile } from "@/lib/plans";
+
+export type ProductAccessProfile = {
+  is_admin: boolean;
+  organization_id: string | null;
+};
 
 export type ProductAccessResult =
-  | { ok: true; profile: ProductAccessProfile; org: ProductAccessOrg | null }
+  | { ok: true; profile: ProductAccessProfile }
   | { ok: false; response: NextResponse };
 
 export type ProductAccessSnapshot =
   | {
       ok: true;
       profile: ProductAccessProfile;
-      org: ProductAccessOrg | null;
       hasPaidAccess: boolean;
     }
   | { ok: false; response: NextResponse };
@@ -38,19 +41,13 @@ export async function loadProductAccessSnapshot(
   }
 
   const profile: ProductAccessProfile = {
-    plan: "api_metered",
-    subscription_status: "active",
     is_admin: rawProfile.is_admin === true,
     organization_id: rawProfile.organization_id ?? null,
-    token_tier: null,
-    token_validity_expires_at: null,
-    current_period_end: null,
   };
 
   return {
     ok: true,
     profile,
-    org: null,
     hasPaidAccess: true,
   };
 }
@@ -61,5 +58,5 @@ export async function requireProductAccess(
 ): Promise<ProductAccessResult> {
   const snapshot = await loadProductAccessSnapshot(supabase, user.id);
   if (!snapshot.ok) return snapshot;
-  return { ok: true, profile: snapshot.profile, org: snapshot.org };
+  return { ok: true, profile: snapshot.profile };
 }

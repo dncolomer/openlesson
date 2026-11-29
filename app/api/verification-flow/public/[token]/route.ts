@@ -15,10 +15,6 @@ import {
 } from "@/lib/protocols/verification-flow-repository";
 import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
 import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  insufficientCreditsResponse,
-  runnerUserIdFromCookies,
-} from "@/lib/credits/request-runner";
 
 export const runtime = "nodejs";
 
@@ -58,9 +54,7 @@ export async function POST(
   if (!parsed.ok) return parsed.response;
   const body = parsed.data;
   try {
-  const claimed = await claimPublicIdentity(token, String(body.identity || ""), {
-    runnerUserId: await runnerUserIdFromCookies(),
-  });
+  const claimed = await claimPublicIdentity(token, String(body.identity || ""));
   if (!claimed.ok) {
     const status = claimed.reason === "not_found" ? 404 : 400;
     return jsonError(status, claimed.reason);
@@ -95,8 +89,6 @@ export async function POST(
     protocolSettingId: claimed.flow.protocolSettingId ?? null,
   });
   } catch (error) {
-    const credits = insufficientCreditsResponse(error);
-    if (credits) return credits;
     return jsonError(500, error instanceof Error ? error.message : "Could not start");
   }
 }

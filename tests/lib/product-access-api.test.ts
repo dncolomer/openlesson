@@ -21,7 +21,6 @@ import {
   classifyApiErrorEnvelope,
   errorMessageFromBody,
 } from "@/lib/api-error-envelope";
-import { hasProductAccess } from "@/lib/plans";
 import { requireProductAccess } from "@/lib/api/product-access";
 import {
   guardSessionRoute,
@@ -35,38 +34,11 @@ describe("product access + ownership helpers", () => {
     adminFrom.mockReset();
   });
 
-  it("hasProductAccess allows admin and rejects inactive without org", () => {
-    expect(
-      hasProductAccess({
-        is_admin: true,
-        plan: "inactive",
-        subscription_status: "inactive",
-        organization_id: null,
-        token_tier: null,
-        token_validity_expires_at: null,
-        current_period_end: null,
-      })
-    ).toBe(true);
-
-    expect(
-      hasProductAccess({
-        is_admin: false,
-        plan: "inactive",
-        subscription_status: "inactive",
-        organization_id: null,
-        token_tier: null,
-        token_validity_expires_at: null,
-        current_period_end: null,
-      })
-    ).toBe(false);
-  });
-
   it("requireProductAccess allows authenticated accounts with a profile", async () => {
     const single = vi.fn().mockResolvedValue({
       data: {
         is_admin: false,
         organization_id: null,
-        credit_balance: 1000,
       },
       error: null,
     });

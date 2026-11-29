@@ -86,7 +86,6 @@ export type OrgBackendPublic = {
   blob: OrgBackendEndpointPublic;
   openrouter: OrgOpenRouterPublic;
   llmIsXai: boolean;
-  sessionCreditCost: number;
 };
 
 export type BlobStoreConfig = {
@@ -100,7 +99,6 @@ export type OrgBackendRuntime = {
   chat: OrgChatConfig;
   blob: BlobStoreConfig;
   llmIsXai: boolean;
-  sessionCreditCost: number;
   source: "org" | "platform";
 };
 
@@ -249,15 +247,6 @@ export function orgLlmIsXai(
   return isXaiBaseUrl(platform.baseURL);
 }
 
-export function sessionCreditCostForOrg(
-  org: OrgBackendRecord | null | undefined,
-  platform: Pick<OrgChatConfig, "baseURL"> = { baseURL: DEFAULT_XAI_CHAT_BASE_URL },
-): number {
-  void org;
-  void platform;
-  return 0;
-}
-
 export function platformChatConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): OrgChatConfig {
@@ -347,7 +336,6 @@ export function resolveOrgRuntime(
     chat,
     blob,
     llmIsXai,
-    sessionCreditCost: 0,
     source: usedOrgChat || usedOrgBlob ? "org" : "platform",
   };
 }
@@ -379,7 +367,6 @@ export function presentOrgBackends(
       lastFour: stored.openrouter_api_key_last_four,
     },
     llmIsXai,
-    sessionCreditCost: 0,
   };
 }
 

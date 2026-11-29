@@ -26,7 +26,6 @@ vi.mock("@/lib/organization/org-backend-runtime", () => ({
     },
     blob: { kind: "xai", baseURL: "https://api.x.ai", apiKey: null, dir: null },
     llmIsXai: true,
-    sessionCreditCost: 5,
     source: "platform",
   })),
   loadOrgBackendRecord: vi.fn(async () => null),

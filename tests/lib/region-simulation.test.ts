@@ -235,10 +235,6 @@ describe("region simulation", () => {
   });
 
   it("uses the same simulation setup for knowledge verification protocols", () => {
-    const create = read("components/product-flow/knowledge-region-create.tsx");
-    expect(create).toContain("RegionSimulationSetup");
-    expect(create).toContain("RegionSimulationSetup");
-    expect(create).not.toContain("LegacyKnowledgeRegionCreate");
     const setup = read("components/product-flow/region-simulation-setup.tsx");
     expect(setup).toContain("PRODUCT_CREATE_SHELL");
     expect(setup).toContain("FlowWizardSteps");

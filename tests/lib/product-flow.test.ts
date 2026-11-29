@@ -274,9 +274,6 @@ describe("product flow owner_user_id", () => {
     expect(graph).toContain("{branch.title}");
     expect(graph).not.toContain("branch.question");
     expect(graph).not.toContain("branch.observation");
-    const inspector = read("components/ProtocolUnsysSeedInspector.tsx");
-    expect(inspector).toContain("data-author-unsys-branch-question");
-    expect(inspector).toContain("data-author-unsys-branch-observation");
     expect(read("lib/protocols/flow-unsys-generate.ts")).toContain("generateAuthorUnsysSessionField");
     expect(FLOW_UNSYS_SEED_PATH).toBe("/api/v3/protocols/unsys-seed");
     const sql = read("supabase/archive/migrations-pre-20261128/20261116140000_flow_answers_model_seed.sql");

@@ -20,7 +20,6 @@ export const KNOWN_ERROR_CODES = [
   "profile_required",
   "product_access_required",
   "auth_required",
-  "api_plan_required",
   "organization_id_required",
   "guest_missing",
   "schema_outdated",
@@ -46,7 +45,6 @@ export const KNOWN_ERROR_CODES = [
   "guest_not_found",
   "flow_embedding_not_found",
   "usage_limit_reached",
-  "insufficient_credits",
   "connect_required",
   "public_pow_retired",
 ] as const;

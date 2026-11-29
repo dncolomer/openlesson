@@ -32,8 +32,6 @@ import { homepageCopyText, PLATFORM_HERO, PLATFORM_PRODUCT_LIST } from "@/lib/ma
 import { MAIN_NAV_PRODUCT_LINKS } from "@/lib/marketing/nav";
 import { USE_CASES_COPY } from "@/lib/marketing/use-cases";
 import { UNIFIED_PRICING_COPY } from "@/lib/pricing/unified-copy";
-import { CREDIT_PACK_CARDS } from "@/lib/pricing/modules";
-import { FLOW_SESSION_KINDS } from "@/lib/credits/constants";
 import { WORKSPACE_ONTOLOGY, WORKSPACE_ONTOLOGY_COMPACT } from "@/lib/prompt-kernel/ontology";
 import { SCIENCE_LEARNING_MODEL_COPY } from "@/lib/science/learning-model-copy";
 import { unifiedSessionInsertPayload } from "@/lib/unified-sessions";
@@ -185,13 +183,6 @@ describe("knowledge verification protocols only", () => {
     expect(UNIFIED_PRICING_COPY.lead).toContain("Embeddable Knowledge Verification Protocols");
     expect(UNIFIED_PRICING_COPY.lead).not.toMatch(/Calibrate|Solve/);
     expect(UNIFIED_PRICING_COPY.offers.some((offer) => offer.body.includes("Protocols"))).toBe(true);
-    expect(CREDIT_PACK_CARDS.every((card) => card.features.join(" ").includes("protocol"))).toBe(
-      true,
-    );
-    const skuSrc = read("lib/pricing/modules.ts");
-    expect(skuSrc).not.toContain("Calibration flows");
-    expect(skuSrc).not.toContain("Verification flows");
-    expect([...FLOW_SESSION_KINDS]).toEqual(["learn", "verify"]);
     expect(WORKSPACE_ONTOLOGY).toContain("Protocols");
     expect(WORKSPACE_ONTOLOGY).toContain("The Protocol Challenge");
     expect(WORKSPACE_ONTOLOGY).not.toContain("Solve, Calibration, and Verification flows");

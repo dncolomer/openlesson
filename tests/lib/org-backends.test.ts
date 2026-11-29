@@ -222,7 +222,6 @@ describe("org backend mutation and presenter", () => {
     expect(presented.blob.mode).toBe("platform");
     expect(presented.openrouter.configured).toBe(false);
     expect(presented.llmIsXai).toBe(true);
-    expect(presented.sessionCreditCost).toBe(0);
   });
 });
 
@@ -269,7 +268,6 @@ describe("org backend resolver vs process env", () => {
     expect(runtime.blob.apiKey).toBe("org-files-key");
     expect(runtime.blob.baseURL).toBe("https://files.example/v1");
     expect(runtime.llmIsXai).toBe(true);
-    expect(runtime.sessionCreditCost).toBe(0);
   });
 
   it("empty/default org record resolves to platform xAI", () => {
@@ -286,10 +284,9 @@ describe("org backend resolver vs process env", () => {
     expect(runtime.blob.kind).toBe("xai");
     expect(runtime.blob.baseURL).toBe(DEFAULT_XAI_FILES_BASE_URL);
     expect(runtime.llmIsXai).toBe(true);
-    expect(runtime.sessionCreditCost).toBe(0);
   });
 
-  it("non-xAI custom LLM still reports zero session credit cost", async () => {
+  it("non-xAI custom LLM reports llmIsXai = false", async () => {
     const runtime = resolveOrgRuntime(
       {
         llm_backend: "custom",
@@ -304,7 +301,6 @@ describe("org backend resolver vs process env", () => {
       { llmApiKey: "sk-org" },
     );
     expect(runtime.llmIsXai).toBe(false);
-    expect(runtime.sessionCreditCost).toBe(0);
   });
 
   it("request-time getChatConfig and blobStoreKind follow the org runtime, not env", () => {

@@ -1,0 +1,98 @@
+/**
+ * Public marketing copy for the Proof-of-Work Embeddings API (/embeddings).
+ * Public-demo level only: no model internals, architecture, training data,
+ * features, benchmarks, or customer names.
+ */
+import {
+  EMBEDDINGS_API_PATH,
+  HARNESS_PRICING_PATH,
+  discoveryMailto,
+} from "@/lib/marketing/paths";
+
+export const EMBEDDINGS_API_KEY_MAILTO = discoveryMailto("Proof-of-Work Embeddings API key");
+
+export const EMBEDDINGS_PRODUCT_COPY = {
+  path: EMBEDDINGS_API_PATH,
+  eyebrow: "PROOF-OF-WORK EMBEDDINGS API",
+  title: "Embed how someone works, not just what they submit.",
+  lead: "Most tools only see a final answer. They miss how a person got there.",
+  body: "The Proof-of-Work Embeddings API turns how someone works through a problem, their process trace, into embeddings you can compare, cluster, and flag outliers on. Across a large cohort, you can see who needs attention and whether the work reflects real understanding. It sits beside your existing assessment workflow instead of replacing it.",
+  primaryCta: "Request an API key",
+  primaryHref: EMBEDDINGS_API_KEY_MAILTO,
+  secondaryCta: "See pricing",
+  secondaryHref: HARNESS_PRICING_PATH,
+
+  whatItDoes: {
+    eyebrow: "WHAT IT DOES",
+    title: "Compare process traces at cohort scale",
+    p1: "When hundreds of people work on the same task, reading every trace by hand is not realistic. Embeddings let your software do the first pass.",
+    p2: "Group work by approach and surface the unusual paths that need a closer look from an instructor or reviewer.",
+  },
+
+  useCases: {
+    eyebrow: "WHERE IT FITS",
+    title: "Built for teams adding proof of work to their own apps",
+    items: [
+      {
+        id: "learning-platforms",
+        title: "Learning platforms",
+        body: "See where learners get stuck across a course and spot who needs follow-up before an exam.",
+      },
+      {
+        id: "assessment-tools",
+        title: "Assessment tools",
+        body: "Add process-level signal alongside existing rubrics and review workflows without replacing them.",
+      },
+      {
+        id: "hiring-interviews",
+        title: "Hiring and interview tools",
+        body: "Compare how candidates work through a take-home or live exercise, not only the final code or write-up.",
+      },
+      {
+        id: "lms-plugins",
+        title: "LMS plugins",
+        body: "Run OpenLesson or your own capture client inside an LMS and send traces to the API for cohort review.",
+      },
+    ],
+  },
+
+  integration: {
+    eyebrow: "INTEGRATION",
+    title: "Send a work trace, get embeddings back",
+    body: "Call one HTTPS endpoint with your API key and a structured work trace. Store the returned embedding in your own database and run whatever similarity search, clustering, or outlier checks fit your stack.",
+    requestLabel: "Illustrative request",
+    requestSnippet: `POST /v1/embed
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+
+{
+  "task_id": "problem-14",
+  "trace": [
+    { "t": 0, "step": "read_prompt" },
+    { "t": 42, "step": "draft_approach" },
+    { "t": 118, "step": "revise_solution" }
+  ]
+}`,
+    responseLabel: "Illustrative response",
+    responseSnippet: `{
+  "embedding": [0.018, -0.042, 0.091, "..."]
+}`,
+    caption: "Illustrative request and response. The exact schema is provided with your API key.",
+  },
+
+  privacy: {
+    eyebrow: "PRIVACY",
+    title: "Runs alongside on-prem deployments",
+    body: "Keep your app, database, LLM keys, and document store on your own servers. Only the trace payload goes to the embeddings endpoint, and no raw content needs to be stored on our side.",
+  },
+
+  pricing: {
+    eyebrow: "PRICING",
+    title: "Usage-based pricing",
+    body: "OpenLesson is open source and free to run on your own stack. The Proof-of-Work Embeddings API is billed on usage. Talk to us for an API key and volume terms.",
+    pricingCta: "View pricing",
+    pricingHref: HARNESS_PRICING_PATH,
+    contactCta: "Request an API key",
+    contactHref: EMBEDDINGS_API_KEY_MAILTO,
+  },
+} as const;

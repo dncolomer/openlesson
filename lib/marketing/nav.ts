@@ -1,5 +1,6 @@
 import {
   ACADEMY_K_HREF,
+  EMBEDDINGS_API_PATH,
   HARNESS_PRICING_PATH,
   KNOWLEDGE_VERIFICATION_PATH,
   USE_CASES_PATH,
@@ -30,5 +31,6 @@ export const COMMUNITY_LINKS = [
 export const COMMUNITY_NAV_LABEL = "Projects" as const;
 
 export const TOP_LINKS = [
+  { href: EMBEDDINGS_API_PATH, label: "Embeddings API" },
   { href: "/science", label: "Science" },
 ] as const;

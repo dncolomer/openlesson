@@ -33,7 +33,8 @@
     "seoBlurb": "Uncertain Systems is creating tools for knowledge building on autopilot.",
     "science": "Science",
     "knowledgeVerification": "Protocols",
-    "embedUs": "Embed us"
+    "embedUs": "Embed us",
+    "embeddingsApi": "API Embeddingów"
   },
   "session": {
     "welcomeMessage": "Choose the look, then work on the canvas. Think out loud the whole time.",

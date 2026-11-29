@@ -33,7 +33,8 @@
     "twitter": "@uncertainsys",
     "email": "daniel@uncertain.systems",
     "copyright": "Uncertain Systems (Daniel Colomer). All rights reserved.",
-    "tagline": "Building the open stack for educational technology"
+    "tagline": "Building the open stack for educational technology",
+    "embeddingsApi": "Embeddings API"
   },
   "session": {
     "welcomeMessage": "Choose the look, then work on the canvas. Think out loud the whole time.",

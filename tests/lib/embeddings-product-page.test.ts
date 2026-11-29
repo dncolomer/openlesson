@@ -1,0 +1,63 @@
+/**
+ * Public /embeddings product page (Proof-of-Work Embeddings API):
+ * linked from nav, footer, pricing, and sitemap; plain voice; no model internals,
+ * no forbidden words, no dollar prices.
+ */
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { EMBEDDINGS_PRODUCT_COPY } from "@/lib/marketing/embeddings-product";
+import { TOP_LINKS } from "@/lib/marketing/nav";
+import { EMBEDDINGS_API_PATH, HARNESS_PRICING_PATH } from "@/lib/marketing/paths";
+
+const ROOT = join(__dirname, "../..");
+
+function read(rel: string): string {
+  return readFileSync(join(ROOT, rel), "utf8");
+}
+
+function allEmbeddingsText(): string {
+  return [
+    EMBEDDINGS_PRODUCT_COPY.eyebrow,
+    EMBEDDINGS_PRODUCT_COPY.title,
+    EMBEDDINGS_PRODUCT_COPY.lead,
+    EMBEDDINGS_PRODUCT_COPY.body,
+    EMBEDDINGS_PRODUCT_COPY.primaryCta,
+    EMBEDDINGS_PRODUCT_COPY.secondaryCta,
+    EMBEDDINGS_PRODUCT_COPY.whatItDoes.title,
+    EMBEDDINGS_PRODUCT_COPY.whatItDoes.p1,
+    EMBEDDINGS_PRODUCT_COPY.whatItDoes.p2,
+    EMBEDDINGS_PRODUCT_COPY.useCases.title,
+    ...EMBEDDINGS_PRODUCT_COPY.useCases.items.flatMap((i) => [i.title, i.body]),
+    EMBEDDINGS_PRODUCT_COPY.integration.title,
+    EMBEDDINGS_PRODUCT_COPY.integration.body,
+    EMBEDDINGS_PRODUCT_COPY.integration.caption,
+    EMBEDDINGS_PRODUCT_COPY.privacy.title,
+    EMBEDDINGS_PRODUCT_COPY.privacy.body,
+    EMBEDDINGS_PRODUCT_COPY.pricing.title,
+    EMBEDDINGS_PRODUCT_COPY.pricing.body,
+  ].join(" ");
+}
+
+describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
+  it("ships route and links it from nav, footer, pricing, and sitemap", () => {
+    expect(existsSync(join(ROOT, "app/embeddings/page.tsx"))).toBe(true);
+    expect(TOP_LINKS.some((link) => link.href === EMBEDDINGS_API_PATH)).toBe(true);
+    expect(read("components/Footer.tsx")).toContain("EMBEDDINGS_API_PATH");
+    expect(read("app/pricing/page.tsx")).toContain("UNIFIED_PRICING_COPY.embeddingsHref");
+    expect(read("app/sitemap.ts")).toContain("/embeddings");
+    expect(EMBEDDINGS_PRODUCT_COPY.secondaryHref).toBe(HARNESS_PRICING_PATH);
+    expect(EMBEDDINGS_PRODUCT_COPY.pricing.pricingHref).toBe(HARNESS_PRICING_PATH);
+  });
+
+  it("uses plain copy with no forbidden words, no prices, and no model internals", () => {
+    const text = allEmbeddingsText();
+    expect(text).not.toMatch(/\$\d/);
+    expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles)\b/i);
+    expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
+    expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
+    expect(text).not.toContain("—");
+    // Hard rule: never disclose model architecture, training data, or internal identifiers.
+    expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
+  });
+});

@@ -166,10 +166,7 @@ describe("knowledge verification protocols only", () => {
     expect(MAIN_NAV_PRODUCT_LINKS).toHaveLength(1);
     expect(MAIN_NAV_PRODUCT_LINKS[0]?.label).toContain("Knowledge Verification");
     expect(PLATFORM_PRODUCT_LIST).toHaveLength(1);
-    expect(USE_CASES_COPY.lead.join(" ")).toContain("Embeddable Knowledge Verification Protocols");
-    expect(USE_CASES_COPY.ideas.some((idea) => idea.title === "The Protocol Challenge")).toBe(
-      true,
-    );
+    expect(USE_CASES_COPY.title).toContain("Uncertain Systems");
     expect(existsSync(join(ROOT, "app/solve-protocols/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "app/mapping-protocols/page.tsx"))).toBe(false);
     const readme = read("README.md");

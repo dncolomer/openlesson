@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { MarketingPageShell } from "@/components/marketing/MarketingChrome";
 import {
   MARKETING_HERO_PRIMARY_CTA_CLASS,
@@ -12,10 +11,9 @@ import {
   USE_CASES,
   USE_CASES_COPY,
   USE_CASES_DIRECTORY,
-  USE_CASES_OTHER,
   USE_CASES_PATH,
 } from "@/lib/marketing/use-cases";
-import { MARKETING_MEDIA_FILL_CLASS, MARKETING_SHELL } from "@/lib/marketing/shell";
+import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import { standardShareSocialMetadata } from "@/lib/og/standard";
 
 const standardSocial = standardShareSocialMetadata({
@@ -65,50 +63,6 @@ export default function UseCasesPage() {
           ))}
         </MarketingDirectoryHero>
 
-        <section
-          id="ideas"
-          className={`${MARKETING_SHELL} pt-3`}
-          data-use-cases-ideas
-          aria-labelledby="use-cases-ideas-heading"
-        >
-          <div className="console-copy overflow-hidden">
-            <div className="grid lg:grid-cols-12">
-              <div className="p-5 sm:p-6 lg:col-span-5 lg:p-7">
-                <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                  {USE_CASES_COPY.ideasEyebrow}
-                </p>
-                <h2
-                  id="use-cases-ideas-heading"
-                  className="mt-3 text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
-                >
-                  {USE_CASES_COPY.ideasTitle}
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  {USE_CASES_COPY.ideasLead}
-                </p>
-              </div>
-              <div className="grid border-t border-zinc-800/90 sm:grid-cols-2 lg:col-span-7 lg:border-t-0 lg:border-l">
-                {USE_CASES_COPY.ideas.map((idea, index) => (
-                  <article
-                    key={idea.title}
-                    className={`p-5 sm:p-6 lg:p-7 ${
-                      index > 0 ? "border-t border-zinc-800/90 sm:border-t-0 sm:border-l" : ""
-                    }`}
-                  >
-                    <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                      {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <h3 className="mt-2 text-lg font-medium tracking-[-0.4px] text-white">
-                      {idea.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">{idea.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
         <div data-use-cases-list>
           {USE_CASES.map((item, index) => (
             <section
@@ -118,20 +72,8 @@ export default function UseCasesPage() {
               data-use-case={item.id}
               aria-labelledby={`use-case-${item.id}-heading`}
             >
-              <article className="console-copy flex flex-col overflow-hidden md:flex-row">
-                <div
-                  className={`relative aspect-[4/3] w-full shrink-0 overflow-hidden md:aspect-auto md:min-h-full md:w-[30%] md:self-stretch ${MARKETING_MEDIA_FILL_CLASS}`}
-                  data-use-case-visual
-                >
-                  <Image
-                    src={item.imageSrc}
-                    alt={item.imageAlt}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 30vw"
-                  />
-                </div>
-                <div className="min-w-0 flex-1 p-5 sm:p-6 md:w-[70%] lg:p-7">
+              <article className="console-copy overflow-hidden">
+                <div className="border-b border-zinc-800/90 p-5 sm:p-6 lg:p-7">
                   <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
                     {String(index + 1).padStart(2, "0")} · {item.eyebrow}
                   </p>
@@ -141,73 +83,59 @@ export default function UseCasesPage() {
                   >
                     {item.title}
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">{item.lead}</p>
-                  <p className="mt-7 text-sm leading-relaxed text-zinc-400 sm:text-base">{item.body}</p>
-                  <div
-                    className="mt-7 border-t border-zinc-800/90 pt-5"
-                    data-use-case-example
-                  >
-                    <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                      Illustrative example
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                      {item.example}
-                    </p>
+                  <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                    {item.summary}
+                  </p>
+                </div>
+
+                <div className="border-b border-zinc-800/90 bg-black p-4 sm:p-6 lg:p-7" data-use-case-video>
+                  <div className="relative aspect-video w-full overflow-hidden border border-zinc-800 bg-black">
+                    <iframe
+                      src={item.videoEmbedUrl}
+                      title={item.videoTitle}
+                      loading="lazy"
+                      className="h-full w-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
                   </div>
-                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-                    {item.links.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        className="inline-flex items-center text-sm font-medium text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
-                      >
-                        {link.label}
-                        <ArrowRight className="ml-2" size={14} />
-                      </Link>
-                    ))}
+                  <div className="mt-3 flex justify-end">
+                    <a
+                      href={item.videoWatchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+                    >
+                      Watch on YouTube
+                      <ExternalLink size={12} />
+                    </a>
                   </div>
-                  <div className="mt-6">
-                    <DiscoveryCta location={`use_case_${item.id}`} />
-                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2">
+                  {item.details.map((detail, detailIndex) => (
+                    <div
+                      key={detail.label}
+                      className={`p-5 sm:p-6 lg:p-7 ${
+                        detailIndex > 0 ? "border-t border-zinc-800/90" : ""
+                      } ${detailIndex === 1 ? "sm:border-t-0" : ""} ${
+                        detailIndex % 2 === 1 ? "sm:border-l sm:border-zinc-800/90" : ""
+                      }`}
+                    >
+                      <h3 className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-400">
+                        {detail.label}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
+                        {detail.body}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </article>
             </section>
           ))}
         </div>
-
-        <section
-          id="other-directions"
-          className={`${MARKETING_SHELL} pt-3`}
-          data-use-cases-other
-          aria-labelledby="use-cases-other-heading"
-        >
-          <div className="console-copy overflow-hidden">
-            <div className="border-b border-zinc-800/90 p-5 sm:p-6 lg:p-7">
-              <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                {USE_CASES_COPY.otherEyebrow}
-              </p>
-              <h2
-                id="use-cases-other-heading"
-                className="mt-3 text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
-              >
-                {USE_CASES_COPY.otherTitle}
-              </h2>
-            </div>
-            <div className="grid md:grid-cols-3">
-              {USE_CASES_OTHER.map((item, index) => (
-                <article
-                  key={item.title}
-                  className={`p-5 sm:p-6 lg:p-7 ${
-                    index > 0 ? "border-t border-zinc-800/90 md:border-t-0 md:border-l" : ""
-                  }`}
-                >
-                  <h3 className="text-lg font-medium tracking-[-0.4px] text-white">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{item.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
 
         <section
           id="start"
@@ -228,8 +156,31 @@ export default function UseCasesPage() {
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
               {USE_CASES_COPY.closeBody}
             </p>
-            <div className="mt-7">
+            <div className="mt-7 flex flex-wrap items-center gap-5">
               <DiscoveryCta location="use_cases_close" />
+              <div className="flex flex-wrap items-center gap-5 text-sm">
+                {USE_CASES_COPY.links.map((link) =>
+                  link.href.startsWith("http") ? (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                    >
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  ),
+                )}
+              </div>
             </div>
           </div>
         </section>

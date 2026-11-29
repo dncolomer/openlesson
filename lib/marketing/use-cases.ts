@@ -1,141 +1,144 @@
 import {
   DISCOVERY_CTA_LABEL,
+  EMBEDDINGS_API_PATH,
   ENTERPRISE_SETUP_MAILTO,
-  KNOWLEDGE_VERIFICATION_PATH,
+  GITHUB_REPO_HREF,
+  HARNESS_PRICING_PATH,
   USE_CASES_PATH,
 } from "@/lib/marketing/paths";
 import type { ThesisDeepLink } from "@/lib/science/hub";
 
 export { USE_CASES_PATH };
 
+export type UseCaseDetail = {
+  readonly label: string;
+  readonly body: string;
+};
+
+export type UseCaseVideoItem = {
+  readonly id: string;
+  readonly eyebrow: string;
+  readonly directoryLabel: string;
+  readonly hint: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly videoId: string;
+  readonly videoEmbedUrl: string;
+  readonly videoWatchUrl: string;
+  readonly videoTitle: string;
+  readonly details: readonly UseCaseDetail[];
+};
+
 export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
-  title: "Put knowledge building to work",
+  title: "See how Uncertain Systems works in practice",
   lead: [
-    "A candidate can reach the right answer without showing how they got there. A lead can collect work traces and still not see where people sit relative to the goals that matter. A researcher can hold an AI-generated argument no one on the team can yet question.",
-    "Embeddable Knowledge Verification Protocols organize that work around proof of work and evidence of understanding. You embed a protocol against a knowledge region and The Protocol Challenge.",
+    "Two short walkthroughs, about five minutes each. One for university courses, one for technical hiring.",
+    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment or interview process so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "The cases.",
-  directoryLead: "Jump to a use case, then discuss yours.",
-  ideasEyebrow: "TWO IDEAS",
-  ideasTitle: "What connects the cases.",
-  ideasLead: "Two ideas connect the use cases below.",
-  ideas: [
-    {
-      title: "Knowledge region",
-      body: "A knowledge region describes the expertise you want to explore, grounded in problems and work from that domain. It gives a team a shared reference that can develop with its needs.",
-    },
-    {
-      title: "The Protocol Challenge",
-      body: "The Protocol Challenge is the topic or problem an Embeddable Knowledge Verification Protocol runs against. Work on that challenge is stored so reviewers can examine how someone explores a knowledge region.",
-    },
-  ],
-  otherEyebrow: "OTHER DIRECTIONS",
-  otherTitle: "Other directions to explore",
-  closeEyebrow: "START",
-  closeTitle: "Start with one problem your team needs to understand",
+  directoryTitle: "Two walkthroughs.",
+  directoryLead: "Watch a demo, then read how it fits.",
+  closeEyebrow: "NEXT STEP",
+  closeTitle: "Try it on one problem from your course or interview loop",
   closeBody:
-    "Bring a frontier artifact, an assessment problem, or stored work you want to read against a region. We can discuss the target knowledge, the work that would make understanding visible, and a focused first use case.",
+    "Uncertain Systems is open source and can run on your own stack. Bring one real problem and we can walk through how it fits alongside what you already use.",
   closeCta: DISCOVERY_CTA_LABEL,
   closeHref: ENTERPRISE_SETUP_MAILTO,
+  links: [
+    { href: HARNESS_PRICING_PATH, label: "Pricing" },
+    { href: EMBEDDINGS_API_PATH, label: "Proof-of-Work Embeddings API" },
+    { href: GITHUB_REPO_HREF, label: "GitHub" },
+  ],
 } as const;
 
-export const USE_CASES_OTHER = [
+export const USE_CASES: readonly UseCaseVideoItem[] = [
   {
-    title: "Agent-harness evaluation",
-    body: "Investigate how an agent setup approaches a defined problem space and compare work patterns. This is a related extension. It is not a validated benchmark that treats people and agents as equivalent.",
+    id: "university-education",
+    eyebrow: "UNIVERSITY AND EDUCATION",
+    directoryLabel: "University & education",
+    hint: "5 min demo",
+    title: "University courses and large cohorts",
+    summary: "For lecturers, teaching assistants, and course teams running problem-based courses.",
+    videoId: "GbkkbBN7wUU",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
+    videoWatchUrl: "https://youtu.be/GbkkbBN7wUU",
+    videoTitle: "Uncertain Systems university and education demo",
+    details: [
+      {
+        label: "The problem",
+        body: "In most courses you only see the final submission, not how a student worked through the problem. Sitting beside every student in a whiteboard or oral session takes more teaching time than a large cohort allows.",
+      },
+      {
+        label: "What the student does",
+        body: "The student opens a course problem in Uncertain Systems and works through it step by step on a shared canvas, writing, drawing, and talking through their reasoning as they go.",
+      },
+      {
+        label: "What the teacher sees",
+        body: "Afterwards, you can see how a student approached the problem and where they got stuck. Across a large cohort, aggregated metrics and outliers surface which students need attention first.",
+      },
+      {
+        label: "How it fits",
+        body: "It sits alongside your existing lectures, assignments, and LMS instead of replacing them. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
   },
-  {
-    title: "Institute and course-authoring programs",
-    body: "Specialist course authoring is a distinct service: organize a demanding topic around problems and target understanding. Treat it separately from a verification protocol. Completion of authored material is not mastery.",
-  },
-  {
-    title: "Knowledge and neuroscience studies",
-    body: "Research collaborations can ask how knowledge regions relate to studies of the brain. That work lives on the science page. It is not a shipped assessment feature.",
-  },
-] as const;
-
-export const USE_CASES = [
   {
     id: "technical-hiring",
-    eyebrow: "ASSESSMENT",
-    directoryLabel: "Assessment",
-    hint: "Verify",
-    title: "Assess capability through proof of work",
-    lead: "Examine how a candidate explores a demanding problem, including work with an allowed AI tool when the problem says so.",
-    body: "You define a knowledge region and The Protocol Challenge your experts consider meaningful, then embed an Embeddable Knowledge Verification Protocol under stated conditions. Reviewers open the stored work. Where Distance is shown, it is a model-relative relationship to that region, not a score of the whole person. The product does not enforce a tool policy, replace interviews, or claim the result predicts job performance. Agent-harness comparison is a related extension, not a validated benchmark that treats people and agents as equivalent.",
-    example:
-      "A team doing technical hiring for a distributed-systems engineer writes a replication problem that includes a network partition, and states that an AI tool is allowed. The candidate proposes a design, then explores what happens when two nodes accept conflicting writes. They accept one model suggestion and reject another. The reviewer opens the stored session and looks at whether the candidate spotted the inconsistency, revised an assumption, and explained the trade-off.",
-    imageSrc: "/unsysmodel.png",
-    imageAlt:
-      "Hidden-state diagram of Integrals: meaning, setup, and technique branches, with the cheapest edge marked as the policy",
-    imageFit: "contain" as const,
-    links: [{ href: KNOWLEDGE_VERIFICATION_PATH, label: "Protocols" }],
-  },
-  {
-    id: "team-insight",
-    eyebrow: "TEAM INSIGHT",
-    directoryLabel: "Team insight",
-    hint: "Verify",
-    title: "Turn work into actionable insight",
-    lead: "Skills and expertise don't fit on a leaderboard or a two-axis chart. See your team, or yourself, across many dimensions at once, set against the goals that matter to you.",
-    body: "An Embeddable Knowledge Verification Protocol stores work against a knowledge region you define so you can see position and distance. You still read the stored work to decide what to do next. A packaged leaderboard that ranks people is not what this is. An automatic report that compares every person on every goal at once is still being built.",
-    example:
-      "A technical lead defines a private knowledge region for a billing subsystem and a representative incident as The Protocol Challenge. Three colleagues each complete a verification protocol on that challenge. The lead opens the region, looks at the three runs against it, and opens the stored trace for the run farthest from it to see which assumptions still need work.",
-    imageSrc: "/regions1.png",
-    imageAlt:
-      "Illustrative 2D projection of knowledge regions for Physics, Maths, Code, and Design, with positions and distances between them",
-    imageFit: "contain" as const,
-    links: [{ href: KNOWLEDGE_VERIFICATION_PATH, label: "Protocols" }],
-  },
-  {
-    id: "research-ai",
-    eyebrow: "FRONTIER WORK",
-    directoryLabel: "Frontier work",
-    hint: "Verify",
-    title: "Understand difficult work",
-    lead: "Investigate an unfamiliar argument, including AI-generated work, until the assumptions and open questions are explicit.",
-    body: "You work the argument through an Embeddable Knowledge Verification Protocol. Speech, writing, and drawing on the canvas are stored, and our uncertainty model can suggest a next place to look. Completing a session records what you examined. It does not certify that the argument is correct. The interface uses behavioral cognitive enhancements such as think-aloud work on the canvas so you can question the work yourself. Human interpretability here means acquiring enough understanding to question the work. It is distinct from mechanistic interpretability of a model, and distinct from automated proof certification.",
-    example:
-      "A researcher is given an AI-generated proof of a lemma the team has not checked. They start a verification protocol, write the first claim on the canvas, and talk through why the second step follows. They cannot justify a substitution, so they mark that gap and stop. A colleague opens the stored session, reads those notes, and continues from the substitution instead of starting over.",
-    imageSrc: "/lp-boxes/hero3.jpg",
-    imageAlt:
-      "Full session Work canvas with proof-of-work annotations on spoken questions, canvas revisions, and verification checks",
-    imageFit: "cover" as const,
-    links: [{ href: KNOWLEDGE_VERIFICATION_PATH, label: "Protocols" }],
+    eyebrow: "HIRING AND TECHNICAL INTERVIEWS",
+    directoryLabel: "Hiring & interviews",
+    hint: "5 min demo",
+    title: "Technical interviews and take-home problems",
+    summary:
+      "For engineering managers, hiring teams, and technical interviewers reviewing real problem-solving work.",
+    videoId: "sO3iM_2-FD8",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
+    videoWatchUrl: "https://youtu.be/sO3iM_2-FD8",
+    videoTitle: "Uncertain Systems hiring and technical interview demo",
+    details: [
+      {
+        label: "The problem",
+        body: "A take-home submission shows the final result, not how a candidate reasoned through trade-offs or revised an approach. Running live whiteboard interviews for every applicant costs a lot of engineering time.",
+      },
+      {
+        label: "What the candidate does",
+        body: "The candidate works through a realistic technical problem in Uncertain Systems, sketching their approach, explaining assumptions, and adjusting their solution as they work.",
+      },
+      {
+        label: "What the interviewer sees",
+        body: "Afterwards, reviewers see how the candidate worked through the problem rather than just the final output. Across a large group of applicants, aggregated metrics and outliers highlight who needs a closer look.",
+      },
+      {
+        label: "How it fits",
+        body: "It plugs into your existing hiring loop between initial screening and live conversations instead of replacing interviews. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
   },
 ] as const;
 
 export const USE_CASES_DIRECTORY: readonly ThesisDeepLink[] = [
-  { href: "#ideas", label: "Two ideas", hint: "Region and protocol challenge" },
   ...USE_CASES.map((item) => ({
     href: `#${item.id}`,
     label: item.directoryLabel,
     hint: item.hint,
   })),
-  { href: "#other-directions", label: USE_CASES_COPY.otherTitle, hint: "More uses" },
-  { href: "#start", label: "Start with one problem", hint: USE_CASES_COPY.closeCta },
+  { href: "#start", label: "Discuss your use case", hint: "Next step" },
 ];
 
 export function getUseCasesCopyText(): string {
   return [
+    USE_CASES_COPY.eyebrow,
     USE_CASES_COPY.title,
     ...USE_CASES_COPY.lead,
-    USE_CASES_COPY.ideasLead,
-    ...USE_CASES_COPY.ideas.flatMap((item) => [item.title, item.body]),
     ...USE_CASES.flatMap((item) => [
       item.eyebrow,
       item.directoryLabel,
       item.title,
-      item.lead,
-      item.body,
-      item.example,
-      item.imageSrc,
-      ...item.links.flatMap((link) => [link.href, link.label]),
+      item.summary,
+      item.videoTitle,
+      ...item.details.flatMap((detail) => [detail.label, detail.body]),
     ]),
-    USE_CASES_COPY.otherTitle,
-    ...USE_CASES_OTHER.flatMap((item) => [item.title, item.body]),
+    USE_CASES_COPY.closeEyebrow,
     USE_CASES_COPY.closeTitle,
     USE_CASES_COPY.closeBody,
     USE_CASES_COPY.closeCta,

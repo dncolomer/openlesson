@@ -1,6 +1,6 @@
 # Uncertain Systems
 
-**A Human Learning Harness — verify without a test.**
+**Embeddable Knowledge Verification Protocols. Verify understanding through proof of work.**
 
 Uncertain Systems is an open-source platform for **Embeddable Knowledge Verification Protocols** (`create_protocol` / `POST /api/v3/protocols`) and **Knowledge Regions** (`create_knowledge_region` / `POST /api/v3/knowledge-regions`), with full JSON-RPC MCP parity at `/api/mcp` and OpenAPI spec at `/api/v3/openapi.json`. Proof of work is recorded in the product UI.
 

@@ -53,18 +53,21 @@ describe("use cases page", () => {
     expect(page).toContain('loading="lazy"');
     expect(page).toContain("USE_CASES_COPY.closeHref");
 
-    expect(USE_CASES).toHaveLength(2);
+    expect(USE_CASES).toHaveLength(3);
     expect(USE_CASES.map((item) => item.id)).toEqual([
       "university-education",
       "technical-hiring",
+      "ai-tutors",
     ]);
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
       "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
       "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
+      "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
     ]);
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#university-education",
       "#technical-hiring",
+      "#ai-tutors",
       "#start",
     ]);
     expect(USE_CASES_COPY.closeCta).toBe("Discuss your use case");

@@ -33,14 +33,14 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Two short walkthroughs, about five minutes each. One for university courses, one for technical hiring.",
-    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment or interview process so you can see how people work through a problem, not just what they hand in.",
+    "Three short walkthroughs, about five minutes each. University courses, technical hiring, and AI tutors.",
+    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "Two walkthroughs.",
+  directoryTitle: "Three walkthroughs.",
   directoryLead: "Watch a demo, then read how it fits.",
   closeEyebrow: "NEXT STEP",
-  closeTitle: "Try it on one problem from your course or interview loop",
+  closeTitle: "Try it on one problem from your course, interview loop, or tutor",
   closeBody:
     "Uncertain Systems is open source and can run on your own stack. Bring one real problem and we can walk through how it fits alongside what you already use.",
   closeCta: DISCOVERY_CTA_LABEL,
@@ -111,6 +111,37 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       {
         label: "How it fits",
         body: "It plugs into your existing hiring loop between initial screening and live conversations instead of replacing interviews. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
+  },
+  {
+    id: "ai-tutors",
+    eyebrow: "AI TUTORS",
+    directoryLabel: "AI tutors",
+    hint: "5 min demo",
+    title: "AI tutors and learning apps",
+    summary:
+      "For teams building AI tutors who want to see whether learners actually understand, not just that they got an answer.",
+    videoId: "H5OZBeE8EE4",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
+    videoWatchUrl: "https://youtu.be/H5OZBeE8EE4",
+    videoTitle: "Uncertain Systems for AI Tutors | Demo",
+    details: [
+      {
+        label: "The problem",
+        body: "An AI tutor can guide a learner to the right final answer without knowing whether they actually understood the steps. Checking transcripts by hand does not work across a large group of learners.",
+      },
+      {
+        label: "What the learner does",
+        body: "The tutor embeds the verification flow inside a lesson. The learner works through a problem on the canvas, writing, drawing, and talking through their reasoning step by step.",
+      },
+      {
+        label: "What the tutor and team see",
+        body: "The tutor and product team get back how the learner worked through the problem, where they got stuck, and what they revised. Across a cohort, aggregated metrics and outliers show which learners need another pass.",
+      },
+      {
+        label: "How it fits",
+        body: "It embeds directly into your existing AI tutor or learning app instead of replacing it. Uncertain Systems is open source and can run on your own stack.",
       },
     ],
   },

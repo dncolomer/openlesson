@@ -20,14 +20,3 @@ export const updateApiKeyScopesBodySchema = z
     scopes: z.array(z.string()).optional(),
   })
   .passthrough();
-
-export const createOrganizationBodySchema = z
-  .object({
-    name: z.string().trim().min(1, "Organization name is required").max(160),
-    logo: z.unknown().optional(),
-  })
-  .passthrough();
-
-export const oauthConsentBodySchema = z.object({
-  decision: z.enum(["approve", "deny"], { message: "invalid_decision" }),
-});

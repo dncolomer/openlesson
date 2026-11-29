@@ -1,6 +1,6 @@
 # Uncertain Systems — coding agents
 
-The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, and example. This page is a short index. Human docs: `/docs/proof-of-work-api`.
+The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, and example. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`.
 
 ## What you can do
 

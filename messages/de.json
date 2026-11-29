@@ -32,7 +32,8 @@
     "codingAgents": "Coding agents",
     "seoBlurb": "Uncertain Systems is creating tools for knowledge building on autopilot.",
     "science": "Science",
-    "knowledgeVerification": "Protocols"
+    "knowledgeVerification": "Protocols",
+    "embedUs": "Embed us"
   },
   "session": {
     "welcomeMessage": "Choose the look, then work on the canvas. Think out loud the whole time.",

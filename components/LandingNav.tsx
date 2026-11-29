@@ -7,13 +7,14 @@ import { BrandLogo } from "@/components/BrandLogo";
 import {
   COMMUNITY_LINKS,
   COMMUNITY_NAV_LABEL,
+  EMBED_US_NAV_LABEL,
   MAIN_NAV_PRODUCT_LINKS,
   PLATFORM_NAV_LABEL,
   PRICING_NAV_LINKS,
   TOP_LINKS,
   USE_CASES_NAV_LINK,
 } from "@/lib/marketing/nav";
-import { ENTERPRISE_SETUP_MAILTO } from "@/lib/marketing/paths";
+import { EMBED_US_PATH } from "@/lib/marketing/paths";
 
 type LandingNavProps = {
   overlay?: boolean;
@@ -135,13 +136,10 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
           </div>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <a
-            href={ENTERPRISE_SETUP_MAILTO}
-            className="px-2 py-2 text-base text-zinc-500 transition hover:text-white"
-          >
-            Contact
-          </a>
+        <div className="hidden items-center gap-3 md:flex" data-nav-embed>
+          <Link href={EMBED_US_PATH} className={PROTOCOL_NAV_BUTTON_CLASS}>
+            {EMBED_US_NAV_LABEL}
+          </Link>
         </div>
 
         <button
@@ -231,13 +229,15 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
               )}
             </li>
             <li>
-              <a
-                href={ENTERPRISE_SETUP_MAILTO}
-                className="block rounded-sm px-2 py-2 text-zinc-300"
-                onClick={() => setMobileOpen(false)}
-              >
-                Contact
-              </a>
+              <div data-nav-embed>
+                <Link
+                  href={EMBED_US_PATH}
+                  className={`${PROTOCOL_NAV_BUTTON_CLASS} w-full justify-center`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {EMBED_US_NAV_LABEL}
+                </Link>
+              </div>
             </li>
           </ul>
         </nav>

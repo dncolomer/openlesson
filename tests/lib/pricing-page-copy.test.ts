@@ -41,7 +41,10 @@ describe("pricing page copy", () => {
     const nav = read("components/LandingNav.tsx");
     expect(nav).not.toContain("/login");
     expect(nav).not.toContain("/dashboard");
-    expect(nav).toContain("ENTERPRISE_SETUP_MAILTO");
+    expect(nav).toContain("EMBED_US_PATH");
+    expect(nav).toContain("EMBED_US_NAV_LABEL");
+    expect(nav).not.toContain("ENTERPRISE_SETUP_MAILTO");
+    expect(nav).not.toContain("Contact");
     const legalNav = read("components/Navbar.tsx");
     expect(legalNav).not.toContain("/login");
     expect(legalNav).not.toContain("/dashboard");

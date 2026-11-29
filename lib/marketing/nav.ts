@@ -6,6 +6,7 @@ import {
 } from "@/lib/marketing/paths";
 
 export const PLATFORM_NAV_LABEL = "Explore the Protocol" as const;
+export const EMBED_US_NAV_LABEL = "Embed us" as const;
 
 export const MAIN_NAV_PRODUCT_LINKS = [
   { href: KNOWLEDGE_VERIFICATION_PATH, label: "Knowledge Verification Protocols" },

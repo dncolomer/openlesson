@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
-import { KNOWLEDGE_VERIFICATION_PATH } from "@/lib/marketing/paths";
+import { EMBED_US_PATH, KNOWLEDGE_VERIFICATION_PATH } from "@/lib/marketing/paths";
 import { useI18n } from "@/lib/i18n";
 
 const productLinks = [
   { labelKey: "footer.knowledgeVerification", href: KNOWLEDGE_VERIFICATION_PATH },
+  { labelKey: "footer.embedUs", href: EMBED_US_PATH },
   { labelKey: "footer.useCases", href: "/use-cases" },
   { labelKey: "footer.pricing", href: "/pricing" },
   { labelKey: "footer.science", href: "/science" },

@@ -48,6 +48,8 @@ const LIVE_SURFACES = [
   "docs/KNOWLEDGE_REGION_API.md",
   "public/skill.md",
   "public/coding-agents.md",
+  "lib/marketing/embed.ts",
+  "app/embed/page.tsx",
   "lib/session-instructions.ts",
   "lib/pow-api/agent-tool-surface.ts",
   "lib/pow-api/mcp-tools/evidence-tools.ts",

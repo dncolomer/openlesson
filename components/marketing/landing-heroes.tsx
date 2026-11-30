@@ -189,7 +189,7 @@ export function LandingProofSection() {
                   src={item.image}
                   alt={item.imageAlt}
                   fill
-                  className="object-contain invert"
+                  className="object-contain brightness-0 invert"
                   sizes="144px"
                 />
               </div>

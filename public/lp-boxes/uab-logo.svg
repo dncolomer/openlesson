@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100">
+  <defs>
+    <style>
+      .uab-text { font-family: Arial, sans-serif; font-weight: bold; fill: #004990; }
+      .uab-name { font-family: Arial, sans-serif; fill: #004990; }
+    </style>
+  </defs>
+  <!-- UAb symbol - window representation -->
+  <rect x="10" y="10" width="8" height="80" fill="#004990"/>
+  <rect x="30" y="10" width="40" height="80" fill="#004990"/>
+  <rect x="82" y="10" width="8" height="80" fill="#004990"/>
+  <rect x="10" y="82" width="80" height="8" fill="#004990"/>
+  <!-- UAb text -->
+  <text x="110" y="60" class="uab-text" font-size="48">UAb</text>
+  <!-- Full name -->
+  <text x="195" y="45" class="uab-name" font-size="14">UNIVERSIDADE</text>
+  <text x="195" y="65" class="uab-name" font-size="14">ABERTA</text>
+</svg>

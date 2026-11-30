@@ -121,6 +121,81 @@ export const PLATFORM_PROOF = {
   ],
 } as const;
 
+export const RESEARCH_PARTNERS_PATH = "/research-partners" as const;
+
+export const RESEARCH_PARTNERS = {
+  eyebrow: "RESEARCH PARTNERS",
+  title: "Research partners",
+  lead: "We work with universities and research institutions on research and pilot studies of process-based assessment.",
+  partners: [
+    {
+      name: "Universitat Politècnica de Catalunya",
+      shortName: "UPC",
+      country: "Spain",
+      description: "Research on process-based assessment in engineering education.",
+      logo: "/lp-boxes/upc-logo.png",
+      logoAlt: "UPC logo",
+      href: "https://www.upc.edu",
+    },
+    {
+      name: "Athabasca University",
+      shortName: "Athabasca",
+      country: "Canada",
+      description: "Pilot studies on distance learning and assessment methods.",
+      logo: "/lp-boxes/athabasca-logo.png",
+      logoAlt: "Athabasca University logo",
+      href: "https://www.athabascau.ca",
+    },
+    {
+      name: "Universidade Aberta",
+      shortName: "UAb",
+      country: "Portugal",
+      description: "Research on e-learning and knowledge verification protocols.",
+      logo: "/lp-boxes/uab-logo.svg",
+      logoAlt: "Universidade Aberta logo",
+      href: "https://portal.uab.pt",
+    },
+    {
+      name: "UNED",
+      fullName: "Universidad Nacional de Educación a Distancia",
+      shortName: "UNED",
+      country: "Spain",
+      description: "Pilot studies on distance education assessment.",
+      logo: "/lp-boxes/uned-logo.svg",
+      logoAlt: "UNED logo",
+      href: "https://www.uned.es",
+    },
+    {
+      name: "The WISER",
+      shortName: "WISER",
+      country: "International",
+      description: "Course authoring and curriculum development.",
+      logo: "/lp-boxes/wiser-logo.png",
+      logoAlt: "WISER logo",
+      href: "https://thewiser.org",
+    },
+    {
+      name: "Extropic",
+      shortName: "Extropic",
+      country: "International",
+      description: "Research on probabilistic computing and education.",
+      logo: "/lp-boxes/extropic-logo.webp",
+      logoAlt: "Extropic logo",
+      href: "https://extropic.ai",
+    },
+  ],
+} as const;
+
+/** Logos for the partner strip on the landing page (universities only) */
+export const PARTNER_LOGO_STRIP = [
+  { name: "WISER", logo: "/lp-boxes/wiser-logo.png", href: "https://thewiser.org" },
+  { name: "Extropic", logo: "/lp-boxes/extropic-logo.webp", href: "https://extropic.ai" },
+  { name: "UPC", logo: "/lp-boxes/upc-logo.png", href: "https://www.upc.edu" },
+  { name: "Athabasca University", logo: "/lp-boxes/athabasca-logo.png", href: "https://www.athabascau.ca" },
+  { name: "Universidade Aberta", logo: "/lp-boxes/uab-logo.svg", href: "https://portal.uab.pt" },
+  { name: "UNED", logo: "/lp-boxes/uned-logo.svg", href: "https://www.uned.es" },
+] as const;
+
 export const PLATFORM_OUTCOMES = {
   eyebrow: "USE CASES",
   title: "Put knowledge building to work.",

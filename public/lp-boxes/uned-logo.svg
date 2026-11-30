@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
+  <defs>
+    <style>
+      .uned-text { font-family: Arial, sans-serif; font-weight: bold; fill: #006633; }
+      .uned-name { font-family: Arial, sans-serif; fill: #333333; font-size: 10px; }
+    </style>
+  </defs>
+  <!-- UNED text in official green -->
+  <text x="10" y="55" class="uned-text" font-size="52">UNED</text>
+  <!-- Full name below -->
+  <text x="10" y="80" class="uned-name">Universidad Nacional de Educación a Distancia</text>
+</svg>

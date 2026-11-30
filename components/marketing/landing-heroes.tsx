@@ -22,7 +22,13 @@ import {
   LANDING_USES,
 } from "@/lib/marketing/landing-variants";
 import { MARKETING_MEDIA_FILL_CLASS, MARKETING_SHELL } from "@/lib/marketing/shell";
-import { PLATFORM_CORE, PLATFORM_OUTCOMES, PLATFORM_PROOF } from "@/lib/marketing/platform";
+import {
+  PARTNER_LOGO_STRIP,
+  PLATFORM_CORE,
+  PLATFORM_OUTCOMES,
+  PLATFORM_PROOF,
+  RESEARCH_PARTNERS_PATH,
+} from "@/lib/marketing/platform";
 
 /** Field color sampled from the hero3 still surround. */
 export const LANDING_FIELD_BG_CLASS = "bg-[#0a172d]";
@@ -169,6 +175,42 @@ export function LandingCoreSection() {
   );
 }
 
+export function PartnerLogoStrip() {
+  return (
+    <div className="mt-8 border-t border-zinc-800/60 pt-6" data-partner-logo-strip>
+      <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 md:gap-10">
+        {PARTNER_LOGO_STRIP.map((partner) => (
+          <a
+            key={partner.name}
+            href={partner.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative flex h-10 w-auto items-center transition-opacity hover:opacity-80"
+            title={partner.name}
+          >
+            <Image
+              src={partner.logo}
+              alt={partner.name}
+              width={120}
+              height={40}
+              className="h-8 w-auto max-w-[100px] object-contain brightness-0 invert opacity-60 transition group-hover:opacity-90 sm:h-10 sm:max-w-[120px]"
+            />
+          </a>
+        ))}
+      </div>
+      <div className="mt-4 text-center">
+        <Link
+          href={RESEARCH_PARTNERS_PATH}
+          className="inline-flex items-center text-xs font-medium text-zinc-500 transition hover:text-zinc-300"
+        >
+          Research partners
+          <ArrowRight className="ml-1" size={12} />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function LandingProofSection() {
   return (
     <section className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`} data-home-proof>
@@ -209,6 +251,7 @@ export function LandingProofSection() {
           </li>
         ))}
       </ul>
+      <PartnerLogoStrip />
     </section>
   );
 }

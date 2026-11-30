@@ -22,7 +22,11 @@ import {
   LANDING_USES,
 } from "@/lib/marketing/landing-variants";
 import { MARKETING_MEDIA_FILL_CLASS, MARKETING_SHELL } from "@/lib/marketing/shell";
-import { PLATFORM_CORE, PLATFORM_OUTCOMES, PLATFORM_PROOF } from "@/lib/marketing/platform";
+import {
+  PLATFORM_CORE,
+  PLATFORM_OUTCOMES,
+  PLATFORM_PROOF,
+} from "@/lib/marketing/platform";
 
 /** Field color sampled from the hero3 still surround. */
 export const LANDING_FIELD_BG_CLASS = "bg-[#0a172d]";

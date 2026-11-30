@@ -18,6 +18,7 @@ const productLinks = [
   { labelKey: "footer.useCases", href: "/use-cases" },
   { labelKey: "footer.pricing", href: "/pricing" },
   { labelKey: "footer.science", href: "/science" },
+  { labelKey: "footer.researchPartners", href: "/research-partners" },
   { labelKey: "footer.agenticApi", href: "/docs/proof-of-work-api" },
   { labelKey: "footer.skillFile", href: "/skill.md" },
   { labelKey: "footer.codingAgents", href: "/coding-agents.md" },

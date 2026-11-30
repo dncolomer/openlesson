@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+  <defs>
+    <style>
+      .uab-text { font-family: Arial, Helvetica, sans-serif; font-weight: bold; fill: #004990; }
+    </style>
+  </defs>
+  <!-- UAb symbol - window representation based on official brand -->
+  <rect x="10" y="10" width="8" height="80" fill="#004990"/>
+  <rect x="30" y="10" width="40" height="80" fill="#004990"/>
+  <rect x="82" y="10" width="8" height="80" fill="#004990"/>
+  <rect x="10" y="82" width="80" height="8" fill="#004990"/>
+  <!-- UAb text - clean, no subtitle -->
+  <text x="110" y="65" class="uab-text" font-size="52">UAb</text>
+</svg>

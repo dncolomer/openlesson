@@ -118,6 +118,50 @@ export const PLATFORM_PROOF = {
       logo: "/lp-boxes/extropic-logo.webp",
       logoAlt: "Extropic",
     },
+    {
+      eyebrow: "UPC",
+      name: "Research on process-based assessment",
+      body: "Pilot studies on process-based assessment in engineering education.",
+      href: "https://www.upc.edu",
+      hrefLabel: "upc.edu",
+      image: "/lp-boxes/upc-logo.png",
+      imageAlt: "UPC logo",
+      logo: "/lp-boxes/upc-logo.png",
+      logoAlt: "UPC",
+    },
+    {
+      eyebrow: "ATHABASCA UNIVERSITY",
+      name: "Research on distance learning assessment",
+      body: "Pilot studies on process-based assessment in distance education.",
+      href: "https://www.athabascau.ca",
+      hrefLabel: "athabascau.ca",
+      image: "/lp-boxes/athabasca-logo.png",
+      imageAlt: "Athabasca University logo",
+      logo: "/lp-boxes/athabasca-logo.png",
+      logoAlt: "Athabasca University",
+    },
+    {
+      eyebrow: "UNIVERSIDADE ABERTA",
+      name: "Research on e-learning assessment",
+      body: "Pilot studies on process-based assessment in e-learning environments.",
+      href: "https://portal.uab.pt",
+      hrefLabel: "uab.pt",
+      image: "/lp-boxes/uab-logo.svg",
+      imageAlt: "Universidade Aberta logo",
+      logo: "/lp-boxes/uab-logo.svg",
+      logoAlt: "Universidade Aberta",
+    },
+    {
+      eyebrow: "UNED",
+      name: "Research on distance education assessment",
+      body: "Pilot studies on process-based assessment in distance education.",
+      href: "https://www.uned.es",
+      hrefLabel: "uned.es",
+      image: "/lp-boxes/uned-logo.svg",
+      imageAlt: "UNED logo",
+      logo: "/lp-boxes/uned-logo.svg",
+      logoAlt: "UNED",
+    },
   ],
 } as const;
 
@@ -185,16 +229,6 @@ export const RESEARCH_PARTNERS = {
     },
   ],
 } as const;
-
-/** Logos for the partner strip on the landing page (universities only) */
-export const PARTNER_LOGO_STRIP = [
-  { name: "WISER", logo: "/lp-boxes/wiser-logo.png", href: "https://thewiser.org" },
-  { name: "Extropic", logo: "/lp-boxes/extropic-logo.webp", href: "https://extropic.ai" },
-  { name: "UPC", logo: "/lp-boxes/upc-logo.png", href: "https://www.upc.edu" },
-  { name: "Athabasca University", logo: "/lp-boxes/athabasca-logo.png", href: "https://www.athabascau.ca" },
-  { name: "Universidade Aberta", logo: "/lp-boxes/uab-logo.svg", href: "https://portal.uab.pt" },
-  { name: "UNED", logo: "/lp-boxes/uned-logo.svg", href: "https://www.uned.es" },
-] as const;
 
 export const PLATFORM_OUTCOMES = {
   eyebrow: "USE CASES",

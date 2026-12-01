@@ -267,6 +267,37 @@ export async function saveLtiLaunch(session: LtiLaunchSession): Promise<LtiLaunc
   return next;
 }
 
+export async function listLtiLaunchesForFlow(input: {
+  platformId: string;
+  flowToken: string;
+}): Promise<Array<{ identity: string; instructor: boolean; sub: string }>> {
+  const platformId = String(input.platformId || "").trim();
+  const flowToken = String(input.flowToken || "").trim();
+  if (!platformId || !flowToken) return [];
+  if ((await backend()) === "memory") {
+    return store()
+      .launches.filter(
+        (row) => row.platformId === platformId && String(row.flowToken || "").trim() === flowToken,
+      )
+      .map((row) => ({
+        identity: row.identity,
+        instructor: row.instructor,
+        sub: row.sub,
+      }));
+  }
+  const { data, error } = await createAdminClient()
+    .from("lti_launches")
+    .select("identity, instructor, sub")
+    .eq("platform_id", platformId)
+    .eq("flow_token", flowToken);
+  if (error) throw new Error(error.message);
+  return (data || []).map((row) => ({
+    identity: String(row.identity || "").trim(),
+    instructor: row.instructor === true,
+    sub: String(row.sub || "").trim(),
+  }));
+}
+
 export async function bindContextRegion(bind: LtiContextRegionBind): Promise<LtiContextRegionBind> {
   if ((await backend()) === "memory") {
     store().regions = [

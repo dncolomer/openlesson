@@ -39,6 +39,8 @@ describe("lti surfaces", () => {
     expect(read("app/lti/layout.tsx")).toContain("LtiThemeShell");
     expect(read("app/lti-theme.css")).toContain("prefers-color-scheme");
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
+    expect(read("app/lti/launch/route.ts")).toContain("ltiInstructorResultsPath");
+    expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);
   });
 
   it("round-trips the launch cookie and memory platform store", async () => {

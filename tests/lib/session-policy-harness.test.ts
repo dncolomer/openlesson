@@ -317,6 +317,7 @@ describe("policy score against the prepared tree", () => {
 
     const verificationFinish = verificationEnd.slice(verificationEnd.indexOf("async function endSession"));
     expect(verificationFinish).toContain("postTutoringSessionComplete");
+    expect(verificationFinish).toContain("flushPendingPow");
     expect(verificationFinish).toContain("onLocalProof");
     expect(verificationFinish).toContain('if (s.kind === "verify") {');
     expect(verificationFinish.indexOf('if (s.kind === "verify") {')).toBeLessThan(
@@ -326,6 +327,8 @@ describe("policy score against the prepared tree", () => {
     expect(verificationCanvas).toContain("uploadTapWorkCanvasPow");
     expect(publicVerification).toContain("policy: input.policy ?? null");
     expect(results).toContain("buildFlowEmbeddingRaw");
+    expect(results).toContain("buildPublicVerificationEmbeddingPow");
+    expect(results).toContain("listProofOfWorkForRun");
     expect(results).toContain("persistCompletedFlowEmbedding");
     expect(results).toContain("policyScoreFromUnknown");
     expect(results).toContain("prompt");

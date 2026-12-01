@@ -22,6 +22,7 @@ import {
 import {
   advanceTapLiveClockPause,
   tapLiveClockRemainingSeconds,
+  tapLiveClockShouldEndSession,
 } from "@/lib/verify-session/verify-session-client-helpers";
 import { buildTapTranscriptPayload } from "@/lib/verify-session/verify-session-traces";
 
@@ -251,6 +252,8 @@ describe("TAP live clock", () => {
       pausedMs: stillOpen.pausedMs,
     });
     expect(closed).toEqual({ pauseStartedAtMs: null, pausedMs: 3_000 });
+    expect(tapLiveClockShouldEndSession(0)).toBe(true);
+    expect(tapLiveClockShouldEndSession(1)).toBe(false);
     expect(
       tapLiveClockRemainingSeconds({
         nowMs: started + 10_000,
@@ -271,6 +274,9 @@ describe("TAP live clock", () => {
     expect(client).toContain("tapLiveClockRemainingSeconds");
     expect(client).toContain("syncLiveClock(isSending || xaiReplyWaitRef.current)");
     expect(client).toContain("syncLiveClock(isSendingRef.current || wait.waitingForXaiReply)");
+    expect(client).toContain("tapLiveClockShouldEndSession");
+    expect(client).toContain("addEventListener(\"pagehide\", onPageHide)");
+    expect(client).not.toContain("pauseStartedAtRef.current == null");
     expect(client).toContain("clockPaused={clockWaiting || isSending}");
     expect(client).toContain("data-tap-clock-paused");
     expect(client).toContain("data-tap-clock-listening-dot");

@@ -183,6 +183,7 @@ export function TapScorePhases(props: {
   tapSessionId?: string | null;
   entryQueryParams?: Record<string, string | string[]>;
   workCanvasSceneRef: MutableRefObject<IleWorkCanvasScene | null>;
+  flushPendingPowRef?: MutableRefObject<() => Promise<void>>;
   sendCanvasAsk: (input: {
     prompt: string;
     selectedElements?: readonly IleWorkCanvasElement[] | null;
@@ -254,6 +255,7 @@ export function TapScorePhases(props: {
     tapSessionId,
     entryQueryParams,
     workCanvasSceneRef,
+    flushPendingPowRef,
     sendCanvasAsk,
     onLearnerWaitChange,
     onImDoneBusyChange,
@@ -480,7 +482,23 @@ export function TapScorePhases(props: {
   };
 
   const powBatcherRef = useRef<PowEventBatcher | null>(null);
+  const pendingPowUploadsRef = useRef<Set<Promise<unknown>>>(new Set());
   const activeBatchSessionKey = String(tapSessionId || sessionId || "").trim();
+
+  const trackPowUpload = useCallback((upload: Promise<unknown>) => {
+    pendingPowUploadsRef.current.add(upload);
+    void upload.finally(() => {
+      pendingPowUploadsRef.current.delete(upload);
+    });
+  }, []);
+
+  if (flushPendingPowRef) {
+    flushPendingPowRef.current = async () => {
+      powBatcherRef.current?.flush();
+      const pending = [...pendingPowUploadsRef.current];
+      if (pending.length) await Promise.allSettled(pending);
+    };
+  }
 
   useEffect(() => {
     if (phase !== "live" || !activeBatchSessionKey) {
@@ -493,15 +511,17 @@ export function TapScorePhases(props: {
       model: DIGITAL_CANVAS_POW_MODEL_V1,
       onFlush: (item) => {
         const ctx = uploadPowContextRef.current;
-        void uploadTapWorkCanvasPow({
-          sessionId: ctx.sessionId,
-          privateToken: ctx.privateToken,
-          tapSessionId: ctx.tapSessionId,
-          entryQueryParams: ctx.entryQueryParams,
-          practice: false,
-          kind: ctx.kind,
-          item,
-        });
+        trackPowUpload(
+          uploadTapWorkCanvasPow({
+            sessionId: ctx.sessionId,
+            privateToken: ctx.privateToken,
+            tapSessionId: ctx.tapSessionId,
+            entryQueryParams: ctx.entryQueryParams,
+            practice: false,
+            kind: ctx.kind,
+            item,
+          }),
+        );
       },
     });
     powBatcherRef.current = batcher;
@@ -523,7 +543,7 @@ export function TapScorePhases(props: {
         powBatcherRef.current = null;
       }
     };
-  }, [phase, activeBatchSessionKey]);
+  }, [phase, activeBatchSessionKey, trackPowUpload]);
 
   const handleCanvasPowActions = useCallback(
     (events: IleWorkCanvasPowEvent[]) => {
@@ -546,15 +566,17 @@ export function TapScorePhases(props: {
           metadata: { ...event.metadata, product: "tap", pow_model: DIGITAL_CANVAS_POW_MODEL_ID },
         });
         if (!item) continue;
-        void uploadTapWorkCanvasPow({
-          sessionId,
-          privateToken,
-          tapSessionId,
-          entryQueryParams,
-          practice: false,
-          kind,
-          item,
-        });
+        trackPowUpload(
+          uploadTapWorkCanvasPow({
+            sessionId,
+            privateToken,
+            tapSessionId,
+            entryQueryParams,
+            practice: false,
+            kind,
+            item,
+          }),
+        );
       }
       const clock = canvasCaptureClockRef.current;
       if (!clock.note(discreteCount)) return;
@@ -590,6 +612,7 @@ export function TapScorePhases(props: {
       privateToken,
       sessionId,
       tapSessionId,
+      trackPowUpload,
     ],
   );
 

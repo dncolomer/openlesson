@@ -255,6 +255,32 @@ export async function persistCompletedFlowEmbedding(
       stored.owner_user_id &&
       stored.run_id
     ) {
+      const patch = {
+        owner_user_id: row.owner_user_id,
+        flow_kind: row.flow_kind,
+        flow_id: row.flow_id,
+        run_id: row.run_id,
+        identity: row.identity,
+        source: row.source,
+        link_label: row.link_label,
+        embedding_model_id: row.embedding_model_id,
+        dim: row.dim,
+        vector: row.vector,
+        channel_vectors: row.channel_vectors,
+        raw: row.raw,
+      };
+      const { data: updated, error: updateError } = await supabase
+        .from("session_embeddings")
+        .update(patch)
+        .eq("owner_user_id", stored.owner_user_id)
+        .eq("run_id", stored.run_id)
+        .select("*")
+        .maybeSingle();
+      if (!updateError && updated) {
+        const mapped = mapRow(updated as Record<string, unknown>);
+        const presented = mapped ? presentFlowEmbedding(mapped) : null;
+        if (presented) return presented;
+      }
       const { data: existing } = await supabase
         .from("session_embeddings")
         .select("*")

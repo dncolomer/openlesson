@@ -32,11 +32,13 @@ export type TutoringPostResult = {
 export async function postTutoringJson(
   path: string,
   body: Record<string, unknown>,
+  options?: { keepalive?: boolean },
 ): Promise<TutoringPostResult> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    ...(options?.keepalive === true ? { keepalive: true } : {}),
   });
   const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   return { ok: response.ok, status: response.status, payload };
@@ -146,5 +148,5 @@ export async function postTutoringSessionComplete(
     kind === "scored"
       ? TAP_SESSION_RUNTIME_PATHS.complete
       : tapSessionRuntimePaths(kind).complete;
-  return postTutoringJson(completePath, body);
+  return postTutoringJson(completePath, body, { keepalive: true });
 }

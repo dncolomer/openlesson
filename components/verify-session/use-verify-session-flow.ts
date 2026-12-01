@@ -101,6 +101,8 @@ export type TapScoreSession = {
   resetSpeechTracking: () => void;
   flushSpeechSegment: () => void;
   flushFinalBuffer: () => void;
+  /** Drain batched canvas PoW and wait for in-flight uploads before embedding. */
+  flushPendingPow?: () => Promise<void>;
   clearTranscriptionDisplay: () => void;
   apply: (patch: TapScoreSessionPatch) => void;
 };
@@ -516,6 +518,7 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
     } else {
       s.clearTranscriptionDisplay();
     }
+    await s.flushPendingPow?.();
     s.apply({ phase: "saving" });
     s.tapThoughtSpeech.pauseLiveSpeech();
     const snapshot = s.policyRef?.current;

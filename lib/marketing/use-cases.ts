@@ -160,7 +160,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     details: [
       {
         label: "The problem",
-        body: "AI use is not the same as cheating, and a yes-or-no detector says little about how someone actually worked through a problem. Different institutions have different policies, and a binary result does not help them apply their own standards.",
+        body: "AI use is not the same as breaking the rules, and a yes-or-no detector says little about how someone actually worked through a problem. Different institutions have different policies, and a binary result does not help them apply their own standards.",
       },
       {
         label: "What the learner does",

@@ -148,6 +148,7 @@ export function VerificationFlowRunner({
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        keepalive: true,
         body: JSON.stringify({
           identity: claimedIdentity,
           runId: claimedSessionId || undefined,

@@ -149,6 +149,14 @@ export function tapLiveClockRemainingSeconds(input: {
   return Math.max(0, duration - Math.floor(elapsedMs / 1000));
 }
 
+/**
+ * Time-up still ends the session while Helios is answering (clock frozen).
+ * Leaving that pause skip meant 0:00 with an in-flight ask never called endSession.
+ */
+export function tapLiveClockShouldEndSession(remainingSeconds: unknown): boolean {
+  return Math.max(0, Math.floor(Number(remainingSeconds) || 0)) <= 0;
+}
+
 /** Open or close a freeze without double-counting a pause that is already open. */
 export function advanceTapLiveClockPause(input: {
   waiting: boolean;

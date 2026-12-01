@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
+  buildPublicVerificationEmbeddingPow,
   flowEmbeddingChannelLabel,
   flowEmbeddingModelIdForChannel,
   recoverFlowEmbeddingRaw,
@@ -49,6 +50,25 @@ function fixtureModel(
   if (!model) throw new Error("fixture tree was refused");
   return model;
 }
+
+describe("public verification embedding PoW", () => {
+  it("packs stored canvas catalog with the prompt and policy walk", () => {
+    const pow = buildPublicVerificationEmbeddingPow({
+      source: "runner",
+      prompt: "worked the protocol",
+      sequence: ["r1"],
+      storedPow: [
+        { type: "tool", tool_name: "canvas", tool_action: "draw_text", timestamp_ms: 40 },
+        { type: "tool", tool_name: "session_policy", tool_action: "stale", timestamp_ms: 41 },
+      ],
+    });
+    expect(pow[0]).toMatchObject({ tool_name: "runner", payload: "worked the protocol" });
+    expect(pow.some((row) => row.tool_action === "draw_text")).toBe(true);
+    expect(pow.filter((row) => row.tool_name === "session_policy")).toEqual([
+      expect.objectContaining({ tool_action: "r1" }),
+    ]);
+  });
+});
 
 describe("flowcfg-v1-d96 embeddings", () => {
   const model = fixtureModel("Region");
@@ -216,6 +236,8 @@ describe("completion paths persist flow embeddings instead of snapshots", () => 
   it("Verification writes embed+raw and never snapshot", async () => {
     const results = read("app/api/verification-flow/public/[token]/results/route.ts");
     expect(results).toContain("buildFlowEmbeddingRaw");
+    expect(results).toContain("buildPublicVerificationEmbeddingPow");
+    expect(results).toContain("listProofOfWorkForRun");
     expect(results).toContain("persistCompletedFlowEmbedding");
     expect(results).toContain('flowKind: "verify"');
     expect(results).not.toContain("lwm_snapshot");

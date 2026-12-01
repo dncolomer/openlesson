@@ -6,10 +6,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { publicFlowResultsBodySchema } from "@/lib/schemas/verify-session";
-import { buildFlowEmbeddingRaw, FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
+import {
+  buildFlowEmbeddingRaw,
+  buildPublicVerificationEmbeddingPow,
+  FLOW_EMBEDDING_MODEL_ID,
+} from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding } from "@/lib/flow-embedding-store";
 import { addPublicFlowResult, getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { getFlowLinkByToken } from "@/lib/protocols/flow-links";
+import { listProofOfWorkForRun } from "@/lib/regions/region-simulation-persist";
 import { policyScoreFromUnknown } from "@/lib/session-policy-score";
 
 export const runtime = "nodejs";
@@ -28,29 +33,22 @@ export async function POST(
   const policy = policyScoreFromUnknown(body.policy);
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return jsonError(404, "not_found");
+  const link = await getFlowLinkByToken(token);
+  const runId =
+    typeof body.runId === "string" && body.runId.trim() ? body.runId.trim() : null;
+  const storedPow = runId ? await listProofOfWorkForRun(runId) : [];
   const raw = buildFlowEmbeddingRaw({
     flowKind: "verify",
     model: policy?.model ?? null,
     sequence: policy?.sequence ?? null,
     audioEnforced: flow.enforcedChannels.audio,
-    pow: [
-      {
-        type: source === "runner" ? "speech" : "tool",
-        tool_name: source,
-        timestamp_ms: 1,
-        payload: prompt,
-      },
-      ...(policy?.sequence ?? []).map((action, index) => ({
-        type: "tool" as const,
-        tool_name: "session_policy",
-        tool_action: action,
-        timestamp_ms: index + 2,
-      })),
-    ],
+    pow: buildPublicVerificationEmbeddingPow({
+      source,
+      prompt,
+      sequence: policy?.sequence ?? null,
+      storedPow,
+    }),
   });
-  const link = await getFlowLinkByToken(token);
-  const runId =
-    typeof body.runId === "string" && body.runId.trim() ? body.runId.trim() : null;
   const stored = await persistCompletedFlowEmbedding({
     ownerUserId: flow.ownerUserId,
     flowKind: "verify",

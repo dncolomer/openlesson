@@ -10,6 +10,7 @@ import type { LtiPlatformRegistration } from "@/lib/lti/platform";
 import type { LtiContextRegionBind } from "@/lib/lti/context-region";
 import type { LtiLaunchSession } from "@/lib/lti/session";
 import { oidcStateIsFresh } from "@/lib/lti/oidc";
+import { isMissingOrganizationMembersTable } from "@/lib/organization/membership";
 
 const LTI_STORE_GLOBAL = "__openlessonLtiStore";
 
@@ -323,16 +324,38 @@ export async function findContextRegion(input: {
   };
 }
 
+/**
+ * Users who belong to an organization. Membership lives in
+ * `organization_members`; `profiles.organization_id` is only the user's
+ * active organization, so a user who switched to another org still counts.
+ */
 export async function organizationMemberIds(organizationId: string): Promise<string[]> {
   const org = String(organizationId || "").trim();
   if (!org) return [];
   if ((await backend()) === "memory") return [];
-  const { data, error } = await createAdminClient()
+  const admin = createAdminClient();
+  const ids = new Set<string>();
+  const members = await admin
+    .from("organization_members")
+    .select("user_id")
+    .eq("organization_id", org);
+  if (members.error && !isMissingOrganizationMembersTable(members.error)) {
+    throw new Error(members.error.message);
+  }
+  for (const row of members.data || []) {
+    const id = String((row as { user_id?: unknown }).user_id || "").trim();
+    if (id) ids.add(id);
+  }
+  const { data, error } = await admin
     .from("profiles")
     .select("id")
     .eq("organization_id", org);
   if (error) throw new Error(error.message);
-  return (data || []).map((row) => String(row.id || "").trim()).filter(Boolean);
+  for (const row of data || []) {
+    const id = String(row.id || "").trim();
+    if (id) ids.add(id);
+  }
+  return [...ids];
 }
 
 export async function organizationAdminUserId(organizationId: string): Promise<string | null> {
@@ -340,6 +363,15 @@ export async function organizationAdminUserId(organizationId: string): Promise<s
   if (!org) return null;
   if ((await backend()) === "memory") return null;
   const admin = createAdminClient();
+  const memberAdmin = await admin
+    .from("organization_members")
+    .select("user_id")
+    .eq("organization_id", org)
+    .eq("is_org_admin", true)
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (memberAdmin.data?.user_id) return String(memberAdmin.data.user_id);
   const { data } = await admin
     .from("profiles")
     .select("id")
@@ -348,6 +380,14 @@ export async function organizationAdminUserId(organizationId: string): Promise<s
     .limit(1)
     .maybeSingle();
   if (data?.id) return String(data.id);
+  const anyMembership = await admin
+    .from("organization_members")
+    .select("user_id")
+    .eq("organization_id", org)
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (anyMembership.data?.user_id) return String(anyMembership.data.user_id);
   const { data: anyMember } = await admin
     .from("profiles")
     .select("id")

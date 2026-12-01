@@ -33,6 +33,8 @@ export const LTI_ROLE_TEACHING_ASSISTANT =
   "http://purl.imsglobal.org/vocab/lis/v2/membership#TeachingAssistant";
 export const LTI_ROLE_CONTENT_DEVELOPER =
   "http://purl.imsglobal.org/vocab/lis/v2/membership#ContentDeveloper";
+export const LTI_ROLE_ADMINISTRATOR =
+  "http://purl.imsglobal.org/vocab/lis/v2/membership#Administrator";
 
 export const LTI_AGS_SCOPE_LINEITEM =
   "https://purl.imsglobal.org/spec/lti-ags/scope/lineitem";
@@ -83,15 +85,26 @@ export function parseMessageType(value: unknown): LtiMessageType | null {
   return null;
 }
 
+/** Course staff who may author Deep Linking activities (instructor, TA, admin). */
+export function ltiRolesCanAuthor(roles: readonly string[]): boolean {
+  return roles.some((role) => {
+    const value = String(role || "").trim();
+    if (!value) return false;
+    return (
+      value === LTI_ROLE_INSTRUCTOR ||
+      value === LTI_ROLE_TEACHING_ASSISTANT ||
+      value === LTI_ROLE_CONTENT_DEVELOPER ||
+      value === LTI_ROLE_ADMINISTRATOR ||
+      value.endsWith("#Instructor") ||
+      value.endsWith("/Instructor") ||
+      value.endsWith("#Administrator") ||
+      value.endsWith("/Administrator")
+    );
+  });
+}
+
 export function ltiRolesIncludeInstructor(roles: readonly string[]): boolean {
-  return roles.some(
-    (role) =>
-      role === LTI_ROLE_INSTRUCTOR ||
-      role === LTI_ROLE_TEACHING_ASSISTANT ||
-      role === LTI_ROLE_CONTENT_DEVELOPER ||
-      role.endsWith("#Instructor") ||
-      role.endsWith("/Instructor"),
-  );
+  return ltiRolesCanAuthor(roles);
 }
 
 export function parseAgsEndpoint(value: unknown): LtiAgsEndpoint | null {

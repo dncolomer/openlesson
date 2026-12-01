@@ -1,7 +1,11 @@
 import { SignJWT } from "jose";
 import type { LtiSigningKey } from "@/lib/lti/keys";
 import { LTI_VERSION, type LtiDeepLinkingSettings } from "@/lib/lti/claims";
+import { LTI_AGS_TAG_LATEST, LTI_UNSYS_SCORE_MAXIMUM } from "@/lib/lti/unsys-score";
 import { LTI_LAUNCH_PATH } from "@/lib/lti/tool-urls";
+
+/** LMS activity subtitle / description. */
+export const LTI_DEEP_LINK_ACTIVITY_TEXT = "Verify your learning";
 
 export type LtiDeepLinkCatalogProtocol = {
   type: "protocol";
@@ -21,6 +25,15 @@ export type LtiDeepLinkCatalogItem =
   | LtiDeepLinkCatalogRegion
   | { type: "create_region" };
 
+export function protocolDeepLinkLineItem(title: string, resourceId: string): Record<string, unknown> {
+  return {
+    scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
+    label: title,
+    resourceId,
+    tag: LTI_AGS_TAG_LATEST,
+  };
+}
+
 export function deepLinkContentItem(
   origin: string,
   item: LtiDeepLinkCatalogItem,
@@ -31,8 +44,10 @@ export function deepLinkContentItem(
     return {
       type: "ltiResourceLink",
       title: item.name,
+      text: LTI_DEEP_LINK_ACTIVITY_TEXT,
       url: launch,
       custom: { flow_token: item.publicToken },
+      lineItem: protocolDeepLinkLineItem(item.name, item.publicToken),
     };
   }
   if (item.type === "region") {

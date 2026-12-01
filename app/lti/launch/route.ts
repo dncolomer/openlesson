@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
       ags: launch.ags,
       nrps: launch.nrps,
       deepLinking: launch.deepLinking,
+      ...(launch.theme ? { theme: launch.theme } : {}),
     };
     session = launchSessionFromTarget(session, launch.target);
 

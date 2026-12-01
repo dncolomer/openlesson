@@ -1,4 +1,5 @@
 import type { LtiAgsEndpoint, LtiDeepLinkingSettings, LtiNrpsEndpoint } from "@/lib/lti/claims";
+import type { LtiColorScheme } from "@/lib/lti/theme";
 import type { LtiResourceTarget } from "@/lib/lti/resource-link";
 import type { ProductFlowKind } from "@/lib/product-flow";
 
@@ -25,6 +26,7 @@ export type LtiLaunchSession = {
   ags?: LtiAgsEndpoint | null;
   nrps?: LtiNrpsEndpoint | null;
   deepLinking?: LtiDeepLinkingSettings | null;
+  theme?: LtiColorScheme;
 };
 
 export function launchSessionFromTarget(

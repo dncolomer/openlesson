@@ -1,10 +1,26 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { jwtVerify } from "jose";
 import {
+  LTI_ROLE_ADMINISTRATOR,
+  LTI_ROLE_INSTRUCTOR,
+  LTI_ROLE_LEARNER,
+  ltiRolesCanAuthor,
+  ltiRolesIncludeInstructor,
+} from "@/lib/lti/claims";
+import {
+  createLtiAuthoredProtocol,
+  learnerProblemText,
+} from "@/lib/lti/deep-link-author";
+import {
+  LTI_DEEP_LINK_ACTIVITY_TEXT,
   deepLinkContentItem,
   deepLinkReturnForm,
+  protocolDeepLinkLineItem,
   signDeepLinkingResponse,
 } from "@/lib/lti/deep-link";
+import { LTI_AGS_TAG_LATEST, LTI_UNSYS_SCORE_MAXIMUM } from "@/lib/lti/unsys-score";
 import { generateLtiToolKey, importLtiPrivateKey } from "@/lib/lti/keys";
 import {
   parseNrpsMembers,
@@ -13,6 +29,9 @@ import {
   seedLtiRosterNames,
   parseLtiRosterNames,
 } from "@/lib/lti/nrps";
+import { LtiDeepLinkPicker } from "@/components/lti/lti-deep-link-picker";
+import { OPTIONAL_FLOW_ENFORCED_CHANNELS } from "@/lib/flow-channels";
+import { resetVerificationFlowRepository } from "@/lib/protocols/verification-flow-repository";
 
 describe("lti deep linking", () => {
   it("returns protocol, region, and create-region content items", () => {
@@ -25,7 +44,16 @@ describe("lti deep linking", () => {
       }),
     ).toMatchObject({
       type: "ltiResourceLink",
+      title: "Ohm",
+      text: LTI_DEEP_LINK_ACTIVITY_TEXT,
       custom: { flow_token: "tok" },
+      lineItem: protocolDeepLinkLineItem("Ohm", "tok"),
+    });
+    expect(protocolDeepLinkLineItem("Ohm", "tok")).toEqual({
+      scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
+      label: "Ohm",
+      resourceId: "tok",
+      tag: LTI_AGS_TAG_LATEST,
     });
     expect(
       deepLinkContentItem("https://uncertain.systems", {
@@ -62,6 +90,103 @@ describe("lti deep linking", () => {
     expect(deepLinkReturnForm("https://school.brightspace.com/d2l/lti/dl", jwt)).toContain(
       "name=\"JWT\"",
     );
+  });
+
+  it("signs a protocol content item with a line item and activity description", async () => {
+    const key = await generateLtiToolKey("tool-2");
+    const item = deepLinkContentItem("https://uncertain.systems", {
+      type: "protocol",
+      id: "f1",
+      name: "Medical test Bayes",
+      publicToken: "bayes-tok",
+    });
+    const jwt = await signDeepLinkingResponse({
+      issuer: "https://uncertain.systems",
+      clientId: "cid",
+      deploymentId: "dep-1",
+      settings: { deep_link_return_url: "https://moodle.example/mod/lti/contentitem_return.php" },
+      contentItems: [item],
+      privateKey: await importLtiPrivateKey(key.privateJwk),
+      kid: key.kid,
+    });
+    const verified = await jwtVerify(jwt, await importLtiPrivateKey(key.publicJwk), {
+      issuer: "https://uncertain.systems",
+      audience: "cid",
+    });
+    const items = verified.payload[
+      "https://purl.imsglobal.org/spec/lti-dl/claim/content_items"
+    ] as Array<Record<string, unknown>>;
+    expect(items[0]).toMatchObject({
+      type: "ltiResourceLink",
+      title: "Medical test Bayes",
+      text: "Verify your learning",
+      custom: { flow_token: "bayes-tok" },
+      lineItem: {
+        scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
+        tag: LTI_AGS_TAG_LATEST,
+      },
+    });
+  });
+});
+
+describe("lti author roles", () => {
+  it("allows instructor and administrator roles, not learners", () => {
+    expect(ltiRolesCanAuthor([LTI_ROLE_INSTRUCTOR])).toBe(true);
+    expect(ltiRolesCanAuthor([LTI_ROLE_ADMINISTRATOR])).toBe(true);
+    expect(
+      ltiRolesCanAuthor([
+        "http://purl.imsglobal.org/vocab/lis/v2/institution/person#Administrator",
+      ]),
+    ).toBe(true);
+    expect(ltiRolesCanAuthor([LTI_ROLE_LEARNER])).toBe(false);
+    expect(ltiRolesCanAuthor([])).toBe(false);
+    expect(ltiRolesIncludeInstructor([LTI_ROLE_INSTRUCTOR])).toBe(true);
+    expect(ltiRolesIncludeInstructor([LTI_ROLE_LEARNER])).toBe(false);
+  });
+});
+
+describe("lti authored protocol", () => {
+  it("joins the optional learner note onto the problem text", () => {
+    expect(learnerProblemText(" Compute PPV. ", " Show your steps. ")).toBe(
+      "Compute PPV.\n\nShow your steps.",
+    );
+    expect(learnerProblemText("Compute PPV.", "")).toBe("Compute PPV.");
+  });
+
+  it("creates a text-only protocol owned by the launching organization", async () => {
+    resetVerificationFlowRepository();
+    const created = await createLtiAuthoredProtocol({
+      ownerUserId: "org-admin",
+      organizationId: "org-1",
+      title: "Medical test Bayes",
+      problem: "A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?",
+      note: "Write the steps you take.",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.flow.name).toBe("Medical test Bayes");
+    expect(created.flow.organizationId).toBe("org-1");
+    expect(created.flow.ownerUserId).toBe("org-admin");
+    expect(created.flow.topic).toContain("P(disease | positive)");
+    expect(created.flow.topic).toContain("Write the steps you take.");
+    expect(created.flow.publicToken).toBeTruthy();
+    expect(created.flow.enforcedChannels).toEqual(OPTIONAL_FLOW_ENFORCED_CHANNELS);
+    expect(created.flow.canvasCapture.enabled).toBe(false);
+    expect(created.flow.artifacts).toEqual([]);
+  });
+});
+
+describe("lti deep link picker", () => {
+  it("renders a create-problem form and existing protocol list", () => {
+    const html = renderToStaticMarkup(createElement(LtiDeepLinkPicker));
+    expect(html).toContain("Uncertain Systems");
+    expect(html).toContain("data-lti-deep-link-create-problem");
+    expect(html).toContain("value=\"create_protocol\"");
+    expect(html).toContain("name=\"problem\"");
+    expect(html).toContain("Note for learners");
+    expect(html).toContain("data-lti-deep-link-protocols");
+    expect(html).not.toMatch(/openlesson/i);
+    expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
   });
 });
 

@@ -1,0 +1,105 @@
+/* LTI iframe shells: LMS theme hint on [data-lti-theme], else prefers-color-scheme. */
+
+[data-lti-shell] {
+  min-height: 100vh;
+  background: var(--lti-bg);
+  color: var(--lti-fg);
+  --lti-bg: #0b0b0b;
+  --lti-fg: #fafafa;
+  --lti-muted: #a3a3a3;
+  --lti-subtle: #737373;
+  --lti-panel: #111111;
+  --lti-border: rgba(255, 255, 255, 0.4);
+  --lti-input-bg: #000000;
+  --lti-danger: #fca5a5;
+  --lti-btn-bg: #ffffff;
+  --lti-btn-fg: #000000;
+  --lti-tick: rgba(255, 255, 255, 0.9);
+  color-scheme: dark;
+}
+
+[data-lti-shell] .console-copy {
+  background-color: var(--lti-panel);
+  --console-frame: var(--lti-border);
+  box-shadow:
+    inset 7px 7px 0 -6px var(--lti-tick),
+    inset -7px 7px 0 -6px var(--lti-tick),
+    inset 7px -7px 0 -6px var(--lti-tick),
+    inset -7px -7px 0 -6px var(--lti-tick);
+}
+
+[data-lti-shell] .lti-field {
+  border: 1px solid var(--lti-border);
+  background: var(--lti-input-bg);
+  color: var(--lti-fg);
+}
+
+[data-lti-shell] .lti-field::placeholder {
+  color: var(--lti-subtle);
+}
+
+[data-lti-shell] .lti-field:focus {
+  border-color: var(--lti-fg);
+  outline: none;
+}
+
+[data-lti-shell] .lti-btn {
+  background: var(--lti-btn-bg);
+  color: var(--lti-btn-fg);
+}
+
+html:has([data-lti-shell][data-lti-theme="light"]) {
+  --background: #f4f4f5;
+  --foreground: #18181b;
+  --console-panel-bg: #ffffff;
+  color-scheme: light;
+}
+
+html:has([data-lti-shell][data-lti-theme="dark"]) {
+  color-scheme: dark;
+}
+
+[data-lti-shell][data-lti-theme="light"] {
+  --background: #f4f4f5;
+  --foreground: #18181b;
+  --console-panel-bg: #ffffff;
+  --lti-bg: #f4f4f5;
+  --lti-fg: #18181b;
+  --lti-muted: #52525b;
+  --lti-subtle: #71717a;
+  --lti-panel: #ffffff;
+  --lti-border: rgba(24, 24, 27, 0.28);
+  --lti-input-bg: #ffffff;
+  --lti-danger: #b91c1c;
+  --lti-btn-bg: #18181b;
+  --lti-btn-fg: #fafafa;
+  --lti-tick: rgba(24, 24, 27, 0.45);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  html:has([data-lti-shell]:not([data-lti-theme="dark"])) {
+    --background: #f4f4f5;
+    --foreground: #18181b;
+    --console-panel-bg: #ffffff;
+    color-scheme: light;
+  }
+
+  [data-lti-shell]:not([data-lti-theme="dark"]) {
+    --background: #f4f4f5;
+    --foreground: #18181b;
+    --console-panel-bg: #ffffff;
+    --lti-bg: #f4f4f5;
+    --lti-fg: #18181b;
+    --lti-muted: #52525b;
+    --lti-subtle: #71717a;
+    --lti-panel: #ffffff;
+    --lti-border: rgba(24, 24, 27, 0.28);
+    --lti-input-bg: #ffffff;
+    --lti-danger: #b91c1c;
+    --lti-btn-bg: #18181b;
+    --lti-btn-fg: #fafafa;
+    --lti-tick: rgba(24, 24, 27, 0.45);
+    color-scheme: light;
+  }
+}

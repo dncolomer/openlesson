@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAppOrigin } from "@/lib/app-url";
 import { jsonError } from "@/lib/api-error-envelope";
+import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
 import { deepLinkContentItem, deepLinkReturnForm, signDeepLinkingResponse } from "@/lib/lti/deep-link";
 import { importLtiPrivateKey } from "@/lib/lti/keys";
 import { readLtiFormBody } from "@/lib/lti/form-body";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
-import { getOrCreateToolKeys } from "@/lib/lti/store";
+import { getOrCreateToolKeys, organizationAdminUserId } from "@/lib/lti/store";
 import type { LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
 
 export const runtime = "nodejs";
@@ -43,7 +44,33 @@ export async function POST(req: NextRequest) {
       return jsonError(400, "Deep Linking return URL is missing");
     }
     const body = await readLtiFormBody(req);
-    const item = catalogItemFromBody(body);
+    let item = catalogItemFromBody(body);
+    if (!item && String(body.type || "").trim() === "create_protocol") {
+      const ownerUserId = await organizationAdminUserId(session.organizationId);
+      if (!ownerUserId) return jsonError(400, "Organization has no owner");
+      const created = await createLtiAuthoredProtocol({
+        ownerUserId,
+        organizationId: session.organizationId,
+        title: String(body.name || "").trim(),
+        problem: String(body.problem || "").trim(),
+        note: String(body.note || "").trim(),
+      });
+      if (!created.ok) {
+        const message =
+          created.reason === "name_required"
+            ? "Title is required"
+            : created.reason === "challenge_required"
+              ? "Problem is required"
+              : "Could not create the problem";
+        return jsonError(400, message);
+      }
+      item = {
+        type: "protocol",
+        id: created.flow.id,
+        name: created.flow.name,
+        publicToken: created.flow.publicToken,
+      };
+    }
     if (!item) return jsonError(400, "Select a protocol or knowledge region");
     const keys = await getOrCreateToolKeys();
     const key = keys[0];

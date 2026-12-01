@@ -32,6 +32,10 @@ describe("lti surfaces", () => {
       "ltiRosterNamesForIdentities",
     );
     expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain("rosterNames");
+    expect(read("app/lti/deep-link/page.tsx")).toContain("readLtiLaunchSession");
+    expect(read("app/api/lti/deep-link/route.ts")).toContain("create_protocol");
+    expect(read("app/api/lti/deep-link/route.ts")).toContain("createLtiAuthoredProtocol");
+    expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
   });
 
   it("round-trips the launch cookie and memory platform store", async () => {

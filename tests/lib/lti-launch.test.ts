@@ -8,6 +8,7 @@ import {
   LTI_MESSAGE_RESOURCE_LINK,
   LTI_MESSAGE_TYPE_CLAIM,
   LTI_RESOURCE_LINK_CLAIM,
+  LTI_ROLE_ADMINISTRATOR,
   LTI_ROLE_LEARNER,
   LTI_ROLES_CLAIM,
   LTI_TARGET_LINK_URI_CLAIM,
@@ -71,6 +72,24 @@ describe("verifyLtiIdToken", () => {
     expect(result.launch.identity).toBe("lti:https://school.brightspace.com:user-9");
     expect(result.launch.target).toEqual({ kind: "flow", flowToken: "flow-tok" });
     expect(result.launch.ags?.lineitems).toContain("lineitems");
+    expect(result.launch.instructor).toBe(false);
+  });
+
+  it("treats administrator roles as course staff", async () => {
+    const { jwt, jwks } = await platformJwt({
+      claims: { [LTI_ROLES_CLAIM]: [LTI_ROLE_ADMINISTRATOR] },
+    });
+    const result = await verifyLtiIdToken({
+      idToken: jwt,
+      jwks,
+      issuer: "https://school.brightspace.com",
+      clientId: "cid",
+      nonce: "nonce-1",
+      deploymentIds: ["dep-1"],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.launch.instructor).toBe(true);
   });
 
   it("rejects expired, wrong audience, wrong issuer, and replayed nonce", async () => {

@@ -217,7 +217,7 @@ describe("knowledge verification protocols only", () => {
     expect(ltiSim).not.toContain("flows: listed");
     const catalog = read("app/api/lti/catalog/route.ts");
     expect(catalog).toContain("protocols,");
-    expect(catalog).toContain('type: "protocol"');
+    expect(read("lib/lti/catalog.ts")).toContain('type: "protocol"');
     expect(catalog).not.toContain("flows:");
     const launch = read("app/lti/launch/route.ts");
     expect(launch).toContain("protocolPublicPathForSession");

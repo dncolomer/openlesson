@@ -103,3 +103,49 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
     color-scheme: light;
   }
 }
+
+/*
+ * Pre-session start screen (language + Start Session) inside an LMS iframe.
+ * Resolution matches the other LTI screens: LMS hint on [data-lti-theme], else prefers-color-scheme.
+ * Dark stays the default; only light overrides are listed. Scoped to the start screen so the
+ * session itself is not recoloured.
+ */
+[data-lti-start][data-lti-theme="light"] {
+  color-scheme: light;
+}
+
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-session-start-shell] { background: #f4f4f5; border-color: rgba(24, 24, 27, 0.28); color: #18181b; color-scheme: light; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-session-console-scan] { display: none; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-session-console-mark] { border-color: rgba(24, 24, 27, 0.45); }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-console-frame-label] { color: rgba(24, 24, 27, 0.55); }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-tap-briefing-config] h2 { color: #18181b; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-tap-briefing-config] p { color: #52525b; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-tap-briefing-config] p.font-mono { color: #71717a; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-ile-session-settings] [class~="lg:border-r"] { border-color: rgba(24, 24, 27, 0.2); }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-ile-confirm-settings-footer] { border-color: rgba(24, 24, 27, 0.2); }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-thought-variant="toggleOn"] { background: #18181b; border-color: #18181b; color: #fafafa; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-thought-variant="toggleOff"] { background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #52525b; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-thought-variant="toggleOff"]:hover:not(:disabled) { border-color: #18181b; color: #18181b; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-ile-confirm-settings] { background: #18181b; color: #fafafa; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-ile-confirm-settings]:hover:not(:disabled) { background: #27272a; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-ile-confirm-settings]:disabled { background: #d4d4d8; color: #71717a; }
+[data-lti-start][data-lti-theme="light"] [data-product-flow-setup] [data-session-back-to-workspace] { background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #18181b; }
+
+@media (prefers-color-scheme: light) {
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-session-start-shell] { background: #f4f4f5; border-color: rgba(24, 24, 27, 0.28); color: #18181b; color-scheme: light; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-session-console-scan] { display: none; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-session-console-mark] { border-color: rgba(24, 24, 27, 0.45); }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-console-frame-label] { color: rgba(24, 24, 27, 0.55); }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-tap-briefing-config] h2 { color: #18181b; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-tap-briefing-config] p { color: #52525b; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-tap-briefing-config] p.font-mono { color: #71717a; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-ile-session-settings] [class~="lg:border-r"] { border-color: rgba(24, 24, 27, 0.2); }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-ile-confirm-settings-footer] { border-color: rgba(24, 24, 27, 0.2); }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-thought-variant="toggleOn"] { background: #18181b; border-color: #18181b; color: #fafafa; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-thought-variant="toggleOff"] { background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #52525b; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-thought-variant="toggleOff"]:hover:not(:disabled) { border-color: #18181b; color: #18181b; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-ile-confirm-settings] { background: #18181b; color: #fafafa; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-ile-confirm-settings]:hover:not(:disabled) { background: #27272a; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-ile-confirm-settings]:disabled { background: #d4d4d8; color: #71717a; }
+  [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-session-back-to-workspace] { background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #18181b; }
+}

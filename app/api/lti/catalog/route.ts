@@ -1,35 +1,20 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { catalogProtocolsForOrganization } from "@/lib/lti/catalog";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId, organizationMemberIds } from "@/lib/lti/store";
+import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { listVerificationFlowsForOwnerUserId } from "@/lib/protocols/verification-flow-repository";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
-async function protocolsForOwners(ownerIds: readonly string[]) {
-  const items: Array<{
-    type: "protocol";
-    id: string;
-    name: string;
-    challenge: string;
-    publicToken: string;
-  }> = [];
+async function protocolsForOwners(ownerIds: readonly string[], organizationId: string) {
+  const collected: VerificationFlow[] = [];
   for (const ownerId of ownerIds) {
-    const verify = await listVerificationFlowsForOwnerUserId(ownerId);
-    for (const flow of verify) {
-      if (flow.publicToken) {
-        items.push({
-          type: "protocol",
-          id: flow.id,
-          name: flow.name,
-          challenge: flow.topic,
-          publicToken: flow.publicToken,
-        });
-      }
-    }
+    collected.push(...(await listVerificationFlowsForOwnerUserId(ownerId)));
   }
-  return items;
+  return catalogProtocolsForOrganization(collected, organizationId);
 }
 
 export async function GET() {
@@ -39,7 +24,7 @@ export async function GET() {
     const members = await organizationMemberIds(session.organizationId);
     const adminId = await organizationAdminUserId(session.organizationId);
     const ownerIds = members.length ? members : adminId ? [adminId] : [];
-    const protocols = await protocolsForOwners(ownerIds);
+    const protocols = await protocolsForOwners(ownerIds, session.organizationId);
     const { data: regions } = ownerIds.length
       ? await createAdminClient()
           .from("knowledge_regions")

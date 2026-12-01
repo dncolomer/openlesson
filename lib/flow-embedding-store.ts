@@ -255,9 +255,20 @@ export async function persistCompletedFlowEmbedding(
       stored.owner_user_id &&
       stored.run_id
     ) {
-      const patch: TableInsert<"session_embeddings"> = { ...row };
-      delete patch.id;
-      delete patch.created_at;
+      const patch = {
+        owner_user_id: row.owner_user_id,
+        flow_kind: row.flow_kind,
+        flow_id: row.flow_id,
+        run_id: row.run_id,
+        identity: row.identity,
+        source: row.source,
+        link_label: row.link_label,
+        embedding_model_id: row.embedding_model_id,
+        dim: row.dim,
+        vector: row.vector,
+        channel_vectors: row.channel_vectors,
+        raw: row.raw,
+      };
       const { data: updated, error: updateError } = await supabase
         .from("session_embeddings")
         .update(patch)

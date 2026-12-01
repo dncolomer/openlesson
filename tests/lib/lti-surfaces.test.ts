@@ -36,6 +36,9 @@ describe("lti surfaces", () => {
     expect(read("app/api/lti/deep-link/route.ts")).toContain("create_protocol");
     expect(read("app/api/lti/deep-link/route.ts")).toContain("createLtiAuthoredProtocol");
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
+    expect(read("app/lti/layout.tsx")).toContain("LtiThemeShell");
+    expect(read("app/lti-theme.css")).toContain("prefers-color-scheme");
+    expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
   });
 
   it("round-trips the launch cookie and memory platform store", async () => {
@@ -55,10 +58,12 @@ describe("lti surfaces", () => {
       resourceLinkId: "rl",
       flowToken: "tok",
       flowKind: "verification",
+      theme: "light",
     });
     const session = await decodeLaunchCookie(token);
     expect(session?.identity).toBe("lti:https://school.brightspace.com:user-9");
     expect(session?.flowToken).toBe("tok");
+    expect(session?.theme).toBe("light");
 
     resetLtiStore("memory");
     await upsertLtiPlatform({

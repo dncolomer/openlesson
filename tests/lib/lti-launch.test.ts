@@ -5,6 +5,7 @@ import {
   LTI_CONTEXT_CLAIM,
   LTI_CUSTOM_CLAIM,
   LTI_DEPLOYMENT_ID_CLAIM,
+  LTI_LAUNCH_PRESENTATION_CLAIM,
   LTI_MESSAGE_RESOURCE_LINK,
   LTI_MESSAGE_TYPE_CLAIM,
   LTI_RESOURCE_LINK_CLAIM,
@@ -73,6 +74,27 @@ describe("verifyLtiIdToken", () => {
     expect(result.launch.target).toEqual({ kind: "flow", flowToken: "flow-tok" });
     expect(result.launch.ags?.lineitems).toContain("lineitems");
     expect(result.launch.instructor).toBe(false);
+    expect(result.launch.theme).toBeNull();
+  });
+
+  it("reads theme from custom claims, not document_target", async () => {
+    const { jwt, jwks } = await platformJwt({
+      claims: {
+        [LTI_CUSTOM_CLAIM]: { flow_token: "flow-tok", theme: "light" },
+        [LTI_LAUNCH_PRESENTATION_CLAIM]: { document_target: "iframe", theme: "dark" },
+      },
+    });
+    const result = await verifyLtiIdToken({
+      idToken: jwt,
+      jwks,
+      issuer: "https://school.brightspace.com",
+      clientId: "cid",
+      nonce: "nonce-1",
+      deploymentIds: ["dep-1"],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.launch.theme).toBe("light");
   });
 
   it("treats administrator roles as course staff", async () => {

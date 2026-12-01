@@ -23,6 +23,8 @@ import {
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
+import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
+import type { LtiColorScheme } from "@/lib/lti/theme";
 import { parseSessionSidebarStyle, type SessionSidebarStyle } from "@/lib/session-sidebar-style";
 import { SessionSidebarStyleOverride } from "@/lib/use-session-sidebar-style";
 
@@ -31,9 +33,13 @@ type Phase = "identity" | "claiming" | "pick" | "empty";
 export function VerificationFlowRunner({
   token,
   prepopulatedIdentity = "",
+  lti = false,
+  ltiTheme = null,
 }: {
   token: string;
   prepopulatedIdentity?: string;
+  lti?: boolean;
+  ltiTheme?: LtiColorScheme | null;
 }) {
   const [phase, setPhase] = useState<Phase>(prepopulatedIdentity ? "claiming" : "identity");
   const [identity, setIdentity] = useState("");
@@ -197,49 +203,59 @@ export function VerificationFlowRunner({
   }
 
   if (phase === "empty") {
-    return (
-      <main className="min-h-screen bg-[#0b0b0b] text-white" data-verification-public-entry>
+    const empty = (
+      <main className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"} data-verification-public-entry>
         <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6" data-verification-empty-pool>
           <h1 className="font-serif text-2xl">No starting question</h1>
-          <p className="mt-2 text-sm text-neutral-400">
+          <p className={lti ? "mt-2 text-sm text-[var(--lti-muted)]" : "mt-2 text-sm text-neutral-400"}>
             This verification flow has an empty question pool, so it does not offer generated topics.
           </p>
         </section>
       </main>
     );
+    return lti ? <LtiThemeShell theme={ltiTheme}>{empty}</LtiThemeShell> : empty;
   }
 
   if (prepopulatedIdentity || phase === "claiming") {
-    return (
+    const starting = (
       <main
-        className="min-h-screen bg-[#0b0b0b] text-white"
+        className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"}
         data-verification-public-entry=""
         data-verification-identity-prepopulated=""
       >
         <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
+          <p
+            className={
+              lti
+                ? "font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]"
+                : "font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400"
+            }
+          >
             {PROTOCOL_LABEL}
           </p>
           <h1 className="font-serif text-2xl">Starting</h1>
           {error ? (
-            <p className="text-sm text-red-300">{error}</p>
+            <p className={lti ? "text-sm text-[var(--lti-danger)]" : "text-sm text-red-300"}>{error}</p>
           ) : (
-            <p className="text-sm text-neutral-400">
+            <p className={lti ? "text-sm text-[var(--lti-muted)]" : "text-sm text-neutral-400"}>
               Opening this protocol as {prepopulatedIdentity || identity}.
             </p>
           )}
         </section>
       </main>
     );
+    return lti ? <LtiThemeShell theme={ltiTheme}>{starting}</LtiThemeShell> : starting;
   }
 
-  return (
+  const identityForm = (
     <ProductFlowIdentityForm
       identity={identity}
       onIdentityChange={setIdentity}
       error={error}
       busy={busy}
       onSubmit={(event) => void claim(event)}
+      lti={lti}
     />
   );
+  return lti ? <LtiThemeShell theme={ltiTheme}>{identityForm}</LtiThemeShell> : identityForm;
 }

@@ -5,6 +5,7 @@ import {
   LTI_CUSTOM_CLAIM,
   LTI_DEPLOYMENT_ID_CLAIM,
   LTI_DL_SETTINGS_CLAIM,
+  LTI_LAUNCH_PRESENTATION_CLAIM,
   LTI_MESSAGE_TYPE_CLAIM,
   LTI_NRPS_CLAIM,
   LTI_RESOURCE_LINK_CLAIM,
@@ -30,6 +31,7 @@ import {
 import { ltiDisplayName, ltiParticipantIdentity } from "@/lib/lti/identity";
 import { oidcStateIsFresh, type LtiOidcState } from "@/lib/lti/oidc";
 import { ltiResourceTarget, type LtiResourceTarget } from "@/lib/lti/resource-link";
+import { resolveLtiLaunchTheme, type LtiColorScheme } from "@/lib/lti/theme";
 
 export type LtiVerifiedLaunch = {
   iss: string;
@@ -51,6 +53,8 @@ export type LtiVerifiedLaunch = {
   ags: LtiAgsEndpoint | null;
   nrps: LtiNrpsEndpoint | null;
   deepLinking: LtiDeepLinkingSettings | null;
+  launchPresentation: unknown;
+  theme: LtiColorScheme | null;
   payload: JWTPayload;
 };
 
@@ -108,6 +112,7 @@ export async function verifyLtiIdToken(
   const roles = stringArrayClaim(payload[LTI_ROLES_CLAIM]);
   const custom = parseCustomClaim(payload[LTI_CUSTOM_CLAIM]);
   const targetLinkUri = textClaim(payload[LTI_TARGET_LINK_URI_CLAIM]);
+  const launchPresentation = payload[LTI_LAUNCH_PRESENTATION_CLAIM];
   return {
     ok: true,
     launch: {
@@ -130,6 +135,11 @@ export async function verifyLtiIdToken(
       ags: parseAgsEndpoint(payload[LTI_AGS_CLAIM]),
       nrps: parseNrpsEndpoint(payload[LTI_NRPS_CLAIM]),
       deepLinking: parseDeepLinkingSettings(payload[LTI_DL_SETTINGS_CLAIM]),
+      launchPresentation,
+      theme: resolveLtiLaunchTheme({
+        custom,
+        launchPresentation,
+      }),
       payload,
     },
   };

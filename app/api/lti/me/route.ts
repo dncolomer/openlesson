@@ -16,5 +16,6 @@ export async function GET() {
     regionId: session.regionId || null,
     action: session.action || null,
     contextId: session.contextId,
+    theme: session.theme || null,
   });
 }

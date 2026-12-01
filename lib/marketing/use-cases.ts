@@ -33,11 +33,11 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Three short walkthroughs, about five minutes each. University courses, technical hiring, and AI tutors.",
+    "Four short walkthroughs, about five minutes each. University courses, technical hiring, AI tutors, and understanding AI use.",
     "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "Three walkthroughs.",
+  directoryTitle: "Four walkthroughs.",
   directoryLead: "Watch a demo, then read how it fits.",
   closeEyebrow: "NEXT STEP",
   closeTitle: "Try it on one problem from your course, interview loop, or tutor",
@@ -142,6 +142,37 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       {
         label: "How it fits",
         body: "It embeds directly into your existing AI tutor or learning app instead of replacing it. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
+  },
+  {
+    id: "ai-use",
+    eyebrow: "AI USE",
+    directoryLabel: "AI use",
+    hint: "5 min demo",
+    title: "How Close Is This Process to a Pure AI Run?",
+    summary:
+      "For institutions that want context on how someone worked, not just a yes-or-no AI detection result.",
+    videoId: "PW8Rf_essC8",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/PW8Rf_essC8",
+    videoWatchUrl: "https://youtu.be/PW8Rf_essC8",
+    videoTitle: "Uncertain Systems AI use demo",
+    details: [
+      {
+        label: "The problem",
+        body: "AI use is not the same as breaking the rules, and a yes-or-no detector says little about how someone actually worked through a problem. Different institutions have different policies, and a binary result does not help them apply their own standards.",
+      },
+      {
+        label: "What the learner does",
+        body: "The learner works through a problem in Uncertain Systems, writing, drawing, and talking through their reasoning step by step on the shared canvas.",
+      },
+      {
+        label: "What the team sees",
+        body: "See a learner's working process next to simulated pure AI runs inside the same knowledge region. The comparison shows how close or different the process was, so each institution can decide what matters under its own policy.",
+      },
+      {
+        label: "How it fits",
+        body: "It sits alongside your existing assessment or review flow instead of replacing it. Uncertain Systems is open source and can run on your own stack.",
       },
     ],
   },

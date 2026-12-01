@@ -49,6 +49,7 @@ import {
   normalize,
   advanceTapLiveClockPause,
   tapLiveClockRemainingSeconds,
+  tapLiveClockShouldEndSession,
 } from "@/lib/verify-session/verify-session-client-helpers";
 import {
   tapTracePayload,
@@ -283,6 +284,7 @@ export function TapScoreClient({
   const xaiReplyWaitRef = useRef(false);
   const imDoneBusyRef = useRef(false);
   const endAndScoreRef = useRef<(options?: { impure?: boolean }) => void>(() => {});
+  const flushPendingPowRef = useRef<() => Promise<void>>(async () => {});
   const autoStashInFlightRef = useRef(false);
   const contextStashInFlightRef = useRef(false);
   const lastSpeechActivityAtRef = useRef(Date.now());
@@ -772,6 +774,7 @@ export function TapScoreClient({
     autoStashInFlightRef, tapThoughtSpeech, logTapTrace, bumpUserActivity,
     resetIdleTracking, resetSpeechTracking,
     flushSpeechSegment, flushFinalBuffer, clearTranscriptionDisplay,
+    flushPendingPow: () => flushPendingPowRef.current(),
     workCanvasSceneRef,
     apply: applyTapSession,
     kind,
@@ -823,14 +826,15 @@ export function TapScoreClient({
       const waiting = isSendingRef.current || xaiReplyWaitRef.current;
       syncLiveClock(waiting, now);
       if (
-        tapLiveClockRemainingSeconds({
-          nowMs: now,
-          startedAtMs: startedAt,
-          durationSeconds: liveMinutes * 60,
-          pausedMs: pausedMsRef.current,
-          pauseStartedAtMs: pauseStartedAtRef.current,
-        }) <= 0 &&
-        pauseStartedAtRef.current == null
+        tapLiveClockShouldEndSession(
+          tapLiveClockRemainingSeconds({
+            nowMs: now,
+            startedAtMs: startedAt,
+            durationSeconds: liveMinutes * 60,
+            pausedMs: pausedMsRef.current,
+            pauseStartedAtMs: pauseStartedAtRef.current,
+          }),
+        )
       ) {
         endAndScoreRef.current();
       }
@@ -840,6 +844,15 @@ export function TapScoreClient({
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
   }, [phase, startedAt, liveMinutes, syncLiveClock]);
+
+  useEffect(() => {
+    if (phase !== "live") return;
+    const onPageHide = () => {
+      endAndScoreRef.current();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, [phase]);
 
   function beginEditTranscription() {
     const text = tapHookFormingText(tapThoughtSpeech);
@@ -959,6 +972,7 @@ export function TapScoreClient({
       tapSessionId={tapSessionId}
       entryQueryParams={entryQueryParamsRef.current}
       workCanvasSceneRef={workCanvasSceneRef}
+      flushPendingPowRef={flushPendingPowRef}
       sendCanvasAsk={sendCanvasAsk}
       onLearnerWaitChange={onLearnerWaitChange}
       onImDoneBusyChange={onImDoneBusyChange}

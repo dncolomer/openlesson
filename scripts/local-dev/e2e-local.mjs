@@ -303,23 +303,22 @@ async function main() {
       return `branch-model=200 policy-infer=200`;
     });
 
-    // 6. Canvas/speech/idle/trace PoW uploads
-    await assertStep("6. Canvas/speech/idle/trace PoW uploads persist 5 PG16 rows", async () => {
+    // 6. Canvas/speech/idle PoW uploads (thought-trace route was removed)
+    await assertStep("6. Canvas/speech/idle PoW uploads persist 4 PG16 rows", async () => {
       const common = { sessionId: claimedSessionId, tapSessionId: claimedSessionId, privateToken: claimedPrivateToken };
       const reqs = [
         [`${BASE}/api/verify/session/canvas`, { ...common, tool_name: "canvas", tool_action: "canvas_draw", payload: JSON.stringify({ elements: [{ id: "el-1", type: "text", text: "theta" }] }) }],
         [`${BASE}/api/verify/session/speech`, { ...common, event: "start", timestampMs: Date.now() - 2000 }],
         [`${BASE}/api/verify/session/speech`, { ...common, event: "stop", segmentDurationMs: 2000, transcriptSnapshot: "alpha < 2/L" }],
         [`${BASE}/api/verify/session/idle`, { ...common, idleDurationMs: 6500, lastActivityType: "speech" }],
-        [`${BASE}/api/verify/session/trace`, { ...common, traceType: "system2", action: "send", thoughtId: "t-1", text: "0 < alpha < 2/L" }],
       ];
       for (const [u, b] of reqs) {
         const r = await jsonFetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
         if (r.status !== 201 || r.json?.interruption !== null) throw new Error(`${u} -> ${r.status}`);
       }
       const rows = await pool.query(`SELECT id FROM public.proof_of_work WHERE session_id = $1`, [claimedSessionId]);
-      if (rows.rows.length !== 5) throw new Error(`Expected 5 PoW rows, got ${rows.rows.length}`);
-      return `5/5 PG16 rows persisted`;
+      if (rows.rows.length !== 4) throw new Error(`Expected 4 PoW rows, got ${rows.rows.length}`);
+      return `4/4 PG16 rows persisted`;
     });
 
     // 7. Embeddings persistence + idempotency

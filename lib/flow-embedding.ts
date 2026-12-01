@@ -195,6 +195,39 @@ export function powRowsForCanvasEmbedding(
   return (rows ?? []).filter((row) => !isSpeechEmbeddingPowRow(row));
 }
 
+/** Public /v/[token] completion: prompt + stored canvas catalog + live policy walk. */
+export function buildPublicVerificationEmbeddingPow(input: {
+  source: "runner" | "skill";
+  prompt: string;
+  sequence?: readonly string[] | null;
+  storedPow?: readonly FlowPowRow[] | null;
+}): FlowPowRow[] {
+  const stored = (input.storedPow ?? []).filter((row) => {
+    const name = textOf(row.tool_name).toLowerCase();
+    return name !== "session_policy" && name !== "runner" && name !== "skill";
+  });
+  const lastStoredTs = stored.reduce(
+    (max, row) => Math.max(max, Number(row.timestamp_ms) || 0),
+    1,
+  );
+  const sequence = (input.sequence ?? []).filter((action) => String(action || "").trim());
+  return [
+    {
+      type: input.source === "runner" ? "speech" : "tool",
+      tool_name: input.source,
+      timestamp_ms: 1,
+      payload: input.prompt,
+    },
+    ...stored,
+    ...sequence.map((action, index) => ({
+      type: "tool" as const,
+      tool_name: "session_policy",
+      tool_action: action,
+      timestamp_ms: lastStoredTs + index + 1,
+    })),
+  ];
+}
+
 export function buildFlowEmbeddingRaw(input: {
   flowKind: FlowKind | string;
   model?: SessionBranchModel | null;

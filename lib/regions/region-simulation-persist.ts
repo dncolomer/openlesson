@@ -10,6 +10,7 @@ import { isUuid } from "@/lib/domain/types";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import { insertWorkspaceProofOfWorkRow } from "@/lib/pow-api/proof-of-work";
+import { flowPowFromWorkspaceRow } from "@/lib/regions/knowledge-region-view";
 import { REGION_SIMULATION_SOURCE } from "@/lib/regions/region-simulation";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { FlowKind } from "@/lib/flow-embedding";
@@ -26,6 +27,26 @@ export function applyProofOfWorkRunIdFilter<T>(query: T, runId: string): T {
     return next.or(`session_id.eq.${id},metadata->>tap_session_id.eq.${id}`);
   }
   return next.contains("metadata", { tap_session_id: id });
+}
+
+const EMBEDDING_POW_SELECT =
+  "proof_of_work_type, tool_name, tool_action, timestamp_ms, metadata, file_name, session_id, xai_file_id, mime_type, file_size";
+
+/** Catalog rows already uploaded for a public verification run, ready to pack into Path raw. */
+export async function listProofOfWorkForRun(runId: string): Promise<FlowPowRow[]> {
+  if (!supabaseConfigured()) return [];
+  const id = String(runId || "").trim();
+  if (!id) return [];
+  const supabase = createAdminClient();
+  let query = supabase
+    .from("proof_of_work")
+    .select(EMBEDDING_POW_SELECT)
+    .order("timestamp_ms", { ascending: true })
+    .limit(400);
+  query = applyProofOfWorkRunIdFilter(query, id);
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data.map((row) => flowPowFromWorkspaceRow(row as Record<string, unknown>));
 }
 
 const supabaseConfigured = isSupabaseAdminConfigured;

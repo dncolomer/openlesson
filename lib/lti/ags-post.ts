@@ -1,6 +1,7 @@
 import {
   agsLineItemsUrl,
   agsScoresForUnsys,
+  agsScoresUrl,
   buildUnsysLineItems,
   lineItemByTag,
 } from "@/lib/lti/ags";
@@ -40,7 +41,13 @@ export async function postLtiUnsysGrades(input: {
     "Content-Type": "application/vnd.ims.lis.v2.lineitem+json",
     Accept: "application/vnd.ims.lis.v2.lineitemcontainer+json",
   };
-  const listed = await jsonFetch(lineitems, { headers: { Authorization: `Bearer ${access}` } });
+  // The container media type is required on GET: platforms such as Moodle answer 400 to `Accept: */*`.
+  const listed = await jsonFetch(lineitems, {
+    headers: {
+      Authorization: `Bearer ${access}`,
+      Accept: "application/vnd.ims.lis.v2.lineitemcontainer+json",
+    },
+  });
   const existing = Array.isArray(listed)
     ? listed
     : Array.isArray((listed as { lineItems?: unknown }).lineItems)
@@ -72,7 +79,7 @@ export async function postLtiUnsysGrades(input: {
   for (const score of scores) {
     const line = resolved.find((item) => item.tag === score.tag);
     if (!line) continue;
-    const scoreUrl = line.id.replace(/\/*$/, "") + "/scores";
+    const scoreUrl = agsScoresUrl(line.id);
     await fetch(scoreUrl, {
       method: "POST",
       headers: {

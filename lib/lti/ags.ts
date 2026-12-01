@@ -136,3 +136,16 @@ export function agsTokenRequestBody(assertion: string, scopes?: string[]): URLSe
 export function agsLineItemsUrl(endpoint: LtiAgsEndpoint | null | undefined): string {
   return String(endpoint?.lineitems || "").trim();
 }
+
+/**
+ * Scores endpoint for a line item. The spec appends `/scores` to the line item
+ * URL path, before any query string (Moodle ids look like
+ * `.../lineitems/3/lineitem?type_id=1`).
+ */
+export function agsScoresUrl(lineItemId: string): string {
+  const raw = String(lineItemId || "").trim();
+  const queryAt = raw.indexOf("?");
+  const base = (queryAt === -1 ? raw : raw.slice(0, queryAt)).replace(/\/+$/, "");
+  const query = queryAt === -1 ? "" : raw.slice(queryAt);
+  return `${base}/scores${query}`;
+}

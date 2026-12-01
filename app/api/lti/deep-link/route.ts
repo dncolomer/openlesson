@@ -76,8 +76,8 @@ export async function POST(req: NextRequest) {
     const key = keys[0];
     if (!key) return jsonError(500, "Tool key is missing");
     const jwt = await signDeepLinkingResponse({
-      issuer: getAppOrigin(req),
       clientId: session.clientId,
+      platformIssuer: session.issuer,
       deploymentId: session.deploymentId,
       settings: session.deepLinking,
       contentItems: [deepLinkContentItem(getAppOrigin(req), item)],

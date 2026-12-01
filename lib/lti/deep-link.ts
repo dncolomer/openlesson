@@ -66,9 +66,16 @@ export function deepLinkContentItem(
   };
 }
 
+/**
+ * LTI 1.3 Deep Linking response: the tool signs as itself, so `iss` is the tool's
+ * client_id at the platform and `aud` is the platform issuer (IMS LTI-DL 2.0, section 4.4).
+ * Moodle rejects the response with "Consumer key is incorrect" when `iss` is not the client_id.
+ */
 export async function signDeepLinkingResponse(input: {
-  issuer: string;
+  /** Tool client_id registered at the platform (JWT `iss`). */
   clientId: string;
+  /** Platform issuer URL (JWT `aud`). */
+  platformIssuer: string;
   deploymentId: string;
   settings: LtiDeepLinkingSettings;
   contentItems: Record<string, unknown>[];
@@ -86,8 +93,8 @@ export async function signDeepLinkingResponse(input: {
       : {}),
   })
     .setProtectedHeader({ alg: "RS256", kid: input.kid, typ: "JWT" })
-    .setIssuer(input.issuer)
-    .setAudience(input.clientId)
+    .setIssuer(input.clientId)
+    .setAudience(input.platformIssuer)
     .setIssuedAt(now)
     .setExpirationTime(now + 600);
   return jwt.sign(input.privateKey);

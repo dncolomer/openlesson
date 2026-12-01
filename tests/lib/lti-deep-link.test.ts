@@ -70,8 +70,8 @@ describe("lti deep linking", () => {
   it("signs a Deep Linking response JWT", async () => {
     const key = await generateLtiToolKey("tool-1");
     const jwt = await signDeepLinkingResponse({
-      issuer: "https://uncertain.systems",
       clientId: "cid",
+      platformIssuer: "https://school.brightspace.com",
       deploymentId: "dep-1",
       settings: { deep_link_return_url: "https://school.brightspace.com/d2l/lti/dl" },
       contentItems: [
@@ -81,8 +81,8 @@ describe("lti deep linking", () => {
       kid: key.kid,
     });
     const verified = await jwtVerify(jwt, await importLtiPrivateKey(key.publicJwk), {
-      issuer: "https://uncertain.systems",
-      audience: "cid",
+      issuer: "cid",
+      audience: "https://school.brightspace.com",
     });
     expect(verified.payload["https://purl.imsglobal.org/spec/lti/claim/message_type"]).toBe(
       "LtiDeepLinkingResponse",
@@ -101,8 +101,8 @@ describe("lti deep linking", () => {
       publicToken: "bayes-tok",
     });
     const jwt = await signDeepLinkingResponse({
-      issuer: "https://uncertain.systems",
       clientId: "cid",
+      platformIssuer: "https://school.brightspace.com",
       deploymentId: "dep-1",
       settings: { deep_link_return_url: "https://moodle.example/mod/lti/contentitem_return.php" },
       contentItems: [item],
@@ -110,8 +110,8 @@ describe("lti deep linking", () => {
       kid: key.kid,
     });
     const verified = await jwtVerify(jwt, await importLtiPrivateKey(key.publicJwk), {
-      issuer: "https://uncertain.systems",
-      audience: "cid",
+      issuer: "cid",
+      audience: "https://school.brightspace.com",
     });
     const items = verified.payload[
       "https://purl.imsglobal.org/spec/lti-dl/claim/content_items"

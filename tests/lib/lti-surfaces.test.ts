@@ -38,6 +38,9 @@ describe("lti surfaces", () => {
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
     expect(read("app/lti/layout.tsx")).toContain("LtiThemeShell");
     expect(read("app/lti-theme.css")).toContain("prefers-color-scheme");
+    expect(read("app/lti-theme.css")).toContain("[data-lti-start]");
+    expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
+    expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
   });
 

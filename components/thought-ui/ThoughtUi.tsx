@@ -61,7 +61,7 @@ export function ThoughtButton({
   size?: ThoughtButtonSize;
   variant?: ThoughtButtonVariant;
 }) {
-  return <button className={thoughtButtonClasses({ size, variant, className })} {...props} />;
+  return <button data-thought-variant={variant} className={thoughtButtonClasses({ size, variant, className })} {...props} />;
 }
 
 export function ThoughtKeyHint({ children }: { children: ReactNode }) {

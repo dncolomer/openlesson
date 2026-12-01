@@ -173,7 +173,13 @@ export function VerificationFlowRunner({
 
   if (phase === "pick" && presetTopics.length > 0) {
     return (
-      <div className="h-screen min-h-0" data-verification-public-entry data-verification-tap-session>
+      <div
+        className="h-screen min-h-0"
+        data-verification-public-entry
+        data-verification-tap-session
+        {...(lti ? { "data-lti-start": "" } : {})}
+        {...(lti && ltiTheme ? { "data-lti-theme": ltiTheme } : {})}
+      >
         <SessionSidebarStyleOverride style={sidebarStyle}>
         <TapScoreClient
           presetStartingTopics={presetTopics}

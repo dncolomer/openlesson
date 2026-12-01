@@ -49,6 +49,24 @@ export function protocolPublicPathForSession(session: LtiLaunchSession): string 
   return `/v/${encodeURIComponent(token)}`;
 }
 
+export function ltiLearnerPreviewPath(token: string): string {
+  const value = String(token || "").trim();
+  return `/v/${encodeURIComponent(value)}?lti=1`;
+}
+
+export function ltiInstructorResultsPath(token: string): string {
+  const value = String(token || "").trim();
+  return `/lti/results/${encodeURIComponent(value)}`;
+}
+
+/** Resource-link landings: course staff see results; learners keep the protocol session. */
+export function ltiResourceLinkRedirectPath(session: LtiLaunchSession): string | null {
+  const token = String(session.flowToken || "").trim();
+  if (!token) return null;
+  if (session.instructor) return ltiInstructorResultsPath(token);
+  return `${protocolPublicPathForSession(session)}?lti=1`;
+}
+
 export function regionPathForSession(session: LtiLaunchSession): string | null {
   if (session.action === "create_region") return "/lti/regions/new";
   const id = String(session.regionId || "").trim();

@@ -6,6 +6,7 @@ import { readLtiFormBody } from "@/lib/lti/form-body";
 import { verifyLtiIdToken } from "@/lib/lti/launch";
 import { fetchPlatformJwks } from "@/lib/lti/platform-jwks";
 import {
+  ltiInstructorResultsPath,
   protocolPublicPathForSession,
   launchSessionFromTarget,
   regionPathForSession,
@@ -99,7 +100,10 @@ export async function POST(req: NextRequest) {
 
     const protocolPath = protocolPublicPathForSession(session);
     if (protocolPath) {
-      const response = NextResponse.redirect(new URL(`${protocolPath}?lti=1`, req.url), 302);
+      const href = session.instructor
+        ? ltiInstructorResultsPath(String(session.flowToken || "").trim())
+        : `${protocolPath}?lti=1`;
+      const response = NextResponse.redirect(new URL(href, req.url), 302);
       response.cookies.set(cookie.name, token, cookie);
       return response;
     }

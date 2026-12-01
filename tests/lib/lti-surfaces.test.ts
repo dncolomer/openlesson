@@ -42,6 +42,8 @@ describe("lti surfaces", () => {
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
+    expect(read("app/lti/launch/route.ts")).toContain("ltiInstructorResultsPath");
+    expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);
   });
 
   it("round-trips the launch cookie and memory platform store", async () => {

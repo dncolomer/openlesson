@@ -67,7 +67,7 @@ describe("Organization tab BYOK surface", () => {
 
     const envExample = read(".env.local.example");
     expect(envExample).not.toMatch(/OPENROUTER_API_KEY=/);
-    expect(envExample).toContain("OPENROUTER_JOB_MAX_USD");
+    expect(envExample).not.toContain("OPENROUTER_JOB_MAX_USD");
   });
 
   it("refuses non-admins and accepts org admins", () => {

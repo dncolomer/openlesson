@@ -3,7 +3,6 @@
  * inspect and the region-simulation setup.
  */
 
-import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/regions/region-simulation-limits";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
@@ -34,12 +33,12 @@ import {
   getOrgScopedFileContentResponse,
   organizationIdFromUser,
 } from "@/lib/organization/org-xai-files";
-import { loadOpenRouterApiKeyForOwnerUser } from "@/lib/organization/org-backend-runtime";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
   clampSamplesPerStrategy,
   EXPLORATION_STRATEGIES,
   isSimulatedEmbedding,
+  simulatedSampleCountsByStrategy,
   parseSimulationStrategies,
   parseSimulationStrategiesWithRecovered,
   protocolIdsFromRequestBody,
@@ -59,20 +58,18 @@ import {
   REGION_SIMULATION_MAX_SAMPLES_PER_AI_USE,
   REGION_SIMULATION_MIN_SAMPLES_PER_AI_USE,
 } from "@/lib/regions/region-simulation-ai-use-catalog";
-import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
 import {
   enqueueRegionSimulation,
   getRegionSimulationJob,
   jobsPublicPayload,
+  regionSimulationPlanTotal,
   tickRegionSimulationJob,
   type RegionSimulationJobRow,
   type TickResult,
 } from "@/lib/regions/region-simulation-jobs";
 import { applyProofOfWorkRunIdFilter } from "@/lib/regions/region-simulation-persist";
 import {
-  addRegionSimulationSamples,
   problemsForSimulationFlow,
-  runRegionSimulation,
   trashRegionSimulation,
 } from "@/lib/regions/region-simulation-run";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -277,7 +274,7 @@ export function presentAgentSimulationJob(
     cost_usd: typeof payload.costUsd === "number" ? payload.costUsd : job.cost_usd,
     error: payload.error ? String(payload.error) : job.error,
     plan_cursor: Number(payload.planCursor ?? job.plan_cursor) || 0,
-    plan_length: Number(payload.planLength ?? job.plan.items.length) || 0,
+    plan_length: Number(payload.planLength ?? regionSimulationPlanTotal(job.plan)) || 0,
   };
 }
 
@@ -549,10 +546,6 @@ export async function createAgentKnowledgeRegion(
   if (!parsed.name) throw new Error("name is required");
   if (!parsed.protocolIds.length) throw new Error("Select at least one protocol");
   if (!parsed.strategies.length) throw new Error("Select at least one exploration strategy");
-  if (parsed.aiUseCatalogIds.length) {
-    const openRouterKey = await loadOpenRouterApiKeyForOwnerUser(userId);
-    if (!openRouterKey) throw new Error(OPENROUTER_ORG_KEY_MISSING);
-  }
   const selectedFlows = parsed.aiUseCatalogIds.length
     ? parsed.protocolIds.slice(0, 1)
     : parsed.protocolIds;
@@ -562,50 +555,33 @@ export async function createAgentKnowledgeRegion(
     if (!flow) throw new Error("Protocol not found");
     flows.push(flow);
   }
-  if (regionSimulationJobsEnabled()) {
-    const job = await enqueueRegionSimulation({
-      ownerUserId: userId,
-      organizationId,
-      family: "exploration",
-      name: parsed.name,
-      kind: "verification",
-      flows,
-      strategies: parsed.strategies,
-      samplesPerStrategy: parsed.samplesPerStrategy,
-      includeHumanData: parsed.includeHumanData,
-      followUp: parsed.aiUseCatalogIds.length
-        ? {
-            family: "ai_use",
-            catalogIds: parsed.aiUseCatalogIds,
-            samplesPerAiUse: parsed.samplesPerAiUse,
-          }
-        : null,
-    });
-    const ticked = await tickRegionSimulationJob(job.id);
-    return {
-      kind: "job",
-      job: presentAgentSimulationJob(ticked.job, {
-        explorationJobId: job.id,
-        aiUseJobId: ticked.followUpJobId,
-        pendingAiUseCatalogIds: parsed.aiUseCatalogIds,
-      }),
-      schedule: scheduleFromTick(job.id, ticked),
-    };
-  }
-  const result = await runRegionSimulation({
+  const job = await enqueueRegionSimulation({
     ownerUserId: userId,
     organizationId,
+    family: "exploration",
     name: parsed.name,
     kind: "verification",
     flows,
     strategies: parsed.strategies,
     samplesPerStrategy: parsed.samplesPerStrategy,
     includeHumanData: parsed.includeHumanData,
+    followUp: parsed.aiUseCatalogIds.length
+      ? {
+          family: "ai_use",
+          catalogIds: parsed.aiUseCatalogIds,
+          samplesPerAiUse: parsed.samplesPerAiUse,
+        }
+      : null,
   });
+  const ticked = await tickRegionSimulationJob(job.id);
   return {
-    kind: "result",
-    knowledge_region_id: result.id,
-    persisted: result.persisted,
+    kind: "job",
+    job: presentAgentSimulationJob(ticked.job, {
+      explorationJobId: job.id,
+      aiUseJobId: ticked.followUpJobId,
+      pendingAiUseCatalogIds: parsed.aiUseCatalogIds,
+    }),
+    schedule: scheduleFromTick(job.id, ticked),
   };
 }
 
@@ -653,10 +629,6 @@ export async function simulateAgentKnowledgeRegion(
     customStrategies: body.custom_strategies ?? body.customStrategies,
     embeddings,
   });
-  if (parsed.aiUseCatalogIds.length) {
-    const openRouterKey = await loadOpenRouterApiKeyForOwnerUser(userId);
-    if (!openRouterKey) throw new Error(OPENROUTER_ORG_KEY_MISSING);
-  }
   if (!strategies.length && !parsed.aiUseCatalogIds.length) {
     throw new Error("Select at least one exploration strategy");
   }
@@ -679,43 +651,25 @@ export async function simulateAgentKnowledgeRegion(
   }
   if (!flows.length) throw new Error("Select at least one protocol");
   const name = text(row.name);
-  if (regionSimulationJobsEnabled()) {
-    if (strategies.length) {
-      const job = await enqueueRegionSimulation({
-        ownerUserId: userId,
-        organizationId,
-        family: "exploration",
-        name,
-        kind: "verification",
-        flows: parsed.aiUseCatalogIds.length ? flows.slice(0, 1) : flows,
-        strategies,
-        samplesPerStrategy: parsed.samplesPerStrategy,
-        regionId,
-        followUp: parsed.aiUseCatalogIds.length
-          ? {
-              family: "ai_use",
-              catalogIds: parsed.aiUseCatalogIds,
-              samplesPerAiUse: parsed.samplesPerAiUse,
-            }
-          : null,
-      });
-      const ticked = await tickRegionSimulationJob(job.id);
-      return {
-        kind: "job",
-        job: presentAgentSimulationJob(ticked.job),
-        schedule: scheduleFromTick(job.id, ticked),
-      };
-    }
+  if (strategies.length) {
     const job = await enqueueRegionSimulation({
       ownerUserId: userId,
       organizationId,
-      family: "ai_use",
+      family: "exploration",
       name,
       kind: "verification",
-      flows: flows.slice(0, 1),
-      catalogIds: parsed.aiUseCatalogIds,
-      samplesPerAiUse: parsed.samplesPerAiUse,
+      flows: parsed.aiUseCatalogIds.length ? flows.slice(0, 1) : flows,
+      strategies,
+      samplesPerStrategy: parsed.samplesPerStrategy,
       regionId,
+      startIndexByStrategy: simulatedSampleCountsByStrategy(embeddings, flows, strategies),
+      followUp: parsed.aiUseCatalogIds.length
+        ? {
+            family: "ai_use",
+            catalogIds: parsed.aiUseCatalogIds,
+            samplesPerAiUse: parsed.samplesPerAiUse,
+          }
+        : null,
     });
     const ticked = await tickRegionSimulationJob(job.id);
     return {
@@ -724,17 +678,23 @@ export async function simulateAgentKnowledgeRegion(
       schedule: scheduleFromTick(job.id, ticked),
     };
   }
-  if (!strategies.length) throw new Error("Select at least one exploration strategy");
-  const result = await addRegionSimulationSamples({
+  const job = await enqueueRegionSimulation({
     ownerUserId: userId,
-    regionId,
+    organizationId,
+    family: "ai_use",
     name,
     kind: "verification",
-    flows,
-    strategies,
-    samplesPerStrategy: parsed.samplesPerStrategy,
+    flows: flows.slice(0, 1),
+    catalogIds: parsed.aiUseCatalogIds,
+    samplesPerAiUse: parsed.samplesPerAiUse,
+    regionId,
   });
-  return { kind: "result", knowledge_region_id: regionId, persisted: result.persisted };
+  const ticked = await tickRegionSimulationJob(job.id);
+  return {
+    kind: "job",
+    job: presentAgentSimulationJob(ticked.job),
+    schedule: scheduleFromTick(job.id, ticked),
+  };
 }
 
 export async function updateAgentKnowledgeRegion(

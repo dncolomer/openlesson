@@ -13,7 +13,7 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
 | **Protocols** | `/v/[token]`, `/prepare/[token]`, `/preview/[token]`, `/api/v3/protocols/*`, `/api/v3/protocol-settings/*` | `lib/product-flow.ts`, `lib/protocols/*`, `lib/flow-unsys-seed.ts`, `lib/author-unsys-model.ts` |
 | **Live session & PoW** | `/v/[token]`, `/verify/session/[token]`, `/api/verification-flow/public/[token]/*`, `/api/verify/session/*`, `/api/session/proof-of-work` | `components/verify-session/*`, `lib/verify-session/*`, `lib/work-canvas/*`, `lib/pow-api/upload-proof-of-work.ts`, `lib/muse-athena.ts` |
 | **Remote embeddings** | `/api/session/embed`, `/api/verification-flow/public/[token]/results` | `lib/flow-embedding.ts`, `lib/flow-embedding-store.ts` (`FLOWCFG_EMBEDDINGS_BASE_URL/v1/embed`) |
-| **Knowledge regions & simulations** | `/api/v3/knowledge-regions/*`, `/api/cron/region-simulation-drain`, `/api/lti/*` | `lib/regions/*`, `lib/ai/openrouter.ts` |
+| **Knowledge regions & simulations** | `/api/v3/knowledge-regions/*`, `/api/cron/region-simulation-drain`, `/api/lti/*` | `lib/regions/*`, `lib/flowcfg-simulate-api.ts` |
 | **Public v3 REST + MCP + OAuth** | `/api/v3/*`, `/api/mcp`, `/api/oauth/*`, `/.well-known/oauth-*` | `lib/pow-api/auth.ts`, `lib/pow-api/scopes.ts`, `lib/pow-api/agent-tool-surface.ts`, `lib/pow-api/mcp-tools/*`, `lib/pow-api/mcp-oauth/*` |
 | **LTI 1.3 Advantage** | `/lti/*`, `/api/lti/*` | `lib/lti/*` |
 | **Organizations & hosted fees** | `/pricing`, operator CLI `scripts/provision-org.mjs` | `lib/organization/*`, `lib/embeddings/*` |
@@ -48,10 +48,10 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
    with Authorization: Bearer $CRON_SECRET every minute.
 3. Each tick acquires an atomic 65s lease via Postgres RPC:
    public.acquire_region_simulation_job_lease(p_job_id, p_lease_owner, p_lease_ms)
-4. Exploration ticks walk the virtual canvas board; AI-use ticks call OpenRouter with the
-   organization's AES-256-GCM sealed key (ORG_SECRETS_ENCRYPTION_KEY), usage.include=true,
-   Retry-After backoff on 429, and strict OPENROUTER_JOB_MAX_USD enforcement before & after each round.
-5. Completed samples persist to public.session_embeddings + public.proof_of_work and refresh
+4. The first tick starts one job on the simulation host (POST /simulate/jobs, idempotent on the
+   job id). Later ticks poll it (GET /simulate/jobs/{id}); the host runs the simulation and pays
+   for any model calls with its own key and per-job USD cap.
+5. Finished samples persist to public.session_embeddings + public.proof_of_work and refresh
    public.knowledge_regions centroids/clusters.
 ```
 

@@ -5175,7 +5175,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
 - `custom_strategies[].description` (optional, string)
 - `samples_per_strategy` (optional, integer · Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.)
 - `include_human_data` (optional, boolean · Overlay real protocol sessions on the simulated region. Alias includeHumanData.)
-- `ai_use_catalog_ids` (optional, array · AI-use catalog ids from get_knowledge_region_options (requires an org OpenRouter key). Alias aiUseCatalogIds.)
+- `ai_use_catalog_ids` (optional, array · AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds.)
 - `samples_per_ai_use` (optional, integer · Samples per AI-use model (3–12, default 6). Alias samplesPerAiUse.)
 
 **Input JSON Schema**
@@ -5255,7 +5255,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
       "items": {
         "type": "string"
       },
-      "description": "AI-use catalog ids from get_knowledge_region_options (requires an org OpenRouter key). Alias aiUseCatalogIds."
+      "description": "AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds."
     },
     "samples_per_ai_use": {
       "type": "integer",
@@ -6048,7 +6048,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 - `custom_strategies[].description` (optional, string)
 - `samples_per_strategy` (optional, integer · Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.)
 - `include_human_data` (optional, boolean · Overlay real protocol sessions on the simulated region. Alias includeHumanData.)
-- `ai_use_catalog_ids` (optional, array · AI-use catalog ids from get_knowledge_region_options (requires an org OpenRouter key). Alias aiUseCatalogIds.)
+- `ai_use_catalog_ids` (optional, array · AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds.)
 - `samples_per_ai_use` (optional, integer · Samples per AI-use model (3–12, default 6). Alias samplesPerAiUse.)
 
 **Input JSON Schema**
@@ -6127,7 +6127,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
       "items": {
         "type": "string"
       },
-      "description": "AI-use catalog ids from get_knowledge_region_options (requires an org OpenRouter key). Alias aiUseCatalogIds."
+      "description": "AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds."
     },
     "samples_per_ai_use": {
       "type": "integer",

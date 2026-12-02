@@ -1,26 +1,25 @@
 /**
- * Durable region-simulation jobs: 55s lease, one sample (exploration) or
- * one OpenRouter round (AI-use) per tick. Never sleeps.
+ * Durable region-simulation jobs. The simulation itself runs on the private
+ * simulation host as one job (POST /simulate/jobs); each tick here polls it
+ * (GET /simulate/jobs/{id}), stores the finished samples and refreshes clusters.
+ * 55s lease per tick. Never sleeps.
  */
 
 import { randomUUID } from "node:crypto";
-import type { FlowKind, FlowPowRow } from "@/lib/flow-embedding";
+import type { FlowKind } from "@/lib/flow-embedding";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
 import { productFlowEmbeddingKind, type ProductFlowKind } from "@/lib/product-flow";
 import {
   aiUseIdentityLabel,
   clampSamplesPerStrategy,
   emptySimulationProgress,
-  planRegionSimulationSamples,
+  isBuiltInExplorationStrategyId,
   simulatedIdentityLabel,
-  simulationSampleRunId,
   type ExplorationStrategy,
   type RegionSimulationProgress,
-  type RegionSimulationSamplePlan,
 } from "@/lib/regions/region-simulation";
 import {
   aiUseCatalogById,
-  aiUseSampleRunId,
   clampSamplesPerAiUse,
   parseAiUseCatalogIds,
 } from "@/lib/regions/region-simulation-ai-use-catalog";
@@ -28,38 +27,38 @@ import {
   regionSimulationAiUseEnabled,
   regionSimulationJobsEnabled,
 } from "@/lib/regions/region-simulation-flags";
-import { simulateAiUseRound, simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
+import {
+  createSimulationJob,
+  getSimulationJob,
+  type SimulationJobSample,
+  type SimulationJobStatus,
+  type SimulationJobStrategy,
+} from "@/lib/flowcfg-simulate-api";
 import { persistRegionSimulationSample } from "@/lib/regions/region-simulation-persist";
 import {
   refreshSimulationFamilyClusters,
   type RegionSimulationFlowInput,
 } from "@/lib/regions/region-simulation-run";
-import { OPENROUTER_ORG_KEY_MISSING, openRouterJobMaxUsd } from "@/lib/regions/region-simulation-limits";
-import {
-  loadOpenRouterApiKeyForOrganization,
-  loadOpenRouterApiKeyForOwnerUser,
-} from "@/lib/organization/org-backend-runtime";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
-import type { SessionBranchModel } from "@/lib/session-branch-model";
 
-/**
- * Opaque AI-use round state owned by the simulation host. Only the fields the job
- * needs are typed here; the rest is carried through unchanged between ticks.
- */
-export type AiUseCheckpoint = {
-  catalogId: string;
-  run_id: string;
-  pow: FlowPowRow[];
-  sequence: string[];
-  costUsd: number;
-  [key: string]: unknown;
+/** Pointer to the job on the simulation host, stored in the job's checkpoint column. */
+export type SimulationHostJobState = {
+  host_job_id: string | null;
+  /** Finished host samples already stored here (the next GET cursor). */
+  cursor: number;
+  /** Consecutive failed ticks; the job fails after REGION_SIM_MAX_TICK_FAILURES. */
+  failures?: number;
 };
 
 export const REGION_SIM_LEASE_MS = 65_000;
 export const REGION_SIM_TICK_MAX_DURATION = 60;
 export const REGION_SIM_CRON_JOB_CAP = 10;
 export const REGION_SIM_CRON_DEADLINE_MS = 45_000;
+/** Time budget inside one tick for storing host samples. */
+export const REGION_SIM_TICK_PERSIST_BUDGET_MS = 35_000;
+export const REGION_SIM_HOST_PAGE = 25;
+export const REGION_SIM_MAX_TICK_FAILURES = 5;
 
 export type RegionSimulationFamily = "exploration" | "ai_use";
 
@@ -81,20 +80,13 @@ export type RegionSimulationJobPlan = {
   samplesPerAiUse: number;
   organizationId?: string | null;
   followUp?: RegionSimulationFollowUp | null;
-  items: RegionSimulationJobItem[];
+  /** Existing samples per strategy, so added samples get new run ids instead of replacing. */
+  startIndexByStrategy?: Record<string, number>;
+  /** Samples this job asks the host for. */
+  total?: number;
+  /** Older rows planned their samples locally; only the count is read now. */
+  items?: unknown[];
 };
-
-export type RegionSimulationJobItem =
-  | { family: "exploration"; plan: RegionSimulationSamplePlan }
-  | {
-      family: "ai_use";
-      catalogId: string;
-      index: number;
-      flowId: string;
-      problem: string;
-      seed: string;
-      runId: string;
-    };
 
 export type RegionSimulationJobRow = {
   id: string;
@@ -106,7 +98,7 @@ export type RegionSimulationJobRow = {
   follow_up_job_id: string | null;
   plan: RegionSimulationJobPlan;
   plan_cursor: number;
-  checkpoint: AiUseCheckpoint | null;
+  checkpoint: SimulationHostJobState | null;
   lease_owner: string | null;
   lease_until: string | null;
   progress: RegionSimulationProgress[];
@@ -152,64 +144,9 @@ function flowKindFor(kind: ProductFlowKind): FlowKind {
   return productFlowEmbeddingKind(kind);
 }
 
-/** Author-seeded model when the flow has one; otherwise the host seeds a tree itself. */
-function authorReferenceModel(flow: RegionSimulationFlowInput | undefined): SessionBranchModel | null {
-  const fromSeed = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
-  return fromSeed ? { ...fromSeed, focusId: fromSeed.rootId } : null;
-}
-
-async function walkExploration(
-  plan: RegionSimulationSamplePlan,
-  strategies: readonly ExplorationStrategy[],
-  flow?: RegionSimulationFlowInput,
-) {
-  return simulateExplorationWalk({
-    plan,
-    strategies,
-    referenceModel: authorReferenceModel(flow),
-  });
-}
-
-export function buildExplorationJobItems(input: {
-  flows: readonly RegionSimulationFlowInput[];
-  strategies: readonly ExplorationStrategy[];
-  samplesPerStrategy: number;
-}): RegionSimulationJobItem[] {
-  const flowIds = input.flows.map((flow) => flow.id);
-  const problemsByFlowId: Record<string, readonly string[]> = {};
-  for (const flow of input.flows) problemsByFlowId[flow.id] = flow.problems;
-  return planRegionSimulationSamples({
-    flowIds,
-    problemsByFlowId,
-    strategyIds: input.strategies.map((row) => row.id),
-    samplesPerStrategy: clampSamplesPerStrategy(input.samplesPerStrategy),
-  }).map((plan) => ({ family: "exploration" as const, plan }));
-}
-
-export function buildAiUseJobItems(input: {
-  flow: RegionSimulationFlowInput;
-  catalogIds: readonly string[];
-  samplesPerAiUse: number;
-}): RegionSimulationJobItem[] {
-  const ids = parseAiUseCatalogIds(input.catalogIds);
-  const n = clampSamplesPerAiUse(input.samplesPerAiUse);
-  const problem = input.flow.problems[0] || input.flow.name || "Problem";
-  const items: RegionSimulationJobItem[] = [];
-  for (const catalogId of ids) {
-    for (let index = 0; index < n; index += 1) {
-      const seed = `${catalogId}:${input.flow.id}:${index}`;
-      items.push({
-        family: "ai_use",
-        catalogId,
-        index,
-        flowId: input.flow.id,
-        problem,
-        seed,
-        runId: aiUseSampleRunId({ catalogId, index, seed }),
-      });
-    }
-  }
-  return items;
+export function regionSimulationPlanTotal(plan: RegionSimulationJobPlan): number {
+  if (typeof plan.total === "number" && Number.isFinite(plan.total)) return plan.total;
+  return Array.isArray(plan.items) ? plan.items.length : 0;
 }
 
 function progressForPlan(plan: RegionSimulationJobPlan): RegionSimulationProgress[] {
@@ -231,10 +168,63 @@ function progressForPlan(plan: RegionSimulationJobPlan): RegionSimulationProgres
   }));
 }
 
-function bumpProgress(progress: RegionSimulationProgress[], strategyId: string): RegionSimulationProgress[] {
-  return progress.map((row) =>
-    row.strategyId === strategyId ? { ...row, done: Math.min(row.total, row.done + 1) } : row,
+/** Host progress wins when present; otherwise keep the planned rows. */
+function progressFromHost(
+  plan: RegionSimulationJobPlan,
+  current: RegionSimulationProgress[],
+  host: SimulationJobStatus["progress"],
+): RegionSimulationProgress[] {
+  const base = current.length ? current : progressForPlan(plan);
+  if (!host || !Array.isArray(host.groups)) return base;
+  return base.map((row) => {
+    const match = host.groups.find((group) => group.group_id === row.strategyId);
+    if (!match) return row;
+    return { ...row, done: Math.min(row.total, Math.max(row.done, Number(match.done) || 0)) };
+  });
+}
+
+function hostState(job: RegionSimulationJobRow): SimulationHostJobState {
+  const raw = job.checkpoint as Partial<SimulationHostJobState> | null;
+  const id = raw && typeof raw.host_job_id === "string" ? raw.host_job_id.trim() : "";
+  return {
+    host_job_id: id || null,
+    cursor: Math.max(0, Math.floor(Number(raw?.cursor) || 0)),
+    failures: Math.max(0, Math.floor(Number(raw?.failures) || 0)),
+  };
+}
+
+/** Built-ins go by id; custom strategies carry their prompt so the host can run them. */
+function hostStrategies(strategies: readonly ExplorationStrategy[]): SimulationJobStrategy[] {
+  return strategies.map((row) =>
+    isBuiltInExplorationStrategyId(row.id)
+      ? { id: row.id }
+      : { id: row.id, name: row.name, instructions: row.instructions },
   );
+}
+
+function hostJobRequest(job: RegionSimulationJobRow) {
+  const plan = job.plan;
+  return {
+    idempotencyKey: job.id,
+    label: plan.name,
+    flows: plan.flows.map((flow) => {
+      const seed = studentSessionModelFromAuthorSeed(flow.answersModelSeed);
+      return {
+        id: flow.id,
+        name: flow.name,
+        problems: flow.problems,
+        referenceModel: seed ? { ...seed, focusId: seed.rootId } : null,
+      };
+    }),
+    strategies: plan.family === "exploration" ? hostStrategies(plan.strategies) : [],
+    samplesPerStrategy: plan.samplesPerStrategy,
+    startIndexByStrategy: plan.startIndexByStrategy,
+    aiUse:
+      plan.family === "ai_use"
+        ? { catalogIds: plan.catalogIds, samplesPerAiUse: plan.samplesPerAiUse }
+        : null,
+    includeHumanData: plan.includeHumanData,
+  };
 }
 
 async function writeJob(job: RegionSimulationJobRow): Promise<RegionSimulationJobRow> {
@@ -285,7 +275,7 @@ function normalizeJob(row: Record<string, unknown>): RegionSimulationJobRow | nu
     follow_up_job_id: row.follow_up_job_id ? String(row.follow_up_job_id) : null,
     plan: (row.plan || {}) as RegionSimulationJobPlan,
     plan_cursor: Number(row.plan_cursor) || 0,
-    checkpoint: (row.checkpoint as AiUseCheckpoint | null) || null,
+    checkpoint: (row.checkpoint as SimulationHostJobState | null) || null,
     lease_owner: row.lease_owner ? String(row.lease_owner) : null,
     lease_until: row.lease_until ? String(row.lease_until) : null,
     progress: Array.isArray(row.progress) ? (row.progress as RegionSimulationProgress[]) : [],
@@ -389,6 +379,7 @@ export async function enqueueRegionSimulation(input: {
   samplesPerAiUse?: number;
   followUp?: RegionSimulationFollowUp | null;
   regionId?: string | null;
+  startIndexByStrategy?: Record<string, number>;
 }): Promise<RegionSimulationJobRow> {
   const ownerUserId = String(input.ownerUserId || "").trim();
   if (!ownerUserId) throw new Error("owner is required");
@@ -405,33 +396,30 @@ export async function enqueueRegionSimulation(input: {
   if (family === "ai_use" && !parseAiUseCatalogIds(input.catalogIds).length) {
     throw new Error("Select at least one AI-use model");
   }
-  const catalogIds = family === "ai_use" ? parseAiUseCatalogIds(input.catalogIds) : parseAiUseCatalogIds(input.followUp?.catalogIds);
-  const samplesPerAiUse = clampSamplesPerAiUse(input.samplesPerAiUse ?? input.followUp?.samplesPerAiUse);
-  const items =
+  const catalogIds =
     family === "ai_use"
-      ? buildAiUseJobItems({
-          flow: flows[0]!,
-          catalogIds: parseAiUseCatalogIds(input.catalogIds),
-          samplesPerAiUse,
-        })
-      : buildExplorationJobItems({
-          flows,
-          strategies,
-          samplesPerStrategy: input.samplesPerStrategy ?? 12,
-        });
+      ? parseAiUseCatalogIds(input.catalogIds)
+      : parseAiUseCatalogIds(input.followUp?.catalogIds);
+  const samplesPerAiUse = clampSamplesPerAiUse(input.samplesPerAiUse ?? input.followUp?.samplesPerAiUse);
+  const samplesPerStrategy = clampSamplesPerStrategy(input.samplesPerStrategy ?? 12);
+  const total =
+    family === "ai_use" ? catalogIds.length * samplesPerAiUse : strategies.length * samplesPerStrategy;
   const plan: RegionSimulationJobPlan = {
     family,
     name: String(input.name || "").trim(),
     kind: input.kind,
     flows,
     strategies,
-    samplesPerStrategy: clampSamplesPerStrategy(input.samplesPerStrategy ?? 12),
+    samplesPerStrategy,
     includeHumanData: input.includeHumanData === true,
-    catalogIds: family === "ai_use" ? parseAiUseCatalogIds(input.catalogIds) : catalogIds,
+    catalogIds,
     samplesPerAiUse,
     organizationId: String(input.organizationId || "").trim() || null,
     followUp: family === "exploration" ? input.followUp || null : null,
-    items,
+    ...(input.startIndexByStrategy && Object.keys(input.startIndexByStrategy).length
+      ? { startIndexByStrategy: { ...input.startIndexByStrategy } }
+      : {}),
+    total,
   };
   const job: RegionSimulationJobRow = {
     id: randomUUID(),
@@ -443,7 +431,7 @@ export async function enqueueRegionSimulation(input: {
     follow_up_job_id: null,
     plan,
     plan_cursor: 0,
-    checkpoint: null,
+    checkpoint: { host_job_id: null, cursor: 0 },
     lease_owner: null,
     lease_until: null,
     progress: progressForPlan(plan),
@@ -456,52 +444,38 @@ export async function enqueueRegionSimulation(input: {
   return writeJob(job);
 }
 
-async function persistExplorationItem(
-  job: RegionSimulationJobRow,
-  item: Extract<RegionSimulationJobItem, { family: "exploration" }>,
-): Promise<void> {
-  const plan = item.plan;
-  const flow = job.plan.flows.find((row) => row.id === plan.flowId);
-  const strategy = job.plan.strategies.find((row) => row.id === plan.strategyId);
-  if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
-  const walk = await walkExploration(plan, job.plan.strategies, flow);
+async function persistHostSample(job: RegionSimulationJobRow, sample: SimulationJobSample): Promise<void> {
+  const flowId = job.plan.flows.some((row) => row.id === sample.flow_id)
+    ? sample.flow_id
+    : job.plan.flows[0]?.id || sample.flow_id;
+  if (sample.family === "ai_use") {
+    const catalog = aiUseCatalogById(sample.group_id);
+    await persistRegionSimulationSample({
+      ownerUserId: job.owner_user_id,
+      flowKind: flowKindFor(job.plan.kind),
+      flowId,
+      runId: sample.run_id,
+      identity: aiUseIdentityLabel(catalog?.displayName || sample.group_name),
+      linkLabel: "ai-use",
+      family: "ai_use",
+      model: sample.model,
+      sequence: sample.sequence,
+      pow: sample.pow,
+    });
+    return;
+  }
+  const strategy = job.plan.strategies.find((row) => row.id === sample.group_id);
   await persistRegionSimulationSample({
     ownerUserId: job.owner_user_id,
     flowKind: flowKindFor(job.plan.kind),
-    flowId: plan.flowId,
-    runId: simulationSampleRunId(plan),
-    identity: simulatedIdentityLabel(strategy.name),
+    flowId,
+    runId: sample.run_id,
+    identity: simulatedIdentityLabel(strategy?.name || sample.group_name),
     family: "exploration",
-    model: walk.model,
-    sequence: walk.sequence,
-    pow: walk.pow,
+    model: sample.model,
+    sequence: sample.sequence,
+    pow: sample.pow,
   });
-  job.progress = bumpProgress(job.progress, plan.strategyId);
-}
-
-async function persistAiUseSample(
-  job: RegionSimulationJobRow,
-  checkpoint: AiUseCheckpoint,
-  model: SessionBranchModel,
-): Promise<void> {
-  const catalog = aiUseCatalogById(checkpoint.catalogId);
-  if (!catalog) throw new Error("unknown catalog");
-  const item = job.plan.items[Number(checkpoint.plan_cursor)];
-  const flowId = item && item.family === "ai_use" ? item.flowId : job.plan.flows[0]?.id;
-  const flow = job.plan.flows.find((row) => row.id === flowId) || job.plan.flows[0];
-  await persistRegionSimulationSample({
-    ownerUserId: job.owner_user_id,
-    flowKind: flowKindFor(job.plan.kind),
-    flowId: flow?.id || "",
-    runId: checkpoint.run_id,
-    identity: aiUseIdentityLabel(catalog.displayName),
-    linkLabel: "ai-use",
-    family: "ai_use",
-    model,
-    sequence: checkpoint.sequence,
-    pow: checkpoint.pow,
-  });
-  job.progress = bumpProgress(job.progress, catalog.id);
 }
 
 export async function tickRegionSimulationJob(jobId: string): Promise<TickResult> {
@@ -517,68 +491,56 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
   }
   const job = acquired;
   try {
-    const item = job.plan.items[job.plan_cursor];
-    if (!item) {
-      await refreshAfterTick(job);
-      job.status = "done";
-      job.lease_owner = null;
-      job.lease_until = null;
-      const followUpJobId = await maybeEnqueueFollowUp(job);
+    const state = hostState(job);
+    if (!state.host_job_id) {
+      // Idempotent on the host by our job id, so a lost response cannot start a second job.
+      const created = await createSimulationJob(hostJobRequest(job));
+      state.host_job_id = created.id;
+      job.checkpoint = { ...state };
       await writeJob(job);
-      return { job, shouldContinue: false, followUpJobId };
     }
-
-    if (item.family === "exploration") {
-      await persistExplorationItem(job, item);
-      job.plan_cursor += 1;
-      job.checkpoint = null;
-      await refreshAfterTick(job);
+    const hostJobId = state.host_job_id!;
+    const startedAt = Date.now();
+    let stored = 0;
+    let status: SimulationJobStatus;
+    for (;;) {
+      status = await getSimulationJob(hostJobId, { cursor: state.cursor, limit: REGION_SIM_HOST_PAGE });
+      for (const sample of status.samples) {
+        await persistHostSample(job, sample);
+        state.cursor += 1;
+        stored += 1;
+        if (Date.now() - startedAt >= REGION_SIM_TICK_PERSIST_BUDGET_MS) break;
+      }
+      job.checkpoint = { ...state };
+      job.plan_cursor = state.cursor;
+      if (!status.samples.length || state.cursor < status.next_cursor || !status.has_more) break;
+      if (Date.now() - startedAt >= REGION_SIM_TICK_PERSIST_BUDGET_MS) break;
+    }
+    job.progress = progressFromHost(job.plan, job.progress, status.progress);
+    if (status.progress && Number.isFinite(status.progress.spend_usd)) {
+      job.cost_usd = Math.max(0, Number(status.progress.spend_usd) || 0);
+    }
+    if (stored > 0) await refreshAfterTick(job);
+    state.failures = 0;
+    job.checkpoint = { ...state };
+    job.error = null;
+    const drained = !status.has_more && state.cursor >= status.next_cursor;
+    const terminal = status.status === "completed" || status.status === "failed" || status.status === "cancelled";
+    const finished = terminal && drained;
+    if (finished && status.status !== "completed") {
+      job.status = "failed";
+      job.error = status.error?.message || "Simulation job failed";
+    } else if (finished && status.progress?.capped) {
+      // Samples finished before the cap are kept; the rest were not run.
+      job.status = "failed";
+      job.error = "Simulation USD cap reached";
     } else {
-      if (!regionSimulationAiUseEnabled()) {
-        throw new Error("AI-use simulation is disabled");
-      }
-      const catalog = aiUseCatalogById(item.catalogId);
-      if (!catalog) throw new Error("unknown catalog");
-      if (job.cost_usd >= openRouterJobMaxUsd()) {
-        throw new Error("OpenRouter job USD cap");
-      }
-      const apiKey = job.plan.organizationId
-        ? (await loadOpenRouterApiKeyForOrganization(job.plan.organizationId)) ||
-          (await loadOpenRouterApiKeyForOwnerUser(job.owner_user_id))
-        : await loadOpenRouterApiKeyForOwnerUser(job.owner_user_id);
-      if (!apiKey) throw new Error(OPENROUTER_ORG_KEY_MISSING);
-      const flow = job.plan.flows.find((row) => row.id === item.flowId) || job.plan.flows[0];
-      const costBefore = job.checkpoint && job.checkpoint.run_id === item.runId ? job.checkpoint.costUsd : 0;
-      const round = await simulateAiUseRound<AiUseCheckpoint>({
-        catalogId: catalog.id,
-        runId: item.runId,
-        problem: item.problem,
-        seed: item.seed,
-        planCursor: job.plan_cursor,
-        sampleIndex: item.index,
-        checkpoint: job.checkpoint && job.checkpoint.run_id === item.runId ? job.checkpoint : null,
-        referenceModel: authorReferenceModel(flow),
-        openRouterApiKey: apiKey,
-      });
-      job.checkpoint = round.checkpoint;
-      job.cost_usd += Math.max(0, round.checkpoint.costUsd - costBefore);
-      if (job.cost_usd >= openRouterJobMaxUsd()) {
-        throw new Error("OpenRouter job USD cap");
-      }
-      if (round.done || round.failed) {
-        if (!round.failed) await persistAiUseSample(job, round.checkpoint, round.model);
-        job.plan_cursor += 1;
-        job.checkpoint = null;
-        await refreshAfterTick(job);
-      }
+      job.status = finished ? "done" : "running";
     }
-
-    const finished = job.plan_cursor >= job.plan.items.length;
-    job.status = finished ? "done" : "running";
     job.lease_owner = null;
     job.lease_until = null;
     let followUpJobId: string | null = null;
-    if (finished) followUpJobId = await maybeEnqueueFollowUp(job);
+    if (finished && job.status === "done") followUpJobId = await maybeEnqueueFollowUp(job);
     await writeJob(job);
     return {
       job,
@@ -586,12 +548,17 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
       followUpJobId,
     };
   } catch (error) {
-    job.status = "failed";
+    // Host or network hiccup: release the lease and let the next tick retry.
+    const state = hostState(job);
+    const failures = (state.failures ?? 0) + 1;
+    const giveUp = failures >= REGION_SIM_MAX_TICK_FAILURES;
+    job.checkpoint = { ...state, failures };
+    job.status = giveUp ? "failed" : "running";
     job.error = error instanceof Error ? error.message : "tick failed";
     job.lease_owner = null;
     job.lease_until = null;
     await writeJob(job);
-    return { job, shouldContinue: false, followUpJobId: null };
+    return { job, shouldContinue: !giveUp, followUpJobId: null };
   }
 }
 
@@ -683,7 +650,7 @@ export function jobsPublicPayload(job: RegionSimulationJobRow): Record<string, u
     costUsd: job.cost_usd,
     error: job.error,
     planCursor: job.plan_cursor,
-    planLength: job.plan.items.length,
+    planLength: regionSimulationPlanTotal(job.plan),
   };
 }
 

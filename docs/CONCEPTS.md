@@ -97,7 +97,7 @@ A named cloud over those embeddings: parent row plus strategy cluster children. 
 
 ### Simulation jobs
 
-Durable `region_simulation_jobs`. Exploration walks the seeded tree; AI-use calls OpenRouter with the org’s sealed key. Cron + `CRON_SECRET` drain ticks under an atomic lease.
+Durable `region_simulation_jobs`. Each job starts one job on the simulation host (`POST /simulate/jobs`) and polls it (`GET /simulate/jobs/{id}`), storing samples as they arrive. The host runs exploration and AI-use and pays for model calls. Cron + `CRON_SECRET` drain ticks under an atomic lease.
 
 ### Agent API
 

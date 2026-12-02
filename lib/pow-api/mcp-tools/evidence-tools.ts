@@ -255,7 +255,7 @@ const KNOWLEDGE_REGION_SIMULATION_PROPERTIES = {
     type: "array",
     items: { type: "string" },
     description:
-      "AI-use catalog ids from get_knowledge_region_options (requires an org OpenRouter key). Alias aiUseCatalogIds.",
+      "AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds.",
   },
   aiUseCatalogIds: { type: "array", items: { type: "string" } },
   samples_per_ai_use: {

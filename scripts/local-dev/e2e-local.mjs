@@ -58,15 +58,6 @@ async function assertStep(name, fn) {
   }
 }
 
-function sealSecret(plaintext, secret) {
-  const key = crypto.createHash("sha256").update(secret, "utf8").digest();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const enc = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([iv, tag, enc]).toString("base64");
-}
-
 async function jsonFetch(url, opts = {}) {
   const res = await fetch(url, opts);
   const text = await res.text();
@@ -103,7 +94,6 @@ async function main() {
     FLOWCFG_EMBEDDINGS_BASE_URL: EMBED,
     FLOWCFG_EMBEDDINGS_API_KEY: "local-mock-embed-key",
     OPENROUTER_BASE_URL: OR,
-    OPENROUTER_JOB_MAX_USD: "0.10",
     CRON_SECRET: "test-cron-secret-12345",
     AI_BASE_URL: `http://127.0.0.1:${AI_PORT}/v1`,
     AI_API_KEY: "test-ai-key",
@@ -209,16 +199,6 @@ async function main() {
         throw new Error(`Unexpected profile: ${JSON.stringify(prof.rows[0])}`);
       }
       return `user=${userId.slice(0, 8)} org=${orgId.slice(0, 8)}`;
-    });
-
-    // 2b. Seal OpenRouter key via ORG_SECRETS_ENCRYPTION_KEY
-    await assertStep("2b. Seal org OpenRouter key via ORG_SECRETS_ENCRYPTION_KEY", async () => {
-      const ct = sealSecret("sk-or-v1-e2e-mock-secret-9999", ORG_SECRET);
-      await pool.query(
-        `UPDATE public.organizations SET openrouter_api_key_ciphertext = $1, openrouter_api_key_last_four = '9999' WHERE id = $2`,
-        [ct, orgId],
-      );
-      return `org=${orgId.slice(0, 8)}`;
     });
 
     // 3. Create protocol via v3
@@ -342,9 +322,9 @@ async function main() {
       return `idempotent=1 row (dim=96)`;
     });
 
-    // 8. Region simulation exploration + AI-use (429 retry, cost cap, atomic lease)
+    // 8. Region simulation on the host: exploration + AI-use (cost cap, atomic lease)
     let regionId = "";
-    await assertStep("8. Region simulation (exploration cron drain + AI-use 429 retry & USD cap)", async () => {
+    await assertStep("8. Region simulation (host job, cron drain + AI-use USD cap)", async () => {
       const unauth = await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST" });
       if (unauth.status !== 401) throw new Error(`Expected 401 unauth cron, got ${unauth.status}`);
       const enq = await jsonFetch(`${BASE}/api/v3/knowledge-regions`, {
@@ -368,20 +348,21 @@ async function main() {
       }
       if (status !== "done" || !regionId) throw new Error(`Exploration status=${status} region=${regionId} job=${JSON.stringify(enq.json).slice(0, 200)}`);
 
-      await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "rate-limit-once" }) });
+      // AI-use runs on the simulation host (mock), which pays for calls and enforces its own USD cap.
+      await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "expensive" }) });
       const enqAi = await jsonFetch(`${BASE}/api/v3/knowledge-regions/${regionId}/simulation`, {
         method: "POST",
         headers: bearerHeaders,
         body: JSON.stringify({ strategyIds: [], aiUseCatalogIds: ["gpt-mini-hints"], samplesPerAiUse: 3 }),
       });
       const aiJobId = enqAi.json?.job_id || enqAi.json?.jobId;
-      await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "expensive" }) });
       await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST", headers: { Authorization: "Bearer test-cron-secret-12345" } });
       const tick2 = await jsonFetch(`${BASE}/api/v3/knowledge-regions/jobs/${aiJobId}`, { headers: bearerHeaders });
       if (tick2.json?.status !== "failed" || !String(tick2.json?.error || "").includes("USD cap")) {
         throw new Error(`Expected USD cap failure, got ${JSON.stringify(tick2.json)}`);
       }
-      return `region=${regionId.slice(0, 8)} 429-retried=true costCap=enforced`;
+      await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "normal" }) });
+      return `region=${regionId.slice(0, 8)} hostJob=true costCap=enforced`;
     });
 
     // 9. Bearer key mint + v3 REST + MCP

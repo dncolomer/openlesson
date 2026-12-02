@@ -16,9 +16,6 @@ import {
   type StoredFlowEmbedding,
 } from "@/lib/flow-embedding-store";
 import { flowLinkDefinesReference } from "@/lib/protocols/flow-links";
-import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
-import { simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
-import { persistRegionSimulationSample } from "@/lib/regions/region-simulation-persist";
 import { AI_USE_CATALOG, aiUseCatalogById } from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
   isRegionSimulationClusterRow,
@@ -37,7 +34,6 @@ import {
 } from "@/lib/regions/region-simulation-persistence";
 import {
   aiUseClusterDescription,
-  clampSamplesPerStrategy,
   collectRegionSimulationStrategies,
   emptySimulationProgress,
   isAiUseClusterDescription,
@@ -45,16 +41,11 @@ import {
   isSimulatedEmbedding,
   isSimulationStrategyClusterName,
   parseAiUseCatalogIdFromClusterDescription,
-  parseSimulationStrategies,
-  parseSimulationStrategiesWithRecovered,
-  planRegionSimulationSamples,
   regionSimulationFlowIds,
   regionSimulationClusterDescription,
   regionSimulationParentDescription,
   simulatedEmbeddingMatchesStrategy,
-  simulatedIdentityLabel,
   simulationClusterRegionName,
-  simulationSampleRunId,
   type ExplorationStrategy,
   type ExplorationStrategyId,
   type RegionSimulationProgress,
@@ -153,188 +144,6 @@ function specFromEmbeddings(
   });
 }
 
-async function persistPathTextCompanion(_input: {
-  ownerUserId: string;
-  organizationId?: string | null;
-  name: string;
-  description: string;
-  embeddings: readonly { raw?: unknown }[];
-  flowId: string | null;
-  createdBy: string;
-  kind: ProductFlowKind;
-}): Promise<void> {
-  return;
-}
-
-export async function runRegionSimulation(input: {
-  ownerUserId: string;
-  organizationId?: string | null;
-  name: string;
-  flows: readonly RegionSimulationFlowInput[];
-  strategyIds?: readonly ExplorationStrategyId[];
-  customStrategies?: unknown;
-  strategies?: readonly ExplorationStrategy[];
-  samplesPerStrategy: number;
-  includeHumanData: boolean;
-  kind?: ProductFlowKind;
-  onProgress?: (progress: RegionSimulationProgress[]) => void;
-}): Promise<RegionSimulationRunResult> {
-  const ownerUserId = String(input.ownerUserId || "").trim();
-  const name = String(input.name || "").trim();
-  const kind: ProductFlowKind = input.kind || "verification";
-  const flowKind = productFlowEmbeddingKind(kind);
-  if (!ownerUserId) throw new Error("owner is required");
-  if (!name) throw new Error("name is required");
-  if (!input.flows.length) throw new Error("Select at least one flow");
-  const strategies = input.strategies?.length
-    ? [...input.strategies]
-    : parseSimulationStrategies({
-        strategyIds: input.strategyIds,
-        customStrategies: input.customStrategies,
-      });
-  if (!strategies.length) throw new Error("Select at least one exploration strategy");
-  const samplesPerStrategy = clampSamplesPerStrategy(input.samplesPerStrategy);
-  const strategyIds = strategies.map((strategy) => strategy.id);
-  const strategyById = new Map(strategies.map((strategy) => [strategy.id, strategy] as const));
-
-  const flowIds = input.flows.map((flow) => flow.id);
-  const problemsByFlowId: Record<string, readonly string[]> = {};
-  for (const flow of input.flows) {
-    problemsByFlowId[flow.id] = flow.problems;
-  }
-  const plans = planRegionSimulationSamples({
-    flowIds,
-    problemsByFlowId,
-    strategyIds,
-    samplesPerStrategy,
-  });
-  const progress = emptySimulationProgress(strategies, samplesPerStrategy);
-  const byStrategy = new Map<ExplorationStrategyId, StoredFlowEmbedding[]>();
-  for (const strategyId of strategyIds) {
-    byStrategy.set(strategyId, []);
-  }
-
-  const simulated: StoredFlowEmbedding[] = [];
-  for (const plan of plans) {
-    const strategy = strategyById.get(plan.strategyId);
-    if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
-    const flow = input.flows.find((row) => row.id === plan.flowId);
-    const walk = await walkSimulationPlan(plan, strategies, flow);
-    const stored = await persistRegionSimulationSample({
-      ownerUserId,
-      flowKind,
-      flowId: plan.flowId,
-      runId: simulationSampleRunId(plan),
-      identity: simulatedIdentityLabel(strategy.name),
-      family: "exploration",
-      model: walk.model,
-      sequence: walk.sequence,
-      pow: walk.pow,
-    });
-    simulated.push(stored);
-    byStrategy.get(plan.strategyId)?.push(stored);
-    const row = progress.find((item) => item.strategyId === plan.strategyId);
-    if (row) row.done += 1;
-    input.onProgress?.(progress.map((item) => ({ ...item })));
-  }
-
-  let humans: StoredFlowEmbedding[] = [];
-  if (input.includeHumanData) {
-    const owned = await listFlowEmbeddingsForOwner({
-      ownerUserId,
-      flowKind,
-    });
-    humans = humanEmbeddingsForFlows(owned, flowIds);
-  }
-
-  const parentRows = [...simulated, ...humans];
-  const parentSpec = specFromEmbeddings(name, parentRows);
-  const primaryFlowId = flowIds[0] || null;
-  const summary: RegionSimulationSummary = {
-    name,
-    flows: input.flows.map((flow) => ({ id: flow.id, name: flow.name })),
-    strategies,
-    samplesPerStrategy,
-    simulatedCount: simulated.length,
-    realSessionCount: humans.length,
-  };
-  const parentDescription = regionSimulationParentDescription({
-    flowCount: summary.flows.length,
-    strategyNames: strategies.map((row) => row.name),
-    samplesPerStrategy: summary.samplesPerStrategy,
-    realSessionCount: summary.realSessionCount,
-  });
-
-  const parent = await persistKnowledgeRegion({
-    ownerUserId,
-    organizationId: input.organizationId,
-    name: parentSpec.name,
-    description: parentDescription,
-    spec: parentSpec,
-    flowId: primaryFlowId,
-    createdBy: ownerUserId,
-    kind,
-  });
-  await persistPathTextCompanion({
-    ownerUserId,
-    organizationId: input.organizationId,
-    name,
-    description: parentDescription,
-    embeddings: parentRows,
-    flowId: primaryFlowId,
-    createdBy: ownerUserId,
-    kind,
-  });
-
-  const clusters: RegionSimulationClusterResult[] = [];
-  for (const strategy of strategies) {
-    const strategyId = strategy.id;
-    const rows = byStrategy.get(strategyId) ?? [];
-    if (!rows.length) continue;
-    const clusterName = simulationClusterRegionName(name, strategy.name);
-    const spec = specFromEmbeddings(clusterName, rows);
-    const description = regionSimulationClusterDescription(strategyId);
-    const saved = await persistKnowledgeRegion({
-      ownerUserId,
-      organizationId: input.organizationId,
-      name: spec.name,
-      description,
-      spec,
-      flowId: primaryFlowId,
-      createdBy: ownerUserId,
-      kind,
-    });
-    await persistPathTextCompanion({
-      ownerUserId,
-      organizationId: input.organizationId,
-      name: clusterName,
-      description,
-      embeddings: rows,
-      flowId: primaryFlowId,
-      createdBy: ownerUserId,
-      kind,
-    });
-    clusters.push({
-      id: saved.id,
-      name: clusterName,
-      strategyId,
-      strategyName: strategy.name,
-      sampleCount: rows.length,
-      persisted: saved.persisted,
-    });
-  }
-
-  return {
-    persisted: parent.persisted,
-    id: parent.id,
-    regionPath: simulationDetailsPath(kind, parent.id),
-    parentName: name,
-    clusters,
-    summary,
-    progress,
-  };
-}
-
 export function problemsForSimulationFlow(flow: {
   questions?: readonly (string | { text?: string | null })[] | null;
   topic?: string | null;
@@ -386,15 +195,6 @@ function strategiesFromSimulatedEmbeddings(
   rows: readonly StoredFlowEmbedding[],
 ): ExplorationStrategy[] {
   return collectRegionSimulationStrategies(rows);
-}
-
-async function walkSimulationPlan(
-  plan: import("@/lib/regions/region-simulation").RegionSimulationSamplePlan,
-  strategies: readonly ExplorationStrategy[],
-  flow?: RegionSimulationFlowInput,
-) {
-  const seedModel = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
-  return simulateExplorationWalk({ plan, strategies, referenceModel: seedModel });
 }
 
 function groupSimulatedByStrategy(
@@ -890,116 +690,6 @@ async function resolveRegionSimulationContext(input: {
     flows,
     createdAt: loaded?.createdAt,
     existingClusters,
-  };
-}
-
-export async function addRegionSimulationSamples(input: {
-  ownerUserId: string;
-  regionId: string;
-  name?: string;
-  flows?: readonly RegionSimulationFlowInput[];
-  strategyIds?: readonly ExplorationStrategyId[];
-  customStrategies?: unknown;
-  strategies?: readonly ExplorationStrategy[];
-  samplesPerStrategy: number;
-  kind?: ProductFlowKind;
-  onProgress?: (progress: RegionSimulationProgress[]) => void;
-}): Promise<RegionSimulationMutateResult> {
-  const ownerUserId = String(input.ownerUserId || "").trim();
-  const ctx = await resolveRegionSimulationContext({
-    ownerUserId,
-    regionId: input.regionId,
-    name: input.name,
-    flows: input.flows,
-    kind: input.kind,
-  });
-  const flowKind = productFlowEmbeddingKind(ctx.kind);
-  const ownedForParse = await listFlowEmbeddingsForOwner({
-    ownerUserId,
-    flowKind: productFlowEmbeddingKind(ctx.kind),
-  });
-  const adding = input.strategies?.length
-    ? [...input.strategies]
-    : parseSimulationStrategiesWithRecovered({
-        strategyIds: input.strategyIds,
-        customStrategies: input.customStrategies,
-        embeddings: ownedForParse,
-      });
-  if (!adding.length) throw new Error("Select at least one exploration strategy");
-  const samplesPerStrategy = clampSamplesPerStrategy(input.samplesPerStrategy);
-  const flowIds = ctx.flows.map((flow) => flow.id);
-  const owned = await listFlowEmbeddingsForOwner({ ownerUserId, flowKind });
-  const onFlows = embeddingsOnFlows(owned, flowIds);
-  const existingSimulated = onFlows.filter((row) => isSimulatedEmbedding(row));
-  const recovered = strategiesFromSimulatedEmbeddings(existingSimulated);
-  const startIndexByStrategy: Record<string, number> = {};
-  for (const strategy of adding) {
-    startIndexByStrategy[strategy.id] = existingSimulated.filter((row) =>
-      simulatedEmbeddingMatchesStrategy(row, strategy),
-    ).length;
-  }
-  const problemsByFlowId: Record<string, readonly string[]> = {};
-  for (const flow of ctx.flows) problemsByFlowId[flow.id] = flow.problems;
-  const plans = planRegionSimulationSamples({
-    flowIds,
-    problemsByFlowId,
-    strategyIds: adding.map((strategy) => strategy.id),
-    samplesPerStrategy,
-    startIndexByStrategy,
-  });
-  const progress = emptySimulationProgress(adding, samplesPerStrategy);
-  const addedSampleIds: string[] = [];
-  for (const plan of plans) {
-    const strategy = adding.find((row) => row.id === plan.strategyId);
-    if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
-    const flow = ctx.flows.find((row) => row.id === plan.flowId);
-    const walk = await walkSimulationPlan(plan, adding, flow);
-    const stored = await persistRegionSimulationSample({
-      ownerUserId,
-      flowKind,
-      flowId: plan.flowId,
-      runId: simulationSampleRunId(plan),
-      identity: simulatedIdentityLabel(strategy.name),
-      family: "exploration",
-      model: walk.model,
-      sequence: walk.sequence,
-      pow: walk.pow,
-    });
-    addedSampleIds.push(stored.id);
-    const row = progress.find((item) => item.strategyId === plan.strategyId);
-    if (row) row.done += 1;
-    input.onProgress?.(progress.map((item) => ({ ...item })));
-  }
-
-  const refreshed = await listFlowEmbeddingsForOwner({ ownerUserId, flowKind });
-  const onFlowsAfter = embeddingsOnFlows(refreshed, flowIds);
-  const allStrategies = mergeExplorationStrategies([recovered, adding]);
-  const simulatedByStrategy = groupSimulatedByStrategy(onFlowsAfter, allStrategies);
-  const humans = humanEmbeddingsForFlows(onFlowsAfter, flowIds);
-  const records = await refreshRegionSimulationRecords({
-    ownerUserId,
-    regionId: ctx.regionId,
-    name: ctx.name,
-    kind: ctx.kind,
-    flows: ctx.flows,
-    strategies: allStrategies,
-    simulatedByStrategy,
-    humans,
-    existingClusters: ctx.existingClusters,
-    createdAt: ctx.createdAt,
-  });
-  return {
-    persisted: records.persisted,
-    id: records.id,
-    regionPath: simulationDetailsPath(ctx.kind, records.id),
-    parentName: ctx.name,
-    clusters: records.clusters,
-    summary: records.summary,
-    progress,
-    parentRow: records.parentRow,
-    clusterRows: records.clusterRows,
-    addedSampleIds,
-    removedSampleIds: [],
   };
 }
 

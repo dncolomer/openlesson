@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Local mock servers for zero-config development & CI E2E:
- *   :4101 — Mock remote embeddings + simulation host (POST /v1/embed, POST /simulate/step)
+ *   :4101 — Mock remote embeddings + simulation host (POST /v1/embed, POST /simulate/jobs, GET /simulate/jobs/:id)
  *   :4102 — Mock OpenRouter server (POST /chat/completions)
  *   :4103 — Mock OpenAI-compatible chat server (POST /v1/chat/completions)
  *   :54321 — Optional PG16-backed Supabase Auth + PostgREST shim (omitted when --mocks-only)
@@ -81,13 +81,42 @@ const embedServer = http.createServer(async (req, res) => {
       },
     });
   }
-  if (url.pathname === "/simulate/step" && req.method === "POST") {
+  if (url.pathname.startsWith("/simulate/jobs")) {
     const auth = String(req.headers.authorization || "");
     if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
       return sendJson(res, 401, { error: { message: "unauthorized" } });
     }
-    const body = JSON.parse((await readBody(req)) || "{}");
-    return sendJson(res, 200, simulateStep(body));
+    if (url.pathname === "/simulate/jobs" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)) || "{}");
+      if ("apiKey" in body || "api_key" in body) {
+        return sendJson(res, 400, { error: { message: "Model keys are not accepted" } });
+      }
+      const key = String(body.idempotency_key || "");
+      if (key && simJobsByKey.has(key)) return sendJson(res, 200, { id: simJobsByKey.get(key), duplicate: true });
+      const id = `wrun_mock${String(simJobs.size + 1).padStart(6, "0")}`;
+      simJobs.set(id, { body, computed: null });
+      if (key) simJobsByKey.set(key, id);
+      return sendJson(res, 202, { id, status: "queued", duplicate: false });
+    }
+    const match = /^\/simulate\/jobs\/([^/]+)$/.exec(url.pathname);
+    const job = match ? simJobs.get(decodeURIComponent(match[1])) : null;
+    if (!job || req.method !== "GET") return sendJson(res, 404, { error: { message: "Job not found." } });
+    // Runs on first poll so the OpenRouter mock mode at that moment applies.
+    if (!job.computed) job.computed = runMockSimJob(job.body);
+    const cursor = Math.max(0, Number(url.searchParams.get("cursor")) || 0);
+    const limit = Math.max(0, Number(url.searchParams.get("limit") ?? 50));
+    const samples = job.computed.samples.slice(cursor, cursor + limit);
+    const next = cursor + samples.length;
+    return sendJson(res, 200, {
+      id: match[1],
+      status: "completed",
+      progress: job.computed.progress,
+      samples,
+      next_cursor: next,
+      has_more: next < job.computed.samples.length,
+      result: { sample_count: job.computed.samples.length, centroids: [] },
+      error: null,
+    });
   }
   sendJson(res, 404, { error: "not_found" });
 });
@@ -114,61 +143,107 @@ function simulateModel(problem) {
   };
 }
 
-// Stand-in for the simulation host. OpenRouter behaviour follows the shared mock mode below.
-function simulateStep(body) {
-  if (body.op === "walk") {
-    const plan = body.plan || {};
-    const model = body.referenceModel || simulateModel(plan.problem);
-    const ids = model.branches.map((b) => b.id);
-    const hash = crypto.createHash("sha256").update(`${plan.strategyId}:${plan.seed}`).digest();
-    const sequence = [...hash.subarray(0, 6)].map((b) => ids[b % ids.length]);
-    const strategy = (body.strategies || []).find((row) => row?.id === plan.strategyId);
-    const pow = sequence.map((branchId, index) => ({
-      type: "tool_call",
-      tool_name: "simulated",
-      tool_action: "step",
-      timestamp_ms: 1000 + index * 500,
-      payload: branchId,
-      metadata: {
-        simulated: true,
-        strategyId: plan.strategyId,
-        seed: plan.seed,
-        instructions: strategy?.instructions || plan.strategyId,
-      },
-    }));
-    return { model, sequence, pow, vector: deterministicUnitVector(`walk:${plan.strategyId}:${plan.seed}`, 96) };
+// Stand-in for the simulation host. AI-use spend follows the shared OpenRouter mock mode below.
+const simJobs = new Map();
+const simJobsByKey = new Map();
+const MOCK_SIM_JOB_MAX_USD = Number(process.env.LOCAL_MOCK_SIM_JOB_MAX_USD || 0.1);
+
+function runMockSimJob(body) {
+  const flows = Array.isArray(body.flows) ? body.flows : [];
+  const strategies = Array.isArray(body.strategies) ? body.strategies : [];
+  const perStrategy = Math.max(1, Number(body.samples_per_strategy) || 3);
+  const samples = [];
+  const groups = [];
+  for (const strategy of strategies) {
+    const strategyId = typeof strategy === "string" ? strategy : strategy.id;
+    const group = { group_id: strategyId, family: "exploration", name: strategy.name || strategyId, done: 0, failed: 0, total: perStrategy, cost_usd: 0 };
+    groups.push(group);
+    for (let index = 0; index < perStrategy; index += 1) {
+      const flow = flows[index % Math.max(1, flows.length)] || { id: "flow", problems: ["Problem"] };
+      const problem = (flow.problems || [])[index % Math.max(1, (flow.problems || []).length)] || "Problem";
+      const seed = `${strategyId}:${flow.id}:${index}`;
+      const model = flow.reference_model || simulateModel(problem);
+      const ids = model.branches.map((b) => b.id);
+      const hash = crypto.createHash("sha256").update(seed).digest();
+      const sequence = [...hash.subarray(0, 6)].map((b) => ids[b % ids.length]);
+      const pow = sequence.map((branchId, step) => ({
+        type: "tool_call",
+        tool_name: "simulated",
+        tool_action: "step",
+        timestamp_ms: 1000 + step * 500,
+        payload: branchId,
+        metadata: { simulated: true, strategyId, seed, instructions: strategy.instructions || strategyId },
+      }));
+      samples.push({
+        run_id: `sim_${strategyId}_${index}_${seed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24)}`,
+        family: "exploration",
+        group_id: strategyId,
+        group_name: group.name,
+        flow_id: flow.id,
+        identity: `Simulated · ${group.name}`,
+        link_label: null,
+        model,
+        sequence,
+        pow,
+        cost_usd: 0,
+        embedding: { embedding_model_id: "flowcfg-v2.1-learned-d96", vector: deterministicUnitVector(`walk:${seed}`, 96) },
+      });
+      group.done += 1;
+    }
   }
-  // ai-round: one finished sample per round; the host retries a 429 itself.
-  openRouterCalls.push({ at: new Date().toISOString(), model: body.catalogId, authPresent: Boolean(body.apiKey) });
-  if (openRouterMode === "rate-limit-once" && !openRouterRateLimitHit) {
-    openRouterRateLimitHit = true;
-    openRouterCalls.push({ at: new Date().toISOString(), model: body.catalogId, authPresent: Boolean(body.apiKey) });
+  let spend = 0;
+  let capped = false;
+  const aiUse = body.ai_use || {};
+  const flow = flows[0] || { id: "flow", problems: ["Problem"] };
+  for (const catalogId of Array.isArray(aiUse.catalog_ids) ? aiUse.catalog_ids : []) {
+    const total = Math.max(1, Number(aiUse.samples_per_ai_use) || 3);
+    const group = { group_id: catalogId, family: "ai_use", name: catalogId, done: 0, failed: 0, total, cost_usd: 0 };
+    groups.push(group);
+    for (let index = 0; index < total && !capped; index += 1) {
+      openRouterCalls.push({ at: new Date().toISOString(), model: catalogId, authPresent: true, via: "simulation-host" });
+      if (openRouterMode === "rate-limit-once" && !openRouterRateLimitHit) {
+        openRouterRateLimitHit = true;
+        openRouterCalls.push({ at: new Date().toISOString(), model: catalogId, authPresent: true, via: "simulation-host" });
+      }
+      const cost = openRouterMode === "expensive" ? 0.25 : 0.005;
+      if (spend + cost > MOCK_SIM_JOB_MAX_USD) {
+        capped = true;
+        break;
+      }
+      spend += cost;
+      group.cost_usd += cost;
+      const seed = `${catalogId}:${flow.id}:${index}`;
+      samples.push({
+        run_id: `aiusim_${catalogId}_${index}_${seed.replace(/[^a-z0-9._-]/gi, "").slice(0, 24)}`,
+        family: "ai_use",
+        group_id: catalogId,
+        group_name: catalogId,
+        flow_id: flow.id,
+        identity: `AI · ${catalogId}`,
+        link_label: "ai-use",
+        model: flow.reference_model || simulateModel((flow.problems || [])[0] || "Problem"),
+        sequence: ["root"],
+        pow: [
+          {
+            type: "tool_call",
+            tool_name: "ai_use",
+            tool_action: "board_done",
+            timestamp_ms: 1000,
+            payload: "Completed on canvas",
+            metadata: { simulated: true, catalogId, seed },
+          },
+        ],
+        cost_usd: cost,
+        embedding: { embedding_model_id: "flowcfg-v2.1-learned-d96", vector: deterministicUnitVector(`ai:${seed}`, 96) },
+      });
+      group.done += 1;
+    }
   }
-  const cost = openRouterMode === "expensive" ? 0.25 : 0.005;
-  const prior = body.checkpoint && typeof body.checkpoint.costUsd === "number" ? body.checkpoint.costUsd : 0;
-  const pow = [
-    {
-      type: "tool_call",
-      tool_name: "ai_use",
-      tool_action: "board_done",
-      timestamp_ms: 1000,
-      payload: "Completed on canvas",
-      metadata: { simulated: true, catalogId: body.catalogId, seed: body.seed },
-    },
-  ];
+  const done = groups.reduce((sum, row) => sum + row.done, 0);
+  const total = groups.reduce((sum, row) => sum + row.total, 0);
   return {
-    checkpoint: {
-      catalogId: body.catalogId,
-      run_id: body.runId,
-      plan_cursor: body.planCursor ?? 0,
-      pow,
-      sequence: ["root"],
-      costUsd: prior + cost,
-    },
-    done: true,
-    failed: null,
-    costUsd: cost,
-    model: body.referenceModel || simulateModel(body.problem),
+    samples,
+    progress: { groups, done, total, samples_written: samples.length, spend_usd: spend, max_usd: MOCK_SIM_JOB_MAX_USD, capped },
   };
 }
 

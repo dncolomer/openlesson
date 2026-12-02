@@ -11,9 +11,10 @@ Public agent families:
 
 1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL — hand that URL to the user; do not invent board pixels.
 2. **Protocol settings** — `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Paintable parts only. **Do not send `prompt`**. Optional `preset`: `dark` | `light` | `high_contrast`. Field map: `style.tokens.background` rail fill; `panel` inner panels; `border` hairline; `text` labels; `muted` secondary tabs; `accent` selected tabs / Exit; `overlay` tint over the topic-card still; `style.canvas.background` board fill; `style.canvas.stroke` default ink; `style.canvas.zen_mode` hide Excalidraw chrome; `style.canvas.grid_mode` grid on open; `style.background_image` topic-card still URL. Colors: hex (`#rgb` / `#rrggbb` / `#rrggbbaa`) or `rgb()` / `rgba()`. `preview_protocol_setting` returns a human `/preview/{token}` URL.
-3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, exploration strategies, and optional AI-use simulation.
+3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, exploration strategies, and optional AI-use simulation. How to read unsys distance, cluster L2, and related fields: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
+**Visualization ideas:** `/visualization-ideas.md`
 **Human docs:** `/docs/proof-of-work-api`
 **Base URL:** `https://uncertain.systems` (or your self-hosted origin)
 **MCP:** `POST /api/mcp` with `Authorization: Bearer <api_key>`
@@ -883,7 +884,7 @@ Used by: `get_knowledge_region_options`
 
 ### simulation_job (response)
 
-202 body from create_knowledge_region / simulate_knowledge_region. Poll get_knowledge_region_job.
+202 body from create_knowledge_region / simulate_knowledge_region. One job to poll via get_knowledge_region_job. See Interpreting result fields.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`
 
@@ -905,7 +906,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_
 
 ### knowledge_region (response)
 
-Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.
+Region with clusters, strategies, AI-use clusters, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 Used by: `get_knowledge_region`, `list_knowledge_regions`
 
@@ -999,7 +1000,7 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
 
 ### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named embedding space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model.
+Closed metrics for one candidate in a named space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model. Unsys distance, cluster L2, path and pairwise L2 — same fields for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
 
 Used by: `get_knowledge_region_candidate`
 
@@ -1102,7 +1103,7 @@ Used by: `get_knowledge_region_candidate`
 
 ### uncertainty_model (response)
 
-Reference hidden-state tree plus the candidate walk overlay.
+Reference Uncertain Systems uncertainty model (hidden-state tree) plus the candidate walk overlay. See Interpreting result fields.
 
 Used by: `get_knowledge_region_uncertainty_model`
 
@@ -1166,6 +1167,105 @@ Pass `custom_strategies` as a prompt string, `{ prompt }`, or `{ name, prompt }`
   ]
 }
 ```
+
+## Interpreting result fields
+
+Same field names for **simulated runs** and **real learners**. Simulated points are exploration-strategy walks and optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that. These numbers describe how a walk broke the problem down relative to the Uncertain Systems reference uncertainty model, and how close that walk sits to simulated clusters. They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
+
+Figures: `/visualization-ideas.md`. Path model catalog, default id, and `model_versions` shape: **Path model versions** in this file (do not mix L2 across models).
+
+Do not infer how the Path representation is produced. Use the published numbers as distances in the named space and `model_id`.
+
+### Path model vs unsys
+
+- Default `embedding_model_id` is `flowcfg-v2.1-learned-d96`. Older rows may still carry `flowcfg-v1-d96`. Read the field; do not assume one id.
+- **Cluster L2, `path.segments` / `path.span`, and `pairwise.matrix` are only comparable within one `model_id`.** Top-level candidate distances use the default model. `model_versions[]` repeats `nearest_cluster_id` and `cluster_distances` under each stored Path model (`model_id`, `is_default`). Never subtract an L2 from v1 from an L2 from v2.1.
+- **`unsys.*` is independent of Path model.** It comes from the walk on the Uncertain Systems reference uncertainty model (priced hidden-state tree), not from Path L2. It can be compared across Path model ids.
+
+### What “closer” means
+
+- **Uncertain Systems reference uncertainty model** — the authored hidden-state tree for the protocol (`answers_model_seed` / `uncertainty_model`). `get_knowledge_region_uncertainty_model` returns that tree as `reference` and the walk as `mapped.sequence` / `overlay.walk`.
+- **`observations[].unsys.distance`** — mean extra cost of the walk versus the cheapest outgoing edge at each step on that tree: `excess / max(1, steps)` when a projected policy exists. **Lower is closer** to the reference breakdown. `0` means every recorded step matched the cheapest prepared edge. The value is **≥ 0** and **not** clipped to `[0, 1]`; it grows with how much dearer the chosen edges were. `null` means that observation has no projected policy (do not treat null as zero).
+- **`observations[].unsys.excess`** — sum of (chosen edge price − cheapest outgoing price) over recorded steps. **≥ 0**. Same units as edge `price` on the tree.
+- **`observations[].unsys.steps`** — how many hidden states were taken on that walk. Integer **≥ 0**. Distance divides excess by `max(1, steps)`, so a one-step miss and a long slightly-dear walk can share a similar distance for different reasons. Read distance **with** excess and steps.
+- **`unsys.average`** — mean of finite `observations[].unsys.distance` values for this candidate. `null` when none are finite.
+- **`unsys.observation_count`** — number of observations in this payload (including those with `unsys.distance: null`).
+- **`unsys.scored_count`** — number of observations that have a finite `unsys.distance`. Compare `scored_count` to `observation_count` before averaging.
+- **`unsys.flows[]`** — the same unsys fields grouped by `flow_id` (protocol). Use when a region spans more than one protocol.
+
+These unsys fields are **the same construction** for a simulated identity (for example `Simulated · Exploit-heavy`) and for a real `candidate_id`. A simulated exploit-heavy walk can sit far from the reference; a person can sit near it. Distance to the reference is **not** membership in an AI-use cluster.
+
+### Distances to simulated clusters
+
+`get_knowledge_region_candidate` measures L2 only against **exploration-strategy** clusters (`clusters`: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, and custom strategy clusters). It does **not** emit L2 to `ai_use_clusters`. Catalog ids such as `grok-low` live on the region as `ai_use_clusters`, with samples tagged `point_kind: "ai_use"`. The public candidate body does not include vectors, so you cannot recompute AI-use L2 from it.
+
+- **`clusters[]`** — `id`, `strategy_id`, `strategy_name` for exploration clusters in this region.
+- **`observations[].cluster_distances[]`** — one row per exploration cluster, sorted by **`l2` ascending**, in the **default** Path model.
+  - **`l2`** — Euclidean L2 in the returned space (`space: "path"`, `dim` as published) between this observation and that cluster’s centroid **for this `embedding_model_id`**. **Lower is closer** to how that simulated strategy tends to break the problem down. For unit-length vectors the geometric range is about **0–2**; treat values as comparable **inside one region and one `model_id`**, not as a universal scale.
+  - **`nearest`** — `true` on the smallest `l2` (the first row after the sort). Exactly one row is marked when any distances exist.
+  - **`in_cluster`** — `true` when the observation sits inside that cluster’s cosine neighborhood of its centroid. Nearest can be true while `in_cluster` is false (closest cluster, still outside the neighborhood). Several rows may have `in_cluster: true`.
+- **`observations[].nearest_cluster_id`** — `cluster_id` of the nearest row, or `null` if no cluster centroid could be measured.
+- **`model_versions[]`** — same observation ids with `cluster_distances` / `nearest_cluster_id` under each stored `model_id`. Pick one `model_id` and stay there.
+
+Ties: equal `l2` keeps the earlier cluster after the L2 sort (cluster list order is strategy name). Do not invent a second-nearest as “also nearest.”
+
+**Reading unsys and cluster L2 together**
+
+| Pattern | Reading |
+| :--- | :--- |
+| Low `unsys.distance`, nearest cluster = information-seeking or balanced | Walk stayed near the reference breakdown and resembled a thorough simulated exploration. |
+| Low `unsys.distance`, nearest = exploit-heavy | Walk still tracked cheap prepared edges, with little simulated foraging. That can be strong command of the intended path, not a problem by itself. |
+| High `unsys.distance`, nearest = novelty-seeking | Walk paid dearer edges and resembled simulated novelty. The person may have explored off the prepared policy. |
+| High `unsys.distance`, far from every cluster (`in_cluster` all false, large L2) | Breakdown matches neither the reference policy nor the simulated strategy clouds. Inspect `get_knowledge_region_uncertainty_model` walk vs `reference`. |
+| Real learner L2 similar to an `ai_use` sample’s identity on the region list | **Not** proof of tool use. AI-use simulations are one more comparison cloud. The professor’s question is whether the learner did the thinking the protocol asked for (unsys + the walk), not whether a cloud is nearby. |
+
+### Other candidate fields
+
+- **`knowledge_region_id`**, **`candidate_id`** — region and identity queried. `candidate_id` matches `samples[].identity` (real label or simulated label).
+- **`space`** — this client returns `"path"` even if you pass another `space` query. `dim` is published on the payload (96 for current Path models).
+- **`observations[].id`** — observation id (`emb_…`). **`created_at`** — timestamp; observations are ordered by time then id.
+- **`observations[].flow_id`** — protocol id. **`observations[].run_id`** — pass to `get_knowledge_region_run` and optional `run_id` on the uncertainty-model call.
+- **`path.segments[]`** — consecutive-in-time L2 (`from_id`, `to_id`, `l2`) between this candidate’s observations **in the default Path model**. Empty when fewer than two observations.
+- **`path.span`** — L2 from the first observation to the last, or `null`.
+- **`pairwise.observation_ids`** / **`pairwise.matrix`** — square L2 matrix among this candidate’s observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as cluster L2.
+
+The candidate body is **closed**: no vectors, no other people’s points, no proof-of-work, no transcripts. Unknown `candidate_id` still returns HTTP 200 with empty `observations`.
+
+### Region list fields (`get_knowledge_region`)
+
+Use these to know **what** you are comparing, then load distances from `get_knowledge_region_candidate`.
+
+- **`embedding_model_id`** / **`model_versions`** — default Path model and per-model centroid stats. See **Path model versions**.
+- **`clusters`** — exploration-strategy clouds. `sample_count` is how many simulated exploration samples sit in that cluster. Clusters may include their own `model_versions`.
+- **`ai_use_clusters`** — optional AI-use catalog clouds. `strategy_id` here is a catalog id (for example `grok-low`); `strategy_name` is the catalog display name. These are **not** in `cluster_distances`.
+- **`samples[]`**
+  - **`origin`**: `"simulated"` or `"human"`.
+  - **`point_kind`**: `"simulated"` (exploration strategy), `"ai_use"` (AI-use catalog), `"cohort"` (named reference people), `"analysis"` (other human overlay).
+  - **`cluster_id`**, **`strategy_id`**, **`strategy_name`** — filled for simulated exploration and AI-use samples; human samples typically have `cluster_id: null` on this list (nearest cluster is on the candidate payload).
+  - **`run_id`**, **`flow_id`**, **`identity`**, **`source`**.
+- **`simulated_count`** — samples with `point_kind === "simulated"` (exploration, not AI-use).
+- **`cohort_count`** / **`analysis_count`** — human overlays by `point_kind`.
+- **`real_session_count`** — samples with `origin === "human"`.
+- **`samples_per_strategy`**, **`strategies`**, **`protocols`**, **`subject_count`**.
+
+No vectors on this payload. Do not treat cluster membership on the sample list as a substitute for `unsys.distance`.
+
+### Jobs, runs, uncertainty-model overlay
+
+**`simulation_job`** (`create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`): `type: "job"`; `family` `"exploration"` or `"ai_use"`; `status` one of `"queued"`, `"running"`, `"done"`, `"failed"`; `plan_cursor` / `plan_length` progress; `cost_usd`; `error`. Create/simulate enqueue **one** job to poll until `done` or `failed` (the host runs the samples as a single job). `follow_up_job_id` may still be present when a follow-on family is chained. Do not read clusters until the job you care about is `done`.
+
+**`get_knowledge_region_run`** (actual body): `knowledge_region_id`, `run_id`, `pow` (indexed proof-of-work rows), `transcripts`, `speech`, `record` (`sample_count`, `shown_count`, `truncated`, `streams`, `files`, `rollup`). No person audio or video. Use to **see the work**; do not replace unsys/cluster distances with a transcript keyword hunt.
+
+**`uncertainty_model`**: `reference` (tree: `root_id`, `hidden_states` with `parent_id`, titles, priced `edges`); `mapped.sequence` / `mapped.hidden_states` (walk as stored); `overlay.walk` and overlay hidden states (`visited`, `sequence`). Optional query `run_id`. This is the qualitative companion to `unsys.distance`: which hidden states were taken, not only how dear they were.
+
+### Caveats (simulated and real)
+
+- Small `samples_per_strategy` (minimum 3) makes centroids jumpy; wait for the job `status: "done"` and prefer the region’s configured sample counts (default 12 exploration, 6 AI-use).
+- Custom strategies and catalog rows create extra clouds. A “nearest cluster” is always nearest of **those that exist**, not of every possible pedagogy.
+- `include_human_data` overlays real sessions on the same region; it does not change how unsys distance is defined.
+- Empty observations: the identity is unknown in this region, not a zero distance.
+- Do not convert L2 or unsys distance into a percentage, a grade, or an “AI probability.”
+
 
 ## Endpoints
 
@@ -4767,7 +4867,7 @@ List knowledge regions in the active organization. REST: GET /api/v3/knowledge-r
 
 #### knowledge_region (response)
 
-Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.
+Region with clusters, strategies, AI-use clusters, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -5343,7 +5443,7 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
 
 #### simulation_job (response)
 
-202 body from create_knowledge_region / simulate_knowledge_region. Poll get_knowledge_region_job.
+202 body from create_knowledge_region / simulate_knowledge_region. One job to poll via get_knowledge_region_job. See Interpreting result fields.
 
 ```json
 {
@@ -5531,7 +5631,7 @@ Read one knowledge region with clusters, strategies, AI-use clusters, and sample
 
 #### knowledge_region (response)
 
-Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.
+Region with clusters, strategies, AI-use clusters, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -6215,7 +6315,7 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
 
 #### simulation_job (response)
 
-202 body from create_knowledge_region / simulate_knowledge_region. Poll get_knowledge_region_job.
+202 body from create_knowledge_region / simulate_knowledge_region. One job to poll via get_knowledge_region_job. See Interpreting result fields.
 
 ```json
 {
@@ -6383,7 +6483,7 @@ Read a knowledge-region simulation job. REST: GET /api/v3/knowledge-regions/jobs
 
 #### simulation_job (response)
 
-202 body from create_knowledge_region / simulate_knowledge_region. Poll get_knowledge_region_job.
+202 body from create_knowledge_region / simulate_knowledge_region. One job to poll via get_knowledge_region_job. See Interpreting result fields.
 
 ```json
 {
@@ -6646,7 +6746,7 @@ Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise
 
 #### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named embedding space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model.
+Closed metrics for one candidate in a named space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model. Unsys distance, cluster L2, path and pairwise L2 — same fields for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -6955,7 +7055,7 @@ Overlay one candidate walk on the region’s reference uncertainty model. REST: 
 
 #### uncertainty_model (response)
 
-Reference hidden-state tree plus the candidate walk overlay.
+Reference Uncertain Systems uncertainty model (hidden-state tree) plus the candidate walk overlay. See Interpreting result fields.
 
 ```json
 {

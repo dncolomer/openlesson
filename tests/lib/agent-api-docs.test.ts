@@ -70,6 +70,17 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain("answers_model_seed");
     expect(skill).toContain("file_id");
     expect(skill).not.toContain("xai_file_id");
+    expect(skill).toContain("## Interpreting result fields");
+    expect(skill).toContain("/visualization-ideas.md");
+    expect(skill).toContain("observations[].unsys.distance");
+    expect(skill).toContain("cluster_distances");
+    expect(skill).toContain("flowcfg-v2.1-learned-d96");
+    expect(skill).toContain("only comparable within one");
+    expect(skill).toContain("independent of Path model");
+    expect(skill).toContain("Path model versions");
+    expect(skill).not.toMatch(/openlesson/i);
+    expect(skill).not.toMatch(/\b(profiling|landed|anonymous)\b/i);
+    expect(skill).not.toMatch(/\b(cheat|cheating|proctor)/i);
     for (const tool of AGENT_TOOL_SURFACE) {
       expect(skill).toContain(tool.name);
     }
@@ -79,5 +90,18 @@ describe("agent API docs catalog", () => {
     expect(readFileSync(join(ROOT, "docs/KNOWLEDGE_REGION_API.md"), "utf8")).toContain(
       pathModels,
     );
+  });
+
+  it("ships visualization-ideas.md and coding-agents index points at it", () => {
+    const viz = readFileSync(join(ROOT, "public/visualization-ideas.md"), "utf8");
+    expect(viz).toContain("name: visualization-ideas");
+    expect(viz).toContain("Cluster wheel");
+    expect(viz).toContain("nearest_cluster_id");
+    expect(viz).toContain("unsys.distance");
+    expect(viz).not.toMatch(/openlesson/i);
+    expect(viz).not.toMatch(/\b(profiling|landed|anonymous|scoring)\b/i);
+    expect(viz).not.toMatch(/\b(cheat|cheating|proctor)/i);
+    const coding = readFileSync(join(ROOT, "public/coding-agents.md"), "utf8");
+    expect(coding).toContain("/visualization-ideas.md");
   });
 });

@@ -190,4 +190,45 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     );
     expect(baseline).toContain("CREATE TABLE public.interface_tokens (");
   });
+
+  it("ships an idempotent upgrade that locks embedding catalog tables to the service role", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261202220000_embedding_models_rls.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("ALTER TABLE public.embedding_models ENABLE ROW LEVEL SECURITY");
+    expect(sql).toContain("ALTER TABLE public.session_embedding_vectors ENABLE ROW LEVEL SECURITY");
+    expect(sql).toContain("ALTER TABLE public.knowledge_region_centroids ENABLE ROW LEVEL SECURITY");
+    expect(sql).toContain("REVOKE ALL ON TABLE public.embedding_models FROM anon, authenticated");
+    expect(sql).not.toContain("CREATE POLICY");
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("ALTER TABLE public.embedding_models ENABLE ROW LEVEL SECURITY");
+    expect(baseline).toContain("REVOKE ALL ON TABLE public.embedding_models FROM anon, authenticated");
+  });
+
+  it("ships an idempotent upgrade that drops unused org OpenRouter key columns", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261202221000_drop_organization_openrouter_key.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("DROP COLUMN IF EXISTS openrouter_api_key_ciphertext");
+    expect(sql).toContain("DROP COLUMN IF EXISTS openrouter_api_key_last_four");
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).not.toContain("openrouter_api_key_ciphertext");
+    expect(baseline).not.toContain("openrouter_api_key_last_four");
+  });
 });

@@ -19,7 +19,11 @@ function unit(index: number): number[] {
   return out;
 }
 
-function centroid(modelId: RegionModelCentroid["model_id"], index: number): RegionModelCentroid {
+function centroid(
+  modelId: RegionModelCentroid["model_id"],
+  index: number,
+  subjectCount = 3,
+): RegionModelCentroid {
   return {
     model_id: modelId,
     is_default: modelId === FLOW_EMBEDDING_MODEL_ID,
@@ -28,7 +32,7 @@ function centroid(modelId: RegionModelCentroid["model_id"], index: number): Regi
     cosine_threshold: 0.5,
     mean_radius: 0.2,
     cohort_cohesion: 0.9,
-    subject_count: 3,
+    subject_count: subjectCount,
   };
 }
 
@@ -87,12 +91,16 @@ describe("embedding model versions", () => {
       centroid: unit(0),
       cosine_threshold: 0.7,
       mean_radius: 0.3,
+      cohort_cohesion: 0.4,
       subject_count: 3,
     };
-    const merged = mergeRegionModelCentroids(row, [centroid(FLOW_EMBEDDING_V21_MODEL_ID, 1)]);
+    const merged = mergeRegionModelCentroids(row, [centroid(FLOW_EMBEDDING_V21_MODEL_ID, 1, 12)]);
     expect(merged.embedding_model_id).toBe(FLOW_EMBEDDING_V21_MODEL_ID);
     expect(merged.centroid).toEqual(unit(1));
     expect(merged.cosine_threshold).toBe(0.5);
+    expect(merged.mean_radius).toBe(0.2);
+    expect(merged.cohort_cohesion).toBe(0.9);
+    expect(merged.subject_count).toBe(12);
     expect(merged.model_centroids.map((item) => [item.model_id, item.is_default])).toEqual([
       [FLOW_EMBEDDING_V21_MODEL_ID, true],
       [FLOW_EMBEDDING_V1_MODEL_ID, false],
@@ -100,10 +108,13 @@ describe("embedding model versions", () => {
     // The row's own v1 centroid is reported as stored.
     expect(merged.model_centroids[1]?.centroid).toEqual(unit(0));
     expect(merged.model_centroids[1]?.cosine_threshold).toBe(0.7);
+    expect(merged.model_centroids[1]?.subject_count).toBe(3);
+    expect(merged.model_centroids[0]?.subject_count).toBe(12);
 
     const v1Only = mergeRegionModelCentroids(row, []);
     expect(v1Only.embedding_model_id).toBe(FLOW_EMBEDDING_V1_MODEL_ID);
     expect(v1Only.centroid).toEqual(unit(0));
+    expect(v1Only.subject_count).toBe(3);
   });
 
   it("does not expose centroid vectors on the API shape", () => {

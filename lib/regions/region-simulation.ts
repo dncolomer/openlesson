@@ -1,7 +1,7 @@
 /**
  * Knowledge-region simulation: exploration-strategy catalog, even sample
  * spread across knowledge verification protocols, problem coverage,
- * and the shapes shared with the simulation host. Walks run on the host (POST /simulate/step).
+ * and the shapes shared with the simulation host. Walks run on the host (POST /simulate/jobs).
  *
  * One sample is one agent on one Protocol Challenge from one selected protocol,
  * with one strategy as its instructions, producing a proof-of-work trace.

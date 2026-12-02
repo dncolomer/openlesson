@@ -1,5 +1,5 @@
 /**
- * Map stored verification protocol embeddings (flowcfg-v1-d96) onto the
+ * Map stored verification protocol embeddings onto the
  * Knowledge projection payload.
  */
 

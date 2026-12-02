@@ -101,6 +101,7 @@ export function mergeRegionModelCentroids<T extends RegionRowLike>(
     cosine_threshold: preferred.cosine_threshold,
     mean_radius: preferred.mean_radius,
     cohort_cohesion: preferred.cohort_cohesion,
+    subject_count: preferred.subject_count,
     model_centroids,
   };
 }

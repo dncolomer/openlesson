@@ -25,7 +25,7 @@ There is no Learning Map, workspace, Calibrate, Solve, or All You Can Learn prod
 Organization
   members, invites, guests
   protocol_settings (live-board aesthetics)
-  sealed backends (xAI / OpenRouter / blob)
+  sealed backends (xAI / blob)
   embeddings_api_keys (emb_)
     Protocol  (verify_flows)
       public_token → /v/{token}

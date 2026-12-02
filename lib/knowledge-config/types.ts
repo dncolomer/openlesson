@@ -1,6 +1,6 @@
 /**
  * Trajectory payload used by Knowledge projection widgets.
- * Live embeddings are flowcfg-v1-d96 (`session_embeddings`).
+ * Live embeddings are stored on `session_embeddings` (default Path model, with additional models alongside).
  */
 
 export type KnowledgeConfigSnapshotTrigger =

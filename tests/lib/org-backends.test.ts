@@ -44,14 +44,17 @@ describe("Organization tab BYOK surface", () => {
     const cli = read("scripts/provision-org.mjs");
     expect(cli).toContain("set-backend");
     expect(cli).toContain("sealString");
-    expect(cli).toContain("openrouter");
+    expect(cli).not.toContain("openrouter");
 
     const lib = read("lib/organization/org-backends.ts");
     expect(lib).toContain("authorizeOrgBackendEdit");
     expect(lib).toContain("parseOrgBackendMutation");
     expect(lib).toContain("applyOrgBackendMutation");
     expect(lib).toContain("presentOrgBackends");
-    expect(lib).toContain("openrouter_api_key_ciphertext");
+    expect(lib).not.toContain("openrouter_api_key_ciphertext");
+    expect(read("lib/organization/org-backend-runtime.ts")).not.toContain(
+      "openrouter_api_key_ciphertext",
+    );
 
     const migration = read("supabase/archive/migrations-pre-20261128/20261120120000_organization_backends.sql");
     expect(migration).toContain("llm_api_key_ciphertext");
@@ -59,11 +62,12 @@ describe("Organization tab BYOK surface", () => {
     expect(migration).toContain("llm_backend");
     expect(migration).toContain("blob_backend");
 
-    const openrouterMigration = read(
-      "supabase/archive/migrations-pre-20261128/20261125120000_organization_openrouter.sql",
+    const dropOpenrouter = read("supabase/upgrade/20261202221000_drop_organization_openrouter_key.sql");
+    expect(dropOpenrouter).toContain("DROP COLUMN IF EXISTS openrouter_api_key_ciphertext");
+    expect(dropOpenrouter).toContain("DROP COLUMN IF EXISTS openrouter_api_key_last_four");
+    expect(read("supabase/migrations/20261128120000_baseline.sql")).not.toContain(
+      "openrouter_api_key_ciphertext",
     );
-    expect(openrouterMigration).toContain("openrouter_api_key_ciphertext");
-    expect(openrouterMigration).toContain("openrouter_api_key_last_four");
 
     const envExample = read(".env.local.example");
     expect(envExample).not.toMatch(/OPENROUTER_API_KEY=/);
@@ -107,9 +111,6 @@ describe("org backend mutation and presenter", () => {
         provider: "xai",
         apiKey: "xai-customer-files-key",
       },
-      openrouter: {
-        apiKey: "sk-or-live-org-key",
-      },
     });
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
@@ -123,23 +124,19 @@ describe("org backend mutation and presenter", () => {
     expect(applied.next.llm_api_key_ciphertext).not.toContain("sk-live-customer-llm-key");
     expect(applied.next.llm_api_key_last_four).toBe("sk-live-customer-llm-key".slice(-4));
     expect(applied.next.blob_api_key_last_four).toBe("xai-customer-files-key".slice(-4));
-    expect(applied.next.openrouter_api_key_ciphertext).toBeTruthy();
-    expect(applied.next.openrouter_api_key_ciphertext).not.toContain("sk-or-live-org-key");
-    expect(applied.next.openrouter_api_key_last_four).toBe("sk-or-live-org-key".slice(-4));
+    expect(applied.next).not.toHaveProperty("openrouter_api_key_ciphertext");
+    expect(applied.next).not.toHaveProperty("openrouter_api_key_last_four");
 
     const presented = presentOrgBackends(applied.next);
     const json = JSON.stringify(presented);
     expect(json).not.toContain("sk-live-customer-llm-key");
     expect(json).not.toContain("xai-customer-files-key");
-    expect(json).not.toContain("sk-or-live-org-key");
     expect(json).not.toContain(applied.next.llm_api_key_ciphertext);
     expect(json).not.toContain(applied.next.blob_api_key_ciphertext);
-    expect(json).not.toContain(applied.next.openrouter_api_key_ciphertext);
+    expect(presented).not.toHaveProperty("openrouter");
     expect(presented.llm.configured).toBe(true);
     expect(presented.llm.lastFour).toBe("sk-live-customer-llm-key".slice(-4));
     expect(presented.blob.configured).toBe(true);
-    expect(presented.openrouter.configured).toBe(true);
-    expect(presented.openrouter.lastFour).toBe("sk-or-live-org-key".slice(-4));
 
     const row = presentOrganizationRow({
       id: "org-1",
@@ -147,7 +144,6 @@ describe("org backend mutation and presenter", () => {
       xai_api_key_ciphertext: "platform-provisioned-ciphertext",
       llm_api_key_ciphertext: applied.next.llm_api_key_ciphertext,
       blob_api_key_ciphertext: applied.next.blob_api_key_ciphertext,
-      openrouter_api_key_ciphertext: applied.next.openrouter_api_key_ciphertext,
       llm_api_key_last_four: applied.next.llm_api_key_last_four,
       llm_backend: "custom",
     });
@@ -174,36 +170,20 @@ describe("org backend mutation and presenter", () => {
     expect(openrouterRejected.ok).toBe(false);
   });
 
-  it("seals and clears an OpenRouter key without touching LLM backends", () => {
+  it("rejects OpenRouter-only mutations now that org keys are unused", () => {
     const parsed = parseOrgBackendMutation({
       openrouter: { apiKey: "sk-or-only" },
     });
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
-    const applied = applyOrgBackendMutation(null, parsed.value, (plain) =>
-      sealString(plain, SEAL_SECRET),
-    );
-    expect(applied.ok).toBe(true);
-    if (!applied.ok) return;
-    expect(applied.next.llm_backend).toBe("platform");
-    expect(applied.next.openrouter_api_key_last_four).toBe("only");
-
-    const cleared = applyOrgBackendMutation(
-      applied.next,
-      { openrouter: { apiKey: null, clearKey: true } },
-      (plain) => sealString(plain, SEAL_SECRET),
-    );
-    expect(cleared.ok).toBe(true);
-    if (!cleared.ok) return;
-    expect(cleared.next.openrouter_api_key_ciphertext).toBeNull();
-    expect(cleared.next.openrouter_api_key_last_four).toBeNull();
+    expect(parsed.ok).toBe(false);
+    if (parsed.ok) return;
+    expect(parsed.error).toBe("llm or blob is required");
   });
 
   it("defaults an empty org to platform xAI", () => {
     const presented = presentOrgBackends(null);
     expect(presented.llm.mode).toBe("platform");
     expect(presented.blob.mode).toBe("platform");
-    expect(presented.openrouter.configured).toBe(false);
+    expect(presented).not.toHaveProperty("openrouter");
     expect(presented.llmIsXai).toBe(true);
   });
 });

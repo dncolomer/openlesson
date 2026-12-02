@@ -3,7 +3,6 @@
  * Docs UI, public /skill.md, and generated partner skills all read this.
  */
 
-import { FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
 import {
   EXPLORATION_STRATEGIES,
   EXPLORATION_STRATEGY_IDS,
@@ -965,15 +964,9 @@ export function agentApiResultInterpretationMarkdown(): string {
 
 Same field names for **simulated runs** and **real learners**. Simulated points are exploration-strategy walks and optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that. These numbers describe how a walk broke the problem down relative to the Uncertain Systems reference uncertainty model, and how close that walk sits to simulated clusters. They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
 
-Figures: \`/visualization-ideas.md\`. Path model catalog, default id, and \`model_versions\` shape: **Path model versions** in this file (do not mix L2 across models).
+Figures: \`/visualization-ideas.md\`. Path model catalog, default id, and \`model_versions\` shape: **Path model versions** (do not mix L2 across models). Cluster / path / pairwise L2 is only comparable within one \`model_id\`; \`unsys.*\` is independent of Path model.
 
 Do not infer how the Path representation is produced. Use the published numbers as distances in the named space and \`model_id\`.
-
-### Path model vs unsys
-
-- Default \`embedding_model_id\` is \`${FLOW_EMBEDDING_MODEL_ID}\`. Older rows may still carry \`flowcfg-v1-d96\`. Read the field; do not assume one id.
-- **Cluster L2, \`path.segments\` / \`path.span\`, and \`pairwise.matrix\` are only comparable within one \`model_id\`.** Top-level candidate distances use the default model. \`model_versions[]\` repeats \`nearest_cluster_id\` and \`cluster_distances\` under each stored Path model (\`model_id\`, \`is_default\`). Never subtract an L2 from v1 from an L2 from v2.1.
-- **\`unsys.*\` is independent of Path model.** It comes from the walk on the Uncertain Systems reference uncertainty model (priced hidden-state tree), not from Path L2. It can be compared across Path model ids.
 
 ### What “closer” means
 

@@ -52,14 +52,37 @@ Jobs return HTTP `202` with `job_id`. Poll until `done` or `failed`. MCP cannot 
 
 ## Retrieve
 
-`GET /{id}` returns clusters, AI-use clusters, and samples (`run_id`, `identity`, strategy). No vectors.
-
-Model versions: list, get, and rename responses carry `embedding_model_id` and `model_versions` on the region (and on each cluster in `GET /{id}`): one entry per stored Path model with `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, `subject_count`. The default model (`flowcfg-v2.1-learned-d96`) is first and `is_default: true`; the hand-coded `flowcfg-v1-d96` stays listed for regions created before the switch. Existing fields are unchanged and computed in the default model. Centroid vectors are not returned.
+`GET /{id}` returns clusters, AI-use clusters, and samples (`run_id`, `identity`, strategy). No vectors. Path model fields: see [Path model versions](#path-model-versions).
 
 `GET /{id}/runs/{run_id}` hydrates the stored record for one sample. No person audio or video.
 
-`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (unsys distance, cluster L2, path and pairwise L2). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. Top-level fields use the default Path model; `model_versions` repeats `nearest_cluster_id` and `cluster_distances` per stored Path model (vectors are only compared within one model). No vectors, other people’s points, PoW, or transcripts.
+`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (unsys distance, cluster L2, path and pairwise L2). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
 
 `GET /{id}/candidates/{candidate_id}/uncertainty-model` returns the reference tree plus the mapped walk. Query `run_id=`.
 
 `PATCH` renames. `POST /{id}/simulation` adds more exploration-strategy or AI-use samples. `DELETE` removes the parent and simulation cluster rows.
+
+## Path model versions
+
+Uncertain Systems can store more than one Path model for the same session and the same knowledge region. Distances are only meaningful within one `model_id`. Do not compare a number from one model with a number from another, and do not infer how the representation is produced.
+
+Current models:
+
+- `flowcfg-v2.1-learned-d96` — the default (`is_default: true`). Top-level distance fields use this model.
+- `flowcfg-v1-d96` — the earlier model, still stored for regions and sessions that have it.
+
+There is no query parameter to choose a model. The only distance query remains `space=` (this API reads Path only).
+
+### What is unchanged
+
+Existing field names are unchanged. A client that ignores unknown fields still parses.
+
+`observations[].unsys.distance` (and `excess`, `steps`, `unsys.average`) come from the walk on the Uncertain Systems reference uncertainty model, not from a Path vector. Those values are the same under every Path model.
+
+### What is new or now default-model
+
+On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each cluster (and AI-use cluster) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Prefer the `model_versions` entry's `subject_count` over the top-level `subject_count` when they disagree.
+
+On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's `cluster_distances` and `nearest_cluster_id`, are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
+
+If you stored cluster, path, or pairwise distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.

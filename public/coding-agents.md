@@ -1,6 +1,6 @@
 # Uncertain Systems — coding agents
 
-The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, and example. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`.
+The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (unsys distance, cluster L2). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`.
 
 ## What you can do
 
@@ -116,9 +116,9 @@ Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` un
 
 ### Retrieve
 
-- `get_knowledge_region` — clusters, AI-use clusters, samples (`run_id`, `identity`, strategy). No vectors.
+- `get_knowledge_region` — clusters, AI-use clusters, samples (`run_id`, `identity`, strategy), `embedding_model_id` (default `flowcfg-v2.1-learned-d96`) and `model_versions`. No vectors.
 - `get_knowledge_region_run` — stored record for one sample (`run_id`). No person audio or video.
-- `get_knowledge_region_candidate` — closed metrics for one person. Query `space=` (default `path`).
+- `get_knowledge_region_candidate` — closed metrics for one person or simulated identity. Query `space=` (default `path`). Unsys distance (lower = closer to the Uncertain Systems reference uncertainty model; Path-model-independent). Cluster / path / pairwise L2 only within one `model_id`. Same fields for simulated runs and real learners. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
 - `get_knowledge_region_uncertainty_model` — reference tree plus mapped walk. Optional `run_id`.
 
 `PATCH` renames. `POST …/simulation` adds more strategy or AI-use samples. `DELETE` removes the parent and cluster rows.

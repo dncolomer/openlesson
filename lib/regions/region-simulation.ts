@@ -90,11 +90,6 @@ export type ExplorationStrategy = {
   name: string;
   description: string;
   instructions: string;
-  params: {
-    maxSteps: number;
-    prefer: "cheap" | "costly" | "novel" | "balanced" | "lineage";
-    commitAfter: number;
-  };
 };
 
 /**
@@ -109,7 +104,6 @@ export const EXPLORATION_STRATEGIES: readonly ExplorationStrategy[] = [
     description: "Goes for the answer it already thinks is best and explores little.",
     instructions:
       "Use what you already think is best. Take the cheapest next step. Do not wander. Commit early and stop once you have an answer.",
-    params: { maxSteps: 3, prefer: "cheap", commitAfter: 0 },
   },
   {
     id: "information-seeking",
@@ -117,7 +111,6 @@ export const EXPLORATION_STRATEGIES: readonly ExplorationStrategy[] = [
     description: "Chooses steps that reduce uncertainty most, even if they are slower.",
     instructions:
       "Choose the step that reduces your uncertainty the most, even when it is slower or more expensive. Keep foraging for information before you answer.",
-    params: { maxSteps: 6, prefer: "costly", commitAfter: 6 },
   },
   {
     id: "novelty-seeking",
@@ -125,7 +118,6 @@ export const EXPLORATION_STRATEGIES: readonly ExplorationStrategy[] = [
     description: "Goes for unfamiliar parts of the problem.",
     instructions:
       "Prefer parts of the problem you have not visited. Skip familiar branches. Seek novelty even when a known path looks cheaper.",
-    params: { maxSteps: 5, prefer: "novel", commitAfter: 5 },
   },
   {
     id: "balanced",
@@ -133,7 +125,6 @@ export const EXPLORATION_STRATEGIES: readonly ExplorationStrategy[] = [
     description: "Explores early, then commits.",
     instructions:
       "Explore early to reduce uncertainty, then commit to the best remaining path. Do not keep foraging after you have enough to answer.",
-    params: { maxSteps: 6, prefer: "balanced", commitAfter: 3 },
   },
   {
     id: "narrow-and-deep",
@@ -141,18 +132,8 @@ export const EXPLORATION_STRATEGIES: readonly ExplorationStrategy[] = [
     description: "Stays with one approach and goes deep.",
     instructions:
       "Pick one approach and stay with it. Go deep along that lineage. Do not switch branches once you have chosen.",
-    params: { maxSteps: 7, prefer: "lineage", commitAfter: 1 },
   },
 ];
-
-export type RegionSimulationSamplePlan = {
-  index: number;
-  strategyId: ExplorationStrategyId;
-  flowId: string;
-  problem: string;
-  problemIndex: number;
-  seed: string;
-};
 
 export type RegionSimulationProgress = {
   strategyId: ExplorationStrategyId;
@@ -237,14 +218,6 @@ export function customExplorationStrategyId(name: string, instructions = ""): st
   return `custom-${slug}-${tag}`.slice(0, 64);
 }
 
-function paramsForCustomInstructions(instructions: string): ExplorationStrategy["params"] {
-  const prefers = ["cheap", "costly", "novel", "balanced", "lineage"] as const;
-  const prefer = prefers[Math.floor(hashUnit(`custom-prefer:${instructions}`) * prefers.length)]!;
-  const maxSteps = 4 + Math.floor(hashUnit(`custom-steps:${instructions}`) * 4);
-  const commitAfter = Math.floor(hashUnit(`custom-commit:${instructions}`) * (maxSteps + 1));
-  return { maxSteps, prefer, commitAfter };
-}
-
 export function nameFromCustomStrategyPrompt(prompt: string): string {
   const words = text(prompt)
     .replace(/\s+/g, " ")
@@ -274,7 +247,6 @@ export function parseCustomExplorationStrategy(value: unknown): ExplorationStrat
     name: name.slice(0, 80),
     description: description.slice(0, 200),
     instructions: instructions.slice(0, 2000),
-    params: paramsForCustomInstructions(instructions),
   };
 }
 
@@ -496,46 +468,6 @@ export function isSimulationStrategyClusterName(parentName: string, regionName: 
   return true;
 }
 
-export function allocateSamplesAcrossFlows(
-  flowIds: readonly string[],
-  sampleCount: number,
-): number[] {
-  const ids = flowIds.map((id) => text(id)).filter(Boolean);
-  const n = ids.length;
-  const total = Math.max(0, Math.floor(Number(sampleCount) || 0));
-  if (n === 0 || total === 0) return [];
-  const base = Math.floor(total / n);
-  const remainder = total % n;
-  return ids.map((_, index) => base + (index < remainder ? 1 : 0));
-}
-
-export function coverProblems(
-  problems: readonly string[],
-  count: number,
-): Array<{ problem: string; problemIndex: number }> {
-  const pool = problems.map((item) => text(item)).filter(Boolean);
-  const items = pool.length ? pool : ["Problem"];
-  const n = Math.max(0, Math.floor(Number(count) || 0));
-  const out: Array<{ problem: string; problemIndex: number }> = [];
-  for (let index = 0; index < n; index += 1) {
-    const problemIndex = index % items.length;
-    out.push({ problem: items[problemIndex]!, problemIndex });
-  }
-  return out;
-}
-
-function sampleSeed(input: {
-  strategyId: string;
-  flowId: string;
-  problemIndex: number;
-  index: number;
-}): string {
-  const unit = hashUnit(
-    `${input.strategyId}:${input.flowId}:${input.problemIndex}:${input.index}`,
-  );
-  return `${input.strategyId}:${input.flowId}:${input.index}:${unit.toFixed(8)}`;
-}
-
 export function simulationStrategyNameFromIdentity(identity: unknown): string | null {
   const match = text(identity).match(/^simulated\s*[·:.-]\s*(.+)$/i);
   const name = match?.[1]?.trim();
@@ -595,48 +527,6 @@ export function regionSimulationClusterDescription(strategyId: string): string {
   return `region-simulation-cluster:${text(strategyId)}`;
 }
 
-export function planRegionSimulationSamples(input: {
-  flowIds: readonly string[];
-  problemsByFlowId: Record<string, readonly string[]>;
-  strategyIds: readonly string[];
-  samplesPerStrategy: number;
-  startIndexByStrategy?: Readonly<Record<string, number>>;
-}): RegionSimulationSamplePlan[] {
-  const flowIds = input.flowIds.map((id) => text(id)).filter(Boolean);
-  const strategyIds = parseExplorationStrategyIds(input.strategyIds);
-  const samplesPerStrategy = clampSamplesPerStrategy(input.samplesPerStrategy);
-  const allocation = allocateSamplesAcrossFlows(flowIds, samplesPerStrategy);
-  const out: RegionSimulationSamplePlan[] = [];
-  for (const strategyId of strategyIds) {
-    let index = Math.max(
-      0,
-      Math.floor(Number(input.startIndexByStrategy?.[strategyId]) || 0),
-    );
-    for (let flowIndex = 0; flowIndex < flowIds.length; flowIndex += 1) {
-      const flowId = flowIds[flowIndex]!;
-      const count = allocation[flowIndex] ?? 0;
-      const covered = coverProblems(input.problemsByFlowId[flowId] ?? [], count);
-      for (const item of covered) {
-        out.push({
-          index,
-          strategyId,
-          flowId,
-          problem: item.problem,
-          problemIndex: item.problemIndex,
-          seed: sampleSeed({
-            strategyId,
-            flowId,
-            problemIndex: item.problemIndex,
-            index,
-          }),
-        });
-        index += 1;
-      }
-    }
-  }
-  return out;
-}
-
 export function emptySimulationProgress(
   strategies: readonly Pick<ExplorationStrategy, "id" | "name">[],
   samplesPerStrategy: number,
@@ -667,11 +557,6 @@ export function nearestStrategyCluster<T extends { id: string; centroid: number[
   return best;
 }
 
-export function simulationSampleRunId(plan: RegionSimulationSamplePlan): string {
-  const seed = plan.seed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
-  return `sim_${plan.strategyId}_${plan.index}_${seed || "seed"}`.slice(0, 80);
-}
-
 export type StudioEmbeddingOrigin = "simulated" | "human";
 
 export function studioEmbeddingOrigin(row: {
@@ -679,4 +564,24 @@ export function studioEmbeddingOrigin(row: {
   identity?: unknown;
 }): StudioEmbeddingOrigin {
   return isSimulatedEmbedding(row) ? "simulated" : "human";
+}
+
+/** Simulated samples already stored per strategy on these flows (new samples continue the count). */
+export function simulatedSampleCountsByStrategy(
+  embeddings: readonly { flow_id?: string | null; identity?: unknown; source?: unknown; raw?: unknown }[],
+  flows: readonly { id: string }[],
+  strategies: readonly ExplorationStrategy[],
+): Record<string, number> {
+  const flowIds = new Set(flows.map((flow) => flow.id));
+  const out: Record<string, number> = {};
+  for (const strategy of strategies) {
+    const count = embeddings.filter(
+      (row) =>
+        flowIds.has(String(row.flow_id || "")) &&
+        isSimulatedEmbedding(row) &&
+        simulatedEmbeddingMatchesStrategy(row, strategy),
+    ).length;
+    if (count > 0) out[strategy.id] = count;
+  }
+  return out;
 }

@@ -58,15 +58,6 @@ async function assertStep(name, fn) {
   }
 }
 
-function sealSecret(plaintext, secret) {
-  const key = crypto.createHash("sha256").update(secret, "utf8").digest();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const enc = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([iv, tag, enc]).toString("base64");
-}
-
 async function jsonFetch(url, opts = {}) {
   const res = await fetch(url, opts);
   const text = await res.text();
@@ -103,7 +94,6 @@ async function main() {
     FLOWCFG_EMBEDDINGS_BASE_URL: EMBED,
     FLOWCFG_EMBEDDINGS_API_KEY: "local-mock-embed-key",
     OPENROUTER_BASE_URL: OR,
-    OPENROUTER_JOB_MAX_USD: "0.10",
     CRON_SECRET: "test-cron-secret-12345",
     AI_BASE_URL: `http://127.0.0.1:${AI_PORT}/v1`,
     AI_API_KEY: "test-ai-key",
@@ -209,16 +199,6 @@ async function main() {
         throw new Error(`Unexpected profile: ${JSON.stringify(prof.rows[0])}`);
       }
       return `user=${userId.slice(0, 8)} org=${orgId.slice(0, 8)}`;
-    });
-
-    // 2b. Seal OpenRouter key via ORG_SECRETS_ENCRYPTION_KEY
-    await assertStep("2b. Seal org OpenRouter key via ORG_SECRETS_ENCRYPTION_KEY", async () => {
-      const ct = sealSecret("sk-or-v1-e2e-mock-secret-9999", ORG_SECRET);
-      await pool.query(
-        `UPDATE public.organizations SET openrouter_api_key_ciphertext = $1, openrouter_api_key_last_four = '9999' WHERE id = $2`,
-        [ct, orgId],
-      );
-      return `org=${orgId.slice(0, 8)}`;
     });
 
     // 3. Create protocol via v3

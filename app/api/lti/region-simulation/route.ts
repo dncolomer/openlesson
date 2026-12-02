@@ -28,10 +28,7 @@ import {
   jobsPublicPayload,
   tickRegionSimulationJob,
 } from "@/lib/regions/region-simulation-jobs";
-import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/regions/region-simulation-limits";
-import { loadOpenRouterApiKeyForOwnerUser } from "@/lib/organization/org-backend-runtime";
-import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
-import { problemsForSimulationFlow, runRegionSimulation } from "@/lib/regions/region-simulation-run";
+import { problemsForSimulationFlow } from "@/lib/regions/region-simulation-run";
 import {
   getVerificationFlowById,
   listVerificationFlowsForOwnerUserId,
@@ -143,85 +140,35 @@ export async function POST(req: NextRequest) {
     }
     const aiUseCatalogIds = parseAiUseCatalogIds(body.aiUseCatalogIds);
     const samplesPerAiUse = clampSamplesPerAiUse(body.samplesPerAiUse);
-    if (aiUseCatalogIds.length) {
-      const openRouterKey = await loadOpenRouterApiKeyForOwnerUser(auth.ownerUserId);
-      if (!openRouterKey) return jsonError(400, OPENROUTER_ORG_KEY_MISSING);
-    }
-    if (regionSimulationJobsEnabled()) {
-      const job = await enqueueRegionSimulation({
-        ownerUserId: auth.ownerUserId,
-        family: "exploration",
-        name,
-        kind: "verification",
-        flows: aiUseCatalogIds.length ? flows.slice(0, 1) : flows,
-        strategies,
-        samplesPerStrategy,
-        includeHumanData,
-        followUp: aiUseCatalogIds.length
-          ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
-          : null,
-      });
-      const ticked = await tickRegionSimulationJob(job.id);
-      if (ticked.shouldContinue) after(() => tickRegionSimulationJob(job.id));
-      const followUpId = ticked.followUpJobId;
-      if (followUpId) after(() => tickRegionSimulationJob(followUpId));
-      if (ticked.job.region_id && auth.session.contextId) {
-        await bindContextRegion({
-          platformId: auth.session.platformId,
-          deploymentId: auth.session.deploymentId,
-          contextId: auth.session.contextId,
-          knowledgeRegionId: ticked.job.region_id,
-        });
-      }
-      return NextResponse.json({
-        ...jobsPublicPayload(ticked.job),
-        explorationJobId: job.id,
-        aiUseJobId: ticked.followUpJobId,
-      });
-    }
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      async start(controller) {
-        const send = (payload: Record<string, unknown>) => {
-          controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
-        };
-        try {
-          const result = await runRegionSimulation({
-            ownerUserId: auth.ownerUserId,
-            name,
-            kind: "verification",
-            flows,
-            strategies,
-            samplesPerStrategy,
-            includeHumanData,
-            onProgress: (progress) => send({ type: "progress", progress }),
-          });
-          if (result.id && auth.session.contextId) {
-            await bindContextRegion({
-              platformId: auth.session.platformId,
-              deploymentId: auth.session.deploymentId,
-              contextId: auth.session.contextId,
-              knowledgeRegionId: result.id,
-            });
-          }
-          send({
-            type: "result",
-            ...result,
-            regionPath: result.id ? `/lti/regions/${result.id}` : result.regionPath,
-          });
-          controller.close();
-        } catch (error) {
-          const message = error instanceof Error ? error.message : "Failed to run simulation";
-          send({ type: "error", error: message });
-          controller.close();
-        }
-      },
+    const job = await enqueueRegionSimulation({
+      ownerUserId: auth.ownerUserId,
+      family: "exploration",
+      name,
+      kind: "verification",
+      flows: aiUseCatalogIds.length ? flows.slice(0, 1) : flows,
+      strategies,
+      samplesPerStrategy,
+      includeHumanData,
+      followUp: aiUseCatalogIds.length
+        ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
+        : null,
     });
-    return new NextResponse(stream, {
-      headers: {
-        "Content-Type": "application/x-ndjson",
-        "Cache-Control": "no-cache",
-      },
+    const ticked = await tickRegionSimulationJob(job.id);
+    if (ticked.shouldContinue) after(() => tickRegionSimulationJob(job.id));
+    const followUpId = ticked.followUpJobId;
+    if (followUpId) after(() => tickRegionSimulationJob(followUpId));
+    if (ticked.job.region_id && auth.session.contextId) {
+      await bindContextRegion({
+        platformId: auth.session.platformId,
+        deploymentId: auth.session.deploymentId,
+        contextId: auth.session.contextId,
+        knowledgeRegionId: ticked.job.region_id,
+      });
+    }
+    return NextResponse.json({
+      ...jobsPublicPayload(ticked.job),
+      explorationJobId: job.id,
+      aiUseJobId: ticked.followUpJobId,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to run simulation";

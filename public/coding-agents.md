@@ -91,7 +91,7 @@ Create uses the same options as `GET /api/v3/knowledge-regions/options`: name �
 - `wizard_steps`: `name`, `protocols`, `explore`, `ai-use`, `run`
 - `strategies` — built-in exploration strategies (`exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`)
 - `protocols` — ids you may pass as `protocol_ids`
-- `ai_use_catalog` — ids you may pass as `ai_use_catalog_ids` (org OpenRouter key required)
+- `ai_use_catalog` — ids you may pass as `ai_use_catalog_ids`
 - sample bounds for strategies and AI-use
 
 ### Create

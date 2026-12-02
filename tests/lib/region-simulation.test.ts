@@ -2,9 +2,7 @@ import { describe, expect, it, beforeEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  allocateSamplesAcrossFlows,
   clampSamplesPerStrategy,
-  coverProblems,
   customExplorationStrategyId,
   EXPLORATION_STRATEGIES,
   explorationStrategyById,
@@ -18,7 +16,6 @@ import {
   protocolIdsFromRequestBody,
   parseRegionSimulationWizardStep,
   parseSimulationStrategiesWithRecovered,
-  planRegionSimulationSamples,
   previousRegionSimulationWizardStep,
   regionIdFromSimulationJobPayload,
   regionSimulationFlowIds,
@@ -29,16 +26,23 @@ import {
   REGION_SIMULATION_WIZARD_STEPS,
   regionSimulationWizardCanAdvance,
   simulatedIdentityLabel,
+  simulatedSampleCountsByStrategy,
   simulationClusterRegionName,
   splitRegionSimulationNdjson,
   studioEmbeddingOrigin,
 } from "@/lib/regions/region-simulation";
 import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
+import { removeRegionSimulationSamples } from "@/lib/regions/region-simulation-run";
 import {
-  addRegionSimulationSamples,
-  removeRegionSimulationSamples,
-  runRegionSimulation,
-} from "@/lib/regions/region-simulation-run";
+  enqueueRegionSimulation,
+  REGION_SIM_MAX_TICK_FAILURES,
+  regionSimulationPlanTotal,
+  resetRegionSimulationJobsForTests,
+  tickRegionSimulationJob,
+  type RegionSimulationJobRow,
+} from "@/lib/regions/region-simulation-jobs";
+import type { ExplorationStrategy } from "@/lib/regions/region-simulation";
+import type { FlowPowRow } from "@/lib/flow-embedding";
 import {
   listFlowEmbeddingsForOwner,
   persistCompletedFlowEmbedding,
@@ -52,7 +56,11 @@ import {
 
 vi.mock("@/lib/flowcfg-simulate-api", () => import("../helpers/simulation-host-stub"));
 
-import { simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
+import {
+  failNextSimulationHostPolls,
+  resetSimulationHostStub,
+  simulationHostCalls,
+} from "../helpers/simulation-host-stub";
 
 const ROOT = join(__dirname, "../..");
 
@@ -60,9 +68,39 @@ function read(path: string): string {
   return readFileSync(join(ROOT, path), "utf8");
 }
 
+async function runJobToEnd(jobId: string): Promise<RegionSimulationJobRow> {
+  let ticked = await tickRegionSimulationJob(jobId);
+  for (let i = 0; i < 10 && ticked.shouldContinue; i += 1) {
+    ticked = await tickRegionSimulationJob(jobId);
+  }
+  return ticked.job;
+}
+
+/** Enqueue an exploration job and tick it against the stub host until it finishes. */
+async function simulate(input: {
+  ownerUserId: string;
+  name: string;
+  flows: { id: string; name: string; problems: string[] }[];
+  strategies: ExplorationStrategy[];
+  samplesPerStrategy?: number;
+  includeHumanData?: boolean;
+  regionId?: string;
+  startIndexByStrategy?: Record<string, number>;
+}): Promise<RegionSimulationJobRow> {
+  const job = await enqueueRegionSimulation({
+    ...input,
+    family: "exploration",
+    kind: "verification",
+    samplesPerStrategy: input.samplesPerStrategy ?? 3,
+  });
+  return runJobToEnd(job.id);
+}
+
 describe("region simulation", () => {
   beforeEach(() => {
     resetFlowEmbeddingStore("memory");
+    resetRegionSimulationJobsForTests();
+    resetSimulationHostStub();
   });
 
   it("publishes a short active-inference catalog with instructions", () => {
@@ -83,54 +121,108 @@ describe("region simulation", () => {
     expect(clampSamplesPerStrategy(99)).toBe(48);
   });
 
-  it("spreads samples evenly across flows and covers problems round-robin", () => {
-    expect(allocateSamplesAcrossFlows(["a", "b", "c"], 30)).toEqual([10, 10, 10]);
-    expect(allocateSamplesAcrossFlows(["a", "b", "c"], 31)).toEqual([11, 10, 10]);
-    expect(coverProblems(["p1", "p2"], 5).map((row) => row.problemIndex)).toEqual([
-      0, 1, 0, 1, 0,
-    ]);
-    const plans = planRegionSimulationSamples({
-      flowIds: ["f1", "f2", "f3"],
-      problemsByFlowId: {
-        f1: ["one"],
-        f2: ["two", "two-b"],
-        f3: ["three"],
-      },
-      strategyIds: ["exploit-heavy", "balanced"],
-      samplesPerStrategy: 30,
+  it("starts one host job per simulation and sends no model key", async () => {
+    const custom = parseCustomExplorationStrategy({
+      name: "Cautious",
+      instructions: "Ask more questions before you commit to an answer.",
+    })!;
+    const job = await enqueueRegionSimulation({
+      ownerUserId: "owner-host",
+      family: "exploration",
+      name: "Limits styles",
+      kind: "verification",
+      flows: [{ id: "flow-a", name: "Limits", problems: ["ε-δ", "one-sided"] }],
+      strategies: [explorationStrategyById("exploit-heavy")!, custom],
+      samplesPerStrategy: 3,
+      startIndexByStrategy: { "exploit-heavy": 4 },
     });
-    expect(plans).toHaveLength(60);
-    for (const strategyId of ["exploit-heavy", "balanced"]) {
-      const rows = plans.filter((plan) => plan.strategyId === strategyId);
-      expect(rows).toHaveLength(30);
-      expect(rows.filter((plan) => plan.flowId === "f1")).toHaveLength(10);
-      expect(rows.filter((plan) => plan.flowId === "f2")).toHaveLength(10);
-      expect(rows.filter((plan) => plan.flowId === "f3")).toHaveLength(10);
+    expect(regionSimulationPlanTotal(job.plan)).toBe(6);
+    expect(job.plan).not.toHaveProperty("items");
+    const finished = await runJobToEnd(job.id);
+    expect(finished.status).toBe("done");
+    expect(finished.plan_cursor).toBe(6);
+    const creates = simulationHostCalls.filter((call) => call.op === "create");
+    expect(creates).toHaveLength(1);
+    const body = creates[0]!.body!;
+    expect(body.idempotencyKey).toBe(job.id);
+    expect(body.strategies).toEqual([
+      { id: "exploit-heavy" },
+      { id: custom.id, name: "Cautious", instructions: custom.instructions },
+    ]);
+    expect(body.startIndexByStrategy).toEqual({ "exploit-heavy": 4 });
+    expect(JSON.stringify(body)).not.toMatch(/api_?key/i);
+    expect(read("lib/regions/region-simulation-jobs.ts")).not.toContain("simulateExplorationWalk");
+    expect(read("lib/regions/region-simulation-jobs.ts")).not.toContain("loadOpenRouterApiKey");
+  });
+
+  it("retries host hiccups and fails the job after repeated errors", async () => {
+    const job = await enqueueRegionSimulation({
+      ownerUserId: "owner-retry",
+      family: "exploration",
+      name: "Retry",
+      kind: "verification",
+      flows: [{ id: "flow-a", name: "Limits", problems: ["ε-δ"] }],
+      strategies: [explorationStrategyById("balanced")!],
+      samplesPerStrategy: 3,
+    });
+    failNextSimulationHostPolls(1);
+    const first = await tickRegionSimulationJob(job.id);
+    expect(first.shouldContinue).toBe(true);
+    expect(first.job.status).toBe("running");
+    expect(first.job.checkpoint?.failures).toBe(1);
+    expect(first.job.checkpoint?.host_job_id).toMatch(/^wrun_/);
+    const second = await tickRegionSimulationJob(job.id);
+    expect(second.job.status).toBe("done");
+    expect(simulationHostCalls.filter((call) => call.op === "create")).toHaveLength(1);
+
+    const doomed = await enqueueRegionSimulation({
+      ownerUserId: "owner-retry",
+      family: "exploration",
+      name: "Doomed",
+      kind: "verification",
+      flows: [{ id: "flow-a", name: "Limits", problems: ["ε-δ"] }],
+      strategies: [explorationStrategyById("balanced")!],
+      samplesPerStrategy: 3,
+    });
+    failNextSimulationHostPolls(REGION_SIM_MAX_TICK_FAILURES);
+    let last = await tickRegionSimulationJob(doomed.id);
+    for (let i = 1; i < REGION_SIM_MAX_TICK_FAILURES; i += 1) {
+      last = await tickRegionSimulationJob(doomed.id);
     }
-    const f2 = plans.filter(
-      (plan) => plan.strategyId === "exploit-heavy" && plan.flowId === "f2",
+    expect(last.job.status).toBe("failed");
+    expect(last.shouldContinue).toBe(false);
+  });
+
+  it("counts existing simulated samples per strategy so added samples get new run ids", () => {
+    const counts = simulatedSampleCountsByStrategy(
+      [
+        { flow_id: "flow-a", source: REGION_SIMULATION_SOURCE, identity: "Simulated · Exploit-heavy" },
+        { flow_id: "flow-a", source: REGION_SIMULATION_SOURCE, identity: "Simulated · Exploit-heavy" },
+        { flow_id: "flow-b", source: REGION_SIMULATION_SOURCE, identity: "Simulated · Exploit-heavy" },
+        { flow_id: "flow-a", source: "runner", identity: "ada" },
+      ],
+      [{ id: "flow-a" }],
+      [explorationStrategyById("exploit-heavy")!, explorationStrategyById("balanced")!],
     );
-    expect(new Set(f2.map((plan) => plan.problemIndex)).size).toBe(2);
-    expect(plans.every((plan) => plan.seed.includes(plan.strategyId))).toBe(true);
+    expect(counts).toEqual({ "exploit-heavy": 2 });
   });
 
   it("labels a host walk as simulated", async () => {
-    const plan = planRegionSimulationSamples({
-      flowIds: ["flow-a"],
-      problemsByFlowId: { "flow-a": ["What is a limit?"] },
-      strategyIds: ["exploit-heavy"],
-      samplesPerStrategy: 3,
-    })[0]!;
-    const walk = await simulateExplorationWalk({
-      plan,
+    await simulate({
+      ownerUserId: "owner-label",
+      name: "Labels",
+      flows: [{ id: "flow-a", name: "Limits", problems: ["What is a limit?"] }],
       strategies: [explorationStrategyById("exploit-heavy")!],
     });
-    expect(walk.sequence.length).toBeGreaterThan(0);
-    expect(walk.pow[0]?.tool_name).toBe(REGION_SIMULATION_SOURCE);
-    expect(walk.pow[0]?.metadata?.simulated).toBe(true);
-    expect(walk.pow[0]?.metadata?.strategyId).toBe("exploit-heavy");
-    expect(walk.pow[0]?.metadata?.seed).toBe(plan.seed);
-    expect(walk.pow[0]?.metadata?.instructions).toContain("cheapest");
+    const stored = await listFlowEmbeddingsForOwner({ ownerUserId: "owner-label", flowKind: "verify" });
+    const walk = stored.find((row) => row.source === REGION_SIMULATION_SOURCE)!;
+    expect(walk.identity).toBe("Simulated · Exploit-heavy");
+    const pow: FlowPowRow[] = walk.raw?.pow || [];
+    expect(pow.length).toBeGreaterThan(0);
+    expect(pow[0]?.tool_name).toBe(REGION_SIMULATION_SOURCE);
+    expect(pow[0]?.metadata?.simulated).toBe(true);
+    expect(pow[0]?.metadata?.strategyId).toBe("exploit-heavy");
+    expect(pow[0]?.metadata?.instructions).toContain("cheapest");
     expect(simulatedIdentityLabel("Exploit-heavy")).toBe("Simulated · Exploit-heavy");
     expect(
       isSimulatedEmbedding({
@@ -139,12 +231,6 @@ describe("region simulation", () => {
       }),
     ).toBe(true);
     expect(studioEmbeddingOrigin({ source: "runner", identity: "ada" })).toBe("human");
-
-    const again = await simulateExplorationWalk({
-      plan,
-      strategies: [explorationStrategyById("exploit-heavy")!],
-    });
-    expect(again.sequence).toEqual(walk.sequence);
   });
 
   it("runs the requested samples per strategy and keeps humans out of strategy clusters", async () => {
@@ -157,29 +243,16 @@ describe("region simulation", () => {
       source: "runner",
       pow: [{ type: "speech", tool_name: "runner", timestamp_ms: 1, payload: "real proof" }],
     });
-    const ticks: number[] = [];
-    const result = await runRegionSimulation({
+    const job = await simulate({
       ownerUserId: "owner-1",
       name: "Limits styles",
       flows: [{ id: "flow-a", name: "Limits", problems: ["ε-δ"] }],
-      strategyIds: ["exploit-heavy", "balanced"],
-      samplesPerStrategy: 3,
+      strategies: [explorationStrategyById("exploit-heavy")!, explorationStrategyById("balanced")!],
       includeHumanData: true,
-      onProgress: (progress) => {
-        ticks.push(progress.reduce((sum, row) => sum + row.done, 0));
-      },
     });
-    expect(result.summary.samplesPerStrategy).toBe(3);
-    expect(result.summary.simulatedCount).toBe(6);
-    expect(result.summary.realSessionCount).toBe(1);
-    expect(result.clusters.map((cluster) => cluster.strategyName).sort()).toEqual([
-      "Balanced",
-      "Exploit-heavy",
-    ]);
-    expect(result.regionPath).toContain("/regions/");
-    expect(result.clusters.every((cluster) => cluster.sampleCount === 3)).toBe(true);
-    expect(result.progress.every((row) => row.done === 3 && row.total === 3)).toBe(true);
-    expect(ticks.at(-1)).toBe(6);
+    expect(job.status).toBe("done");
+    expect(job.status).toBe("done");
+    expect(job.progress.every((row) => row.done === 3 && row.total === 3)).toBe(true);
     const stored = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-1",
       flowKind: "verify",
@@ -187,6 +260,8 @@ describe("region simulation", () => {
     const simulated = stored.filter((row) => row.source === REGION_SIMULATION_SOURCE);
     expect(simulated).toHaveLength(6);
     expect(simulated.every((row) => String(row.identity).startsWith("Simulated ·"))).toBe(true);
+    expect(simulated.filter((row) => row.identity === "Simulated · Balanced")).toHaveLength(3);
+    expect(stored.some((row) => row.identity === "ada" && row.source === "runner")).toBe(true);
     expect(read("lib/regions/region-simulation-run.ts")).toContain("flowLinkDefinesReference");
     expect(simulationClusterRegionName("Limits styles", "Exploit-heavy")).toBe(
       "Limits styles · Exploit-heavy",
@@ -373,15 +448,13 @@ describe("region simulation", () => {
   });
 
   it("stores protocol simulations on verification embeddings", async () => {
-    const result = await runRegionSimulation({
+    const job = await simulate({
       ownerUserId: "owner-proto",
       name: "Gaussian packet",
       flows: [{ id: "flow-s", name: "Normalize", problems: ["Find A"] }],
-      strategyIds: ["exploit-heavy"],
-      samplesPerStrategy: 3,
-      includeHumanData: false,
+      strategies: [explorationStrategyById("exploit-heavy")!],
     });
-    expect(result.regionPath).toContain("/regions/");
+    expect(job.status).toBe("done");
     const stored = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-proto",
       flowKind: "verify",
@@ -453,44 +526,32 @@ describe("region simulation", () => {
       instructions: "Commit immediately to the cheapest first step and stop.",
     })!;
     expect(custom.id).not.toBe(other.id);
-    const plan = planRegionSimulationSamples({
-      flowIds: ["flow-a"],
-      problemsByFlowId: { "flow-a": ["What is a limit?"] },
-      strategyIds: [custom.id],
-      samplesPerStrategy: 3,
-    })[0]!;
-    const walk = await simulateExplorationWalk({ plan, strategies: [custom] });
-    expect(walk.pow[0]?.metadata?.strategyId).toBe(custom.id);
-    expect(walk.pow[0]?.metadata?.instructions).toBe(custom.instructions);
-    expect(custom.params).not.toEqual(other.params);
-
-    const result = await runRegionSimulation({
+    const job = await simulate({
       ownerUserId: "owner-custom",
       name: "Custom styles",
       flows: [{ id: "flow-a", name: "Limits", problems: ["ε-δ"] }],
-      strategyIds: [custom.id],
-      customStrategies: [custom],
-      samplesPerStrategy: 3,
-      includeHumanData: false,
+      strategies: [custom],
     });
-    expect(result.clusters.map((cluster) => cluster.strategyName)).toEqual(["Cautious"]);
-    expect(result.clusters[0]?.strategyId).toBe(custom.id);
-    expect(result.summary.simulatedCount).toBe(3);
+    expect(job.status).toBe("done");
+    const stored = await listFlowEmbeddingsForOwner({ ownerUserId: "owner-custom", flowKind: "verify" });
+    const walks = stored.filter((row) => row.identity === "Simulated · Cautious");
+    expect(walks).toHaveLength(3);
+    const pow: FlowPowRow[] = walks[0]?.raw?.pow || [];
+    expect(pow[0]?.metadata?.strategyId).toBe(custom.id);
+    expect(pow[0]?.metadata?.instructions).toBe(custom.instructions);
     expect(
       parseRegionSimulationClusterStrategyId(`region-simulation-cluster:${custom.id}`),
     ).toBe(custom.id);
   });
 
   it("stores leftover calibration-named simulations as verification embeddings", async () => {
-    const result = await runRegionSimulation({
+    const job = await simulate({
       ownerUserId: "owner-cal",
       name: "Limits scout",
       flows: [{ id: "flow-c", name: "Scout", problems: ["What is a limit?"] }],
-      strategyIds: ["balanced"],
-      samplesPerStrategy: 3,
-      includeHumanData: false,
+      strategies: [explorationStrategyById("balanced")!],
     });
-    expect(result.regionPath).toContain("/regions/");
+    expect(job.status).toBe("done");
     const stored = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-cal",
       flowKind: "verify",
@@ -509,34 +570,27 @@ describe("region simulation", () => {
       pow: [{ type: "speech", tool_name: "runner", timestamp_ms: 1, payload: "real proof" }],
     });
     const flows = [{ id: "flow-a", name: "Limits", problems: ["ε-δ"] }];
-    const created = await runRegionSimulation({
+    const created = await simulate({
       ownerUserId: "owner-mutate",
       name: "Limits styles",
       flows,
-      strategyIds: ["exploit-heavy"],
-      samplesPerStrategy: 3,
+      strategies: [explorationStrategyById("exploit-heavy")!],
       includeHumanData: true,
     });
-    const regionId = created.id || "limits-mutate";
+    const regionId = created.region_id || "limits-mutate";
     const custom = parseCustomExplorationStrategy({
       name: "Cautious",
       instructions: "Ask more questions before you commit to an answer.",
     })!;
-    const added = await addRegionSimulationSamples({
+    const added = await simulate({
       ownerUserId: "owner-mutate",
       regionId,
       name: "Limits styles",
       flows,
-      strategyIds: [custom.id],
-      customStrategies: [custom],
-      samplesPerStrategy: 3,
+      strategies: [custom],
     });
-    expect(added.id).toBe(regionId);
-    expect(added.addedSampleIds).toHaveLength(3);
-    expect(added.clusters.map((cluster) => cluster.strategyName).sort()).toEqual([
-      "Cautious",
-      "Exploit-heavy",
-    ]);
+    expect(added.region_id).toBe(regionId);
+    expect(added.plan_cursor).toBe(3);
     const afterAdd = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-mutate",
       flowKind: "verify",
@@ -554,26 +608,6 @@ describe("region simulation", () => {
       3,
     );
     expect(afterAdd.some((row) => row.identity === "ada" && row.source === "runner")).toBe(true);
-
-    const addedDetails = presentKnowledgeRegionDetails({
-      parent: added.parentRow,
-      clusters: added.clusterRows,
-      embeddings: afterAdd,
-      flowNames: { "flow-a": "Limits" },
-    });
-    expect(addedDetails?.id).toBe(regionId);
-    expect(addedDetails?.simulatedCount).toBe(6);
-    expect(addedDetails?.strategies.map((row) => row.name).sort()).toEqual([
-      "Cautious",
-      "Exploit-heavy",
-    ]);
-    expect(addedDetails?.clusters.find((row) => row.strategyName === "Cautious")?.sampleCount).toBe(
-      3,
-    );
-    expect(
-      addedDetails?.samples.filter((row) => row.identity === "Simulated · Cautious"),
-    ).toHaveLength(3);
-    expect(addedDetails?.samples.some((row) => row.identity === "ada")).toBe(true);
 
     const cautiousIds = simulatedAfterAdd
       .filter((row) => row.identity === "Simulated · Cautious")
@@ -663,21 +697,17 @@ describe("region simulation", () => {
   it("remove on region A leaves region B samples of the same strategy", async () => {
     const flowA = { id: "flow-a", name: "Limits", problems: ["ε-δ"] };
     const flowB = { id: "flow-b", name: "Series", problems: ["sum"] };
-    await runRegionSimulation({
+    await simulate({
       ownerUserId: "owner-isolate",
       name: "Region A",
       flows: [flowA],
-      strategyIds: ["exploit-heavy"],
-      samplesPerStrategy: 3,
-      includeHumanData: false,
+      strategies: [explorationStrategyById("exploit-heavy")!],
     });
-    await runRegionSimulation({
+    await simulate({
       ownerUserId: "owner-isolate",
       name: "Region B",
       flows: [flowB],
-      strategyIds: ["exploit-heavy"],
-      samplesPerStrategy: 3,
-      includeHumanData: false,
+      strategies: [explorationStrategyById("exploit-heavy")!],
     });
     const before = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-isolate",
@@ -725,14 +755,11 @@ describe("region simulation", () => {
       parseSimulationStrategies({ strategyIds: [custom.id] }).map((row) => row.id),
     ).toEqual([]);
     const flows = [{ id: "flow-a", name: "Limits", problems: ["ε-δ"] }];
-    await runRegionSimulation({
+    await simulate({
       ownerUserId: "owner-custom-again",
       name: "Limits styles",
       flows,
-      strategyIds: [custom.id],
-      customStrategies: [custom],
-      samplesPerStrategy: 3,
-      includeHumanData: false,
+      strategies: [custom],
     });
     const stored = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-custom-again",
@@ -744,16 +771,16 @@ describe("region simulation", () => {
     });
     expect(recovered.map((row) => row.id)).toEqual([custom.id]);
     expect(recovered[0]?.instructions).toContain("Ask more questions");
-    const added = await addRegionSimulationSamples({
+    const added = await simulate({
       ownerUserId: "owner-custom-again",
       regionId: "limits-custom-again",
       name: "Limits styles",
       flows,
-      strategyIds: [custom.id],
-      samplesPerStrategy: 3,
+      strategies: recovered,
+      startIndexByStrategy: simulatedSampleCountsByStrategy(stored, flows, recovered),
     });
-    expect(added.addedSampleIds).toHaveLength(3);
-    expect(added.clusters.map((cluster) => cluster.strategyName)).toEqual(["Cautious"]);
+    expect(added.status).toBe("done");
+    expect(added.plan_cursor).toBe(3);
     const after = await listFlowEmbeddingsForOwner({
       ownerUserId: "owner-custom-again",
       flowKind: "verify",

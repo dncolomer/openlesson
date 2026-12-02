@@ -43,7 +43,7 @@ Matches `/regions/new`:
 - `custom_strategies` optional prompt string, `{ prompt }`, or `{ name, prompt }` (`instructions` alias of `prompt`)
 - `samples_per_strategy` 3–48, default 12
 - `include_human_data` overlay real protocol sessions
-- `ai_use_catalog_ids` from options (org OpenRouter key required)
+- `ai_use_catalog_ids` from options
 - `samples_per_ai_use` 3–12, default 6
 
 Built-in strategies: `exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`.

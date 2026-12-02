@@ -19,7 +19,6 @@ const serverEnvSchema = z.object({
   FLOWCFG_EMBEDDINGS_BASE_URL: optionalNonEmpty,
   FLOWCFG_EMBEDDINGS_API_KEY: optionalNonEmpty,
   OPENROUTER_BASE_URL: optionalNonEmpty,
-  OPENROUTER_JOB_MAX_USD: optionalNonEmpty,
   REGION_SIM_AI_USE: optionalNonEmpty,
   CRON_SECRET: optionalNonEmpty,
   EMBEDDINGS_INTERNAL_SECRET: optionalNonEmpty,

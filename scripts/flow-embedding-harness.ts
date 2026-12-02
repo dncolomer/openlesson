@@ -1,5 +1,5 @@
 /**
- * Run flowcfg-v1-d96 distances, ablations, a provisional expert region, and 2D coords.
+ * Run Path embedding distances, ablations, a provisional expert region, and 2D coords.
  *
  * Usage:
  *   vite-node --config vitest.config.ts scripts/flow-embedding-harness.ts

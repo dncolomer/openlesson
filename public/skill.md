@@ -101,7 +101,7 @@ Existing field names are unchanged. A client that ignores unknown fields still p
 
 ### What is new or now default-model
 
-On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each cluster (and AI-use cluster) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Prefer the `model_versions` entry's `subject_count` over the top-level `subject_count` when they disagree.
+On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each cluster (and AI-use cluster) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid, same as the other geometry fields.
 
 On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's `cluster_distances` and `nearest_cluster_id`, are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
 

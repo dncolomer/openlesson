@@ -229,6 +229,40 @@ async function main() {
     return "denied anon+authenticated, succeeded service_role";
   });
 
+  // 6. embedding_models / per-model vector tables: RLS on, no client policies
+  await check("6. embedding catalog and per-model tables are service-role-only", async () => {
+    const catalog = await asRole("service_role", null, async (c) => {
+      const r = await c.query("SELECT count(*)::int AS c FROM public.embedding_models");
+      return r.rows[0].c;
+    });
+    if (catalog < 1) throw new Error("service_role cannot read embedding_models catalog");
+
+    for (const role of ["anon", "authenticated"]) {
+      const counts = await asRole(role, role === "authenticated" ? aliceId : null, async (c) => {
+        const models = (await c.query("SELECT count(*)::int AS c FROM public.embedding_models")).rows[0].c;
+        const vectors = (await c.query("SELECT count(*)::int AS c FROM public.session_embedding_vectors")).rows[0].c;
+        const centroids = (await c.query("SELECT count(*)::int AS c FROM public.knowledge_region_centroids")).rows[0].c;
+        return { models, vectors, centroids };
+      });
+      if (counts.models !== 0 || counts.vectors !== 0 || counts.centroids !== 0) {
+        throw new Error(`${role} leaked catalog rows: ${JSON.stringify(counts)}`);
+      }
+      let insertDenied = false;
+      try {
+        await asRole(role, role === "authenticated" ? aliceId : null, async (c) => {
+          await c.query(
+            `INSERT INTO public.embedding_models (id, family, version, algorithm_id, dim)
+             VALUES ('evil-model', 'verify', 'v-evil', 'evil', 8)`,
+          );
+        });
+      } catch (err) {
+        if (/row-level security|permission denied/i.test(String(err.message))) insertDenied = true;
+      }
+      if (!insertDenied) throw new Error(`${role} was allowed to insert into embedding_models`);
+    }
+    return "anon+authenticated see 0 rows and cannot insert; service_role reads catalog";
+  });
+
   const failed = results.filter((r) => !r.ok);
   console.log(`\nRLS SUMMARY: ${results.length - failed.length}/${results.length} passed`);
   await pool.end();

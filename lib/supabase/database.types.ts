@@ -692,8 +692,6 @@ export type Database = {
           blob_base_url: string | null;
           blob_api_key_ciphertext: string | null;
           blob_api_key_last_four: string | null;
-          openrouter_api_key_ciphertext: string | null;
-          openrouter_api_key_last_four: string | null;
           sidebar_style: Json | null;
         };
         Insert: {
@@ -729,8 +727,6 @@ export type Database = {
           blob_base_url?: string | null;
           blob_api_key_ciphertext?: string | null;
           blob_api_key_last_four?: string | null;
-          openrouter_api_key_ciphertext?: string | null;
-          openrouter_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
         };
         Update: {
@@ -766,8 +762,6 @@ export type Database = {
           blob_base_url?: string | null;
           blob_api_key_ciphertext?: string | null;
           blob_api_key_last_four?: string | null;
-          openrouter_api_key_ciphertext?: string | null;
-          openrouter_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
         };
         Relationships: [];

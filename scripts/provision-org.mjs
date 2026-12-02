@@ -23,9 +23,9 @@ function usage(exit = 1) {
   console.error(`Usage:
   node scripts/provision-org.mjs create --target=staging|prod --name "Acme" --slug acme --admin-email ops@acme.example
       [--admin-password ...] [--llm-key ...] [--llm-base-url https://api.x.ai/v1] [--llm-model grok-4]
-      [--blob-key ...] [--blob-base-url https://api.x.ai] [--openrouter-key ...] [--embeddings-cap 100000]
+      [--blob-key ...] [--blob-base-url https://api.x.ai] [--embeddings-cap 100000]
   node scripts/provision-org.mjs add-user --target=... --org-id=... --email=... [--password ...] [--admin]
-  node scripts/provision-org.mjs set-backend --target=... --org-id=... [--llm-key] [--llm-base-url] [--llm-model] [--blob-key] [--blob-base-url] [--openrouter-key]
+  node scripts/provision-org.mjs set-backend --target=... --org-id=... [--llm-key] [--llm-base-url] [--llm-model] [--blob-key] [--blob-base-url]
   node scripts/provision-org.mjs set-embeddings-cap --target=... --org-id=... --cap=100000
   node scripts/provision-org.mjs rotate-key --target=... --org-id=... --kind=protocol|embeddings [--user-id=...]
   node scripts/provision-org.mjs revoke --target=... --kind=protocol|embeddings --key-id=...
@@ -255,7 +255,6 @@ async function cmdCreate(args) {
   const llmModel = args["llm-model"] ? String(args["llm-model"]).trim() : "";
   const blobKey = args["blob-key"] ? String(args["blob-key"]).trim() : "";
   const blobBaseUrl = args["blob-base-url"] ? String(args["blob-base-url"]).trim() : "https://api.x.ai";
-  const openrouterKey = args["openrouter-key"] ? String(args["openrouter-key"]).trim() : "";
   const embeddingsCap = Number(args["embeddings-cap"] || DEFAULT_EMBEDDINGS_CAP);
   if (!Number.isInteger(embeddingsCap) || embeddingsCap < 0) {
     throw new Error("--embeddings-cap must be a non-negative integer");
@@ -284,10 +283,6 @@ async function cmdCreate(args) {
     orgInsert.blob_base_url = blobBaseUrl.replace(/\/+$/, "");
     orgInsert.blob_api_key_ciphertext = sealString(blobKey, cfg.sealSecret);
     orgInsert.blob_api_key_last_four = lastFour(blobKey);
-  }
-  if (openrouterKey) {
-    orgInsert.openrouter_api_key_ciphertext = sealString(openrouterKey, cfg.sealSecret);
-    orgInsert.openrouter_api_key_last_four = lastFour(openrouterKey);
   }
 
   const org = await must(
@@ -443,13 +438,8 @@ async function cmdSetBackend(args) {
     patch.blob_api_key_ciphertext = sealString(blobKey, cfg.sealSecret);
     patch.blob_api_key_last_four = lastFour(blobKey);
   }
-  if (args["openrouter-key"]) {
-    const openrouterKey = String(args["openrouter-key"]).trim();
-    patch.openrouter_api_key_ciphertext = sealString(openrouterKey, cfg.sealSecret);
-    patch.openrouter_api_key_last_four = lastFour(openrouterKey);
-  }
   if (Object.keys(patch).length === 0) {
-    throw new Error("set-backend requires --llm-key, --blob-key, --openrouter-key, or --llm-model");
+    throw new Error("set-backend requires --llm-key, --blob-key, or --llm-model");
   }
   await must(
     "organizations update",

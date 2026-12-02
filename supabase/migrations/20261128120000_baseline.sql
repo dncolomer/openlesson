@@ -353,7 +353,7 @@ CREATE TABLE public.knowledge_regions (
 -- Name: TABLE knowledge_regions; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.knowledge_regions IS 'Knowledge regions. UI name stays Knowledge Region. Live Path regions use flowcfg-v1-d96.';
+COMMENT ON TABLE public.knowledge_regions IS 'Knowledge regions. UI name stays Knowledge Region. Live Path regions use the default Path model; additional models are stored alongside.';
 
 
 --
@@ -623,8 +623,6 @@ CREATE TABLE public.organizations (
     blob_base_url text,
     blob_api_key_ciphertext text,
     blob_api_key_last_four text,
-    openrouter_api_key_ciphertext text,
-    openrouter_api_key_last_four text,
     sidebar_style jsonb,
     CONSTRAINT organizations_blob_backend_check CHECK ((blob_backend = ANY (ARRAY['platform'::text, 'custom'::text]))),
     CONSTRAINT organizations_blob_provider_check CHECK (((blob_provider IS NULL) OR (blob_provider = ANY (ARRAY['xai'::text, 'openai-compatible'::text])))),
@@ -2428,6 +2426,12 @@ CREATE POLICY "Workspace owners manage custom verification models" ON public.kno
 ALTER TABLE public.agent_api_keys ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: embedding_models; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.embedding_models ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: embeddings_api_keys; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -2694,6 +2698,20 @@ END $$;
 
 ALTER TABLE public.session_embedding_vectors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.knowledge_region_centroids ENABLE ROW LEVEL SECURITY;
+
+-- Service-role only: catalog + per-model vectors (also in
+-- supabase/upgrade/20261202220000_embedding_models_rls.sql).
+REVOKE ALL ON TABLE public.embedding_models FROM PUBLIC;
+REVOKE ALL ON TABLE public.embedding_models FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.embedding_models TO service_role;
+
+REVOKE ALL ON TABLE public.session_embedding_vectors FROM PUBLIC;
+REVOKE ALL ON TABLE public.session_embedding_vectors FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.session_embedding_vectors TO service_role;
+
+REVOKE ALL ON TABLE public.knowledge_region_centroids FROM PUBLIC;
+REVOKE ALL ON TABLE public.knowledge_region_centroids FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.knowledge_region_centroids TO service_role;
 
 -- Restore standard search_path for callers sharing this session
 SET search_path TO public, extensions;

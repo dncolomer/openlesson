@@ -1,5 +1,5 @@
 /**
- * Custom verification models: high-validation regions in flowcfg-v1-d96 space
+ * Custom verification models: high-validation regions in Path embedding space
  * distilled from a cohort of subject embeddings (e.g. internal experts).
  */
 
@@ -54,7 +54,7 @@ export interface CustomVerificationScore {
  * Pure flowcfg geometry: distance between a user embedding and a region centroid.
  */
 export interface KnowledgeDistance {
-  /** Primary product metric: L2 distance in flowcfg-v1-d96 space. */
+  /** Primary product metric: L2 distance in Path embedding space. */
   knowledge_distance: number;
   l2_distance: number;
   cosine_similarity: number;

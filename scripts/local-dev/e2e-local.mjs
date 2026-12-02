@@ -372,7 +372,7 @@ async function main() {
       const enqAi = await jsonFetch(`${BASE}/api/v3/knowledge-regions/${regionId}/simulation`, {
         method: "POST",
         headers: bearerHeaders,
-        body: JSON.stringify({ strategyIds: [], aiUseCatalogIds: ["gpt-mini-low"], samplesPerAiUse: 3 }),
+        body: JSON.stringify({ strategyIds: [], aiUseCatalogIds: ["gpt-mini-hints"], samplesPerAiUse: 3 }),
       });
       const aiJobId = enqAi.json?.job_id || enqAi.json?.jobId;
       await jsonFetch(`${OR}/_mode`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "expensive" }) });

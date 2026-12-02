@@ -4,6 +4,7 @@ import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/adm
 import type { Json, TableInsert } from "@/lib/supabase/database.types";
 import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import { loadActiveOrganizationId } from "@/lib/organization/membership-store";
+import { saveRegionModelCentroid } from "@/lib/regions/region-model-centroids";
 
 const supabaseConfigured = isSupabaseAdminConfigured;
 
@@ -50,9 +51,28 @@ export async function persistKnowledgeRegion(input: {
   }
   const supabase = createAdminClient();
   if (existingId) {
+    const { data: current } = await supabase
+      .from("knowledge_regions")
+      .select("embedding_model_id")
+      .eq("id", existingId)
+      .eq("owner_user_id", input.ownerUserId)
+      .maybeSingle();
+    const currentModel = String(current?.embedding_model_id || "").trim();
+    // A region written in another model keeps that centroid on its row; the new
+    // model's centroid is stored beside it.
+    const keepRowCentroid = Boolean(currentModel) && currentModel !== input.spec.embedding_model_id;
+    const full = knowledgeRegionWriteRow(input);
+    const patch = keepRowCentroid
+      ? {
+          name: full.name,
+          description: full.description,
+          verify_flow_id: full.verify_flow_id,
+          updated_at: full.updated_at,
+        }
+      : full;
     const { data, error } = await supabase
       .from("knowledge_regions")
-      .update(knowledgeRegionWriteRow(input))
+      .update(patch)
       .eq("id", existingId)
       .eq("owner_user_id", input.ownerUserId)
       .select("id")
@@ -60,6 +80,7 @@ export async function persistKnowledgeRegion(input: {
     if (error || !data?.id) {
       throw new Error(error?.message || "Failed to update knowledge region");
     }
+    if (keepRowCentroid) await saveRegionModelCentroid(String(data.id), input.spec);
     return { persisted: true, id: String(data.id) };
   }
   const organizationId =

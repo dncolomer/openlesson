@@ -8,6 +8,7 @@
  * `applyVerificationCommand`.
  */
 
+import { FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { Json, TableInsert, TableUpdate } from "@/lib/supabase/database.types";
@@ -387,7 +388,7 @@ async function persistCommand(
         run_id: sessionId || value.result.id,
         identity: value.result.identity,
         source: value.result.source,
-        embedding_model_id: "flowcfg-v1-d96",
+        embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
         dim: value.result.embedding.length,
         vector: value.result.embedding as unknown as Json,
         raw: { prompt: value.result.prompt, questionId: value.result.questionId } as unknown as Json,

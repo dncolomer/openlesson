@@ -29,13 +29,14 @@ function unitFromSeed(seed: string): number[] {
   return l2Normalize(values);
 }
 
-function stubHostEmbedding(rawInput: unknown): {
+function stubHostEmbedding(rawInput: unknown, model: string): {
   embedding: number[];
   channel_vectors: FlowEmbeddingChannelVectors;
 } {
   const recovered = recoverFlowEmbeddingRaw(rawInput);
+  // Each Path model gets its own deterministic space, so tests catch cross-model mixing.
   const path = unitFromSeed(
-    `path:${JSON.stringify({
+    `path:${model === "flowcfg-v1-d96" ? "" : `${model}:`}${JSON.stringify({
       genModel: recovered?.genModel ?? null,
       projectedPolicy: recovered?.projectedPolicy ?? null,
     })}`,
@@ -96,9 +97,10 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       { status: 400 },
     );
   }
-  const encoded = stubHostEmbedding(parsed.raw);
+  const model = parsed.model || FLOW_EMBEDDING_MODEL_ID;
+  const encoded = stubHostEmbedding(parsed.raw, model);
   return Response.json({
-    model: parsed.model || FLOW_EMBEDDING_MODEL_ID,
+    model,
     embedding: encoded.embedding,
     channel_vectors: encoded.channel_vectors,
   });

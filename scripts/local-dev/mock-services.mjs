@@ -74,7 +74,7 @@ const embedServer = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       embedding: deterministicUnitVector(seed, 96),
       dim: 96,
-      model: "verify-flowcfg-v1-d96",
+      model: body.model || "flowcfg-v2.1-learned-d96",
       channel_vectors: {
         path: deterministicUnitVector(`path:${seed}`, 96),
         behavior: deterministicUnitVector(`behavior:${seed}`, 96),

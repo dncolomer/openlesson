@@ -127,9 +127,14 @@ function specFromEmbeddings(
     id?: string;
     source?: string | null;
     link_label?: string | null;
+    embedding_model_id?: string;
   }[],
 ): CustomVerificationModelSpec {
-  const defining = rows.filter((row) => {
+  // Centroids are built in the default Path model only; rows without a vector for it are left out.
+  const inModel = rows.filter(
+    (row) => !row.embedding_model_id || row.embedding_model_id === FLOW_EMBEDDING_MODEL_ID,
+  );
+  const defining = inModel.filter((row) => {
     if ("source" in row || "link_label" in row) {
       return (
         isSimulatedEmbedding(row) || flowLinkDefinesReference(row.link_label)
@@ -137,7 +142,7 @@ function specFromEmbeddings(
     }
     return true;
   });
-  const used = defining.length ? defining : rows;
+  const used = defining.length ? defining : inModel;
   return createCustomVerificationModelFromVectors({
     name,
     vectors: used.map((row) => row.vector),

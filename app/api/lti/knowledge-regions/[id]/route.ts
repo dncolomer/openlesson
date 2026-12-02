@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { jsonError } from "@/lib/api-error-envelope";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { requireLtiOrgOwner } from "@/lib/lti/launch-auth";
@@ -26,14 +27,16 @@ export async function GET(
     if (!session) return jsonError(401, "No LTI launch");
     const { id } = await context.params;
     const admin = createAdminClient();
-    const { data: row, error } = await admin
+    const { data: loadedRow, error } = await admin
       .from("knowledge_regions")
       .select(
         "id, owner_user_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id",
       )
       .eq("id", id)
       .maybeSingle();
-    if (error || !row) return jsonError(404, "Region not found");
+    if (error || !loadedRow) return jsonError(404, "Region not found");
+    const [row] = await withRegionModelCentroids([loadedRow]);
+    if (!row) return jsonError(404, "Region not found");
     if (String(row.embedding_model_id || "") === FLOW_EMBEDDING_PATH_TEXT_MODEL_ID) {
       return jsonError(404, "Region not found");
     }
@@ -82,7 +85,7 @@ export async function GET(
     }
     const details = presentKnowledgeRegionDetails({
       parent: row,
-      clusters: siblings || [],
+      clusters: await withRegionModelCentroids(siblings || []),
       embeddings,
       flowNames,
     });

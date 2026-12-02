@@ -976,6 +976,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      session_embedding_vectors: {
+        Row: {
+          session_embedding_id: string;
+          embedding_model_id: string;
+          dim: number;
+          vector: Json;
+          created_at: string;
+        };
+        Insert: {
+          session_embedding_id: string;
+          embedding_model_id: string;
+          dim: number;
+          vector: Json;
+          created_at?: string;
+        };
+        Update: {
+          session_embedding_id?: string;
+          embedding_model_id?: string;
+          dim?: number;
+          vector?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      knowledge_region_centroids: {
+        Row: {
+          knowledge_region_id: string;
+          embedding_model_id: string;
+          dim: number;
+          centroid: Json;
+          cohort_cohesion: number | null;
+          mean_radius: number | null;
+          cosine_threshold: number | null;
+          subject_count: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          knowledge_region_id: string;
+          embedding_model_id: string;
+          dim: number;
+          centroid: Json;
+          cohort_cohesion?: number | null;
+          mean_radius?: number | null;
+          cosine_threshold?: number | null;
+          subject_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          knowledge_region_id?: string;
+          embedding_model_id?: string;
+          dim?: number;
+          centroid?: Json;
+          cohort_cohesion?: number | null;
+          mean_radius?: number | null;
+          cosine_threshold?: number | null;
+          subject_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       session_embeddings: {
         Row: {
           id: string;

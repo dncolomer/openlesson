@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FLOW_EMBEDDING_DIM, FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
+import { FLOW_EMBEDDING_DIM, FLOW_EMBEDDING_MODEL_ID, FLOW_EMBEDDING_V1_MODEL_ID } from "@/lib/flow-embedding";
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import { persistCompletedFlowEmbedding, resetFlowEmbeddingStore } from "@/lib/flow-embedding-store";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
@@ -121,7 +121,12 @@ describe("flowcfg embeddings persist client", () => {
       space?: unknown;
       channel?: unknown;
     };
-    expect(body.model).toBe(FLOW_EMBEDDING_MODEL_ID);
+    const models = fetchSpy.mock.calls
+      .filter(([input]) => String(input).includes("/v1/embed"))
+      .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model: string }).model)
+      .sort();
+    // Parent row keeps the hand-coded vector; the default model's vector is stored beside it.
+    expect(models).toEqual([FLOW_EMBEDDING_V1_MODEL_ID, FLOW_EMBEDDING_MODEL_ID].sort());
     expect(body.input).toBeUndefined();
     expect(body.space).toBeUndefined();
     expect(body.channel).toBeUndefined();
@@ -132,6 +137,10 @@ describe("flowcfg embeddings persist client", () => {
     expect(stored.vector_path_text).toEqual(stored.vector);
     expect(stored.channel_vectors.path).toEqual(local.channel_vectors.path);
     expect(stored.raw.projectedPolicy?.sequence).toEqual(["root", "cheap", "cheap-leaf"]);
+    expect(stored.embedding_model_id).toBe(FLOW_EMBEDDING_MODEL_ID);
+    expect(Object.keys(stored.model_vectors ?? {}).sort()).toEqual(
+      [FLOW_EMBEDDING_V1_MODEL_ID, FLOW_EMBEDDING_MODEL_ID].sort(),
+    );
   });
 
   it("requestFlowcfgEmbeddings returns the service Path numbers", async () => {

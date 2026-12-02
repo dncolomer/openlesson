@@ -38,7 +38,7 @@ Organization
           result (Distance / answers)
             Proof of work  (proof_of_work)
               canvas, speech, idle, thought-trace, optional EEG
-            Embedding  (session_embeddings, flowcfg-v1-d96)
+            Embedding  (session_embeddings + session_embedding_vectors)
     Knowledge Region  (knowledge_regions)
       centroid + strategy clusters
       samples (human + simulated)
@@ -85,7 +85,7 @@ Rows on `proof_of_work` (`tool` | `screen` | `video` | `eeg`). Bytes live on xAI
 
 ### Path embedding
 
-Derived 96-dim vector (`flowcfg-v1-d96` / `verify-flowcfg-v1-d96`) from the hosted embeddings service. Rebuildable. Unique per `(owner_user_id, run_id)`.
+Derived 96-dim vectors from the hosted embeddings service, one per Path model: `flowcfg-v2.1-learned-d96` (default, in `session_embedding_vectors`) and `flowcfg-v1-d96` (hand-coded, kept on the `session_embeddings` row). Vectors are only compared within one model. Region centroids follow the same split (`knowledge_regions` row + `knowledge_region_centroids`). Rebuildable. Unique per `(owner_user_id, run_id)`.
 
 ### Knowledge region
 

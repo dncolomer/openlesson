@@ -14,6 +14,10 @@ import {
   type FlowPowRow,
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
+  FLOW_EMBEDDING_PATH_MODEL_IDS,
+  FLOW_EMBEDDING_V1_MODEL_ID,
+  isFlowEmbeddingPathModelId,
+  type FlowEmbeddingPathModelId,
 } from "@/lib/flow-embedding";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
 import { resolveEmbeddingsBearerForPersist } from "@/lib/embeddings/org-keys";
@@ -35,14 +39,19 @@ export type StoredFlowEmbedding = {
   identity: string | null;
   source: string | null;
   link_label?: string | null;
-  embedding_model_id: typeof FLOW_EMBEDDING_MODEL_ID;
+  /** Model of `vector`: the default Path model when this row has a vector for it. */
+  embedding_model_id: FlowEmbeddingPathModelId;
   dim: typeof FLOW_EMBEDDING_DIM;
   vector: number[];
+  /** Every stored Path vector for this row, keyed by model id. */
+  model_vectors?: FlowEmbeddingModelVectors;
   vector_path_text?: number[];
   channel_vectors: FlowEmbeddingChannelVectors;
   raw: FlowEmbeddingRaw;
   created_at: string;
 };
+
+export type FlowEmbeddingModelVectors = Partial<Record<FlowEmbeddingPathModelId, number[]>>;
 
 export type PersistFlowEmbeddingInput = {
   ownerUserId?: string;
@@ -114,6 +123,100 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function rowModelId(value: unknown): FlowEmbeddingPathModelId {
+  const id = text(value);
+  return isFlowEmbeddingPathModelId(id) ? id : FLOW_EMBEDDING_V1_MODEL_ID;
+}
+
+function finiteVector(value: unknown): number[] | null {
+  if (!Array.isArray(value)) return null;
+  const out = value.filter((n): n is number => typeof n === "number" && Number.isFinite(n));
+  return out.length === FLOW_EMBEDDING_DIM && out.length === value.length ? out : null;
+}
+
+/**
+ * Adds extra per-model vectors and serves the default Path model's vector when the
+ * row has one. Rows without it keep their own model id, so callers that compare in
+ * the default model skip them instead of mixing spaces.
+ */
+export function withFlowEmbeddingModelVectors(
+  row: StoredFlowEmbedding,
+  extra?: FlowEmbeddingModelVectors | null,
+): StoredFlowEmbedding {
+  const own: FlowEmbeddingModelVectors = row.model_vectors ?? { [row.embedding_model_id]: row.vector };
+  const model_vectors: FlowEmbeddingModelVectors = { ...(extra ?? {}), ...own };
+  const preferred = model_vectors[FLOW_EMBEDDING_MODEL_ID];
+  if (!preferred || row.embedding_model_id === FLOW_EMBEDDING_MODEL_ID) {
+    return { ...row, model_vectors };
+  }
+  return {
+    ...row,
+    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    vector: preferred,
+    vector_path_text: preferred,
+    channel_vectors: { ...row.channel_vectors, path: preferred },
+    model_vectors,
+  };
+}
+
+const SIDE_VECTOR_CHUNK = 200;
+
+async function loadExtraModelVectors(
+  ids: readonly string[],
+): Promise<Map<string, FlowEmbeddingModelVectors>> {
+  const out = new Map<string, FlowEmbeddingModelVectors>();
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (!unique.length) return out;
+  const supabase = createAdminClient();
+  for (let i = 0; i < unique.length; i += SIDE_VECTOR_CHUNK) {
+    const chunk = unique.slice(i, i + SIDE_VECTOR_CHUNK);
+    const { data, error } = await supabase
+      .from("session_embedding_vectors")
+      .select("session_embedding_id, embedding_model_id, vector")
+      .in("session_embedding_id", chunk);
+    if (error) {
+      // Table missing on an older database: serve the parent rows as they are.
+      console.warn("[flow-embedding-store] session_embedding_vectors read failed:", error.message);
+      return out;
+    }
+    for (const item of data || []) {
+      const modelId = text(item.embedding_model_id);
+      const vector = finiteVector(item.vector);
+      if (!isFlowEmbeddingPathModelId(modelId) || !vector) continue;
+      const key = String(item.session_embedding_id);
+      out.set(key, { ...(out.get(key) ?? {}), [modelId]: vector });
+    }
+  }
+  return out;
+}
+
+async function withStoredModelVectors(rows: StoredFlowEmbedding[]): Promise<StoredFlowEmbedding[]> {
+  const extra = await loadExtraModelVectors(rows.map((row) => row.id));
+  return rows.map((row) => withFlowEmbeddingModelVectors(row, extra.get(row.id)));
+}
+
+async function saveExtraModelVectors(
+  sessionEmbeddingId: string,
+  vectors: FlowEmbeddingModelVectors,
+): Promise<void> {
+  const rows = FLOW_EMBEDDING_PATH_MODEL_IDS.flatMap((modelId) => {
+    const vector = vectors[modelId];
+    return vector
+      ? [{
+          session_embedding_id: sessionEmbeddingId,
+          embedding_model_id: modelId,
+          dim: FLOW_EMBEDDING_DIM,
+          vector: vector as unknown as Json,
+        }]
+      : [];
+  });
+  if (!rows.length) return;
+  const { error } = await createAdminClient()
+    .from("session_embedding_vectors")
+    .upsert(rows, { onConflict: "session_embedding_id,embedding_model_id" });
+  if (error) console.warn("[flow-embedding-store] session_embedding_vectors write failed:", error.message);
+}
+
 function mapRow(row: Record<string, unknown>): StoredFlowEmbedding | null {
   const raw = recoverFlowEmbeddingRaw(row.raw);
   if (!raw) return null;
@@ -134,7 +237,7 @@ function mapRow(row: Record<string, unknown>): StoredFlowEmbedding | null {
     identity: row.identity ? String(row.identity) : null,
     source: row.source ? String(row.source) : null,
     link_label: normalizeFlowLinkLabel(row.link_label ?? row.linkLabel),
-    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    embedding_model_id: rowModelId(row.embedding_model_id),
     dim: FLOW_EMBEDDING_DIM,
     vector: channel_vectors.path,
     vector_path_text: channel_vectors.path,
@@ -150,7 +253,7 @@ export function presentFlowEmbedding(row: StoredFlowEmbedding): StoredFlowEmbedd
   if (storedChannels) {
     return {
       ...row,
-      embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+      embedding_model_id: rowModelId(row.embedding_model_id),
       dim: FLOW_EMBEDDING_DIM,
       vector: storedChannels.path,
       vector_path_text: storedChannels.path,
@@ -165,7 +268,7 @@ export function presentFlowEmbedding(row: StoredFlowEmbedding): StoredFlowEmbedd
   const channel_vectors = { ...(row.channel_vectors ?? {}), path };
   return {
     ...row,
-    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    embedding_model_id: rowModelId(row.embedding_model_id),
     dim: FLOW_EMBEDDING_DIM,
     vector: path,
     vector_path_text: path,
@@ -194,7 +297,20 @@ export async function persistCompletedFlowEmbedding(
     flowId: input.flowId,
     ownerUserId: ownerUserId,
   });
-  const encoded = await requestFlowcfgEmbeddings(raw, { apiKey: orgKey });
+  // The parent row keeps the hand-coded Path vector; the default model's vector is
+  // stored beside it. A failed default encode leaves the row out of default-model
+  // comparisons instead of failing the run.
+  const [encoded, preferred] = await Promise.all([
+    requestFlowcfgEmbeddings(raw, { apiKey: orgKey, model: FLOW_EMBEDDING_V1_MODEL_ID }),
+    requestFlowcfgEmbeddings(raw, { apiKey: orgKey, model: FLOW_EMBEDDING_MODEL_ID }).catch((error) => {
+      console.warn(
+        "[flow-embedding-store] default Path model encode failed:",
+        error instanceof Error ? error.message : error,
+      );
+      return null;
+    }),
+  ]);
+  const extra: FlowEmbeddingModelVectors = preferred ? { [preferred.model]: preferred.embedding } : {};
   const stored: StoredFlowEmbedding = {
     id: text(input.id) || makeId(),
     owner_user_id: ownerUserId,
@@ -204,14 +320,21 @@ export async function persistCompletedFlowEmbedding(
     identity: text(input.identity) || null,
     source: text(input.source) || null,
     link_label: normalizeFlowLinkLabel(input.linkLabel),
-    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    embedding_model_id: encoded.model,
     dim: FLOW_EMBEDDING_DIM,
     vector: encoded.embedding,
     vector_path_text: encoded.embedding,
     channel_vectors: encoded.channel_vectors,
     raw,
     created_at: new Date().toISOString(),
+    model_vectors: { ...extra, [encoded.model]: encoded.embedding },
   };
+  const written = await writeFlowEmbeddingRow(stored);
+  if ((await resolveBackend()) === "supabase") await saveExtraModelVectors(written.id, extra);
+  return withFlowEmbeddingModelVectors(written, extra);
+}
+
+async function writeFlowEmbeddingRow(stored: StoredFlowEmbedding): Promise<StoredFlowEmbedding> {
   if ((await resolveBackend()) === "memory") {
     storeGlobal().memory = [
       stored,
@@ -337,7 +460,8 @@ export async function listFlowEmbeddingsForOwner(input: {
         return true;
       })
       .map(presentFlowEmbedding)
-      .filter((row): row is StoredFlowEmbedding => row !== null);
+      .filter((row): row is StoredFlowEmbedding => row !== null)
+      .map((row) => withFlowEmbeddingModelVectors(row));
   }
   const supabase = createAdminClient();
   let query = supabase
@@ -349,11 +473,12 @@ export async function listFlowEmbeddingsForOwner(input: {
   if (flowId) query = query.eq("flow_id", flowId);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return (data || [])
+  const rows = (data || [])
     .map((row) => mapRow(row as Record<string, unknown>))
     .filter((row): row is StoredFlowEmbedding => !!row)
     .map(presentFlowEmbedding)
     .filter((row): row is StoredFlowEmbedding => row !== null);
+  return withStoredModelVectors(rows);
 }
 
 export async function getFlowEmbedding(input: {
@@ -365,7 +490,8 @@ export async function getFlowEmbedding(input: {
     const row = storeGlobal().memory.find(
       (item) => item.id === embeddingId,
     );
-    return row ? presentFlowEmbedding(row) : null;
+    const presented = row ? presentFlowEmbedding(row) : null;
+    return presented ? withFlowEmbeddingModelVectors(presented) : null;
   }
   const supabase = createAdminClient();
   const { data, error } = await supabase
@@ -376,7 +502,10 @@ export async function getFlowEmbedding(input: {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const mapped = mapRow(data as Record<string, unknown>);
-  return mapped ? presentFlowEmbedding(mapped) : null;
+  const presented = mapped ? presentFlowEmbedding(mapped) : null;
+  if (!presented) return null;
+  const [withVectors] = await withStoredModelVectors([presented]);
+  return withVectors ?? null;
 }
 
 export async function deleteFlowEmbeddings(input: {

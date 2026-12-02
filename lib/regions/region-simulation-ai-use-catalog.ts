@@ -1,77 +1,70 @@
 /**
- * Tools-required OpenRouter catalog for AI-use detection.
- * No row is default-checked. GET responses omit slugs.
+ * Public AI-use profile list for the simulation setup screen.
+ * The model routing behind each id (slugs, reasoning settings, prompts) lives on
+ * the simulation host. Keep ids in sync with the host's GET /simulate catalog.
+ * No row is default-checked.
  */
 
 export const REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE = 6;
 export const REGION_SIMULATION_MIN_SAMPLES_PER_AI_USE = 3;
 export const REGION_SIMULATION_MAX_SAMPLES_PER_AI_USE = 12;
 
-export type AiUseCatalogThinking =
-  | { kind: "none" }
-  | { kind: "effort"; effort: "low" | "medium" | "high" }
-  | { kind: "max_tokens"; maxTokens: number };
-
 export type AiUseCatalogRow = {
   id: string;
   displayName: string;
-  slug: string;
-  thinking: AiUseCatalogThinking;
   thinkingLabel: string;
-  toolsRequired: true;
+  assistance: "hints" | "step-by-step" | "draft-and-revise" | "full-solve";
   imageInput: boolean;
   dataCollection: "allow" | "deny";
 };
 
 export const AI_USE_CATALOG: readonly AiUseCatalogRow[] = [
   {
-    id: "gpt-mini-low",
-    displayName: "GPT Mini · low",
-    slug: "openai/gpt-4o-mini",
-    thinking: { kind: "none" },
+    id: "gpt-mini-hints",
+    displayName: "GPT Mini · hints",
     thinkingLabel: "standard",
-    toolsRequired: true,
+    assistance: "hints",
     imageInput: true,
     dataCollection: "deny",
   },
   {
-    id: "gpt-mini-high",
-    displayName: "GPT Mini · high",
-    slug: "openai/gpt-4o-mini",
-    thinking: { kind: "none" },
+    id: "gpt-mini-full",
+    displayName: "GPT Mini · full solve",
     thinkingLabel: "standard",
-    toolsRequired: true,
+    assistance: "full-solve",
     imageInput: true,
     dataCollection: "deny",
   },
   {
-    id: "claude-sonnet-med",
-    displayName: "Claude Sonnet · medium",
-    slug: "anthropic/claude-sonnet-4.5",
-    thinking: { kind: "max_tokens", maxTokens: 2048 },
+    id: "claude-sonnet-steps",
+    displayName: "Claude Sonnet · step-by-step",
     thinkingLabel: "medium",
-    toolsRequired: true,
+    assistance: "step-by-step",
     imageInput: true,
     dataCollection: "deny",
   },
   {
-    id: "gemini-flash",
-    displayName: "Gemini Flash",
-    slug: "google/gemini-2.5-flash",
-    thinking: { kind: "effort", effort: "low" },
+    id: "gemini-flash-revise",
+    displayName: "Gemini Flash · draft-and-revise",
     thinkingLabel: "low",
-    toolsRequired: true,
+    assistance: "draft-and-revise",
     imageInput: true,
     dataCollection: "deny",
   },
   {
-    id: "grok-low",
-    displayName: "Grok · low",
-    slug: "x-ai/grok-4.5",
-    thinking: { kind: "effort", effort: "low" },
+    id: "grok-solve",
+    displayName: "Grok · full solve",
     thinkingLabel: "low",
-    toolsRequired: true,
+    assistance: "full-solve",
     imageInput: false,
+    dataCollection: "deny",
+  },
+  {
+    id: "gemini-lite-hints",
+    displayName: "Gemini Flash Lite · hints",
+    thinkingLabel: "standard",
+    assistance: "hints",
+    imageInput: true,
     dataCollection: "deny",
   },
 ];

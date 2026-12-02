@@ -17,8 +17,7 @@ import {
 } from "@/lib/flow-embedding-store";
 import { flowLinkDefinesReference } from "@/lib/protocols/flow-links";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
-import { runCanvasFaithfulExplorationSample } from "@/lib/regions/region-simulation-actor";
-import { regionSimulationCanvasFaithfulEnabled } from "@/lib/regions/region-simulation-flags";
+import { simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
 import { persistRegionSimulationSample } from "@/lib/regions/region-simulation-persist";
 import { AI_USE_CATALOG, aiUseCatalogById } from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
@@ -52,7 +51,6 @@ import {
   regionSimulationFlowIds,
   regionSimulationClusterDescription,
   regionSimulationParentDescription,
-  runRegionSimulationSample,
   simulatedEmbeddingMatchesStrategy,
   simulatedIdentityLabel,
   simulationClusterRegionName,
@@ -216,7 +214,7 @@ export async function runRegionSimulation(input: {
     const strategy = strategyById.get(plan.strategyId);
     if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
     const flow = input.flows.find((row) => row.id === plan.flowId);
-    const walk = await walkSimulationPlan(plan, flowKind, strategies, flow);
+    const walk = await walkSimulationPlan(plan, strategies, flow);
     const stored = await persistRegionSimulationSample({
       ownerUserId,
       flowKind,
@@ -387,15 +385,11 @@ function strategiesFromSimulatedEmbeddings(
 
 async function walkSimulationPlan(
   plan: import("@/lib/regions/region-simulation").RegionSimulationSamplePlan,
-  flowKind: import("@/lib/flow-embedding").FlowKind,
   strategies: readonly ExplorationStrategy[],
   flow?: RegionSimulationFlowInput,
 ) {
   const seedModel = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
-  if (regionSimulationCanvasFaithfulEnabled()) {
-    return runCanvasFaithfulExplorationSample(plan, flowKind, strategies, seedModel);
-  }
-  return runRegionSimulationSample(plan, flowKind, strategies, seedModel);
+  return simulateExplorationWalk({ plan, strategies, referenceModel: seedModel });
 }
 
 function groupSimulatedByStrategy(
@@ -954,7 +948,7 @@ export async function addRegionSimulationSamples(input: {
     const strategy = adding.find((row) => row.id === plan.strategyId);
     if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
     const flow = ctx.flows.find((row) => row.id === plan.flowId);
-    const walk = await walkSimulationPlan(plan, flowKind, adding, flow);
+    const walk = await walkSimulationPlan(plan, adding, flow);
     const stored = await persistRegionSimulationSample({
       ownerUserId,
       flowKind,

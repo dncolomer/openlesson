@@ -3,7 +3,7 @@
  * inspect and the region-simulation setup.
  */
 
-import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
+import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/regions/region-simulation-limits";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {

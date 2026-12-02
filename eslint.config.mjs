@@ -60,9 +60,9 @@ const eslintConfig = defineConfig([
               message: "Client components must use '@/lib/env.public', never server-only '@/lib/env'.",
             },
             {
-              name: "@/lib/ai/openrouter",
+              name: "@/lib/flowcfg-simulate-api",
               allowTypeImports: true,
-              message: "OpenRouter client must only be imported in server routes/modules.",
+              message: "The simulation host client must only be imported in server routes/modules.",
             },
           ],
         },

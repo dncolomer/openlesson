@@ -28,7 +28,7 @@ import {
   jobsPublicPayload,
   tickRegionSimulationJob,
 } from "@/lib/regions/region-simulation-jobs";
-import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
+import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/regions/region-simulation-limits";
 import { loadOpenRouterApiKeyForOwnerUser } from "@/lib/organization/org-backend-runtime";
 import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
 import { problemsForSimulationFlow, runRegionSimulation } from "@/lib/regions/region-simulation-run";

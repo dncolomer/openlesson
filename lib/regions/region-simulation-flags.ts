@@ -1,13 +1,9 @@
 /**
  * Region simulation feature configuration.
- * Durable jobs and canvas-faithful exploration are always enabled.
+ * Durable jobs are always enabled.
  */
 
 export function regionSimulationJobsEnabled(): boolean {
-  return true;
-}
-
-export function regionSimulationCanvasFaithfulEnabled(): boolean {
   return true;
 }
 

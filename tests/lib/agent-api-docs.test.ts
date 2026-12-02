@@ -5,6 +5,7 @@ import {
   AGENT_API_PUBLIC_ERRORS,
   AGENT_API_SCHEMAS,
   AGENT_API_STRATEGY_IDS,
+  agentApiPathModelVersionsMarkdown,
   protocolApiSkillMarkdown,
 } from "@/lib/pow-api/agent-api-docs";
 import { AGENT_TOOL_SURFACE } from "@/lib/pow-api/agent-tool-surface";
@@ -72,5 +73,11 @@ describe("agent API docs catalog", () => {
     for (const tool of AGENT_TOOL_SURFACE) {
       expect(skill).toContain(tool.name);
     }
+    const pathModels = agentApiPathModelVersionsMarkdown();
+    expect(pathModels).toContain("## Path model versions");
+    expect(skill).toContain(pathModels);
+    expect(readFileSync(join(ROOT, "docs/KNOWLEDGE_REGION_API.md"), "utf8")).toContain(
+      pathModels,
+    );
   });
 });

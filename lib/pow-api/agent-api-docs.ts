@@ -20,6 +20,12 @@ import {
   type AgentApiExampleLanguage,
 } from "./agent-api-examples";
 
+/** Per-model centroid stats on knowledge region responses (default model first). */
+const MODEL_VERSIONS_EXAMPLE = [
+  { model_id: "flowcfg-v2.1-learned-d96", is_default: true, dim: 96, cosine_threshold: 0.82, mean_radius: 0.21, subject_count: 12 },
+  { model_id: "flowcfg-v1-d96", is_default: false, dim: 96, cosine_threshold: 0.78, mean_radius: 0.25, subject_count: 12 },
+];
+
 export type AgentApiErrorDoc = {
   id: string;
   code: string;
@@ -351,13 +357,16 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     id: "knowledge_region",
     title: "knowledge_region",
     kind: "response",
-    summary: "Region with clusters, strategies, and samples. No vectors.",
+    summary:
+      "Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.",
     example: {
       id: AGENT_API_EXAMPLE_REGION_ID,
       name: "Linear systems region",
       description: "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
       created_at: "2026-11-27T00:00:00.000Z",
       subject_count: 1,
+      embedding_model_id: "flowcfg-v2.1-learned-d96",
+      model_versions: MODEL_VERSIONS_EXAMPLE,
       protocols: [{ id: AGENT_API_EXAMPLE_PROTOCOL_ID, name: "Linear systems" }],
       strategies: [{ id: "exploit-heavy", name: "Exploit-heavy" }],
       samples_per_strategy: 12,
@@ -372,6 +381,7 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
           strategy_id: "exploit-heavy",
           strategy_name: "Exploit-heavy",
           sample_count: 12,
+          model_versions: MODEL_VERSIONS_EXAMPLE,
         },
       ],
       ai_use_clusters: [],
@@ -396,11 +406,12 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     id: "candidate",
     title: "knowledge_region_candidate",
     kind: "response",
-    summary: "Closed metrics for one candidate in a named embedding space (default path).",
+    summary:
+      "Closed metrics for one candidate in a named embedding space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model.",
     example: {
       knowledge_region_id: AGENT_API_EXAMPLE_REGION_ID,
       candidate_id: "learner-42",
-      embedding_model_id: "flowcfg-v1-d96",
+      embedding_model_id: "flowcfg-v2.1-learned-d96",
       space: "path",
       dim: 96,
       clusters: [{ id: "cluster_…", strategy_id: "exploit-heavy", strategy_name: "Exploit-heavy" }],
@@ -420,6 +431,30 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       unsys: { average: 0.4, observation_count: 1, scored_count: 1, flows: [] },
       path: { segments: [], span: null },
       pairwise: { observation_ids: ["emb_…"], matrix: [[0]] },
+      model_versions: [
+        {
+          model_id: "flowcfg-v2.1-learned-d96",
+          is_default: true,
+          observations: [
+            {
+              id: "emb_…",
+              nearest_cluster_id: "cluster_…",
+              cluster_distances: [{ cluster_id: "cluster_…", l2: 0.12, nearest: true, in_cluster: true }],
+            },
+          ],
+        },
+        {
+          model_id: "flowcfg-v1-d96",
+          is_default: false,
+          observations: [
+            {
+              id: "emb_…",
+              nearest_cluster_id: "cluster_…",
+              cluster_distances: [{ cluster_id: "cluster_…", l2: 0.19, nearest: true, in_cluster: true }],
+            },
+          ],
+        },
+      ],
     },
     tools: ["get_knowledge_region_candidate"],
   },
@@ -716,6 +751,8 @@ function responseExampleForTool(name: string): unknown {
     description: "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
     subject_count: 1,
     created_at: "2026-11-27T00:00:00.000Z",
+    embedding_model_id: "flowcfg-v2.1-learned-d96",
+    model_versions: MODEL_VERSIONS_EXAMPLE,
   };
   switch (name) {
     case "list_protocols":

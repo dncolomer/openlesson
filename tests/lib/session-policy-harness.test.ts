@@ -264,7 +264,7 @@ describe("policy score against the prepared tree", () => {
       ],
     });
     expect(region.subject_count).toBe(2);
-    expect(region.embedding_model_id).toBe("flowcfg-v1-d96");
+    expect(region.embedding_model_id).toBe("flowcfg-v2.1-learned-d96");
     expect(region.centroid).not.toEqual(promptRegion.centroid);
   });
 

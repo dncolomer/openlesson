@@ -7,8 +7,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
+  FLOW_EMBEDDING_PATH_MODEL_IDS,
   FLOW_EMBEDDING_PATH_TEXT_MODEL_ID,
   recoverFlowEmbeddingRaw,
+  type FlowEmbeddingPathModelId,
   vectorForFlowSpace,
 } from "@/lib/flow-embedding";
 import {
@@ -28,11 +30,15 @@ import {
   simulatedIdentityLabel,
   studioEmbeddingOrigin,
 } from "@/lib/regions/region-simulation";
+import {
+  withRegionModelCentroids,
+  type RegionModelCentroid,
+} from "@/lib/regions/region-model-centroids";
 
 export type KnowledgeRegionCandidateRender = {
   knowledge_region_id: string;
   candidate_id: string;
-  embedding_model_id: typeof FLOW_EMBEDDING_MODEL_ID;
+  embedding_model_id: FlowEmbeddingPathModelId;
   space: string;
   dim: typeof FLOW_EMBEDDING_DIM;
   clusters: Array<{
@@ -55,7 +61,51 @@ export type KnowledgeRegionCandidateRender = {
     observation_ids: string[];
     matrix: number[][];
   };
+  /** Cluster distances under every stored Path model; the top-level fields use the default one. */
+  model_versions?: KnowledgeRegionCandidateModelVersion[];
 };
+
+export type KnowledgeRegionCandidateModelVersion = {
+  model_id: FlowEmbeddingPathModelId;
+  is_default: boolean;
+  observations: Array<
+    Pick<KnowledgeRegionCandidateObservation, "id" | "nearest_cluster_id" | "cluster_distances">
+  >;
+};
+
+type RegionRowWithModels = KnowledgeRegionDetailsRow & { model_centroids?: RegionModelCentroid[] };
+
+/** Region row as seen in one Path model, or null when it has no centroid there. */
+function regionInModel(row: RegionRowWithModels, modelId: FlowEmbeddingPathModelId): RegionRowWithModels | null {
+  const entry = row.model_centroids?.find((item) => item.model_id === modelId);
+  if (entry) {
+    return {
+      ...row,
+      embedding_model_id: entry.model_id,
+      centroid: entry.centroid,
+      cosine_threshold: entry.cosine_threshold,
+      mean_radius: entry.mean_radius,
+    } as RegionRowWithModels;
+  }
+  // Rows without a model id predate tagging and are read as the default model.
+  return (text(row.embedding_model_id) || FLOW_EMBEDDING_MODEL_ID) === modelId ? row : null;
+}
+
+/** Embedding as seen in one Path model, or null when it has no vector there. */
+function embeddingInModel(
+  row: StoredFlowEmbedding,
+  modelId: FlowEmbeddingPathModelId,
+): StoredFlowEmbedding | null {
+  const vector = row.model_vectors?.[modelId] ?? (row.embedding_model_id === modelId ? row.vector : null);
+  if (!vector) return null;
+  return {
+    ...row,
+    embedding_model_id: modelId,
+    vector,
+    vector_path_text: vector,
+    channel_vectors: { ...row.channel_vectors, path: vector },
+  };
+}
 
 export type KnowledgeRegionCandidateObservation = {
   id: string;
@@ -240,24 +290,34 @@ export function presentKnowledgeRegionCandidate(input: {
   parent: KnowledgeRegionDetailsRow;
   clusters?: readonly KnowledgeRegionDetailsRow[];
   embeddings?: readonly StoredFlowEmbedding[];
+  /** Path model to compare in. Vectors and centroids from other models are left out. */
+  modelId?: FlowEmbeddingPathModelId;
 }): KnowledgeRegionCandidateRender {
   const canonical = "path";
+  const modelId = input.modelId ?? FLOW_EMBEDDING_MODEL_ID;
+  const embeddingsInModel = (input.embeddings ?? [])
+    .map((row) => embeddingInModel(row, modelId))
+    .filter((row): row is StoredFlowEmbedding => !!row);
+  const parentInModel = regionInModel(input.parent as RegionRowWithModels, modelId);
+  const clusterRowsInModel = (input.clusters ?? [])
+    .map((row) => regionInModel(row as RegionRowWithModels, modelId))
+    .filter((row): row is RegionRowWithModels => !!row);
   const clusters = presentKnowledgeRegionClusters(input.parent, input.clusters ?? []);
   const subjects = parseSubjects(input.parent.subjects);
   const keys = candidateIdentityKeys(input.candidateId, subjects);
   const seededFlowId = parentFlowId(input.parent);
-  const clusterRows = (input.clusters ?? []).filter((row) =>
+  const clusterRows = clusterRowsInModel.filter((row) =>
     clusters.some((cluster) => cluster.id === text(row.id)),
   );
 
   const mixedById = new Map<string, number[]>();
-  for (const embedding of input.embeddings ?? []) {
+  for (const embedding of embeddingsInModel) {
     mixedById.set(embedding.id, vectorForFlowSpace(embedding, canonical));
   }
 
   const clusterGeom = clusters.map((cluster) => {
     const row = clusterRows.find((item) => text(item.id) === cluster.id);
-    const members = (input.embeddings ?? []).filter((embedding) => {
+    const members = embeddingsInModel.filter((embedding) => {
       if (studioEmbeddingOrigin(embedding) !== "simulated") return false;
       if (isAiUseEmbedding(embedding)) return false;
       return text(embedding.identity) === simulatedIdentityLabel(cluster.strategyName);
@@ -276,12 +336,14 @@ export function presentKnowledgeRegionCandidate(input: {
     };
   });
 
-  const matched = (input.embeddings ?? [])
+  const matched = embeddingsInModel
     .filter((embedding) => embeddingMatchesCandidate(embedding, keys))
     .filter((embedding) => {
       const pathVector = Array.isArray(embedding.vector) ? embedding.vector : [];
       if (seededFlowId && text(embedding.flow_id) === seededFlowId) return true;
-      if (pathVector.length) return pathInsideRegion(pathVector, input.parent, clusterRows);
+      if (pathVector.length) {
+        return pathInsideRegion(pathVector, parentInModel ?? { ...input.parent, centroid: [] }, clusterRows);
+      }
       return true;
     })
     .sort((a, b) => {
@@ -373,7 +435,7 @@ export function presentKnowledgeRegionCandidate(input: {
   return {
     knowledge_region_id: input.knowledgeRegionId,
     candidate_id: input.candidateId,
-    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    embedding_model_id: modelId,
     space: canonical,
     dim: FLOW_EMBEDDING_DIM,
     clusters: clusters.map((cluster) => ({
@@ -390,6 +452,28 @@ export function presentKnowledgeRegionCandidate(input: {
     },
     path: { segments, span },
     pairwise: { observation_ids: observationIds, matrix },
+  };
+}
+
+/** Default-model render plus cluster distances under each stored Path model. */
+export function presentKnowledgeRegionCandidateAllModels(
+  input: Omit<Parameters<typeof presentKnowledgeRegionCandidate>[0], "modelId">,
+): KnowledgeRegionCandidateRender {
+  const renders = FLOW_EMBEDDING_PATH_MODEL_IDS.map((modelId) =>
+    presentKnowledgeRegionCandidate({ ...input, modelId }),
+  );
+  const preferred = renders.find((item) => item.embedding_model_id === FLOW_EMBEDDING_MODEL_ID)!;
+  return {
+    ...preferred,
+    model_versions: renders.map((item) => ({
+      model_id: item.embedding_model_id,
+      is_default: item.embedding_model_id === FLOW_EMBEDDING_MODEL_ID,
+      observations: item.observations.map((row) => ({
+        id: row.id,
+        nearest_cluster_id: row.nearest_cluster_id,
+        cluster_distances: row.cluster_distances,
+      })),
+    })),
   };
 }
 
@@ -451,15 +535,19 @@ export async function loadKnowledgeRegionCandidate(
     ownerUserId,
     flowKind: productFlowEmbeddingKind(),
   });
+  const [parent, ...clusters] = await withRegionModelCentroids([
+    row as KnowledgeRegionDetailsRow,
+    ...((siblings || []) as KnowledgeRegionDetailsRow[]),
+  ]);
 
   return {
     ok: true,
-    payload: presentKnowledgeRegionCandidate({
+    payload: presentKnowledgeRegionCandidateAllModels({
       knowledgeRegionId,
       candidateId,
       space: "path",
-      parent: row as KnowledgeRegionDetailsRow,
-      clusters: (siblings || []) as KnowledgeRegionDetailsRow[],
+      parent: parent!,
+      clusters,
       embeddings,
     }),
   };

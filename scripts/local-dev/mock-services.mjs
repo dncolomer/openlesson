@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Local mock servers for zero-config development & CI E2E:
- *   :4101 — Mock remote embeddings server (POST /v1/embed)
+ *   :4101 — Mock remote embeddings + simulation host (POST /v1/embed, POST /simulate/step)
  *   :4102 — Mock OpenRouter server (POST /chat/completions)
  *   :4103 — Mock OpenAI-compatible chat server (POST /v1/chat/completions)
  *   :54321 — Optional PG16-backed Supabase Auth + PostgREST shim (omitted when --mocks-only)
@@ -74,15 +74,103 @@ const embedServer = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       embedding: deterministicUnitVector(seed, 96),
       dim: 96,
-      model: "verify-flowcfg-v1-d96",
+      model: body.model || "flowcfg-v2.1-learned-d96",
       channel_vectors: {
         path: deterministicUnitVector(`path:${seed}`, 96),
         behavior: deterministicUnitVector(`behavior:${seed}`, 96),
       },
     });
   }
+  if (url.pathname === "/simulate/step" && req.method === "POST") {
+    const auth = String(req.headers.authorization || "");
+    if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
+      return sendJson(res, 401, { error: { message: "unauthorized" } });
+    }
+    const body = JSON.parse((await readBody(req)) || "{}");
+    return sendJson(res, 200, simulateStep(body));
+  }
   sendJson(res, 404, { error: "not_found" });
 });
+
+function simulateModel(problem) {
+  const ids = ["root", "a", "b", "c"];
+  return {
+    chapterTitle: String(problem || "problem"),
+    rootId: "root",
+    focusId: "root",
+    step: 0,
+    boardNotes: [],
+    branches: ids.map((id) => ({
+      id,
+      parentId: id === "root" ? null : "root",
+      title: id,
+      question: `${problem} (${id})`,
+      territory: id,
+      observation: id,
+      depth: id === "root" ? 0 : 1,
+      status: "open",
+      edges: [],
+    })),
+  };
+}
+
+// Stand-in for the simulation host. OpenRouter behaviour follows the shared mock mode below.
+function simulateStep(body) {
+  if (body.op === "walk") {
+    const plan = body.plan || {};
+    const model = body.referenceModel || simulateModel(plan.problem);
+    const ids = model.branches.map((b) => b.id);
+    const hash = crypto.createHash("sha256").update(`${plan.strategyId}:${plan.seed}`).digest();
+    const sequence = [...hash.subarray(0, 6)].map((b) => ids[b % ids.length]);
+    const strategy = (body.strategies || []).find((row) => row?.id === plan.strategyId);
+    const pow = sequence.map((branchId, index) => ({
+      type: "tool_call",
+      tool_name: "simulated",
+      tool_action: "step",
+      timestamp_ms: 1000 + index * 500,
+      payload: branchId,
+      metadata: {
+        simulated: true,
+        strategyId: plan.strategyId,
+        seed: plan.seed,
+        instructions: strategy?.instructions || plan.strategyId,
+      },
+    }));
+    return { model, sequence, pow, vector: deterministicUnitVector(`walk:${plan.strategyId}:${plan.seed}`, 96) };
+  }
+  // ai-round: one finished sample per round; the host retries a 429 itself.
+  openRouterCalls.push({ at: new Date().toISOString(), model: body.catalogId, authPresent: Boolean(body.apiKey) });
+  if (openRouterMode === "rate-limit-once" && !openRouterRateLimitHit) {
+    openRouterRateLimitHit = true;
+    openRouterCalls.push({ at: new Date().toISOString(), model: body.catalogId, authPresent: Boolean(body.apiKey) });
+  }
+  const cost = openRouterMode === "expensive" ? 0.25 : 0.005;
+  const prior = body.checkpoint && typeof body.checkpoint.costUsd === "number" ? body.checkpoint.costUsd : 0;
+  const pow = [
+    {
+      type: "tool_call",
+      tool_name: "ai_use",
+      tool_action: "board_done",
+      timestamp_ms: 1000,
+      payload: "Completed on canvas",
+      metadata: { simulated: true, catalogId: body.catalogId, seed: body.seed },
+    },
+  ];
+  return {
+    checkpoint: {
+      catalogId: body.catalogId,
+      run_id: body.runId,
+      plan_cursor: body.planCursor ?? 0,
+      pow,
+      sequence: ["root"],
+      costUsd: prior + cost,
+    },
+    done: true,
+    failed: null,
+    costUsd: cost,
+    model: body.referenceModel || simulateModel(body.problem),
+  };
+}
 
 // ---- 2. Mock OpenRouter Server ----
 let openRouterMode = "normal";

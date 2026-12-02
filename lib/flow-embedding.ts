@@ -12,7 +12,19 @@ import {
 } from "@/lib/flow-embedding-space";
 import { isCanvasContentPowRow } from "@/lib/work-canvas/flow-canvas-capture";
 
-export const FLOW_EMBEDDING_MODEL_ID = "flowcfg-v1-d96" as const;
+/** Hand-coded Path model. Older rows and centroids were written with it and stay as they are. */
+export const FLOW_EMBEDDING_V1_MODEL_ID = "flowcfg-v1-d96" as const;
+/** Learned Path model served by default on the host. */
+export const FLOW_EMBEDDING_V21_MODEL_ID = "flowcfg-v2.1-learned-d96" as const;
+/** Default Path model: vectors are only compared within this model id. */
+export const FLOW_EMBEDDING_MODEL_ID = FLOW_EMBEDDING_V21_MODEL_ID;
+/** Path models stored per row and per region, default first. */
+export const FLOW_EMBEDDING_PATH_MODEL_IDS = [FLOW_EMBEDDING_V21_MODEL_ID, FLOW_EMBEDDING_V1_MODEL_ID] as const;
+export type FlowEmbeddingPathModelId = (typeof FLOW_EMBEDDING_PATH_MODEL_IDS)[number];
+
+export function isFlowEmbeddingPathModelId(value: unknown): value is FlowEmbeddingPathModelId {
+  return (FLOW_EMBEDDING_PATH_MODEL_IDS as readonly unknown[]).includes(value);
+}
 export const FLOW_EMBEDDING_MULTIMODAL_MODEL_ID = "flowcfg-mm-v1-d96" as const;
 export const FLOW_EMBEDDING_PATH_TEXT_MODEL_ID = "flowcfg-pathtext-v1-d96" as const;
 export const FLOW_EMBEDDING_DIM = 96 as const;
@@ -67,7 +79,7 @@ export type FlowEmbeddingRaw = {
 };
 
 export type FlowEmbeddingRecord = {
-  embedding_model_id: typeof FLOW_EMBEDDING_MODEL_ID;
+  embedding_model_id: FlowEmbeddingPathModelId;
   dim: typeof FLOW_EMBEDDING_DIM;
   vector: number[];
   vector_path_text: number[];
@@ -434,6 +446,8 @@ export function flowEmbeddingRecordFromHost(input: {
   raw: FlowEmbeddingRaw;
   embedding: number[];
   channel_vectors: FlowEmbeddingChannelVectors;
+  /** Model id the host reported for this vector. */
+  model?: FlowEmbeddingPathModelId;
 }): FlowEmbeddingRecord {
   const stored = parseFlowEmbeddingChannelVectors(input.channel_vectors);
   const path = isFlowEmbeddingVector(input.embedding)
@@ -448,7 +462,7 @@ export function flowEmbeddingRecordFromHost(input: {
     ? { ...stored, path }
     : { path };
   return {
-    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    embedding_model_id: input.model ?? FLOW_EMBEDDING_MODEL_ID,
     dim: FLOW_EMBEDDING_DIM,
     vector: path,
     vector_path_text: path,

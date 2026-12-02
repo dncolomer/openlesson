@@ -4,7 +4,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import type { FlowKind } from "@/lib/flow-embedding";
+import type { FlowKind, FlowPowRow } from "@/lib/flow-embedding";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
 import { productFlowEmbeddingKind, type ProductFlowKind } from "@/lib/product-flow";
 import {
@@ -12,14 +12,12 @@ import {
   clampSamplesPerStrategy,
   emptySimulationProgress,
   planRegionSimulationSamples,
-  runRegionSimulationSample,
   simulatedIdentityLabel,
   simulationSampleRunId,
   type ExplorationStrategy,
   type RegionSimulationProgress,
   type RegionSimulationSamplePlan,
 } from "@/lib/regions/region-simulation";
-import { runCanvasFaithfulExplorationSample } from "@/lib/regions/region-simulation-actor";
 import {
   aiUseCatalogById,
   aiUseSampleRunId,
@@ -28,28 +26,35 @@ import {
 } from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
   regionSimulationAiUseEnabled,
-  regionSimulationCanvasFaithfulEnabled,
   regionSimulationJobsEnabled,
 } from "@/lib/regions/region-simulation-flags";
-import {
-  createAiUseCheckpoint,
-  runAiUseHarnessRound,
-  type AiUseCheckpoint,
-} from "@/lib/regions/region-simulation-harness";
+import { simulateAiUseRound, simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
 import { persistRegionSimulationSample } from "@/lib/regions/region-simulation-persist";
 import {
   refreshSimulationFamilyClusters,
   type RegionSimulationFlowInput,
 } from "@/lib/regions/region-simulation-run";
-import { OPENROUTER_ORG_KEY_MISSING, openRouterJobMaxUsd } from "@/lib/ai/openrouter";
+import { OPENROUTER_ORG_KEY_MISSING, openRouterJobMaxUsd } from "@/lib/regions/region-simulation-limits";
 import {
   loadOpenRouterApiKeyForOrganization,
   loadOpenRouterApiKeyForOwnerUser,
 } from "@/lib/organization/org-backend-runtime";
-import { seededSimulationTree } from "@/lib/regions/region-simulation";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
+
+/**
+ * Opaque AI-use round state owned by the simulation host. Only the fields the job
+ * needs are typed here; the rest is carried through unchanged between ticks.
+ */
+export type AiUseCheckpoint = {
+  catalogId: string;
+  run_id: string;
+  pow: FlowPowRow[];
+  sequence: string[];
+  costUsd: number;
+  [key: string]: unknown;
+};
 
 export const REGION_SIM_LEASE_MS = 65_000;
 export const REGION_SIM_TICK_MAX_DURATION = 60;
@@ -147,26 +152,22 @@ function flowKindFor(kind: ProductFlowKind): FlowKind {
   return productFlowEmbeddingKind(kind);
 }
 
-function referenceModelFor(
-  flow: RegionSimulationFlowInput | undefined,
-  plan: { problem: string; seed: string; strategyId?: string },
-): SessionBranchModel {
+/** Author-seeded model when the flow has one; otherwise the host seeds a tree itself. */
+function authorReferenceModel(flow: RegionSimulationFlowInput | undefined): SessionBranchModel | null {
   const fromSeed = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
-  if (fromSeed) return { ...fromSeed, focusId: fromSeed.rootId };
-  return seededSimulationTree({
-    problem: plan.problem,
-    seed: plan.seed,
-    strategyId: plan.strategyId || "balanced",
-  });
+  return fromSeed ? { ...fromSeed, focusId: fromSeed.rootId } : null;
 }
 
-async function walkExploration(plan: RegionSimulationSamplePlan, kind: ProductFlowKind, strategies: readonly ExplorationStrategy[], flow?: RegionSimulationFlowInput) {
-  const fk = flowKindFor(kind);
-  const model = referenceModelFor(flow, plan);
-  if (regionSimulationCanvasFaithfulEnabled()) {
-    return runCanvasFaithfulExplorationSample(plan, fk, strategies, model);
-  }
-  return runRegionSimulationSample(plan, fk, strategies, model);
+async function walkExploration(
+  plan: RegionSimulationSamplePlan,
+  strategies: readonly ExplorationStrategy[],
+  flow?: RegionSimulationFlowInput,
+) {
+  return simulateExplorationWalk({
+    plan,
+    strategies,
+    referenceModel: authorReferenceModel(flow),
+  });
 }
 
 export function buildExplorationJobItems(input: {
@@ -463,7 +464,7 @@ async function persistExplorationItem(
   const flow = job.plan.flows.find((row) => row.id === plan.flowId);
   const strategy = job.plan.strategies.find((row) => row.id === plan.strategyId);
   if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
-  const walk = await walkExploration(plan, job.plan.kind, job.plan.strategies, flow);
+  const walk = await walkExploration(plan, job.plan.strategies, flow);
   await persistRegionSimulationSample({
     ownerUserId: job.owner_user_id,
     flowKind: flowKindFor(job.plan.kind),
@@ -478,18 +479,16 @@ async function persistExplorationItem(
   job.progress = bumpProgress(job.progress, plan.strategyId);
 }
 
-async function persistAiUseSample(job: RegionSimulationJobRow, checkpoint: AiUseCheckpoint): Promise<void> {
+async function persistAiUseSample(
+  job: RegionSimulationJobRow,
+  checkpoint: AiUseCheckpoint,
+  model: SessionBranchModel,
+): Promise<void> {
   const catalog = aiUseCatalogById(checkpoint.catalogId);
   if (!catalog) throw new Error("unknown catalog");
-  const item = job.plan.items[checkpoint.plan_cursor];
+  const item = job.plan.items[Number(checkpoint.plan_cursor)];
   const flowId = item && item.family === "ai_use" ? item.flowId : job.plan.flows[0]?.id;
   const flow = job.plan.flows.find((row) => row.id === flowId) || job.plan.flows[0];
-  const model = referenceModelFor(flow, {
-    problem: flow?.problems[0] || job.plan.name,
-    seed: checkpoint.run_id,
-    strategyId: "balanced",
-  });
-  const sequence = checkpoint.sequence;
   await persistRegionSimulationSample({
     ownerUserId: job.owner_user_id,
     flowKind: flowKindFor(job.plan.kind),
@@ -499,7 +498,7 @@ async function persistAiUseSample(job: RegionSimulationJobRow, checkpoint: AiUse
     linkLabel: "ai-use",
     family: "ai_use",
     model,
-    sequence,
+    sequence: checkpoint.sequence,
     pow: checkpoint.pow,
   });
   job.progress = bumpProgress(job.progress, catalog.id);
@@ -549,34 +548,17 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
         : await loadOpenRouterApiKeyForOwnerUser(job.owner_user_id);
       if (!apiKey) throw new Error(OPENROUTER_ORG_KEY_MISSING);
       const flow = job.plan.flows.find((row) => row.id === item.flowId) || job.plan.flows[0];
-      const model = referenceModelFor(flow, {
+      const costBefore = job.checkpoint && job.checkpoint.run_id === item.runId ? job.checkpoint.costUsd : 0;
+      const round = await simulateAiUseRound<AiUseCheckpoint>({
+        catalogId: catalog.id,
+        runId: item.runId,
         problem: item.problem,
         seed: item.seed,
-        strategyId: "balanced",
-      });
-      const checkpoint =
-        job.checkpoint && job.checkpoint.run_id === item.runId
-          ? job.checkpoint
-          : createAiUseCheckpoint({
-              catalog,
-              runId: item.runId,
-              problem: item.problem,
-              seed: item.seed,
-              flowKind: flowKindFor(job.plan.kind),
-              ownerUserId: job.owner_user_id,
-              planCursor: job.plan_cursor,
-              sampleIndex: item.index,
-              model,
-            });
-      const costBefore = checkpoint.costUsd;
-      const round = await runAiUseHarnessRound({
-        checkpoint,
-        catalog,
-        seed: item.seed,
-        flowKind: flowKindFor(job.plan.kind),
-        model,
-        ownerUserId: job.owner_user_id,
-        apiKey,
+        planCursor: job.plan_cursor,
+        sampleIndex: item.index,
+        checkpoint: job.checkpoint && job.checkpoint.run_id === item.runId ? job.checkpoint : null,
+        referenceModel: authorReferenceModel(flow),
+        openRouterApiKey: apiKey,
       });
       job.checkpoint = round.checkpoint;
       job.cost_usd += Math.max(0, round.checkpoint.costUsd - costBefore);
@@ -584,7 +566,7 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
         throw new Error("OpenRouter job USD cap");
       }
       if (round.done || round.failed) {
-        if (!round.failed) await persistAiUseSample(job, round.checkpoint);
+        if (!round.failed) await persistAiUseSample(job, round.checkpoint, round.model);
         job.plan_cursor += 1;
         job.checkpoint = null;
         await refreshAfterTick(job);

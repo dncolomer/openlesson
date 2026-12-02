@@ -68,7 +68,8 @@ export async function POST(
     source,
     prompt,
     questionId: typeof body.questionId === "string" ? body.questionId : null,
-    embedding: stored.vector,
+    // Flow results are compared in the default Path model only.
+    embedding: stored.embedding_model_id === FLOW_EMBEDDING_MODEL_ID ? stored.vector : null,
   });
   if (!saved.ok) {
     const status = saved.reason === "not_found" ? 404 : 400;
@@ -76,7 +77,7 @@ export async function POST(
   }
   return NextResponse.json({
     result: saved.result,
-    embedding_model_id: FLOW_EMBEDDING_MODEL_ID,
+    embedding_model_id: stored.embedding_model_id,
     raw: stored.raw,
   });
 }

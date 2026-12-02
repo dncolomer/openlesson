@@ -3,7 +3,7 @@
  * inspect and the region-simulation setup.
  */
 
-import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/ai/openrouter";
+import { OPENROUTER_ORG_KEY_MISSING } from "@/lib/regions/region-simulation-limits";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
@@ -77,18 +77,25 @@ import {
 } from "@/lib/regions/region-simulation-run";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  presentRegionModelVersions,
+  withRegionModelCentroids,
+  type RegionModelCentroid,
+} from "@/lib/regions/region-model-centroids";
+import {
   getVerificationFlowById,
   listVerificationFlowsForDashboard,
   listVerificationResultsForFlowId,
 } from "@/lib/protocols/verification-flow-repository";
 
 const REGION_LIST_SELECT =
-  "id, owner_user_id, organization_id, name, description, subject_count, created_at, embedding_model_id";
+  "id, owner_user_id, organization_id, name, description, subject_count, created_at, embedding_model_id, dim, centroid, cosine_threshold, mean_radius";
 const REGION_DETAIL_SELECT =
   "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
 const FLOW_TABLE = "verify_flows";
 const POW_SELECT =
   "proof_of_work_type, tool_name, tool_action, timestamp_ms, metadata, file_name, session_id, xai_file_id, mime_type, file_size";
+
+export type PresentedAgentKnowledgeRegionModelVersion = ReturnType<typeof presentRegionModelVersions>[number];
 
 export type PresentedAgentKnowledgeRegion = {
   id: string;
@@ -96,6 +103,10 @@ export type PresentedAgentKnowledgeRegion = {
   description: string | null;
   subject_count: number;
   created_at: string;
+  /** Path model of the default centroid (`model_versions` entry with is_default). */
+  embedding_model_id: string | null;
+  /** One entry per stored Path model, default first. */
+  model_versions: PresentedAgentKnowledgeRegionModelVersion[];
 };
 
 export type PresentedAgentKnowledgeRegionCluster = {
@@ -104,6 +115,7 @@ export type PresentedAgentKnowledgeRegionCluster = {
   strategy_id: string | null;
   strategy_name: string;
   sample_count: number;
+  model_versions: PresentedAgentKnowledgeRegionModelVersion[];
 };
 
 export type PresentedAgentKnowledgeRegionSample = {
@@ -168,28 +180,47 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function presentListed(row: DashboardKnowledgeRegion): PresentedAgentKnowledgeRegion {
+type ModelCentroidsById = ReadonlyMap<string, readonly RegionModelCentroid[]>;
+
+function presentListed(
+  row: DashboardKnowledgeRegion,
+  models?: ModelCentroidsById,
+): PresentedAgentKnowledgeRegion {
+  const versions = models?.get(row.id) ?? [];
   return {
     id: row.id,
     name: row.name,
     description: row.description,
     subject_count: row.subjectCount,
     created_at: row.createdAt,
+    embedding_model_id: versions.find((item) => item.is_default)?.model_id ?? versions[0]?.model_id ?? null,
+    model_versions: presentRegionModelVersions(versions),
   };
 }
 
-function presentCluster(row: KnowledgeRegionDetails["clusters"][number]): PresentedAgentKnowledgeRegionCluster {
+function presentCluster(
+  row: KnowledgeRegionDetails["clusters"][number],
+  models?: ModelCentroidsById,
+): PresentedAgentKnowledgeRegionCluster {
   return {
     id: row.id,
     name: row.name,
     strategy_id: row.strategyId,
     strategy_name: row.strategyName,
     sample_count: row.sampleCount,
+    model_versions: presentRegionModelVersions(models?.get(row.id) ?? []),
   };
+}
+
+function modelCentroidsById(
+  rows: readonly { id?: unknown; model_centroids?: readonly RegionModelCentroid[] }[],
+): Map<string, readonly RegionModelCentroid[]> {
+  return new Map(rows.map((row) => [text(row.id), row.model_centroids ?? []]));
 }
 
 export function presentAgentKnowledgeRegionDetails(
   details: KnowledgeRegionDetails,
+  models?: ModelCentroidsById,
 ): PresentedAgentKnowledgeRegionDetails {
   return {
     id: details.id,
@@ -204,8 +235,8 @@ export function presentAgentKnowledgeRegionDetails(
     cohort_count: details.cohortCount,
     analysis_count: details.analysisCount,
     real_session_count: details.realSessionCount,
-    clusters: details.clusters.map(presentCluster),
-    ai_use_clusters: details.aiUseClusters.map(presentCluster),
+    clusters: details.clusters.map((row) => presentCluster(row, models)),
+    ai_use_clusters: details.aiUseClusters.map((row) => presentCluster(row, models)),
     samples: details.samples.map((sample) => ({
       id: sample.id,
       identity: sample.identity,
@@ -338,7 +369,9 @@ export async function listAgentKnowledgeRegions(
   }
   if (listed.error) return [];
   const ownerFilter = organizationId ? null : userId;
-  return presentDashboardKnowledgeRegions(listed.data || [], ownerFilter).map(presentListed);
+  const withModels = await withRegionModelCentroids(listed.data || []);
+  const models = modelCentroidsById(withModels);
+  return presentDashboardKnowledgeRegions(withModels, ownerFilter).map((row) => presentListed(row, models));
 }
 
 async function loadAccessibleRegionRow(
@@ -374,7 +407,9 @@ export async function getAgentKnowledgeRegion(
   knowledge_region: PresentedAgentKnowledgeRegion;
   details: PresentedAgentKnowledgeRegionDetails;
 } | null> {
-  const row = await loadAccessibleRegionRow(ownerUserId, regionId, organizationId);
+  const loaded = await loadAccessibleRegionRow(ownerUserId, regionId, organizationId);
+  if (!loaded) return null;
+  const [row] = await withRegionModelCentroids([loaded]);
   if (!row) return null;
   const presented = presentDashboardKnowledgeRegions([row], null)[0];
   if (!presented) return null;
@@ -423,16 +458,18 @@ export async function getAgentKnowledgeRegion(
     ...embeddings.map((item) => text(item.flow_id)),
   ].filter(Boolean);
   const flowNames = await flowNamesForIds(flowIds);
+  const clusterRows = await withRegionModelCentroids(siblings.data || []);
+  const models = modelCentroidsById([row, ...clusterRows]);
   const details = presentKnowledgeRegionDetails({
     parent: row,
-    clusters: siblings.data || [],
+    clusters: clusterRows,
     embeddings,
     flowNames,
   });
   if (!details) return null;
   return {
-    knowledge_region: presentListed(presented),
-    details: presentAgentKnowledgeRegionDetails(details),
+    knowledge_region: presentListed(presented, models),
+    details: presentAgentKnowledgeRegionDetails(details, models),
   };
 }
 
@@ -718,9 +755,10 @@ export async function updateAgentKnowledgeRegion(
     .select(REGION_LIST_SELECT)
     .maybeSingle();
   if (error || !data) throw new Error(error?.message || "Failed to update knowledge region");
-  const presented = presentDashboardKnowledgeRegions([data], null)[0];
+  const [withModels] = await withRegionModelCentroids([data]);
+  const presented = presentDashboardKnowledgeRegions([withModels!], null)[0];
   if (!presented) throw new Error("Failed to update knowledge region");
-  return presentListed(presented);
+  return presentListed(presented, modelCentroidsById([withModels!]));
 }
 
 export async function deleteAgentKnowledgeRegion(

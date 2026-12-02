@@ -658,7 +658,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         candidate_id: { type: "string" },
         space: {
           type: "string",
-          description: "Embedding space. This client reads Path (flowcfg-v1-d96) only.",
+          description: "Embedding space. Path only; distances use the default Path model (flowcfg-v2.1-learned-d96), and `model_versions` repeats them per stored model.",
         },
       },
       required: ["knowledge_region_id", "candidate_id"],

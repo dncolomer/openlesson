@@ -1,25 +1,14 @@
 /**
  * Knowledge-region simulation: exploration-strategy catalog, even sample
  * spread across knowledge verification protocols, problem coverage,
- * and deterministic agent walks on a seeded hidden-state tree.
+ * and the shapes shared with the simulation host. Walks run on the host (POST /simulate/step).
  *
  * One sample is one agent on one Protocol Challenge from one selected protocol,
  * with one strategy as its instructions, producing a proof-of-work trace.
  */
 
-import {
-  type FlowEmbeddingRecord,
-  type FlowKind,
-  type FlowPowRow,
-} from "@/lib/flow-embedding";
-import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
+import type { FlowPowRow } from "@/lib/flow-embedding";
 import { cosineSimilarity, hashUnit } from "@/lib/knowledge-config/math";
-import {
-  normalizeSessionBranchModel,
-  sessionBranchById,
-  type SessionBranch,
-  type SessionBranchModel,
-} from "@/lib/session-branch-model";
 
 export const REGION_SIMULATION_SOURCE = "simulated" as const;
 export const REGION_SIMULATION_DEFAULT_SAMPLES = 12;
@@ -211,13 +200,6 @@ export function regionIdFromSimulationJobPayload(payload: Record<string, unknown
   if (!payload) return "";
   return String(payload.regionId || payload.region_id || "").trim();
 }
-
-export type RegionSimulationWalk = {
-  model: SessionBranchModel;
-  sequence: string[];
-  pow: FlowPowRow[];
-  embedding: FlowEmbeddingRecord;
-};
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -666,220 +648,6 @@ export function emptySimulationProgress(
     done: 0,
     total,
   }));
-}
-
-function seededPrice(seed: string, key: string, min: number, max: number): number {
-  const unit = hashUnit(`${seed}:${key}:price`);
-  return Math.max(min, Math.min(max, Math.round(min + unit * (max - min))));
-}
-
-/** Seeded nested hidden-state tree so strategy walks cover the flow, not one path. */
-export function seededSimulationTree(input: {
-  problem: string;
-  seed: string;
-  strategyId: string;
-}): SessionBranchModel {
-  const problem = text(input.problem) || "Problem";
-  const seed = `${text(input.seed)}:${text(input.strategyId)}`;
-  const regions = Array.from({ length: 6 }, (_, regionIndex) => {
-    const regionKey = `r${regionIndex}`;
-    return {
-      title: `Approach ${regionIndex + 1}`,
-      question: `${problem} — approach ${regionIndex + 1}?`,
-      territory: `Approach ${regionIndex + 1} of ${problem}`,
-      observation: `Open approach ${regionIndex + 1}.`,
-      edgePrice: seededPrice(seed, regionKey, 6, 92),
-      children: Array.from({ length: 3 }, (_, avenueIndex) => {
-        const avenueKey = `${regionKey}-a${avenueIndex}`;
-        return {
-          title: `Avenue ${regionIndex + 1}.${avenueIndex + 1}`,
-          question: `${problem} — avenue ${regionIndex + 1}.${avenueIndex + 1}?`,
-          territory: `Avenue ${regionIndex + 1}.${avenueIndex + 1}`,
-          observation: `Foraging avenue ${regionIndex + 1}.${avenueIndex + 1}.`,
-          edgePrice: seededPrice(seed, avenueKey, 8, 94),
-          children: Array.from({ length: 2 }, (_, inquiryIndex) => {
-            const inquiryKey = `${avenueKey}-q${inquiryIndex}`;
-            return {
-              title: `Inquiry ${regionIndex + 1}.${avenueIndex + 1}.${inquiryIndex + 1}`,
-              question: `${problem} — inquiry ${inquiryIndex + 1}?`,
-              territory: `Inquiry ${inquiryKey}`,
-              observation: `Deep probe ${inquiryKey}.`,
-              edgePrice: seededPrice(seed, inquiryKey, 10, 96),
-            };
-          }),
-        };
-      }),
-    };
-  });
-  const model = normalizeSessionBranchModel(
-    {
-      premise: problem,
-      question: problem,
-      territory: problem,
-      observation: problem,
-      regions,
-    },
-    problem.slice(0, 80) || "Problem",
-  );
-  if (!model) {
-    throw new Error("Simulation tree was refused");
-  }
-  return model;
-}
-
-function childrenOf(model: SessionBranchModel, parentId: string): SessionBranch[] {
-  return model.branches.filter((branch) => branch.parentId === parentId);
-}
-
-function edgePrice(parent: SessionBranch, childId: string): number {
-  const edge = parent.edges.find((item) => item.toId === childId);
-  return edge ? edge.price : 50;
-}
-
-function pickChild(input: {
-  strategy: ExplorationStrategy;
-  parent: SessionBranch;
-  children: SessionBranch[];
-  visited: ReadonlySet<string>;
-  step: number;
-  seed: string;
-}): SessionBranch | null {
-  const kids = input.children;
-  if (!kids.length) return null;
-  const { strategy, parent, visited, step, seed } = input;
-
-  if (strategy.params.prefer === "lineage") {
-    if (step === 0) {
-      const index = Math.floor(hashUnit(`${seed}:lineage`) * kids.length) % kids.length;
-      return kids[index] ?? kids[0]!;
-    }
-    return [...kids].sort(
-      (a, b) => edgePrice(parent, a.id) - edgePrice(parent, b.id) || a.id.localeCompare(b.id),
-    )[0]!;
-  }
-
-  if (strategy.params.prefer === "novel") {
-    const unvisited = kids.filter((child) => !visited.has(child.id));
-    const pool = unvisited.length ? unvisited : kids;
-    return [...pool].sort((a, b) => {
-      const depth = b.depth - a.depth;
-      if (depth) return depth;
-      return hashUnit(`${seed}:novel:${b.id}`) - hashUnit(`${seed}:novel:${a.id}`);
-    })[0]!;
-  }
-
-  const costly =
-    strategy.params.prefer === "costly" ||
-    (strategy.params.prefer === "balanced" && step < strategy.params.commitAfter);
-  const ranked = [...kids].sort((a, b) => {
-    const delta = edgePrice(parent, a.id) - edgePrice(parent, b.id);
-    if (delta) return costly ? -delta : delta;
-    return a.id.localeCompare(b.id);
-  });
-  return ranked[0]!;
-}
-
-export function walkExplorationStrategy(input: {
-  model: SessionBranchModel;
-  strategy: ExplorationStrategy;
-  seed: string;
-}): string[] {
-  const sequence: string[] = [];
-  let currentId = input.model.rootId;
-  const visited = new Set<string>([currentId]);
-  for (let step = 0; step < input.strategy.params.maxSteps; step += 1) {
-    const parent = sessionBranchById(input.model, currentId);
-    if (!parent) break;
-    const children = childrenOf(input.model, currentId);
-    const next = pickChild({
-      strategy: input.strategy,
-      parent,
-      children,
-      visited,
-      step,
-      seed: input.seed,
-    });
-    if (!next) break;
-    sequence.push(next.id);
-    visited.add(next.id);
-    currentId = next.id;
-  }
-  return sequence;
-}
-
-export function regionSimulationPow(input: {
-  strategy: ExplorationStrategy;
-  problem: string;
-  flowId: string;
-  seed: string;
-  sequence: readonly string[];
-}): FlowPowRow[] {
-  return [
-    {
-      type: "tool",
-      tool_name: REGION_SIMULATION_SOURCE,
-      tool_action: input.strategy.id,
-      timestamp_ms: 1,
-      payload: input.problem,
-      metadata: {
-        origin: REGION_SIMULATION_SOURCE,
-        simulated: true,
-        strategyId: input.strategy.id,
-        strategyName: input.strategy.name,
-        instructions: input.strategy.instructions,
-        flowId: input.flowId,
-        problem: input.problem,
-        seed: input.seed,
-      },
-    },
-    ...input.sequence.map((action, index) => ({
-      type: "tool" as const,
-      tool_name: "session_policy",
-      tool_action: action,
-      timestamp_ms: index + 2,
-      metadata: {
-        origin: REGION_SIMULATION_SOURCE,
-        simulated: true,
-        strategyId: input.strategy.id,
-        seed: input.seed,
-      },
-    })),
-  ];
-}
-
-export async function runRegionSimulationSample(
-  plan: RegionSimulationSamplePlan,
-  flowKind: FlowKind = "verify",
-  catalog: readonly ExplorationStrategy[] = EXPLORATION_STRATEGIES,
-  referenceModel?: SessionBranchModel | null,
-): Promise<RegionSimulationWalk> {
-  const strategy =
-    catalog.find((row) => row.id === plan.strategyId) ?? explorationStrategyById(plan.strategyId);
-  if (!strategy) {
-    throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
-  }
-  const model = referenceModel
-    ? { ...referenceModel, focusId: referenceModel.rootId }
-    : seededSimulationTree({
-        problem: plan.problem,
-        seed: plan.seed,
-        strategyId: strategy.id,
-      });
-  const sequence = walkExplorationStrategy({ model, strategy, seed: plan.seed });
-  const pow = regionSimulationPow({
-    strategy,
-    problem: plan.problem,
-    flowId: plan.flowId,
-    seed: plan.seed,
-    sequence,
-  });
-  const embedding = await encodeFlowEmbedding({
-    flowKind,
-    model,
-    sequence,
-    pow,
-  });
-  return { model, sequence, pow, embedding };
 }
 
 export function nearestStrategyCluster<T extends { id: string; centroid: number[] }>(

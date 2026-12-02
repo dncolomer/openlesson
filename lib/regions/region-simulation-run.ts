@@ -17,8 +17,7 @@ import {
 } from "@/lib/flow-embedding-store";
 import { flowLinkDefinesReference } from "@/lib/protocols/flow-links";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
-import { runCanvasFaithfulExplorationSample } from "@/lib/regions/region-simulation-actor";
-import { regionSimulationCanvasFaithfulEnabled } from "@/lib/regions/region-simulation-flags";
+import { simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
 import { persistRegionSimulationSample } from "@/lib/regions/region-simulation-persist";
 import { AI_USE_CATALOG, aiUseCatalogById } from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
@@ -52,7 +51,6 @@ import {
   regionSimulationFlowIds,
   regionSimulationClusterDescription,
   regionSimulationParentDescription,
-  runRegionSimulationSample,
   simulatedEmbeddingMatchesStrategy,
   simulatedIdentityLabel,
   simulationClusterRegionName,
@@ -129,9 +127,14 @@ function specFromEmbeddings(
     id?: string;
     source?: string | null;
     link_label?: string | null;
+    embedding_model_id?: string;
   }[],
 ): CustomVerificationModelSpec {
-  const defining = rows.filter((row) => {
+  // Centroids are built in the default Path model only; rows without a vector for it are left out.
+  const inModel = rows.filter(
+    (row) => !row.embedding_model_id || row.embedding_model_id === FLOW_EMBEDDING_MODEL_ID,
+  );
+  const defining = inModel.filter((row) => {
     if ("source" in row || "link_label" in row) {
       return (
         isSimulatedEmbedding(row) || flowLinkDefinesReference(row.link_label)
@@ -139,7 +142,7 @@ function specFromEmbeddings(
     }
     return true;
   });
-  const used = defining.length ? defining : rows;
+  const used = defining.length ? defining : inModel;
   return createCustomVerificationModelFromVectors({
     name,
     vectors: used.map((row) => row.vector),
@@ -216,7 +219,7 @@ export async function runRegionSimulation(input: {
     const strategy = strategyById.get(plan.strategyId);
     if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
     const flow = input.flows.find((row) => row.id === plan.flowId);
-    const walk = await walkSimulationPlan(plan, flowKind, strategies, flow);
+    const walk = await walkSimulationPlan(plan, strategies, flow);
     const stored = await persistRegionSimulationSample({
       ownerUserId,
       flowKind,
@@ -387,15 +390,11 @@ function strategiesFromSimulatedEmbeddings(
 
 async function walkSimulationPlan(
   plan: import("@/lib/regions/region-simulation").RegionSimulationSamplePlan,
-  flowKind: import("@/lib/flow-embedding").FlowKind,
   strategies: readonly ExplorationStrategy[],
   flow?: RegionSimulationFlowInput,
 ) {
   const seedModel = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
-  if (regionSimulationCanvasFaithfulEnabled()) {
-    return runCanvasFaithfulExplorationSample(plan, flowKind, strategies, seedModel);
-  }
-  return runRegionSimulationSample(plan, flowKind, strategies, seedModel);
+  return simulateExplorationWalk({ plan, strategies, referenceModel: seedModel });
 }
 
 function groupSimulatedByStrategy(
@@ -954,7 +953,7 @@ export async function addRegionSimulationSamples(input: {
     const strategy = adding.find((row) => row.id === plan.strategyId);
     if (!strategy) throw new Error(`Unknown exploration strategy: ${plan.strategyId}`);
     const flow = ctx.flows.find((row) => row.id === plan.flowId);
-    const walk = await walkSimulationPlan(plan, flowKind, adding, flow);
+    const walk = await walkSimulationPlan(plan, adding, flow);
     const stored = await persistRegionSimulationSample({
       ownerUserId,
       flowKind,

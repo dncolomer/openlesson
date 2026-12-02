@@ -5,7 +5,7 @@
  * flow/run ids, transcripts/PoW).
  */
 
-import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
+import { FLOW_EMBEDDING_MODEL_ID, FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import {
   inspectStudioEmbedding,
   studioPointInsideHighDimRegion,
@@ -186,7 +186,14 @@ function asEmbeddingRow(row: DataStudioEmbeddingRow | Record<string, unknown>): 
   };
 }
 
+/** Geometry is only compared in the default Path model. */
+function inDefaultModel(row: { embedding_model_id?: unknown }): boolean {
+  const model = text(row.embedding_model_id);
+  return !model || model === FLOW_EMBEDDING_MODEL_ID;
+}
+
 function regionCentroid(row: KnowledgeRegionDetailsRow): RegionCentroidInput | null {
+  if (!inDefaultModel(row)) return null;
   const id = text(row.id);
   const name = text(row.name);
   const centroid = numbers(row.centroid);
@@ -394,7 +401,7 @@ export function presentKnowledgeRegionDetails(input: {
     if (hasIncludedFlows) {
       if (!onIncludedFlow(embedding)) continue;
     } else if (hasGeometry) {
-      if (!insideThisRegion(embedding.vector, cluster)) continue;
+      if (!inDefaultModel(embedding) || !insideThisRegion(embedding.vector, cluster)) continue;
     } else if (!cluster) {
       continue;
     }
@@ -406,7 +413,7 @@ export function presentKnowledgeRegionDetails(input: {
     if (hasIncludedFlows) {
       if (!onIncludedFlow(embedding)) continue;
     } else if (hasGeometry) {
-      if (!insideThisRegion(embedding.vector, null)) continue;
+      if (!inDefaultModel(embedding) || !insideThisRegion(embedding.vector, null)) continue;
     } else {
       continue;
     }

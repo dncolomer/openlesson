@@ -4,7 +4,8 @@ This is the reconstruction contract for database, backend, and UI adapters.
 The live product is **Embeddable Knowledge Verification Protocols**. Storage is
 one protocol table (`verify_flows`, presented as Protocols), one session table
 (`kind = verify`), one proof-of-work table, verification embeddings
-(`verify-flowcfg-v1-d96` / `flowcfg-v1-d96`), Knowledge Regions with no type,
+(family `verify-flowcfg-v1-d96`; Path models `flowcfg-v2.1-learned-d96` by default and
+`flowcfg-v1-d96` kept alongside), Knowledge Regions with no type,
 and a raw corpus that can be backed up and re-embedded.
 
 Ontology: [`docs/CONCEPTS.md`](./CONCEPTS.md).  
@@ -41,7 +42,13 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
    writers.
 3. **Proof of work always belongs to a session.** Product code never deletes
    proof-of-work rows or their xAI files.
-4. **One embedding family** (`verify-flowcfg-v1-d96`, algorithm `flowcfg-v1-d96`).
+4. **One embedding family** (`verify-flowcfg-v1-d96`), several Path models.
+   `session_embeddings.vector` and `knowledge_regions.centroid` keep the model
+   they were written with (`flowcfg-v1-d96` for rows written before the switch
+   and for every new session row). Other models live beside them in
+   `session_embedding_vectors` and `knowledge_region_centroids`, keyed by
+   `embedding_model_id`. Readers serve the default model
+   (`flowcfg-v2.1-learned-d96`) and only compare vectors within one model.
    Registry table `embedding_models`. CPU harness: `npm run corpus:harness`.
 5. **Verify result** is the mapped path scored as Distance.
 6. **Insight-crafting is gone.** There is no `insights` table.
@@ -53,13 +60,13 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
 10. **Hosted platform + embeddings fees.** Invoices happen outside the app.
     There is no credit ledger or in-product checkout.
 
-## Target tables (25 public)
+## Target tables (27 public)
 
 Keep: `profiles`, `organizations`, `organization_members`,
 `organization_invites`, `organization_guest_users`, `protocol_settings`,
 `verify_flows` (Protocols), `flow_links`, `sessions`, `proof_of_work`,
-`embedding_models`, `session_embeddings`, `knowledge_regions`,
-`region_simulation_jobs`, `agent_api_keys`, `embeddings_api_keys`,
+`embedding_models`, `session_embeddings`, `session_embedding_vectors`,
+`knowledge_regions`, `knowledge_region_centroids`, `region_simulation_jobs`, `agent_api_keys`, `embeddings_api_keys`,
 `interface_tokens`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
 `mcp_oauth_tokens`, `lti_platforms`, `lti_tool_keys`, `lti_oidc_state`,
 `lti_launches`, `lti_context_regions`.

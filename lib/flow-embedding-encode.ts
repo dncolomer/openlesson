@@ -25,6 +25,7 @@ export async function encodeFlowRaw(
     raw: recovered,
     embedding: encoded.embedding,
     channel_vectors: encoded.channel_vectors,
+    model: encoded.model,
   });
 }
 

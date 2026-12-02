@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -28,13 +28,10 @@ import {
   REGION_SIMULATION_SOURCE,
   REGION_SIMULATION_WIZARD_STEPS,
   regionSimulationWizardCanAdvance,
-  runRegionSimulationSample,
-  seededSimulationTree,
   simulatedIdentityLabel,
   simulationClusterRegionName,
   splitRegionSimulationNdjson,
   studioEmbeddingOrigin,
-  walkExplorationStrategy,
 } from "@/lib/regions/region-simulation";
 import { regionSimulationJobsEnabled } from "@/lib/regions/region-simulation-flags";
 import {
@@ -52,6 +49,10 @@ import {
   parseRegionSimulationClusterStrategyId,
   presentKnowledgeRegionDetails,
 } from "@/lib/regions/knowledge-region-details";
+
+vi.mock("@/lib/flowcfg-simulate-api", () => import("../helpers/simulation-host-stub"));
+
+import { simulateExplorationWalk } from "@/lib/flowcfg-simulate-api";
 
 const ROOT = join(__dirname, "../..");
 
@@ -113,17 +114,18 @@ describe("region simulation", () => {
     expect(plans.every((plan) => plan.seed.includes(plan.strategyId))).toBe(true);
   });
 
-  it("walks each strategy on a seeded tree and labels the sample simulated", async () => {
+  it("labels a host walk as simulated", async () => {
     const plan = planRegionSimulationSamples({
       flowIds: ["flow-a"],
       problemsByFlowId: { "flow-a": ["What is a limit?"] },
       strategyIds: ["exploit-heavy"],
       samplesPerStrategy: 3,
     })[0]!;
-    const walk = await runRegionSimulationSample(plan);
+    const walk = await simulateExplorationWalk({
+      plan,
+      strategies: [explorationStrategyById("exploit-heavy")!],
+    });
     expect(walk.sequence.length).toBeGreaterThan(0);
-    expect(walk.embedding.raw.flowKind).toBe("verify");
-    expect((await runRegionSimulationSample(plan, "verify")).embedding.raw.flowKind).toBe("verify");
     expect(walk.pow[0]?.tool_name).toBe(REGION_SIMULATION_SOURCE);
     expect(walk.pow[0]?.metadata?.simulated).toBe(true);
     expect(walk.pow[0]?.metadata?.strategyId).toBe("exploit-heavy");
@@ -138,23 +140,10 @@ describe("region simulation", () => {
     ).toBe(true);
     expect(studioEmbeddingOrigin({ source: "runner", identity: "ada" })).toBe("human");
 
-    const tree = seededSimulationTree({
-      problem: "What is a limit?",
-      seed: "same-seed",
-      strategyId: "exploit-heavy",
+    const again = await simulateExplorationWalk({
+      plan,
+      strategies: [explorationStrategyById("exploit-heavy")!],
     });
-    const exploit = walkExplorationStrategy({
-      model: tree,
-      strategy: explorationStrategyById("exploit-heavy")!,
-      seed: "same-seed",
-    });
-    const info = walkExplorationStrategy({
-      model: tree,
-      strategy: explorationStrategyById("information-seeking")!,
-      seed: "same-seed",
-    });
-    expect(exploit.join(">")).not.toBe(info.join(">"));
-    const again = await runRegionSimulationSample(plan);
     expect(again.sequence).toEqual(walk.sequence);
   });
 
@@ -314,7 +303,7 @@ describe("region simulation", () => {
     expect(REGION_SIMULATION_FINISHED_WITHOUT_REGION).toBe("Simulation finished without a region");
   });
 
-  it("always enables durable simulation jobs and canvas-faithful exploration", () => {
+  it("always enables durable simulation jobs", () => {
     expect(regionSimulationJobsEnabled()).toBe(true);
     expect(read("lib/regions/region-simulation-jobs.ts")).toContain("await refreshAfterTick(job)");
     expect(read("lib/regions/region-simulation-jobs.ts")).not.toContain("/* next tick retries */");
@@ -470,7 +459,7 @@ describe("region simulation", () => {
       strategyIds: [custom.id],
       samplesPerStrategy: 3,
     })[0]!;
-    const walk = await runRegionSimulationSample(plan, "verify", [custom]);
+    const walk = await simulateExplorationWalk({ plan, strategies: [custom] });
     expect(walk.pow[0]?.metadata?.strategyId).toBe(custom.id);
     expect(walk.pow[0]?.metadata?.instructions).toBe(custom.instructions);
     expect(custom.params).not.toEqual(other.params);

@@ -880,7 +880,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_
 
 ### knowledge_region (response)
 
-Region with clusters, strategies, and samples. No vectors.
+Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.
 
 Used by: `get_knowledge_region`, `list_knowledge_regions`
 
@@ -891,6 +891,25 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "dim": 96,
+      "cosine_threshold": 0.82,
+      "mean_radius": 0.21,
+      "subject_count": 12
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "dim": 96,
+      "cosine_threshold": 0.78,
+      "mean_radius": 0.25,
+      "subject_count": 12
+    }
+  ],
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -914,7 +933,25 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
       "name": "Linear systems region · Exploit-heavy",
       "strategy_id": "exploit-heavy",
       "strategy_name": "Exploit-heavy",
-      "sample_count": 12
+      "sample_count": 12,
+      "model_versions": [
+        {
+          "model_id": "flowcfg-v2.1-learned-d96",
+          "is_default": true,
+          "dim": 96,
+          "cosine_threshold": 0.82,
+          "mean_radius": 0.21,
+          "subject_count": 12
+        },
+        {
+          "model_id": "flowcfg-v1-d96",
+          "is_default": false,
+          "dim": 96,
+          "cosine_threshold": 0.78,
+          "mean_radius": 0.25,
+          "subject_count": 12
+        }
+      ]
     }
   ],
   "ai_use_clusters": [],
@@ -937,7 +974,7 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
 
 ### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named embedding space (default path).
+Closed metrics for one candidate in a named embedding space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model.
 
 Used by: `get_knowledge_region_candidate`
 
@@ -945,7 +982,7 @@ Used by: `get_knowledge_region_candidate`
 {
   "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
   "candidate_id": "learner-42",
-  "embedding_model_id": "flowcfg-v1-d96",
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
   "space": "path",
   "dim": 96,
   "clusters": [
@@ -996,7 +1033,45 @@ Used by: `get_knowledge_region_candidate`
         0
       ]
     ]
-  }
+  },
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "observations": [
+        {
+          "id": "emb_…",
+          "nearest_cluster_id": "cluster_…",
+          "cluster_distances": [
+            {
+              "cluster_id": "cluster_…",
+              "l2": 0.12,
+              "nearest": true,
+              "in_cluster": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "observations": [
+        {
+          "id": "emb_…",
+          "nearest_cluster_id": "cluster_…",
+          "cluster_distances": [
+            {
+              "cluster_id": "cluster_…",
+              "l2": 0.19,
+              "nearest": true,
+              "in_cluster": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -4667,7 +4742,7 @@ List knowledge regions in the active organization. REST: GET /api/v3/knowledge-r
 
 #### knowledge_region (response)
 
-Region with clusters, strategies, and samples. No vectors.
+Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.
 
 ```json
 {
@@ -4676,6 +4751,25 @@ Region with clusters, strategies, and samples. No vectors.
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "dim": 96,
+      "cosine_threshold": 0.82,
+      "mean_radius": 0.21,
+      "subject_count": 12
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "dim": 96,
+      "cosine_threshold": 0.78,
+      "mean_radius": 0.25,
+      "subject_count": 12
+    }
+  ],
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -4699,7 +4793,25 @@ Region with clusters, strategies, and samples. No vectors.
       "name": "Linear systems region · Exploit-heavy",
       "strategy_id": "exploit-heavy",
       "strategy_name": "Exploit-heavy",
-      "sample_count": 12
+      "sample_count": 12,
+      "model_versions": [
+        {
+          "model_id": "flowcfg-v2.1-learned-d96",
+          "is_default": true,
+          "dim": 96,
+          "cosine_threshold": 0.82,
+          "mean_radius": 0.21,
+          "subject_count": 12
+        },
+        {
+          "model_id": "flowcfg-v1-d96",
+          "is_default": false,
+          "dim": 96,
+          "cosine_threshold": 0.78,
+          "mean_radius": 0.25,
+          "subject_count": 12
+        }
+      ]
     }
   ],
   "ai_use_clusters": [],
@@ -4730,7 +4842,26 @@ Region with clusters, strategies, and samples. No vectors.
       "name": "Linear systems region",
       "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
       "subject_count": 1,
-      "created_at": "2026-11-27T00:00:00.000Z"
+      "created_at": "2026-11-27T00:00:00.000Z",
+      "embedding_model_id": "flowcfg-v2.1-learned-d96",
+      "model_versions": [
+        {
+          "model_id": "flowcfg-v2.1-learned-d96",
+          "is_default": true,
+          "dim": 96,
+          "cosine_threshold": 0.82,
+          "mean_radius": 0.21,
+          "subject_count": 12
+        },
+        {
+          "model_id": "flowcfg-v1-d96",
+          "is_default": false,
+          "dim": 96,
+          "cosine_threshold": 0.78,
+          "mean_radius": 0.25,
+          "subject_count": 12
+        }
+      ]
     }
   ]
 }
@@ -5375,7 +5506,7 @@ Read one knowledge region with clusters, strategies, AI-use clusters, and sample
 
 #### knowledge_region (response)
 
-Region with clusters, strategies, and samples. No vectors.
+Region with clusters, strategies, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model.
 
 ```json
 {
@@ -5384,6 +5515,25 @@ Region with clusters, strategies, and samples. No vectors.
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "dim": 96,
+      "cosine_threshold": 0.82,
+      "mean_radius": 0.21,
+      "subject_count": 12
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "dim": 96,
+      "cosine_threshold": 0.78,
+      "mean_radius": 0.25,
+      "subject_count": 12
+    }
+  ],
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -5407,7 +5557,25 @@ Region with clusters, strategies, and samples. No vectors.
       "name": "Linear systems region · Exploit-heavy",
       "strategy_id": "exploit-heavy",
       "strategy_name": "Exploit-heavy",
-      "sample_count": 12
+      "sample_count": 12,
+      "model_versions": [
+        {
+          "model_id": "flowcfg-v2.1-learned-d96",
+          "is_default": true,
+          "dim": 96,
+          "cosine_threshold": 0.82,
+          "mean_radius": 0.21,
+          "subject_count": 12
+        },
+        {
+          "model_id": "flowcfg-v1-d96",
+          "is_default": false,
+          "dim": 96,
+          "cosine_threshold": 0.78,
+          "mean_radius": 0.25,
+          "subject_count": 12
+        }
+      ]
     }
   ],
   "ai_use_clusters": [],
@@ -5437,6 +5605,25 @@ Region with clusters, strategies, and samples. No vectors.
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "dim": 96,
+      "cosine_threshold": 0.82,
+      "mean_radius": 0.21,
+      "subject_count": 12
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "dim": 96,
+      "cosine_threshold": 0.78,
+      "mean_radius": 0.25,
+      "subject_count": 12
+    }
+  ],
   "protocols": [
     {
       "id": "11111111-1111-1111-1111-111111111111",
@@ -5460,7 +5647,25 @@ Region with clusters, strategies, and samples. No vectors.
       "name": "Linear systems region · Exploit-heavy",
       "strategy_id": "exploit-heavy",
       "strategy_name": "Exploit-heavy",
-      "sample_count": 12
+      "sample_count": 12,
+      "model_versions": [
+        {
+          "model_id": "flowcfg-v2.1-learned-d96",
+          "is_default": true,
+          "dim": 96,
+          "cosine_threshold": 0.82,
+          "mean_radius": 0.21,
+          "subject_count": 12
+        },
+        {
+          "model_id": "flowcfg-v1-d96",
+          "is_default": false,
+          "dim": 96,
+          "cosine_threshold": 0.78,
+          "mean_radius": 0.25,
+          "subject_count": 12
+        }
+      ]
     }
   ],
   "ai_use_clusters": [],
@@ -5600,7 +5805,26 @@ Rename a knowledge region. REST: PATCH /api/v3/knowledge-regions/{knowledge_regi
   "name": "Linear systems region",
   "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
   "subject_count": 1,
-  "created_at": "2026-11-27T00:00:00.000Z"
+  "created_at": "2026-11-27T00:00:00.000Z",
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "dim": 96,
+      "cosine_threshold": 0.82,
+      "mean_radius": 0.21,
+      "subject_count": 12
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "dim": 96,
+      "cosine_threshold": 0.78,
+      "mean_radius": 0.25,
+      "subject_count": 12
+    }
+  ]
 }
 ```
 
@@ -6361,7 +6585,7 @@ Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `knowledge_region_id` (required, string)
 - `candidate_id` (required, string)
-- `space` (optional, string · Embedding space. This client reads Path (flowcfg-v1-d96) only.)
+- `space` (optional, string · Embedding space. Path only; distances use the default Path model (flowcfg-v2.1-learned-d96), and `model_versions` repeats them per stored model.)
 
 **Input JSON Schema**
 
@@ -6381,7 +6605,7 @@ Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise
     },
     "space": {
       "type": "string",
-      "description": "Embedding space. This client reads Path (flowcfg-v1-d96) only."
+      "description": "Embedding space. Path only; distances use the default Path model (flowcfg-v2.1-learned-d96), and `model_versions` repeats them per stored model."
     }
   },
   "required": [
@@ -6397,13 +6621,13 @@ Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise
 
 #### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named embedding space (default path).
+Closed metrics for one candidate in a named embedding space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model.
 
 ```json
 {
   "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
   "candidate_id": "learner-42",
-  "embedding_model_id": "flowcfg-v1-d96",
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
   "space": "path",
   "dim": 96,
   "clusters": [
@@ -6454,7 +6678,45 @@ Closed metrics for one candidate in a named embedding space (default path).
         0
       ]
     ]
-  }
+  },
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "observations": [
+        {
+          "id": "emb_…",
+          "nearest_cluster_id": "cluster_…",
+          "cluster_distances": [
+            {
+              "cluster_id": "cluster_…",
+              "l2": 0.12,
+              "nearest": true,
+              "in_cluster": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "observations": [
+        {
+          "id": "emb_…",
+          "nearest_cluster_id": "cluster_…",
+          "cluster_distances": [
+            {
+              "cluster_id": "cluster_…",
+              "l2": 0.19,
+              "nearest": true,
+              "in_cluster": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -6464,7 +6726,7 @@ Closed metrics for one candidate in a named embedding space (default path).
 {
   "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
   "candidate_id": "learner-42",
-  "embedding_model_id": "flowcfg-v1-d96",
+  "embedding_model_id": "flowcfg-v2.1-learned-d96",
   "space": "path",
   "dim": 96,
   "clusters": [
@@ -6515,7 +6777,45 @@ Closed metrics for one candidate in a named embedding space (default path).
         0
       ]
     ]
-  }
+  },
+  "model_versions": [
+    {
+      "model_id": "flowcfg-v2.1-learned-d96",
+      "is_default": true,
+      "observations": [
+        {
+          "id": "emb_…",
+          "nearest_cluster_id": "cluster_…",
+          "cluster_distances": [
+            {
+              "cluster_id": "cluster_…",
+              "l2": 0.12,
+              "nearest": true,
+              "in_cluster": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "flowcfg-v1-d96",
+      "is_default": false,
+      "observations": [
+        {
+          "id": "emb_…",
+          "nearest_cluster_id": "cluster_…",
+          "cluster_distances": [
+            {
+              "cluster_id": "cluster_…",
+              "l2": 0.19,
+              "nearest": true,
+              "in_cluster": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
 ```
 

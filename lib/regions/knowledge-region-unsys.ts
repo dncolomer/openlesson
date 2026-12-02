@@ -3,6 +3,7 @@
  * Reference is the author’s flow seed when present; mapped is that run’s
  * projectedPolicy.sequence (and sounded genModel when distinct).
  */
+import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   FLOW_EMBEDDING_PATH_TEXT_MODEL_ID,
@@ -382,7 +383,7 @@ export async function loadKnowledgeRegionUncertaintyModel(input: {
     ownerUserId,
     flowKind: productFlowEmbeddingKind(),
   });
-  const parent = row as KnowledgeRegionDetailsRow;
+  const [parent] = (await withRegionModelCentroids([row])) as KnowledgeRegionDetailsRow[];
   const referenceModel = await loadFlowUnsysSeed(supabase, parentFlowId(parent));
 
   return {

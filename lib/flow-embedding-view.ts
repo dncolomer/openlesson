@@ -246,7 +246,7 @@ export function regionMatchesFlowEmbeddingChannel(
   return model === FLOW_EMBEDDING_MODEL_ID;
 }
 
-/** Knowledge tab overlay: path space only (`flowcfg-v1-d96`). */
+/** Knowledge tab overlay: path space only, in the default Path model. */
 export function regionMatchesFlowEmbeddingSpace(region: {
   embedding_model_id?: string | null;
   centroid?: number[] | null;

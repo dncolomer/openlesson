@@ -1,4 +1,5 @@
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
+import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
   distanceHistogram,
@@ -92,7 +93,7 @@ export async function loadLtiActivityResults(input: {
       .select(REGION_SELECT)
       .eq("verify_flow_id", flow.id)
       .eq("owner_user_id", ownerUserId);
-    const candidates = (regionRows || []).filter((row) => {
+    const candidates = (await withRegionModelCentroids(regionRows || [])).filter((row) => {
       if (text(row.embedding_model_id) === FLOW_EMBEDDING_PATH_TEXT_MODEL_ID) return false;
       return !isRegionSimulationClusterRow(row);
     });
@@ -102,7 +103,7 @@ export async function loadLtiActivityResults(input: {
         .from("knowledge_regions")
         .select(REGION_SELECT)
         .eq("owner_user_id", ownerUserId);
-      clusterRows = (siblings || []) as KnowledgeRegionDetailsRow[];
+      clusterRows = (await withRegionModelCentroids(siblings || [])) as KnowledgeRegionDetailsRow[];
     }
   }
 

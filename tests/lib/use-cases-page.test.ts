@@ -1,21 +1,24 @@
 /**
- * Public Use cases page: two privacy-friendly YouTube walkthrough embeds
- * (university/education and technical hiring) with plain explanations.
+ * Public Use cases page: a browsable gallery of privacy-friendly YouTube
+ * walkthroughs, with a lightweight player that lazy-loads youtube-nocookie embeds.
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAIN_NAV_PRODUCT_LINKS, USE_CASES_NAV_LINK } from "@/lib/marketing/nav";
-import { ENTERPRISE_SETUP_MAILTO, USE_CASES_PATH } from "@/lib/marketing/paths";
+import { EMBEDDINGS_API_PATH, ENTERPRISE_SETUP_MAILTO, USE_CASES_PATH } from "@/lib/marketing/paths";
 import {
+  ASSESSMENT_DECK_VIDEO_EMBED_URL,
   ASSESSMENT_DECK_VIDEO_HREF,
-  ASSESSMENT_DECK_VIDEO_LABEL,
+  ASSESSMENT_DECK_VIDEO_ID,
+  LEARNER_SIMULATION_HREF,
   UNIVERSITY_PITCH_DECK_HREF,
   UNIVERSITY_PITCH_DECK_LABEL,
   USE_CASES,
   USE_CASES_COPY,
   USE_CASES_DIRECTORY,
   getUseCasesCopyText,
+  youtubeThumbnailUrl,
 } from "@/lib/marketing/use-cases";
 
 const ROOT = join(__dirname, "../..");
@@ -45,34 +48,50 @@ describe("use cases page", () => {
     expect(pricingAt).toBeGreaterThan(useCasesAt);
   });
 
-  it("embeds both YouTube demos via youtube-nocookie with responsive lazy iframes", () => {
+  it("renders a browsable gallery of youtube-nocookie walkthroughs with stable anchors", () => {
     expect(existsSync(join(ROOT, "app/use-cases/page.tsx"))).toBe(true);
+    expect(existsSync(join(ROOT, "components/marketing/UseCasesGallery.tsx"))).toBe(true);
     const page = read("app/use-cases/page.tsx");
+    const gallery = read("components/marketing/UseCasesGallery.tsx");
     expect(page).toContain("MarketingPageShell");
     expect(page).toContain("MarketingDirectoryHero");
+    expect(page).toContain("UseCasesGallery");
     expect(page).toContain("data-use-cases-page");
-    expect(page).toContain("data-use-cases-list");
-    expect(page).toContain("data-use-case-video");
-    expect(page).toContain("data-console-media");
-    expect(page).toContain("aspect-video");
-    expect(page).toContain('loading="lazy"');
     expect(page).toContain("USE_CASES_COPY.closeHref");
+    expect(gallery).toContain("data-use-cases-list");
+    expect(gallery).toContain("data-use-case-video");
+    expect(gallery).toContain("data-console-media");
+    expect(gallery).toContain("aspect-video");
+    expect(gallery).toContain('loading="lazy"');
+    expect(gallery).toContain("videoEmbedUrl");
+    expect(gallery).toContain("youtubeThumbnailUrl");
+    expect(gallery).toContain("hashchange");
 
-    expect(USE_CASES).toHaveLength(4);
+    expect(USE_CASES).toHaveLength(5);
     expect(USE_CASES.map((item) => item.id)).toEqual([
       "university-education",
+      "lms-academy",
       "technical-hiring",
       "ai-tutors",
       "ai-use",
     ]);
+    expect(USE_CASES.map((item) => item.videoId)).toEqual([
+      "GbkkbBN7wUU",
+      ASSESSMENT_DECK_VIDEO_ID,
+      "sO3iM_2-FD8",
+      "H5OZBeE8EE4",
+      "PW8Rf_essC8",
+    ]);
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
       "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
+      ASSESSMENT_DECK_VIDEO_EMBED_URL,
       "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
       "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
       "https://www.youtube-nocookie.com/embed/PW8Rf_essC8",
     ]);
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#university-education",
+      "#lms-academy",
       "#technical-hiring",
       "#ai-tutors",
       "#ai-use",
@@ -80,6 +99,8 @@ describe("use cases page", () => {
     ]);
     expect(USE_CASES_COPY.closeCta).toBe("Discuss your use case");
     expect(USE_CASES_COPY.closeHref).toBe(ENTERPRISE_SETUP_MAILTO);
+    expect(USE_CASES_COPY.links.map((link) => link.href)).toContain(LEARNER_SIMULATION_HREF);
+    expect(LEARNER_SIMULATION_HREF).toBe(`${EMBEDDINGS_API_PATH}#learner-simulation`);
     expect(read("app/sitemap.ts")).toContain("/use-cases");
   });
 
@@ -108,45 +129,42 @@ describe("use cases page", () => {
       "university-education",
     ]);
 
-    const page = read("app/use-cases/page.tsx");
-    expect(page).toContain("item.deckHref");
-    expect(page).toContain("item.deckLabel");
-    expect(page).not.toContain("item.slidesHref");
-    expect(page).not.toContain("item.slidesLabel");
-    expect(page).not.toContain("key slides");
-    expect(page).toContain('target="_blank"');
+    const gallery = read("components/marketing/UseCasesGallery.tsx");
+    expect(gallery).toContain("item.deckHref");
+    expect(gallery).toContain("item.deckLabel");
+    expect(gallery).not.toContain("item.slidesHref");
+    expect(gallery).not.toContain("watch the walkthrough");
+    expect(gallery).toContain('target="_blank"');
     const copy = getUseCasesCopyText();
     expect(copy).toContain(UNIVERSITY_PITCH_DECK_LABEL);
     expect(copy).not.toContain("see the key slides (PDF)");
+    expect(copy).not.toContain("watch the walkthrough (video)");
   });
 
-  it("links The Assessment Deck walkthrough from the university use case only", () => {
-    const university = USE_CASES.find((item) => item.id === "university-education");
-    expect(university?.walkthroughHref).toBe(ASSESSMENT_DECK_VIDEO_HREF);
-    expect(university?.walkthroughLabel).toBe(ASSESSMENT_DECK_VIDEO_LABEL);
+  it("adds an LMS and private academy card for The Assessment Deck without changing existing demos", () => {
+    const academy = USE_CASES.find((item) => item.id === "lms-academy");
+    expect(academy?.title).toBe("Online academies and LMS courses");
+    expect(academy?.videoId).toBe(ASSESSMENT_DECK_VIDEO_ID);
+    expect(ASSESSMENT_DECK_VIDEO_ID).toBe("Ig4R6XFn79s");
+    expect(academy?.videoEmbedUrl).toBe(ASSESSMENT_DECK_VIDEO_EMBED_URL);
+    expect(academy?.videoWatchUrl).toBe(ASSESSMENT_DECK_VIDEO_HREF);
     expect(ASSESSMENT_DECK_VIDEO_HREF).toBe("https://youtu.be/Ig4R6XFn79s");
-    expect(ASSESSMENT_DECK_VIDEO_LABEL).toBe("watch the walkthrough (video)");
-    expect(USE_CASES.filter((item) => item.walkthroughHref).map((item) => item.id)).toEqual([
-      "university-education",
-    ]);
-    expect(USE_CASES.map((item) => item.videoId)).toEqual([
-      "GbkkbBN7wUU",
-      "sO3iM_2-FD8",
-      "H5OZBeE8EE4",
-      "PW8Rf_essC8",
-    ]);
-    expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
-      "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
-      "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
-      "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
-      "https://www.youtube-nocookie.com/embed/PW8Rf_essC8",
-    ]);
+    expect(ASSESSMENT_DECK_VIDEO_EMBED_URL).toBe(
+      "https://www.youtube-nocookie.com/embed/Ig4R6XFn79s",
+    );
+    expect(youtubeThumbnailUrl(ASSESSMENT_DECK_VIDEO_ID)).toBe(
+      "https://i.ytimg.com/vi/Ig4R6XFn79s/hqdefault.jpg",
+    );
+    expect(academy?.eyebrow).not.toMatch(/university/i);
+    expect([academy?.title, academy?.summary, ...(academy?.details.flatMap((d) => [d.label, d.body]) ?? [])].join("\n")).not.toMatch(
+      /\b(exam|exams)\b/i,
+    );
 
-    const page = read("app/use-cases/page.tsx");
-    expect(page).toContain("item.walkthroughHref");
-    expect(page).toContain("item.walkthroughLabel");
-    const copy = getUseCasesCopyText();
-    expect(copy).toContain(ASSESSMENT_DECK_VIDEO_LABEL);
-    expect(copy).toContain(UNIVERSITY_PITCH_DECK_LABEL);
+    const university = USE_CASES.find((item) => item.id === "university-education");
+    expect(university?.videoId).toBe("GbkkbBN7wUU");
+    expect(university).not.toHaveProperty("walkthroughHref");
+    expect(USE_CASES.filter((item) => item.videoId === ASSESSMENT_DECK_VIDEO_ID).map((item) => item.id)).toEqual([
+      "lms-academy",
+    ]);
   });
 });

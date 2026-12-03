@@ -36,6 +36,13 @@ function allEmbeddingsText(): string {
     EMBEDDINGS_PRODUCT_COPY.privacy.body,
     EMBEDDINGS_PRODUCT_COPY.pricing.title,
     EMBEDDINGS_PRODUCT_COPY.pricing.body,
+    EMBEDDINGS_PRODUCT_COPY.learnerSimulation.tag,
+    EMBEDDINGS_PRODUCT_COPY.learnerSimulation.heading,
+    EMBEDDINGS_PRODUCT_COPY.learnerSimulation.subheading,
+    EMBEDDINGS_PRODUCT_COPY.learnerSimulation.body,
+    EMBEDDINGS_PRODUCT_COPY.learnerSimulation.listTitle,
+    ...EMBEDDINGS_PRODUCT_COPY.learnerSimulation.items,
+    EMBEDDINGS_PRODUCT_COPY.learnerSimulation.cta,
   ].join(" ");
 }
 
@@ -66,5 +73,29 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
     expect(text).not.toContain("—");
     // Hard rule: never disclose model architecture, training data, or internal identifiers.
     expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
+  });
+
+  it("presents Learner Simulation as early access next to the embeddings API, with planned endpoints only", () => {
+    const sim = EMBEDDINGS_PRODUCT_COPY.learnerSimulation;
+    expect(sim.tag).toBe("Early access");
+    expect(sim.heading).toBe("Learner Simulation");
+    expect(sim.subheading).toBe("Test a problem before a real learner sees it.");
+    expect(sim.cta).toBe("We're opening this as an API. Request early access.");
+    expect(sim.ctaHref).toContain("mailto:");
+    expect(sim.ctaHref).toContain(encodeURIComponent("Learner Simulation early access"));
+    expect(sim.items).toHaveLength(5);
+    expect(sim.listTitle).toContain("planned");
+
+    const sectionText = [sim.tag, sim.heading, sim.subheading, sim.body, sim.listTitle, ...sim.items, sim.cta].join("\n");
+    expect(sectionText).not.toMatch(/\b(available|validated|realistic)\b/i);
+    expect(sectionText).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
+    expect(sectionText).not.toMatch(/full privacy/i);
+    expect(sectionText).not.toMatch(/openlesson/i);
+
+    const page = read("app/embeddings/page.tsx");
+    expect(page).toContain('id="learner-simulation"');
+    expect(page).toContain("data-learner-simulation");
+    expect(page).toContain("EMBEDDINGS_PRODUCT_COPY.learnerSimulation");
+    expect(page).toContain("learner-simulation-early-access-cta");
   });
 });

@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { MAIN_NAV_PRODUCT_LINKS, USE_CASES_NAV_LINK } from "@/lib/marketing/nav";
 import { ENTERPRISE_SETUP_MAILTO, USE_CASES_PATH } from "@/lib/marketing/paths";
 import {
+  UNIVERSITY_KEY_SLIDES_HREF,
+  UNIVERSITY_KEY_SLIDES_LABEL,
   USE_CASES,
   USE_CASES_COPY,
   USE_CASES_DIRECTORY,
@@ -90,5 +92,23 @@ describe("use cases page", () => {
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
     expect(text).not.toMatch(/\u2014/);
     expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
+  });
+
+  it("links the university key slides PDF from the university use case only", () => {
+    const university = USE_CASES.find((item) => item.id === "university-education");
+    expect(university?.slidesHref).toBe(UNIVERSITY_KEY_SLIDES_HREF);
+    expect(university?.slidesLabel).toBe(UNIVERSITY_KEY_SLIDES_LABEL);
+    expect(UNIVERSITY_KEY_SLIDES_HREF).toBe("/docs/university-demo-key-slides.pdf");
+    expect(UNIVERSITY_KEY_SLIDES_LABEL).toBe("see the key slides (PDF)");
+    expect(existsSync(join(ROOT, "public/docs/university-demo-key-slides.pdf"))).toBe(true);
+    expect(USE_CASES.filter((item) => item.slidesHref).map((item) => item.id)).toEqual([
+      "university-education",
+    ]);
+
+    const page = read("app/use-cases/page.tsx");
+    expect(page).toContain("item.slidesHref");
+    expect(page).toContain("item.slidesLabel");
+    expect(page).toContain('target="_blank"');
+    expect(getUseCasesCopyText()).toContain(UNIVERSITY_KEY_SLIDES_LABEL);
   });
 });

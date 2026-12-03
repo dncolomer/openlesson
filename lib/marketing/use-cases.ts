@@ -18,6 +18,14 @@ export type UseCaseDetail = {
 export const UNIVERSITY_PITCH_DECK_HREF = "/docs/university-pitch-deck.pdf" as const;
 export const UNIVERSITY_PITCH_DECK_LABEL = "see the university deck (PDF)" as const;
 
+/** Placeholder Assessment Deck video. Swap this id when v4 is ready. */
+export const ASSESSMENT_DECK_VIDEO_ID = "zYCX2gVaAG4" as const;
+export const ASSESSMENT_DECK_VIDEO_HREF = `https://youtu.be/${ASSESSMENT_DECK_VIDEO_ID}` as const;
+export const ASSESSMENT_DECK_VIDEO_EMBED_URL =
+  `https://www.youtube-nocookie.com/embed/${ASSESSMENT_DECK_VIDEO_ID}` as const;
+
+export const LEARNER_SIMULATION_HREF = `${EMBEDDINGS_API_PATH}#learner-simulation` as const;
+
 export type UseCaseVideoItem = {
   readonly id: string;
   readonly eyebrow: string;
@@ -38,12 +46,12 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Four short walkthroughs, about five minutes each. University courses, technical hiring, AI tutors, and understanding AI use.",
+    "Five short walkthroughs. University courses, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
     "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "Four walkthroughs.",
-  directoryLead: "Watch a demo, then read how it fits.",
+  directoryTitle: "Five walkthroughs.",
+  directoryLead: "Pick a demo, then read how it fits.",
   closeEyebrow: "NEXT STEP",
   closeTitle: "Try it on one problem from your course, interview loop, or tutor",
   closeBody:
@@ -53,9 +61,14 @@ export const USE_CASES_COPY = {
   links: [
     { href: HARNESS_PRICING_PATH, label: "Pricing" },
     { href: EMBEDDINGS_API_PATH, label: "Proof-of-Work Embeddings API" },
+    { href: LEARNER_SIMULATION_HREF, label: "Learner Simulation" },
     { href: GITHUB_REPO_HREF, label: "GitHub" },
   ],
 } as const;
+
+export function youtubeThumbnailUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}
 
 export const USE_CASES: readonly UseCaseVideoItem[] = [
   {
@@ -87,6 +100,36 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       {
         label: "How it fits",
         body: "It sits alongside your existing lectures, assignments, and LMS instead of replacing them. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
+  },
+  {
+    id: "lms-academy",
+    eyebrow: "LMS AND PRIVATE ACADEMIES",
+    directoryLabel: "Online academies & LMS",
+    hint: "2 min walkthrough",
+    title: "Online academies and LMS courses",
+    summary: "For course teams running programmes in an LMS or a private academy.",
+    videoId: ASSESSMENT_DECK_VIDEO_ID,
+    videoEmbedUrl: ASSESSMENT_DECK_VIDEO_EMBED_URL,
+    videoWatchUrl: ASSESSMENT_DECK_VIDEO_HREF,
+    videoTitle: "The Assessment Deck",
+    details: [
+      {
+        label: "The problem",
+        body: "In an online course you often only see the final submission, not how a learner worked through the problem. Watching every session yourself does not scale across a large group.",
+      },
+      {
+        label: "What the learner does",
+        body: "The learner opens a course problem in Uncertain Systems and works through it step by step on a shared canvas, writing, drawing, and talking through their reasoning as they go.",
+      },
+      {
+        label: "What the team sees",
+        body: "Afterwards, you can see how a learner approached the problem and where they got stuck. Across a cohort, aggregated metrics and outliers surface who needs attention first.",
+      },
+      {
+        label: "How it fits",
+        body: "It sits alongside your existing LMS or academy instead of replacing it. Uncertain Systems is open source and can run on your own stack.",
       },
     ],
   },
@@ -212,5 +255,6 @@ export function getUseCasesCopyText(): string {
     USE_CASES_COPY.closeTitle,
     USE_CASES_COPY.closeBody,
     USE_CASES_COPY.closeCta,
+    ...USE_CASES_COPY.links.map((link) => link.label),
   ].join("\n");
 }

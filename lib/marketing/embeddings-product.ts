@@ -10,6 +10,7 @@ import {
 } from "@/lib/marketing/paths";
 
 export const EMBEDDINGS_API_KEY_MAILTO = discoveryMailto("Proof-of-Work Embeddings API key");
+export const LEARNER_SIMULATION_MAILTO = discoveryMailto("Learner Simulation early access");
 
 export const EMBEDDINGS_PRODUCT_COPY = {
   path: EMBEDDINGS_API_PATH,
@@ -94,5 +95,23 @@ Content-Type: application/json
     pricingHref: HARNESS_PRICING_PATH,
     contactCta: "Request an API key",
     contactHref: EMBEDDINGS_API_KEY_MAILTO,
+  },
+
+  learnerSimulation: {
+    id: "learner-simulation",
+    tag: "Early access",
+    heading: "Learner Simulation",
+    subheading: "Test a problem before a real learner sees it.",
+    body: "Design a problem, then see how different kinds of learners are likely to work through it, before it goes in front of a class or a candidate. Our simulation generates synthetic problem-solving sessions on your flows, across a range of approaches from methodical to exploratory and from stuck to fluent. Use them to see where people are likely to stall, whether the problem tells different approaches apart, and what a typical path looks like.",
+    listTitle: "What the endpoints are for (planned):",
+    items: [
+      "Generate simulated learner sessions for a flow you've designed",
+      "See where simulated learners are likely to get stuck or branch off",
+      "Check whether a problem tells different ways of thinking apart before you use it",
+      "Build a reference set of expected behaviour to compare real sessions against",
+      "Prototype assessments without any real student data",
+    ],
+    cta: "We're opening this as an API. Request early access.",
+    ctaHref: LEARNER_SIMULATION_MAILTO,
   },
 } as const;

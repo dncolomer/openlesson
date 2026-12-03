@@ -125,6 +125,45 @@ export default function EmbeddingsProductPage() {
         </div>
       </section>
 
+      <section
+        id="learner-simulation"
+        className={`${MARKETING_SHELL} pt-3`}
+        data-learner-simulation
+        aria-labelledby="learner-simulation-heading"
+      >
+        <div className="console-copy p-6 sm:p-8">
+          <SectionHeading
+            eyebrow={EMBEDDINGS_PRODUCT_COPY.learnerSimulation.tag}
+            title={EMBEDDINGS_PRODUCT_COPY.learnerSimulation.heading}
+            id="learner-simulation-heading"
+          />
+          <p className="mt-4 max-w-3xl text-lg font-medium leading-snug tracking-[-0.3px] text-white sm:text-xl">
+            {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.subheading}
+          </p>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-400">
+            {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.body}
+          </p>
+          <p className="mt-6 font-medium text-white">
+            {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.listTitle}
+          </p>
+          <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-5 text-base leading-relaxed text-zinc-400">
+            {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <div className="mt-7">
+            <a
+              href={EMBEDDINGS_PRODUCT_COPY.learnerSimulation.ctaHref}
+              data-testid="learner-simulation-early-access-cta"
+              className={MARKETING_HERO_PRIMARY_CTA_CLASS}
+            >
+              {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.cta}
+              <ArrowRight className="ml-2" size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section id="privacy-pricing" className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`}>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="console-copy p-6 sm:p-8" data-embeddings-privacy>

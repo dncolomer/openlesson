@@ -29,6 +29,10 @@ function allEmbeddingsText(): string {
     EMBEDDINGS_PRODUCT_COPY.whatItDoes.p2,
     EMBEDDINGS_PRODUCT_COPY.useCases.title,
     ...EMBEDDINGS_PRODUCT_COPY.useCases.items.flatMap((i) => [i.title, i.body]),
+    EMBEDDINGS_PRODUCT_COPY.customProtocols.eyebrow,
+    EMBEDDINGS_PRODUCT_COPY.customProtocols.title,
+    EMBEDDINGS_PRODUCT_COPY.customProtocols.body,
+    EMBEDDINGS_PRODUCT_COPY.customProtocols.cta,
     EMBEDDINGS_PRODUCT_COPY.integration.title,
     EMBEDDINGS_PRODUCT_COPY.integration.body,
     EMBEDDINGS_PRODUCT_COPY.integration.caption,
@@ -97,5 +101,33 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
     expect(page).toContain("data-learner-simulation");
     expect(page).toContain("EMBEDDINGS_PRODUCT_COPY.learnerSimulation");
     expect(page).toContain("learner-simulation-early-access-cta");
+  });
+
+  it("presents custom protocols after use cases, with a mailto CTA and a stable anchor", () => {
+    const custom = EMBEDDINGS_PRODUCT_COPY.customProtocols;
+    expect(custom.id).toBe("custom-protocols");
+    expect(custom.title).toBe("Custom protocols and proof-of-work models");
+    expect(custom.body).toContain("robotics");
+    expect(custom.body).toContain("physical sensors");
+    expect(custom.cta).toBe("Get in touch");
+    expect(custom.ctaHref).toContain("mailto:");
+    expect(custom.ctaHref).toContain(encodeURIComponent("Custom protocols"));
+
+    const sectionText = [custom.eyebrow, custom.title, custom.body, custom.cta].join("\n");
+    expect(sectionText).toContain("Uncertain Systems");
+    expect(sectionText).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
+    expect(sectionText).not.toMatch(/full privacy/i);
+    expect(sectionText).not.toMatch(/openlesson/i);
+    expect(sectionText).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
+    expect(sectionText).not.toContain("—");
+    expect(sectionText).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
+
+    const page = read("app/embeddings/page.tsx");
+    expect(page).toContain('id="custom-protocols"');
+    expect(page).toContain("data-custom-protocols");
+    expect(page).toContain("EMBEDDINGS_PRODUCT_COPY.customProtocols");
+    expect(page).toContain("custom-protocols-cta");
+    expect(page.indexOf('id="custom-protocols"')).toBeGreaterThan(page.indexOf('id="use-cases"'));
+    expect(page.indexOf('id="custom-protocols"')).toBeLessThan(page.indexOf('id="learner-simulation"'));
   });
 });

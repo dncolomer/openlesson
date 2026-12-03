@@ -92,6 +92,34 @@ export default function EmbeddingsProductPage() {
         </div>
       </section>
 
+      <section
+        id="custom-protocols"
+        className={`${MARKETING_SHELL} pt-3`}
+        data-custom-protocols
+        aria-labelledby="custom-protocols-heading"
+      >
+        <div className="console-copy p-6 sm:p-8">
+          <SectionHeading
+            eyebrow={EMBEDDINGS_PRODUCT_COPY.customProtocols.eyebrow}
+            title={EMBEDDINGS_PRODUCT_COPY.customProtocols.title}
+            id="custom-protocols-heading"
+          />
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-400">
+            {EMBEDDINGS_PRODUCT_COPY.customProtocols.body}
+          </p>
+          <div className="mt-7">
+            <a
+              href={EMBEDDINGS_PRODUCT_COPY.customProtocols.ctaHref}
+              data-testid="custom-protocols-cta"
+              className={MARKETING_HERO_PRIMARY_CTA_CLASS}
+            >
+              {EMBEDDINGS_PRODUCT_COPY.customProtocols.cta}
+              <ArrowRight className="ml-2" size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section id="integration" className={`${MARKETING_SHELL} pt-3`} data-embeddings-integration>
         <div className="console-copy p-6 sm:p-8">
           <SectionHeading

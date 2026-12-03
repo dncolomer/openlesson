@@ -180,7 +180,7 @@ export default function SciencePage() {
                 label={`02 · ${SCIENCE_HUB_COPY.unsysEyebrow}`}
                 src={SCIENCE_HUB_COPY.unsysImageSrc}
                 alt={SCIENCE_HUB_COPY.unsysImageAlt}
-                aspectClass="aspect-[1760/1640]"
+                aspectClass="aspect-video"
                 darkMat
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 className="h-full"

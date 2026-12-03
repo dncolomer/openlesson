@@ -44,10 +44,10 @@ export const SCIENCE_HUB_COPY = {
   unsysEyebrow: "UNCERTAINTY MODEL",
   unsysTitle: "Our uncertainty model",
   unsysKicker: "Hidden states, state factors, priced edges",
-  unsysImageSrc: "/science/unsys-model.jpg",
-  /** Native file is 1760×1640 (≈44:41). Slot uses that ratio so a same-path replacement fills edge to edge. */
+  unsysImageSrc: "/science/unsys-model.webp",
+  /** Web-optimized 1920×1080 (16:9) of the Bayes disease-test figure. Slot uses aspect-video + object-cover. */
   unsysImageAlt:
-    "Our uncertainty model for integrals: hidden states on three state factors, with priced edges and the cheapest policy marked.",
+    "Our uncertainty model, shown as a Bayes disease-test example: a central problem with explored, set-aside, and unexplored paths.",
   unsysP1:
     "Our uncertainty model is the reference the system uses to read behaviour. Actions on the canvas and transcribed speech are projected onto its hidden states; each step is travel along a priced edge.",
   unsysP2:

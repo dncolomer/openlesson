@@ -15,7 +15,6 @@ export type UseCaseDetail = {
   readonly body: string;
 };
 
-/** Placeholder Assessment Deck video. Swap this id when v4 is ready. */
 export const ASSESSMENT_DECK_VIDEO_ID = "zYCX2gVaAG4" as const;
 export const ASSESSMENT_DECK_VIDEO_HREF = `https://youtu.be/${ASSESSMENT_DECK_VIDEO_ID}` as const;
 export const ASSESSMENT_DECK_VIDEO_EMBED_URL =
@@ -34,8 +33,17 @@ export type UseCaseVideoItem = {
   readonly videoEmbedUrl: string;
   readonly videoWatchUrl: string;
   readonly videoTitle: string;
+  readonly caseStudyPdf: string;
+  readonly deckPdf: string;
   readonly details: readonly UseCaseDetail[];
 };
+
+function pdfsForUseCase(id: string): { readonly caseStudyPdf: string; readonly deckPdf: string } {
+  return {
+    caseStudyPdf: `/use-cases/${id}-case-study.pdf`,
+    deckPdf: `/use-cases/${id}-deck.pdf`,
+  };
+}
 
 export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
@@ -53,6 +61,8 @@ export const USE_CASES_COPY = {
     "Uncertain Systems is open source and can run on your own stack. Bring one real problem and we can walk through how it fits alongside what you already use.",
   closeCta: DISCOVERY_CTA_LABEL,
   closeHref: ENTERPRISE_SETUP_MAILTO,
+  caseStudyPdfLabel: "Sample case study (PDF)",
+  deckPdfLabel: "Slide deck (PDF)",
   links: [
     { href: HARNESS_PRICING_PATH, label: "Pricing" },
     { href: EMBEDDINGS_API_PATH, label: "Proof-of-Work Embeddings API" },
@@ -77,6 +87,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
     videoWatchUrl: "https://youtu.be/GbkkbBN7wUU",
     videoTitle: "Uncertain Systems university and education demo",
+    ...pdfsForUseCase("university-education"),
     details: [
       {
         label: "The problem",
@@ -107,6 +118,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     videoEmbedUrl: ASSESSMENT_DECK_VIDEO_EMBED_URL,
     videoWatchUrl: ASSESSMENT_DECK_VIDEO_HREF,
     videoTitle: "The Assessment Deck",
+    ...pdfsForUseCase("lms-academy"),
     details: [
       {
         label: "The problem",
@@ -138,6 +150,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
     videoWatchUrl: "https://youtu.be/sO3iM_2-FD8",
     videoTitle: "Uncertain Systems hiring and technical interview demo",
+    ...pdfsForUseCase("technical-hiring"),
     details: [
       {
         label: "The problem",
@@ -169,6 +182,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
     videoWatchUrl: "https://youtu.be/H5OZBeE8EE4",
     videoTitle: "Uncertain Systems for AI Tutors | Demo",
+    ...pdfsForUseCase("ai-tutors"),
     details: [
       {
         label: "The problem",
@@ -200,6 +214,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/PW8Rf_essC8",
     videoWatchUrl: "https://youtu.be/PW8Rf_essC8",
     videoTitle: "Uncertain Systems AI use demo",
+    ...pdfsForUseCase("ai-use"),
     details: [
       {
         label: "The problem",
@@ -247,6 +262,8 @@ export function getUseCasesCopyText(): string {
     USE_CASES_COPY.closeTitle,
     USE_CASES_COPY.closeBody,
     USE_CASES_COPY.closeCta,
+    USE_CASES_COPY.caseStudyPdfLabel,
+    USE_CASES_COPY.deckPdfLabel,
     ...USE_CASES_COPY.links.map((link) => link.label),
   ].join("\n");
 }

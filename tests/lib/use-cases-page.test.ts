@@ -58,6 +58,7 @@ describe("use cases page", () => {
     expect(page).toContain("USE_CASES_COPY.closeHref");
     expect(gallery).toContain("data-use-cases-list");
     expect(gallery).toContain("data-use-case-video");
+    expect(gallery).toContain("data-use-case-pdfs");
     expect(gallery).toContain("data-console-media");
     expect(gallery).toContain("aspect-video");
     expect(gallery).toContain('loading="lazy"');
@@ -115,21 +116,31 @@ describe("use cases page", () => {
     expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
   });
 
-  it("does not surface a university deck or key slides link on the use cases gallery", () => {
-    const university = USE_CASES.find((item) => item.id === "university-education");
-    expect(university).not.toHaveProperty("deckHref");
-    expect(university).not.toHaveProperty("deckLabel");
-    expect(USE_CASES.filter((item) => "deckHref" in item || "deckLabel" in item)).toEqual([]);
+  it("ships a sample case study PDF and a slide deck PDF for every use case", () => {
+    expect(USE_CASES_COPY.caseStudyPdfLabel).toBe("Sample case study (PDF)");
+    expect(USE_CASES_COPY.deckPdfLabel).toBe("Slide deck (PDF)");
+    const en = JSON.parse(read("messages/en.json")) as {
+      useCasesPage: { sampleCaseStudyPdf: string; slideDeckPdf: string };
+    };
+    expect(en.useCasesPage.sampleCaseStudyPdf).toBe(USE_CASES_COPY.caseStudyPdfLabel);
+    expect(en.useCasesPage.slideDeckPdf).toBe(USE_CASES_COPY.deckPdfLabel);
+
+    for (const item of USE_CASES) {
+      expect(item.caseStudyPdf).toBe(`/use-cases/${item.id}-case-study.pdf`);
+      expect(item.deckPdf).toBe(`/use-cases/${item.id}-deck.pdf`);
+      expect(existsSync(join(ROOT, "public", item.caseStudyPdf.replace(/^\//, "")))).toBe(true);
+      expect(existsSync(join(ROOT, "public", item.deckPdf.replace(/^\//, "")))).toBe(true);
+    }
 
     const gallery = read("components/marketing/UseCasesGallery.tsx");
+    expect(gallery).toContain("item.caseStudyPdf");
+    expect(gallery).toContain("item.deckPdf");
+    expect(gallery).toContain('target="_blank"');
+    expect(gallery).toContain('rel="noopener noreferrer"');
+    expect(gallery).toContain("useCasesPage.sampleCaseStudyPdf");
+    expect(gallery).toContain("useCasesPage.slideDeckPdf");
     expect(gallery).not.toContain("item.deckHref");
-    expect(gallery).not.toContain("item.deckLabel");
     expect(gallery).not.toContain("item.slidesHref");
-    expect(gallery).not.toContain("watch the walkthrough");
-    const copy = getUseCasesCopyText();
-    expect(copy).not.toContain("see the university deck (PDF)");
-    expect(copy).not.toContain("see the key slides (PDF)");
-    expect(copy).not.toContain("watch the walkthrough (video)");
     expect(existsSync(join(ROOT, "public/docs/university-demo-key-slides.pdf"))).toBe(false);
   });
 

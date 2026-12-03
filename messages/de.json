@@ -12,6 +12,10 @@
     "signIn": "Anmelden",
     "brandName": "Uncertain Systems"
   },
+  "useCasesPage": {
+    "sampleCaseStudyPdf": "Beispiel-Fallstudie (PDF)",
+    "slideDeckPdf": "Folienpräsentation (PDF)"
+  },
   "footer": {
     "product": "Produkt",
     "legal": "Rechtliches",

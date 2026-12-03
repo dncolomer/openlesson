@@ -19,7 +19,7 @@ export const UNIVERSITY_PITCH_DECK_HREF = "/docs/university-pitch-deck.pdf" as c
 export const UNIVERSITY_PITCH_DECK_LABEL = "see the university deck (PDF)" as const;
 
 /** Placeholder Assessment Deck video. Swap this id when v4 is ready. */
-export const ASSESSMENT_DECK_VIDEO_ID = "Ig4R6XFn79s" as const;
+export const ASSESSMENT_DECK_VIDEO_ID = "zYCX2gVaAG4" as const;
 export const ASSESSMENT_DECK_VIDEO_HREF = `https://youtu.be/${ASSESSMENT_DECK_VIDEO_ID}` as const;
 export const ASSESSMENT_DECK_VIDEO_EMBED_URL =
   `https://www.youtube-nocookie.com/embed/${ASSESSMENT_DECK_VIDEO_ID}` as const;

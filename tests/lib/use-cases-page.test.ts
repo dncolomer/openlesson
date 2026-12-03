@@ -145,15 +145,15 @@ describe("use cases page", () => {
     const academy = USE_CASES.find((item) => item.id === "lms-academy");
     expect(academy?.title).toBe("Online academies and LMS courses");
     expect(academy?.videoId).toBe(ASSESSMENT_DECK_VIDEO_ID);
-    expect(ASSESSMENT_DECK_VIDEO_ID).toBe("Ig4R6XFn79s");
+    expect(ASSESSMENT_DECK_VIDEO_ID).toBe("zYCX2gVaAG4");
     expect(academy?.videoEmbedUrl).toBe(ASSESSMENT_DECK_VIDEO_EMBED_URL);
     expect(academy?.videoWatchUrl).toBe(ASSESSMENT_DECK_VIDEO_HREF);
-    expect(ASSESSMENT_DECK_VIDEO_HREF).toBe("https://youtu.be/Ig4R6XFn79s");
+    expect(ASSESSMENT_DECK_VIDEO_HREF).toBe("https://youtu.be/zYCX2gVaAG4");
     expect(ASSESSMENT_DECK_VIDEO_EMBED_URL).toBe(
-      "https://www.youtube-nocookie.com/embed/Ig4R6XFn79s",
+      "https://www.youtube-nocookie.com/embed/zYCX2gVaAG4",
     );
     expect(youtubeThumbnailUrl(ASSESSMENT_DECK_VIDEO_ID)).toBe(
-      "https://i.ytimg.com/vi/Ig4R6XFn79s/hqdefault.jpg",
+      "https://i.ytimg.com/vi/zYCX2gVaAG4/hqdefault.jpg",
     );
     expect(academy?.eyebrow).not.toMatch(/university/i);
     expect([academy?.title, academy?.summary, ...(academy?.details.flatMap((d) => [d.label, d.body]) ?? [])].join("\n")).not.toMatch(

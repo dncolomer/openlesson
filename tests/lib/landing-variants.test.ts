@@ -40,7 +40,7 @@ describe("live landing hero", () => {
     expect(nextConfig).not.toContain('source: "/marketing/lp-variants"');
   });
 
-  it("ships medium-length copy and a combined editorial hero", () => {
+  it("ships medium-length copy with a platform hero and a separate work canvas", () => {
     expect(LANDING_HERO_COPY.h1).toBe(PLATFORM_HERO.h1);
     expect(LANDING_USES.map((item) => item.name)).toEqual(["Protocols"]);
     for (const use of LANDING_USES) {
@@ -55,19 +55,22 @@ describe("live landing hero", () => {
 
     const heroes = read("components/marketing/landing-heroes.tsx");
     expect(heroes).toContain("data-home-layers");
+    expect(heroes).toContain("data-home-work-canvas");
+    expect(heroes).toContain("MarketingDirectoryHero");
     expect(heroes).toContain("md:grid-cols-1");
     expect(heroes).toContain("lg:grid-cols-12");
     expect(heroes).toContain("xl:grid-cols-3");
     expect(heroes).toContain("data-home-hero-editorial");
     expect(heroes).not.toContain("data-home-hero-strip");
     expect(heroes).not.toContain("data-region-image-variants");
-    expect(PLATFORM_CORE.imageSrc).toBe("/regions1.png");
-    expect(existsSync(join(ROOT, "public/regions1.png"))).toBe(true);
-    expect(LANDING_HERO_STILL).toBe("/lp-boxes/hero3.jpg");
+    expect(PLATFORM_CORE.imageSrc).toBe("/knowledge-regions.webp");
+    expect(existsSync(join(ROOT, "public/knowledge-regions.webp"))).toBe(true);
+    expect(LANDING_HERO_STILL).toBe("/lp-boxes/work-canvas.webp");
     expect(existsSync(join(ROOT, "public", LANDING_HERO_STILL.replace(/^\//, "")))).toBe(true);
     expect(heroes).toContain("LANDING_HERO_STILL");
     expect(heroes).toContain("aspect-video");
-    expect(heroes).toContain("object-cover");
+    expect(heroes).toContain("object-contain");
+    expect(heroes).not.toContain("arch-media-wash");
     expect(heroes).not.toContain("brightness-[1.18]");
 
     const copy = landingHeroCopyText();

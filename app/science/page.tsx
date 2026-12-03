@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
   ArchitecturalPlate,
@@ -11,8 +10,8 @@ import {
   MARKETING_HERO_PRIMARY_CTA_CLASS,
   MarketingDirectoryHero,
 } from "@/components/marketing/MarketingDirectoryHero";
+import { UncertaintyModelInspect } from "@/components/science/UncertaintyModelInspect";
 import { SCIENCE_FEP_COPY } from "@/lib/science/free-energy-principle-copy";
-import { SCIENCE_LEARNING_MODEL_PATH } from "@/lib/science/learning-model-copy";
 import {
   SCIENCE_HUB_COPY,
   SCIENCE_HUB_DIRECTORY,
@@ -68,9 +67,10 @@ function SciencePlate({
         label={eyebrow}
         src={imageSrc}
         alt={imageAlt}
-        aspectClass="aspect-[16/10]"
+        aspectClass="aspect-video"
         fit="contain"
         darkMat
+        unoptimized
         sizes="(max-width: 1024px) 100vw, 60vw"
         className="h-full"
       />
@@ -79,14 +79,14 @@ function SciencePlate({
   const copy = (
     <div className="flex min-h-0 flex-col lg:col-span-5">
       <div className="arch-plate flex h-full flex-col justify-center p-6 sm:p-8">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">{eyebrow}</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">{eyebrow}</p>
         <h2
           id={titleId}
-          className="mt-3 text-2xl font-medium tracking-[-0.025em] text-[#eef2f8] sm:text-3xl"
+          className="mt-3 text-2xl font-medium tracking-[-0.025em] text-[#e8eaee] sm:text-3xl"
         >
           {title}
         </h2>
-        <div className="mt-4 space-y-3.5 text-[15px] leading-[1.68] text-[#a9b7cc]">{children}</div>
+        <div className="mt-4 space-y-3.5 text-[15px] leading-[1.68] text-[#9aa3b0]">{children}</div>
       </div>
     </div>
   );
@@ -94,7 +94,7 @@ function SciencePlate({
     <section
       id={id}
       data-science-plate={marker}
-      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-14 ${className}`.trim()}
+      className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-10 sm:py-14 ${className}`.trim()}
       aria-labelledby={titleId}
     >
       <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
@@ -164,64 +164,47 @@ export default function SciencePage() {
           <div data-science-free-energy="" id="science-epistemic-foraging" className="space-y-3.5">
             <p>{SCIENCE_FEP_COPY.influence}</p>
             <p>{SCIENCE_FEP_COPY.exploration}</p>
-            <p className="font-medium text-[#eef2f8]">{SCIENCE_FEP_COPY.name}</p>
-            <p className="text-sm text-[#7e91ac]">{SCIENCE_FEP_COPY.caveat}</p>
+            <p className="font-medium text-[#e8eaee]">{SCIENCE_FEP_COPY.name}</p>
+            <p className="text-sm text-[#7a838f]">{SCIENCE_FEP_COPY.caveat}</p>
           </div>
         </SciencePlate>
 
         <section
           id="science-unsys-model"
           data-science-unsys-model
-          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-14`}
+          className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-10 sm:py-14`}
           aria-labelledby="science-unsys-heading"
         >
-          <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-7">
-              <ArchitecturalPlate
-                label={`02 · ${SCIENCE_HUB_COPY.unsysEyebrow}`}
-                src={SCIENCE_HUB_COPY.unsysImageSrc}
-                alt={SCIENCE_HUB_COPY.unsysImageAlt}
-                aspectClass="aspect-[16/10]"
-                fit="contain"
-                darkMat
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                className="h-full"
-              />
+          <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-7" data-uncertainty-model-figure="">
+              <UncertaintyModelInspect />
             </div>
             <div className="flex min-h-0 flex-col lg:col-span-5">
               <div className="arch-plate flex h-full flex-col justify-center p-6 sm:p-8">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
                   02 · {SCIENCE_HUB_COPY.unsysEyebrow}
                 </p>
                 <h2
                   id="science-unsys-heading"
-                  className="mt-3 text-2xl font-medium tracking-[-0.025em] text-[#eef2f8] sm:text-3xl"
+                  className="mt-3 text-2xl font-medium tracking-[-0.025em] text-[#e8eaee] sm:text-3xl"
                 >
                   {SCIENCE_HUB_COPY.unsysTitle}
                 </h2>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a838f]">
                   {SCIENCE_HUB_COPY.unsysKicker}
                 </p>
-                <p className="mt-4 text-[15px] leading-[1.68] text-[#a9b7cc]">
+                <p className="mt-4 text-[15px] leading-[1.68] text-[#9aa3b0]">
                   {SCIENCE_HUB_COPY.unsysP1}
                 </p>
-                <p className="mt-3 text-[15px] leading-[1.68] text-[#a9b7cc]">
+                <p className="mt-3 text-[15px] leading-[1.68] text-[#9aa3b0]">
                   {SCIENCE_HUB_COPY.unsysP2}
                 </p>
-                <p className="mt-4 border-l-2 border-[#5eb1ff] pl-3.5 text-sm font-medium leading-relaxed text-[#eef2f8]">
+                <p className="mt-4 border-l-2 border-[#7fa6d6] pl-3.5 text-sm font-medium leading-relaxed text-[#e8eaee]">
                   {SCIENCE_HUB_COPY.unsysCallout}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#7e91ac]">
+                <p className="mt-3 text-sm leading-relaxed text-[#7a838f]">
                   {SCIENCE_HUB_COPY.unsysP3}
                 </p>
-                <Link
-                  href={SCIENCE_LEARNING_MODEL_PATH}
-                  data-science-learning-model-link
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
-                >
-                  {SCIENCE_HUB_COPY.unsysExplore}
-                  <ArrowRight size={14} />
-                </Link>
               </div>
             </div>
           </div>
@@ -238,12 +221,12 @@ export default function SciencePage() {
           className="pb-16 sm:pb-20"
         >
           <div data-science-embedding="" className="space-y-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a838f]">
               {SCIENCE_HUB_COPY.embeddingKicker}
             </p>
             <p>{SCIENCE_HUB_COPY.embeddingP1}</p>
             <p>{SCIENCE_HUB_COPY.embeddingP2}</p>
-            <p className="border-l-2 border-[#5eb1ff] pl-3.5 font-medium text-[#eef2f8]">
+            <p className="border-l-2 border-[#7fa6d6] pl-3.5 font-medium text-[#e8eaee]">
               {SCIENCE_HUB_COPY.embeddingCallout}
             </p>
           </div>

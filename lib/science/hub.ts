@@ -4,7 +4,6 @@
  */
 
 import { LEARNING_MODEL_PUBLIC_LABEL } from "@/lib/learning-model";
-import { SCIENCE_LEARNING_MODEL_PATH } from "@/lib/science/learning-model-copy";
 
 export const SCIENCE_HUB_PATH = "/science" as const;
 export const SCIENCE_WHY_PATH = "/science#why" as const;
@@ -38,15 +37,16 @@ export const SCIENCE_HUB_COPY = {
     "Universities and employers can't trust answers anymore because AI writes them. We show how a person reasons through a real problem, with or without AI in the loop, so they can grade and hire with confidence.",
   whyP2:
     "A finished answer can be generated. Understanding has to be shown as work: what someone asks, revises, and checks. That is why this page exists. The rest is the science that makes that work readable.",
-  fepImageSrc: "/science/proof-of-work.jpg",
+  fepImageSrc: "/science/proof-of-work.webp",
   fepImageAlt:
     "Pitch work canvas: spoken questions, canvas revisions, and checks projected onto hidden states.",
   unsysEyebrow: "UNCERTAINTY MODEL",
   unsysTitle: "Our uncertainty model",
   unsysKicker: "Hidden states, state factors, priced edges",
-  unsysImageSrc: "/science/unsys-model.jpg",
+  unsysImageSrc: "/science/uncertainty-model.webp",
+  /** Web-optimized 1920×1080 (16:9) of the Bayes disease-test figure. Slot uses aspect-video + object-contain. */
   unsysImageAlt:
-    "Our uncertainty model for integrals: hidden states on three state factors, with priced edges and the cheapest policy marked.",
+    "Our uncertainty model, shown as a Bayes disease-test example: a central problem with explored, set-aside, and unexplored paths.",
   unsysP1:
     "Our uncertainty model is the reference the system uses to read behaviour. Actions on the canvas and transcribed speech are projected onto its hidden states; each step is travel along a priced edge.",
   unsysP2:
@@ -55,11 +55,10 @@ export const SCIENCE_HUB_COPY = {
     "No LLM-as-judge: behaviour is read against an explicit model you can inspect and adapt.",
   unsysP3:
     "LLM grading is unreliable and hard to explain. An explicit model is easier to explain and audit.",
-  unsysExplore: "Open our uncertainty model",
   embeddingEyebrow: "EMBEDDING SPACE",
   embeddingTitle: "Why embedding space",
   embeddingKicker: "Proof of work, clusters, one person's path",
-  embeddingImageSrc: "/science/embedding.jpg",
+  embeddingImageSrc: "/science/embedding-space.webp",
   embeddingImageAlt:
     "Pitch figure: one person's path through a knowledge region in embedding space, with step distances and behavioural clusters.",
   embeddingP1:
@@ -90,28 +89,28 @@ export const SCIENCE_HUB_DIRECTORY: readonly ThesisDeepLink[] = [
 
 export const HARNESS_THESIS_LINKS: readonly ThesisDeepLink[] = [
   { href: SCIENCE_FEP_PATH, label: "Free Energy Principle", hint: "Reducing uncertainty" },
-  { href: SCIENCE_LEARNING_MODEL_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "Hidden states, actions, policy" },
+  { href: SCIENCE_UNSYS_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "Hidden states, actions, policy" },
   { href: SCIENCE_EMBEDDING_PATH, label: "Embedding space", hint: "Proof-of-work analysis" },
 ];
 
 export const VERIFICATION_THESIS_LINKS: readonly ThesisDeepLink[] = [
   { href: SCIENCE_FEP_PATH, label: "Free Energy Principle", hint: "Reducing uncertainty" },
-  { href: SCIENCE_LEARNING_MODEL_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "Hidden states, actions, policy" },
+  { href: SCIENCE_UNSYS_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "Hidden states, actions, policy" },
   { href: SCIENCE_EMBEDDING_PATH, label: "Embedding space", hint: "Proof-of-work analysis" },
 ];
 
 export const MAPPING_THESIS_LINKS: readonly ThesisDeepLink[] = [
   { href: SCIENCE_FEP_PATH, label: "Free Energy Principle", hint: "Learning is reducing uncertainty" },
-  { href: SCIENCE_LEARNING_MODEL_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "A generative model you can act on" },
+  { href: SCIENCE_UNSYS_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "A generative model you can act on" },
   { href: SCIENCE_EMBEDDING_PATH, label: "Embedding space", hint: "Proof-of-work analysis" },
 ];
 
 export const HARNESS_PRICING_THESIS_LINKS: readonly ThesisDeepLink[] = [
   { href: SCIENCE_FEP_PATH, label: "Free Energy Principle", hint: "What you are paying to run" },
-  { href: SCIENCE_LEARNING_MODEL_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "Learn, Verify, the generative model" },
+  { href: SCIENCE_UNSYS_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "Learn, Verify, the generative model" },
 ];
 
 export const VERIFICATION_PRICING_THESIS_LINKS: readonly ThesisDeepLink[] = [
   { href: SCIENCE_FEP_PATH, label: "Free Energy Principle", hint: "Reducing uncertainty" },
-  { href: SCIENCE_LEARNING_MODEL_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "A generative model you can act on" },
+  { href: SCIENCE_UNSYS_PATH, label: LEARNING_MODEL_PUBLIC_LABEL, hint: "A generative model you can act on" },
 ];

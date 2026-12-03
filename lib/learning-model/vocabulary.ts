@@ -25,13 +25,8 @@ export const FEP_CONCEPT_NAMES = [
 export const FEP_PUBLIC_SURFACE_FILES = [
   "lib/learning-model/vocabulary.ts",
   "lib/learning-model/action-catalog.ts",
-  "lib/science/learning-model-copy.ts",
   "lib/science/hub.ts",
-  "app/science/learning-model/page.tsx",
-  "components/science/LearningModelScene.tsx",
-  "components/science/LearningModelPipelines.tsx",
-  "components/science/LearningModelMarks.tsx",
-  "components/science/LearningModelFactorCopy.tsx",
+  "lib/science/uncertainty-model-example.ts",
 ] as const;
 
 const BANNED_MAP = ["m", "ap"].join("");

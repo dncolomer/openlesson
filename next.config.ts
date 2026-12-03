@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
       { source: "/regions", destination: "/", permanent: true },
       { source: "/regions/:path*", destination: "/", permanent: true },
       { source: "/pricing/success", destination: "/pricing", permanent: true },
+      { source: "/science/learning-model", destination: "/science", permanent: true },
     ];
   },
   async rewrites() {

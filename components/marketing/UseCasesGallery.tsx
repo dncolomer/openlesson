@@ -50,7 +50,7 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
 
   return (
     <div data-use-cases-list>
-      <div className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-12`}>
+      <div className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-10 sm:py-12`}>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item, index) => (
             <section
@@ -58,13 +58,13 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
               id={item.id}
               data-use-case={item.id}
               aria-labelledby={`use-case-${item.id}-heading`}
-              className="arch-plate flex flex-col overflow-hidden transition hover:border-[#5eb1ff]/55"
+              className="arch-plate flex flex-col overflow-hidden transition hover:border-[#9bbbe2]/55"
             >
-              <div className="flex items-center justify-between border-b border-[#bad2f5]/14 bg-[#0b1424] px-4 py-2">
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5eb1ff]">
+              <div className="flex items-center justify-between border-b border-[#e8eaee]/10 bg-[#12151b] px-4 py-2">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7fa6d6]">
                   {String(index + 1).padStart(2, "0")} · {item.eyebrow}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7a838f]">
                   {item.hint}
                 </span>
               </div>
@@ -72,7 +72,7 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
               <button
                 type="button"
                 onClick={() => openCard(item.id)}
-                className="group relative aspect-video w-full overflow-hidden border-b border-[#bad2f5]/14 bg-[#041124] text-left"
+                className="group relative aspect-video w-full overflow-hidden border-b border-[#e8eaee]/10 bg-[#0a0c10] text-left"
                 data-use-case-thumb
                 aria-label={`Watch ${item.videoTitle}`}
               >
@@ -86,8 +86,8 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                   decoding="async"
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] group-hover:opacity-90"
                 />
-                <span className="absolute inset-0 flex items-center justify-center bg-[#041124]/30 transition group-hover:bg-[#041124]/15">
-                  <span className="flex h-12 w-12 items-center justify-center border border-[#eef2f8]/80 bg-[#070d18]/90 text-[#eef2f8] shadow-lg transition group-hover:scale-105 group-hover:border-[#5eb1ff] group-hover:bg-[#5eb1ff] group-hover:text-[#041124]">
+                <span className="absolute inset-0 flex items-center justify-center bg-[#0a0c10]/30 transition group-hover:bg-[#0a0c10]/15">
+                  <span className="flex h-12 w-12 items-center justify-center border border-[#e8eaee]/80 bg-[#0a0c10]/90 text-[#e8eaee] shadow-lg transition group-hover:scale-105 group-hover:border-[#9bbbe2] group-hover:bg-[#9bbbe2] group-hover:text-[#0a0c10]">
                     <Play size={18} fill="currentColor" className="ml-0.5" />
                   </span>
                 </span>
@@ -97,24 +97,24 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                 <div>
                   <h2
                     id={`use-case-${item.id}-heading`}
-                    className="text-xl font-medium leading-snug tracking-[-0.02em] text-[#eef2f8]"
+                    className="text-xl font-medium leading-snug tracking-[-0.02em] text-[#e8eaee]"
                   >
                     <button
                       type="button"
                       onClick={() => openCard(item.id)}
-                      className="text-left transition hover:text-[#5eb1ff]"
+                      className="text-left transition hover:text-[#9bbbe2]"
                     >
                       {item.title}
                     </button>
                   </h2>
-                  <p className="mt-2.5 text-sm leading-[1.65] text-[#a9b7cc]">{item.summary}</p>
+                  <p className="mt-2.5 text-sm leading-[1.65] text-[#9aa3b0]">{item.summary}</p>
                 </div>
 
-                <div className="mt-5 border-t border-[#bad2f5]/12 pt-3.5">
+                <div className="mt-5 border-t border-[#e8eaee]/12 pt-3.5">
                   <button
                     type="button"
                     onClick={() => openCard(item.id)}
-                    className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+                    className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
                   >
                     Open walkthrough
                   </button>
@@ -136,19 +136,19 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
               onClick={() => setOpenId(null)}
             >
               <div
-                className="arch-plate relative my-4 w-full max-w-4xl overflow-hidden bg-[#0b1424] text-[#eef2f8] shadow-2xl"
+                className="arch-plate relative my-4 w-full max-w-4xl overflow-hidden bg-[#12151b] text-[#e8eaee] shadow-2xl"
                 data-use-case-video
                 data-console-media
                 onClick={(event) => event.stopPropagation()}
               >
-                <div className="flex items-start justify-between gap-4 border-b border-[#bad2f5]/14 bg-[#070d18] p-4 sm:p-6">
+                <div className="flex items-start justify-between gap-4 border-b border-[#e8eaee]/10 bg-[#0a0c10] p-4 sm:p-6">
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
                       {openItem.eyebrow} · {openItem.hint}
                     </p>
                     <h2
                       id={titleId}
-                      className="mt-1.5 text-xl font-medium tracking-[-0.02em] text-[#eef2f8] sm:text-2xl"
+                      className="mt-1.5 text-xl font-medium tracking-[-0.02em] text-[#e8eaee] sm:text-2xl"
                     >
                       {openItem.title}
                     </h2>
@@ -156,14 +156,14 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                   <button
                     type="button"
                     onClick={() => setOpenId(null)}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#bad2f5]/22 bg-[#0b1424] text-[#eef2f8] transition hover:border-[#5eb1ff] hover:text-[#5eb1ff]"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#e8eaee]/22 bg-[#12151b] text-[#e8eaee] transition hover:border-[#9bbbe2] hover:text-[#9bbbe2]"
                     aria-label="Close video"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
-                <div className="border-b border-[#bad2f5]/14 bg-[#041124]">
+                <div className="border-b border-[#e8eaee]/10 bg-[#0a0c10]">
                   <div className="relative aspect-video w-full overflow-hidden">
                     <iframe
                       src={`${openItem.videoEmbedUrl}?autoplay=1`}
@@ -178,25 +178,25 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                 </div>
 
                 <div className="p-5 sm:p-6">
-                  <p className="text-sm leading-relaxed text-[#a9b7cc] sm:text-base">
+                  <p className="text-sm leading-relaxed text-[#9aa3b0] sm:text-base">
                     {openItem.summary}
                   </p>
-                  <div className="mt-5 grid gap-5 border-t border-[#bad2f5]/14 pt-5 sm:grid-cols-2">
+                  <div className="mt-5 grid gap-5 border-t border-[#e8eaee]/10 pt-5 sm:grid-cols-2">
                     {openItem.details.map((detail) => (
                       <div key={detail.label}>
-                        <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
+                        <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7fa6d6]">
                           {detail.label}
                         </h3>
-                        <p className="mt-2 text-sm leading-[1.65] text-[#a9b7cc]">{detail.body}</p>
+                        <p className="mt-2 text-sm leading-[1.65] text-[#9aa3b0]">{detail.body}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-6 flex justify-end border-t border-[#bad2f5]/12 pt-4">
+                  <div className="mt-6 flex justify-end border-t border-[#e8eaee]/12 pt-4">
                     <a
                       href={openItem.videoWatchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#a9b7cc] transition hover:text-[#5eb1ff]"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#9aa3b0] transition hover:text-[#9bbbe2]"
                     >
                       Watch on YouTube
                       <ExternalLink size={12} />

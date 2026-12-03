@@ -11,6 +11,7 @@ import { TrackedCtaLink } from "@/components/TrackedCtaLink";
 import {
   MARKETING_HERO_PRIMARY_CTA_CLASS,
   MARKETING_HERO_SECONDARY_CTA_CLASS,
+  MarketingDirectoryHero,
 } from "@/components/marketing/MarketingDirectoryHero";
 import {
   LANDING_HERO_COPY,
@@ -44,7 +45,7 @@ function UseLink({
       label={label}
       location={location}
       page="/"
-      className="mt-4 inline-flex items-center text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+      className="mt-4 inline-flex items-center text-sm font-medium text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
     >
       {label}
       <ArrowRight className="ml-2" size={14} />
@@ -52,7 +53,7 @@ function UseLink({
   );
 }
 
-/** Architectural Grid hero: Swiss typographic lead + Greco-futuristic plate + framed Work canvas diagram. */
+/** Platform block as a directory hero; Work canvas is a separate section below. */
 export function LandingHeroEditorial({
   location = "landing_layers",
 }: {
@@ -62,115 +63,106 @@ export function LandingHeroEditorial({
   const primaryProduct = LANDING_USES[0];
 
   return (
-    <section
-      className={`${MARKETING_SHELL} pt-6 pb-8 sm:pt-10 sm:pb-12`}
-      data-home-hero
-      data-home-hero-editorial
-    >
-      <div className="arch-plate overflow-hidden" data-home-layers>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#bad2f5]/14 bg-[#0b1424] px-5 py-2.5 sm:px-8">
-          <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#eef2f8]">
-            <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
-            00 · {copy.eyebrow}
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
-            UNCERTAIN SYSTEMS · OPEN-STACK VERIFICATION
-          </span>
-        </div>
+    <>
+      <MarketingDirectoryHero
+        data-home-hero
+        data-home-hero-editorial
+        eyebrows={[copy.eyebrow]}
+        title={copy.h1}
+        directoryEyebrow={primaryProduct.eyebrow}
+        directoryTitle={primaryProduct.name}
+        directoryLead={primaryProduct.dek}
+        links={LANDING_USES.map((product) => ({
+          href: product.href,
+          label: product.cta,
+          hint: product.eyebrow,
+        }))}
+        marker="home-platform"
+        plate={{
+          src: LANDING_ARCHITECTURAL_PLATE,
+          alt: "Sunlit classical marble colonnade with inlaid geometric stone floor and Mediterranean pines",
+        }}
+        actions={
+          <>
+            <TrackedCtaLink
+              href={primaryProduct.href}
+              label={primaryProduct.cta}
+              location={location}
+              page="/"
+              className={MARKETING_HERO_PRIMARY_CTA_CLASS}
+            >
+              {primaryProduct.cta}
+              <ArrowRight size={15} />
+            </TrackedCtaLink>
+            <Link href={PLATFORM_OUTCOMES.moreHref} className={MARKETING_HERO_SECONDARY_CTA_CLASS}>
+              {PLATFORM_OUTCOMES.moreCta}
+            </Link>
+          </>
+        }
+      >
+        <p>{copy.p1}</p>
+        <p>{copy.p2}</p>
+      </MarketingDirectoryHero>
 
-        <div className="grid lg:grid-cols-12">
-          <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:p-10">
-            <div>
-              <h1 className="max-w-2xl text-[1.85rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#eef2f8] sm:text-5xl lg:text-[3.5rem]">
-                {copy.h1}
-              </h1>
-              <div className="mt-6 max-w-2xl space-y-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-[17px]">
-                <p>{copy.p1}</p>
-                <p>{copy.p2}</p>
+      <section
+        className={`${MARKETING_SHELL} pt-10 pb-4 sm:pt-14 sm:pb-6`}
+        data-home-work-canvas
+        aria-labelledby="home-work-canvas-heading"
+      >
+        <div className="arch-plate overflow-hidden" data-home-layers>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e8eaee]/10 bg-[#12151b] px-5 py-2.5 sm:px-8">
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#e8eaee]">
+              <span className="h-1.5 w-1.5 bg-[#7fa6d6]" aria-hidden />
+              WORK CANVAS
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a838f]">
+              ANNOTATED PROCESS TRACE
+            </span>
+          </div>
+
+          <div className="grid lg:grid-cols-12">
+            <div className="min-w-0 bg-[#0a0c10] lg:col-span-8">
+              <h2 id="home-work-canvas-heading" className="sr-only">
+                Work canvas
+              </h2>
+              <div className="relative aspect-video w-full bg-[#0a0c10]">
+                <Image
+                  src={LANDING_HERO_STILL}
+                  alt={LANDING_HERO_STILL_ALT}
+                  fill
+                  unoptimized
+                  className="object-contain object-center"
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  priority
+                />
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <TrackedCtaLink
-                href={primaryProduct.href}
-                label={primaryProduct.cta}
-                location={location}
-                page="/"
-                className={MARKETING_HERO_PRIMARY_CTA_CLASS}
-              >
-                {primaryProduct.cta}
-                <ArrowRight size={15} />
-              </TrackedCtaLink>
-              <Link href={PLATFORM_OUTCOMES.moreHref} className={MARKETING_HERO_SECONDARY_CTA_CLASS}>
-                {PLATFORM_OUTCOMES.moreCta}
-              </Link>
-            </div>
-          </div>
-
-          <div className="min-w-0 border-t border-[#bad2f5]/14 bg-[#070d18]/70 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l">
-            <ArchitecturalPlate
-              src={LANDING_ARCHITECTURAL_PLATE}
-              alt="Sunlit classical marble colonnade with inlaid geometric stone floor and Mediterranean pines"
-              aspectClass="aspect-[4/3]"
-              priority
-              sizes="(max-width: 1024px) 100vw, 40vw"
-            />
+            <ol className="grid border-t border-[#e8eaee]/10 bg-[#12151b] md:grid-cols-1 lg:col-span-4 lg:border-t-0 lg:border-l">
+              {LANDING_USES.map((product, index) => (
+                <li key={product.href} className="flex flex-col justify-center p-6 sm:p-8">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
+                    {String(index + 1).padStart(2, "0")} · {product.eyebrow}
+                  </p>
+                  <h3 className="mt-2.5 text-2xl font-medium tracking-[-0.025em] text-[#e8eaee]">
+                    {product.name}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-[1.65] text-[#9aa3b0]">{product.dek}</p>
+                  <UseLink href={product.href} label={product.cta} location={location} />
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-
-        <div className="grid border-t border-[#bad2f5]/14 lg:grid-cols-12">
-          <div className="min-w-0 bg-[#081123] lg:col-span-8">
-            <div className="flex items-center justify-between border-b border-[#bad2f5]/14 px-5 py-2.5">
-              <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#eef2f8]">
-                <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
-                WORK CANVAS
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
-                ANNOTATED PROCESS TRACE
-              </span>
-            </div>
-            <div className="relative aspect-video w-full">
-              <Image
-                src={LANDING_HERO_STILL}
-                alt={LANDING_HERO_STILL_ALT}
-                fill
-                unoptimized
-                className="object-cover object-center"
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                priority
-              />
-            </div>
-          </div>
-
-          <ol className="grid border-t border-[#bad2f5]/14 bg-[#0b1424] md:grid-cols-1 lg:col-span-4 lg:border-t-0 lg:border-l">
-            {LANDING_USES.map((product, index) => (
-              <li
-                key={product.href}
-                className="flex flex-col justify-center p-6 sm:p-8"
-              >
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
-                  {String(index + 1).padStart(2, "0")} · {product.eyebrow}
-                </p>
-                <h2 className="mt-2.5 text-2xl font-medium tracking-[-0.025em] text-[#eef2f8]">
-                  {product.name}
-                </h2>
-                <p className="mt-3 text-[15px] leading-[1.65] text-[#a9b7cc]">
-                  {product.dek}
-                </p>
-                <UseLink href={product.href} label={product.cta} location={location} />
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
 export function LandingCoreSection() {
   return (
     <section
-      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-16`}
+      className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-12 sm:py-16`}
       data-home-core
     >
       <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
@@ -178,7 +170,7 @@ export function LandingCoreSection() {
           <ArchitecturalPlate
             src={PLATFORM_CORE.imageSrc}
             alt={PLATFORM_CORE.imageAlt}
-            aspectClass="aspect-[16/10]"
+            aspectClass="aspect-video"
             fit="contain"
             darkMat
             caption={PLATFORM_CORE.visualCaption}
@@ -193,16 +185,16 @@ export function LandingCoreSection() {
             title={PLATFORM_CORE.title}
             mark={false}
           />
-          <p className="mt-5 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+          <p className="mt-5 text-[15px] leading-[1.68] text-[#9aa3b0] sm:text-base">
             {PLATFORM_CORE.p1}
           </p>
-          <p className="mt-3.5 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+          <p className="mt-3.5 text-[15px] leading-[1.68] text-[#9aa3b0] sm:text-base">
             {PLATFORM_CORE.p2}
           </p>
-          <div className="mt-6 border-t border-[#bad2f5]/14 pt-5">
+          <div className="mt-6 border-t border-[#e8eaee]/10 pt-5">
             <Link
               href={PLATFORM_CORE.scienceHref}
-              className="inline-flex items-center text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+              className="inline-flex items-center text-sm font-medium text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
             >
               {PLATFORM_CORE.scienceLabel}
               <ArrowRight className="ml-2" size={14} />
@@ -217,7 +209,7 @@ export function LandingCoreSection() {
 export function LandingOutcomesSection() {
   return (
     <section
-      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-16`}
+      className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-12 sm:py-16`}
       data-home-outcomes
     >
       <div className="grid gap-8 lg:grid-cols-12">
@@ -228,7 +220,7 @@ export function LandingOutcomesSection() {
             title={PLATFORM_OUTCOMES.title}
             mark={false}
           />
-          <p className="mt-4 text-[15px] leading-[1.65] text-[#a9b7cc]">
+          <p className="mt-4 text-[15px] leading-[1.65] text-[#9aa3b0]">
             {PLATFORM_OUTCOMES.lead}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row" data-home-cta>
@@ -249,22 +241,22 @@ export function LandingOutcomesSection() {
         </div>
 
         <div className="lg:col-span-8">
-          <ul className="arch-plate grid divide-y divide-[#bad2f5]/14 xl:grid-cols-3 xl:divide-x xl:divide-y-0">
+          <ul className="arch-plate grid divide-y divide-[#e8eaee]/10 xl:grid-cols-3 xl:divide-x xl:divide-y-0">
             {PLATFORM_OUTCOMES.items.map((item, idx) => (
               <li key={item.name} className="flex min-w-0 flex-col justify-between p-6 sm:p-7">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
                     02.{idx + 1} · {item.eyebrow}
                   </p>
-                  <h3 className="mt-3 text-xl font-medium leading-snug tracking-[-0.02em] text-[#eef2f8]">
+                  <h3 className="mt-3 text-xl font-medium leading-snug tracking-[-0.02em] text-[#e8eaee]">
                     {item.name}
                   </h3>
-                  <p className="mt-3 text-sm leading-[1.65] text-[#a9b7cc]">{item.body}</p>
+                  <p className="mt-3 text-sm leading-[1.65] text-[#9aa3b0]">{item.body}</p>
                 </div>
                 {item.href && item.hrefLabel ? (
                   <Link
                     href={item.href}
-                    className="mt-6 inline-flex items-center text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+                    className="mt-6 inline-flex items-center text-sm font-medium text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
                   >
                     {item.hrefLabel}
                     <ArrowRight className="ml-2" size={14} />
@@ -282,7 +274,7 @@ export function LandingOutcomesSection() {
 export function LandingProofSection() {
   return (
     <section
-      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 pb-16 sm:py-16 sm:pb-20`}
+      className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-12 pb-16 sm:py-16 sm:pb-20`}
       data-home-proof
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -294,7 +286,7 @@ export function LandingProofSection() {
         />
         <Link
           href={RESEARCH_PARTNERS_PATH}
-          className="inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+          className="inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
         >
           All research partners
           <ArrowRight className="ml-2" size={13} />
@@ -307,7 +299,7 @@ export function LandingProofSection() {
             key={item.name}
             className="arch-plate flex min-h-[7rem] min-w-0 flex-row overflow-hidden"
           >
-            <div className="relative w-28 shrink-0 self-stretch border-r border-[#bad2f5]/14 bg-[#0e192b] sm:w-36">
+            <div className="relative w-28 shrink-0 self-stretch border-r border-[#e8eaee]/10 bg-[#16191f] sm:w-36">
               <div className="absolute inset-4 sm:inset-5">
                 <Image
                   src={item.image}
@@ -319,20 +311,20 @@ export function LandingProofSection() {
               </div>
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-center px-5 py-4 sm:px-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e91ac]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7a838f]">
                 03.{idx + 1} · {item.eyebrow}
               </p>
-              <h3 className="mt-1.5 text-base font-medium tracking-[-0.015em] text-[#eef2f8] sm:text-lg">
+              <h3 className="mt-1.5 text-base font-medium tracking-[-0.015em] text-[#e8eaee] sm:text-lg">
                 {item.name}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#a9b7cc]">{item.body}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#9aa3b0]">{item.body}</p>
               {item.href && item.hrefLabel ? (
                 <a
                   href={item.href}
                   {...(item.href.startsWith("http")
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
-                  className="mt-2.5 inline-flex items-center font-mono text-xs text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+                  className="mt-2.5 inline-flex items-center font-mono text-xs text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
                 >
                   {item.hrefLabel}
                 </a>

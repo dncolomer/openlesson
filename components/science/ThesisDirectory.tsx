@@ -17,35 +17,35 @@ export function ThesisDirectory({
     <nav
       data-thesis-directory={marker}
       aria-label="Thesis"
-      className={`grid ${tone === "index" ? "gap-0 border-t border-[#bad2f5]/14" : "gap-3"} ${columns}`}
+      className={`grid ${tone === "index" ? "gap-0 border-t border-[#e8eaee]/10" : "gap-3"} ${columns}`}
     >
       {links.map((link, idx) => {
         const inner = (
           <>
             <span className="flex items-start gap-3">
-              <span className="mt-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-[#5eb1ff]">
+              <span className="mt-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-[#7fa6d6]">
                 {String(idx + 1).padStart(2, "0")}
               </span>
               <span>
-                <span className="block text-sm font-medium text-[#eef2f8] transition group-hover:text-[#5eb1ff] sm:text-[15px]">
+                <span className="block text-sm font-medium text-[#e8eaee] transition group-hover:text-[#9bbbe2] sm:text-[15px]">
                   {link.label}
                 </span>
-                <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
+                <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#7a838f]">
                   {link.hint}
                 </span>
               </span>
             </span>
             <ArrowRight
               size={14}
-              className="mt-1 shrink-0 text-[#7e91ac] transition group-hover:translate-x-0.5 group-hover:text-[#5eb1ff]"
+              className="mt-1 shrink-0 text-[#7a838f] transition group-hover:translate-x-0.5 group-hover:text-[#9bbbe2]"
               aria-hidden
             />
           </>
         );
         const className =
           tone === "index"
-            ? "group flex items-start justify-between gap-3 border-b border-[#bad2f5]/14 py-3 transition hover:border-[#5eb1ff]/50"
-            : "arch-plate group flex items-start justify-between gap-3 p-4 transition hover:border-[#5eb1ff]/60 sm:p-5";
+            ? "group flex items-start justify-between gap-3 border-b border-[#e8eaee]/10 py-3 transition hover:border-[#9bbbe2]/50"
+            : "arch-plate group flex items-start justify-between gap-3 p-4 transition hover:border-[#9bbbe2]/60 sm:p-5";
         // Same-page hashes: native anchors jump. Next Link often no-ops.
         if (link.href.startsWith("#")) {
           return (

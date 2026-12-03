@@ -20,11 +20,6 @@ import {
   HARNESS_THESIS_LINKS,
   HARNESS_PRICING_THESIS_LINKS,
 } from "@/lib/science/hub";
-import {
-  SCIENCE_LEARNING_MODEL_CONCEPT_BLURBS,
-  SCIENCE_LEARNING_MODEL_COPY,
-  getScienceLearningModelFullText,
-} from "@/lib/science/learning-model-copy";
 
 const ROOT = join(__dirname, "../..");
 
@@ -70,9 +65,6 @@ describe("FEP public vocabulary", () => {
 
   it("assembled explainer copy has no banned metaphors", () => {
     const blobs = [
-      getScienceLearningModelFullText(),
-      ...Object.values(SCIENCE_LEARNING_MODEL_COPY),
-      ...Object.values(SCIENCE_LEARNING_MODEL_CONCEPT_BLURBS),
       ...LEARNING_MODEL_OBJECTS.map((row) => `${row.name} ${row.meaning}`),
       ...Object.values(LEARNING_MODEL_SIZE_COPY).map((row) => `${row.title} ${row.body}`),
       SCIENCE_HUB_COPY.directoryLead,

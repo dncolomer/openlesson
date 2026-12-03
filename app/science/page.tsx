@@ -11,6 +11,7 @@ import {
   MARKETING_HERO_PRIMARY_CTA_CLASS,
   MarketingDirectoryHero,
 } from "@/components/marketing/MarketingDirectoryHero";
+import { UncertaintyModelInspect } from "@/components/science/UncertaintyModelInspect";
 import { SCIENCE_FEP_COPY } from "@/lib/science/free-energy-principle-copy";
 import { SCIENCE_LEARNING_MODEL_PATH } from "@/lib/science/learning-model-copy";
 import {
@@ -176,15 +177,7 @@ export default function SciencePage() {
         >
           <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-7" data-uncertainty-model-figure="">
-              <ArchitecturalPlate
-                label={`02 · ${SCIENCE_HUB_COPY.unsysEyebrow}`}
-                src={SCIENCE_HUB_COPY.unsysImageSrc}
-                alt={SCIENCE_HUB_COPY.unsysImageAlt}
-                aspectClass="aspect-video"
-                darkMat
-                unoptimized
-                sizes="(max-width: 1024px) 100vw, 60vw"
-              />
+              <UncertaintyModelInspect />
             </div>
             <div className="flex min-h-0 flex-col lg:col-span-5">
               <div className="arch-plate flex h-full flex-col justify-center p-6 sm:p-8">

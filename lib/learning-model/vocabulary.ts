@@ -27,6 +27,7 @@ export const FEP_PUBLIC_SURFACE_FILES = [
   "lib/learning-model/action-catalog.ts",
   "lib/science/learning-model-copy.ts",
   "lib/science/hub.ts",
+  "lib/science/uncertainty-model-example.ts",
   "app/science/learning-model/page.tsx",
   "components/science/LearningModelScene.tsx",
   "components/science/LearningModelPipelines.tsx",

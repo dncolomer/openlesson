@@ -33,9 +33,8 @@ describe("live landing hero", () => {
     expect(heroes).not.toContain("LandingHeroTriptych");
     expect(heroes).not.toContain("LandingHeroStrip");
     expect(heroes).not.toContain("LandingRegionImageVariants");
-    expect(heroes).toContain("<PublicConsoleWash />");
-    expect(heroes).toContain("PublicPageField");
-    expect(heroes).toContain("PUBLIC_FIELD_STILLS");
+    expect(heroes).toContain("ArchitecturalPlate");
+    expect(heroes).toContain("LANDING_ARCHITECTURAL_PLATE");
     expect(heroes).not.toContain("AccelerandoRun");
     expect(sitemap).not.toContain("/marketing/lp-variants");
     expect(nextConfig).not.toContain('source: "/marketing/lp-variants"');
@@ -62,7 +61,6 @@ describe("live landing hero", () => {
     expect(heroes).toContain("data-home-hero-editorial");
     expect(heroes).not.toContain("data-home-hero-strip");
     expect(heroes).not.toContain("data-region-image-variants");
-    expect(heroes).not.toContain("bg-white px-5 py-3 text-sm font-medium text-black");
     expect(PLATFORM_CORE.imageSrc).toBe("/regions1.png");
     expect(existsSync(join(ROOT, "public/regions1.png"))).toBe(true);
     expect(LANDING_HERO_STILL).toBe("/lp-boxes/hero3.jpg");
@@ -70,10 +68,6 @@ describe("live landing hero", () => {
     expect(heroes).toContain("LANDING_HERO_STILL");
     expect(heroes).toContain("aspect-video");
     expect(heroes).toContain("object-cover");
-    expect(heroes).toContain("bg-gradient-to-t from-black");
-    expect(heroes).toContain("hidden");
-    expect(heroes).toContain("md:block");
-    expect(heroes).toContain("md:absolute md:inset-0");
     expect(heroes).not.toContain("brightness-[1.18]");
 
     const copy = landingHeroCopyText();
@@ -82,5 +76,8 @@ describe("live landing hero", () => {
     expect(copy).toMatch(/The Protocol Challenge/);
     expect(copy).not.toMatch(/\u2014/);
     expect(copy).not.toMatch(/hard-domain learning experiences/i);
+    expect(copy).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
+    expect(copy).not.toMatch(/full privacy/i);
+    expect(copy).not.toMatch(/openlesson/i);
   });
 });

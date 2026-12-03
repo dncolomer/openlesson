@@ -221,7 +221,7 @@ describe("Unsys standard share (LP-derived)", () => {
     expect(lp).not.toContain("Beyond benchmarks for AI.");
     expect(lp).not.toContain("Beyond tests for humans.");
     expect(lp).not.toContain("VERIFICATION . OPTIMIZATION . AUGMENTATION");
-    expect(lp).toContain("PUBLIC_FIELD_STILLS");
+    expect(lp).toContain("LANDING_ARCHITECTURAL_PLATE");
     expect(
       fs.readFileSync(path.join(REPO_ROOT, "components/ui/console-frame.tsx"), "utf8"),
     ).toContain(UNSYS_STANDARD_SHARE_AESTHETIC);

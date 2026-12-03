@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { ExternalLink, Play, X } from "lucide-react";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import {
@@ -13,10 +14,12 @@ const LINK_CLASS =
 
 export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
   const titleId = useId();
   const openItem = items.find((item) => item.id === openId) ?? null;
 
   useEffect(() => {
+    setMounted(true);
     const applyHash = () => {
       const id = window.location.hash.replace(/^#/, "");
       setOpenId(items.some((item) => item.id === id) ? id : null);
@@ -121,9 +124,10 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
         </div>
       </div>
 
-      {openItem ? (
+      {mounted && openItem
+        ? createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/80 p-4 sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
@@ -207,8 +211,10 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
               </div>
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

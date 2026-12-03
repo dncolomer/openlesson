@@ -12,8 +12,6 @@ import {
   ASSESSMENT_DECK_VIDEO_HREF,
   ASSESSMENT_DECK_VIDEO_ID,
   LEARNER_SIMULATION_HREF,
-  UNIVERSITY_PITCH_DECK_HREF,
-  UNIVERSITY_PITCH_DECK_LABEL,
   USE_CASES,
   USE_CASES_COPY,
   USE_CASES_DIRECTORY,
@@ -117,28 +115,22 @@ describe("use cases page", () => {
     expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
   });
 
-  it("links the university pitch deck PDF from the university use case only", () => {
+  it("does not surface a university deck or key slides link on the use cases gallery", () => {
     const university = USE_CASES.find((item) => item.id === "university-education");
-    expect(university?.deckHref).toBe(UNIVERSITY_PITCH_DECK_HREF);
-    expect(university?.deckLabel).toBe(UNIVERSITY_PITCH_DECK_LABEL);
-    expect(UNIVERSITY_PITCH_DECK_HREF).toBe("/docs/university-pitch-deck.pdf");
-    expect(UNIVERSITY_PITCH_DECK_LABEL).toBe("see the university deck (PDF)");
-    expect(existsSync(join(ROOT, "public/docs/university-pitch-deck.pdf"))).toBe(true);
-    expect(existsSync(join(ROOT, "public/docs/university-demo-key-slides.pdf"))).toBe(false);
-    expect(USE_CASES.filter((item) => item.deckHref).map((item) => item.id)).toEqual([
-      "university-education",
-    ]);
+    expect(university).not.toHaveProperty("deckHref");
+    expect(university).not.toHaveProperty("deckLabel");
+    expect(USE_CASES.filter((item) => "deckHref" in item || "deckLabel" in item)).toEqual([]);
 
     const gallery = read("components/marketing/UseCasesGallery.tsx");
-    expect(gallery).toContain("item.deckHref");
-    expect(gallery).toContain("item.deckLabel");
+    expect(gallery).not.toContain("item.deckHref");
+    expect(gallery).not.toContain("item.deckLabel");
     expect(gallery).not.toContain("item.slidesHref");
     expect(gallery).not.toContain("watch the walkthrough");
-    expect(gallery).toContain('target="_blank"');
     const copy = getUseCasesCopyText();
-    expect(copy).toContain(UNIVERSITY_PITCH_DECK_LABEL);
+    expect(copy).not.toContain("see the university deck (PDF)");
     expect(copy).not.toContain("see the key slides (PDF)");
     expect(copy).not.toContain("watch the walkthrough (video)");
+    expect(existsSync(join(ROOT, "public/docs/university-demo-key-slides.pdf"))).toBe(false);
   });
 
   it("adds an LMS and private academy card for The Assessment Deck without changing existing demos", () => {

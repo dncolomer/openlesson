@@ -33,7 +33,6 @@ import { MAIN_NAV_PRODUCT_LINKS } from "@/lib/marketing/nav";
 import { USE_CASES_COPY } from "@/lib/marketing/use-cases";
 import { UNIFIED_PRICING_COPY } from "@/lib/pricing/unified-copy";
 import { WORKSPACE_ONTOLOGY, WORKSPACE_ONTOLOGY_COMPACT } from "@/lib/prompt-kernel/ontology";
-import { SCIENCE_LEARNING_MODEL_COPY } from "@/lib/science/learning-model-copy";
 import { unifiedSessionInsertPayload } from "@/lib/unified-sessions";
 import { presentDashboardRecentFlow } from "@/lib/dashboard-home";
 
@@ -183,8 +182,7 @@ describe("knowledge verification protocols only", () => {
     expect(WORKSPACE_ONTOLOGY).not.toContain("Solve, Calibration, and Verification flows");
     expect(WORKSPACE_ONTOLOGY).not.toContain("Insights form when Infer crafts");
     expect(WORKSPACE_ONTOLOGY_COMPACT).not.toContain("Solve, Calibration");
-    expect(SCIENCE_LEARNING_MODEL_COPY.pipelinesTitle).toBe("Learn and Verify");
-    expect(SCIENCE_LEARNING_MODEL_COPY.pipelinesTitle).not.toContain("Calibrate");
+    expect(read("lib/science/hub.ts")).not.toContain("Calibrate");
     const docs = read("docs/core-data-model.md");
     expect(docs).toContain("Embeddable Knowledge Verification Protocols");
     expect(docs).not.toContain("two product flows");

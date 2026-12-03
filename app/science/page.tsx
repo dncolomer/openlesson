@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
   ArchitecturalPlate,
@@ -13,7 +12,6 @@ import {
 } from "@/components/marketing/MarketingDirectoryHero";
 import { UncertaintyModelInspect } from "@/components/science/UncertaintyModelInspect";
 import { SCIENCE_FEP_COPY } from "@/lib/science/free-energy-principle-copy";
-import { SCIENCE_LEARNING_MODEL_PATH } from "@/lib/science/learning-model-copy";
 import {
   SCIENCE_HUB_COPY,
   SCIENCE_HUB_DIRECTORY,
@@ -205,14 +203,6 @@ export default function SciencePage() {
                 <p className="mt-3 text-sm leading-relaxed text-[#7a838f]">
                   {SCIENCE_HUB_COPY.unsysP3}
                 </p>
-                <Link
-                  href={SCIENCE_LEARNING_MODEL_PATH}
-                  data-science-learning-model-link
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
-                >
-                  {SCIENCE_HUB_COPY.unsysExplore}
-                  <ArrowRight size={14} />
-                </Link>
               </div>
             </div>
           </div>

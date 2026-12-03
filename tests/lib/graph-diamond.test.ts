@@ -44,13 +44,8 @@ describe("graph diamond marks", () => {
     });
   });
 
-  it("draws SVG diamonds on the science explorer and Unsys seed graph", () => {
-    const scene = read("components/science/LearningModelScene.tsx");
+  it("draws SVG diamonds on the Unsys seed graph", () => {
     const graph = read("components/ProtocolUnsysSeedGraph.tsx");
-    expect(scene).toContain("graphDiamondEdge");
-    expect(scene).toContain("graphDiamondPointsAttr");
-    expect(scene).toContain("data-explorer-diamond");
-    expect(scene).not.toContain("rotate-45");
     expect(graph).toContain("graphDiamondEdge");
     expect(graph).toContain("data-author-unsys-diamond");
     expect(graph).not.toContain("rotate-45");

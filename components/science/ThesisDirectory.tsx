@@ -54,6 +54,20 @@ export function ThesisDirectory({
             </a>
           );
         }
+        // External event sites must leave the Uncertain Systems frame.
+        if (link.href.startsWith("http://") || link.href.startsWith("https://")) {
+          return (
+            <a
+              key={`${link.href}-${link.label}`}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={className}
+            >
+              {inner}
+            </a>
+          );
+        }
         return (
           <Link key={`${link.href}-${link.label}`} href={link.href} className={className}>
             {inner}

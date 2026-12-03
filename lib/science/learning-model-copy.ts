@@ -35,7 +35,7 @@ export const SCIENCE_LEARNING_MODEL_COPY = {
     "Karl Friston’s Free Energy Principle says living systems keep a generative model of the world, then act to reduce uncertainty about its hidden states. A mismatch between the observation a hidden state would generate and what the learner produces is a surprise. We use those Concepts inside knowledge verification protocols. We do not compute variational free energy, and we do not claim the full formal theory.",
   howTitle: "What the system does",
   how:
-    "Before a session starts we freeze a generative model of the concept. Related hidden states share a state factor. Each hidden state carries an observation: what we would expect while focusing on it. An action is travel along a priced edge from the current hidden state to another, with a cost: its expected-free-energy price. A policy is a sequence of those hidden states, or the cheapest outgoing edge. Taps, speech, and canvas work are projected onto a policy. Learn shows those costs so the policy can steer the next exploration. Verify hides them and scores distance from the cheapest policy. Understanding still happens in the work, not in the policy.",
+    "Before a session starts we freeze a generative model of the concept. Related hidden states share a state factor. Each hidden state carries an observation: what we would expect while focusing on it. An action is travel along a priced edge from the current hidden state to another, with a cost: its expected-free-energy price. A policy is a sequence of those hidden states, or the cheapest outgoing edge. Taps, speech, and canvas work are projected onto a policy. Learn shows those costs so the policy can steer the next exploration. Verify hides them and measures distance from the cheapest policy. Understanding still happens in the work, not in the policy.",
   conceptsTitle: "The six Concepts",
   modesTitle: "Learn and Verify, one generative model",
   projectionTitle: "Projection",
@@ -47,12 +47,12 @@ export const SCIENCE_LEARNING_MODEL_COPY = {
   learn:
     "The user talks, writes, and draws. Live inference projects that work onto hidden-state travel on priced edges. The cheapest outgoing edge is the preferred next policy, and those costs stay visible so the policy can steer learning.",
   verify:
-    "The same projection, on a clock, for someone whose knowledge we are verifying. Edge costs stay hidden. Each projected step is compared with the cheapest priced edge on that hidden state. Distance is the average of how much more those steps cost. Distance 0 means every step followed the cheapest policy. The score is stored with the identity they claimed.",
+    "The same projection, on a clock, for someone whose knowledge we are verifying. Edge costs stay hidden. Each projected step is compared with the cheapest priced edge on that hidden state. Distance is the average of how much more those steps cost. Distance 0 means every step followed the cheapest policy. The distance is stored with the identity they claimed.",
   caveat:
     "The Free Energy Principle is an influence on our uncertainty model. We do not claim that Uncertain Systems is Friston’s full formal theory, and we do not claim completed FEP empirical results.",
   explorerTitle: "A small generative model",
   explorerLead:
-    "Integrals is a frozen generative model of the concept the user is trying to learn or verify. Three state factors structure it: Meaning, Technique, and Setup. A hidden state can open several finer hidden states at the same depth. Each hidden state carries an observation: what we would expect while focusing on it. Travel from a hidden state is a priced edge: the expected-free-energy cost of going to the next hidden state. Costs change with the hidden state you are on. Switch the explorer between Learn and Verify. In Learn the costs stay visible and the cheapest edge is marked as the policy, so the policy can steer. In Verify the costs stay hidden; each step is scored as distance from that cheapest policy. Click or drag a hidden state, then take an edge.",
+    "Integrals is a frozen generative model of the concept the user is trying to learn or verify. Three state factors structure it: Meaning, Technique, and Setup. A hidden state can open several finer hidden states at the same depth. Each hidden state carries an observation: what we would expect while focusing on it. Travel from a hidden state is a priced edge: the expected-free-energy cost of going to the next hidden state. Costs change with the hidden state you are on. Switch the explorer between Learn and Verify. In Learn the costs stay visible and the cheapest edge is marked as the policy, so the policy can steer. In Verify the costs stay hidden; each step is measured as distance from that cheapest policy. Click or drag a hidden state, then take an edge.",
   explorerOpening:
     "You are on Integrals, the frozen generative model. Click or drag a hidden state, then take a priced edge.",
   explorerDragHint: "Drag a hidden state. It returns.",
@@ -80,7 +80,7 @@ export const SCIENCE_LEARNING_MODEL_CONCEPT_BLURBS: Record<string, string> = {
   action:
     "An action represents travel from the current hidden state to another along a priced edge, and how that travel changes what we can learn about the concept. Each edge carries a cost: its expected-free-energy price. The system shows those costs while learning so the cheapest policy can steer, and records the same costs as distance while verifying.",
   policy:
-    "A policy represents a sequence of hidden states through the generative model, or the cheapest outgoing edge from the current hidden state. The system uses that cheapest policy as the learning compass. Learning shows the cheapest edge; verification scores distance from it.",
+    "A policy represents a sequence of hidden states through the generative model, or the cheapest outgoing edge from the current hidden state. The system uses that cheapest policy as the learning compass. Learning shows the cheapest edge; verification measures distance from it.",
 };
 
 export const SCIENCE_LEARNING_MODEL_MODES = [

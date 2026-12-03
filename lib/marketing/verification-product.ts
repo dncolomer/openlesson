@@ -11,7 +11,7 @@ export const VERIFICATION_PRODUCT_COPY = {
   eyebrow: "EMBEDDABLE KNOWLEDGE VERIFICATION PROTOCOLS",
   title: "Assess understanding through The Protocol Challenge.",
   lead: "Look beyond the final answer. Embeddable Knowledge Verification Protocols examine how someone explores a demanding problem, tests assumptions, and develops their reasoning.",
-  body: "An Embeddable Knowledge Verification Protocol uses a supported session around a knowledge region and The Protocol Challenge you define. The useful record is the work itself: exploration, checks, and reasoning, together with the result. Interpretation depends on the conditions you stated and the work observed. One session is evidence for a decision, not definitive proof that someone holds a skill.",
+  body: "An Embeddable Knowledge Verification Protocol runs a structured session around a knowledge region and The Protocol Challenge you define. The record is the work itself: exploration, checks, and reasoning alongside the result. Interpretation stays grounded in the conditions you set and the work observed. One session provides clear evidence for a decision, not a final verdict on a person.",
   pricingCta: "See pricing",
   pricingHref: HARNESS_PRICING_PATH,
   discoveryCta: DISCOVERY_CTA_LABEL,
@@ -21,8 +21,8 @@ export const VERIFICATION_PRODUCT_COPY = {
 export const VERIFICATION_PLATFORM_COPY = {
   eyebrow: "PLATFORM",
   title: "Relate work to a defined knowledge region.",
-  p1: "Define a knowledge region and The Protocol Challenge that represents the understanding you care about. Run an Embeddable Knowledge Verification Protocol against that target. The session stores canvas work from the timed problem. Workspace views can then show how that work sits relative to the region in the current model.",
-  p2: "Distance in this setting is a model-specific relationship to the reference domain. It is not an intelligence score, a certified skill measurement, or a validated predictor of job performance. Regions stay in the workspace that owns them. That is an access boundary, not a confidentiality guarantee.",
+  p1: "Define a knowledge region and The Protocol Challenge that reflects the understanding you care about. Run an Embeddable Knowledge Verification Protocol against that target. The session stores canvas work from the timed problem so workspace views can show how that work sits relative to the region in the current model.",
+  p2: "Distance in this setting is a model-relative relationship to the reference domain. It is not an intelligence rating, a formal certification, or a standalone predictor of job performance. Regions stay inside the workspace that owns them as an access boundary.",
   visualCaption: "Knowledge · Embeddings · Knowledge regions · Proof of Work",
   visualBody:
     "Illustrative projection of knowledge regions. Positions and distances describe a relationship in the model, grounded in recorded work.",
@@ -37,19 +37,19 @@ export const VERIFICATION_FLOW_COPY = {
   steps: [
     {
       title: "Set the target",
-      body: "Choose the knowledge region and The Protocol Challenge that should reveal the understanding you care about. Spell out the conditions of the session, including whether an AI tool is allowed. Those conditions live in the problem. The product does not enforce a tool policy.",
+      body: "Choose the knowledge region and The Protocol Challenge that reveal the understanding you care about. Spell out the conditions of the session, including whether an AI tool is permitted. Those conditions live in the problem itself.",
     },
     {
       title: "Run the session",
-      body: "The person works the question on the canvas before the clock ends. Speech, writing, and drawing are the supported ways to make that reasoning visible, matching the session that is actually running. Work is stored when the session ends.",
+      body: "The participant works the question on the canvas before the clock ends. Speech, writing, and drawing make that reasoning visible throughout the session. Work is stored when the session concludes.",
     },
     {
       title: "Examine the evidence",
-      body: "Review the stored work alongside the model-relative result. A correct answer is one part of that record. Use it to support a hiring or development conversation. Do not treat it as a total measure of the person.",
+      body: "Review the stored work alongside the model-relative result. A correct answer is only one part of that record. Use it to ground a hiring or development conversation rather than treating it as a total measure of the person.",
     },
   ],
   aiNote:
-    "Assessment with an explicitly allowed AI tool is a relevant scenario: the work then includes how someone uses, questions, and revises model suggestions. The platform records the work under the conditions you stated. It does not police those conditions.",
+    "Assessment with an explicitly allowed AI tool is a first-class scenario: the work trace captures how someone uses, questions, and revises model suggestions under the conditions you stated.",
 } as const;
 
 export const VERIFICATION_APPROACH_COPY = {
@@ -77,7 +77,7 @@ export const VERIFICATION_APPROACH_COPY = {
 export const VERIFICATION_SCALE_COPY = {
   eyebrow: "VERIFICATION AT SCALE",
   title: "Verify and rank knowledge against your own knowledge regions at scale.",
-  p1: "The same measurement stack can run Embeddable Knowledge Verification Protocols for many people against the same knowledge regions, without placing proprietary skills and specs into a public repository.",
+  p1: "The same measurement stack runs Embeddable Knowledge Verification Protocols for entire cohorts against your own knowledge regions, without placing proprietary rubrics and specifications into a public repository.",
   p2: "Hosted verification protocols run live, time-framed verification in parallel, without building your own session interface.",
   imageSrc: "/ranking_app.png",
   imageAlt: "Ranking by proximity to a knowledge region bar",

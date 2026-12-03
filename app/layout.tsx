@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND_LOGO_PATH } from "../lib/brand";
@@ -9,6 +10,27 @@ import {
   unsysRootHtmlMetadata,
 } from "@/lib/og/standard";
 import "./globals.css";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-arch-display",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-arch-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-arch-mono",
+  display: "swap",
+});
 
 const standardSocial = standardShareSocialMetadata({
   url: "https://uncertain.systems",
@@ -24,12 +46,12 @@ export const metadata: Metadata = {
     "knowledge verification",
     "knowledge mapping",
     "think aloud protocol",
-    "uncheatable knowledge verification",
+    "process-based knowledge verification",
     "genuine human cognition",
     "workplace knowledge verification",
     "immersive learning environment",
     "LMS integration API",
-    "skills gap analysis",
+    "knowledge gap analysis",
     "educational technology",
   ],
   metadataBase: new URL("https://uncertain.systems"),
@@ -89,9 +111,9 @@ const softwareSchema = {
   description: UNSYS_STANDARD_SHARE_DESCRIPTION,
   featureList: [
     "Workspaces",
-    "Proof-of-Work API — headless efficiency scoring",
+    "Proof-of-Work Embeddings API — process trace analysis",
     "Embeddable Knowledge Verification Protocols",
-    "Continuous scoring and gap analysis",
+    "Continuous verification and gap analysis",
     "Proof-of-Work API for LMS integration",
   ],
 };
@@ -102,7 +124,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${ibmPlexMono.variable}`}
+    >
       <head>
         <script
           type="application/ld+json"

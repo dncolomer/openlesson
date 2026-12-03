@@ -84,13 +84,13 @@ Content-Type: application/json
   privacy: {
     eyebrow: "PRIVACY",
     title: "Hosted API or on-prem deployment",
-    body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. For embeddings, either use our hosted API, where only the behavioral data the model needs is sent and it can be sent hashed for full privacy, or deploy the embeddings model on-prem too, so no data leaves your stack at all.",
+    body: "Uncertain Systems is open source and runs on your own stack with your own LLM and documents, so learner content stays with you. For embeddings, either use our hosted API, where only the behavioral trace data the model needs is sent and can be sent hashed, or deploy the embeddings model on-prem too, so no data leaves your stack at all.",
   },
 
   pricing: {
     eyebrow: "PRICING",
     title: "Institution plans and developer pay-as-you-go",
-    body: "Uncertain Systems is open source and free to run on your own stack. For institutions, our hosted Proof-of-Work Embeddings API is €0.50–1 per active learner per month on an annual commitment with a usage cap. On-prem deployment of the embeddings model is also available for institutions; talk to us for pricing. For developers, there is a free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts. Pay-as-you-go, request a key for current rates.",
+    body: "Uncertain Systems is open source and free to run on your own stack. For institutions, our hosted Proof-of-Work Embeddings API is €0.50–1 per active learner per month on an annual commitment with a usage cap. On-prem deployment of the embeddings model is also available for institutions; talk to us for pricing. For developers, start on the free tier for prototyping, then pay-as-you-go per 1,000 calls with volume discounts; request a key for current rates.",
     pricingCta: "View pricing",
     pricingHref: HARNESS_PRICING_PATH,
     contactCta: "Request an API key",

@@ -21,7 +21,7 @@ export const SCIENCE_FEP_COPY = {
   exploration:
     "We simulate the topic as a generative model of hidden states, and how someone would explore it (active inference, epistemic foraging). Your proof of work is projected onto it as you go: what you say, write, and draw. There is no content feed and no Q&A drill. It shows the next step that most reduces your uncertainty.",
   name:
-    "That is why the platform is named Uncertain Systems: knowledge building is reducing uncertainty about hidden structure, rather than accumulating test scores.",
+    "That is why the platform is named Uncertain Systems: knowledge building is reducing uncertainty about hidden structure, rather than accumulating test results.",
   caveat:
     "The Free Energy Principle is an influence on this point of view. We do not claim that Uncertain Systems is Friston's full formal theory, and we do not claim completed FEP empirical results. Our uncertainty model uses these Concepts for knowledge verification protocols. It does not compute variational free energy.",
 } as const;

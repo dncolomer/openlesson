@@ -19,8 +19,8 @@ export const PLATFORM_PHRASE = "From genuine work" as const;
 export const PLATFORM_HERO = {
   pill: "PROTOCOLS",
   h1: "Embeddable Knowledge Verification Protocols.",
-  p1: "Uncertain Systems builds Embeddable Knowledge Verification Protocols. Understanding is verified from genuine work traces, not quiz scores. People and agents leave a stored path as they work The Protocol Challenge; that path is the proof.",
-  p2: "Set those traces against a knowledge region you define. Use the result as evidence for hiring, development, or what to investigate next, not as a score of the whole person.",
+  p1: "Uncertain Systems builds Embeddable Knowledge Verification Protocols. Understanding is verified from genuine work traces, not final answers. People and agents leave a stored path as they work The Protocol Challenge; that path is the evidence.",
+  p2: "Set those traces against a knowledge region you define. Use the result as evidence for hiring, development, or what to investigate next, never as a single verdict on the whole person.",
 } as const;
 
 export const PLATFORM_PUBLIC_MAPS = {
@@ -45,8 +45,8 @@ export const PLATFORM_SPINE = {
     },
     {
       eyebrow: "03",
-      name: "Optional skill validation",
-      body: "Embeddable Knowledge Verification Protocols: proof from real work, not quiz scores.",
+      name: "Optional knowledge verification",
+      body: "Embeddable Knowledge Verification Protocols: evidence from real work, not final answers.",
     },
     {
       eyebrow: "04",
@@ -82,8 +82,8 @@ export const PLATFORM_LAYERS = {
 export const PLATFORM_CORE = {
   eyebrow: "KNOWLEDGE REGIONS",
   title: "A knowledge region is where similar ways of thinking cluster.",
-  p1: "Every piece of work done in the system, by people or by agents, is embedded into a custom knowledge embeddings space. Over time, that work forms clusters that group humans and agents who think and work through problems in similar ways within a knowledge area: these are knowledge regions. You can use a region as a target for an Embeddable Knowledge Verification Protocol, as a frame of reference for assessing a person's or an agent system's fit and knowledge, or as a way to spot gaps worth investigating next.",
-  p2: "Knowledge regions can grow organically with expert users or be built synthetically with expert agents. You can also build them privately, as an internal asset for your project, team, or company, without sharing confidential information like internal APIs, strategy documents, or product details.",
+  p1: "Every piece of work done in the system, by people or by agents, is placed into a knowledge embeddings space. Over time, that work forms clusters grouping humans and agents who reason through problems in similar ways within a domain: these are knowledge regions. Use a region as a target for an Embeddable Knowledge Verification Protocol, as a reference for assessing fit and depth, or to surface gaps worth investigating next.",
+  p2: "Knowledge regions grow organically with expert users or can be constructed synthetically with expert agents. Build them privately for your team or institution without exposing internal APIs, strategy documents, or proprietary material.",
   scienceHref: SCIENCE_HUB_PATH,
   scienceLabel: "Read the science",
   visualCaption: "Knowledge · Embeddings · Regions · Distance · Transitions",
@@ -249,7 +249,7 @@ export const PLATFORM_OUTCOMES = {
     {
       eyebrow: "TEAM INSIGHT",
       name: "Turn work into actionable insight",
-      body: "Skills and expertise don't fit on a leaderboard or a two-axis chart. See your team, or yourself, across many dimensions at once, set against the goals that matter to you.",
+      body: "Expertise does not fit on a leaderboard or a two-axis chart. See your team, or yourself, across many dimensions at once, set against the goals that matter to you.",
       href: `${USE_CASES_PATH}#team-insight`,
       hrefLabel: "Team insight",
     },
@@ -268,7 +268,7 @@ export const PLATFORM_PRODUCTS = {
     eyebrow: "WORK EVIDENCE",
     name: "Protocols",
     title: "Embeddable Knowledge Verification Protocols",
-    body: "Embeddable Knowledge Verification Protocols look at how someone explores a demanding problem, tests assumptions, and develops their reasoning, alongside the answer they reach. A session stores that work and can relate it to a knowledge region you define. The Protocol Challenge is the topic that run is scored against. The result is evidence for a hiring or development decision, not a score of the whole person.",
+    body: "Embeddable Knowledge Verification Protocols examine how someone explores a demanding problem, tests assumptions, and develops their reasoning alongside the answer they reach. Each session stores that work and relates it to a knowledge region you define. The Protocol Challenge is the problem that run is evaluated against. The result is evidence for a hiring or development decision, never a single verdict on the whole person.",
     href: KNOWLEDGE_VERIFICATION_PATH,
     cta: "Explore the Protocols",
     pricingHref: VERIFICATION_PRICING_PATH,

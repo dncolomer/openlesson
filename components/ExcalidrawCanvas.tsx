@@ -86,6 +86,7 @@ import { WorkCanvasLatexLayer } from "@/components/excalidraw-canvas/work-canvas
 import { IleLaserToolbarSlot } from "@/components/excalidraw-canvas/laser-toolbar-slot";
 import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import {
+  isDefaultSessionSidebarStyle,
   sessionCanvasExcalidrawChrome,
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
@@ -1055,6 +1056,7 @@ export function ExcalidrawCanvas({
         ref={canvasHostRef}
         className="relative min-h-0 flex-1"
         data-ile-excalidraw-host
+        data-session-default-theme={isDefaultSessionSidebarStyle(sidebarStyle) ? "true" : undefined}
         style={{ backgroundColor: sidebarStyle.canvas.background }}
       >
         {isLoaded && (

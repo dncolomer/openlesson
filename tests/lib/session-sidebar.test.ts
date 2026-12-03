@@ -172,6 +172,8 @@ describe("session sidebar mode configuration", () => {
       }),
     );
     expect(html).toContain("border-r border-white/30 bg-black");
+    expect(html).not.toContain('data-session-default-theme="true"');
+    expect(renderSidebar("ile", 65)).toContain('data-session-default-theme="true"');
     expect(html).toContain("background-color:#120800");
     expect(html).toContain("--session-sidebar-bg:#120800");
     expect(html).toContain("--session-sidebar-wash:url(https://cdn.example/sidebar.jpg)");

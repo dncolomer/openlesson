@@ -177,22 +177,20 @@ describe("console theme shells", () => {
     expect(html.indexOf("Kicker")).toBeLessThan(html.indexOf("Finished title"));
   });
 
-  it("renders the public marketing shell as a dark square frame", () => {
+  it("renders the public marketing shell as a warm charcoal Nocturne frame", () => {
     const publicHtml = renderToStaticMarkup(
       createElement(MarketingPageShell, null, createElement("h1", null, "Public title")),
     );
-    expect(publicHtml).toContain("border-white/40");
-    expect(publicHtml).toContain("bg-[#0e1c2c]");
+    expect(publicHtml).toContain("bg-[#111110]");
     expect(publicHtml).toContain("data-public-field");
     expect(publicHtml).toContain("Public title");
     expect(publicHtml).toContain("data-console-field");
-    expect(publicHtml).toContain("data-console-frame-label");
     expect(publicHtml).not.toMatch(/rounded-full/);
 
     const home = read("app/page.tsx");
     expect(read("components/marketing/landing-heroes.tsx")).toContain("<PublicConsoleWash />");
     expect(read("components/marketing/MarketingChrome.tsx")).toContain("<PublicConsoleWash />");
-    expect(home).toContain("border-white/40");
+    expect(home).toContain("bg-[#111110]");
     expect(home).not.toContain("rounded-full");
     expect(home).not.toContain("14,116,144");
   });
@@ -214,7 +212,7 @@ describe("console theme shells", () => {
     expect(events).not.toContain("ThermosynthesisPage");
     expect(read("app/community-events/ground-state/page.tsx")).toContain("ThermosynthesisPage");
     expect(read("components/marketing/MarketingChrome.tsx")).toContain("<PublicConsoleWash />");
-    expect(read("components/marketing/MarketingChrome.tsx")).toContain("border-white/40");
+    expect(read("components/marketing/MarketingChrome.tsx")).toContain("bg-[#111110]");
     expect(events).not.toContain("6,182,212");
     expect(events).not.toContain("rounded-xl");
   });
@@ -247,7 +245,7 @@ describe("console theme shells", () => {
       const src = read(rel);
       expect(src, rel).toMatch(/PublicConsoleWash|<ConsolePage|data-console-frame/);
       if (!src.includes("<ConsolePage")) {
-        expect(src, rel).toContain("border-white/40");
+        expect(src, rel).toContain("bg-[#111110]");
       }
       expect(src, rel).not.toMatch(/rounded-(sm|md|lg|xl)\b/);
       expect(src, rel).not.toMatch(/\b(bg|text|border)-(emerald|green|cyan|violet)-/);

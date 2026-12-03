@@ -207,7 +207,7 @@ describe("science learning model page", () => {
     expect(page).toContain("LearningModelPipelines");
     expect(page).toContain("LearningModelObjectGlyph");
     expect(page).toContain("data-science-learning-model");
-    expect(page).toContain("console-copy");
+    expect(page).toContain("nocturne-surface");
     expect(page).toContain("lg:grid-cols-12");
     expect(page).toContain("MARKETING_SHELL");
     expect(page).not.toContain("bg-zinc-900");

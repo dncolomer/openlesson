@@ -27,7 +27,7 @@ export type PricingOffer = {
 export const UNIFIED_PRICING_COPY = {
   eyebrow: "PRICING",
   title: "Open source software. Paid embeddings.",
-  lead: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. For embeddings, either use our hosted API (only the behavioral data the model needs is sent, and it can be sent hashed for full privacy) or deploy the embeddings model on-prem too, so no data leaves your stack at all.",
+  lead: "Uncertain Systems is open source and runs on your own stack with your own LLM and documents, keeping learner content inside your infrastructure. For embeddings, use our hosted API (sending only behavioral traces, optionally hashed before leaving your stack) or deploy the embeddings model on-prem so no data leaves your environment.",
   githubHref: GITHUB_REPO_HREF,
   githubCta: "GitHub",
   embeddingsHref: EMBEDDINGS_API_PATH,
@@ -40,7 +40,7 @@ export const UNIFIED_PRICING_COPY = {
       name: "On-prem / self-hosted",
       priceLabel: "Free",
       cadence: "open source",
-      body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. Use our hosted Embeddings API (behavioral data only, optionally hashed for full privacy) or deploy the embeddings model on-prem too, so no data leaves your stack at all.",
+      body: "Run Uncertain Systems on your own stack with your own LLM and documents, so learner content stays with you. Pair it with our hosted Embeddings API (behavioral traces only, optionally hashed before leaving your stack) or deploy the embeddings model on-prem so nothing leaves your infrastructure.",
       cta: "GitHub",
       href: GITHUB_REPO_HREF,
     },

@@ -11,7 +11,7 @@ export const VERIFICATION_PRODUCT_COPY = {
   eyebrow: "EMBEDDABLE KNOWLEDGE VERIFICATION PROTOCOLS",
   title: "Assess understanding through The Protocol Challenge.",
   lead: "Look beyond the final answer. Embeddable Knowledge Verification Protocols examine how someone explores a demanding problem, tests assumptions, and develops their reasoning.",
-  body: "An Embeddable Knowledge Verification Protocol uses a supported session around a knowledge region and The Protocol Challenge you define. The useful record is the work itself: exploration, checks, and reasoning, together with the result. Interpretation depends on the conditions you stated and the work observed. One session is evidence for a decision, not definitive proof that someone holds a skill.",
+  body: "An Embeddable Knowledge Verification Protocol runs a structured session around a knowledge region and The Protocol Challenge you define. The primary record is the work itself: exploration, checks, and reasoning alongside the outcome. Interpretation depends on the conditions you set and the work observed. One session is evidence for a decision, not a final verdict on what someone knows.",
   pricingCta: "See pricing",
   pricingHref: HARNESS_PRICING_PATH,
   discoveryCta: DISCOVERY_CTA_LABEL,
@@ -21,8 +21,8 @@ export const VERIFICATION_PRODUCT_COPY = {
 export const VERIFICATION_PLATFORM_COPY = {
   eyebrow: "PLATFORM",
   title: "Relate work to a defined knowledge region.",
-  p1: "Define a knowledge region and The Protocol Challenge that represents the understanding you care about. Run an Embeddable Knowledge Verification Protocol against that target. The session stores canvas work from the timed problem. Workspace views can then show how that work sits relative to the region in the current model.",
-  p2: "Distance in this setting is a model-specific relationship to the reference domain. It is not an intelligence score, a certified skill measurement, or a validated predictor of job performance. Regions stay in the workspace that owns them. That is an access boundary, not a confidentiality guarantee.",
+  p1: "Define a knowledge region and The Protocol Challenge that reflects the understanding you care about. Run an Embeddable Knowledge Verification Protocol against that target. The session stores canvas work from the timed problem, and workspace views show how that work sits relative to the region.",
+  p2: "Distance in this setting is a model-specific relationship to the reference domain. It is not a fixed rating, a formal certification, or a validated predictor of job performance. Regions stay in the workspace that owns them; that is an access boundary, not a confidentiality guarantee.",
   visualCaption: "Knowledge · Embeddings · Knowledge regions · Proof of Work",
   visualBody:
     "Illustrative projection of knowledge regions. Positions and distances describe a relationship in the model, grounded in recorded work.",
@@ -76,9 +76,9 @@ export const VERIFICATION_APPROACH_COPY = {
 
 export const VERIFICATION_SCALE_COPY = {
   eyebrow: "VERIFICATION AT SCALE",
-  title: "Verify and rank knowledge against your own knowledge regions at scale.",
-  p1: "The same measurement stack can run Embeddable Knowledge Verification Protocols for many people against the same knowledge regions, without placing proprietary skills and specs into a public repository.",
+  title: "Verify and compare knowledge against your own knowledge regions at scale.",
+  p1: "The same measurement stack can run Embeddable Knowledge Verification Protocols for many people against the same knowledge regions, without placing proprietary curricula and specs into a public repository.",
   p2: "Hosted verification protocols run live, time-framed verification in parallel, without building your own session interface.",
   imageSrc: "/ranking_app.png",
-  imageAlt: "Ranking by proximity to a knowledge region bar",
+  imageAlt: "Comparison by proximity to a knowledge region",
 } as const;

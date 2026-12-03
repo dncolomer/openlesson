@@ -46,8 +46,8 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Five short walkthroughs. University courses, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
-    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
+    "Five concise walkthroughs covering university courses, online academies and LMS programmes, technical hiring, AI tutors, and understanding AI use.",
+    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can examine how people work through a problem, not only what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
   directoryTitle: "Five walkthroughs.",

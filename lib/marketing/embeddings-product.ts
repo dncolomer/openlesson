@@ -84,7 +84,7 @@ Content-Type: application/json
   privacy: {
     eyebrow: "PRIVACY",
     title: "Hosted API or on-prem deployment",
-    body: "Open source and runs on your own stack, with your own LLM and documents, so student content stays with you. For embeddings, either use our hosted API, where only the behavioral data the model needs is sent and it can be sent hashed for full privacy, or deploy the embeddings model on-prem too, so no data leaves your stack at all.",
+    body: "Uncertain Systems is open source and runs on your own stack with your own LLM and documents, so learner content stays with you. For embeddings, either use our hosted API, where only behavioral traces are sent and can be hashed before leaving your stack, or deploy the embeddings model on-prem too, so no data leaves your stack at all.",
   },
 
   pricing: {

@@ -119,17 +119,17 @@ describe("session sidebar style", () => {
     expect(parsed.tokens.accent).toBe("#f4e1b0");
     expect(parsed.tokens.text).toBe(DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS.text);
     expect(DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS).toEqual({
-      background: "#070d18",
-      border: "rgba(186,210,245,0.14)",
-      text: "#eef2f8",
-      muted: "#a9b7cc",
-      panel: "#0b1424",
-      accent: "#5eb1ff",
-      overlay: "rgba(7,13,24,0.68)",
+      background: "#0a0c10",
+      border: "rgba(232,234,238,0.10)",
+      text: "#e8eaee",
+      muted: "#9aa3b0",
+      panel: "#12151b",
+      accent: "#7fa6d6",
+      overlay: "rgba(10,12,16,0.68)",
     });
     expect(DEFAULT_SESSION_CANVAS_STYLE).toEqual({
-      background: "#070d18",
-      stroke: "#eef2f8",
+      background: "#0a0c10",
+      stroke: "#e8eaee",
       zenMode: true,
       gridMode: true,
     });
@@ -157,6 +157,23 @@ describe("session sidebar style", () => {
           overlay: "rgba(0,0,0,0.55)",
         },
         canvas: { background: "#0a0a0a", stroke: "#e1e1e1", zenMode: true, gridMode: true },
+      }),
+    ).toEqual(EMPTY_SESSION_SIDEBAR_STYLE);
+    expect(
+      parseSessionSidebarStyle({
+        prompt: "",
+        generatedAt: null,
+        backgroundImage: null,
+        tokens: {
+          background: "#070d18",
+          border: "rgba(186,210,245,0.14)",
+          text: "#eef2f8",
+          muted: "#a9b7cc",
+          panel: "#0b1424",
+          accent: "#5eb1ff",
+          overlay: "rgba(7,13,24,0.68)",
+        },
+        canvas: { background: "#070d18", stroke: "#eef2f8", zenMode: true, gridMode: true },
       }),
     ).toEqual(EMPTY_SESSION_SIDEBAR_STYLE);
     expect(sessionSidebarStyleCssVars(parsed)["--session-sidebar-bg"]).toBe("#120800");

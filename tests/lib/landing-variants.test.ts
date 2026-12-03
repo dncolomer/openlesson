@@ -40,7 +40,7 @@ describe("live landing hero", () => {
     expect(nextConfig).not.toContain('source: "/marketing/lp-variants"');
   });
 
-  it("ships medium-length copy and a combined editorial hero", () => {
+  it("ships medium-length copy with a platform hero and a separate work canvas", () => {
     expect(LANDING_HERO_COPY.h1).toBe(PLATFORM_HERO.h1);
     expect(LANDING_USES.map((item) => item.name)).toEqual(["Protocols"]);
     for (const use of LANDING_USES) {
@@ -55,6 +55,8 @@ describe("live landing hero", () => {
 
     const heroes = read("components/marketing/landing-heroes.tsx");
     expect(heroes).toContain("data-home-layers");
+    expect(heroes).toContain("data-home-work-canvas");
+    expect(heroes).toContain("MarketingDirectoryHero");
     expect(heroes).toContain("md:grid-cols-1");
     expect(heroes).toContain("lg:grid-cols-12");
     expect(heroes).toContain("xl:grid-cols-3");

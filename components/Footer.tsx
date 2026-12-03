@@ -45,13 +45,13 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
       className={
         isConsoleDark
           ? "mt-auto border-t border-neutral-900 bg-[#050505]"
-          : "mt-auto border-t border-[#bad2f5]/14 bg-[#050a13]"
+          : "mt-auto border-t border-[#e8eaee]/10 bg-[#050a13]"
       }
     >
       <div className="mx-auto w-full max-w-[96rem] px-4 py-12 sm:px-6 xl:px-8">
         <div
           className={`grid grid-cols-2 gap-8 pb-10 md:grid-cols-12 ${
-            isConsoleDark ? "border-b border-neutral-900" : "border-b border-[#bad2f5]/14"
+            isConsoleDark ? "border-b border-neutral-900" : "border-b border-[#e8eaee]/10"
           }`}
         >
           <div className="col-span-2 md:col-span-4">
@@ -60,12 +60,12 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
               nameClassName={
                 isConsoleDark
                   ? "text-sm font-medium text-neutral-300"
-                  : "arch-display text-sm font-semibold tracking-[-0.02em] text-[#eef2f8]"
+                  : "arch-display text-sm font-semibold tracking-[-0.02em] text-[#e8eaee]"
               }
             />
             <p
               className={`mt-3.5 max-w-xs text-sm leading-relaxed ${
-                isConsoleDark ? "text-neutral-500" : "text-[#a9b7cc]"
+                isConsoleDark ? "text-neutral-500" : "text-[#9aa3b0]"
               }`}
             >
               {t("footer.seoBlurb")}
@@ -78,7 +78,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
                 className={
                   isConsoleDark
                     ? "inline-flex items-center gap-2 border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-400 transition hover:bg-neutral-900 hover:text-white"
-                    : "inline-flex items-center gap-2 border border-[#bad2f5]/20 bg-[#0b1424] px-3 py-1.5 font-mono text-[11px] text-[#eef2f8] transition hover:border-[#5eb1ff] hover:text-[#5eb1ff]"
+                    : "inline-flex items-center gap-2 border border-[#e8eaee]/20 bg-[#12151b] px-3 py-1.5 font-mono text-[11px] text-[#e8eaee] transition hover:border-[#9bbbe2] hover:text-[#9bbbe2]"
                 }
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -91,7 +91,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
                 className={
                   isConsoleDark
                     ? "inline-flex items-center gap-2 border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-400 transition hover:bg-neutral-900 hover:text-white"
-                    : "inline-flex items-center gap-2 border border-[#bad2f5]/20 bg-[#0b1424] px-3 py-1.5 font-mono text-[11px] text-[#eef2f8] transition hover:border-[#5eb1ff] hover:text-[#5eb1ff]"
+                    : "inline-flex items-center gap-2 border border-[#e8eaee]/20 bg-[#12151b] px-3 py-1.5 font-mono text-[11px] text-[#e8eaee] transition hover:border-[#9bbbe2] hover:text-[#9bbbe2]"
                 }
               >
                 <svg
@@ -116,7 +116,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
           <div className="col-span-2 md:col-span-4">
             <h3
               className={`mb-4 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                isConsoleDark ? "text-neutral-400" : "text-[#7e91ac]"
+                isConsoleDark ? "text-neutral-400" : "text-[#7a838f]"
               }`}
             >
               01 · {t("footer.product")}
@@ -129,7 +129,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
                     className={`text-sm transition ${
                       isConsoleDark
                         ? "text-neutral-500 hover:text-white"
-                        : "text-[#a9b7cc] hover:text-[#5eb1ff]"
+                        : "text-[#9aa3b0] hover:text-[#9bbbe2]"
                     }`}
                   >
                     {t(link.labelKey)}
@@ -142,7 +142,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
           <div className="md:col-span-2">
             <h3
               className={`mb-4 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                isConsoleDark ? "text-neutral-400" : "text-[#7e91ac]"
+                isConsoleDark ? "text-neutral-400" : "text-[#7a838f]"
               }`}
             >
               02 · {t("footer.resources")}
@@ -157,7 +157,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
                     className={`text-sm transition ${
                       isConsoleDark
                         ? "text-neutral-500 hover:text-white"
-                        : "text-[#a9b7cc] hover:text-[#5eb1ff]"
+                        : "text-[#9aa3b0] hover:text-[#9bbbe2]"
                     }`}
                   >
                     {t(link.labelKey)}
@@ -170,7 +170,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
           <div className="md:col-span-2">
             <h3
               className={`mb-4 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                isConsoleDark ? "text-neutral-400" : "text-[#7e91ac]"
+                isConsoleDark ? "text-neutral-400" : "text-[#7a838f]"
               }`}
             >
               03 · {t("footer.legal")}
@@ -183,7 +183,7 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
                     className={`text-sm transition ${
                       isConsoleDark
                         ? "text-neutral-500 hover:text-white"
-                        : "text-[#a9b7cc] hover:text-[#5eb1ff]"
+                        : "text-[#9aa3b0] hover:text-[#9bbbe2]"
                     }`}
                   >
                     {t(link.labelKey)}
@@ -195,12 +195,12 @@ export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dar
         </div>
 
         <div className="flex flex-col items-start justify-between gap-2 pt-6 sm:flex-row sm:items-center">
-          <p className={`font-mono text-[11px] ${isConsoleDark ? "text-neutral-600" : "text-[#7e91ac]"}`}>
+          <p className={`font-mono text-[11px] ${isConsoleDark ? "text-neutral-600" : "text-[#7a838f]"}`}>
             &copy; {currentYear} {t("footer.copyright")}
           </p>
           <p
             className={`font-mono text-[10px] uppercase tracking-[0.18em] ${
-              isConsoleDark ? "text-neutral-700" : "text-[#7e91ac]"
+              isConsoleDark ? "text-neutral-700" : "text-[#7a838f]"
             }`}
           >
             {t("footer.tagline")}

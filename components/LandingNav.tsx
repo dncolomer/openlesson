@@ -30,9 +30,9 @@ function communityAnchorProps(href: string) {
 
 const PROTOCOL_NAV_HREF = MAIN_NAV_PRODUCT_LINKS[0].href;
 const PROTOCOL_NAV_BUTTON_CLASS =
-  "inline-flex items-center border border-[#eef2f8] bg-[#eef2f8] px-3.5 py-2 text-sm font-medium text-[#070d18] transition hover:border-[#5eb1ff] hover:bg-[#5eb1ff] hover:text-[#041124]";
+  "inline-flex items-center border border-[#e8eaee] bg-[#e8eaee] px-3.5 py-2 text-sm font-medium text-[#0a0c10] transition hover:border-[#9bbbe2] hover:bg-[#9bbbe2] hover:text-[#0a0c10]";
 const EMBED_NAV_BUTTON_CLASS =
-  "inline-flex items-center border border-[#bad2f5]/26 bg-[#0b1424] px-3.5 py-2 text-sm font-medium text-[#eef2f8] transition hover:border-[#5eb1ff] hover:text-[#5eb1ff]";
+  "inline-flex items-center border border-[#e8eaee]/26 bg-[#12151b] px-3.5 py-2 text-sm font-medium text-[#e8eaee] transition hover:border-[#9bbbe2] hover:text-[#9bbbe2]";
 
 export function LandingNav({ overlay = false }: LandingNavProps) {
   const pathname = usePathname();
@@ -66,14 +66,14 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
     const active = pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`));
     return `relative py-1 text-sm font-medium transition ${
       active
-        ? "text-[#eef2f8] after:absolute after:inset-x-0 after:-bottom-[1.35rem] after:h-[2px] after:bg-[#5eb1ff]"
-        : "text-[#a9b7cc] hover:text-[#eef2f8]"
+        ? "text-[#e8eaee] after:absolute after:inset-x-0 after:-bottom-[1.35rem] after:h-[2px] after:bg-[#7fa6d6]"
+        : "text-[#9aa3b0] hover:text-[#e8eaee]"
     }`;
   };
 
   return (
     <header
-      className={`z-40 border-b border-[#bad2f5]/14 bg-[#070d18]/92 px-4 py-3.5 backdrop-blur-md sm:px-6 xl:px-8 ${
+      className={`z-40 border-b border-[#e8eaee]/10 bg-[#0a0c10]/92 px-4 py-3.5 backdrop-blur-md sm:px-6 xl:px-8 ${
         overlay ? "absolute inset-x-0 top-0" : "sticky top-0"
       }`}
     >
@@ -81,7 +81,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
         <Link href="/" className="flex items-center gap-3 transition hover:opacity-85">
           <BrandLogo
             size={26}
-            nameClassName="arch-display text-sm font-semibold tracking-[-0.02em] text-[#eef2f8] sm:text-[15px]"
+            nameClassName="arch-display text-sm font-semibold tracking-[-0.02em] text-[#e8eaee] sm:text-[15px]"
           />
         </Link>
 
@@ -114,7 +114,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
           <div className="relative" ref={communityRef}>
             <button
               type="button"
-              className="inline-flex items-center gap-1 py-1 text-sm font-medium text-[#a9b7cc] transition hover:text-[#eef2f8]"
+              className="inline-flex items-center gap-1 py-1 text-sm font-medium text-[#9aa3b0] transition hover:text-[#e8eaee]"
               aria-expanded={communityOpen}
               aria-haspopup="menu"
               aria-controls="community-menu"
@@ -134,14 +134,14 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
                 id="community-menu"
                 role="menu"
                 aria-label={COMMUNITY_NAV_LABEL}
-                className="absolute left-0 top-full z-50 mt-3 min-w-[13.5rem] border border-[#bad2f5]/20 bg-[#0b1424] py-1 shadow-[0_14px_34px_rgba(2,6,14,0.55)]"
+                className="absolute left-0 top-full z-50 mt-3 min-w-[13.5rem] border border-[#e8eaee]/20 bg-[#12151b] py-1 shadow-[0_14px_34px_rgba(2,6,14,0.55)]"
               >
                 {COMMUNITY_LINKS.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     role="menuitem"
-                    className="block px-3.5 py-2.5 text-sm text-[#a9b7cc] transition hover:bg-[#101c30] hover:text-[#eef2f8]"
+                    className="block px-3.5 py-2.5 text-sm text-[#9aa3b0] transition hover:bg-[#181c24] hover:text-[#e8eaee]"
                     onClick={() => setCommunityOpen(false)}
                     {...communityAnchorProps(link.href)}
                   >
@@ -161,7 +161,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
 
         <button
           type="button"
-          className="border border-[#bad2f5]/24 bg-[#0b1424] p-2 text-[#eef2f8] transition hover:border-[#5eb1ff] md:hidden"
+          className="border border-[#e8eaee]/24 bg-[#12151b] p-2 text-[#e8eaee] transition hover:border-[#9bbbe2] md:hidden"
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
           onClick={() => setMobileOpen((open) => !open)}
         >
@@ -171,7 +171,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
 
       {mobileOpen && (
         <nav
-          className="mx-auto mt-3.5 w-full max-w-[96rem] border-t border-[#bad2f5]/14 pt-4 md:hidden"
+          className="mx-auto mt-3.5 w-full max-w-[96rem] border-t border-[#e8eaee]/10 pt-4 md:hidden"
           aria-label="Mobile navigation"
         >
           <ul className="space-y-1 text-sm">
@@ -189,7 +189,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
             <li>
               <Link
                 href={USE_CASES_NAV_LINK.href}
-                className="block border-b border-[#bad2f5]/10 px-1 py-2.5 font-medium text-[#eef2f8]"
+                className="block border-b border-[#e8eaee]/10 px-1 py-2.5 font-medium text-[#e8eaee]"
                 onClick={() => setMobileOpen(false)}
               >
                 {USE_CASES_NAV_LINK.label}
@@ -199,7 +199,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block border-b border-[#bad2f5]/10 px-1 py-2.5 font-medium text-[#eef2f8]"
+                  className="block border-b border-[#e8eaee]/10 px-1 py-2.5 font-medium text-[#e8eaee]"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
@@ -210,7 +210,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block border-b border-[#bad2f5]/10 px-1 py-2.5 font-medium text-[#eef2f8]"
+                  className="block border-b border-[#e8eaee]/10 px-1 py-2.5 font-medium text-[#e8eaee]"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
@@ -220,7 +220,7 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
             <li>
               <button
                 type="button"
-                className="flex w-full items-center justify-between border-b border-[#bad2f5]/10 px-1 py-2.5 text-left font-medium text-[#eef2f8]"
+                className="flex w-full items-center justify-between border-b border-[#e8eaee]/10 px-1 py-2.5 text-left font-medium text-[#e8eaee]"
                 aria-expanded={mobileCommunityOpen}
                 onClick={() => setMobileCommunityOpen((open) => !open)}
               >
@@ -232,12 +232,12 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
                 />
               </button>
               {mobileCommunityOpen && (
-                <ul className="mb-1 ml-2 space-y-0.5 border-l border-[#bad2f5]/14 pl-3">
+                <ul className="mb-1 ml-2 space-y-0.5 border-l border-[#e8eaee]/10 pl-3">
                   {COMMUNITY_LINKS.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="block py-2 text-[#a9b7cc]"
+                        className="block py-2 text-[#9aa3b0]"
                         onClick={() => setMobileOpen(false)}
                         {...communityAnchorProps(link.href)}
                       >

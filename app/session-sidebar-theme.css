@@ -4,13 +4,13 @@
  */
 
 [data-session-sidebar] {
-  --session-sidebar-bg: #070d18;
-  --session-sidebar-border: rgba(186, 210, 245, 0.14);
-  --session-sidebar-text: #eef2f8;
-  --session-sidebar-muted: #a9b7cc;
-  --session-sidebar-panel: #0b1424;
-  --session-sidebar-accent: #5eb1ff;
-  --session-sidebar-overlay: rgba(7, 13, 24, 0.68);
+  --session-sidebar-bg: #0a0c10;
+  --session-sidebar-border: rgba(232, 234, 238, 0.10);
+  --session-sidebar-text: #e8eaee;
+  --session-sidebar-muted: #9aa3b0;
+  --session-sidebar-panel: #12151b;
+  --session-sidebar-accent: #7fa6d6;
+  --session-sidebar-overlay: rgba(10, 12, 16, 0.68);
 }
 
 [data-session-sidebar][data-session-default-theme="true"] {
@@ -48,8 +48,8 @@
 [data-session-sidebar][data-session-default-theme="true"] [data-ile-canvas-dictate] button:not(:disabled):hover,
 [data-session-sidebar][data-session-default-theme="true"] [data-session-command-cheatsheet-open]:hover,
 [data-session-sidebar][data-session-default-theme="true"] [data-session-harness-hidden-states]:hover {
-  background-color: #101c30;
-  border-color: rgba(94, 177, 255, 0.45);
+  background-color: #181c24;
+  border-color: rgba(127, 166, 214, 0.45);
 }
 
 [data-session-sidebar] [data-session-guide],
@@ -180,13 +180,13 @@
 
 /* Start / save tips plates share org sidebar tokens. MAGI classes stay in JSX. */
 [data-session-page-loading] {
-  --session-sidebar-bg: #070d18;
-  --session-sidebar-border: rgba(186, 210, 245, 0.14);
-  --session-sidebar-text: #eef2f8;
-  --session-sidebar-muted: #a9b7cc;
-  --session-sidebar-panel: #0b1424;
-  --session-sidebar-accent: #5eb1ff;
-  --session-sidebar-overlay: rgba(7, 13, 24, 0.68);
+  --session-sidebar-bg: #0a0c10;
+  --session-sidebar-border: rgba(232, 234, 238, 0.10);
+  --session-sidebar-text: #e8eaee;
+  --session-sidebar-muted: #9aa3b0;
+  --session-sidebar-panel: #12151b;
+  --session-sidebar-accent: #7fa6d6;
+  --session-sidebar-overlay: rgba(10, 12, 16, 0.68);
   background-color: var(--session-sidebar-bg);
   border-color: var(--session-sidebar-border);
   color: var(--session-sidebar-text);

@@ -56,8 +56,8 @@ export function MarketingDirectoryHero({
                       key={eyebrow}
                       className={`inline-flex items-center gap-2 border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] ${
                         idx === 0
-                          ? "border-[#5eb1ff]/35 bg-[#5eb1ff]/[0.1] text-[#5eb1ff]"
-                          : "border-[#bad2f5]/18 bg-[#0e192b] text-[#a9b7cc]"
+                          ? "border-[#7fa6d6]/35 bg-[#7fa6d6]/[0.1] text-[#7fa6d6]"
+                          : "border-[#e8eaee]/18 bg-[#16191f] text-[#9aa3b0]"
                       }`}
                     >
                       {eyebrow}
@@ -65,11 +65,11 @@ export function MarketingDirectoryHero({
                   ))}
                 </div>
               ) : null}
-              <h1 className="text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#eef2f8] sm:text-5xl lg:text-[3.25rem]">
+              <h1 className="text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#e8eaee] sm:text-5xl lg:text-[3.25rem]">
                 {title}
               </h1>
               {children ? (
-                <div className="mt-5 max-w-2xl space-y-3.5 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+                <div className="mt-5 max-w-2xl space-y-3.5 text-[15px] leading-[1.68] text-[#9aa3b0] sm:text-base">
                   {children}
                 </div>
               ) : null}
@@ -82,11 +82,11 @@ export function MarketingDirectoryHero({
           </div>
 
           <div
-            className="flex min-w-0 flex-col border-t border-[#bad2f5]/14 bg-[#070d18]/70 lg:col-span-5 lg:border-t-0 lg:border-l"
+            className="flex min-w-0 flex-col border-t border-[#e8eaee]/10 bg-[#0a0c10]/70 lg:col-span-5 lg:border-t-0 lg:border-l"
             {...(directoryHeadingId ? { "aria-labelledby": directoryHeadingId } : {})}
           >
             {plate ? (
-              <div className="border-b border-[#bad2f5]/14 p-4 sm:p-5">
+              <div className="min-w-0 border-b border-[#e8eaee]/10">
                 <ArchitecturalPlate
                   plateNumber={plate.plateNumber}
                   label={plate.label}
@@ -95,20 +95,21 @@ export function MarketingDirectoryHero({
                   aspectClass="aspect-[16/9]"
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="border-0"
                 />
               </div>
             ) : null}
 
             <div className="flex-1 p-6 sm:p-7">
               {directoryEyebrow ? (
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
                   {directoryEyebrow}
                 </p>
               ) : null}
               {directoryTitle ? (
                 <h2
                   id={directoryHeadingId}
-                  className={`text-lg font-medium tracking-[-0.02em] text-[#eef2f8] ${
+                  className={`text-lg font-medium tracking-[-0.02em] text-[#e8eaee] ${
                     directoryEyebrow ? "mt-1.5" : ""
                   }`}
                 >
@@ -116,7 +117,7 @@ export function MarketingDirectoryHero({
                 </h2>
               ) : null}
               {directoryLead ? (
-                <p className="mt-1.5 text-sm leading-relaxed text-[#a9b7cc]">{directoryLead}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#9aa3b0]">{directoryLead}</p>
               ) : null}
               <div className={directoryEyebrow || directoryTitle || directoryLead ? "mt-4" : ""}>
                 <ThesisDirectory

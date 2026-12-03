@@ -77,19 +77,19 @@ export default function UseCasesPage() {
           aria-labelledby="use-cases-close-heading"
         >
           <div className="arch-plate overflow-hidden p-6 sm:p-8 lg:p-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
               06 · {USE_CASES_COPY.closeEyebrow}
             </p>
             <h2
               id="use-cases-close-heading"
-              className="mt-3 max-w-3xl text-2xl font-medium tracking-[-0.025em] text-[#eef2f8] sm:text-3xl"
+              className="mt-3 max-w-3xl text-2xl font-medium tracking-[-0.025em] text-[#e8eaee] sm:text-3xl"
             >
               {USE_CASES_COPY.closeTitle}
             </h2>
-            <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+            <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#9aa3b0] sm:text-base">
               {USE_CASES_COPY.closeBody}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#bad2f5]/14 pt-6">
+            <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#e8eaee]/10 pt-6">
               <DiscoveryCta location="use_cases_close" />
               <div className="flex flex-wrap items-center gap-5 text-sm">
                 {USE_CASES_COPY.links.map((link) =>
@@ -99,7 +99,7 @@ export default function UseCasesPage() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+                      className="font-medium text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
                     >
                       {link.label}
                     </a>
@@ -107,7 +107,7 @@ export default function UseCasesPage() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+                      className="font-medium text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
                     >
                       {link.label}
                     </Link>

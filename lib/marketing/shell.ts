@@ -9,8 +9,8 @@ export const MARKETING_SHELL =
 export const MARKETING_SHELL_INNER =
   "mx-auto w-full max-w-[96rem] px-4 sm:px-6 xl:px-8";
 
-/** Letterbox behind object-contain marketing stills. Matches the regions/chart navy. */
-export const MARKETING_MEDIA_FILL_CLASS = "bg-[#07111f]";
+/** Fill behind edge-to-edge marketing stills. Matches ink ground. */
+export const MARKETING_MEDIA_FILL_CLASS = "bg-[#0a0c10]";
 
 /** Tall stage so 16:9 diagrams render large instead of letterboxing in a short cell. */
 export const MARKETING_MEDIA_STAGE_CLASS =

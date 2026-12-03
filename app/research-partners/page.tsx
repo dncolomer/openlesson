@@ -21,7 +21,7 @@ export default function ResearchPartnersPage() {
       <section className={`${MARKETING_SHELL} pt-8 pb-16 sm:pt-12 sm:pb-20`}>
         <Link
           href="/"
-          className="mb-6 inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[#7e91ac] transition hover:text-[#5eb1ff]"
+          className="mb-6 inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[#7a838f] transition hover:text-[#9bbbe2]"
         >
           <ArrowLeft className="mr-2" size={14} />
           Back to home
@@ -33,7 +33,7 @@ export default function ResearchPartnersPage() {
             title={RESEARCH_PARTNERS.title}
             mark={false}
           />
-          <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+          <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#9aa3b0] sm:text-base">
             {RESEARCH_PARTNERS.lead}
           </p>
         </div>
@@ -44,15 +44,15 @@ export default function ResearchPartnersPage() {
               key={partner.name}
               className="arch-plate flex flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-[#bad2f5]/14 bg-[#0e192b] px-4 py-2">
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5eb1ff]">
+              <div className="flex items-center justify-between border-b border-[#e8eaee]/10 bg-[#16191f] px-4 py-2">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7fa6d6]">
                   {String(idx + 1).padStart(2, "0")} · {partner.shortName}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7a838f]">
                   {partner.country}
                 </span>
               </div>
-              <div className="relative flex h-28 items-center justify-center border-b border-[#bad2f5]/14 bg-[#070d18]/70 p-6">
+              <div className="relative flex h-28 items-center justify-center border-b border-[#e8eaee]/10 bg-[#0a0c10]/70 p-6">
                 <Image
                   src={partner.logo}
                   alt={partner.logoAlt}
@@ -62,17 +62,17 @@ export default function ResearchPartnersPage() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <h2 className="text-lg font-medium tracking-[-0.02em] text-[#eef2f8]">
+                <h2 className="text-lg font-medium tracking-[-0.02em] text-[#e8eaee]">
                   {partner.name}
                 </h2>
-                <p className="mt-2.5 flex-1 text-sm leading-[1.65] text-[#a9b7cc]">
+                <p className="mt-2.5 flex-1 text-sm leading-[1.65] text-[#9aa3b0]">
                   {partner.description}
                 </p>
                 <a
                   href={partner.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center font-mono text-xs uppercase tracking-[0.12em] text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
+                  className="mt-5 inline-flex items-center font-mono text-xs uppercase tracking-[0.12em] text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
                 >
                   Visit website
                   <ArrowRight className="ml-1.5" size={13} />

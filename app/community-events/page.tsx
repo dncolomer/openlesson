@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 function EventCardBody({ event }: { event: (typeof AYCL_HACKATHONS)[number] }) {
   return (
     <>
-      <div className="relative aspect-[16/10] bg-[#0e192b] lg:col-span-7 lg:aspect-auto lg:min-h-[22rem]">
+      <div className="arch-media-wash relative aspect-[16/10] bg-[#16191f] lg:col-span-7 lg:aspect-auto lg:min-h-[22rem]">
         <Image
           src={event.image}
           alt=""
@@ -40,31 +40,31 @@ function EventCardBody({ event }: { event: (typeof AYCL_HACKATHONS)[number] }) {
           className="object-cover object-center transition duration-500 group-hover:scale-[1.015]"
           sizes="(max-width: 1024px) 100vw, 60vw"
         />
-        <span className="absolute left-4 top-4 border border-[#bad2f5]/25 bg-[#070d18]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#eef2f8]">
+        <span className="absolute left-4 top-4 z-[2] border border-[#e8eaee]/25 bg-[#0a0c10]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#e8eaee]">
           {event.status}
         </span>
       </div>
-      <div className="flex flex-col justify-center border-t border-[#bad2f5]/14 p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l">
+      <div className="flex flex-col justify-center border-t border-[#e8eaee]/10 p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="border border-[#5eb1ff]/35 bg-[#5eb1ff]/[0.1] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#5eb1ff]">
+          <span className="border border-[#7fa6d6]/35 bg-[#7fa6d6]/[0.1] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#7fa6d6]">
             {event.kind}
           </span>
           {event.host ? (
-            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#7e91ac]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#7a838f]">
               {event.host}
             </span>
           ) : null}
         </div>
-        <h2 className="mt-4 text-2xl font-medium leading-tight tracking-[-0.025em] text-[#eef2f8] transition group-hover:text-[#5eb1ff]">
+        <h2 className="mt-4 text-2xl font-medium leading-tight tracking-[-0.025em] text-[#e8eaee] transition group-hover:text-[#9bbbe2]">
           {event.title}
         </h2>
-        <p className="mt-3 text-sm leading-[1.65] text-[#a9b7cc]">{event.description}</p>
-        <div className="mt-6 flex items-end justify-between gap-3 border-t border-[#bad2f5]/12 pt-4">
-          <div className="space-y-1 font-mono text-[11px] text-[#7e91ac]">
+        <p className="mt-3 text-sm leading-[1.65] text-[#9aa3b0]">{event.description}</p>
+        <div className="mt-6 flex items-end justify-between gap-3 border-t border-[#e8eaee]/12 pt-4">
+          <div className="space-y-1 font-mono text-[11px] text-[#7a838f]">
             {event.date ? <p>{event.date}</p> : null}
             {event.location ? <p>{event.location}</p> : null}
           </div>
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#eef2f8] transition group-hover:text-[#5eb1ff]">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#e8eaee] transition group-hover:text-[#9bbbe2]">
             View event
             <ArrowRight
               size={14}
@@ -121,7 +121,7 @@ export default function CommunityEventsPage() {
         </MarketingDirectoryHero>
 
         <section
-          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 pb-16 sm:py-12 sm:pb-20`}
+          className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-10 pb-16 sm:py-12 sm:pb-20`}
           data-hackathons-grid
         >
           <div className="flex flex-col gap-8 sm:gap-10">

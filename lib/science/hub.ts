@@ -45,6 +45,7 @@ export const SCIENCE_HUB_COPY = {
   unsysTitle: "Our uncertainty model",
   unsysKicker: "Hidden states, state factors, priced edges",
   unsysImageSrc: "/science/unsys-model.jpg",
+  /** Native file is 1760×1640 (≈44:41). Slot uses that ratio so a same-path replacement fills edge to edge. */
   unsysImageAlt:
     "Our uncertainty model for integrals: hidden states on three state factors, with priced edges and the cheapest policy marked.",
   unsysP1:

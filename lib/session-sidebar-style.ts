@@ -34,22 +34,22 @@ export type SessionSidebarStyle = {
 };
 
 export const DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
-  background: "#070d18",
-  border: "rgba(186,210,245,0.14)",
-  text: "#eef2f8",
-  muted: "#a9b7cc",
-  panel: "#0b1424",
-  accent: "#5eb1ff",
-  overlay: "rgba(7,13,24,0.68)",
+  background: "#0a0c10",
+  border: "rgba(232,234,238,0.10)",
+  text: "#e8eaee",
+  muted: "#9aa3b0",
+  panel: "#12151b",
+  accent: "#7fa6d6",
+  overlay: "rgba(10,12,16,0.68)",
 };
 
 /**
- * Default dark Architectural Grid board: deep Aegean navy-charcoal ground
- * (`#070d18`), alabaster ink (`#eef2f8`), zen on, grid on.
+ * Default dark Architectural Grid board: ink ground (`#0a0c10`),
+ * steel-blue accent, paper ink (`#e8eaee`), zen on, grid on.
  */
 export const DEFAULT_SESSION_CANVAS_STYLE: SessionCanvasStyle = {
-  background: "#070d18",
-  stroke: "#eef2f8",
+  background: "#0a0c10",
+  stroke: "#e8eaee",
   zenMode: true,
   gridMode: true,
 };
@@ -64,8 +64,21 @@ const LEGACY_DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
   overlay: "rgba(0,0,0,0.55)",
 };
 
+/** Unbranded factory default from the Aegean Architectural Grid theme. */
+const LEGACY_AEGEAN_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
+  background: "#070d18",
+  border: "rgba(186,210,245,0.14)",
+  text: "#eef2f8",
+  muted: "#a9b7cc",
+  panel: "#0b1424",
+  accent: "#5eb1ff",
+  overlay: "rgba(7,13,24,0.68)",
+};
+
 const LEGACY_DEFAULT_SESSION_CANVAS_BACKGROUND = "#0a0a0a";
 const LEGACY_DEFAULT_SESSION_CANVAS_STROKE = "#e1e1e1";
+const LEGACY_AEGEAN_SESSION_CANVAS_BACKGROUND = "#070d18";
+const LEGACY_AEGEAN_SESSION_CANVAS_STROKE = "#eef2f8";
 
 function tokensEqual(a: SessionSidebarStyleTokens, b: SessionSidebarStyleTokens): boolean {
   return (Object.keys(b) as (keyof SessionSidebarStyleTokens)[]).every(
@@ -74,14 +87,18 @@ function tokensEqual(a: SessionSidebarStyleTokens, b: SessionSidebarStyleTokens)
 }
 
 function isLegacyDefaultStyle(style: SessionSidebarStyle): boolean {
-  return (
-    style.prompt === "" &&
-    style.generatedAt === null &&
-    style.backgroundImage === null &&
+  if (style.prompt !== "" || style.generatedAt !== null || style.backgroundImage !== null) {
+    return false;
+  }
+  const magi =
     tokensEqual(style.tokens, LEGACY_DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS) &&
     sessionCanvasHex6(style.canvas.background) === LEGACY_DEFAULT_SESSION_CANVAS_BACKGROUND &&
-    sessionCanvasHex6(style.canvas.stroke) === LEGACY_DEFAULT_SESSION_CANVAS_STROKE
-  );
+    sessionCanvasHex6(style.canvas.stroke) === LEGACY_DEFAULT_SESSION_CANVAS_STROKE;
+  const aegean =
+    tokensEqual(style.tokens, LEGACY_AEGEAN_SESSION_SIDEBAR_STYLE_TOKENS) &&
+    sessionCanvasHex6(style.canvas.background) === LEGACY_AEGEAN_SESSION_CANVAS_BACKGROUND &&
+    sessionCanvasHex6(style.canvas.stroke) === LEGACY_AEGEAN_SESSION_CANVAS_STROKE;
+  return magi || aegean;
 }
 
 export function isDefaultSessionSidebarStyle(

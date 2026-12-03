@@ -174,7 +174,7 @@ export default function SciencePage() {
           className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-10 sm:py-14`}
           aria-labelledby="science-unsys-heading"
         >
-          <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-7" data-uncertainty-model-figure="">
               <ArchitecturalPlate
                 label={`02 · ${SCIENCE_HUB_COPY.unsysEyebrow}`}
@@ -183,7 +183,6 @@ export default function SciencePage() {
                 aspectClass="aspect-video"
                 darkMat
                 sizes="(max-width: 1024px) 100vw, 60vw"
-                className="h-full"
               />
             </div>
             <div className="flex min-h-0 flex-col lg:col-span-5">

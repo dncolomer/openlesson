@@ -107,7 +107,7 @@ export function ArchitecturalPlate({
         </div>
       ) : null}
       <div
-        className={`arch-media-wash relative w-full overflow-clip ${aspectClass} ${
+        className={`arch-media-wash relative w-full shrink-0 overflow-clip ${aspectClass} ${
           darkMat ? "bg-[var(--arch-bg)]" : "bg-[var(--arch-inset)]"
         }`}
       >

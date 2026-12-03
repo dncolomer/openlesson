@@ -182,6 +182,7 @@ export default function SciencePage() {
                 alt={SCIENCE_HUB_COPY.unsysImageAlt}
                 aspectClass="aspect-video"
                 darkMat
+                unoptimized
                 sizes="(max-width: 1024px) 100vw, 60vw"
               />
             </div>

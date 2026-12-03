@@ -1,7 +1,7 @@
 /**
  * Inspect-panel copy for the public uncertainty-model figure.
  * The board walk is the Bayes disease-test problem drawn on
- * public/science/unsys-model.webp. There is no separate tutorial dump in-repo;
+ * public/science/uncertainty-model.webp. There is no separate tutorial dump in-repo;
  * these strings follow that figure's explored, set-aside, and unexplored routes.
  */
 

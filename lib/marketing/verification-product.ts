@@ -26,7 +26,7 @@ export const VERIFICATION_PLATFORM_COPY = {
   visualCaption: "Knowledge · Embeddings · Knowledge regions · Proof of Work",
   visualBody:
     "Illustrative projection of knowledge regions. Positions and distances describe a relationship in the model, grounded in recorded work.",
-  imageSrc: "/regions1.png",
+  imageSrc: "/knowledge-regions.webp",
   imageAlt:
     "Illustrative 2D projection of knowledge regions for Physics, Maths, Code, and Design, with positions and distances",
 } as const;

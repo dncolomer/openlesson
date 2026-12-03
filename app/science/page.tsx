@@ -68,7 +68,9 @@ function SciencePlate({
         src={imageSrc}
         alt={imageAlt}
         aspectClass="aspect-video"
+        fit="contain"
         darkMat
+        unoptimized
         sizes="(max-width: 1024px) 100vw, 60vw"
         className="h-full"
       />

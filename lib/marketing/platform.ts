@@ -87,7 +87,7 @@ export const PLATFORM_CORE = {
   scienceHref: SCIENCE_HUB_PATH,
   scienceLabel: "Read the science",
   visualCaption: "Knowledge · Embeddings · Regions · Distance · Transitions",
-  imageSrc: "/regions1.png",
+  imageSrc: "/knowledge-regions.webp",
   imageAlt:
     "Illustrative 2D projection of knowledge regions for Physics, Maths, Code, and Design, with positions and distances between them",
 } as const;

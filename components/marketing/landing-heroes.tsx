@@ -125,13 +125,13 @@ export function LandingHeroEditorial({
               <h2 id="home-work-canvas-heading" className="sr-only">
                 Work canvas
               </h2>
-              <div className="arch-media-wash relative aspect-video w-full">
+              <div className="relative aspect-video w-full bg-[#0a0c10]">
                 <Image
                   src={LANDING_HERO_STILL}
                   alt={LANDING_HERO_STILL_ALT}
                   fill
                   unoptimized
-                  className="object-cover object-center"
+                  className="object-contain object-center"
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   priority
                 />
@@ -171,6 +171,7 @@ export function LandingCoreSection() {
             src={PLATFORM_CORE.imageSrc}
             alt={PLATFORM_CORE.imageAlt}
             aspectClass="aspect-video"
+            fit="contain"
             darkMat
             caption={PLATFORM_CORE.visualCaption}
             sizes="(max-width: 1024px) 100vw, 48vw"

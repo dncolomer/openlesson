@@ -51,6 +51,7 @@ export function UncertaintyModelInspect() {
           src={SCIENCE_HUB_COPY.unsysImageSrc}
           alt={SCIENCE_HUB_COPY.unsysImageAlt}
           aspectClass="aspect-video"
+          fit="contain"
           darkMat
           unoptimized
           sizes="(max-width: 1024px) 100vw, 60vw"

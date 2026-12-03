@@ -37,14 +37,14 @@ export const SCIENCE_HUB_COPY = {
     "Universities and employers can't trust answers anymore because AI writes them. We show how a person reasons through a real problem, with or without AI in the loop, so they can grade and hire with confidence.",
   whyP2:
     "A finished answer can be generated. Understanding has to be shown as work: what someone asks, revises, and checks. That is why this page exists. The rest is the science that makes that work readable.",
-  fepImageSrc: "/science/proof-of-work.jpg",
+  fepImageSrc: "/science/proof-of-work.webp",
   fepImageAlt:
     "Pitch work canvas: spoken questions, canvas revisions, and checks projected onto hidden states.",
   unsysEyebrow: "UNCERTAINTY MODEL",
   unsysTitle: "Our uncertainty model",
   unsysKicker: "Hidden states, state factors, priced edges",
-  unsysImageSrc: "/science/unsys-model.webp",
-  /** Web-optimized 1920×1080 (16:9) of the Bayes disease-test figure. Slot uses aspect-video + object-cover. */
+  unsysImageSrc: "/science/uncertainty-model.webp",
+  /** Web-optimized 1920×1080 (16:9) of the Bayes disease-test figure. Slot uses aspect-video + object-contain. */
   unsysImageAlt:
     "Our uncertainty model, shown as a Bayes disease-test example: a central problem with explored, set-aside, and unexplored paths.",
   unsysP1:
@@ -58,7 +58,7 @@ export const SCIENCE_HUB_COPY = {
   embeddingEyebrow: "EMBEDDING SPACE",
   embeddingTitle: "Why embedding space",
   embeddingKicker: "Proof of work, clusters, one person's path",
-  embeddingImageSrc: "/science/embedding.jpg",
+  embeddingImageSrc: "/science/embedding-space.webp",
   embeddingImageAlt:
     "Pitch figure: one person's path through a knowledge region in embedding space, with step distances and behavioural clusters.",
   embeddingP1:

@@ -63,13 +63,14 @@ describe("live landing hero", () => {
     expect(heroes).toContain("data-home-hero-editorial");
     expect(heroes).not.toContain("data-home-hero-strip");
     expect(heroes).not.toContain("data-region-image-variants");
-    expect(PLATFORM_CORE.imageSrc).toBe("/regions1.png");
-    expect(existsSync(join(ROOT, "public/regions1.png"))).toBe(true);
-    expect(LANDING_HERO_STILL).toBe("/lp-boxes/hero3.jpg");
+    expect(PLATFORM_CORE.imageSrc).toBe("/knowledge-regions.webp");
+    expect(existsSync(join(ROOT, "public/knowledge-regions.webp"))).toBe(true);
+    expect(LANDING_HERO_STILL).toBe("/lp-boxes/work-canvas.webp");
     expect(existsSync(join(ROOT, "public", LANDING_HERO_STILL.replace(/^\//, "")))).toBe(true);
     expect(heroes).toContain("LANDING_HERO_STILL");
     expect(heroes).toContain("aspect-video");
-    expect(heroes).toContain("object-cover");
+    expect(heroes).toContain("object-contain");
+    expect(heroes).not.toContain("arch-media-wash");
     expect(heroes).not.toContain("brightness-[1.18]");
 
     const copy = landingHeroCopyText();

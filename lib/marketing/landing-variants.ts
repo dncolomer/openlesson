@@ -5,7 +5,7 @@
 import { PLATFORM_HERO, PLATFORM_PRODUCTS } from "@/lib/marketing/platform";
 
 /** Live session Work canvas still with proof-of-work annotations (pitch slide). */
-export const LANDING_HERO_STILL = "/lp-boxes/hero3.jpg" as const;
+export const LANDING_HERO_STILL = "/lp-boxes/work-canvas.webp" as const;
 export const LANDING_HERO_STILL_ALT =
   "Full session Work canvas with proof-of-work annotations on spoken questions, canvas revisions, and verification checks" as const;
 

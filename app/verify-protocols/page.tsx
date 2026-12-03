@@ -97,7 +97,9 @@ export default function KnowledgeVerificationPage() {
               src={VERIFICATION_PLATFORM_COPY.imageSrc}
               alt={VERIFICATION_PLATFORM_COPY.imageAlt}
               aspectClass="aspect-video"
+              fit="contain"
               darkMat
+              unoptimized
               priority
               caption={VERIFICATION_PLATFORM_COPY.visualBody}
               sizes="(max-width: 1024px) 100vw, 60vw"

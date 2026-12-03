@@ -67,7 +67,7 @@ export function ArchitecturalPlate({
   alt,
   caption,
   aspectClass = "aspect-[16/10]",
-  fit: _fit = "cover",
+  fit = "cover",
   darkMat = false,
   priority = false,
   unoptimized = false,
@@ -88,6 +88,7 @@ export function ArchitecturalPlate({
   sizes?: string;
 }) {
   const showHeader = Boolean(plateNumber || label);
+  const isDiagram = fit === "contain";
   return (
     <figure className={`arch-plate flex flex-col overflow-clip ${className}`.trim()}>
       {showHeader ? (
@@ -107,8 +108,8 @@ export function ArchitecturalPlate({
         </div>
       ) : null}
       <div
-        className={`arch-media-wash relative w-full shrink-0 overflow-clip ${aspectClass} ${
-          darkMat ? "bg-[var(--arch-bg)]" : "bg-[var(--arch-inset)]"
+        className={`${isDiagram ? "" : "arch-media-wash "}relative w-full shrink-0 overflow-clip ${aspectClass} ${
+          darkMat || isDiagram ? "bg-[var(--arch-bg)]" : "bg-[var(--arch-inset)]"
         }`}
       >
         <Image
@@ -116,8 +117,8 @@ export function ArchitecturalPlate({
           alt={alt}
           fill
           priority={priority}
-          unoptimized={unoptimized}
-          className="object-cover object-center"
+          unoptimized={unoptimized || isDiagram}
+          className={isDiagram ? "object-contain object-center" : "object-cover object-center"}
           sizes={sizes}
         />
       </div>

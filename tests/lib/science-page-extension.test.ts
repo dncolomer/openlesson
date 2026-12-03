@@ -55,7 +55,7 @@ describe("science page drops the long vision chapters", () => {
     expect(src).toContain("data-science-unsys-model");
     expect(src).toContain("data-uncertainty-model-figure");
     expect(src).toContain("aspect-video");
-    expect(SCIENCE_HUB_COPY.unsysImageSrc).toBe("/science/unsys-model.webp");
+    expect(SCIENCE_HUB_COPY.unsysImageSrc).toBe("/science/uncertainty-model.webp");
     expect(src).not.toContain("data-vision-tomography-induction");
     expect(src).not.toContain("data-science-enhancement");
     expect(src).not.toContain("data-science-symbiosis");

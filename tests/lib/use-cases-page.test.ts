@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { MAIN_NAV_PRODUCT_LINKS, USE_CASES_NAV_LINK } from "@/lib/marketing/nav";
 import { ENTERPRISE_SETUP_MAILTO, USE_CASES_PATH } from "@/lib/marketing/paths";
 import {
+  ASSESSMENT_DECK_VIDEO_HREF,
+  ASSESSMENT_DECK_VIDEO_LABEL,
   UNIVERSITY_PITCH_DECK_HREF,
   UNIVERSITY_PITCH_DECK_LABEL,
   USE_CASES,
@@ -116,5 +118,35 @@ describe("use cases page", () => {
     const copy = getUseCasesCopyText();
     expect(copy).toContain(UNIVERSITY_PITCH_DECK_LABEL);
     expect(copy).not.toContain("see the key slides (PDF)");
+  });
+
+  it("links The Assessment Deck walkthrough from the university use case only", () => {
+    const university = USE_CASES.find((item) => item.id === "university-education");
+    expect(university?.walkthroughHref).toBe(ASSESSMENT_DECK_VIDEO_HREF);
+    expect(university?.walkthroughLabel).toBe(ASSESSMENT_DECK_VIDEO_LABEL);
+    expect(ASSESSMENT_DECK_VIDEO_HREF).toBe("https://youtu.be/Ig4R6XFn79s");
+    expect(ASSESSMENT_DECK_VIDEO_LABEL).toBe("watch the walkthrough (video)");
+    expect(USE_CASES.filter((item) => item.walkthroughHref).map((item) => item.id)).toEqual([
+      "university-education",
+    ]);
+    expect(USE_CASES.map((item) => item.videoId)).toEqual([
+      "GbkkbBN7wUU",
+      "sO3iM_2-FD8",
+      "H5OZBeE8EE4",
+      "PW8Rf_essC8",
+    ]);
+    expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
+      "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
+      "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
+      "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
+      "https://www.youtube-nocookie.com/embed/PW8Rf_essC8",
+    ]);
+
+    const page = read("app/use-cases/page.tsx");
+    expect(page).toContain("item.walkthroughHref");
+    expect(page).toContain("item.walkthroughLabel");
+    const copy = getUseCasesCopyText();
+    expect(copy).toContain(ASSESSMENT_DECK_VIDEO_LABEL);
+    expect(copy).toContain(UNIVERSITY_PITCH_DECK_LABEL);
   });
 });

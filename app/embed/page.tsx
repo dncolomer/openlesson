@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { MarketingPageShell, SectionHeading } from "@/components/marketing/MarketingChrome";
+import {
+  MarketingPageShell,
+  SectionHeading,
+} from "@/components/marketing/MarketingChrome";
 import {
   MARKETING_HERO_PRIMARY_CTA_CLASS,
   MARKETING_HERO_SECONDARY_CTA_CLASS,
@@ -32,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 const codeBlockClass =
-  "mt-3 overflow-x-auto border border-white/20 bg-black p-4 font-mono text-xs text-zinc-300 sm:text-sm";
+  "mt-4 overflow-x-auto border border-[#bad2f5]/18 bg-[#041124] p-5 font-mono text-xs leading-relaxed text-[#e8ecf4] sm:text-sm";
 
 export default function EmbedUsPage() {
   const urls = embedPublicUrls(getAppOrigin());
@@ -53,7 +56,7 @@ export default function EmbedUsPage() {
             <>
               <Link href={EMBED_COPY.skillHref} className={MARKETING_HERO_PRIMARY_CTA_CLASS}>
                 {EMBED_COPY.skillCta}
-                <ArrowRight className="ml-2" size={16} />
+                <ArrowRight size={15} />
               </Link>
               <Link href={EMBED_COPY.docsHref} className={MARKETING_HERO_SECONDARY_CTA_CLASS}>
                 {EMBED_COPY.docsCta}
@@ -66,27 +69,42 @@ export default function EmbedUsPage() {
           ))}
         </MarketingDirectoryHero>
 
-        <section id="agent" className={`${MARKETING_SHELL} pt-3`} data-embed-agent>
-          <div className="console-copy p-5 sm:p-6 lg:p-7">
-            <SectionHeading eyebrow={EMBED_COPY.agent.eyebrow} title={EMBED_COPY.agent.title} />
-            <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
-              {EMBED_COPY.agent.body}
-            </p>
-            <ol className="mt-6 grid gap-5 md:grid-cols-3">
+        <section
+          id="agent"
+          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-14`}
+          data-embed-agent
+        >
+          <div className="arch-plate overflow-hidden">
+            <div className="border-b border-[#bad2f5]/14 p-6 sm:p-8">
+              <SectionHeading
+                index="01"
+                eyebrow={EMBED_COPY.agent.eyebrow}
+                title={EMBED_COPY.agent.title}
+              />
+              <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+                {EMBED_COPY.agent.body}
+              </p>
+            </div>
+            <ol className="grid divide-y divide-[#bad2f5]/14 md:grid-cols-3 md:divide-x md:divide-y-0">
               {EMBED_COPY.agent.steps.map((step, index) => (
-                <li key={step.title}>
-                  <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                    {String(index + 1).padStart(2, "0")}
+                <li key={step.title} className="p-6 sm:p-7">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#5eb1ff]">
+                    01.{index + 1}
                   </p>
-                  <h3 className="mt-2 text-lg font-medium tracking-[-0.4px] text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{step.body}</p>
+                  <h3 className="mt-2.5 text-lg font-medium tracking-[-0.02em] text-[#eef2f8]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-[1.65] text-[#a9b7cc]">{step.body}</p>
                 </li>
               ))}
             </ol>
-            <ul className="mt-6 space-y-2 font-mono text-xs text-zinc-400 sm:text-sm">
+            <ul className="space-y-2 border-t border-[#bad2f5]/14 bg-[#0e192b]/70 px-6 py-5 font-mono text-xs text-[#a9b7cc] sm:px-8 sm:text-sm">
               <li>
-                Skill:{" "}
-                <Link href={EMBED_COPY.skillHref} className="text-zinc-200 underline decoration-zinc-700 underline-offset-4">
+                Spec:{" "}
+                <Link
+                  href={EMBED_COPY.skillHref}
+                  className="text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 hover:text-[#5eb1ff]"
+                >
                   {urls.skillUrl}
                 </Link>
               </li>
@@ -94,14 +112,17 @@ export default function EmbedUsPage() {
                 Coding agents:{" "}
                 <Link
                   href={EMBED_CODING_AGENTS_PATH}
-                  className="text-zinc-200 underline decoration-zinc-700 underline-offset-4"
+                  className="text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 hover:text-[#5eb1ff]"
                 >
                   {urls.codingAgentsUrl}
                 </Link>
               </li>
               <li>
                 OpenAPI:{" "}
-                <Link href={EMBED_OPENAPI_PATH} className="text-zinc-200 underline decoration-zinc-700 underline-offset-4">
+                <Link
+                  href={EMBED_OPENAPI_PATH}
+                  className="text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 hover:text-[#5eb1ff]"
+                >
                   {urls.openApiUrl}
                 </Link>
               </li>
@@ -109,11 +130,21 @@ export default function EmbedUsPage() {
           </div>
         </section>
 
-        <section id="mcp" className={`${MARKETING_SHELL} pt-3`} data-embed-mcp>
-          <div className="console-copy p-5 sm:p-6 lg:p-7">
-            <SectionHeading eyebrow={EMBED_COPY.mcp.eyebrow} title={EMBED_COPY.mcp.title} />
-            <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">{EMBED_COPY.mcp.body}</p>
-            <p className="mt-3 font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
+        <section
+          id="mcp"
+          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-14`}
+          data-embed-mcp
+        >
+          <div className="arch-plate p-6 sm:p-8 lg:p-10">
+            <SectionHeading
+              index="02"
+              eyebrow={EMBED_COPY.mcp.eyebrow}
+              title={EMBED_COPY.mcp.title}
+            />
+            <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+              {EMBED_COPY.mcp.body}
+            </p>
+            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
               {EMBED_COPY.mcp.listHint}
             </p>
             <pre className={codeBlockClass} data-embed-mcp-endpoint>{`POST ${urls.mcpUrl}
@@ -127,75 +158,134 @@ Content-Type: application/json
           </div>
         </section>
 
-        <section id="rest" className={`${MARKETING_SHELL} pt-3`} data-embed-rest>
-          <div className="console-copy p-5 sm:p-6 lg:p-7">
-            <SectionHeading eyebrow={EMBED_COPY.rest.eyebrow} title={EMBED_COPY.rest.title} />
-            <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">{EMBED_COPY.rest.body}</p>
-            <ul className="mt-6 grid gap-5 md:grid-cols-3">
+        <section
+          id="rest"
+          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-14`}
+          data-embed-rest
+        >
+          <div className="arch-plate overflow-hidden">
+            <div className="border-b border-[#bad2f5]/14 p-6 sm:p-8">
+              <SectionHeading
+                index="03"
+                eyebrow={EMBED_COPY.rest.eyebrow}
+                title={EMBED_COPY.rest.title}
+              />
+              <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+                {EMBED_COPY.rest.body}
+              </p>
+            </div>
+            <ul className="grid divide-y divide-[#bad2f5]/14 md:grid-cols-3 md:divide-x md:divide-y-0">
               {EMBED_COPY.rest.families.map((family) => (
-                <li key={family.path}>
-                  <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">{family.path}</p>
-                  <h3 className="mt-2 text-lg font-medium tracking-[-0.4px] text-white">{family.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{family.body}</p>
+                <li key={family.path} className="p-6 sm:p-7">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
+                    {family.path}
+                  </p>
+                  <h3 className="mt-2.5 text-lg font-medium tracking-[-0.02em] text-[#eef2f8]">
+                    {family.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-[1.65] text-[#a9b7cc]">{family.body}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-zinc-500">
+            <div className="border-t border-[#bad2f5]/14 bg-[#0e192b]/70 px-6 py-4 text-sm text-[#a9b7cc] sm:px-8">
               Human reference:{" "}
-              <Link href={EMBED_COPY.docsHref} className="text-zinc-200 underline decoration-zinc-700 underline-offset-4">
+              <Link
+                href={EMBED_COPY.docsHref}
+                className="font-mono text-xs text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 hover:text-[#5eb1ff]"
+              >
                 {urls.docsUrl}
               </Link>
-            </p>
+            </div>
           </div>
         </section>
 
-        <section id="lms" className={`${MARKETING_SHELL} pt-3`} data-embed-lms>
-          <div className="console-copy p-5 sm:p-6 lg:p-7">
-            <SectionHeading eyebrow={EMBED_COPY.lms.eyebrow} title={EMBED_COPY.lms.title} />
-            <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">{EMBED_COPY.lms.body}</p>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-500">{EMBED_COPY.lms.pasteHint}</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
+        <section
+          id="lms"
+          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 sm:py-14`}
+          data-embed-lms
+        >
+          <div className="arch-plate p-6 sm:p-8 lg:p-10">
+            <SectionHeading
+              index="04"
+              eyebrow={EMBED_COPY.lms.eyebrow}
+              title={EMBED_COPY.lms.title}
+            />
+            <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+              {EMBED_COPY.lms.body}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-[#7e91ac]">
+              {EMBED_COPY.lms.pasteHint}
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-2">
               {EMBED_COPY.lms.enable.map((item) => (
-                <li key={item} className="console-chip rounded-none px-3 py-1 font-mono text-[10px] tracking-[1.6px] text-zinc-400">
+                <li
+                  key={item}
+                  className="border border-[#5eb1ff]/35 bg-[#5eb1ff]/[0.1] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5eb1ff]"
+                >
                   {item}
                 </li>
               ))}
             </ul>
-            <dl className="mt-6 divide-y divide-white/10 border-t border-white/10" data-embed-lti-urls>
+            <dl
+              className="mt-6 divide-y divide-[#bad2f5]/14 border-y border-[#bad2f5]/14"
+              data-embed-lti-urls
+            >
               {urls.ltiRows.map((row) => (
-                <div key={row.label} className="grid gap-1 py-3 sm:grid-cols-12 sm:items-baseline">
-                  <dt className="font-mono text-[10px] uppercase tracking-[1.6px] text-zinc-500 sm:col-span-4">
+                <div
+                  key={row.label}
+                  className="grid gap-1 py-3.5 sm:grid-cols-12 sm:items-baseline"
+                >
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac] sm:col-span-4">
                     {row.label}
                   </dt>
-                  <dd className="break-all font-mono text-xs text-zinc-200 sm:col-span-8">{row.value}</dd>
+                  <dd className="break-all font-mono text-xs text-[#eef2f8] sm:col-span-8">
+                    {row.value}
+                  </dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        <section id="need" className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`} data-embed-need>
-          <div className="console-copy p-5 sm:p-6 lg:p-7">
-            <SectionHeading eyebrow={EMBED_COPY.need.eyebrow} title={EMBED_COPY.need.title} />
-            <ul className="mt-6 grid gap-5 md:grid-cols-2">
-              {EMBED_COPY.need.items.map((item) => (
-                <li key={item.title}>
-                  <h3 className="text-lg font-medium tracking-[-0.4px] text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{item.body}</p>
+        <section
+          id="need"
+          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 pb-16 sm:py-14 sm:pb-20`}
+          data-embed-need
+        >
+          <div className="arch-plate overflow-hidden">
+            <div className="border-b border-[#bad2f5]/14 p-6 sm:p-8">
+              <SectionHeading
+                index="05"
+                eyebrow={EMBED_COPY.need.eyebrow}
+                title={EMBED_COPY.need.title}
+              />
+            </div>
+            <ul className="grid divide-y divide-[#bad2f5]/14 md:grid-cols-2 md:divide-y-0">
+              {EMBED_COPY.need.items.map((item, idx) => (
+                <li
+                  key={item.title}
+                  className={`p-6 sm:p-7 ${idx % 2 === 1 ? "md:border-l md:border-[#bad2f5]/14" : ""} ${
+                    idx >= 2 ? "md:border-t md:border-[#bad2f5]/14" : ""
+                  }`}
+                >
+                  <h3 className="text-lg font-medium tracking-[-0.02em] text-[#eef2f8]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-[1.65] text-[#a9b7cc]">{item.body}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-zinc-500">
+            <div className="border-t border-[#bad2f5]/14 bg-[#0e192b]/70 px-6 py-4 text-sm text-[#a9b7cc] sm:px-8">
               Source:{" "}
               <a
                 href={EMBED_COPY.githubHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-200 underline decoration-zinc-700 underline-offset-4"
+                className="font-mono text-xs text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 hover:text-[#5eb1ff]"
               >
                 {EMBED_COPY.githubHref}
               </a>
-            </p>
+            </div>
           </div>
         </section>
       </div>

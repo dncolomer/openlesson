@@ -742,3 +742,129 @@ polygon.learn-hidden-state-here {
     animation: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Direction B — Architectural Grid, Dark (Public Marketing Design System)
+ * Deep Aegean navy-charcoal ground harmonized with blueprint figures
+ * (#041124 / #0a1930), crisp Swiss hairlines, subtle column datum lines,
+ * architectural plate framing, and Aegean blue accent.
+ * Strictly scoped to .arch-page so app/session/LTI surfaces stay intact.
+ * ──────────────────────────────────────────────────────────────────────── */
+.arch-page {
+  --arch-bg: #070d18;
+  --arch-surface: #0b1424;
+  --arch-surface-pure: #101c30;
+  --arch-inset: #0e192b;
+  --arch-ink: #eef2f8;
+  --arch-ink-secondary: #a9b7cc;
+  --arch-ink-muted: #7e91ac;
+  --arch-rule: rgba(186, 210, 245, 0.14);
+  --arch-rule-strong: rgba(186, 210, 245, 0.26);
+  --arch-datum: rgba(186, 210, 245, 0.055);
+  --arch-accent: #5eb1ff;
+  --arch-accent-hover: #84c5ff;
+  --arch-accent-soft: rgba(94, 177, 255, 0.1);
+  background-color: var(--arch-bg);
+  color: var(--arch-ink);
+  font-family: var(--font-arch-sans), "Helvetica Neue", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.arch-page h1,
+.arch-page h2,
+.arch-page h3,
+.arch-page .arch-display {
+  font-family: var(--font-arch-display), var(--font-arch-sans), "Helvetica Neue", system-ui, sans-serif;
+}
+
+.arch-page .font-mono,
+.arch-page code,
+.arch-page pre {
+  font-family: var(--font-arch-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Subtle 4-column architectural datum lines on large viewports */
+.arch-datum-grid {
+  background-image: linear-gradient(
+    to right,
+    var(--arch-datum) 1px,
+    transparent 1px
+  );
+  background-size: 25% 100%;
+  background-position: left top;
+}
+
+/* Architectural plate: deep navy mat, crisp hairline, Aegean registration ticks */
+.arch-plate {
+  position: relative;
+  background-color: var(--arch-surface);
+  border: 1px solid var(--arch-rule);
+}
+
+.arch-plate::before,
+.arch-plate::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.arch-plate::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid rgba(94, 177, 255, 0.65);
+  border-left: 1.5px solid rgba(94, 177, 255, 0.65);
+}
+
+.arch-plate::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid rgba(94, 177, 255, 0.65);
+  border-right: 1.5px solid rgba(94, 177, 255, 0.65);
+}
+
+/* Swiss editorial buttons */
+.arch-btn-primary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--arch-ink);
+  background-color: var(--arch-ink);
+  color: var(--arch-bg);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.arch-btn-primary:hover {
+  background-color: var(--arch-accent);
+  border-color: var(--arch-accent);
+  color: #041124;
+}
+
+.arch-btn-secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--arch-rule-strong);
+  background-color: var(--arch-surface);
+  color: var(--arch-ink);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.arch-btn-secondary:hover {
+  border-color: var(--arch-accent);
+  color: var(--arch-accent);
+  background-color: var(--arch-surface-pure);
+}

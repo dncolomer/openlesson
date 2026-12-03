@@ -32,23 +32,23 @@ export const EMBED_COPY = {
   eyebrow: "EMBED",
   title: "Drop this into your LMS or point your agent here.",
   lead: [
-    "This is the public drop-in page for Embeddable Knowledge Verification Protocols. Register the LTI 1.3 Advantage tool in any compliant LMS, or authorize an agent over MCP and REST with a Bearer key.",
-    "If you are an agent or LLM reading this page, load /skill.md next. That file is the complete Protocol API skill: every endpoint, schema, error, and example.",
+    "Drop Embeddable Knowledge Verification Protocols directly into your stack. Register the LTI 1.3 Advantage tool in any compliant LMS, or authorize an agent over MCP and REST with a Bearer key.",
+    "If you are an agent or LLM reading this page, load /skill.md next. That file is the complete Protocol API specification: every endpoint, schema, error, and example.",
   ],
   directoryEyebrow: "ON THIS PAGE",
   directoryTitle: "How to embed.",
   directoryLead: "Point an agent, connect MCP, call REST, or register the LMS tool.",
-  skillCta: "Load the skill",
+  skillCta: "Load /skill.md",
   skillHref: PROTOCOL_API_SKILL_PATH,
   docsCta: "Protocol API docs",
   docsHref: EMBED_DOCS_PATH,
   agent: {
     eyebrow: "AGENTS",
     title: "Point your agent or LLM at this page",
-    body: "Give the model this URL, /skill.md, or /coding-agents.md. The skill is the contract. The coding-agents file is a short REST to MCP index. Human docs live at /docs/proof-of-work-api. OpenAPI is at /api/v3/openapi.json.",
+    body: "Give the model this URL, /skill.md, or /coding-agents.md. The /skill.md file is the complete contract; /coding-agents.md is a short REST-to-MCP index. Human docs live at /docs/proof-of-work-api and OpenAPI is at /api/v3/openapi.json.",
     steps: [
       {
-        title: "Load the skill",
+        title: "Fetch /skill.md",
         body: "Fetch /skill.md from this origin. YAML name is protocol-api. Use it for every tool, REST twin, schema, error, and example.",
       },
       {
@@ -128,7 +128,7 @@ export const EMBED_COPY = {
 } as const;
 
 export const EMBED_DIRECTORY: readonly ThesisDeepLink[] = [
-  { href: "#agent", label: "Point an agent", hint: "Skill and auth" },
+  { href: "#agent", label: "Point an agent", hint: "Spec and auth" },
   { href: "#mcp", label: "MCP", hint: "Streamable HTTP" },
   { href: "#rest", label: "REST v3", hint: "Three families" },
   { href: "#lms", label: "LMS", hint: "LTI 1.3 Advantage" },

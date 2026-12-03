@@ -64,14 +64,15 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
   it("uses plain copy with no forbidden words and no model internals", () => {
     const text = allEmbeddingsText();
     expect(text).toContain("€0.50–1 per active learner per month");
-    expect(text).toContain("hashed for full privacy");
+    expect(text).toContain("sent hashed");
     expect(text).toContain("deploy the embeddings model on-prem too, so no data leaves your stack at all.");
     expect(text).toContain("On-prem deployment of the embeddings model is also available for institutions; talk to us for pricing.");
     expect(text).toContain("request a key for current rates");
     expect(text).not.toMatch(/\$\d/);
     expect(text).not.toMatch(/openlesson/i);
     expect(read("app/embeddings/page.tsx")).not.toMatch(/openlesson/i);
-    expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles)\b/i);
+    expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|anonymous)\b/i);
+    expect(text).not.toMatch(/full privacy/i);
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
     expect(text).not.toContain("—");

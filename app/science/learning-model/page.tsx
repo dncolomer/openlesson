@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Footer } from "@/components/Footer";
-import { LandingNav } from "@/components/LandingNav";
+import { MarketingPageShell } from "@/components/marketing/MarketingChrome";
 import { LearningModelFactorCopy } from "@/components/science/LearningModelFactorCopy";
 import { LearningModelObjectGlyph } from "@/components/science/LearningModelMarks";
 import { LearningModelPipelines } from "@/components/science/LearningModelPipelines";
 import { LearningModelScene } from "@/components/science/LearningModelScene";
-import { PublicConsoleWash, PublicPageField } from "@/components/ui/console-frame";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import { LEARNING_MODEL_OBJECTS, LEARNING_MODEL_PUBLIC_LABEL } from "@/lib/learning-model";
 import { standardShareSocialMetadata } from "@/lib/og/standard";
@@ -32,160 +30,174 @@ export const metadata: Metadata = {
 export default function ScienceLearningModelPage() {
   const copy = SCIENCE_LEARNING_MODEL_COPY;
   return (
-    <main
-      className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700"
-      data-science-learning-model
-    >
-      <PublicPageField />
-      <PublicConsoleWash />
-      <LandingNav />
-      <div className={`${MARKETING_SHELL} pt-5 pb-12 sm:pt-6 sm:pb-14`}>
-        <Link
-          href="/science"
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-300"
-        >
-          <ArrowLeft size={14} />
-          Vision
-        </Link>
+    <div data-science-learning-model>
+      <MarketingPageShell>
+        <div className={`${MARKETING_SHELL} pt-6 pb-16 sm:pt-8 sm:pb-20`}>
+          <Link
+            href="/science"
+            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#7e91ac] transition hover:text-[#5eb1ff]"
+          >
+            <ArrowLeft size={14} />
+            Science
+          </Link>
 
-        <section className="mt-4 grid items-stretch gap-3 lg:grid-cols-12">
-          <header className="console-copy flex h-full flex-col justify-center p-5 sm:p-6 lg:col-span-7 lg:p-7">
-            <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-              {copy.eyebrow}
-            </p>
-            <h1 className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-1.2px] text-white sm:text-4xl lg:text-[2.75rem]">
-              {copy.title}
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-zinc-400 sm:text-lg">{copy.lead}</p>
-          </header>
-          <ol className="console-copy h-full overflow-hidden lg:col-span-5">
-            <li className="px-5 py-5 sm:px-6 sm:py-6">
-              <h2
-                id="learning-model-foundation"
-                className="text-lg font-medium tracking-[-0.4px] text-white sm:text-xl"
-              >
-                {copy.foundationTitle}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{copy.foundation}</p>
-            </li>
-            <li className="border-t border-zinc-800/90 px-5 py-5 sm:px-6 sm:py-6">
-              <h2
-                id="learning-model-how"
-                className="text-lg font-medium tracking-[-0.4px] text-white sm:text-xl"
-              >
-                {copy.howTitle}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{copy.how}</p>
-            </li>
-          </ol>
-        </section>
-
-        <section className="mt-3" aria-labelledby="learning-model-explorer-heading">
-          <div className="console-copy overflow-hidden">
-            <div className="grid lg:grid-cols-12">
-              <div className="flex flex-col justify-center p-5 sm:p-6 lg:col-span-4 lg:p-7">
+          <section className="mt-5 grid items-stretch gap-6 lg:grid-cols-12">
+            <header className="arch-plate flex h-full flex-col justify-center p-6 sm:p-8 lg:col-span-7 lg:p-10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                00 · {copy.eyebrow}
+              </p>
+              <h1 className="mt-3 text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-[#eef2f8] sm:text-4xl lg:text-[2.75rem]">
+                {copy.title}
+              </h1>
+              <p className="mt-5 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+                {copy.lead}
+              </p>
+            </header>
+            <ol className="arch-plate h-full divide-y divide-[#bad2f5]/14 overflow-hidden lg:col-span-5">
+              <li className="p-6 sm:p-7">
                 <h2
-                  id="learning-model-explorer-heading"
-                  className="text-2xl font-medium tracking-[-0.6px] text-white"
+                  id="learning-model-foundation"
+                  className="text-lg font-medium tracking-[-0.02em] text-[#eef2f8] sm:text-xl"
                 >
-                  {copy.explorerTitle}
+                  {copy.foundationTitle}
                 </h2>
-                <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  <LearningModelFactorCopy text={copy.explorerLead} />
-                </p>
-              </div>
-              <div className="min-h-[22rem] border-t border-zinc-800/90 lg:col-span-8 lg:border-t-0 lg:border-l">
-                <div className="p-4 sm:p-5">
-                  <LearningModelScene />
+                <p className="mt-2.5 text-sm leading-[1.65] text-[#a9b7cc]">{copy.foundation}</p>
+              </li>
+              <li className="p-6 sm:p-7">
+                <h2
+                  id="learning-model-how"
+                  className="text-lg font-medium tracking-[-0.02em] text-[#eef2f8] sm:text-xl"
+                >
+                  {copy.howTitle}
+                </h2>
+                <p className="mt-2.5 text-sm leading-[1.65] text-[#a9b7cc]">{copy.how}</p>
+              </li>
+            </ol>
+          </section>
+
+          <section className="mt-6" aria-labelledby="learning-model-explorer-heading">
+            <div className="arch-plate overflow-hidden">
+              <div className="grid lg:grid-cols-12">
+                <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                    01 · INTERACTIVE EXPLORER
+                  </p>
+                  <h2
+                    id="learning-model-explorer-heading"
+                    className="mt-2 text-2xl font-medium tracking-[-0.02em] text-[#eef2f8]"
+                  >
+                    {copy.explorerTitle}
+                  </h2>
+                  <p className="mt-4 text-sm leading-[1.68] text-[#a9b7cc] sm:text-[15px]">
+                    <LearningModelFactorCopy text={copy.explorerLead} />
+                  </p>
+                </div>
+                <div className="console-copy min-h-[22rem] border-t border-[#bad2f5]/14 bg-[#041124] text-zinc-200 lg:col-span-8 lg:border-t-0 lg:border-l">
+                  <div className="p-4 sm:p-5">
+                    <LearningModelScene />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="mt-3" aria-labelledby="learning-model-concepts">
-          <div className="console-copy overflow-hidden">
-            <div className="border-b border-zinc-800/90 px-5 py-5 sm:px-6 sm:py-6">
-              <h2
-                id="learning-model-concepts"
-                className="text-2xl font-medium tracking-[-0.6px] text-white"
-              >
-                {copy.conceptsTitle}
-              </h2>
-            </div>
-            <div className="grid md:grid-cols-2">
-              {LEARNING_MODEL_OBJECTS.map((concept, index) => (
-                <article
-                  key={concept.id}
-                  data-learning-model-concept={concept.id}
-                  className={`flex gap-4 p-5 sm:p-6 ${
-                    index % 2 === 1 ? "md:border-l md:border-zinc-800/90" : ""
-                  } ${index > 1 ? "border-t border-zinc-800/90" : index === 1 ? "border-t border-zinc-800/90 md:border-t-0" : ""}`}
+          <section className="mt-6" aria-labelledby="learning-model-concepts">
+            <div className="arch-plate overflow-hidden">
+              <div className="border-b border-[#bad2f5]/14 bg-[#0e192b]/80 px-6 py-5 sm:px-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                  02 · VOCABULARY
+                </p>
+                <h2
+                  id="learning-model-concepts"
+                  className="mt-1.5 text-2xl font-medium tracking-[-0.02em] text-[#eef2f8]"
                 >
-                  <span className="relative h-10 w-10 shrink-0 overflow-clip border border-white/25 text-zinc-200 [clip-path:inset(0)]">
-                    <LearningModelObjectGlyph id={concept.id} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                      {concept.symbol}
-                    </p>
-                    <h3 className="mt-1 text-lg text-white">{concept.name}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
-                      {SCIENCE_LEARNING_MODEL_CONCEPT_BLURBS[concept.id] ?? concept.meaning}
-                    </p>
-                  </div>
-                </article>
-              ))}
+                  {copy.conceptsTitle}
+                </h2>
+              </div>
+              <div className="grid md:grid-cols-2">
+                {LEARNING_MODEL_OBJECTS.map((concept, index) => (
+                  <article
+                    key={concept.id}
+                    data-learning-model-concept={concept.id}
+                    className={`flex gap-4 p-6 sm:p-7 ${
+                      index % 2 === 1 ? "md:border-l md:border-[#bad2f5]/14" : ""
+                    } ${
+                      index > 1
+                        ? "border-t border-[#bad2f5]/14"
+                        : index === 1
+                          ? "border-t border-[#bad2f5]/14 md:border-t-0"
+                          : ""
+                    }`}
+                  >
+                    <span className="relative h-10 w-10 shrink-0 overflow-clip border border-[#bad2f5]/22 bg-[#0e192b] text-[#eef2f8] [clip-path:inset(0)]">
+                      <LearningModelObjectGlyph id={concept.id} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
+                        {concept.symbol}
+                      </p>
+                      <h3 className="mt-1 text-lg font-medium text-[#eef2f8]">{concept.name}</h3>
+                      <p className="mt-2 text-sm leading-[1.65] text-[#a9b7cc] sm:text-[15px]">
+                        {SCIENCE_LEARNING_MODEL_CONCEPT_BLURBS[concept.id] ?? concept.meaning}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="mt-3" aria-labelledby="learning-model-modes">
-          <div className="console-copy overflow-hidden">
-            <div className="px-5 py-5 sm:px-6 sm:py-6 lg:px-7">
+          <section className="mt-6" aria-labelledby="learning-model-modes">
+            <div className="arch-plate overflow-hidden">
+              <div className="px-6 py-6 sm:px-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                  03 · MODES
+                </p>
+                <h2
+                  id="learning-model-modes"
+                  className="mt-1.5 text-2xl font-medium tracking-[-0.02em] text-[#eef2f8]"
+                >
+                  {copy.pipelinesTitle}
+                </h2>
+                <p className="mt-3 text-[15px] leading-[1.68] text-[#a9b7cc]">
+                  {copy.pipelinesLead}
+                </p>
+              </div>
+              <div className="border-t border-[#bad2f5]/14 bg-[#041124] text-zinc-200">
+                <LearningModelPipelines />
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-6" aria-labelledby="learning-model-projection">
+            <article className="arch-plate p-6 sm:p-8">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
+                04 · {copy.projectionTitle}
+              </p>
               <h2
-                id="learning-model-modes"
-                className="text-2xl font-medium tracking-[-0.6px] text-white"
+                id="learning-model-projection"
+                className="mt-2 text-2xl font-medium tracking-[-0.02em] text-[#eef2f8]"
               >
-                {copy.pipelinesTitle}
+                {copy.projectionHeading}
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-zinc-400">{copy.pipelinesLead}</p>
-            </div>
-            <div className="border-t border-zinc-800/90">
-              <LearningModelPipelines />
-            </div>
-          </div>
-        </section>
+              <p className="mt-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+                {copy.projection}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-[#7e91ac]">{copy.caveat}</p>
+            </article>
+          </section>
 
-        <section className="mt-3" aria-labelledby="learning-model-projection">
-          <article className="console-copy p-5 sm:p-6 lg:p-7">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-              {copy.projectionTitle}
-            </p>
-            <h2
-              id="learning-model-projection"
-              className="mt-3 text-2xl font-medium tracking-[-0.6px] text-white"
+          <p className="mt-8">
+            <Link
+              href="/science#science-unsys-model"
+              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
             >
-              {copy.projectionHeading}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-zinc-400">{copy.projection}</p>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-500">{copy.caveat}</p>
-          </article>
-        </section>
-
-        <p className="mt-6">
-          <Link
-            href="/science#science-unsys-model"
-            className="inline-flex items-center gap-1.5 text-sm text-zinc-300 transition hover:text-white"
-          >
-            Science
-            <ArrowRight size={14} />
-          </Link>
-        </p>
-      </div>
-      <div className="relative z-10">
-        <Footer />
-      </div>
-    </main>
+              Back to Science
+              <ArrowRight size={14} />
+            </Link>
+          </p>
+        </div>
+      </MarketingPageShell>
+    </div>
   );
 }

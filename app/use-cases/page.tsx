@@ -86,6 +86,18 @@ export default function UseCasesPage() {
                   <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
                     {item.summary}
                   </p>
+                  {item.deckHref && item.deckLabel ? (
+                    <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                      <a
+                        href={item.deckHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      >
+                        {item.deckLabel}
+                      </a>
+                    </p>
+                  ) : null}
                 </div>
 
                 <div

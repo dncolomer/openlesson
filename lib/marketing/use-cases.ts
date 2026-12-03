@@ -15,6 +15,9 @@ export type UseCaseDetail = {
   readonly body: string;
 };
 
+export const UNIVERSITY_PITCH_DECK_HREF = "/docs/university-pitch-deck.pdf" as const;
+export const UNIVERSITY_PITCH_DECK_LABEL = "see the university deck (PDF)" as const;
+
 export type UseCaseVideoItem = {
   readonly id: string;
   readonly eyebrow: string;
@@ -27,6 +30,8 @@ export type UseCaseVideoItem = {
   readonly videoWatchUrl: string;
   readonly videoTitle: string;
   readonly details: readonly UseCaseDetail[];
+  readonly deckHref?: string;
+  readonly deckLabel?: string;
 };
 
 export const USE_CASES_COPY = {
@@ -64,6 +69,8 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
     videoWatchUrl: "https://youtu.be/GbkkbBN7wUU",
     videoTitle: "Uncertain Systems university and education demo",
+    deckHref: UNIVERSITY_PITCH_DECK_HREF,
+    deckLabel: UNIVERSITY_PITCH_DECK_LABEL,
     details: [
       {
         label: "The problem",
@@ -198,6 +205,7 @@ export function getUseCasesCopyText(): string {
       item.title,
       item.summary,
       item.videoTitle,
+      item.deckLabel ?? "",
       ...item.details.flatMap((detail) => [detail.label, detail.body]),
     ]),
     USE_CASES_COPY.closeEyebrow,

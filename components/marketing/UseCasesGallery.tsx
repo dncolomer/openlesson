@@ -9,9 +9,6 @@ import {
   type UseCaseVideoItem,
 } from "@/lib/marketing/use-cases";
 
-const LINK_CLASS =
-  "text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white";
-
 export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -103,18 +100,6 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                   </button>
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">{item.summary}</p>
-                {item.deckHref && item.deckLabel ? (
-                  <p className="mt-3 text-sm leading-relaxed">
-                    <a
-                      href={item.deckHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={LINK_CLASS}
-                    >
-                      {item.deckLabel}
-                    </a>
-                  </p>
-                ) : null}
                 <p className="mt-3 font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
                   {item.hint}
                 </p>
@@ -176,18 +161,6 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
             </div>
             <div className="p-4 sm:p-5">
               <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">{openItem.summary}</p>
-              {openItem.deckHref && openItem.deckLabel ? (
-                <p className="mt-3 text-sm leading-relaxed">
-                  <a
-                    href={openItem.deckHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={LINK_CLASS}
-                  >
-                    {openItem.deckLabel}
-                  </a>
-                </p>
-              ) : null}
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {openItem.details.map((detail) => (
                   <div key={detail.label}>

@@ -39,7 +39,7 @@ function DiscoveryCta({ location }: { location: string }) {
       className={MARKETING_HERO_PRIMARY_CTA_CLASS}
     >
       {USE_CASES_COPY.closeCta}
-      <ArrowRight className="ml-2" size={16} />
+      <ArrowRight size={15} />
     </TrackedCtaLink>
   );
 }
@@ -57,6 +57,12 @@ export default function UseCasesPage() {
           directoryLead={USE_CASES_COPY.directoryLead}
           links={USE_CASES_DIRECTORY}
           marker="use-cases"
+          plate={{
+            plateNumber: "PLATE II",
+            label: "WALKWAY · GRECO-FUTURISM",
+            src: "/aesthetics/Greco-futurism/HH_toqAbwAAKiMu.jpeg",
+            alt: "Classical limestone terrace with geometric brass inlays overlooking mountain cliffs",
+          }}
           actions={<DiscoveryCta location="use_cases_hero" />}
         >
           {USE_CASES_COPY.lead.map((paragraph) => (
@@ -68,24 +74,24 @@ export default function UseCasesPage() {
 
         <section
           id="start"
-          className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`}
+          className={`${MARKETING_SHELL} py-12 pb-16 sm:py-14 sm:pb-20`}
           data-use-cases-close
           aria-labelledby="use-cases-close-heading"
         >
-          <div className="console-copy overflow-hidden p-5 sm:p-6 lg:p-7">
-            <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-              {USE_CASES_COPY.closeEyebrow}
+          <div className="arch-plate overflow-hidden p-6 sm:p-8 lg:p-10">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b4fd8]">
+              06 · {USE_CASES_COPY.closeEyebrow}
             </p>
             <h2
               id="use-cases-close-heading"
-              className="mt-3 max-w-4xl text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
+              className="mt-3 max-w-3xl text-2xl font-medium tracking-[-0.025em] text-[#111317] sm:text-3xl"
             >
               {USE_CASES_COPY.closeTitle}
             </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
               {USE_CASES_COPY.closeBody}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-5">
+            <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#111317]/14 pt-6">
               <DiscoveryCta location="use_cases_close" />
               <div className="flex flex-wrap items-center gap-5 text-sm">
                 {USE_CASES_COPY.links.map((link) =>
@@ -95,7 +101,7 @@ export default function UseCasesPage() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      className="font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
                     >
                       {link.label}
                     </a>
@@ -103,7 +109,7 @@ export default function UseCasesPage() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      className="font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
                     >
                       {link.label}
                     </Link>

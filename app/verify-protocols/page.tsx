@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { MarketingPageShell, SectionHeading } from "@/components/marketing/MarketingChrome";
+import {
+  ArchitecturalPlate,
+  MarketingPageShell,
+  SectionHeading,
+} from "@/components/marketing/MarketingChrome";
 import {
   MARKETING_HERO_PRIMARY_CTA_CLASS,
   MARKETING_HERO_SECONDARY_CTA_CLASS,
@@ -16,11 +19,7 @@ import {
   VERIFICATION_PLATFORM_COPY,
   VERIFICATION_PRODUCT_COPY,
 } from "@/lib/marketing/verification-product";
-import {
-  MARKETING_MEDIA_FILL_CLASS,
-  MARKETING_MEDIA_STAGE_CLASS,
-  MARKETING_SHELL,
-} from "@/lib/marketing/shell";
+import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import { standardShareSocialMetadata } from "@/lib/og/standard";
 
 const standardSocial = standardShareSocialMetadata({
@@ -45,6 +44,12 @@ export default function KnowledgeVerificationPage() {
         directoryTitle={VERIFICATION_APPROACH_COPY.directoryTitle}
         links={VERIFICATION_APPROACH_COPY.thesisLinks}
         marker="verification"
+        plate={{
+          plateNumber: "PLATE V",
+          label: "COLONNADE · GRECO-FUTURISM",
+          src: "/aesthetics/Greco-futurism/HHnTrgVaQAAP-_3.jpeg",
+          alt: "Classical marble colonnade with geometric floor inlays",
+        }}
         actions={
           <>
             <TrackedCtaLink
@@ -55,9 +60,12 @@ export default function KnowledgeVerificationPage() {
               className={MARKETING_HERO_PRIMARY_CTA_CLASS}
             >
               {VERIFICATION_PRODUCT_COPY.discoveryCta}
-              <ArrowRight className="ml-2" size={16} />
+              <ArrowRight size={15} />
             </TrackedCtaLink>
-            <Link href={VERIFICATION_PRODUCT_COPY.pricingHref} className={MARKETING_HERO_SECONDARY_CTA_CLASS}>
+            <Link
+              href={VERIFICATION_PRODUCT_COPY.pricingHref}
+              className={MARKETING_HERO_SECONDARY_CTA_CLASS}
+            >
               {VERIFICATION_PRODUCT_COPY.pricingCta}
             </Link>
           </>
@@ -67,102 +75,114 @@ export default function KnowledgeVerificationPage() {
         <p>{VERIFICATION_PRODUCT_COPY.body}</p>
       </MarketingDirectoryHero>
 
-      <section id="platform" className={`${MARKETING_SHELL} pt-3`}>
-        <div className="grid items-stretch gap-3 lg:grid-cols-12 lg:gap-5">
-          <div className="flex min-h-0 flex-col lg:col-span-5">
-            <div className="console-copy flex h-full flex-col p-5 sm:p-6">
-              <SectionHeading
-                eyebrow={VERIFICATION_PLATFORM_COPY.eyebrow}
-                title={VERIFICATION_PLATFORM_COPY.title}
-              />
-              <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
-                {VERIFICATION_PLATFORM_COPY.p1}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-500 sm:text-[15px]">
-                {VERIFICATION_PLATFORM_COPY.p2}
-              </p>
-            </div>
+      <section
+        id="platform"
+        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-16`}
+      >
+        <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="arch-plate flex flex-col justify-center p-6 sm:p-8 lg:col-span-5">
+            <SectionHeading
+              index="01"
+              eyebrow={VERIFICATION_PLATFORM_COPY.eyebrow}
+              title={VERIFICATION_PLATFORM_COPY.title}
+            />
+            <p className="mt-5 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+              {VERIFICATION_PLATFORM_COPY.p1}
+            </p>
+            <p className="mt-3.5 text-sm leading-[1.65] text-[#6c717c] sm:text-[15px]">
+              {VERIFICATION_PLATFORM_COPY.p2}
+            </p>
           </div>
-          <div
-            className="console-copy flex min-h-0 flex-col overflow-hidden rounded-none shadow-[0_0_0_1px_rgba(255,255,255,0.03)] lg:col-span-7"
-            data-landing-knowledge-visual
-          >
-            <div className={`${MARKETING_MEDIA_STAGE_CLASS} ${MARKETING_MEDIA_FILL_CLASS}`}>
-              <Image
-                src={VERIFICATION_PLATFORM_COPY.imageSrc}
-                alt={VERIFICATION_PLATFORM_COPY.imageAlt}
-                fill
-                className={`object-contain ${MARKETING_MEDIA_FILL_CLASS}`}
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                priority
-              />
-            </div>
-            <div className="border-t border-zinc-800/90 px-4 py-3 sm:px-5 sm:py-3.5">
-              <p className="font-mono text-[10px] uppercase tracking-[1.6px] text-zinc-500">
-                {VERIFICATION_PLATFORM_COPY.visualCaption}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-                {VERIFICATION_PLATFORM_COPY.visualBody}
-              </p>
-            </div>
+          <div className="lg:col-span-7" data-landing-knowledge-visual>
+            <ArchitecturalPlate
+              plateNumber="FIG. 01"
+              label={VERIFICATION_PLATFORM_COPY.visualCaption}
+              src={VERIFICATION_PLATFORM_COPY.imageSrc}
+              alt={VERIFICATION_PLATFORM_COPY.imageAlt}
+              aspectClass="aspect-[16/10]"
+              fit="contain"
+              darkMat
+              priority
+              caption={VERIFICATION_PLATFORM_COPY.visualBody}
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className="h-full"
+            />
           </div>
         </div>
       </section>
 
-      <section id="flow" className={`${MARKETING_SHELL} pt-3`} data-verification-flow>
-        <div className="console-copy overflow-hidden p-5 sm:p-6 lg:p-7">
-          <SectionHeading
-            eyebrow={VERIFICATION_FLOW_COPY.eyebrow}
-            title={VERIFICATION_FLOW_COPY.title}
-          />
-          <ol className="mt-6 grid gap-5 md:grid-cols-3">
+      <section
+        id="flow"
+        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-16`}
+        data-verification-flow
+      >
+        <div className="arch-plate overflow-hidden">
+          <div className="border-b border-[#111317]/14 p-6 sm:p-8">
+            <SectionHeading
+              index="02"
+              eyebrow={VERIFICATION_FLOW_COPY.eyebrow}
+              title={VERIFICATION_FLOW_COPY.title}
+            />
+          </div>
+          <ol className="grid divide-y divide-[#111317]/14 md:grid-cols-3 md:divide-x md:divide-y-0">
             {VERIFICATION_FLOW_COPY.steps.map((step, index) => (
-              <li key={step.title}>
-                <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                  {String(index + 1).padStart(2, "0")}
+              <li key={step.title} className="p-6 sm:p-7">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#1b4fd8]">
+                  02.{index + 1}
                 </p>
-                <h3 className="mt-2 text-lg font-medium tracking-[-0.4px] text-white">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{step.body}</p>
+                <h3 className="mt-2.5 text-xl font-medium tracking-[-0.02em] text-[#111317]">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-[1.65] text-[#4a4e57]">{step.body}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-sm leading-relaxed text-zinc-400 sm:text-base">
-            {VERIFICATION_FLOW_COPY.aiNote}
-          </p>
+          <div className="border-t border-[#111317]/14 bg-[#f5f3ee]/70 px-6 py-5 sm:px-8">
+            <p className="text-sm leading-relaxed text-[#4a4e57] sm:text-[15px]">
+              {VERIFICATION_FLOW_COPY.aiNote}
+            </p>
+          </div>
         </div>
       </section>
 
-      <section id="approach" className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`}>
+      <section
+        id="approach"
+        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 pb-16 sm:py-16 sm:pb-20`}
+      >
         <SectionHeading
+          index="03"
           eyebrow={VERIFICATION_APPROACH_COPY.eyebrow}
           title={VERIFICATION_APPROACH_COPY.title}
         />
-        <div className="console-copy mt-6 p-6 text-lg leading-relaxed text-zinc-400 sm:p-8">
+        <div className="arch-plate mt-8 p-6 text-[15px] leading-[1.72] text-[#4a4e57] sm:p-8 sm:text-base lg:p-10">
           <p>{VERIFICATION_APPROACH_COPY.p1}</p>
-          <p className="mt-5">{VERIFICATION_APPROACH_COPY.p2}</p>
-          <p className="mt-5">{VERIFICATION_APPROACH_COPY.p3}</p>
-          <p className="mt-5" data-landing-epistemic-foraging>
-            The session searches for information that reduces uncertainty about what is held. That policy is{" "}
+          <p className="mt-4">{VERIFICATION_APPROACH_COPY.p2}</p>
+          <p className="mt-4">{VERIFICATION_APPROACH_COPY.p3}</p>
+          <p className="mt-4 font-medium text-[#111317]" data-landing-epistemic-foraging>
+            The session searches for information that reduces uncertainty about what is held. That
+            policy is{" "}
             <Link
               href={VERIFICATION_APPROACH_COPY.foragingHref}
-              className="text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
+              className="text-[#1b4fd8] underline decoration-[#1b4fd8]/40 underline-offset-4 transition hover:decoration-[#1b4fd8]"
             >
               epistemic foraging
             </Link>
             .
           </p>
-          <p className="mt-5 text-base">{VERIFICATION_APPROACH_COPY.related}</p>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-base">
-            {VERIFICATION_APPROACH_COPY.relatedLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex items-center text-sm font-medium text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
-              >
-                {link.label}
-                <ArrowRight className="ml-2" size={14} />
-              </Link>
-            ))}
+          <div className="mt-6 border-t border-[#111317]/14 pt-6">
+            <p className="text-sm text-[#6c717c]">{VERIFICATION_APPROACH_COPY.related}</p>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2.5">
+              {VERIFICATION_APPROACH_COPY.relatedLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex items-center text-sm font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                >
+                  {link.label}
+                  <ArrowRight className="ml-2" size={14} />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

@@ -1,13 +1,12 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { ArchitecturalPlate } from "@/components/marketing/MarketingChrome";
 import { ThesisDirectory } from "@/components/science/ThesisDirectory";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import type { ThesisDeepLink } from "@/lib/science/hub";
 
-export const MARKETING_HERO_PRIMARY_CTA_CLASS =
-  "inline-flex min-h-12 items-center justify-center rounded-none bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-zinc-200";
+export const MARKETING_HERO_PRIMARY_CTA_CLASS = "arch-btn-primary";
 
-export const MARKETING_HERO_SECONDARY_CTA_CLASS =
-  "inline-flex min-h-12 items-center justify-center rounded-none border border-zinc-800 px-5 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white";
+export const MARKETING_HERO_SECONDARY_CTA_CLASS = "arch-btn-secondary";
 
 export function MarketingDirectoryHero({
   eyebrows,
@@ -20,6 +19,7 @@ export function MarketingDirectoryHero({
   directoryHeadingId,
   links,
   marker,
+  plate,
   ...sectionProps
 }: {
   eyebrows: readonly string[];
@@ -32,69 +32,100 @@ export function MarketingDirectoryHero({
   directoryHeadingId?: string;
   links: readonly ThesisDeepLink[];
   marker: string;
+  plate?: {
+    plateNumber: string;
+    label: string;
+    src: string;
+    alt: string;
+  };
 } & Omit<ComponentPropsWithoutRef<"section">, "children" | "title">) {
   return (
     <section
-      className={`${MARKETING_SHELL} pt-5 pb-3 sm:pt-6`}
+      className={`${MARKETING_SHELL} pt-8 pb-6 sm:pt-10 sm:pb-8`}
       data-marketing-directory-hero
       {...sectionProps}
     >
-      <div className="console-copy overflow-hidden">
+      <div className="arch-plate overflow-hidden">
         <div className="grid lg:grid-cols-12">
-          <div className="flex flex-col p-5 sm:p-6 lg:col-span-7 lg:p-7">
-            {eyebrows.length > 0 ? (
-              <div className="mb-4 flex flex-wrap items-center gap-3">
-                {eyebrows.map((eyebrow) => (
-                  <div
-                    key={eyebrow}
-                    className="console-chip inline-block rounded-none px-3 py-1 font-mono text-[10px] tracking-[2px] text-zinc-500"
-                  >
-                    {eyebrow}
-                  </div>
-                ))}
-              </div>
-            ) : null}
-            <h1 className="text-[1.75rem] font-medium leading-[1.08] tracking-[-1px] text-white sm:text-5xl sm:tracking-[-2px] lg:text-6xl">
-              {title}
-            </h1>
-            {children ? (
-              <div className="mt-5 space-y-3 text-base leading-relaxed text-zinc-400 sm:text-lg">
-                {children}
-              </div>
-            ) : null}
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
+            <div>
+              {eyebrows.length > 0 ? (
+                <div className="mb-5 flex flex-wrap items-center gap-2.5">
+                  {eyebrows.map((eyebrow, idx) => (
+                    <span
+                      key={eyebrow}
+                      className={`inline-flex items-center gap-2 border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] ${
+                        idx === 0
+                          ? "border-[#1b4fd8]/30 bg-[#1b4fd8]/[0.06] text-[#1b4fd8]"
+                          : "border-[#111317]/15 bg-[#f5f3ee] text-[#4a4e57]"
+                      }`}
+                    >
+                      {eyebrow}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <h1 className="text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#111317] sm:text-5xl lg:text-[3.25rem]">
+                {title}
+              </h1>
+              {children ? (
+                <div className="mt-5 max-w-2xl space-y-3.5 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+                  {children}
+                </div>
+              ) : null}
+            </div>
             {actions ? (
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">{actions}</div>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                {actions}
+              </div>
             ) : null}
           </div>
+
           <div
-            className="border-t border-zinc-800/90 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l"
+            className="flex flex-col border-t border-[#111317]/14 bg-[#f5f3ee]/65 lg:col-span-5 lg:border-t-0 lg:border-l"
             {...(directoryHeadingId ? { "aria-labelledby": directoryHeadingId } : {})}
           >
-            {directoryEyebrow ? (
-              <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-                {directoryEyebrow}
-              </p>
+            {plate ? (
+              <div className="border-b border-[#111317]/14 p-4 sm:p-5">
+                <ArchitecturalPlate
+                  plateNumber={plate.plateNumber}
+                  label={plate.label}
+                  src={plate.src}
+                  alt={plate.alt}
+                  aspectClass="aspect-[16/9]"
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
+              </div>
             ) : null}
-            {directoryTitle ? (
-              <h2
-                id={directoryHeadingId}
-                className={`text-lg font-medium tracking-[-0.4px] text-white ${
-                  directoryEyebrow ? "mt-2" : ""
-                }`}
-              >
-                {directoryTitle}
-              </h2>
-            ) : null}
-            {directoryLead ? (
-              <p className="mt-2 text-sm leading-relaxed text-zinc-500">{directoryLead}</p>
-            ) : null}
-            <div className={directoryEyebrow || directoryTitle || directoryLead ? "mt-2" : ""}>
-              <ThesisDirectory
-                links={links}
-                marker={marker}
-                columns="grid-cols-1"
-                tone="index"
-              />
+
+            <div className="flex-1 p-6 sm:p-7">
+              {directoryEyebrow ? (
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b4fd8]">
+                  {directoryEyebrow}
+                </p>
+              ) : null}
+              {directoryTitle ? (
+                <h2
+                  id={directoryHeadingId}
+                  className={`text-lg font-medium tracking-[-0.02em] text-[#111317] ${
+                    directoryEyebrow ? "mt-1.5" : ""
+                  }`}
+                >
+                  {directoryTitle}
+                </h2>
+              ) : null}
+              {directoryLead ? (
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4a4e57]">{directoryLead}</p>
+              ) : null}
+              <div className={directoryEyebrow || directoryTitle || directoryLead ? "mt-4" : ""}>
+                <ThesisDirectory
+                  links={links}
+                  marker={marker}
+                  columns="grid-cols-1"
+                  tone="index"
+                />
+              </div>
             </div>
           </div>
         </div>

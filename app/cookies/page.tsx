@@ -118,7 +118,7 @@ export default function CookiesPage() {
         </div>
       </div>
 
-      <Footer />
+      <Footer variant="dark" />
     </ConsolePage>
   );
 }

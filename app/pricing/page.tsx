@@ -58,14 +58,11 @@ export default function PricingPage() {
             </div>
 
             <ArchitecturalPlate
-              plateNumber="PLATE III"
-              label="AEGEAN PAVILION · GRECO-FUTURISM"
               src="/aesthetics/Greco-futurism/HHnTrjJbQAAOz7K.jpeg"
               alt="Cantilevered white Greco-futuristic cliff pavilion overlooking a dusk sea"
               aspectClass="aspect-[4/3]"
               priority
               sizes="(max-width: 1024px) 100vw, 33vw"
-              caption="Open-source foundation. Transparent institutional rates."
             />
           </div>
 

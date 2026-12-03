@@ -58,8 +58,6 @@ export default function UseCasesPage() {
           links={USE_CASES_DIRECTORY}
           marker="use-cases"
           plate={{
-            plateNumber: "PLATE II",
-            label: "WALKWAY · GRECO-FUTURISM",
             src: "/aesthetics/Greco-futurism/HH_toqAbwAAKiMu.jpeg",
             alt: "Classical limestone terrace with geometric brass inlays overlooking mountain cliffs",
           }}

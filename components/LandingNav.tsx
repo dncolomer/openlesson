@@ -83,9 +83,6 @@ export function LandingNav({ overlay = false }: LandingNavProps) {
             size={26}
             nameClassName="arch-display text-sm font-semibold tracking-[-0.02em] text-[#eef2f8] sm:text-[15px]"
           />
-          <span className="hidden border-l border-[#bad2f5]/18 pl-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e91ac] xl:inline-block">
-            EU · PROTOCOLS
-          </span>
         </Link>
 
         <nav

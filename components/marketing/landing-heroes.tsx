@@ -109,14 +109,11 @@ export function LandingHeroEditorial({
 
           <div className="min-w-0 border-t border-[#bad2f5]/14 bg-[#070d18]/70 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l">
             <ArchitecturalPlate
-              plateNumber="PLATE I"
-              label="CLASSICAL COLONNADE · GRECO-FUTURISM"
               src={LANDING_ARCHITECTURAL_PLATE}
               alt="Sunlit classical marble colonnade with inlaid geometric stone floor and Mediterranean pines"
               aspectClass="aspect-[4/3]"
               priority
               sizes="(max-width: 1024px) 100vw, 40vw"
-              caption="Structure, proportion, and observable reasoning."
             />
           </div>
         </div>
@@ -126,7 +123,7 @@ export function LandingHeroEditorial({
             <div className="flex items-center justify-between border-b border-[#bad2f5]/14 px-5 py-2.5">
               <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#eef2f8]">
                 <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
-                FIG. 01 · WORK CANVAS
+                WORK CANVAS
               </span>
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
                 ANNOTATED PROCESS TRACE
@@ -179,8 +176,6 @@ export function LandingCoreSection() {
       <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-6" data-home-core-visual>
           <ArchitecturalPlate
-            plateNumber="FIG. 02"
-            label="2D PROJECTION · ILLUSTRATIVE"
             src={PLATFORM_CORE.imageSrc}
             alt={PLATFORM_CORE.imageAlt}
             aspectClass="aspect-[16/10]"

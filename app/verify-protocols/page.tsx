@@ -45,8 +45,6 @@ export default function KnowledgeVerificationPage() {
         links={VERIFICATION_APPROACH_COPY.thesisLinks}
         marker="verification"
         plate={{
-          plateNumber: "PLATE V",
-          label: "COLONNADE · GRECO-FUTURISM",
           src: "/aesthetics/Greco-futurism/HHnTrgVaQAAP-_3.jpeg",
           alt: "Classical marble colonnade with geometric floor inlays",
         }}
@@ -95,7 +93,6 @@ export default function KnowledgeVerificationPage() {
           </div>
           <div className="lg:col-span-7" data-landing-knowledge-visual>
             <ArchitecturalPlate
-              plateNumber="FIG. 01"
               label={VERIFICATION_PLATFORM_COPY.visualCaption}
               src={VERIFICATION_PLATFORM_COPY.imageSrc}
               alt={VERIFICATION_PLATFORM_COPY.imageAlt}

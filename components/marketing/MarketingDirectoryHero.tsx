@@ -33,8 +33,8 @@ export function MarketingDirectoryHero({
   links: readonly ThesisDeepLink[];
   marker: string;
   plate?: {
-    plateNumber: string;
-    label: string;
+    plateNumber?: string;
+    label?: string;
     src: string;
     alt: string;
   };

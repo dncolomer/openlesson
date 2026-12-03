@@ -31,6 +31,7 @@ export const metadata: Metadata = {
 const EMBEDDINGS_SECTIONS = [
   { href: "#what-it-does", label: "What it does", hint: "Cohort scale" },
   { href: "#use-cases", label: "Where it fits", hint: "Four contexts" },
+  { href: "#custom-protocols", label: "Custom protocols", hint: "Bespoke models" },
   { href: "#integration", label: "Integration", hint: "One HTTPS endpoint" },
   { href: "#learner-simulation", label: "Learner Simulation", hint: "Early access" },
   { href: "#privacy-pricing", label: "Privacy & Pricing", hint: "Hosted or on-prem" },
@@ -78,8 +79,6 @@ export default function EmbeddingsProductPage() {
             <div className="flex min-w-0 flex-col border-t border-[#bad2f5]/14 bg-[#070d18]/70 lg:col-span-5 lg:border-t-0 lg:border-l">
               <div className="border-b border-[#bad2f5]/14 p-5">
                 <ArchitecturalPlate
-                  plateNumber="PLATE IV"
-                  label="OBSERVATORY · GRECO-FUTURISM"
                   src="/aesthetics/Greco-futurism/HHnTrlMaAAAg_4I.jpeg"
                   alt="Curved white architectural observatory built into coastal cliffs above the sea"
                   aspectClass="aspect-[16/9]"
@@ -169,13 +168,42 @@ export default function EmbeddingsProductPage() {
       </section>
 
       <section
+        id="custom-protocols"
+        className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-14`}
+        data-custom-protocols
+        aria-labelledby="custom-protocols-heading"
+      >
+        <div className="arch-plate p-6 sm:p-8 lg:p-10">
+          <SectionHeading
+            index="03"
+            eyebrow={EMBEDDINGS_PRODUCT_COPY.customProtocols.eyebrow}
+            title={EMBEDDINGS_PRODUCT_COPY.customProtocols.title}
+            id="custom-protocols-heading"
+          />
+          <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+            {EMBEDDINGS_PRODUCT_COPY.customProtocols.body}
+          </p>
+          <div className="mt-7">
+            <a
+              href={EMBEDDINGS_PRODUCT_COPY.customProtocols.ctaHref}
+              data-testid="custom-protocols-cta"
+              className={MARKETING_HERO_PRIMARY_CTA_CLASS}
+            >
+              {EMBEDDINGS_PRODUCT_COPY.customProtocols.cta}
+              <ArrowRight size={15} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section
         id="integration"
         className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-14`}
         data-embeddings-integration
       >
         <div className="arch-plate p-6 sm:p-8 lg:p-10">
           <SectionHeading
-            index="03"
+            index="04"
             eyebrow={EMBEDDINGS_PRODUCT_COPY.integration.eyebrow}
             title={EMBEDDINGS_PRODUCT_COPY.integration.title}
           />
@@ -216,7 +244,7 @@ export default function EmbeddingsProductPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <SectionHeading
-                index="04"
+                index="05"
                 eyebrow={EMBEDDINGS_PRODUCT_COPY.learnerSimulation.tag}
                 title={EMBEDDINGS_PRODUCT_COPY.learnerSimulation.heading}
                 id="learner-simulation-heading"
@@ -265,7 +293,7 @@ export default function EmbeddingsProductPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="arch-plate p-6 sm:p-8" data-embeddings-privacy>
             <SectionHeading
-              index="05"
+              index="06"
               eyebrow={EMBEDDINGS_PRODUCT_COPY.privacy.eyebrow}
               title={EMBEDDINGS_PRODUCT_COPY.privacy.title}
             />
@@ -279,7 +307,7 @@ export default function EmbeddingsProductPage() {
           >
             <div>
               <SectionHeading
-                index="06"
+                index="07"
                 eyebrow={EMBEDDINGS_PRODUCT_COPY.pricing.eyebrow}
                 title={EMBEDDINGS_PRODUCT_COPY.pricing.title}
               />

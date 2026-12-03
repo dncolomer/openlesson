@@ -11,6 +11,7 @@ import {
 
 export const EMBEDDINGS_API_KEY_MAILTO = discoveryMailto("Proof-of-Work Embeddings API key");
 export const LEARNER_SIMULATION_MAILTO = discoveryMailto("Learner Simulation early access");
+export const CUSTOM_PROTOCOLS_MAILTO = discoveryMailto("Custom protocols");
 
 export const EMBEDDINGS_PRODUCT_COPY = {
   path: EMBEDDINGS_API_PATH,
@@ -32,7 +33,7 @@ export const EMBEDDINGS_PRODUCT_COPY = {
 
   useCases: {
     eyebrow: "WHERE IT FITS",
-    title: "Built for teams adding proof of work to their own apps",
+    title: "Standard capture in learning, hiring, and LMS apps",
     items: [
       {
         id: "learning-platforms",
@@ -55,6 +56,15 @@ export const EMBEDDINGS_PRODUCT_COPY = {
         body: "Run Uncertain Systems or your own capture client inside an LMS and send traces to the API for cohort review.",
       },
     ],
+  },
+
+  customProtocols: {
+    id: "custom-protocols",
+    eyebrow: "CUSTOM PROTOCOLS",
+    title: "Custom protocols and proof-of-work models",
+    body: "Uncertain Systems also designs custom protocols and custom proof-of-work models for very specific use cases. A robotics challenge, or physical training that uses physical sensors, is the kind of setting we mean.",
+    cta: "Get in touch",
+    ctaHref: CUSTOM_PROTOCOLS_MAILTO,
   },
 
   integration: {

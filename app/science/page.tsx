@@ -36,7 +36,6 @@ export const metadata: Metadata = {
 function SciencePlate({
   id,
   marker,
-  plateNumber,
   eyebrow,
   titleId,
   title,
@@ -49,7 +48,6 @@ function SciencePlate({
 }: {
   id: string;
   marker: string;
-  plateNumber: string;
   eyebrow: string;
   titleId: string;
   title: string;
@@ -67,7 +65,6 @@ function SciencePlate({
       {...(visualHook ? { [visualHook]: "" } : {})}
     >
       <ArchitecturalPlate
-        plateNumber={plateNumber}
         label={eyebrow}
         src={imageSrc}
         alt={imageAlt}
@@ -133,8 +130,6 @@ export default function SciencePage() {
           links={SCIENCE_HUB_DIRECTORY}
           marker="science-hub"
           plate={{
-            plateNumber: "PLATE VI",
-            label: "ORBITAL ARCHIVE · GRECO-FUTURISM",
             src: "/aesthetics/Greco-futurism/HHnTrf2acAA1Juo.jpeg",
             alt: "Classical domed academy under an orbital ring sky",
           }}
@@ -159,7 +154,6 @@ export default function SciencePage() {
         <SciencePlate
           id="science-free-energy"
           marker="free-energy"
-          plateNumber="FIG. 01"
           eyebrow={`01 · ${SCIENCE_FEP_COPY.eyebrow}`}
           titleId="science-fep-heading"
           title={SCIENCE_FEP_COPY.title}
@@ -184,7 +178,6 @@ export default function SciencePage() {
           <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-7">
               <ArchitecturalPlate
-                plateNumber="FIG. 02"
                 label={`02 · ${SCIENCE_HUB_COPY.unsysEyebrow}`}
                 src={SCIENCE_HUB_COPY.unsysImageSrc}
                 alt={SCIENCE_HUB_COPY.unsysImageAlt}
@@ -237,7 +230,6 @@ export default function SciencePage() {
         <SciencePlate
           id="science-embedding"
           marker="embedding"
-          plateNumber="FIG. 03"
           eyebrow={`03 · ${SCIENCE_HUB_COPY.embeddingEyebrow}`}
           titleId="science-embedding-heading"
           title={SCIENCE_HUB_COPY.embeddingTitle}

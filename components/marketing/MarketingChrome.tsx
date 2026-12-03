@@ -74,8 +74,8 @@ export function ArchitecturalPlate({
   className = "",
   sizes = "(max-width: 1024px) 100vw, 50vw",
 }: {
-  plateNumber: string;
-  label: string;
+  plateNumber?: string;
+  label?: string;
   src: string;
   alt: string;
   caption?: string;
@@ -87,17 +87,25 @@ export function ArchitecturalPlate({
   className?: string;
   sizes?: string;
 }) {
+  const showHeader = Boolean(plateNumber || label);
   return (
     <figure className={`arch-plate flex flex-col overflow-clip ${className}`.trim()}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#bad2f5]/14 bg-[#0b1424] px-4 py-2.5">
-        <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#eef2f8]">
-          <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
-          {plateNumber}
-        </span>
-        <span className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
-          {label}
-        </span>
-      </div>
+      {showHeader ? (
+        <div className="flex items-center justify-between gap-3 border-b border-[#bad2f5]/14 bg-[#0b1424] px-4 py-2.5">
+          {plateNumber ? (
+            <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#eef2f8]">
+              <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
+              {plateNumber}
+            </span>
+          ) : null}
+          {label ? (
+            <span className="inline-flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
+              {!plateNumber ? <span className="h-1.5 w-1.5 shrink-0 bg-[#5eb1ff]" aria-hidden /> : null}
+              <span className="truncate">{label}</span>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <div
         className={`relative w-full overflow-clip ${aspectClass} ${
           darkMat ? "bg-[#041124]" : "bg-[#0e192b]"

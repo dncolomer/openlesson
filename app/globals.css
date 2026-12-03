@@ -744,25 +744,26 @@ polygon.learn-hidden-state-here {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * Direction B — Architectural Grid (Public Marketing Design System)
- * Warm limestone ground, crisp Swiss hairlines, subtle column datum lines,
- * architectural plate framing, and Aegean cobalt futuristic accent.
- * Strictly scoped to .arch-page so app/session/LTI dark surfaces stay intact.
+ * Direction B — Architectural Grid, Dark (Public Marketing Design System)
+ * Deep Aegean navy-charcoal ground harmonized with blueprint figures
+ * (#041124 / #0a1930), crisp Swiss hairlines, subtle column datum lines,
+ * architectural plate framing, and Aegean blue accent.
+ * Strictly scoped to .arch-page so app/session/LTI surfaces stay intact.
  * ──────────────────────────────────────────────────────────────────────── */
 .arch-page {
-  --arch-bg: #f5f3ee;
-  --arch-surface: #faf9f6;
-  --arch-surface-pure: #ffffff;
-  --arch-inset: #ece9e1;
-  --arch-ink: #111317;
-  --arch-ink-secondary: #4a4e57;
-  --arch-ink-muted: #6c717c;
-  --arch-rule: rgba(17, 19, 23, 0.14);
-  --arch-rule-strong: rgba(17, 19, 23, 0.28);
-  --arch-datum: rgba(17, 19, 23, 0.045);
-  --arch-accent: #1b4fd8;
-  --arch-accent-hover: #153fb3;
-  --arch-accent-soft: rgba(27, 79, 216, 0.08);
+  --arch-bg: #070d18;
+  --arch-surface: #0b1424;
+  --arch-surface-pure: #101c30;
+  --arch-inset: #0e192b;
+  --arch-ink: #eef2f8;
+  --arch-ink-secondary: #a9b7cc;
+  --arch-ink-muted: #7e91ac;
+  --arch-rule: rgba(186, 210, 245, 0.14);
+  --arch-rule-strong: rgba(186, 210, 245, 0.26);
+  --arch-datum: rgba(186, 210, 245, 0.055);
+  --arch-accent: #5eb1ff;
+  --arch-accent-hover: #84c5ff;
+  --arch-accent-soft: rgba(94, 177, 255, 0.1);
   background-color: var(--arch-bg);
   color: var(--arch-ink);
   font-family: var(--font-arch-sans), "Helvetica Neue", "Inter", system-ui, -apple-system, sans-serif;
@@ -792,7 +793,7 @@ polygon.learn-hidden-state-here {
   background-position: left top;
 }
 
-/* Architectural plate: classical mat, crisp hairline, minimal registration ticks */
+/* Architectural plate: deep navy mat, crisp hairline, Aegean registration ticks */
 .arch-plate {
   position: relative;
   background-color: var(--arch-surface);
@@ -812,15 +813,15 @@ polygon.learn-hidden-state-here {
 .arch-plate::before {
   top: -1px;
   left: -1px;
-  border-top: 1.5px solid var(--arch-ink);
-  border-left: 1.5px solid var(--arch-ink);
+  border-top: 1.5px solid rgba(94, 177, 255, 0.65);
+  border-left: 1.5px solid rgba(94, 177, 255, 0.65);
 }
 
 .arch-plate::after {
   bottom: -1px;
   right: -1px;
-  border-bottom: 1.5px solid var(--arch-ink);
-  border-right: 1.5px solid var(--arch-ink);
+  border-bottom: 1.5px solid rgba(94, 177, 255, 0.65);
+  border-right: 1.5px solid rgba(94, 177, 255, 0.65);
 }
 
 /* Swiss editorial buttons */
@@ -832,7 +833,7 @@ polygon.learn-hidden-state-here {
   gap: 0.5rem;
   border: 1px solid var(--arch-ink);
   background-color: var(--arch-ink);
-  color: var(--arch-surface);
+  color: var(--arch-bg);
   padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -843,7 +844,7 @@ polygon.learn-hidden-state-here {
 .arch-btn-primary:hover {
   background-color: var(--arch-accent);
   border-color: var(--arch-accent);
-  color: #ffffff;
+  color: #041124;
 }
 
 .arch-btn-secondary {

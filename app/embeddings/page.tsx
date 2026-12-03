@@ -42,16 +42,16 @@ export default function EmbeddingsProductPage() {
       <section className={`${MARKETING_SHELL} pt-8 pb-8 sm:pt-10 sm:pb-10`} data-embeddings-hero>
         <div className="arch-plate overflow-hidden">
           <div className="grid lg:grid-cols-12">
-            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
+            <div className="flex min-w-0 flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
               <div>
-                <div className="mb-5 inline-flex items-center gap-2 border border-[#1b4fd8]/30 bg-[#1b4fd8]/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#1b4fd8]">
+                <div className="mb-5 inline-flex items-center gap-2 border border-[#5eb1ff]/35 bg-[#5eb1ff]/[0.1] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
                   00 · {EMBEDDINGS_PRODUCT_COPY.eyebrow}
                 </div>
-                <h1 className="max-w-2xl text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#111317] sm:text-5xl lg:text-[3.25rem]">
+                <h1 className="max-w-2xl text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#eef2f8] sm:text-5xl lg:text-[3.25rem]">
                   {EMBEDDINGS_PRODUCT_COPY.title}
                 </h1>
-                <div className="mt-5 max-w-2xl space-y-4 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
-                  <p className="font-medium text-[#111317]">{EMBEDDINGS_PRODUCT_COPY.lead}</p>
+                <div className="mt-5 max-w-2xl space-y-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
+                  <p className="font-medium text-[#eef2f8]">{EMBEDDINGS_PRODUCT_COPY.lead}</p>
                   <p>{EMBEDDINGS_PRODUCT_COPY.body}</p>
                 </div>
               </div>
@@ -75,8 +75,8 @@ export default function EmbeddingsProductPage() {
               </div>
             </div>
 
-            <div className="flex flex-col border-t border-[#111317]/14 bg-[#f5f3ee]/65 lg:col-span-5 lg:border-t-0 lg:border-l">
-              <div className="border-b border-[#111317]/14 p-5">
+            <div className="flex min-w-0 flex-col border-t border-[#bad2f5]/14 bg-[#070d18]/70 lg:col-span-5 lg:border-t-0 lg:border-l">
+              <div className="border-b border-[#bad2f5]/14 p-5">
                 <ArchitecturalPlate
                   plateNumber="PLATE IV"
                   label="OBSERVATORY · GRECO-FUTURISM"
@@ -88,25 +88,25 @@ export default function EmbeddingsProductPage() {
                 />
               </div>
               <nav aria-label="On this page" className="p-6">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b4fd8]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
                   ON THIS PAGE
                 </p>
-                <ol className="mt-3 divide-y divide-[#111317]/14 border-t border-[#111317]/14">
+                <ol className="mt-3 divide-y divide-[#bad2f5]/14 border-t border-[#bad2f5]/14">
                   {EMBEDDINGS_SECTIONS.map((item, idx) => (
                     <li key={item.href}>
                       <a
                         href={item.href}
-                        className="group flex items-center justify-between py-2.5 text-sm transition hover:text-[#1b4fd8]"
+                        className="group flex items-center justify-between py-2.5 text-sm transition hover:text-[#5eb1ff]"
                       >
                         <span className="flex items-center gap-3">
-                          <span className="font-mono text-[10px] text-[#1b4fd8]">
+                          <span className="font-mono text-[10px] text-[#5eb1ff]">
                             {String(idx + 1).padStart(2, "0")}
                           </span>
-                          <span className="font-medium text-[#111317] group-hover:text-[#1b4fd8]">
+                          <span className="font-medium text-[#eef2f8] group-hover:text-[#5eb1ff]">
                             {item.label}
                           </span>
                         </span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6c717c]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
                           {item.hint}
                         </span>
                       </a>
@@ -121,7 +121,7 @@ export default function EmbeddingsProductPage() {
 
       <section
         id="what-it-does"
-        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-14`}
+        className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-14`}
       >
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -131,7 +131,7 @@ export default function EmbeddingsProductPage() {
               title={EMBEDDINGS_PRODUCT_COPY.whatItDoes.title}
             />
           </div>
-          <div className="arch-plate space-y-4 p-6 text-[15px] leading-[1.7] text-[#4a4e57] sm:p-8 sm:text-base lg:col-span-7">
+          <div className="arch-plate space-y-4 p-6 text-[15px] leading-[1.7] text-[#a9b7cc] sm:p-8 sm:text-base lg:col-span-7">
             <p>{EMBEDDINGS_PRODUCT_COPY.whatItDoes.p1}</p>
             <p>{EMBEDDINGS_PRODUCT_COPY.whatItDoes.p2}</p>
           </div>
@@ -140,7 +140,7 @@ export default function EmbeddingsProductPage() {
 
       <section
         id="use-cases"
-        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-14`}
+        className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-14`}
         data-embeddings-use-cases
       >
         <SectionHeading
@@ -148,21 +148,21 @@ export default function EmbeddingsProductPage() {
           eyebrow={EMBEDDINGS_PRODUCT_COPY.useCases.eyebrow}
           title={EMBEDDINGS_PRODUCT_COPY.useCases.title}
         />
-        <div className="arch-plate mt-8 grid divide-y divide-[#111317]/14 sm:grid-cols-2 sm:divide-y-0">
+        <div className="arch-plate mt-8 grid divide-y divide-[#bad2f5]/14 sm:grid-cols-2 sm:divide-y-0">
           {EMBEDDINGS_PRODUCT_COPY.useCases.items.map((item, idx) => (
             <div
               key={item.id}
-              className={`p-6 sm:p-7 ${idx % 2 === 1 ? "sm:border-l sm:border-[#111317]/14" : ""} ${
-                idx >= 2 ? "sm:border-t sm:border-[#111317]/14" : ""
+              className={`p-6 sm:p-7 ${idx % 2 === 1 ? "sm:border-l sm:border-[#bad2f5]/14" : ""} ${
+                idx >= 2 ? "sm:border-t sm:border-[#bad2f5]/14" : ""
               }`}
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1b4fd8]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
                 02.{idx + 1}
               </p>
-              <h3 className="mt-2 text-lg font-medium tracking-[-0.02em] text-[#111317]">
+              <h3 className="mt-2 text-lg font-medium tracking-[-0.02em] text-[#eef2f8]">
                 {item.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-[1.65] text-[#4a4e57]">{item.body}</p>
+              <p className="mt-2.5 text-sm leading-[1.65] text-[#a9b7cc]">{item.body}</p>
             </div>
           ))}
         </div>
@@ -170,7 +170,7 @@ export default function EmbeddingsProductPage() {
 
       <section
         id="integration"
-        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-14`}
+        className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-14`}
         data-embeddings-integration
       >
         <div className="arch-plate p-6 sm:p-8 lg:p-10">
@@ -179,20 +179,20 @@ export default function EmbeddingsProductPage() {
             eyebrow={EMBEDDINGS_PRODUCT_COPY.integration.eyebrow}
             title={EMBEDDINGS_PRODUCT_COPY.integration.title}
           />
-          <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+          <p className="mt-4 max-w-3xl text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
             {EMBEDDINGS_PRODUCT_COPY.integration.body}
           </p>
           <div className="mt-7 grid gap-4 lg:grid-cols-12">
-            <div className="border border-[#111317]/20 bg-[#14171f] p-5 lg:col-span-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9eb4e8]">
+            <div className="border border-[#bad2f5]/18 bg-[#041124] p-5 lg:col-span-7">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
                 {EMBEDDINGS_PRODUCT_COPY.integration.requestLabel}
               </p>
               <pre className="mt-3 overflow-x-auto font-mono text-xs leading-relaxed text-[#e8ecf4]">
                 <code>{EMBEDDINGS_PRODUCT_COPY.integration.requestSnippet}</code>
               </pre>
             </div>
-            <div className="border border-[#111317]/20 bg-[#14171f] p-5 lg:col-span-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9eb4e8]">
+            <div className="border border-[#bad2f5]/18 bg-[#041124] p-5 lg:col-span-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
                 {EMBEDDINGS_PRODUCT_COPY.integration.responseLabel}
               </p>
               <pre className="mt-3 overflow-x-auto font-mono text-xs leading-relaxed text-[#e8ecf4]">
@@ -200,7 +200,7 @@ export default function EmbeddingsProductPage() {
               </pre>
             </div>
           </div>
-          <p className="mt-4 font-mono text-[11px] text-[#6c717c]">
+          <p className="mt-4 font-mono text-[11px] text-[#7e91ac]">
             {EMBEDDINGS_PRODUCT_COPY.integration.caption}
           </p>
         </div>
@@ -208,11 +208,11 @@ export default function EmbeddingsProductPage() {
 
       <section
         id="learner-simulation"
-        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-14`}
+        className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-14`}
         data-learner-simulation
         aria-labelledby="learner-simulation-heading"
       >
-        <div className="arch-plate border-l-4 border-l-[#1b4fd8] p-6 sm:p-8 lg:p-10">
+        <div className="arch-plate border-l-4 border-l-[#5eb1ff] p-6 sm:p-8 lg:p-10">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <SectionHeading
@@ -221,10 +221,10 @@ export default function EmbeddingsProductPage() {
                 title={EMBEDDINGS_PRODUCT_COPY.learnerSimulation.heading}
                 id="learner-simulation-heading"
               />
-              <p className="mt-4 text-lg font-medium leading-snug tracking-[-0.02em] text-[#111317] sm:text-xl">
+              <p className="mt-4 text-lg font-medium leading-snug tracking-[-0.02em] text-[#eef2f8] sm:text-xl">
                 {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.subheading}
               </p>
-              <p className="mt-4 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+              <p className="mt-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
                 {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.body}
               </p>
               <div className="mt-7">
@@ -239,14 +239,14 @@ export default function EmbeddingsProductPage() {
               </div>
             </div>
 
-            <div className="border-t border-[#111317]/14 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b4fd8]">
+            <div className="border-t border-[#bad2f5]/14 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
                 {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.listTitle}
               </p>
-              <ol className="mt-4 divide-y divide-[#111317]/12 border-t border-[#111317]/12">
+              <ol className="mt-4 divide-y divide-[#bad2f5]/12 border-t border-[#bad2f5]/12">
                 {EMBEDDINGS_PRODUCT_COPY.learnerSimulation.items.map((item, idx) => (
-                  <li key={item} className="flex gap-3 py-3 text-sm leading-relaxed text-[#4a4e57]">
-                    <span className="font-mono text-[10px] font-medium text-[#1b4fd8]">
+                  <li key={item} className="flex gap-3 py-3 text-sm leading-relaxed text-[#a9b7cc]">
+                    <span className="font-mono text-[10px] font-medium text-[#5eb1ff]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <span>{item}</span>
@@ -260,7 +260,7 @@ export default function EmbeddingsProductPage() {
 
       <section
         id="privacy-pricing"
-        className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 pb-16 sm:py-14 sm:pb-20`}
+        className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 pb-16 sm:py-14 sm:pb-20`}
       >
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="arch-plate p-6 sm:p-8" data-embeddings-privacy>
@@ -269,7 +269,7 @@ export default function EmbeddingsProductPage() {
               eyebrow={EMBEDDINGS_PRODUCT_COPY.privacy.eyebrow}
               title={EMBEDDINGS_PRODUCT_COPY.privacy.title}
             />
-            <p className="mt-4 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+            <p className="mt-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
               {EMBEDDINGS_PRODUCT_COPY.privacy.body}
             </p>
           </div>
@@ -283,11 +283,11 @@ export default function EmbeddingsProductPage() {
                 eyebrow={EMBEDDINGS_PRODUCT_COPY.pricing.eyebrow}
                 title={EMBEDDINGS_PRODUCT_COPY.pricing.title}
               />
-              <p className="mt-4 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+              <p className="mt-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
                 {EMBEDDINGS_PRODUCT_COPY.pricing.body}
               </p>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#111317]/14 pt-6">
+            <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#bad2f5]/14 pt-6">
               <a
                 href={EMBEDDINGS_PRODUCT_COPY.pricing.contactHref}
                 className={MARKETING_HERO_PRIMARY_CTA_CLASS}

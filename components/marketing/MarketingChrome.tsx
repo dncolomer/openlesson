@@ -14,12 +14,12 @@ export function MarketingPageShell({
   return (
     <main
       data-arch-shell=""
-      className="arch-page relative flex min-h-screen flex-col selection:bg-[#1b4fd8]/15 selection:text-[#111317] [&_section[id]]:scroll-mt-24"
+      className="arch-page relative flex min-h-screen flex-col selection:bg-[#5eb1ff]/25 selection:text-[#eef2f8] [&_section[id]]:scroll-mt-24"
     >
       <ScrollToHash />
       <LandingNav />
       <div className="arch-datum-grid relative flex-1">{children}</div>
-      <Footer variant="light" />
+      <Footer variant="arch" />
     </main>
   );
 }
@@ -41,18 +41,18 @@ export function SectionHeading({
     <div>
       <div className="mb-3 flex items-center gap-2.5">
         {index ? (
-          <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#1b4fd8]">
+          <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#5eb1ff]">
             {index}
           </span>
         ) : null}
-        {index ? <span className="h-[1px] w-4 bg-[#111317]/25" aria-hidden /> : null}
-        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#6c717c]">
+        {index ? <span className="h-[1px] w-4 bg-[#bad2f5]/30" aria-hidden /> : null}
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7e91ac]">
           {eyebrow}
         </span>
       </div>
       <h2
         id={id}
-        className="max-w-3xl text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-[#111317] sm:text-4xl"
+        className="max-w-3xl text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-[#eef2f8] sm:text-4xl"
       >
         {title}
       </h2>
@@ -89,18 +89,18 @@ export function ArchitecturalPlate({
 }) {
   return (
     <figure className={`arch-plate flex flex-col overflow-clip ${className}`.trim()}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#111317]/14 bg-[#faf9f6] px-4 py-2.5">
-        <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#111317]">
-          <span className="h-1.5 w-1.5 bg-[#1b4fd8]" aria-hidden />
+      <div className="flex items-center justify-between gap-3 border-b border-[#bad2f5]/14 bg-[#0b1424] px-4 py-2.5">
+        <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#eef2f8]">
+          <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
           {plateNumber}
         </span>
-        <span className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[#6c717c]">
+        <span className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
           {label}
         </span>
       </div>
       <div
         className={`relative w-full overflow-clip ${aspectClass} ${
-          darkMat ? "bg-[#07111f]" : "bg-[#ece9e1]"
+          darkMat ? "bg-[#041124]" : "bg-[#0e192b]"
         }`}
       >
         <Image
@@ -114,7 +114,7 @@ export function ArchitecturalPlate({
         />
       </div>
       {caption ? (
-        <figcaption className="border-t border-[#111317]/14 bg-[#faf9f6] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6c717c]">
+        <figcaption className="border-t border-[#bad2f5]/14 bg-[#0b1424] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
           {caption}
         </figcaption>
       ) : null}

@@ -44,7 +44,7 @@ export default function CommunityEventsPage() {
         </MarketingDirectoryHero>
 
         <section
-          className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-10 pb-16 sm:py-12 sm:pb-20`}
+          className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-10 pb-16 sm:py-12 sm:pb-20`}
           data-hackathons-grid
         >
           <div className="arch-plate overflow-hidden">
@@ -53,11 +53,11 @@ export default function CommunityEventsPage() {
                 key={event.id}
                 href={event.href}
                 className={`group grid lg:grid-cols-12 ${
-                  index > 0 ? "border-t border-[#111317]/14" : ""
+                  index > 0 ? "border-t border-[#bad2f5]/14" : ""
                 }`}
                 data-hackathon-card={event.id}
               >
-                <div className="relative aspect-[16/10] bg-[#ece9e1] lg:col-span-7 lg:aspect-auto lg:min-h-[22rem]">
+                <div className="relative aspect-[16/10] bg-[#0e192b] lg:col-span-7 lg:aspect-auto lg:min-h-[22rem]">
                   <Image
                     src={event.image}
                     alt=""
@@ -66,31 +66,31 @@ export default function CommunityEventsPage() {
                     className="object-cover object-center transition duration-500 group-hover:scale-[1.015]"
                     sizes="(max-width: 1024px) 100vw, 60vw"
                   />
-                  <span className="absolute left-4 top-4 border border-[#111317]/20 bg-[#faf9f6]/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#111317]">
+                  <span className="absolute left-4 top-4 border border-[#bad2f5]/25 bg-[#070d18]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#eef2f8]">
                     {event.status}
                   </span>
                 </div>
-                <div className="flex flex-col justify-center border-t border-[#111317]/14 p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l">
+                <div className="flex flex-col justify-center border-t border-[#bad2f5]/14 p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="border border-[#1b4fd8]/25 bg-[#1b4fd8]/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#1b4fd8]">
+                    <span className="border border-[#5eb1ff]/35 bg-[#5eb1ff]/[0.1] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#5eb1ff]">
                       {event.kind}
                     </span>
                     {event.host ? (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#6c717c]">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#7e91ac]">
                         {event.host}
                       </span>
                     ) : null}
                   </div>
-                  <h2 className="mt-4 text-2xl font-medium leading-tight tracking-[-0.025em] text-[#111317] transition group-hover:text-[#1b4fd8]">
+                  <h2 className="mt-4 text-2xl font-medium leading-tight tracking-[-0.025em] text-[#eef2f8] transition group-hover:text-[#5eb1ff]">
                     {event.title}
                   </h2>
-                  <p className="mt-3 text-sm leading-[1.65] text-[#4a4e57]">{event.description}</p>
-                  <div className="mt-6 flex items-end justify-between gap-3 border-t border-[#111317]/12 pt-4">
-                    <div className="space-y-1 font-mono text-[11px] text-[#6c717c]">
+                  <p className="mt-3 text-sm leading-[1.65] text-[#a9b7cc]">{event.description}</p>
+                  <div className="mt-6 flex items-end justify-between gap-3 border-t border-[#bad2f5]/12 pt-4">
+                    <div className="space-y-1 font-mono text-[11px] text-[#7e91ac]">
                       {event.date ? <p>{event.date}</p> : null}
                       {event.location ? <p>{event.location}</p> : null}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111317] transition group-hover:text-[#1b4fd8]">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#eef2f8] transition group-hover:text-[#5eb1ff]">
                       View event
                       <ArrowRight
                         size={14}

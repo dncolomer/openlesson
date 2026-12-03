@@ -14,30 +14,30 @@ export default function PricingPage() {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           <div className="space-y-6 lg:col-span-4">
             <div className="arch-plate p-6 sm:p-7">
-              <div className="mb-5 inline-flex items-center gap-2 border border-[#1b4fd8]/30 bg-[#1b4fd8]/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#1b4fd8]">
+              <div className="mb-5 inline-flex items-center gap-2 border border-[#5eb1ff]/35 bg-[#5eb1ff]/[0.1] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5eb1ff]">
                 00 · {UNIFIED_PRICING_COPY.eyebrow}
               </div>
-              <h1 className="text-3xl font-medium leading-[1.06] tracking-[-0.03em] text-[#111317] sm:text-4xl lg:text-[2.65rem]">
+              <h1 className="text-3xl font-medium leading-[1.06] tracking-[-0.03em] text-[#eef2f8] sm:text-4xl lg:text-[2.65rem]">
                 {UNIFIED_PRICING_COPY.title}
               </h1>
-              <p className="mt-5 text-[15px] leading-[1.68] text-[#4a4e57]">
+              <p className="mt-5 text-[15px] leading-[1.68] text-[#a9b7cc]">
                 {UNIFIED_PRICING_COPY.lead}
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-[#111317]/14 pt-5 text-sm">
+              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-[#bad2f5]/14 pt-5 text-sm">
                 <a
                   href={UNIFIED_PRICING_COPY.githubHref}
                   data-testid="pricing-github-link"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                  className="inline-flex items-center font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
                 >
                   {UNIFIED_PRICING_COPY.githubCta}
                 </a>
                 <Link
                   href={UNIFIED_PRICING_COPY.embeddingsHref}
                   data-testid="pricing-embeddings-link"
-                  className="inline-flex items-center font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                  className="inline-flex items-center font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
                 >
                   {UNIFIED_PRICING_COPY.embeddingsCta}
                 </Link>
@@ -46,13 +46,13 @@ export default function PricingPage() {
                   data-testid="pricing-academy-k-link"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                  className="inline-flex items-center font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
                 >
                   {UNIFIED_PRICING_COPY.academyCta}
                 </a>
               </div>
 
-              <p className="mt-5 font-mono text-[11px] leading-relaxed text-[#6c717c]">
+              <p className="mt-5 font-mono text-[11px] leading-relaxed text-[#7e91ac]">
                 {UNIFIED_PRICING_COPY.note}
               </p>
             </div>
@@ -71,18 +71,18 @@ export default function PricingPage() {
 
           <div data-testid="pricing-layout" className="w-full lg:col-span-8">
             <div className="arch-plate overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#111317]/14 bg-[#f5f3ee] px-6 py-3">
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#111317]">
+              <div className="flex items-center justify-between border-b border-[#bad2f5]/14 bg-[#0e192b] px-6 py-3">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#eef2f8]">
                   SCHEDULE OF PLANS · EUR
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6c717c]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
                   05 OPTIONS
                 </span>
               </div>
 
               <div
                 data-testid="pricing-plans"
-                className="divide-y divide-[#111317]/14"
+                className="divide-y divide-[#bad2f5]/14"
               >
                 {UNIFIED_PRICING_COPY.offers.map((offer, idx) => {
                   const external = offer.href.startsWith("http");
@@ -93,26 +93,26 @@ export default function PricingPage() {
                       id={offer.id}
                       data-testid={`pricing-sku-${offer.id}`}
                       className={`grid gap-5 p-6 sm:p-7 md:grid-cols-12 md:items-center ${
-                        isFeatured ? "bg-[#1b4fd8]/[0.03]" : "bg-[#faf9f6]"
+                        isFeatured ? "bg-[#5eb1ff]/[0.06]" : "bg-[#0b1424]"
                       }`}
                     >
                       <div className="min-w-0 md:col-span-8">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#1b4fd8]">
+                          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5eb1ff]">
                             {String(idx + 1).padStart(2, "0")}
                           </span>
-                          <span className="h-[1px] w-3 bg-[#111317]/25" aria-hidden />
-                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6c717c]">
+                          <span className="h-[1px] w-3 bg-[#bad2f5]/30" aria-hidden />
+                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
                             {offer.cadence}
                           </span>
                         </div>
-                        <h2 className="mt-2 text-xl font-medium tracking-[-0.02em] text-[#111317]">
+                        <h2 className="mt-2 text-xl font-medium tracking-[-0.02em] text-[#eef2f8]">
                           {offer.name}
                         </h2>
-                        <p className="mt-1.5 font-mono text-sm font-medium text-[#111317]">
+                        <p className="mt-1.5 font-mono text-sm font-medium text-[#eef2f8]">
                           {offer.priceLabel}
                         </p>
-                        <p className="mt-2.5 text-sm leading-[1.65] text-[#4a4e57]">
+                        <p className="mt-2.5 text-sm leading-[1.65] text-[#a9b7cc]">
                           {offer.body}
                         </p>
                       </div>
@@ -121,7 +121,7 @@ export default function PricingPage() {
                         {offer.secondaryHref && offer.secondaryCta ? (
                           <Link
                             href={offer.secondaryHref}
-                            className="text-sm font-medium text-[#4a4e57] underline decoration-[#111317]/25 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                            className="text-sm font-medium text-[#a9b7cc] underline decoration-[#bad2f5]/30 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
                           >
                             {offer.secondaryCta}
                           </Link>
@@ -150,25 +150,25 @@ export default function PricingPage() {
                   <div
                     id="custom"
                     data-testid="pricing-sku-custom"
-                    className="grid gap-5 bg-[#f5f3ee]/65 p-6 sm:p-7 md:grid-cols-12 md:items-center"
+                    className="grid gap-5 bg-[#0e192b]/70 p-6 sm:p-7 md:grid-cols-12 md:items-center"
                   >
                     <div className="min-w-0 md:col-span-8">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#1b4fd8]">
+                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5eb1ff]">
                           05
                         </span>
-                        <span className="h-[1px] w-3 bg-[#111317]/25" aria-hidden />
-                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6c717c]">
+                        <span className="h-[1px] w-3 bg-[#bad2f5]/30" aria-hidden />
+                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
                           {UNIFIED_PRICING_COPY.custom.cadence}
                         </span>
                       </div>
-                      <h2 className="mt-2 text-xl font-medium tracking-[-0.02em] text-[#111317]">
+                      <h2 className="mt-2 text-xl font-medium tracking-[-0.02em] text-[#eef2f8]">
                         {UNIFIED_PRICING_COPY.custom.name}
                       </h2>
-                      <p className="mt-1.5 font-mono text-sm font-medium text-[#111317]">
+                      <p className="mt-1.5 font-mono text-sm font-medium text-[#eef2f8]">
                         {UNIFIED_PRICING_COPY.custom.priceLabel}
                       </p>
-                      <p className="mt-2.5 text-sm leading-[1.65] text-[#4a4e57]">
+                      <p className="mt-2.5 text-sm leading-[1.65] text-[#a9b7cc]">
                         {UNIFIED_PRICING_COPY.custom.body}
                       </p>
                     </div>

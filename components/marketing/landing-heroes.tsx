@@ -44,7 +44,7 @@ function UseLink({
       label={label}
       location={location}
       page="/"
-      className="mt-4 inline-flex items-center text-sm font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+      className="mt-4 inline-flex items-center text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
     >
       {label}
       <ArrowRight className="ml-2" size={14} />
@@ -68,12 +68,12 @@ export function LandingHeroEditorial({
       data-home-hero-editorial
     >
       <div className="arch-plate overflow-hidden" data-home-layers>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#111317]/14 bg-[#faf9f6] px-5 py-2.5 sm:px-8">
-          <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#111317]">
-            <span className="h-1.5 w-1.5 bg-[#1b4fd8]" aria-hidden />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#bad2f5]/14 bg-[#0b1424] px-5 py-2.5 sm:px-8">
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#eef2f8]">
+            <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
             00 · {copy.eyebrow}
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6c717c]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7e91ac]">
             UNCERTAIN SYSTEMS · OPEN-STACK VERIFICATION
           </span>
         </div>
@@ -81,10 +81,10 @@ export function LandingHeroEditorial({
         <div className="grid lg:grid-cols-12">
           <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:p-10">
             <div>
-              <h1 className="max-w-2xl text-[1.85rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#111317] sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="max-w-2xl text-[1.85rem] font-medium leading-[1.05] tracking-[-0.035em] text-[#eef2f8] sm:text-5xl lg:text-[3.5rem]">
                 {copy.h1}
               </h1>
-              <div className="mt-6 max-w-2xl space-y-4 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-[17px]">
+              <div className="mt-6 max-w-2xl space-y-4 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-[17px]">
                 <p>{copy.p1}</p>
                 <p>{copy.p2}</p>
               </div>
@@ -107,7 +107,7 @@ export function LandingHeroEditorial({
             </div>
           </div>
 
-          <div className="min-w-0 border-t border-[#111317]/14 bg-[#f5f3ee]/60 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l">
+          <div className="min-w-0 border-t border-[#bad2f5]/14 bg-[#070d18]/70 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l">
             <ArchitecturalPlate
               plateNumber="PLATE I"
               label="CLASSICAL COLONNADE · GRECO-FUTURISM"
@@ -121,14 +121,14 @@ export function LandingHeroEditorial({
           </div>
         </div>
 
-        <div className="grid border-t border-[#111317]/14 lg:grid-cols-12">
-          <div className="min-w-0 bg-[#07111f] lg:col-span-8">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-2.5">
-              <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
-                <span className="h-1.5 w-1.5 bg-[#4f83ff]" aria-hidden />
+        <div className="grid border-t border-[#bad2f5]/14 lg:grid-cols-12">
+          <div className="min-w-0 bg-[#081123] lg:col-span-8">
+            <div className="flex items-center justify-between border-b border-[#bad2f5]/14 px-5 py-2.5">
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#eef2f8]">
+                <span className="h-1.5 w-1.5 bg-[#5eb1ff]" aria-hidden />
                 FIG. 01 · WORK CANVAS
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/50">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7e91ac]">
                 ANNOTATED PROCESS TRACE
               </span>
             </div>
@@ -145,19 +145,19 @@ export function LandingHeroEditorial({
             </div>
           </div>
 
-          <ol className="grid border-t border-[#111317]/14 bg-[#faf9f6] md:grid-cols-1 lg:col-span-4 lg:border-t-0 lg:border-l">
+          <ol className="grid border-t border-[#bad2f5]/14 bg-[#0b1424] md:grid-cols-1 lg:col-span-4 lg:border-t-0 lg:border-l">
             {LANDING_USES.map((product, index) => (
               <li
                 key={product.href}
                 className="flex flex-col justify-center p-6 sm:p-8"
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b4fd8]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
                   {String(index + 1).padStart(2, "0")} · {product.eyebrow}
                 </p>
-                <h2 className="mt-2.5 text-2xl font-medium tracking-[-0.025em] text-[#111317]">
+                <h2 className="mt-2.5 text-2xl font-medium tracking-[-0.025em] text-[#eef2f8]">
                   {product.name}
                 </h2>
-                <p className="mt-3 text-[15px] leading-[1.65] text-[#4a4e57]">
+                <p className="mt-3 text-[15px] leading-[1.65] text-[#a9b7cc]">
                   {product.dek}
                 </p>
                 <UseLink href={product.href} label={product.cta} location={location} />
@@ -173,7 +173,7 @@ export function LandingHeroEditorial({
 export function LandingCoreSection() {
   return (
     <section
-      className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-16`}
+      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-16`}
       data-home-core
     >
       <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
@@ -198,16 +198,16 @@ export function LandingCoreSection() {
             title={PLATFORM_CORE.title}
             mark={false}
           />
-          <p className="mt-5 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+          <p className="mt-5 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
             {PLATFORM_CORE.p1}
           </p>
-          <p className="mt-3.5 text-[15px] leading-[1.68] text-[#4a4e57] sm:text-base">
+          <p className="mt-3.5 text-[15px] leading-[1.68] text-[#a9b7cc] sm:text-base">
             {PLATFORM_CORE.p2}
           </p>
-          <div className="mt-6 border-t border-[#111317]/14 pt-5">
+          <div className="mt-6 border-t border-[#bad2f5]/14 pt-5">
             <Link
               href={PLATFORM_CORE.scienceHref}
-              className="inline-flex items-center text-sm font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+              className="inline-flex items-center text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
             >
               {PLATFORM_CORE.scienceLabel}
               <ArrowRight className="ml-2" size={14} />
@@ -222,7 +222,7 @@ export function LandingCoreSection() {
 export function LandingOutcomesSection() {
   return (
     <section
-      className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 sm:py-16`}
+      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 sm:py-16`}
       data-home-outcomes
     >
       <div className="grid gap-8 lg:grid-cols-12">
@@ -233,7 +233,7 @@ export function LandingOutcomesSection() {
             title={PLATFORM_OUTCOMES.title}
             mark={false}
           />
-          <p className="mt-4 text-[15px] leading-[1.65] text-[#4a4e57]">
+          <p className="mt-4 text-[15px] leading-[1.65] text-[#a9b7cc]">
             {PLATFORM_OUTCOMES.lead}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row" data-home-cta>
@@ -254,22 +254,22 @@ export function LandingOutcomesSection() {
         </div>
 
         <div className="lg:col-span-8">
-          <ul className="arch-plate grid divide-y divide-[#111317]/14 xl:grid-cols-3 xl:divide-x xl:divide-y-0">
+          <ul className="arch-plate grid divide-y divide-[#bad2f5]/14 xl:grid-cols-3 xl:divide-x xl:divide-y-0">
             {PLATFORM_OUTCOMES.items.map((item, idx) => (
               <li key={item.name} className="flex min-w-0 flex-col justify-between p-6 sm:p-7">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b4fd8]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5eb1ff]">
                     02.{idx + 1} · {item.eyebrow}
                   </p>
-                  <h3 className="mt-3 text-xl font-medium leading-snug tracking-[-0.02em] text-[#111317]">
+                  <h3 className="mt-3 text-xl font-medium leading-snug tracking-[-0.02em] text-[#eef2f8]">
                     {item.name}
                   </h3>
-                  <p className="mt-3 text-sm leading-[1.65] text-[#4a4e57]">{item.body}</p>
+                  <p className="mt-3 text-sm leading-[1.65] text-[#a9b7cc]">{item.body}</p>
                 </div>
                 {item.href && item.hrefLabel ? (
                   <Link
                     href={item.href}
-                    className="mt-6 inline-flex items-center text-sm font-medium text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                    className="mt-6 inline-flex items-center text-sm font-medium text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
                   >
                     {item.hrefLabel}
                     <ArrowRight className="ml-2" size={14} />
@@ -287,7 +287,7 @@ export function LandingOutcomesSection() {
 export function LandingProofSection() {
   return (
     <section
-      className={`${MARKETING_SHELL} border-t border-[#111317]/14 py-12 pb-16 sm:py-16 sm:pb-20`}
+      className={`${MARKETING_SHELL} border-t border-[#bad2f5]/14 py-12 pb-16 sm:py-16 sm:pb-20`}
       data-home-proof
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -299,7 +299,7 @@ export function LandingProofSection() {
         />
         <Link
           href={RESEARCH_PARTNERS_PATH}
-          className="inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+          className="inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
         >
           All research partners
           <ArrowRight className="ml-2" size={13} />
@@ -312,32 +312,32 @@ export function LandingProofSection() {
             key={item.name}
             className="arch-plate flex min-h-[7rem] min-w-0 flex-row overflow-hidden"
           >
-            <div className="relative w-28 shrink-0 self-stretch border-r border-[#111317]/14 bg-[#ece9e1]/65 sm:w-36">
+            <div className="relative w-28 shrink-0 self-stretch border-r border-[#bad2f5]/14 bg-[#0e192b] sm:w-36">
               <div className="absolute inset-4 sm:inset-5">
                 <Image
                   src={item.image}
                   alt={item.imageAlt}
                   fill
-                  className="object-contain brightness-0 opacity-85"
+                  className="object-contain brightness-0 invert opacity-85"
                   sizes="144px"
                 />
               </div>
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-center px-5 py-4 sm:px-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6c717c]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e91ac]">
                 03.{idx + 1} · {item.eyebrow}
               </p>
-              <h3 className="mt-1.5 text-base font-medium tracking-[-0.015em] text-[#111317] sm:text-lg">
+              <h3 className="mt-1.5 text-base font-medium tracking-[-0.015em] text-[#eef2f8] sm:text-lg">
                 {item.name}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4a4e57]">{item.body}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#a9b7cc]">{item.body}</p>
               {item.href && item.hrefLabel ? (
                 <a
                   href={item.href}
                   {...(item.href.startsWith("http")
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
-                  className="mt-2.5 inline-flex items-center font-mono text-xs text-[#111317] underline decoration-[#111317]/30 underline-offset-4 transition hover:text-[#1b4fd8] hover:decoration-[#1b4fd8]"
+                  className="mt-2.5 inline-flex items-center font-mono text-xs text-[#eef2f8] underline decoration-[#bad2f5]/35 underline-offset-4 transition hover:text-[#5eb1ff] hover:decoration-[#5eb1ff]"
                 >
                   {item.hrefLabel}
                 </a>

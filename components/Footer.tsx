@@ -35,37 +35,37 @@ const legalLinks = [
   { labelKey: "footer.legalNotice", href: "/legal" },
 ];
 
-export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
+export function Footer({ variant = "arch" }: { variant?: "arch" | "light" | "dark" }) {
   const { t } = useI18n();
   const currentYear = new Date().getFullYear();
-  const isDark = variant === "dark";
+  const isConsoleDark = variant === "dark";
 
   return (
     <footer
       className={
-        isDark
+        isConsoleDark
           ? "mt-auto border-t border-neutral-900 bg-[#050505]"
-          : "mt-auto border-t border-[#111317]/15 bg-[#ece9e1]/55"
+          : "mt-auto border-t border-[#bad2f5]/14 bg-[#050a13]"
       }
     >
       <div className="mx-auto w-full max-w-[96rem] px-4 py-12 sm:px-6 xl:px-8">
         <div
           className={`grid grid-cols-2 gap-8 pb-10 md:grid-cols-12 ${
-            isDark ? "border-b border-neutral-900" : "border-b border-[#111317]/15"
+            isConsoleDark ? "border-b border-neutral-900" : "border-b border-[#bad2f5]/14"
           }`}
         >
           <div className="col-span-2 md:col-span-4">
             <BrandLogo
               size={24}
               nameClassName={
-                isDark
+                isConsoleDark
                   ? "text-sm font-medium text-neutral-300"
-                  : "arch-display text-sm font-semibold tracking-[-0.02em] text-[#111317]"
+                  : "arch-display text-sm font-semibold tracking-[-0.02em] text-[#eef2f8]"
               }
             />
             <p
               className={`mt-3.5 max-w-xs text-sm leading-relaxed ${
-                isDark ? "text-neutral-500" : "text-[#4a4e57]"
+                isConsoleDark ? "text-neutral-500" : "text-[#a9b7cc]"
               }`}
             >
               {t("footer.seoBlurb")}
@@ -76,9 +76,9 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={
-                  isDark
+                  isConsoleDark
                     ? "inline-flex items-center gap-2 border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-400 transition hover:bg-neutral-900 hover:text-white"
-                    : "inline-flex items-center gap-2 border border-[#111317]/20 bg-[#faf9f6] px-3 py-1.5 font-mono text-[11px] text-[#111317] transition hover:border-[#1b4fd8] hover:text-[#1b4fd8]"
+                    : "inline-flex items-center gap-2 border border-[#bad2f5]/20 bg-[#0b1424] px-3 py-1.5 font-mono text-[11px] text-[#eef2f8] transition hover:border-[#5eb1ff] hover:text-[#5eb1ff]"
                 }
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -89,9 +89,9 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
               <a
                 href="mailto:daniel@uncertain.systems"
                 className={
-                  isDark
+                  isConsoleDark
                     ? "inline-flex items-center gap-2 border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-400 transition hover:bg-neutral-900 hover:text-white"
-                    : "inline-flex items-center gap-2 border border-[#111317]/20 bg-[#faf9f6] px-3 py-1.5 font-mono text-[11px] text-[#111317] transition hover:border-[#1b4fd8] hover:text-[#1b4fd8]"
+                    : "inline-flex items-center gap-2 border border-[#bad2f5]/20 bg-[#0b1424] px-3 py-1.5 font-mono text-[11px] text-[#eef2f8] transition hover:border-[#5eb1ff] hover:text-[#5eb1ff]"
                 }
               >
                 <svg
@@ -116,7 +116,7 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
           <div className="col-span-2 md:col-span-4">
             <h3
               className={`mb-4 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                isDark ? "text-neutral-400" : "text-[#6c717c]"
+                isConsoleDark ? "text-neutral-400" : "text-[#7e91ac]"
               }`}
             >
               01 · {t("footer.product")}
@@ -127,9 +127,9 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
                   <Link
                     href={link.href}
                     className={`text-sm transition ${
-                      isDark
+                      isConsoleDark
                         ? "text-neutral-500 hover:text-white"
-                        : "text-[#4a4e57] hover:text-[#1b4fd8]"
+                        : "text-[#a9b7cc] hover:text-[#5eb1ff]"
                     }`}
                   >
                     {t(link.labelKey)}
@@ -142,7 +142,7 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
           <div className="md:col-span-2">
             <h3
               className={`mb-4 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                isDark ? "text-neutral-400" : "text-[#6c717c]"
+                isConsoleDark ? "text-neutral-400" : "text-[#7e91ac]"
               }`}
             >
               02 · {t("footer.resources")}
@@ -155,9 +155,9 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`text-sm transition ${
-                      isDark
+                      isConsoleDark
                         ? "text-neutral-500 hover:text-white"
-                        : "text-[#4a4e57] hover:text-[#1b4fd8]"
+                        : "text-[#a9b7cc] hover:text-[#5eb1ff]"
                     }`}
                   >
                     {t(link.labelKey)}
@@ -170,7 +170,7 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
           <div className="md:col-span-2">
             <h3
               className={`mb-4 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                isDark ? "text-neutral-400" : "text-[#6c717c]"
+                isConsoleDark ? "text-neutral-400" : "text-[#7e91ac]"
               }`}
             >
               03 · {t("footer.legal")}
@@ -181,9 +181,9 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
                   <Link
                     href={link.href}
                     className={`text-sm transition ${
-                      isDark
+                      isConsoleDark
                         ? "text-neutral-500 hover:text-white"
-                        : "text-[#4a4e57] hover:text-[#1b4fd8]"
+                        : "text-[#a9b7cc] hover:text-[#5eb1ff]"
                     }`}
                   >
                     {t(link.labelKey)}
@@ -195,12 +195,12 @@ export function Footer({ variant = "light" }: { variant?: "light" | "dark" }) {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-2 pt-6 sm:flex-row sm:items-center">
-          <p className={`font-mono text-[11px] ${isDark ? "text-neutral-600" : "text-[#6c717c]"}`}>
+          <p className={`font-mono text-[11px] ${isConsoleDark ? "text-neutral-600" : "text-[#7e91ac]"}`}>
             &copy; {currentYear} {t("footer.copyright")}
           </p>
           <p
             className={`font-mono text-[10px] uppercase tracking-[0.18em] ${
-              isDark ? "text-neutral-700" : "text-[#6c717c]"
+              isConsoleDark ? "text-neutral-700" : "text-[#7e91ac]"
             }`}
           >
             {t("footer.tagline")}

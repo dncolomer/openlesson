@@ -4,10 +4,47 @@ import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, Play, X } from "lucide-react";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
+import { useI18n } from "@/lib/i18n";
 import {
   youtubeThumbnailUrl,
   type UseCaseVideoItem,
 } from "@/lib/marketing/use-cases";
+
+const PDF_LINK_CLASS =
+  "font-mono text-[11px] text-[#9aa3b0] underline decoration-neutral-500/40 underline-offset-4 transition hover:text-[#7fa6d6] hover:decoration-[#7fa6d6]";
+
+function UseCasePdfLinks({
+  item,
+  className,
+}: {
+  item: UseCaseVideoItem;
+  className?: string;
+}) {
+  const { t } = useI18n();
+  return (
+    <div
+      className={`flex flex-col gap-2 ${className ?? ""}`}
+      data-use-case-pdfs
+    >
+      <a
+        href={item.caseStudyPdf}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={PDF_LINK_CLASS}
+      >
+        {t("useCasesPage.sampleCaseStudyPdf")}
+      </a>
+      <a
+        href={item.deckPdf}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={PDF_LINK_CLASS}
+      >
+        {t("useCasesPage.slideDeckPdf")}
+      </a>
+    </div>
+  );
+}
 
 export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -95,6 +132,10 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
 
               <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
+                  <UseCasePdfLinks
+                    item={item}
+                    className="mb-4 border-b border-neutral-700/50 pb-3.5"
+                  />
                   <h2
                     id={`use-case-${item.id}-heading`}
                     className="text-xl font-medium leading-snug tracking-[-0.02em] text-[#eef2f8]"
@@ -175,6 +216,10 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                       allowFullScreen
                     />
                   </div>
+                </div>
+
+                <div className="border-b border-neutral-700/50 px-5 py-4 sm:px-6">
+                  <UseCasePdfLinks item={openItem} />
                 </div>
 
                 <div className="p-5 sm:p-6">

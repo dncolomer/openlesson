@@ -12,6 +12,10 @@
     "signIn": "Đăng nhập",
     "brandName": "Uncertain Systems"
   },
+  "useCasesPage": {
+    "sampleCaseStudyPdf": "Nghiên cứu tình huống mẫu (PDF)",
+    "slideDeckPdf": "Bộ slide (PDF)"
+  },
   "footer": {
     "product": "Sản phẩm",
     "legal": "Pháp lý",

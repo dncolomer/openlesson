@@ -12,6 +12,10 @@
     "signIn": "登录",
     "brandName": "Uncertain Systems"
   },
+  "useCasesPage": {
+    "sampleCaseStudyPdf": "示例案例研究 (PDF)",
+    "slideDeckPdf": "幻灯片文稿 (PDF)"
+  },
   "footer": {
     "product": "产品",
     "legal": "法律",

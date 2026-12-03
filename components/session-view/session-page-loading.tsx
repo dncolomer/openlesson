@@ -4,7 +4,10 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { IleStartLoading } from "@/components/session-view/session-start-loading";
 import { SessionConsoleMarks, SessionConsoleScan } from "@/components/session-view/session-console-marks";
 import { useI18n } from "@/lib/i18n";
-import { sessionSidebarStyleCssVars } from "@/lib/session-sidebar-style";
+import {
+  isDefaultSessionSidebarStyle,
+  sessionSidebarStyleCssVars,
+} from "@/lib/session-sidebar-style";
 import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +31,11 @@ export function SessionPageLoading({
   const { t } = useI18n();
   const sidebarStyle = useSessionSidebarStyle();
   const styleVars = sessionSidebarStyleCssVars(sidebarStyle);
+  const isDefaultTheme = isDefaultSessionSidebarStyle(sidebarStyle);
   return (
     <div
       data-session-page-loading=""
+      data-session-default-theme={isDefaultTheme ? "true" : undefined}
       data-session-page-loading-wash={sidebarStyle.backgroundImage ? "true" : undefined}
       data-console-frame=""
       {...rest}

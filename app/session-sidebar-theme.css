@@ -4,13 +4,52 @@
  */
 
 [data-session-sidebar] {
-  --session-sidebar-bg: #000000;
-  --session-sidebar-border: rgba(255, 255, 255, 0.3);
-  --session-sidebar-text: #ffffff;
-  --session-sidebar-muted: rgba(255, 255, 255, 0.4);
-  --session-sidebar-panel: #000000;
-  --session-sidebar-accent: #ffffff;
-  --session-sidebar-overlay: rgba(0, 0, 0, 0.55);
+  --session-sidebar-bg: #070d18;
+  --session-sidebar-border: rgba(186, 210, 245, 0.14);
+  --session-sidebar-text: #eef2f8;
+  --session-sidebar-muted: #a9b7cc;
+  --session-sidebar-panel: #0b1424;
+  --session-sidebar-accent: #5eb1ff;
+  --session-sidebar-overlay: rgba(7, 13, 24, 0.68);
+}
+
+[data-session-sidebar][data-session-default-theme="true"] {
+  font-family: var(--font-arch-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-session-sidebar][data-session-default-theme="true"] h1,
+[data-session-sidebar][data-session-default-theme="true"] h2,
+[data-session-sidebar][data-session-default-theme="true"] h3 {
+  font-family: var(--font-arch-display), var(--font-arch-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-session-sidebar][data-session-default-theme="true"] .font-mono,
+[data-session-sidebar][data-session-default-theme="true"] [data-session-guide-tab],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-sidebar-focus-tab],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-data-tab],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-sidebar-focus-label],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-sidebar-signals-label],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-command],
+[data-session-sidebar][data-session-default-theme="true"] [data-ile-bar-save],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-sidebar-actions] button {
+  font-family: var(--font-arch-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-session-sidebar][data-session-default-theme="true"] [data-session-data-card],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-sidebar-signals-frame],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-guide],
+[data-session-sidebar][data-session-default-theme="true"] [data-session-harness] {
+  background-color: var(--session-sidebar-panel);
+}
+
+[data-session-sidebar][data-session-default-theme="true"] [data-session-command]:not(:disabled):hover,
+[data-session-sidebar][data-session-default-theme="true"] [data-ile-canvas-pointer]:not(:disabled):hover,
+[data-session-sidebar][data-session-default-theme="true"] [data-ile-canvas-dictate] button:not(:disabled):hover,
+[data-session-sidebar][data-session-default-theme="true"] [data-session-command-cheatsheet-open]:hover,
+[data-session-sidebar][data-session-default-theme="true"] [data-session-harness-hidden-states]:hover {
+  background-color: #101c30;
+  border-color: rgba(94, 177, 255, 0.45);
 }
 
 [data-session-sidebar] [data-session-guide],
@@ -141,16 +180,28 @@
 
 /* Start / save tips plates share org sidebar tokens. MAGI classes stay in JSX. */
 [data-session-page-loading] {
-  --session-sidebar-bg: #000000;
-  --session-sidebar-border: rgba(255, 255, 255, 0.3);
-  --session-sidebar-text: #ffffff;
-  --session-sidebar-muted: rgba(255, 255, 255, 0.4);
-  --session-sidebar-panel: #000000;
-  --session-sidebar-accent: #ffffff;
-  --session-sidebar-overlay: rgba(0, 0, 0, 0.55);
+  --session-sidebar-bg: #070d18;
+  --session-sidebar-border: rgba(186, 210, 245, 0.14);
+  --session-sidebar-text: #eef2f8;
+  --session-sidebar-muted: #a9b7cc;
+  --session-sidebar-panel: #0b1424;
+  --session-sidebar-accent: #5eb1ff;
+  --session-sidebar-overlay: rgba(7, 13, 24, 0.68);
   background-color: var(--session-sidebar-bg);
   border-color: var(--session-sidebar-border);
   color: var(--session-sidebar-text);
+}
+
+[data-session-page-loading][data-session-default-theme="true"] {
+  font-family: var(--font-arch-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-session-page-loading][data-session-default-theme="true"] .font-mono,
+[data-session-page-loading][data-session-default-theme="true"] [data-ile-start-tips-kicker],
+[data-session-page-loading][data-session-default-theme="true"] [data-ile-start-tip-index],
+[data-session-page-loading][data-session-default-theme="true"] [data-session-field-label] {
+  font-family: var(--font-arch-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 [data-session-page-loading][data-session-page-loading-wash="true"]::before {

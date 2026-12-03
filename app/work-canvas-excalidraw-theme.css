@@ -91,6 +91,71 @@
   background-color: #2a2a2a !important;
 }
 
+/* Default (unbranded) Architectural Grid dark Excalidraw chrome.
+   Scoped to [data-session-default-theme="true"] so branded/org canvases keep
+   their neutral greyscale chrome untouched. */
+[data-ile-excalidraw-host][data-session-default-theme="true"] .excalidraw.theme--dark {
+  font-family: var(--font-arch-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #5eb1ff !important;
+  --color-primary-darker: #3b9eff !important;
+  --color-primary-darkest: #88c7ff !important;
+  --color-primary-light: #101c30 !important;
+  --color-primary-light-darker: #0e192b !important;
+  --color-primary-hover: #88c7ff !important;
+  --color-primary-contrast-offset: #5eb1ff;
+  --color-selection: #5eb1ff !important;
+  --color-brand-hover: #88c7ff !important;
+  --color-brand-active: #3b9eff !important;
+  --color-surface-high: #101c30 !important;
+  --color-surface-mid: #0e192b !important;
+  --color-surface-low: #0b1424 !important;
+  --color-surface-lowest: #070d18;
+  --color-surface-primary-container: rgba(94, 177, 255, 0.16) !important;
+  --color-on-surface: #eef2f8;
+  --color-on-primary-container: #5eb1ff !important;
+  --color-border-outline: rgba(186, 210, 245, 0.26);
+  --color-border-outline-variant: rgba(186, 210, 245, 0.14);
+  --button-active-border: #5eb1ff;
+  --button-selected-bg: rgba(94, 177, 255, 0.16) !important;
+  --button-selected-hover-bg: rgba(94, 177, 255, 0.24) !important;
+  --button-selected-border: rgba(94, 177, 255, 0.45) !important;
+  --button-hover-bg: #101c30;
+  --button-active-bg: rgba(94, 177, 255, 0.16);
+  --icon-fill-color: #eef2f8;
+  --color-slider-track: rgba(186, 210, 245, 0.26);
+  --island-bg-color: #0b1424 !important;
+  --island-bg-color-alt: #0e192b;
+  --default-bg-color: #070d18;
+  --link-color: #5eb1ff;
+  --focus-highlight-color: #5eb1ff;
+  --select-highlight-color: #5eb1ff;
+  --color-promo: #5eb1ff;
+  --color-logo-icon: #eef2f8;
+  --color-logo-text: #eef2f8;
+}
+
+[data-ile-excalidraw-host][data-session-default-theme="true"] .excalidraw.theme--dark .Island {
+  border: 1px solid rgba(186, 210, 245, 0.14);
+}
+
+[data-ile-excalidraw-host][data-session-default-theme="true"] .excalidraw.theme--dark .ToolIcon.ToolIcon--checked .ToolIcon__icon,
+[data-ile-excalidraw-host][data-session-default-theme="true"] .excalidraw.theme--dark button.standalone.active,
+[data-ile-excalidraw-host][data-session-default-theme="true"] .excalidraw.theme--dark .excalidraw-button.active {
+  background: rgba(94, 177, 255, 0.16);
+  background-color: rgba(94, 177, 255, 0.16);
+  border-color: rgba(94, 177, 255, 0.45);
+}
+
+[data-ile-excalidraw-host][data-session-default-theme="true"] .excalidraw.theme--dark .dropdown-menu-item--selected {
+  background-color: rgba(94, 177, 255, 0.16) !important;
+}
+
+[data-ile-excalidraw-host][data-session-default-theme="true"] [data-ile-toolbar-laser][aria-pressed="true"] .ToolIcon__icon {
+  background: rgba(94, 177, 255, 0.16);
+  background-color: rgba(94, 177, 255, 0.16);
+  border-color: rgba(94, 177, 255, 0.45);
+}
+
 /* Laser lives on the main shape island; hide the extra-tools copy. */
 [data-ile-excalidraw-host] .App-toolbar__extra-tools-dropdown [data-testid="toolbar-laser"] {
   display: none !important;

@@ -8,6 +8,7 @@ import {
   type SessionSidebarMode,
 } from "@/lib/session-sidebar";
 import {
+  isDefaultSessionSidebarStyle,
   sessionSidebarStyleCssVars,
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
@@ -110,10 +111,13 @@ export function SessionSidebar({
   const resourcesInFocus = showFocus && resources != null && mode !== "ile";
   const dataCardHeight = fillWidth ? "4.5rem" : `${SESSION_DATA_CARD_REM}rem`;
 
+  const isDefaultTheme = isDefaultSessionSidebarStyle(sidebarStyle);
+
   return (
     <aside
       data-session-sidebar
       data-session-sidebar-mode={mode}
+      data-session-default-theme={isDefaultTheme ? "true" : undefined}
       style={
         fillWidth
           ? {

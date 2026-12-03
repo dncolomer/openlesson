@@ -39,8 +39,10 @@ import { protocolSettingsPreviewScene } from "@/lib/organization/protocol-settin
 import { sidebarStyleUserContent } from "@/lib/organization/sidebar-style-generate";
 import {
   DEFAULT_SESSION_CANVAS_STYLE,
+  DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
   EMPTY_SESSION_SIDEBAR_STYLE,
   invertSessionCanvasColor,
+  isDefaultSessionSidebarStyle,
   isMissingSidebarStyleColumn,
   parseSessionCanvasStyle,
   parseSessionSidebarStyle,
@@ -115,7 +117,48 @@ describe("session sidebar style", () => {
     expect(parsed.tokens.background).toBe("#120800");
     expect(parsed.tokens.border).toBe("rgba(255,200,80,0.4)");
     expect(parsed.tokens.accent).toBe("#f4e1b0");
-    expect(parsed.tokens.text).toBe("#ffffff");
+    expect(parsed.tokens.text).toBe(DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS.text);
+    expect(DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS).toEqual({
+      background: "#070d18",
+      border: "rgba(186,210,245,0.14)",
+      text: "#eef2f8",
+      muted: "#a9b7cc",
+      panel: "#0b1424",
+      accent: "#5eb1ff",
+      overlay: "rgba(7,13,24,0.68)",
+    });
+    expect(DEFAULT_SESSION_CANVAS_STYLE).toEqual({
+      background: "#070d18",
+      stroke: "#eef2f8",
+      zenMode: true,
+      gridMode: true,
+    });
+    expect(isDefaultSessionSidebarStyle(EMPTY_SESSION_SIDEBAR_STYLE)).toBe(true);
+    expect(isDefaultSessionSidebarStyle(parsed)).toBe(false);
+    expect(
+      isDefaultSessionSidebarStyle({
+        ...EMPTY_SESSION_SIDEBAR_STYLE,
+        backgroundImage: "https://cdn.example/brand.jpg",
+      }),
+    ).toBe(false);
+    // Untouched legacy factory-default payloads stored in DB upgrade to the new default theme.
+    expect(
+      parseSessionSidebarStyle({
+        prompt: "",
+        generatedAt: null,
+        backgroundImage: null,
+        tokens: {
+          background: "#000000",
+          border: "rgba(255,255,255,0.3)",
+          text: "#ffffff",
+          muted: "rgba(255,255,255,0.4)",
+          panel: "#000000",
+          accent: "#ffffff",
+          overlay: "rgba(0,0,0,0.55)",
+        },
+        canvas: { background: "#0a0a0a", stroke: "#e1e1e1", zenMode: true, gridMode: true },
+      }),
+    ).toEqual(EMPTY_SESSION_SIDEBAR_STYLE);
     expect(sessionSidebarStyleCssVars(parsed)["--session-sidebar-bg"]).toBe("#120800");
     expect(sessionSidebarStyleCssVars(parsed)["--session-sidebar-wash"]).toBeUndefined();
     expect(sidebarStyleImagePrompt({ prompt: "brass on ink", assetCount: 2 })).toContain("brass on ink");
@@ -170,7 +213,10 @@ describe("session sidebar style", () => {
     expect(invertSessionCanvasColor("#e1e1e1")).toBe("#1e1e1e");
     expect(invertSessionCanvasColor(invertSessionCanvasColor("#0a0a0a"))).toBe("#0a0a0a");
     expect(sessionCanvasExcalidrawChrome(DEFAULT_SESSION_CANVAS_STYLE).currentItemStrokeColor).toBe(
-      "#1e1e1e",
+      invertSessionCanvasColor(DEFAULT_SESSION_CANVAS_STYLE.stroke),
+    );
+    expect(sessionCanvasExcalidrawChrome(DEFAULT_SESSION_CANVAS_STYLE).viewBackgroundColor).toBe(
+      invertSessionCanvasColor(DEFAULT_SESSION_CANVAS_STYLE.background),
     );
     expect(sessionCanvasExcalidrawChrome(DEFAULT_SESSION_CANVAS_STYLE).zenModeEnabled).toBe(true);
     expect(sessionCanvasExcalidrawChrome({ background: "#112233", stroke: "#ffffff", zenMode: false })).toEqual({

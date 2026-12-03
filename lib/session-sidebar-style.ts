@@ -34,6 +34,27 @@ export type SessionSidebarStyle = {
 };
 
 export const DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
+  background: "#070d18",
+  border: "rgba(186,210,245,0.14)",
+  text: "#eef2f8",
+  muted: "#a9b7cc",
+  panel: "#0b1424",
+  accent: "#5eb1ff",
+  overlay: "rgba(7,13,24,0.68)",
+};
+
+/**
+ * Default dark Architectural Grid board: deep Aegean navy-charcoal ground
+ * (`#070d18`), alabaster ink (`#eef2f8`), zen on, grid on.
+ */
+export const DEFAULT_SESSION_CANVAS_STYLE: SessionCanvasStyle = {
+  background: "#070d18",
+  stroke: "#eef2f8",
+  zenMode: true,
+  gridMode: true,
+};
+
+const LEGACY_DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
   background: "#000000",
   border: "rgba(255,255,255,0.3)",
   text: "#ffffff",
@@ -43,16 +64,39 @@ export const DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
   overlay: "rgba(0,0,0,0.55)",
 };
 
-/**
- * Visual MAGI board: near-black fill, near-white ink (stored Excalidraw stroke
- * `#1e1e1e` inverts to `#e1e1e1`), zen on, grid on.
- */
-export const DEFAULT_SESSION_CANVAS_STYLE: SessionCanvasStyle = {
-  background: "#0a0a0a",
-  stroke: "#e1e1e1",
-  zenMode: true,
-  gridMode: true,
-};
+const LEGACY_DEFAULT_SESSION_CANVAS_BACKGROUND = "#0a0a0a";
+const LEGACY_DEFAULT_SESSION_CANVAS_STROKE = "#e1e1e1";
+
+function tokensEqual(a: SessionSidebarStyleTokens, b: SessionSidebarStyleTokens): boolean {
+  return (Object.keys(b) as (keyof SessionSidebarStyleTokens)[]).every(
+    (key) => a[key].toLowerCase() === b[key].toLowerCase(),
+  );
+}
+
+function isLegacyDefaultStyle(style: SessionSidebarStyle): boolean {
+  return (
+    style.prompt === "" &&
+    style.generatedAt === null &&
+    style.backgroundImage === null &&
+    tokensEqual(style.tokens, LEGACY_DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS) &&
+    sessionCanvasHex6(style.canvas.background) === LEGACY_DEFAULT_SESSION_CANVAS_BACKGROUND &&
+    sessionCanvasHex6(style.canvas.stroke) === LEGACY_DEFAULT_SESSION_CANVAS_STROKE
+  );
+}
+
+export function isDefaultSessionSidebarStyle(
+  style: SessionSidebarStyle | null | undefined,
+): boolean {
+  const resolved = parseSessionSidebarStyle(style);
+  return (
+    resolved.prompt === "" &&
+    resolved.generatedAt === null &&
+    resolved.backgroundImage === null &&
+    tokensEqual(resolved.tokens, DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS) &&
+    sessionCanvasHex6(resolved.canvas.background) === DEFAULT_SESSION_CANVAS_STYLE.background &&
+    sessionCanvasHex6(resolved.canvas.stroke) === DEFAULT_SESSION_CANVAS_STYLE.stroke
+  );
+}
 
 export const EMPTY_SESSION_SIDEBAR_STYLE: SessionSidebarStyle = {
   prompt: "",
@@ -171,7 +215,19 @@ export function parseSessionSidebarStyle(value: unknown): SessionSidebarStyle {
     zenMode: nested.zenMode ?? nested.zenModeEnabled ?? row.zenMode ?? row.zenModeEnabled,
     gridMode: nested.gridMode ?? nested.gridModeEnabled ?? row.gridMode ?? row.gridModeEnabled,
   });
-  return { prompt, generatedAt, backgroundImage, tokens, canvas };
+  const parsed: SessionSidebarStyle = { prompt, generatedAt, backgroundImage, tokens, canvas };
+  if (isLegacyDefaultStyle(parsed)) {
+    return {
+      ...parsed,
+      tokens: { ...DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS },
+      canvas: {
+        ...parsed.canvas,
+        background: DEFAULT_SESSION_CANVAS_STYLE.background,
+        stroke: DEFAULT_SESSION_CANVAS_STYLE.stroke,
+      },
+    };
+  }
+  return parsed;
 }
 
 export function sessionSidebarStyleCssVars(

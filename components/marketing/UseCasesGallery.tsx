@@ -127,7 +127,7 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
       {mounted && openItem
         ? createPortal(
         <div
-          className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/80 p-4 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[300] flex items-start justify-center overflow-y-auto bg-black/80 p-4 sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}

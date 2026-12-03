@@ -49,15 +49,13 @@ export default function CommunityEventsPage() {
           <p>{COMMUNITY_EVENTS_COPY.lead}</p>
         </MarketingDirectoryHero>
 
-        <section className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`} data-hackathons-grid>
-          <div className="console-copy overflow-hidden">
-            {AYCL_HACKATHONS.map((event, index) => (
+        <section className={`${MARKETING_SHELL} pb-20 pt-8 sm:pb-28 sm:pt-10`} data-hackathons-grid>
+          <div className="space-y-8">
+            {AYCL_HACKATHONS.map((event) => (
               <Link
                 key={event.id}
                 href={event.href}
-                className={`group grid lg:grid-cols-12 ${
-                  index > 0 ? "border-t border-zinc-800/90" : ""
-                }`}
+                className="nocturne-artifact group grid lg:grid-cols-12"
                 data-hackathon-card={event.id}
               >
                 <div
@@ -68,38 +66,36 @@ export default function CommunityEventsPage() {
                     alt=""
                     fill
                     unoptimized
-                    className="object-cover object-center transition duration-500 group-hover:scale-[1.015]"
+                    className="object-cover object-center opacity-90 transition duration-500 group-hover:scale-[1.015] group-hover:opacity-100"
                     sizes="(max-width: 1024px) 100vw, 60vw"
                   />
-                  <span className="console-chip absolute left-4 top-4 px-2 py-1 font-mono text-[10px] uppercase tracking-[1.5px] text-zinc-300">
+                  <span className="absolute left-5 top-5 rounded-[2px] border border-[#d2a464]/35 bg-[#141311]/85 px-2.5 py-1 text-[11px] tracking-[0.14em] uppercase text-[#e4dfd6] backdrop-blur-sm">
                     {event.status}
                   </span>
                 </div>
-                <div className="flex flex-col justify-center border-t border-zinc-800/90 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-7">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="console-chip px-2 py-1 font-mono text-[10px] uppercase tracking-[1.5px] text-neutral-300/90">
-                      {event.kind}
-                    </span>
+                <div className="flex flex-col justify-center border-t border-[#f2efe9]/[0.08] bg-[#171614]/92 p-7 sm:p-10 lg:col-span-5 lg:border-t-0 lg:border-l">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="nocturne-kicker">{event.kind}</span>
                     {event.host ? (
-                      <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-zinc-500">
-                        {event.host}
-                      </span>
+                      <span className="nocturne-kicker-muted">· {event.host}</span>
                     ) : null}
                   </div>
-                  <h2 className="mt-4 text-xl font-medium leading-tight tracking-[-0.5px] text-white group-hover:text-zinc-100 sm:text-2xl">
+                  <h2 className="mt-4 text-2xl font-normal leading-tight tracking-[-0.02em] text-[#f2efe9] transition group-hover:text-[#d2a464] sm:text-3xl">
                     {event.title}
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{event.description}</p>
-                  <div className="mt-5 flex items-end justify-between gap-3">
-                    <div className="space-y-1 text-xs text-zinc-500">
+                  <p className="mt-3.5 text-sm leading-[1.7] text-[#a8a298] sm:text-base">
+                    {event.description}
+                  </p>
+                  <div className="mt-6 flex items-end justify-between gap-3">
+                    <div className="space-y-1 text-xs text-[#7a756d]">
                       {event.date ? <p>{event.date}</p> : null}
                       {event.location ? <p>{event.location}</p> : null}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#e4dfd6] transition group-hover:text-[#f2efe9]">
                       View event
                       <ArrowRight
                         size={14}
-                        className="transition group-hover:translate-x-0.5"
+                        className="text-[#d2a464] transition group-hover:translate-x-0.5"
                       />
                     </span>
                   </div>

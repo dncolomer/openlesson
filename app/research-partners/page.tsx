@@ -17,13 +17,13 @@ export const metadata: Metadata = {
 
 export default function ResearchPartnersPage() {
   return (
-    <main className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700">
+    <main className="relative min-h-screen bg-[#111110] text-[#e8e4dc] selection:bg-[#d2a464]/30 selection:text-[#f2efe9]">
       <LandingWash />
       <LandingNav />
-      <section className={`${MARKETING_SHELL} pb-12 pt-8 sm:pb-16 sm:pt-12`}>
+      <section className={`${MARKETING_SHELL} pb-20 pt-10 sm:pb-28 sm:pt-14`}>
         <Link
           href="/"
-          className="mb-6 inline-flex items-center text-sm text-zinc-500 transition hover:text-zinc-300"
+          className="mb-8 inline-flex items-center text-sm text-[#8d877d] transition hover:text-[#f2efe9]"
         >
           <ArrowLeft className="mr-2" size={14} />
           Back to home
@@ -33,7 +33,7 @@ export default function ResearchPartnersPage() {
           title={RESEARCH_PARTNERS.title}
           mark={false}
         />
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+        <p className="mt-5 max-w-2xl text-base leading-[1.7] text-[#a8a298]">
           {RESEARCH_PARTNERS.lead}
         </p>
 
@@ -41,30 +41,30 @@ export default function ResearchPartnersPage() {
           {RESEARCH_PARTNERS.partners.map((partner) => (
             <li
               key={partner.name}
-              className="console-copy flex flex-col overflow-hidden"
+              className="nocturne-surface nocturne-surface-hover group flex flex-col overflow-hidden"
             >
-              <div className="relative flex h-24 items-center justify-center bg-black/50 p-6">
+              <div className="relative flex h-28 items-center justify-center border-b border-[#f2efe9]/[0.07] bg-[#141311]/90 p-6">
                 <Image
                   src={partner.logo}
                   alt={partner.logoAlt}
                   width={160}
                   height={60}
-                  className="h-12 w-auto max-w-[140px] object-contain brightness-0 invert opacity-80"
+                  className="h-12 w-auto max-w-[140px] object-contain opacity-75 brightness-0 invert transition duration-300 group-hover:opacity-95"
                 />
               </div>
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-lg font-medium text-white">{partner.name}</h3>
-                <p className="mt-1 text-xs font-medium uppercase tracking-wider text-zinc-500">
+              <div className="flex flex-1 flex-col p-6 sm:p-7">
+                <h3 className="text-lg font-medium text-[#f2efe9]">{partner.name}</h3>
+                <p className="nocturne-kicker-muted mt-1.5">
                   {partner.country}
                 </p>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">
+                <p className="mt-3.5 flex-1 text-sm leading-[1.7] text-[#a8a298]">
                   {partner.description}
                 </p>
                 <a
                   href={partner.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center text-sm font-medium text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
+                  className="nocturne-link mt-5 inline-flex items-center text-sm font-medium"
                 >
                   Visit website
                 </a>

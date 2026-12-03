@@ -61,7 +61,7 @@ function SciencePlate({
 }) {
   const media = (
     <div
-      className="console-copy flex min-h-0 flex-col overflow-hidden lg:col-span-7"
+      className="nocturne-artifact flex min-h-0 flex-col lg:col-span-7"
       data-science-media=""
       {...(visualHook ? { [visualHook]: "" } : {})}
     >
@@ -72,7 +72,7 @@ function SciencePlate({
           src={imageSrc}
           alt={imageAlt}
           fill
-          className={`object-contain ${MARKETING_MEDIA_FILL_CLASS}`}
+          className={`object-contain p-3 ${MARKETING_MEDIA_FILL_CLASS}`}
           sizes="(max-width: 1024px) 100vw, 60vw"
         />
       </div>
@@ -80,15 +80,15 @@ function SciencePlate({
   );
   const copy = (
     <div className="flex min-h-0 flex-col lg:col-span-5">
-      <div className="console-copy flex h-full flex-col justify-center p-5 sm:p-6 lg:p-7">
-        <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">{eyebrow}</p>
+      <div className="nocturne-surface flex h-full flex-col justify-center p-7 sm:p-10">
+        <p className="nocturne-kicker">{eyebrow}</p>
         <h2
           id={titleId}
-          className="mt-3 text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
+          className="mt-3.5 text-2xl font-normal tracking-[-0.025em] text-[#f2efe9] sm:text-3xl"
         >
           {title}
         </h2>
-        <div className="mt-4 space-y-3 text-base leading-relaxed text-zinc-400 sm:text-[15px]">
+        <div className="mt-5 space-y-4 text-base leading-[1.7] text-[#a8a298] sm:text-[15px]">
           {children}
         </div>
       </div>
@@ -98,10 +98,10 @@ function SciencePlate({
     <section
       id={id}
       data-science-plate={marker}
-      className={`${MARKETING_SHELL} pt-3 ${className}`.trim()}
+      className={`${MARKETING_SHELL} pt-10 sm:pt-14 ${className}`.trim()}
       aria-labelledby={titleId}
     >
-      <div className="grid items-stretch gap-3 lg:grid-cols-12 lg:gap-5">
+      <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
         {imageFirst ? (
           <>
             {media}
@@ -121,7 +121,7 @@ function SciencePlate({
 export default function SciencePage() {
   return (
     <main
-      className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700 [&_section[id]]:scroll-mt-24"
+      className="relative min-h-screen bg-[#111110] text-[#e8e4dc] selection:bg-[#d2a464]/30 selection:text-[#f2efe9] [&_section[id]]:scroll-mt-28"
       data-science-hub
     >
       <ScrollToHash />
@@ -168,22 +168,22 @@ export default function SciencePage() {
         imageAlt={SCIENCE_HUB_COPY.fepImageAlt}
         imageFirst={false}
       >
-        <div data-science-free-energy="" id="science-epistemic-foraging">
+        <div data-science-free-energy="" id="science-epistemic-foraging" className="space-y-4">
           <p>{SCIENCE_FEP_COPY.influence}</p>
           <p>{SCIENCE_FEP_COPY.exploration}</p>
-          <p className="text-zinc-300">{SCIENCE_FEP_COPY.name}</p>
-          <p className="text-zinc-500">{SCIENCE_FEP_COPY.caveat}</p>
+          <p className="text-[#e4dfd6]">{SCIENCE_FEP_COPY.name}</p>
+          <p className="text-sm text-[#7a756d]">{SCIENCE_FEP_COPY.caveat}</p>
         </div>
       </SciencePlate>
 
       <section
         id="science-unsys-model"
         data-science-unsys-model
-        className={`${MARKETING_SHELL} pt-3`}
+        className={`${MARKETING_SHELL} pt-10 sm:pt-14`}
         aria-labelledby="science-unsys-heading"
       >
-        <div className="grid items-stretch gap-3 lg:grid-cols-12 lg:gap-5">
-          <div className="console-copy flex min-h-0 flex-col overflow-hidden lg:col-span-7">
+        <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="nocturne-artifact flex min-h-0 flex-col lg:col-span-7">
             <div
               className={`relative min-h-[20rem] flex-1 ${MARKETING_MEDIA_FILL_CLASS} sm:min-h-[24rem] lg:min-h-[28rem]`}
             >
@@ -191,44 +191,44 @@ export default function SciencePage() {
                 src={SCIENCE_HUB_COPY.unsysImageSrc}
                 alt={SCIENCE_HUB_COPY.unsysImageAlt}
                 fill
-                className={`object-contain ${MARKETING_MEDIA_FILL_CLASS}`}
+                className={`object-contain p-3 ${MARKETING_MEDIA_FILL_CLASS}`}
                 sizes="(max-width: 1024px) 100vw, 60vw"
               />
             </div>
           </div>
           <div className="flex min-h-0 flex-col lg:col-span-5">
-            <div className="console-copy flex h-full flex-col justify-center p-5 sm:p-6 lg:p-7">
-              <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
+            <div className="nocturne-surface flex h-full flex-col justify-center p-7 sm:p-10">
+              <p className="nocturne-kicker">
                 02 · {SCIENCE_HUB_COPY.unsysEyebrow}
               </p>
               <h2
                 id="science-unsys-heading"
-                className="mt-3 text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
+                className="mt-3.5 text-2xl font-normal tracking-[-0.025em] text-[#f2efe9] sm:text-3xl"
               >
                 {SCIENCE_HUB_COPY.unsysTitle}
               </h2>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[1.6px] text-zinc-500">
+              <p className="nocturne-kicker-muted mt-2.5">
                 {SCIENCE_HUB_COPY.unsysKicker}
               </p>
-              <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-[15px]">
+              <p className="mt-5 text-base leading-[1.7] text-[#a8a298] sm:text-[15px]">
                 {SCIENCE_HUB_COPY.unsysP1}
               </p>
-              <p className="mt-3 text-base leading-relaxed text-zinc-400 sm:text-[15px]">
+              <p className="mt-3.5 text-base leading-[1.7] text-[#a8a298] sm:text-[15px]">
                 {SCIENCE_HUB_COPY.unsysP2}
               </p>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-200">
+              <p className="mt-4 text-sm leading-relaxed text-[#e4dfd6]">
                 {SCIENCE_HUB_COPY.unsysCallout}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-500">
+              <p className="mt-3 text-sm leading-relaxed text-[#7a756d]">
                 {SCIENCE_HUB_COPY.unsysP3}
               </p>
               <Link
                 href={SCIENCE_LEARNING_MODEL_PATH}
                 data-science-learning-model-link
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
+                className="nocturne-link mt-6 inline-flex items-center gap-1.5 text-sm font-medium"
               >
                 {SCIENCE_HUB_COPY.unsysExplore}
-                <ArrowRight size={14} />
+                <ArrowRight size={14} className="text-[#d2a464]" />
               </Link>
             </div>
           </div>
@@ -243,15 +243,15 @@ export default function SciencePage() {
         title={SCIENCE_HUB_COPY.embeddingTitle}
         imageSrc={SCIENCE_HUB_COPY.embeddingImageSrc}
         imageAlt={SCIENCE_HUB_COPY.embeddingImageAlt}
-        className="pb-12 sm:pb-14"
+        className="pb-20 sm:pb-28"
       >
-        <div data-science-embedding="">
-          <p className="font-mono text-[10px] uppercase tracking-[1.6px] text-zinc-500">
+        <div data-science-embedding="" className="space-y-4">
+          <p className="nocturne-kicker-muted">
             {SCIENCE_HUB_COPY.embeddingKicker}
           </p>
           <p>{SCIENCE_HUB_COPY.embeddingP1}</p>
           <p>{SCIENCE_HUB_COPY.embeddingP2}</p>
-          <p className="text-zinc-200">{SCIENCE_HUB_COPY.embeddingCallout}</p>
+          <p className="text-[#e4dfd6]">{SCIENCE_HUB_COPY.embeddingCallout}</p>
         </div>
       </SciencePlate>
 

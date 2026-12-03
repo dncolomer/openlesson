@@ -116,51 +116,43 @@ export default function ProofOfWorkPage() {
 
         <section
           id="overview"
-          className={`${MARKETING_SHELL} py-12 sm:py-16`}
+          className={`${MARKETING_SHELL} pt-10 sm:pt-14`}
         >
-          <div className="console-copy border border-zinc-800/90 bg-zinc-950/60 p-6 sm:p-8">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-              01 · Model overview
-            </p>
-            <h2 className="mt-2 text-2xl font-medium tracking-tight text-white">
+          <div className="nocturne-surface p-7 sm:p-10 lg:p-12">
+            <p className="nocturne-kicker">01 · Model overview</p>
+            <h2 className="mt-3 text-2xl font-normal tracking-[-0.025em] text-[#f2efe9] sm:text-3xl">
               One versioned contract per learner interface
             </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-300">
+            <p className="mt-4 max-w-3xl text-base leading-[1.7] text-[#a8a298]">
               {model.summary}
             </p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="border border-zinc-800/80 bg-black/50 p-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
-                  Model ID
-                </p>
-                <p className="mt-1 font-mono text-sm text-white">{model.id}</p>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+            <div className="mt-8 grid gap-5 sm:grid-cols-3">
+              <div className="rounded-[2px] border border-[#f2efe9]/[0.07] bg-[#141311]/75 p-5">
+                <p className="nocturne-kicker-muted">Model ID</p>
+                <p className="mt-2 font-mono text-sm text-[#f2efe9]">{model.id}</p>
+                <p className="mt-2.5 text-xs leading-relaxed text-[#8d877d]">
                   Recorded on every stored event across verification links,
                   embeds, and LTI launches.
                 </p>
               </div>
-              <div className="border border-zinc-800/80 bg-black/50 p-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
-                  High-frequency batching
-                </p>
-                <p className="mt-1 font-mono text-sm text-white">
+              <div className="rounded-[2px] border border-[#f2efe9]/[0.07] bg-[#141311]/75 p-5">
+                <p className="nocturne-kicker-muted">High-frequency batching</p>
+                <p className="mt-2 font-mono text-sm text-[#f2efe9]">
                   {model.batching.batchedToolAction} ({model.batching.flushIntervalMs / 1000}s / max{" "}
                   {model.batching.maxEventsPerBatch})
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                <p className="mt-2.5 text-xs leading-relaxed text-[#8d877d]">
                   Batches {model.batching.batchedActions.join(", ")} into compact
                   periodic uploads and flushes when the tab hides or the session
                   ends.
                 </p>
               </div>
-              <div className="border border-zinc-800/80 bg-black/50 p-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
-                  Future interfaces
-                </p>
-                <p className="mt-1 font-mono text-sm text-white">
+              <div className="rounded-[2px] border border-[#f2efe9]/[0.07] bg-[#141311]/75 p-5">
+                <p className="nocturne-kicker-muted">Future interfaces</p>
+                <p className="mt-2 text-sm font-medium text-[#f2efe9]">
                   Extensible registry
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                <p className="mt-2.5 text-xs leading-relaxed text-[#8d877d]">
                   New interfaces such as code editors, documents, or chat-only
                   sessions can define their own versioned PoW models without
                   changing historical records.
@@ -172,74 +164,72 @@ export default function ProofOfWorkPage() {
 
         <section
           id="catalog"
-          className={`${MARKETING_SHELL} py-8 sm:py-12`}
+          className={`${MARKETING_SHELL} pt-14 sm:pt-20`}
         >
-          <div className="mb-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-              02 · Captured events ({model.id})
-            </p>
-            <h2 className="mt-2 text-2xl font-medium tracking-tight text-white">
+          <div className="mb-8">
+            <p className="nocturne-kicker">02 · Captured events ({model.id})</p>
+            <h2 className="mt-3 text-2xl font-normal tracking-[-0.025em] text-[#f2efe9] sm:text-3xl">
               What is captured and when
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-400">
+            <p className="mt-3 max-w-3xl text-sm leading-[1.7] text-[#a8a298] sm:text-base">
               This table is rendered directly from{" "}
-              <code className="text-zinc-300">DIGITAL_CANVAS_POW_MODEL_V1</code>.
+              <code className="font-mono text-[#e4dfd6]">DIGITAL_CANVAS_POW_MODEL_V1</code>.
               Every entry below reflects the exact event name, trigger, fields,
               and privacy boundary enforced in the canvas interface.
             </p>
           </div>
 
-          <div className="space-y-8">
+          <div className="space-y-6">
             {groups.map((group) => (
               <div
                 key={group.category}
-                className="console-copy border border-zinc-800/90 bg-zinc-950/60"
+                className="nocturne-surface overflow-hidden"
               >
-                <div className="border-b border-zinc-800/90 px-5 py-3.5">
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-200">
+                <div className="border-b border-[#f2efe9]/[0.08] bg-[#141311]/70 px-6 py-4">
+                  <h3 className="nocturne-kicker-muted text-[#e4dfd6]">
                     {group.label}
                   </h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-zinc-800/80 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400">
-                        <th className="px-5 py-3">Event</th>
-                        <th className="px-5 py-3">Trigger</th>
-                        <th className="px-5 py-3">Captured fields</th>
-                        <th className="px-5 py-3">Delivery &amp; timing</th>
-                        <th className="px-5 py-3">Privacy note</th>
+                      <tr className="border-b border-[#f2efe9]/[0.08] text-[11px] uppercase tracking-[0.14em] text-[#7a756d]">
+                        <th className="px-6 py-3.5 font-medium">Event</th>
+                        <th className="px-6 py-3.5 font-medium">Trigger</th>
+                        <th className="px-6 py-3.5 font-medium">Captured fields</th>
+                        <th className="px-6 py-3.5 font-medium">Delivery &amp; timing</th>
+                        <th className="px-6 py-3.5 font-medium">Privacy note</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-800/70">
+                    <tbody className="divide-y divide-[#f2efe9]/[0.06]">
                       {group.items.map((action) => (
                         <tr key={action.id} className="align-top">
-                          <td className="px-5 py-4">
-                            <p className="font-medium text-white">{action.label}</p>
-                            <p className="mt-1 font-mono text-xs text-zinc-400">
+                          <td className="px-6 py-4">
+                            <p className="font-medium text-[#f2efe9]">{action.label}</p>
+                            <p className="mt-1 font-mono text-xs text-[#8d877d]">
                               {action.toolName} / {action.toolAction}
                             </p>
                           </td>
-                          <td className="px-5 py-4 text-zinc-300">{action.trigger}</td>
-                          <td className="px-5 py-4">
-                            <ul className="space-y-1 font-mono text-xs text-zinc-300">
+                          <td className="px-6 py-4 text-[#a8a298]">{action.trigger}</td>
+                          <td className="px-6 py-4">
+                            <ul className="space-y-1 font-mono text-xs text-[#a8a298]">
                               {action.payloadFields.map((field) => (
                                 <li key={field.name}>
-                                  <span className="text-zinc-100">{field.name}</span>{" "}
-                                  <span className="text-zinc-500">({field.type})</span>
+                                  <span className="text-[#e4dfd6]">{field.name}</span>{" "}
+                                  <span className="text-[#7a756d]">({field.type})</span>
                                 </li>
                               ))}
                             </ul>
                           </td>
-                          <td className="px-5 py-4 text-zinc-300">
-                            <span className="inline-block border border-zinc-700 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-200">
+                          <td className="px-6 py-4 text-[#a8a298]">
+                            <span className="inline-block rounded-[2px] border border-[#d2a464]/30 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[#d2a464]">
                               {action.delivery}
                             </span>
-                            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                            <p className="mt-2 text-xs leading-relaxed text-[#8d877d]">
                               {action.samplingNote}
                             </p>
                           </td>
-                          <td className="px-5 py-4 text-xs leading-relaxed text-zinc-300">
+                          <td className="px-6 py-4 text-xs leading-relaxed text-[#a8a298]">
                             {action.privacyNote}
                           </td>
                         </tr>
@@ -254,45 +244,37 @@ export default function ProofOfWorkPage() {
 
         <section
           id="not-captured"
-          className={`${MARKETING_SHELL} py-8 pb-20 sm:py-12 sm:pb-24`}
+          className={`${MARKETING_SHELL} pb-20 pt-14 sm:pb-28 sm:pt-20`}
         >
-          <div className="console-copy border border-zinc-800/90 bg-zinc-950/60 p-6 sm:p-8">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-              03 · Not captured
-            </p>
-            <h2 className="mt-2 text-2xl font-medium tracking-tight text-white">
+          <div className="nocturne-surface p-7 sm:p-10 lg:p-12">
+            <p className="nocturne-kicker">03 · Not captured</p>
+            <h2 className="mt-3 text-2xl font-normal tracking-[-0.025em] text-[#f2efe9] sm:text-3xl">
               What is never captured
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-400">
-              Uncertain Systems avoids invasive surveillance data. The items
+            <p className="mt-3 max-w-3xl text-sm leading-[1.7] text-[#a8a298] sm:text-base">
+              Uncertain Systems avoids invasive data collection. The items
               below are either blocked in code or never collected by the canvas
               interface.
             </p>
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
               {model.notCaptured.map((item) => (
                 <div
                   key={item.label}
-                  className="border border-zinc-800/80 bg-black/50 p-4"
+                  className="rounded-[2px] border border-[#f2efe9]/[0.07] bg-[#141311]/75 p-5"
                 >
-                  <h3 className="text-sm font-medium text-white">{item.label}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  <h3 className="text-sm font-medium text-[#f2efe9]">{item.label}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#8d877d]">
                     {item.detail}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-4 border-t border-zinc-800/80 pt-6 text-sm">
-              <Link
-                href={USE_CASES_PATH}
-                className="text-zinc-300 underline underline-offset-4 hover:text-white"
-              >
+            <div className="mt-8 flex flex-wrap gap-6 border-t border-[#f2efe9]/[0.08] pt-6 text-sm">
+              <Link href={USE_CASES_PATH} className="nocturne-link">
                 See use cases
               </Link>
-              <Link
-                href={EMBED_US_PATH}
-                className="text-zinc-300 underline underline-offset-4 hover:text-white"
-              >
+              <Link href={EMBED_US_PATH} className="nocturne-link">
                 Embed Uncertain Systems
               </Link>
             </div>

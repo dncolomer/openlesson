@@ -68,26 +68,24 @@ export default function UseCasesPage() {
 
         <section
           id="start"
-          className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`}
+          className={`${MARKETING_SHELL} pb-20 pt-10 sm:pb-28 sm:pt-14`}
           data-use-cases-close
           aria-labelledby="use-cases-close-heading"
         >
-          <div className="console-copy overflow-hidden p-5 sm:p-6 lg:p-7">
-            <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
-              {USE_CASES_COPY.closeEyebrow}
-            </p>
+          <div className="nocturne-surface overflow-hidden p-7 sm:p-10 lg:p-12">
+            <p className="nocturne-kicker">{USE_CASES_COPY.closeEyebrow}</p>
             <h2
               id="use-cases-close-heading"
-              className="mt-3 max-w-4xl text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
+              className="mt-3.5 max-w-3xl text-2xl font-normal tracking-[-0.025em] text-[#f2efe9] sm:text-3xl"
             >
               {USE_CASES_COPY.closeTitle}
             </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="mt-4 max-w-2xl text-base leading-[1.7] text-[#a8a298]">
               {USE_CASES_COPY.closeBody}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-5">
+            <div className="mt-8 flex flex-wrap items-center gap-6">
               <DiscoveryCta location="use_cases_close" />
-              <div className="flex flex-wrap items-center gap-5 text-sm">
+              <div className="flex flex-wrap items-center gap-6 text-sm">
                 {USE_CASES_COPY.links.map((link) =>
                   link.href.startsWith("http") ? (
                     <a
@@ -95,7 +93,7 @@ export default function UseCasesPage() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      className="nocturne-link"
                     >
                       {link.label}
                     </a>
@@ -103,7 +101,7 @@ export default function UseCasesPage() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      className="nocturne-link"
                     >
                       {link.label}
                     </Link>

@@ -67,24 +67,24 @@ export default function KnowledgeVerificationPage() {
         <p>{VERIFICATION_PRODUCT_COPY.body}</p>
       </MarketingDirectoryHero>
 
-      <section id="platform" className={`${MARKETING_SHELL} pt-3`}>
-        <div className="grid items-stretch gap-3 lg:grid-cols-12 lg:gap-5">
+      <section id="platform" className={`${MARKETING_SHELL} pt-10 sm:pt-14`}>
+        <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="flex min-h-0 flex-col lg:col-span-5">
-            <div className="console-copy flex h-full flex-col p-5 sm:p-6">
+            <div className="nocturne-surface flex h-full flex-col justify-center p-7 sm:p-10">
               <SectionHeading
                 eyebrow={VERIFICATION_PLATFORM_COPY.eyebrow}
                 title={VERIFICATION_PLATFORM_COPY.title}
               />
-              <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
+              <p className="mt-5 text-base leading-[1.7] text-[#a8a298]">
                 {VERIFICATION_PLATFORM_COPY.p1}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-500 sm:text-[15px]">
+              <p className="mt-4 text-sm leading-[1.7] text-[#8d877d] sm:text-[15px]">
                 {VERIFICATION_PLATFORM_COPY.p2}
               </p>
             </div>
           </div>
           <div
-            className="console-copy flex min-h-0 flex-col overflow-hidden rounded-none shadow-[0_0_0_1px_rgba(255,255,255,0.03)] lg:col-span-7"
+            className="nocturne-artifact flex min-h-0 flex-col lg:col-span-7"
             data-landing-knowledge-visual
           >
             <div className={`${MARKETING_MEDIA_STAGE_CLASS} ${MARKETING_MEDIA_FILL_CLASS}`}>
@@ -92,16 +92,16 @@ export default function KnowledgeVerificationPage() {
                 src={VERIFICATION_PLATFORM_COPY.imageSrc}
                 alt={VERIFICATION_PLATFORM_COPY.imageAlt}
                 fill
-                className={`object-contain ${MARKETING_MEDIA_FILL_CLASS}`}
+                className={`object-contain p-4 ${MARKETING_MEDIA_FILL_CLASS}`}
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 priority
               />
             </div>
-            <div className="border-t border-zinc-800/90 px-4 py-3 sm:px-5 sm:py-3.5">
-              <p className="font-mono text-[10px] uppercase tracking-[1.6px] text-zinc-500">
+            <div className="border-t border-[#f2efe9]/[0.08] bg-[#141311]/92 px-6 py-4">
+              <p className="text-xs tracking-[0.08em] text-[#8d877d]">
                 {VERIFICATION_PLATFORM_COPY.visualCaption}
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#a8a298]">
                 {VERIFICATION_PLATFORM_COPY.visualBody}
               </p>
             </div>
@@ -109,58 +109,60 @@ export default function KnowledgeVerificationPage() {
         </div>
       </section>
 
-      <section id="flow" className={`${MARKETING_SHELL} pt-3`} data-verification-flow>
-        <div className="console-copy overflow-hidden p-5 sm:p-6 lg:p-7">
+      <section id="flow" className={`${MARKETING_SHELL} pt-10 sm:pt-14`} data-verification-flow>
+        <div className="nocturne-surface overflow-hidden p-7 sm:p-10 lg:p-12">
           <SectionHeading
             eyebrow={VERIFICATION_FLOW_COPY.eyebrow}
             title={VERIFICATION_FLOW_COPY.title}
           />
-          <ol className="mt-6 grid gap-5 md:grid-cols-3">
+          <ol className="mt-8 grid gap-7 md:grid-cols-3">
             {VERIFICATION_FLOW_COPY.steps.map((step, index) => (
               <li key={step.title}>
-                <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
+                <p className="nocturne-kicker">
                   {String(index + 1).padStart(2, "0")}
                 </p>
-                <h3 className="mt-2 text-lg font-medium tracking-[-0.4px] text-white">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{step.body}</p>
+                <h3 className="mt-2.5 text-lg font-medium tracking-[-0.015em] text-[#f2efe9]">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-[1.7] text-[#a8a298]">{step.body}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-sm leading-relaxed text-zinc-400 sm:text-base">
+          <p className="mt-8 border-t border-[#f2efe9]/[0.08] pt-6 text-sm leading-[1.7] text-[#a8a298] sm:text-base">
             {VERIFICATION_FLOW_COPY.aiNote}
           </p>
         </div>
       </section>
 
-      <section id="approach" className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`}>
+      <section id="approach" className={`${MARKETING_SHELL} pb-20 pt-14 sm:pb-28 sm:pt-20`}>
         <SectionHeading
           eyebrow={VERIFICATION_APPROACH_COPY.eyebrow}
           title={VERIFICATION_APPROACH_COPY.title}
         />
-        <div className="console-copy mt-6 p-6 text-lg leading-relaxed text-zinc-400 sm:p-8">
-          <p>{VERIFICATION_APPROACH_COPY.p1}</p>
-          <p className="mt-5">{VERIFICATION_APPROACH_COPY.p2}</p>
-          <p className="mt-5">{VERIFICATION_APPROACH_COPY.p3}</p>
-          <p className="mt-5" data-landing-epistemic-foraging>
+        <div className="nocturne-surface mt-8 p-7 text-base leading-[1.75] text-[#a8a298] sm:p-10 lg:p-12 sm:text-[1.0625rem]">
+          <p className="max-w-3xl">{VERIFICATION_APPROACH_COPY.p1}</p>
+          <p className="mt-5 max-w-3xl">{VERIFICATION_APPROACH_COPY.p2}</p>
+          <p className="mt-5 max-w-3xl">{VERIFICATION_APPROACH_COPY.p3}</p>
+          <p className="mt-5 max-w-3xl text-[#d8d3ca]" data-landing-epistemic-foraging>
             The session searches for information that reduces uncertainty about what is held. That policy is{" "}
             <Link
               href={VERIFICATION_APPROACH_COPY.foragingHref}
-              className="text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
+              className="nocturne-link"
             >
               epistemic foraging
             </Link>
             .
           </p>
-          <p className="mt-5 text-base">{VERIFICATION_APPROACH_COPY.related}</p>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-base">
+          <p className="mt-7 text-sm text-[#8d877d]">{VERIFICATION_APPROACH_COPY.related}</p>
+          <div className="mt-3.5 flex flex-wrap gap-x-6 gap-y-2.5">
             {VERIFICATION_APPROACH_COPY.relatedLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="inline-flex items-center text-sm font-medium text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
+                className="nocturne-link inline-flex items-center text-sm font-medium"
               >
                 {link.label}
-                <ArrowRight className="ml-2" size={14} />
+                <ArrowRight className="ml-2 text-[#d2a464]" size={14} />
               </Link>
             ))}
           </div>

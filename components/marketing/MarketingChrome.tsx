@@ -11,7 +11,7 @@ export function MarketingPageShell({
   image?: string;
 }) {
   return (
-    <main className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700 [&_section[id]]:scroll-mt-24">
+    <main className="relative min-h-screen bg-[#111110] text-[#e8e4dc] selection:bg-[#d2a464]/30 selection:text-[#f2efe9] [&_section[id]]:scroll-mt-28">
       <ScrollToHash />
       <PublicPageField image={image} />
       <PublicConsoleWash />
@@ -37,12 +37,10 @@ export function SectionHeading({
 }) {
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
-        <div className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">{eyebrow}</div>
-      </div>
+      <p className="nocturne-kicker mb-3.5">{eyebrow}</p>
       <h2
         id={id}
-        className="max-w-3xl text-4xl font-medium leading-[1.08] tracking-[-1.8px] text-white sm:text-5xl"
+        className="max-w-3xl text-3xl font-normal leading-[1.12] tracking-[-0.025em] text-[#f2efe9] sm:text-4xl lg:text-[2.65rem]"
       >
         {title}
       </h2>

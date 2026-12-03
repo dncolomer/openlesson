@@ -742,3 +742,150 @@ polygon.learn-hidden-state-here {
     animation: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Nocturne (Direction C) — Public Marketing Design System
+ * Deep warm charcoal ground, calm low-contrast surfaces, one luminous
+ * antique-bronze accent, and museum-vitrine lighting for artifacts.
+ * ──────────────────────────────────────────────────────────────────────── */
+:root {
+  --nocturne-bg: #111110;
+  --nocturne-surface: rgba(24, 23, 21, 0.78);
+  --nocturne-surface-solid: #191816;
+  --nocturne-inset: #131210;
+  --nocturne-fg: #f2efe9;
+  --nocturne-muted: #a8a298;
+  --nocturne-subtle: #7a756d;
+  --nocturne-accent: #d2a464;
+  --nocturne-accent-hover: #e2ba82;
+  --nocturne-border: rgba(242, 239, 233, 0.08);
+  --nocturne-border-hover: rgba(210, 164, 104, 0.3);
+}
+
+.nocturne-surface {
+  background-color: var(--nocturne-surface);
+  border: 1px solid var(--nocturne-border);
+  border-radius: 2px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    border-color 350ms ease-out,
+    background-color 350ms ease-out;
+}
+
+.nocturne-surface-hover:hover {
+  border-color: var(--nocturne-border-hover);
+  background-color: rgba(29, 27, 24, 0.86);
+}
+
+/* Night-museum vitrine: images glow softly out of the warm charcoal darkness. */
+.nocturne-artifact {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(210, 164, 104, 0.09) 0%,
+    rgba(18, 18, 17, 0.96) 72%
+  );
+  border: 1px solid rgba(210, 164, 104, 0.18);
+  box-shadow:
+    0 28px 70px -24px rgba(0, 0, 0, 0.88),
+    0 0 56px -18px rgba(210, 164, 104, 0.18);
+  transition:
+    border-color 450ms ease-out,
+    box-shadow 450ms ease-out;
+}
+
+.nocturne-artifact:hover {
+  border-color: rgba(210, 164, 104, 0.32);
+  box-shadow:
+    0 32px 76px -22px rgba(0, 0, 0, 0.92),
+    0 0 68px -16px rgba(210, 164, 104, 0.26);
+}
+
+.nocturne-kicker {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(210, 164, 104, 0.88);
+}
+
+.nocturne-kicker-muted {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nocturne-subtle);
+}
+
+.nocturne-btn-primary {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background-color: var(--nocturne-accent);
+  padding: 0.7rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #12110f;
+  transition:
+    background-color 250ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+.nocturne-btn-primary:hover {
+  background-color: var(--nocturne-accent-hover);
+  box-shadow: 0 0 28px -8px rgba(210, 164, 104, 0.5);
+}
+
+.nocturne-btn-secondary {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  background-color: rgba(24, 23, 21, 0.55);
+  padding: 0.7rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #dbd6cd;
+  transition:
+    border-color 250ms ease-out,
+    color 250ms ease-out,
+    background-color 250ms ease-out;
+}
+
+.nocturne-btn-secondary:hover {
+  border-color: rgba(210, 164, 104, 0.42);
+  background-color: rgba(32, 30, 27, 0.78);
+  color: #f2efe9;
+}
+
+.nocturne-link {
+  color: #e4dfd6;
+  text-decoration: underline;
+  text-decoration-color: rgba(210, 164, 104, 0.4);
+  text-underline-offset: 5px;
+  transition:
+    color 220ms ease-out,
+    text-decoration-color 220ms ease-out;
+}
+
+.nocturne-link:hover {
+  color: #f2efe9;
+  text-decoration-color: rgba(210, 164, 104, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nocturne-surface,
+  .nocturne-artifact,
+  .nocturne-btn-primary,
+  .nocturne-btn-secondary,
+  .nocturne-link {
+    transition: none;
+  }
+}

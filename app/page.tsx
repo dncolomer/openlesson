@@ -10,7 +10,7 @@ import {
 
 export default function B2BLandingPage() {
   return (
-    <main className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700">
+    <main className="relative min-h-screen bg-[#111110] text-[#e8e4dc] selection:bg-[#d2a464]/30 selection:text-[#f2efe9]">
       <LandingWash />
       <LandingNav />
       <LandingHeroEditorial />

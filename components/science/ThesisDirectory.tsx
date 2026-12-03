@@ -17,30 +17,30 @@ export function ThesisDirectory({
     <nav
       data-thesis-directory={marker}
       aria-label="Thesis"
-      className={`grid ${tone === "index" ? "gap-0 border-t border-white/15" : "gap-3"} ${columns}`}
+      className={`grid ${tone === "index" ? "gap-0 border-t border-[#f2efe9]/[0.07]" : "gap-4"} ${columns}`}
     >
       {links.map((link) => {
         const inner = (
           <>
             <span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+              <span className="block text-[11px] tracking-[0.12em] uppercase text-[#7a756d]">
                 {link.hint}
               </span>
-              <span className="mt-1.5 block text-sm font-medium text-zinc-100 group-hover:text-white sm:text-[15px]">
+              <span className="mt-1 block text-sm font-medium text-[#e4dfd6] transition group-hover:text-[#f2efe9] sm:text-[15px]">
                 {link.label}
               </span>
             </span>
             <ArrowRight
               size={14}
-              className="mt-1 shrink-0 text-zinc-500 transition group-hover:text-white"
+              className="mt-1 shrink-0 text-[#7a756d] transition duration-200 group-hover:translate-x-0.5 group-hover:text-[#d2a464]"
               aria-hidden
             />
           </>
         );
         const className =
           tone === "index"
-            ? "group flex items-start justify-between gap-3 border-b border-white/15 py-3 transition hover:border-white/40"
-            : "console-copy group flex items-start justify-between gap-3 p-4 transition hover:border-white/80 sm:p-5";
+            ? "group flex items-start justify-between gap-3 border-b border-[#f2efe9]/[0.07] py-3.5 transition hover:border-[#d2a464]/35"
+            : "nocturne-surface nocturne-surface-hover group flex items-start justify-between gap-3 p-5 sm:p-6";
         // Same-page hashes: native anchors jump. Next Link often no-ops.
         if (link.href.startsWith("#")) {
           return (

@@ -8,8 +8,8 @@ export const CONSOLE_FRAME_CLASS = "relative border border-white/40 bg-black";
 export const CONSOLE_LABEL_CLASS =
   "pointer-events-none font-mono text-[9px] uppercase tracking-[0.28em] text-white/50";
 
-/** Ink navy between black console plates and the felt navy of the blueprint stills. */
-export const PUBLIC_FIELD_BG_CLASS = "bg-[#0e1c2c]";
+/** Deep warm charcoal ground for public Nocturne pages. */
+export const PUBLIC_FIELD_BG_CLASS = "bg-[#111110]";
 
 export const PUBLIC_FIELD_STILLS = [
   "/aesthetics/Greco-futurism/HHnTrgVaQAAP-_3.jpeg",
@@ -21,7 +21,8 @@ export const PUBLIC_FIELD_STILLS = [
 export const PUBLIC_FIELD_DEFAULT_STILL = PUBLIC_FIELD_STILLS[3];
 
 /**
- * Public page field: Greco still under an ink-navy wash.
+ * Public page field: Greco-futurist still emerging softly from deep warm charcoal,
+ * veiled like an architectural silhouette in a night museum.
  */
 export function PublicPageField({
   image = PUBLIC_FIELD_DEFAULT_STILL,
@@ -41,18 +42,24 @@ export function PublicPageField({
       {still ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-fixed bg-center"
+          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-fixed bg-center opacity-[0.24] saturate-[0.82]"
           style={{ backgroundImage: `url(${still})` }}
         />
       ) : null}
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 bg-[#0e1c2c]/78" />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(17,17,16,0.52) 0%, rgba(17,17,16,0.88) 56%, rgba(17,17,16,0.98) 100%)",
+        }}
+      />
     </>
   );
 }
 
 /**
- * Background field for public and marketing pages. Sits under page copy.
- * Corner brackets and a short index match the session rail. No MAGI grid.
+ * Subtle nocturnal ambient wash over the architectural field.
  */
 export function PublicConsoleWash({
   className,
@@ -67,11 +74,13 @@ export function PublicConsoleWash({
       className={cn("pointer-events-none fixed inset-0 z-[1] overflow-hidden", className)}
       style={style}
     >
-      <SessionConsoleScan />
-      <SessionConsoleMarks />
-      <p data-console-frame-label="" className={`absolute bottom-3 left-3 z-[3] ${CONSOLE_LABEL_CLASS}`}>
-        01
-      </p>
+      <div
+        className="absolute inset-x-0 top-0 h-[38rem]"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 50% at 50% -10%, rgba(210, 164, 104, 0.08) 0%, transparent 72%)",
+        }}
+      />
     </div>
   );
 }

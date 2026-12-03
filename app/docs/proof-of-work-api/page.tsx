@@ -148,7 +148,7 @@ Authorization: Bearer sk_…
           </p>
         </section>
       </main>
-      <Footer />
+      <Footer tone="dark" />
     </div>
   );
 }

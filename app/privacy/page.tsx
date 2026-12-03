@@ -154,7 +154,7 @@ export default function PrivacyPage() {
         </div>
       </div>
 
-      <Footer />
+      <Footer tone="dark" />
     </ConsolePage>
   );
 }

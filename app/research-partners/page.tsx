@@ -2,10 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { Footer } from "@/components/Footer";
-import { LandingNav } from "@/components/LandingNav";
-import { LandingWash } from "@/components/marketing/landing-heroes";
-import { SectionHeading } from "@/components/marketing/MarketingChrome";
+import { MarketingPageShell, SectionHeading } from "@/components/marketing/MarketingChrome";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import { RESEARCH_PARTNERS } from "@/lib/marketing/platform";
 
@@ -17,13 +14,11 @@ export const metadata: Metadata = {
 
 export default function ResearchPartnersPage() {
   return (
-    <main className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700">
-      <LandingWash />
-      <LandingNav />
-      <section className={`${MARKETING_SHELL} pb-12 pt-8 sm:pb-16 sm:pt-12`}>
+    <MarketingPageShell>
+      <section className={`${MARKETING_SHELL} pb-20 pt-12 sm:pb-28 sm:pt-16`}>
         <Link
           href="/"
-          className="mb-6 inline-flex items-center text-sm text-zinc-500 transition hover:text-zinc-300"
+          className="mb-8 inline-flex items-center text-sm text-[#787166] transition hover:text-[#181715]"
         >
           <ArrowLeft className="mr-2" size={14} />
           Back to home
@@ -33,38 +28,40 @@ export default function ResearchPartnersPage() {
           title={RESEARCH_PARTNERS.title}
           mark={false}
         />
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+        <p className="mt-5 max-w-2xl text-[16px] leading-[1.7] text-[#4A4640] sm:text-[17px]">
           {RESEARCH_PARTNERS.lead}
         </p>
 
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid gap-x-10 gap-y-12 border-t border-[#181715]/12 pt-12 sm:grid-cols-2 lg:grid-cols-3">
           {RESEARCH_PARTNERS.partners.map((partner) => (
             <li
               key={partner.name}
-              className="console-copy flex flex-col overflow-hidden"
+              className="flex flex-col border-b border-[#181715]/12 pb-8"
             >
-              <div className="relative flex h-24 items-center justify-center bg-black/50 p-6">
+              <div className="relative flex h-20 items-center justify-start bg-[#EFEAE0] px-6">
                 <Image
                   src={partner.logo}
                   alt={partner.logoAlt}
                   width={160}
                   height={60}
-                  className="h-12 w-auto max-w-[140px] object-contain brightness-0 invert opacity-80"
+                  className="h-10 w-auto max-w-[130px] object-contain brightness-0 opacity-80"
                 />
               </div>
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-lg font-medium text-white">{partner.name}</h3>
-                <p className="mt-1 text-xs font-medium uppercase tracking-wider text-zinc-500">
+              <div className="mt-5 flex flex-1 flex-col">
+                <p className="font-mono-editorial text-[10px] uppercase tracking-[0.2em] text-[#8C4F32]">
                   {partner.country}
                 </p>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">
+                <h3 className="font-display mt-1.5 text-2xl font-normal text-[#181715]">
+                  {partner.name}
+                </h3>
+                <p className="mt-2.5 flex-1 text-sm leading-[1.7] text-[#4A4640]">
                   {partner.description}
                 </p>
                 <a
                   href={partner.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center text-sm font-medium text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-500"
+                  className="mt-5 inline-flex items-center text-sm font-medium text-[#181715] underline decoration-[#8C4F32]/50 underline-offset-4 transition hover:text-[#8C4F32]"
                 >
                   Visit website
                 </a>
@@ -73,9 +70,6 @@ export default function ResearchPartnersPage() {
           ))}
         </ul>
       </section>
-      <div className="relative z-10">
-        <Footer />
-      </div>
-    </main>
+    </MarketingPageShell>
   );
 }

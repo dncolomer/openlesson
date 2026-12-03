@@ -33,9 +33,7 @@ describe("live landing hero", () => {
     expect(heroes).not.toContain("LandingHeroTriptych");
     expect(heroes).not.toContain("LandingHeroStrip");
     expect(heroes).not.toContain("LandingRegionImageVariants");
-    expect(heroes).toContain("<PublicConsoleWash />");
-    expect(heroes).toContain("PublicPageField");
-    expect(heroes).toContain("PUBLIC_FIELD_STILLS");
+    expect(heroes).toContain("ClassicalAnchorPlate");
     expect(heroes).not.toContain("AccelerandoRun");
     expect(sitemap).not.toContain("/marketing/lp-variants");
     expect(nextConfig).not.toContain('source: "/marketing/lp-variants"');
@@ -70,10 +68,6 @@ describe("live landing hero", () => {
     expect(heroes).toContain("LANDING_HERO_STILL");
     expect(heroes).toContain("aspect-video");
     expect(heroes).toContain("object-cover");
-    expect(heroes).toContain("bg-gradient-to-t from-black");
-    expect(heroes).toContain("hidden");
-    expect(heroes).toContain("md:block");
-    expect(heroes).toContain("md:absolute md:inset-0");
     expect(heroes).not.toContain("brightness-[1.18]");
 
     const copy = landingHeroCopyText();

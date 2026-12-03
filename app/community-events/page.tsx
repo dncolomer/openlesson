@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import { MarketingPageShell } from "@/components/marketing/MarketingChrome";
 import { MarketingDirectoryHero } from "@/components/marketing/MarketingDirectoryHero";
 import { AYCL_HACKATHONS } from "@/lib/marketing/hackathons";
-import { aestheticImageForId } from "@/lib/aesthetics";
 import {
   COMMUNITY_EVENTS_COPY,
   COMMUNITY_EVENTS_DIRECTORY,
@@ -28,14 +27,9 @@ export const metadata: Metadata = {
   twitter: standardSocial.twitter,
 };
 
-const BACKGROUND_IMAGE = aestheticImageForId("hackathons", [
-  "/aesthetics/Greco-futurism/HHnTrjJbQAAOz7K.jpeg",
-  "/aesthetics/piotr-binkowski/HGHQJOtWgAAOGtm.jpeg",
-]);
-
 export default function CommunityEventsPage() {
   return (
-    <MarketingPageShell image={BACKGROUND_IMAGE}>
+    <MarketingPageShell>
       <div data-hackathons-page>
         <MarketingDirectoryHero
           eyebrows={[COMMUNITY_EVENTS_COPY.eyebrow]}
@@ -49,53 +43,56 @@ export default function CommunityEventsPage() {
           <p>{COMMUNITY_EVENTS_COPY.lead}</p>
         </MarketingDirectoryHero>
 
-        <section className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`} data-hackathons-grid>
-          <div className="console-copy overflow-hidden">
-            {AYCL_HACKATHONS.map((event, index) => (
+        <section
+          className="border-t border-[#181715]/10 py-14 sm:py-20"
+          data-hackathons-grid
+        >
+          <div className={`${MARKETING_SHELL} divide-y divide-[#181715]/12`}>
+            {AYCL_HACKATHONS.map((event) => (
               <Link
                 key={event.id}
                 href={event.href}
-                className={`group grid lg:grid-cols-12 ${
-                  index > 0 ? "border-t border-zinc-800/90" : ""
-                }`}
+                className="group grid gap-8 py-12 first:pt-0 lg:grid-cols-12 lg:items-center lg:gap-12"
                 data-hackathon-card={event.id}
               >
                 <div
-                  className={`relative ${MARKETING_MEDIA_STAGE_CLASS} ${MARKETING_MEDIA_FILL_CLASS} lg:col-span-7`}
+                  className={`relative overflow-hidden ${MARKETING_MEDIA_STAGE_CLASS} ${MARKETING_MEDIA_FILL_CLASS} lg:col-span-7`}
                 >
                   <Image
                     src={event.image}
                     alt=""
                     fill
                     unoptimized
-                    className="object-cover object-center transition duration-500 group-hover:scale-[1.015]"
+                    className="object-cover object-center transition duration-500 group-hover:scale-[1.02]"
                     sizes="(max-width: 1024px) 100vw, 60vw"
                   />
-                  <span className="console-chip absolute left-4 top-4 px-2 py-1 font-mono text-[10px] uppercase tracking-[1.5px] text-zinc-300">
+                  <span className="font-mono-editorial absolute left-4 top-4 bg-[#FAF8F4]/95 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-[#181715]">
                     {event.status}
                   </span>
                 </div>
-                <div className="flex flex-col justify-center border-t border-zinc-800/90 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-7">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="console-chip px-2 py-1 font-mono text-[10px] uppercase tracking-[1.5px] text-neutral-300/90">
+                <div className="flex flex-col justify-center lg:col-span-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono-editorial text-[10px] uppercase tracking-[0.2em] text-[#8C4F32]">
                       {event.kind}
                     </span>
                     {event.host ? (
-                      <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-zinc-500">
-                        {event.host}
+                      <span className="font-mono-editorial text-[10px] uppercase tracking-[0.18em] text-[#787166]">
+                        · {event.host}
                       </span>
                     ) : null}
                   </div>
-                  <h2 className="mt-4 text-xl font-medium leading-tight tracking-[-0.5px] text-white group-hover:text-zinc-100 sm:text-2xl">
+                  <h2 className="font-display mt-3 text-3xl font-normal leading-tight text-[#181715] transition-colors group-hover:text-[#8C4F32] sm:text-4xl">
                     {event.title}
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{event.description}</p>
-                  <div className="mt-5 flex items-end justify-between gap-3">
-                    <div className="space-y-1 text-xs text-zinc-500">
+                  <p className="mt-4 text-[15px] leading-[1.7] text-[#4A4640]">
+                    {event.description}
+                  </p>
+                  <div className="mt-6 flex items-end justify-between gap-4 border-t border-[#181715]/10 pt-5">
+                    <div className="space-y-1 text-xs text-[#787166]">
                       {event.date ? <p>{event.date}</p> : null}
                       {event.location ? <p>{event.location}</p> : null}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#181715] underline decoration-[#8C4F32]/50 underline-offset-4 group-hover:text-[#8C4F32]">
                       View event
                       <ArrowRight
                         size={14}

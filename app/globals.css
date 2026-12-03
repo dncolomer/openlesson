@@ -742,3 +742,34 @@ polygon.learn-hidden-state-here {
     animation: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Calm Classical — public marketing surface (stone, marble, ink, bronze).
+ * Scoped strictly to public marketing pages so app/session consoles stay untouched.
+ * ──────────────────────────────────────────────────────────────────────── */
+.classical-surface {
+  --classical-marble: #f7f4ee;
+  --classical-stone: #efeae0;
+  --classical-vellum: #faf8f4;
+  --classical-ink: #181715;
+  --classical-body: #4a4640;
+  --classical-muted: #787166;
+  --classical-rule: rgba(24, 23, 21, 0.12);
+  --classical-accent: #8c4f32;
+  --classical-accent-hover: #723e25;
+  background-color: var(--classical-marble);
+  color: var(--classical-ink);
+  font-family: var(--font-sans-editorial), "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.font-editorial {
+  font-family: var(--font-sans-editorial), "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-editorial {
+  font-family: var(--font-mono-editorial), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}

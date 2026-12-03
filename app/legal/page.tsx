@@ -123,7 +123,7 @@ export default function LegalPage() {
         </div>
       </div>
 
-      <Footer />
+      <Footer tone="dark" />
     </ConsolePage>
   );
 }

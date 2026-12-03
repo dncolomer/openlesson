@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND_LOGO_PATH } from "../lib/brand";
@@ -9,6 +10,28 @@ import {
   unsysRootHtmlMetadata,
 } from "@/lib/og/standard";
 import "./globals.css";
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans-editorial",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono-editorial",
+  display: "swap",
+});
 
 const standardSocial = standardShareSocialMetadata({
   url: "https://uncertain.systems",
@@ -24,12 +47,12 @@ export const metadata: Metadata = {
     "knowledge verification",
     "knowledge mapping",
     "think aloud protocol",
-    "uncheatable knowledge verification",
+    "process-based knowledge verification",
     "genuine human cognition",
     "workplace knowledge verification",
     "immersive learning environment",
     "LMS integration API",
-    "skills gap analysis",
+    "understanding gap analysis",
     "educational technology",
   ],
   metadataBase: new URL("https://uncertain.systems"),
@@ -89,10 +112,10 @@ const softwareSchema = {
   description: UNSYS_STANDARD_SHARE_DESCRIPTION,
   featureList: [
     "Workspaces",
-    "Proof-of-Work API — headless efficiency scoring",
+    "Proof-of-Work Embeddings API",
     "Embeddable Knowledge Verification Protocols",
-    "Continuous scoring and gap analysis",
-    "Proof-of-Work API for LMS integration",
+    "Process-based understanding and gap analysis",
+    "LTI 1.3 and Protocol API for LMS integration",
   ],
 };
 
@@ -102,7 +125,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${cormorantGaramond.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         <script
           type="application/ld+json"

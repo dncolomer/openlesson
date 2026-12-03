@@ -1,25 +1,23 @@
+import Image from "next/image";
 import { Footer } from "@/components/Footer";
 import { LandingNav } from "@/components/LandingNav";
 import { ScrollToHash } from "@/components/science/ScrollToHash";
-import { PublicConsoleWash, PublicPageField } from "@/components/ui/console-frame";
 
 export function MarketingPageShell({
   children,
-  image,
 }: {
   children: React.ReactNode;
   image?: string;
 }) {
   return (
-    <main className="relative min-h-screen border border-white/40 bg-[#0e1c2c] text-zinc-200 selection:bg-zinc-700 [&_section[id]]:scroll-mt-24">
+    <main
+      data-classical-shell=""
+      className="classical-surface relative flex min-h-screen flex-col selection:bg-[#8C4F32]/15 selection:text-[#181715] [&_section[id]]:scroll-mt-24"
+    >
       <ScrollToHash />
-      <PublicPageField image={image} />
-      <PublicConsoleWash />
       <LandingNav />
-      {children}
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      <div className="flex-1">{children}</div>
+      <Footer />
     </main>
   );
 }
@@ -37,15 +35,60 @@ export function SectionHeading({
 }) {
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
-        <div className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">{eyebrow}</div>
-      </div>
+      <p className="font-mono-editorial mb-3 text-[11px] uppercase tracking-[0.22em] text-[#8C4F32]">
+        {eyebrow}
+      </p>
       <h2
         id={id}
-        className="max-w-3xl text-4xl font-medium leading-[1.08] tracking-[-1.8px] text-white sm:text-5xl"
+        className="font-display max-w-3xl text-3xl font-normal leading-[1.1] tracking-[-0.015em] text-[#181715] sm:text-4xl lg:text-[2.75rem]"
       >
         {title}
       </h2>
     </div>
+  );
+}
+
+/** Calm architectural plate anchoring a page or section in the Greco-futuristic aesthetic. */
+export function ClassicalAnchorPlate({
+  src,
+  alt,
+  plateNumber,
+  caption,
+  aspectClass = "aspect-[16/7] sm:aspect-[21/9]",
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  plateNumber?: string;
+  caption?: string;
+  aspectClass?: string;
+  priority?: boolean;
+}) {
+  return (
+    <figure className="w-full">
+      <div className={`relative w-full overflow-clip bg-[#EFEAE0] ${aspectClass}`}>
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          unoptimized
+          priority={priority}
+          sizes="(max-width: 1280px) 100vw, 82rem"
+          className="object-cover object-center"
+        />
+      </div>
+      {plateNumber || caption ? (
+        <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-[#181715]/10 pt-2.5">
+          {plateNumber ? (
+            <span className="font-mono-editorial text-[10px] uppercase tracking-[0.22em] text-[#8C4F32]">
+              {plateNumber}
+            </span>
+          ) : null}
+          {caption ? (
+            <span className="text-xs tracking-[0.01em] text-[#787166]">{caption}</span>
+          ) : null}
+        </figcaption>
+      ) : null}
+    </figure>
   );
 }

@@ -57,6 +57,10 @@ export default function UseCasesPage() {
           directoryLead={USE_CASES_COPY.directoryLead}
           links={USE_CASES_DIRECTORY}
           marker="use-cases"
+          anchorImage="/aesthetics/Greco-futurism/HHnTrgVaQAAP-_3.jpeg"
+          anchorAlt="Sunlit classical marble colonnade with bronze geometric wall inlays and Mediterranean pines"
+          anchorPlate="Plate II · Applied Studies"
+          anchorCaption="Five walkthroughs across higher education, academies, technical hiring, and AI tutors."
           actions={<DiscoveryCta location="use_cases_hero" />}
         >
           {USE_CASES_COPY.lead.map((paragraph) => (
@@ -68,26 +72,26 @@ export default function UseCasesPage() {
 
         <section
           id="start"
-          className={`${MARKETING_SHELL} pb-12 pt-3 sm:pb-14`}
+          className="border-t border-[#181715]/10 bg-[#EFEAE0]/55 py-16 sm:py-24"
           data-use-cases-close
           aria-labelledby="use-cases-close-heading"
         >
-          <div className="console-copy overflow-hidden p-5 sm:p-6 lg:p-7">
-            <p className="font-mono text-[10px] uppercase tracking-[2px] text-zinc-500">
+          <div className={MARKETING_SHELL}>
+            <p className="font-mono-editorial text-[11px] uppercase tracking-[0.22em] text-[#8C4F32]">
               {USE_CASES_COPY.closeEyebrow}
             </p>
             <h2
               id="use-cases-close-heading"
-              className="mt-3 max-w-4xl text-2xl font-medium tracking-[-0.8px] text-white sm:text-3xl"
+              className="font-display mt-3 max-w-3xl text-3xl font-normal leading-[1.1] tracking-[-0.015em] text-[#181715] sm:text-4xl lg:text-[2.75rem]"
             >
               {USE_CASES_COPY.closeTitle}
             </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="mt-5 max-w-2xl text-[16px] leading-[1.7] text-[#4A4640]">
               {USE_CASES_COPY.closeBody}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-5">
+            <div className="mt-9 flex flex-wrap items-center gap-6">
               <DiscoveryCta location="use_cases_close" />
-              <div className="flex flex-wrap items-center gap-5 text-sm">
+              <div className="flex flex-wrap items-center gap-6 text-sm">
                 {USE_CASES_COPY.links.map((link) =>
                   link.href.startsWith("http") ? (
                     <a
@@ -95,7 +99,7 @@ export default function UseCasesPage() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      className="text-[#4A4640] underline decoration-[#181715]/25 underline-offset-4 transition hover:text-[#8C4F32] hover:decoration-[#8C4F32]"
                     >
                       {link.label}
                     </a>
@@ -103,7 +107,7 @@ export default function UseCasesPage() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="text-zinc-300 underline decoration-zinc-700 underline-offset-4 transition hover:text-white"
+                      className="text-[#4A4640] underline decoration-[#181715]/25 underline-offset-4 transition hover:text-[#8C4F32] hover:decoration-[#8C4F32]"
                     >
                       {link.label}
                     </Link>

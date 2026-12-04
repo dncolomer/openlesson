@@ -225,10 +225,16 @@ describe("flowcfg uncertainty-model client", () => {
     const init = call![1] as RequestInit;
     expect(init.method).toBe("POST");
     expect(String((init.headers as Record<string, string>).Authorization)).toContain("Bearer sk-test-flowcfg");
-    const body = JSON.parse(String(init.body)) as { problem: string; subject: string; depth: number };
+    const body = JSON.parse(String(init.body)) as {
+      problem: string;
+      subject: string;
+      depth: number;
+      pow_catalog_version?: string;
+    };
     expect(body.problem).toContain("1/2 + 1/3");
     expect(body.subject).toBe("fractions");
     expect(body.depth).toBe(4);
+    expect(body.pow_catalog_version).toBe(POW_CATALOG_VERSION);
     expect(result.id).toMatch(/^um_/);
     expect(result.model.rootId).toBe("root");
     expect(result.model.branches.length).toBeGreaterThan(1);

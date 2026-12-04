@@ -15,6 +15,7 @@ const supabaseImageHostname = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  transpilePackages: ["unsys-canvas"],
   // Isolated dist dir for parallel `next dev` (e.g. pilot servers) without fighting .next/dev/lock
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // A package-lock.json in the parent UncertainSystems folder otherwise becomes

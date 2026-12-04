@@ -1,9 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { type HeliosTurnMode } from "@/components/thought-ui/ThoughtUi";
 import { ImDoneAnsweringControl } from "@/components/thought-ui/ImDoneAnsweringButton";
 import { WorkCanvas } from "@/components/ExcalidrawCanvas";
+import { useUnsysCanvasSwitch } from "@/lib/unsys-canvas/use-unsys-canvas-switch";
+
+const UnsysCanvasHost = dynamic(
+  () => import("@/components/unsys-canvas/unsys-canvas-host").then((mod) => mod.UnsysCanvasHost),
+  { ssr: false },
+);
 import { SessionBranchFieldBoundary } from "@/components/session-view/session-branch-prepare";
 import { SessionGuidePanel } from "@/components/session-view/session-guide-panel";
 import { SessionPolicyBridge, type SessionPolicySnapshot } from "@/components/session-view/session-policy-context";
@@ -40,7 +47,7 @@ import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import { TapLiveClock } from "@/components/verify-session/verify-live-clock";
 import { TapThoughtButton } from "@/components/verify-session/verify-thought-button";
 import { TapAestheticSection } from "@/components/verify-session/verify-aesthetic-section";
-import { SessionTopicChapter } from "@/components/session-view/work-canvas-dock-bar";
+import { SessionTopicCardTimerProvider, SessionTopicChapter } from "@/components/session-view/work-canvas-dock-bar";
 import { TapSessionSignals } from "@/components/session-view/session-signals";
 import { SessionWorkSurface } from "@/components/session-view/session-work-surface";
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
@@ -266,8 +273,18 @@ export function TapScorePhases(props: {
     getLiveTranscript,
   } = props;
 
-  const openingCanvasChrome = sessionCanvasExcalidrawChrome(
-    useSessionSidebarStyle().canvas,
+  const sessionSidebarStyle = useSessionSidebarStyle();
+  const openingCanvasChrome = sessionCanvasExcalidrawChrome(sessionSidebarStyle.canvas);
+  const unsysCanvasEnabled = useUnsysCanvasSwitch();
+  const liveTopicChapter = (
+    <SessionTopicChapter
+      id={startingTopicId || "topic"}
+      keyword={
+        startingTopics.find((topic) => topic.id === startingTopicId)?.title ||
+        workspaceTitle ||
+        "Topic"
+      }
+    />
   );
 
   const [pendingStart, setPendingStart] = useState<{ topic: TapStartingTopic } | null>(null);
@@ -784,6 +801,131 @@ export function TapScorePhases(props: {
               }}
             >
             {props.policyRef ? <SessionPolicyBridge target={props.policyRef} /> : null}
+            {unsysCanvasEnabled ? (
+            <div
+              data-tap-convo-work-canvas-pane
+              data-unsys-canvas-session=""
+              className="relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
+            >
+              <UnsysCanvasHost
+                key={`unsys-canvas:${phase}:${canvasSeedNonce}`}
+                boardId={tapWorkCanvasBoardId(tapSessionId || sessionId)}
+                initialScene={workCanvasScene}
+                applyElements={canvasApplyElements}
+                applyFiles={canvasApplyFiles}
+                applyElementsNonce={canvasApplyNonce}
+                heliosBusy={heliosBusy}
+                onLearnerWaitChange={onLearnerWaitChange}
+                onSceneChange={handleSceneChange}
+                onCanvasPowActions={handleCanvasPowActions}
+                onAsk={handleAskSelected}
+                dictateTranscript={crystallizableText}
+                getLiveTranscript={getLiveTranscript}
+                sidebarStyle={sessionSidebarStyle}
+                liveCanvasChrome
+                slots={{
+                  topic: (
+                    <SessionTopicCardTimerProvider
+                      timer={
+                        <div
+                          className="flex w-full min-w-0 flex-col gap-2 px-1 py-1"
+                          data-tap-live-control-strip
+                        >
+                          <TapLiveClock
+                            label="Time left"
+                            remainingSeconds={remainingSeconds}
+                            waiting={clockPaused}
+                            listening={isListening}
+                            placement="card"
+                          />
+                        </div>
+                      }
+                    >
+                      {liveTopicChapter}
+                    </SessionTopicCardTimerProvider>
+                  ),
+                  footer: (
+                    <div className="flex min-h-0 flex-col">
+                      {kind === "verify" ? null : (
+                        <div className="flex min-h-0 flex-col overflow-hidden">
+                          <div
+                            data-tap-im-done-slot
+                            className="shrink-0 border-b border-white/20 px-3 py-2"
+                          >
+                            <ImDoneAnsweringControl
+                              sessionId={sessionId}
+                              thoughts={stashedThoughts}
+                              formingText={crystallizableText}
+                              sendThought={sendThought}
+                              logEndOfChainOfThought={(event) =>
+                                logTapTrace({
+                                  traceType: event.traceType,
+                                  action: event.action,
+                                  thoughtId: event.thoughtId,
+                                  thoughtIds: event.thoughtIds,
+                                  text: event.text,
+                                  combined: event.combined,
+                                })
+                              }
+                              onClearForming={() => {
+                                clearTranscriptionDisplay();
+                              }}
+                              disabled={isSending}
+                              onBusyChange={onImDoneBusyChange}
+                              confirmClose={{
+                                title: TAP_IM_DONE_CONFIRM_TITLE,
+                                body: TAP_IM_DONE_CONFIRM_BODY,
+                                confirmLabel: TAP_IM_DONE_CONFIRM_CONFIRM,
+                                cancelLabel: TAP_IM_DONE_CONFIRM_CANCEL,
+                              }}
+                            />
+                          </div>
+                          <div
+                            className="min-h-0 flex-1 overflow-hidden px-2 py-2"
+                            data-tap-older-thoughts
+                            data-tap-thought-memory-always
+                          >
+                            <ThoughtMemoryPanel
+                              className="flex h-full min-h-0 max-h-full flex-col overflow-hidden"
+                              listClassName="pr-1"
+                              thoughts={thoughtHistory}
+                              sessionId={sessionId}
+                              insightSurface="tap"
+                              allowInsightGeneration={false}
+                              onEditThought={onEditThought}
+                              onDeleteThought={onDeleteThought}
+                              emptyMessage="Speak, press Del to stash thoughts, then edit or delete individual thoughts. I'm done answering closes your turn."
+                            />
+                          </div>
+                        </div>
+                      )}
+                      <TapSessionSignals
+                        captureAudio={audioEnforced}
+                        enforcedChannels={enforcedChannels}
+                        onLiveChange={onChannelLive}
+                      />
+                    </div>
+                  ),
+                  actions: showEndSession ? (
+                    <div className="flex w-full min-w-0" data-tap-end-session>
+                      <button
+                        type="button"
+                        onClick={() => void endSession()}
+                        className={`${SESSION_SIDEBAR_PRIMARY_BUTTON_CLASS} w-full`}
+                      >
+                        End session
+                      </button>
+                    </div>
+                  ) : null,
+                }}
+              />
+              {error ? (
+                <p className="pointer-events-none absolute inset-x-0 bottom-2 z-10 px-3 text-center text-xs text-red-300">
+                  {error}
+                </p>
+              ) : null}
+            </div>
+            ) : (
             <SessionWorkSurface
               mode={kind === "verify" ? "verification-tap" : "tap"}
               stage={
@@ -860,16 +1002,7 @@ export function TapScorePhases(props: {
                   </div>
                 ) : null
               }
-              chapters={
-                <SessionTopicChapter
-                  id={startingTopicId || "topic"}
-                  keyword={
-                    startingTopics.find((topic) => topic.id === startingTopicId)?.title ||
-                    workspaceTitle ||
-                    "Topic"
-                  }
-                />
-              }
+              chapters={liveTopicChapter}
               signals={
                 <TapSessionSignals
                   captureAudio={audioEnforced}
@@ -936,6 +1069,7 @@ export function TapScorePhases(props: {
                 )
               }
             />
+            )}
             </SessionBranchFieldBoundary>
           </section>
         )}

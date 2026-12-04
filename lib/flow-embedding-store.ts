@@ -20,6 +20,7 @@ import {
   type FlowEmbeddingPathModelId,
 } from "@/lib/flow-embedding";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
+import { isPowCatalogRejectedError } from "@/lib/pow-catalog";
 import { resolveEmbeddingsBearerForPersist } from "@/lib/embeddings/org-keys";
 import {
   parseFlowEmbeddingChannelVectors,
@@ -307,6 +308,7 @@ export async function persistCompletedFlowEmbedding(
   const [encoded, preferred] = await Promise.all([
     requestFlowcfgEmbeddings(raw, { apiKey: orgKey, model: FLOW_EMBEDDING_V1_MODEL_ID }),
     requestFlowcfgEmbeddings(raw, { apiKey: orgKey, model: FLOW_EMBEDDING_MODEL_ID }).catch((error) => {
+      if (isPowCatalogRejectedError(error)) throw error;
       console.warn(
         "[flow-embedding-store] default Path model encode failed:",
         error instanceof Error ? error.message : error,

@@ -684,6 +684,7 @@ CREATE TABLE public.proof_of_work (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     xai_collection_id text,
     pow_model_version text DEFAULT 'pow-model-v1'::text NOT NULL,
+    pow_catalog_version text DEFAULT 'pow-v1'::text NOT NULL,
     verify_flow_id uuid,
     CONSTRAINT workspace_evidence_evidence_type_check CHECK ((proof_of_work_type = ANY (ARRAY['tool'::text, 'screen'::text, 'video'::text, 'eeg'::text]))),
     CONSTRAINT workspace_proof_of_work_pow_model_version_check CHECK ((pow_model_version = 'pow-model-v1'::text))
@@ -702,6 +703,13 @@ COMMENT ON TABLE public.proof_of_work IS 'Raw evidence corpus. Each row points a
 --
 
 COMMENT ON COLUMN public.proof_of_work.pow_model_version IS 'Persisted Proof-of-Work model id. Current value is pow-model-v1 (types tool|screen|video|eeg).';
+
+
+--
+-- Name: COLUMN proof_of_work.pow_catalog_version; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.proof_of_work.pow_catalog_version IS 'Embeddings-host PoW event catalog this row was collected under. Current value is pow-v1.';
 
 
 --

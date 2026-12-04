@@ -6,6 +6,7 @@
 import { getBlobStore } from "@/lib/ai/blob-store";
 import { assertNoPersonMedia } from "@/lib/behavior-capture";
 import { POW_MODEL_VERSION } from "@/lib/core-data-model";
+import { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 import { isUuid } from "@/lib/domain/types";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
@@ -94,6 +95,7 @@ export async function persistRegionSimulationProof(input: {
       user_id: ownerUserId,
       proof_of_work_type: row.type === "screen" ? "screen" : "tool",
       pow_model_version: POW_MODEL_VERSION,
+      pow_catalog_version: POW_CATALOG_VERSION,
       file_name: `${runId}-${index}.json`,
       mime_type: "application/json",
       xai_file_id: put.id,

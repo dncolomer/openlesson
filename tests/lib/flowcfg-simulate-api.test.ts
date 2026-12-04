@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSimulationJob, getSimulationJob } from "@/lib/flowcfg-simulate-api";
+import { isPowCatalogRejectedError, POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 
 const request = {
   idempotencyKey: "job-1",
@@ -36,6 +37,7 @@ describe("simulation host client", () => {
     const body = JSON.parse(init.body);
     expect(body).toMatchObject({
       idempotency_key: "job-1",
+      pow_catalog_version: POW_CATALOG_VERSION,
       samples_per_strategy: 6,
       ai_use: { catalog_ids: ["gpt-mini-hints"], samples_per_ai_use: 3 },
       include_human_data: true,
@@ -51,6 +53,20 @@ describe("simulation host client", () => {
     expect(status.samples).toHaveLength(1);
     expect(status.has_more).toBe(true);
     expect(fetchMock.mock.calls[0]![0]).toBe("https://host.example/simulate/jobs/wrun_abc123?cursor=2&limit=25");
+  });
+
+  it("turns HTTP 422 into PowCatalogRejectedError", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockResolvedValue(
+      Response.json({ error: { message: "Events do not match pow-v1" } }, { status: 422 }),
+    );
+    await expect(createSimulationJob(request)).rejects.toSatisfy((error: unknown) => {
+      expect(isPowCatalogRejectedError(error)).toBe(true);
+      expect((error as Error).message).toMatch(/pow-v1/);
+      return true;
+    });
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 
   it("surfaces the host error message", async () => {

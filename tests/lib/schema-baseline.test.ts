@@ -250,4 +250,23 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(baseline).toContain("study_code text");
     expect(baseline).toContain("require_study_code boolean");
   });
+
+  it("ships an additive upgrade for proof_of_work.pow_catalog_version", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261204160000_pow_catalog_version.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS pow_catalog_version text");
+    expect(sql).toContain("DEFAULT 'pow-v1'");
+    expect(sql).not.toMatch(/\b(DROP|TRUNCATE)\b|^\s*(DELETE|UPDATE)\b/m);
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("pow_catalog_version text DEFAULT 'pow-v1'");
+  });
 });

@@ -7,6 +7,7 @@
 
 import { PERSON_MEDIA_REFUSED } from "@/lib/behavior-capture";
 import { POW_MODEL_VERSION, parseProofOfWorkType, type ProofOfWorkType } from "@/lib/core-data-model";
+import { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 
 export const SENSOR_POW_TOOL_NAMES = {
   audio: "audio",
@@ -58,6 +59,7 @@ export function sensorPowInsertPayload(input: {
     user_id: input.userId,
     proof_of_work_type: type,
     pow_model_version: POW_MODEL_VERSION,
+    pow_catalog_version: POW_CATALOG_VERSION,
     file_name: input.fileName || `${input.kind}.bin`,
     mime_type: input.mimeType,
     file_size: input.fileSize ?? null,

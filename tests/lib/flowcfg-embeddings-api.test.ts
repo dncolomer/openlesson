@@ -7,6 +7,11 @@ import {
   requestFlowcfgEmbeddings,
   requestFlowcfgUncertaintyModel,
 } from "@/lib/flowcfg-embeddings-api";
+import {
+  isPowCatalogRejectedError,
+  POW_CATALOG_VERSION,
+  PowCatalogRejectedError,
+} from "@/lib/pow-catalog";
 
 const FIXTURE_RAW = {
   flowKind: "verify" as const,
@@ -120,11 +125,13 @@ describe("flowcfg embeddings persist client", () => {
     );
     const body = JSON.parse(String(init.body)) as {
       model: string;
+      pow_catalog_version?: string;
       raw: { flowKind?: unknown; genModel?: { rootId?: string } };
       input?: unknown;
       space?: unknown;
       channel?: unknown;
     };
+    expect(body.pow_catalog_version).toBe(POW_CATALOG_VERSION);
     const models = fetchSpy.mock.calls
       .filter(([input]) => String(input).includes("/v1/embed"))
       .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model: string }).model)
@@ -152,6 +159,37 @@ describe("flowcfg embeddings persist client", () => {
     const result = await requestFlowcfgEmbeddings(FIXTURE_RAW);
     expect(result.model).toBe(FLOW_EMBEDDING_MODEL_ID);
     expect(result.embedding).toEqual(local.vector);
+  });
+
+  it("requestFlowcfgEmbeddings tags every encode with pow-v1", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await requestFlowcfgEmbeddings(FIXTURE_RAW);
+    const call = fetchSpy.mock.calls.find(([input]) => String(input).includes("/v1/embed"));
+    const body = JSON.parse(String((call![1] as RequestInit).body)) as {
+      pow_catalog_version: string;
+    };
+    expect(body.pow_catalog_version).toBe("pow-v1");
+    expect(POW_CATALOG_VERSION).toBe("pow-v1");
+  });
+
+  it("requestFlowcfgEmbeddings turns HTTP 422 into PowCatalogRejectedError", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json(
+        { error: { message: "Unknown PoW catalog version", code: "pow_catalog_rejected" } },
+        { status: 422 },
+      ),
+    );
+    await expect(requestFlowcfgEmbeddings(FIXTURE_RAW)).rejects.toSatisfy((error: unknown) => {
+      expect(isPowCatalogRejectedError(error)).toBe(true);
+      expect(error).toBeInstanceOf(PowCatalogRejectedError);
+      expect((error as Error).message).toMatch(/catalog/i);
+      return true;
+    });
+    expect(errorSpy).toHaveBeenCalled();
+    const logged = String(errorSpy.mock.calls[0]?.[0] ?? "");
+    expect(logged).toMatch(/422/);
+    expect(logged).toMatch(/pow-v1/);
   });
 
   it("requestFlowcfgEmbeddings rejects an OpenAI envelope response", async () => {

@@ -16,7 +16,13 @@ import {
 } from "@/lib/flow-embedding";
 import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
 import { parseFlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
+import {
+  POW_CATALOG_VERSION,
+  PowCatalogRejectedError,
+} from "@/lib/pow-catalog";
 import { hydrateSessionBranchModel, type SessionBranchModel } from "@/lib/session-branch-model";
+
+export { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 
 export const FLOWCFG_EMBEDDINGS_MODEL = FLOW_EMBEDDING_MODEL_ID;
 
@@ -94,6 +100,7 @@ export async function requestFlowcfgEmbeddings(
     },
     body: JSON.stringify({
       model: requested,
+      pow_catalog_version: POW_CATALOG_VERSION,
       raw: embedRequestBody(raw),
     }),
   });
@@ -109,7 +116,14 @@ export async function requestFlowcfgEmbeddings(
     throw new Error("flowcfg embeddings: OpenAI envelope is not supported");
   }
   if (!response.ok) {
-    throw new Error(hostErrorMessage(payload, response.status, "flowcfg embeddings"));
+    const message = hostErrorMessage(payload, response.status, "flowcfg embeddings");
+    if (response.status === 422) {
+      console.error(
+        `[flowcfg-embeddings] PoW catalog refused (HTTP 422) catalog=${POW_CATALOG_VERSION}: ${message}`,
+      );
+      throw new PowCatalogRejectedError(message);
+    }
+    throw new Error(message);
   }
   const embedding = Array.isArray(payload?.embedding)
     ? payload.embedding.filter((n): n is number => typeof n === "number" && Number.isFinite(n))

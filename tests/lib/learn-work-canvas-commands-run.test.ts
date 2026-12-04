@@ -23,7 +23,7 @@ import {
   type IleWorkCanvasElement,
   type IleWorkCanvasScene,
 } from "@/lib/work-canvas/work-canvas";
-import { readExcalidrawSurface } from "../helpers/surface-source";
+import { readUnsysCanvasSurface } from "../helpers/surface-source";
 
 const ROOT = join(__dirname, "../..");
 
@@ -48,27 +48,12 @@ describe("work-canvas command buttons actually mutate the board", () => {
       "draw",
       "refactor",
     ]);
-    const canvas = readExcalidrawSurface();
-    expect(canvas).toContain("runIleWorkCanvasCommand");
-    expect(canvas).toContain("applyIleWorkCanvasAskReply");
-    expect(canvas).toContain("outcome.notice");
-    expect(canvas).toContain("outcome.ask.kind");
-    expect(canvas.indexOf("if (outcome.ask)")).toBeGreaterThan(canvas.indexOf("if (outcome.changed)"));
-    expect(canvas).toContain("applyLocalCanvasEdit(outcome.scene, outcome.parts, !outcome.ask)");
-    expect(canvas).toContain("ileWorkCanvasRevealScroll");
-    expect(canvas).toContain("ileWorkCanvasCommandShortcutKeyFromEvent");
-    expect(canvas).toContain('askInput.kind !== "concepts"');
-    const applyLocal = canvas.slice(
-      canvas.indexOf("const applyLocalCanvasEdit"),
-      canvas.indexOf("if (outcome.changed)"),
-    );
-    expect(applyLocal).toContain("ileWorkCanvasRevealScroll");
-    expect(applyLocal).not.toContain("scrollToContent");
-    const guide = readFileSync(join(ROOT, "components/session-view/session-guide-panel.tsx"), "utf8");
-    expect(guide).toContain("bridge.run(command.id)");
-    for (const _command of ILE_WORK_CANVAS_COMMANDS) {
-      expect(guide).toContain(`data-session-command={command.id}`);
-    }
+    const lib = readFileSync(join(ROOT, "lib/work-canvas/work-canvas-commands.ts"), "utf8");
+    expect(lib).toContain("export function runIleWorkCanvasCommand");
+    const canvas = readUnsysCanvasSurface();
+    expect(canvas).toContain("onAsk={handleAsk}");
+    expect(canvas).toContain("unsysCanvasLearnOnlyHostCommands");
+    expect(canvas).toContain("ileWorkCanvasPlacedHarnessNext");
   });
 
   it("breaks down labeled rectangles, containerId captions, and clause labels", () => {

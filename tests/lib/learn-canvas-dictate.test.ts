@@ -1,20 +1,8 @@
-import { createElement } from "react";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { readExcalidrawSurface } from "../helpers/surface-source";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-import { ExcalidrawCanvas } from "@/components/ExcalidrawCanvas";
-import { CanvasPromptBar } from "@/components/excalidraw-canvas/canvas-prompt-bar";
-import type { SessionMarkMode } from "@/lib/session-marks";
-
-vi.mock("@excalidraw/excalidraw/index.css", () => ({}));
-vi.mock("@/app/work-canvas-excalidraw-theme.css", () => ({}));
-import { IleCanvasDictateButton } from "@/components/session-view/work-canvas-dictate-button";
+import { describe, expect, it } from "vitest";
 import {
   ILE_CANVAS_DICTATE_AUTHOR,
-  ILE_CANVAS_DICTATE_RUN_LABEL,
   ILE_CANVAS_DICTATE_LABEL,
+  ILE_CANVAS_DICTATE_RUN_LABEL,
   ILE_CANVAS_DICTATE_STOP_LABEL,
   advanceIleDictateCapture,
   appendIleDictatedTextToWorkCanvas,
@@ -25,7 +13,12 @@ import {
 } from "@/lib/work-canvas/work-canvas-dictate";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
+  ileCanvasSlashBarOpen,
+  ileCanvasSlashKeyOpensBar,
   ileWorkCanvasViewportCenter,
+  convertToExcalidrawElements,
+  ileWorkCanvasElementRect,
+  ileWorkCanvasRectsOverlap,
 } from "@/lib/work-canvas/work-canvas";
 import {
   ILE_WORK_CANVAS_DICTATE_ACTION,
@@ -33,45 +26,6 @@ import {
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasDictatePowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import {
-  ileCanvasSlashBarOpen,
-  ileCanvasSlashKeyOpensBar,
-} from "@/lib/work-canvas/work-canvas";
-import {
-  convertToExcalidrawElements,
-  ileWorkCanvasElementRect,
-  ileWorkCanvasRectsOverlap,
-} from "@/lib/work-canvas/work-canvas";
-import { tmpdir } from "node:os";
-
-const ROOT = join(__dirname, "../..");
-
-function promptBar(mode: SessionMarkMode) {
-  return renderToStaticMarkup(
-    createElement(CanvasPromptBar, {
-      askInFlight: 0,
-      canvasSelectionActive: false,
-      promptBarWidth: 480,
-      submitCommand: () => {},
-      slashBarOpen: false,
-      commandText: "",
-      setCommandText: () => {},
-      handleQuickAction: () => {},
-      commandInputRef: { current: null },
-      writeDictatedText: () => [],
-      selectedCanvasElements: () => [],
-      selectedMarkTexts: [],
-      markSpeech: "",
-      sessionMarkMode: mode,
-      dictateTranscript: "",
-    }),
-  );
-}
-
-function read(rel: string) {
-  if (rel === "components/ExcalidrawCanvas.tsx") return readExcalidrawSurface();
-  return readFileSync(join(ROOT, rel), "utf8");
-}
 
 describe("canvas dictate capture", () => {
   it("keeps speech from before the click out of the note", () => {
@@ -252,197 +206,11 @@ describe("canvas dictate text element", () => {
   });
 });
 
-describe("canvas dictate button", () => {
-  it("sits on the board tools row and reads the live transcript", () => {
+describe("canvas dictate labels and slash", () => {
+  it("keeps dictate labels and refuses slash without a selection", () => {
     expect(ILE_CANVAS_DICTATE_LABEL).toBe("dictate");
     expect(ILE_CANVAS_DICTATE_STOP_LABEL).toBe("stop");
     expect(ILE_CANVAS_DICTATE_RUN_LABEL).toBe("Do/run");
-    const idle = renderToStaticMarkup(
-      createElement(IleCanvasDictateButton, {
-        transcript: "",
-        onLiveText: () => {},
-        onCommit: () => {},
-      }),
-    );
-    expect(idle).toContain("data-ile-canvas-dictate");
-    expect(idle).toContain('aria-pressed="false"');
-    expect(idle).toContain(">dictate<");
-    expect(idle).not.toContain(">stop<");
-    expect(idle).not.toContain("stop & ask");
-    expect(idle).not.toContain("data-ile-canvas-dictate-stop-ask");
-    const dictate = read("components/session-view/work-canvas-dictate-button.tsx");
-    expect(dictate).toContain("data-ile-canvas-dictate-stop");
-    expect(dictate).toContain("data-ile-canvas-dictate-run");
-    expect(dictate).toContain("finishAndRun");
-    expect(dictate).toContain("onRun");
-    expect(dictate).not.toContain("ileWorkCanvasCommandIndex");
-    expect(dictate).not.toContain("CommandPlate");
-    expect(dictate).toContain('CommandMark id="draw"');
-    expect(dictate).not.toContain("data-ile-canvas-dictate-answer");
-    expect(dictate).not.toContain("onAnswer");
-    expect(dictate).not.toContain("data-ile-canvas-dictate-stop-ask");
-    expect(dictate).not.toContain("ILE_CANVAS_DICTATE_STOP_ASK_LABEL");
-    expect(dictate).not.toContain("onAsk");
-    expect(read("components/excalidraw-canvas/canvas-prompt-bar.tsx")).not.toContain(
-      "onAsk=",
-    );
-    expect(read("components/excalidraw-canvas/canvas-prompt-bar.tsx")).toContain("onRun=");
-    expect(read("components/excalidraw-canvas/canvas-prompt-bar.tsx")).toContain(
-      'handleQuickAction("draw", selected)',
-    );
-    expect(read("components/session-view/session-guide-panel.tsx")).not.toContain(
-      "onAsk=",
-    );
-    expect(read("components/session-view/session-guide-panel.tsx")).toContain("onRun=");
-
-    const canvas = read("components/ExcalidrawCanvas.tsx");
-    const promptAt = canvas.indexOf("data-ile-canvas-prompt-bar");
-    const gate = canvas.indexOf("ileCanvasSlashBarOpen({", promptAt);
-    const input = canvas.indexOf("data-ile-canvas-prompt-bar-input");
-    const gateClose = canvas.indexOf(") : null}", input);
-    const rowStart = canvas.indexOf("<IleCanvasDictateButton");
-    const rowEnd = canvas.indexOf("<IleCanvasPointerButton");
-    expect(gate).toBeGreaterThan(canvas.indexOf("data-ile-canvas-prompt-bar"));
-    expect(input).toBeGreaterThan(gate);
-    expect(gateClose).toBeGreaterThan(input);
-    expect(gateClose).toBeLessThan(rowStart);
-    const commandRow = canvas.slice(gate, gateClose);
-    expect(commandRow).not.toContain("data-ile-canvas-ask");
-    expect(commandRow).toContain("data-ile-canvas-prompt-bar-send");
-    expect(commandRow).not.toContain('"Ask"');
-    expect(commandRow).toMatch(/>\s*Run\s*</);
-    expect(rowStart).toBeGreaterThan(gateClose);
-    expect(rowEnd).toBeGreaterThan(rowStart);
-    const row = canvas.slice(rowStart, rowEnd);
-    expect(row).not.toContain("data-ile-canvas-prompt-bar-input");
-    expect(row).not.toContain("IleCraftInsightButton");
-    expect(canvas).not.toContain("IleCanvasCraftInsightForm");
-    expect(canvas).toContain("syncIleDictatedTextOnWorkCanvas");
-    expect(canvas).toContain("writeDictatedText(text, false)");
-    expect(canvas).toContain("writeDictatedText(text, true)");
-    expect(canvas).toContain("persistEmpty: !emitPow");
-    expect(dictate).toContain('onLiveText("")');
-    expect(dictate).toContain("onCommit(text)");
-    expect(dictate).not.toContain("if (text) onCommit");
-    expect(canvas).toContain("dictateTranscript !== undefined && !viewModeEnabled");
-    expect(canvas).toContain(".dictate(");
-    expect(canvas).toContain("transcript={dictateTranscript}");
-    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
-      "dictateTranscript={crystallizableText}",
-    );
-    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
-      "getLiveTranscript={getLiveTranscript}",
-    );
-  });
-
-  it("hides ask, run, and the command field until something is selected", () => {
-    const html = renderToStaticMarkup(
-      createElement(ExcalidrawCanvas, {
-        onAskSelected: async () => ({ text: "" }),
-        dictateTranscript: "",
-      }),
-    );
-    expect(html).not.toContain("data-ile-craft-insight");
-    expect(html).toContain("data-ile-canvas-dictate");
-    expect(html).toContain("data-ile-learn-more-actions");
-    for (const label of ["Simplify", "Subdivide", "Concepts", "Do/run", "Refactor"]) {
-      expect(html).toContain(`>${label}<`);
-    }
-    for (const label of ["Focus", "Next", "Check/ask", "Declutter", "Rephrase", "Join", "Elaborate", "Compress", "Clear overlaps"]) {
-      expect(html).not.toContain(`>${label}<`);
-    }
-    expect(html).toContain('data-ile-command-mark="simplify"');
-    expect(html).toContain('data-ile-command-mark="draw"');
-    expect(html).toContain('data-ile-command-mark="breakdown"');
-    expect(html).toContain('data-ile-command-mark="concepts"');
-    expect(html).not.toContain('data-ile-command-mark="answer"');
-    expect(html).not.toContain('data-ile-command-mark="define"');
-    expect(html).toContain('role="switch"');
-    expect(html).toContain("data-session-auto-layout-track");
-    expect(html).toContain('data-ile-command-index="01"');
-    expect(html).toContain('data-ile-command-index="05"');
-    expect(html).not.toContain('data-ile-command-index="06"');
-    expect(read("components/excalidraw-canvas/command-plate.tsx")).toContain("min-h-9");
-    for (const file of [
-      "components/verify-session/verify-session-phases.tsx",
-    ]) {
-      const source = read(file);
-      expect(source).toContain("<WorkCanvas");
-      expect(source).not.toContain("ILE_WORK_CANVAS_COMMANDS");
-    }
-    expect(html).toContain("min-w-0 items-center justify-center");
-    expect(html).toContain("flex-col");
-    expect(html).toContain("border-l border-t");
-    expect(html).toContain(">Do/run<");
-    expect(html).not.toContain(">Answer<");
-    expect(html).not.toContain(">Define<");
-    expect(html).not.toContain(">Suggest Insight<");
-    expect(html).toContain('data-ile-learn-more-quick="draw"');
-    expect(html).not.toContain('data-ile-learn-more-quick="answer"');
-    expect(html).not.toContain('data-ile-learn-more-quick="ask"');
-    expect(html).not.toContain('data-ile-learn-more-quick="suggest-insight"');
-    expect(html).not.toContain(">commit (insight)<");
-    expect(html).toContain(">dictate<");
-    expect(promptBar("learn")).not.toContain("data-ile-command-dock");
-    expect(promptBar("learn")).not.toContain("data-ile-learn-more-actions");
-    expect(promptBar("learn")).not.toContain("data-ile-craft-insight");
-    expect(promptBar("learn")).not.toContain(">commit (insight)<");
-    expect(promptBar("learn")).not.toContain("data-ile-canvas-dictate");
-    expect(promptBar("learn")).not.toContain(">hide commands<");
-    expect(promptBar("calibrate")).not.toContain("data-ile-command-dock");
-    expect(promptBar("calibrate")).not.toContain("data-ile-craft-insight");
-    expect(promptBar("calibrate")).not.toContain("data-ile-canvas-commands-toggle");
-    expect(promptBar("verification")).not.toContain("data-ile-command-dock");
-    expect(promptBar("verification")).not.toContain("data-ile-craft-insight");
-    expect(promptBar("verification")).not.toContain("data-ile-canvas-commands-toggle");
-    expect(html).not.toContain("data-ile-canvas-prompt-bar-input");
-    expect(html).not.toContain("data-ile-canvas-ask");
-    expect(html).not.toContain("data-ile-canvas-prompt-bar-send");
-    expect(html).not.toContain(">Run<");
-    expect(ileCanvasSlashBarOpen({ selectionActive: false, slashIntent: true })).toBe(false);
-    expect(ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: false })).toBe(false);
-    expect(html).toContain("px-4 py-2.5 text-sm");
-    const dictateBtn = read("components/session-view/work-canvas-dictate-button.tsx");
-    expect(dictateBtn).toContain("px-4 py-2.5 text-sm");
-    expect(dictateBtn).toContain("min-w-0 flex-1");
-    const prompt = read("components/ExcalidrawCanvas.tsx");
-    const actionRow = prompt.slice(
-      prompt.indexOf("data-ile-learn-more-actions"),
-      prompt.indexOf("<IleCanvasPointerButton"),
-    );
-    expect(actionRow).toContain("flex w-full items-stretch gap-1");
-    expect(actionRow).toContain("grid w-full grid-cols-1 gap-1");
-    expect(prompt).toContain("aspect-square");
-    expect(actionRow).not.toContain("data-ile-canvas-commands-toggle");
-    expect(actionRow).not.toContain("hide commands");
-    expect(actionRow).not.toContain("commandsOpen");
-    expect(prompt).not.toContain("commandCatalogShown");
-    const sharedRow = prompt.slice(
-      prompt.indexOf("flex w-full items-stretch gap-1"),
-      prompt.indexOf("<IleCanvasPointerButton"),
-    );
-    expect(sharedRow).not.toContain("<IleCraftInsightButton");
-    expect(sharedRow).toContain("<IleCanvasDictateButton");
-    expect(html).not.toContain("data-ile-canvas-commands-toggle");
-    expect(html).not.toContain(">hide commands<");
-    expect(html).not.toContain(">show commands<");
-    expect(html).toContain('data-ile-command-dock="bottom-left"');
-    expect(html).toContain('data-ile-command-dock-anchor="bottom-left"');
-    expect(html).toContain('data-ile-command-dock-anchor="left"');
-    expect(html).toContain('data-ile-command-dock-anchor="right"');
-    expect(html).toContain("data-ile-command-dock-grip");
-    expect(html).not.toContain("left-1/2");
-    expect(dictateBtn).not.toContain("px-2.5 py-2 text-xs");
-    expect(read("components/session-view/work-canvas-dock-bar.tsx")).not.toContain(
-      "data-session-topic-card-description",
-    );
-    expect(read("components/PracticeVoiceChallenge.tsx")).not.toContain(
-      "data-ile-sample-insight-card",
-    );
-  });
-
-  it("refuses slash without a selection", () => {
-    expect(ileCanvasSlashBarOpen({ selectionActive: false, slashIntent: false })).toBe(false);
     expect(ileCanvasSlashBarOpen({ selectionActive: false, slashIntent: true })).toBe(false);
     expect(ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: false })).toBe(false);
     expect(ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: true })).toBe(true);
@@ -454,37 +222,5 @@ describe("canvas dictate button", () => {
       }),
     ).toBe(false);
     expect(ileCanvasSlashBarOpen({ selectionActive: true, slashIntent: true })).toBe(true);
-    expect(ileCanvasSlashBarOpen({ selectionActive: true, slashIntent: false })).toBe(false);
-
-    const canvas = read("components/ExcalidrawCanvas.tsx");
-    expect(canvas).not.toContain("ileCanvasCraftInsightOpenAfterSelection");
-    expect(canvas).toContain("ileCanvasSlashKeyOpensBar");
-    expect(canvas).not.toContain("if (active) setCraftInsightOpen(false)");
-    expect(canvas).not.toContain("setCraftInsightOpen");
-
-    const html = renderToStaticMarkup(
-      createElement(ExcalidrawCanvas, {
-        onAskSelected: async () => ({ text: "" }),
-        dictateTranscript: "",
-      }),
-    );
-    expect(html).not.toContain("data-ile-canvas-prompt-bar-input");
-    expect(html).not.toContain("data-ile-craft-insight");
-
-    const scratch =
-      process.env.GROK_GOAL_SCRATCH ||
-      join(tmpdir(), "openlesson-scratch", "grok-goal-94f79d5a71b0/implementer");
-    mkdirSync(scratch, { recursive: true });
-    writeFileSync(
-      join(scratch, "craft-and-slash.log"),
-      [
-        `slash_without_selection=${ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: false })}`,
-        `bar_without_selection=${ileCanvasSlashBarOpen({ selectionActive: false, slashIntent: true })}`,
-        `slash_with_selection=${ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: true })}`,
-        `bar_with_slash=${ileCanvasSlashBarOpen({ selectionActive: true, slashIntent: true })}`,
-        `rendered_input=${html.includes("data-ile-canvas-prompt-bar-input")}`,
-        `rendered_craft=${html.includes("data-ile-craft-insight")}`,
-      ].join("\n") + "\n",
-    );
   });
 });

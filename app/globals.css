@@ -6,7 +6,6 @@
   --console-panel-bg: #000;
 }
 
-@import "./work-canvas-excalidraw-theme.css";
 @import "./session-sidebar-theme.css";
 @import "./unsys-canvas-sidebar.css";
 @import "./lti-theme.css";

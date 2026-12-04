@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { UnsysCanvasEventCollector } from "unsys-canvas/core";
@@ -12,13 +12,13 @@ import {
   IleWorkCanvasPowCollector,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { parseUnsysCanvasSwitch } from "@/lib/unsys-canvas/unsys-canvas-switch";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { unsysCanvasInitialScene } from "@/lib/unsys-canvas/unsys-canvas-opening-scene";
 import {
   UnsysCanvasPowAdapter,
   UNSYS_CANVAS_POW_EVENT_GAPS,
   applyUnsysCanvasEventToScene,
+  unsysCanvasHistoryFromKeyboardEvent,
   unsysCanvasPowActionKinds,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { unsysCanvasLearnOnlyHostCommands } from "@/lib/unsys-canvas/unsys-canvas-host-commands";
@@ -57,16 +57,12 @@ function kinds(events: IleWorkCanvasPowEvent[]): string[] {
   return unsysCanvasPowActionKinds(events);
 }
 
-describe("Unsys Canvas switch", () => {
-  it("is off unless the query flag is explicitly on", () => {
-    expect(parseUnsysCanvasSwitch(undefined)).toBe(false);
-    expect(parseUnsysCanvasSwitch("")).toBe(false);
-    expect(parseUnsysCanvasSwitch({ identity: "ada" })).toBe(false);
-    expect(parseUnsysCanvasSwitch("unsysCanvas=0")).toBe(false);
-    expect(parseUnsysCanvasSwitch("unsysCanvas=1")).toBe(true);
-    expect(parseUnsysCanvasSwitch("?unsys_canvas=true")).toBe(true);
-    expect(parseUnsysCanvasSwitch({ unsysCanvas: "yes" })).toBe(true);
-    expect(parseUnsysCanvasSwitch(new URLSearchParams("unsysCanvas=1"))).toBe(true);
+describe("Unsys Canvas is the only board", () => {
+  it("does not keep a query switch or the in-repo Excalidraw board", () => {
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/unsys-canvas-switch.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/use-unsys-canvas-switch.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/ExcalidrawCanvas.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/session-view/session-work-surface.tsx"))).toBe(false);
   });
 });
 
@@ -189,6 +185,81 @@ describe("Unsys Canvas PoW parity", () => {
     expect(kinds(adapter.ingest(raw.history("redo")))).toEqual(["redo"]);
   });
 
+  it("classifies capture-phase shortcuts as undo/redo, not scene delete/draw", () => {
+    expect(unsysCanvasHistoryFromKeyboardEvent({ key: "z", metaKey: true })).toBe("undo");
+    expect(unsysCanvasHistoryFromKeyboardEvent({ key: "z", ctrlKey: true })).toBe("undo");
+    expect(unsysCanvasHistoryFromKeyboardEvent({ key: "z", metaKey: true, shiftKey: true })).toBe(
+      "redo",
+    );
+    expect(unsysCanvasHistoryFromKeyboardEvent({ key: "y", ctrlKey: true })).toBe("redo");
+    expect(unsysCanvasHistoryFromKeyboardEvent({ key: "z" })).toBeNull();
+
+    const rect = el("rectangle", "r1");
+    const adapter = new UnsysCanvasPowAdapter();
+    adapter.reset(scene([rect]));
+    expect(kinds(adapter.noteHistory("undo"))).toEqual(["undo"]);
+
+    const deleted = scene([{ ...rect, isDeleted: true }]);
+    const raw = new UnsysCanvasEventCollector();
+    expect(
+      kinds(
+        adapter.ingest(
+          [
+            ...raw.history("undo"),
+            {
+              seq: 2,
+              ts: 2,
+              type: "element:deleted",
+              payload: { id: "r1", element: { ...rect, isDeleted: true } },
+            },
+          ],
+          deleted,
+        ),
+      ),
+    ).toEqual([]);
+
+    const sceneOnly = new UnsysCanvasPowAdapter();
+    sceneOnly.reset(scene([rect]));
+    expect(
+      kinds(
+        sceneOnly.ingest(
+          [
+            {
+              seq: 1,
+              ts: 1,
+              type: "element:deleted",
+              payload: { id: "r1", element: { ...rect, isDeleted: true } },
+            },
+          ],
+          deleted,
+        ),
+      ),
+    ).toEqual(["delete"]);
+
+    vi.useFakeTimers();
+    const later = new UnsysCanvasPowAdapter();
+    later.reset(scene([rect]));
+    expect(kinds(later.noteHistory("redo"))).toEqual(["redo"]);
+    later.ingest(
+      [
+        {
+          seq: 1,
+          ts: 1,
+          type: "element:added",
+          payload: { id: "r1", element: rect },
+        },
+      ],
+      scene([rect]),
+    );
+    expect(kinds(later.ingest([], scene([rect])))).toEqual([]);
+    vi.advanceTimersByTime(700);
+    const redraw = el("ellipse", "e2");
+    expect(kinds(later.ingest([{ seq: 3, ts: 3, type: "element:added", payload: { id: "e2", element: redraw } }], scene([rect, redraw])))).toEqual([
+      "draw_ellipse",
+    ]);
+    vi.useRealTimers();
+  });
+
   it("applies viewport events onto a reconstructed scene", () => {
     const start = emptyIleWorkCanvasScene();
     const next = applyUnsysCanvasEventToScene(start, {
@@ -211,21 +282,23 @@ describe("Unsys Canvas PoW parity", () => {
 });
 
 describe("Unsys Canvas host wiring", () => {
-  it("mounts behind the switch on verify and authoring preview, and keeps the in-repo board", () => {
+  it("mounts UnsysCanvasHost on verify and authoring preview", () => {
     const phases = read("components/verify-session/verify-session-phases.tsx");
-    expect(phases).toContain("useUnsysCanvasSwitch");
     expect(phases).toContain("UnsysCanvasHost");
     expect(phases).toContain("onAsk={handleAskSelected}");
-    expect(phases).toContain("onAskSelected={handleAskSelected}");
     expect(phases).toContain("onCanvasPowActions={handleCanvasPowActions}");
-    expect(phases).toContain("<WorkCanvas");
+    expect(phases).not.toContain("<WorkCanvas");
+    expect(phases).not.toContain("useUnsysCanvasSwitch");
     const frame = read("components/verification-interface-frame.tsx");
     expect(frame).toContain("UnsysCanvasHost");
-    expect(frame).toContain("LiveExcalidrawCanvas");
+    expect(frame).not.toContain("LiveExcalidrawCanvas");
     const host = read("components/unsys-canvas/unsys-canvas-host.tsx");
     expect(host).toContain('from "unsys-canvas"');
     expect(host).toContain("unsys-canvas/styles.css");
     expect(host).toContain("onEvent={handleEvents}");
+    expect(host).toContain('window.addEventListener("keydown", onKeyDown, true)');
+    expect(host).toContain("adapterRef.current.noteHistory");
+    expect(host).toContain("unsysCanvasHistoryFromKeyboardEvent");
     expect(host).toContain("publishRef.current(events)");
     expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle");
     expect(host).toContain("unsysCanvasLearnOnlyHostCommands");

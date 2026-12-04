@@ -3,12 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MobileBlockScreen } from "@/components/MobileBlockScreen";
-import { SessionCommandBridgeProvider } from "@/components/session-view/session-command-bridge";
 import { SessionDataCard } from "@/components/session-view/session-data-card";
-import { SessionGuidePanel } from "@/components/session-view/session-guide-panel";
 import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
-import { SessionWorkSurface } from "@/components/session-view/session-work-surface";
-import { useUnsysCanvasSwitch } from "@/lib/unsys-canvas/use-unsys-canvas-switch";
 
 const UnsysCanvasHost = dynamic(
   () => import("@/components/unsys-canvas/unsys-canvas-host").then((mod) => mod.UnsysCanvasHost),
@@ -30,11 +26,6 @@ import {
 } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 
-const LiveExcalidrawCanvas = dynamic(
-  () => import("@/components/ExcalidrawCanvas").then((mod) => mod.ExcalidrawCanvas),
-  { ssr: false },
-);
-
 export type VerificationInterfaceMode = "prepare" | "preview";
 
 export function VerificationInterfaceFrame({
@@ -52,7 +43,6 @@ export function VerificationInterfaceFrame({
   viewOnly?: boolean;
   saveUrl?: string | null;
 }) {
-  const unsysCanvasEnabled = useUnsysCanvasSwitch();
   const [mobile, setMobile] = useState(false);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -178,123 +168,32 @@ export function VerificationInterfaceFrame({
       data-prepare-board={mode === "prepare" ? "" : undefined}
       data-settings-preview={mode === "preview" ? "" : undefined}
     >
-      {unsysCanvasEnabled ? (
-        <div className="relative h-full min-h-0 w-full" data-unsys-canvas-preview="">
-          {previewKicker}
-          {message ? (
-            <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-white/80">
-              {saved === "saving" ? "Saving…" : message}
-            </div>
-          ) : null}
-          <UnsysCanvasHost
-            boardId={mode === "prepare" ? "prepare-board" : "settings-preview"}
-            sidebarStyle={boardStyle}
-            liveCanvasChrome
-            viewModeEnabled={viewOnly}
-            inertCommands
-            initialScene={initialScene}
-            onSceneChange={(next) => {
-              liveRef.current =
-                mode === "prepare" ? authoringOpeningCanvasScene(next, chrome) : next;
-            }}
-            onAsk={noopAsk}
-            slots={{
-              topic: topicSlot,
-              footer: dataSlot,
-              actions: actionSlot,
-            }}
-          />
-        </div>
-      ) : (
-      <SessionCommandBridgeProvider>
-        <SessionWorkSurface
-          mode="verification-tap"
-          stackBelow
+      <div className="relative h-full min-h-0 w-full" data-unsys-canvas-preview="">
+        {previewKicker}
+        {message ? (
+          <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-white/80">
+            {saved === "saving" ? "Saving…" : message}
+          </div>
+        ) : null}
+        <UnsysCanvasHost
+          boardId={mode === "prepare" ? "prepare-board" : "settings-preview"}
           sidebarStyle={boardStyle}
-          chapters={
-            <SessionTopicCard
-              key={brandStill || "system"}
-              id={mode === "prepare" ? "prepare-board" : "settings-preview"}
-              title={title}
-              image={brandStill || null}
-              customUrls={topicUrls}
-              systemImages={systemImages}
-              sidebarStyle={boardStyle}
-            />
-          }
-          focus={<SessionGuidePanel guide="verification" inertCommands />}
-          signals={
-            <SessionDataCard
-              audioEnabled={false}
-              museEnabled={false}
-              videoEnabled={false}
-              screenEnabled={false}
-            />
-          }
-          actions={
-            mode === "prepare" ? (
-              <button
-                type="button"
-                data-prepare-board-done=""
-                className={`${SESSION_SIDEBAR_PRIMARY_BUTTON_CLASS} w-full`}
-                onClick={() => void persist(true)}
-              >
-                Done
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={`${SESSION_SIDEBAR_PRIMARY_BUTTON_CLASS} w-full`}
-              >
-                Exit
-              </button>
-            )
-          }
-          stage={
-            <div className="relative h-full min-h-0 w-full">
-              {mode === "preview" ? (
-                <div
-                  className="pointer-events-none absolute left-3 top-3 z-20 font-mono text-[10px] uppercase tracking-[0.22em] text-white/80"
-                  data-settings-preview-kicker=""
-                >
-                  Preview — this is what a runner sees.
-                </div>
-              ) : (
-                <div
-                  className="absolute right-3 top-3 z-20 flex gap-2"
-                  data-prepare-board-actions=""
-                >
-                  <button
-                    type="button"
-                    className={SESSION_SIDEBAR_PRIMARY_BUTTON_CLASS}
-                    data-prepare-board-save=""
-                    onClick={() => void persist(false)}
-                  >
-                    Save starting board
-                  </button>
-                </div>
-              )}
-              {message ? (
-                <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-white/80">
-                  {saved === "saving" ? "Saving…" : message}
-                </div>
-              ) : null}
-              <LiveExcalidrawCanvas
-                boardId={mode === "prepare" ? "prepare-board" : "settings-preview"}
-                sidebarStyle={boardStyle}
-                liveCanvasChrome
-                viewModeEnabled={viewOnly}
-                initialSceneData={initialScene}
-                onSceneChange={(next) => {
-                  liveRef.current =
-                    mode === "prepare" ? authoringOpeningCanvasScene(next, chrome) : next;
-                }}
-              />
-            </div>
-          }
+          liveCanvasChrome
+          viewModeEnabled={viewOnly}
+          inertCommands
+          initialScene={initialScene}
+          onSceneChange={(next) => {
+            liveRef.current =
+              mode === "prepare" ? authoringOpeningCanvasScene(next, chrome) : next;
+          }}
+          onAsk={noopAsk}
+          slots={{
+            topic: topicSlot,
+            footer: dataSlot,
+            actions: actionSlot,
+          }}
         />
-      </SessionCommandBridgeProvider>
-      )}
+      </div>
     </div>
   );
 }

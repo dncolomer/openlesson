@@ -149,10 +149,10 @@ describe("TAP client wires purity UX", () => {
     expect(client).toContain("imDoneAnsweringBusy: imDoneBusyRef.current");
     expect(client).toContain("onLearnerWaitChange");
     expect(client).toContain("onImDoneBusyChange");
-    const canvas = fs.readFileSync(path.join(ROOT, "components/ExcalidrawCanvas.tsx"), "utf8");
-    expect(canvas).toContain("canvasApiReady");
-    expect(canvas).toContain("canvasLoading: !canvasApiReady");
-    expect(canvas).toContain("waitingForXaiReply: askInFlight > 0 || heliosBusy");
+    const canvas = fs.readFileSync(path.join(ROOT, "components/unsys-canvas/unsys-canvas-host.tsx"), "utf8");
+    expect(canvas).toContain("onLearnerWaitChange");
+    expect(canvas).toContain("canvasLoading: wait.canvasLoading");
+    expect(canvas).toContain("waitingForXaiReply: wait.waitingForAskReply");
     const imDone = fs.readFileSync(
       path.join(ROOT, "components/thought-ui/ImDoneAnsweringButton.tsx"),
       "utf8",

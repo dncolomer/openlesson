@@ -1,9 +1,6 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SessionSidebar } from "@/components/session-view/session-sidebar";
 import { openSessionBranchQuestions, type SessionBranchModel } from "@/lib/session-branch-model";
 import { sessionSidebarTopic } from "@/components/session-view/work-canvas-dock-bar";
 import {
@@ -189,47 +186,23 @@ describe("session branch prepare", () => {
 
   it("prepares the field for Verification and leaves conversational TAP alone", () => {
     const verification = read("components/verify-session/verify-session-phases.tsx");
-    const prompt = read("components/excalidraw-canvas/canvas-prompt-bar.tsx");
+    const host = read("components/unsys-canvas/unsys-canvas-host.tsx");
     expect(verification).toContain('enabled={kind === "verify"}');
-    expect(verification).toContain('<SessionGuidePanel guide="verification" remainingSeconds={remainingSeconds} />');
+    expect(verification).toContain("UnsysCanvasHost");
     expect(verification).not.toContain("policyTab");
     expect(verification).toContain("verificationToken");
-    expect(prompt).toContain("listKey: sessionMarkListKey ?? null");
-    expect(prompt).toContain("usePublishSessionCanvasCommands");
-    expect(prompt).toContain("publishCommands(null)");
-    expect(prompt).not.toContain("<SessionMarkControls");
-    expect(read("components/ExcalidrawCanvas.tsx")).toContain("openSessionBranchQuestions");
+    expect(host).not.toContain("<SessionMarkControls");
+    expect(host).toContain("useSessionBranchSlot");
   });
 
-  it("keeps the prepared field off the sidebar tabs", () => {
-    const sidebar = read("components/session-view/session-sidebar.tsx");
-    expect(sidebar).not.toContain("data-session-policy-tab");
-    expect(sidebar).not.toContain("data-session-assert-tab");
-    expect(sidebar).not.toContain("SessionAssertGraph");
-    expect(sidebar).not.toContain("SessionPolicyPanel");
-    const focus = createElement("div", null, "Step body");
-    const withField = renderToStaticMarkup(
-      createElement(SessionSidebar, {
-        mode: "verification-tap",
-        focus,
-        focusLabel: "Stash",
-      }),
-    );
-    expect(withField).toContain("Step body");
-    expect(withField).toContain(">Stash<");
-    expect(withField).not.toContain("data-session-policy-tab");
-    expect(withField).not.toContain("data-session-assert-tab");
-    expect(withField).not.toContain(">policy<");
-    expect(withField).not.toContain(">assert<");
-    const conversational = renderToStaticMarkup(
-      createElement(SessionSidebar, {
-        mode: "tap",
-        focus,
-        focusLabel: "Stash",
-      }),
-    );
-    expect(conversational).toContain("Step body");
-    expect(conversational).not.toContain("data-session-policy-tab");
-    expect(conversational).not.toContain("data-session-assert-tab");
+  it("keeps the prepared field off the session rail", () => {
+    const host = read("components/unsys-canvas/unsys-canvas-host.tsx");
+    expect(host).not.toContain("data-session-policy-tab");
+    expect(host).not.toContain("data-session-assert-tab");
+    expect(host).not.toContain("SessionAssertGraph");
+    expect(host).not.toContain("SessionPolicyPanel");
+    const phases = read("components/verify-session/verify-session-phases.tsx");
+    expect(phases).not.toContain("data-session-policy-tab");
+    expect(phases).not.toContain("data-session-assert-tab");
   });
 });

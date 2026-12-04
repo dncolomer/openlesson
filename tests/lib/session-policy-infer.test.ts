@@ -194,6 +194,6 @@ describe("session policy inference", () => {
     expect(bridge).not.toContain("presses");
     expect(bridge).not.toContain("slot.model");
     expect(context).not.toContain('draft?.mode !== "learn"');
-    expect(read("components/ExcalidrawCanvas.tsx")).toContain("usePublishSessionProof");
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain("usePublishSessionProof");
   });
 });

@@ -10,8 +10,6 @@ import {
 
 export type SanitizeSceneOptions = IleWorkCanvasGridAppStateOptions;
 
-// Excalidraw's appState contains runtime-only fields like collaborators
-// (a Map) that do not survive JSON storage. Persist only restorable state.
 function sanitizeSceneData(
   scene: Partial<IleWorkCanvasScene> | null | undefined,
   options?: SanitizeSceneOptions,

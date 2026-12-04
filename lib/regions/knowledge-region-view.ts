@@ -18,6 +18,7 @@ import {
 } from "@/lib/flow-embedding";
 import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
 import type { StoredRecordView } from "@/lib/behavior-record";
+import { flowPowFromStoredProofRow } from "@/lib/flow-embedding-pow-hydrate";
 import {
   buildStudioProjectionView,
   type StudioProjectionPoint,
@@ -498,23 +499,9 @@ export function flowPowFromWorkspaceRow(row: {
   xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
+  payload?: string | null;
 }): FlowPowRow {
-  const metadata =
-    row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
-      ? (row.metadata as Record<string, unknown>)
-      : null;
-  const fileSize = Number(row.file_size);
-  return {
-    type: text(row.proof_of_work_type || row.type) || "tool",
-    tool_name: text(row.tool_name) || null,
-    tool_action: text(row.tool_action) || null,
-    timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : null,
-    payload: text(row.file_name) || null,
-    metadata,
-    xai_file_id: text(row.xai_file_id) || null,
-    mime_type: text(row.mime_type) || null,
-    file_size: Number.isFinite(fileSize) ? fileSize : null,
-  };
+  return flowPowFromStoredProofRow(row, row.payload);
 }
 
 export function mergeStudioInspectPow(

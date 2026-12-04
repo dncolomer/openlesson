@@ -34,7 +34,7 @@ Each key is a single full-access token.
 | `POST` | `/files` | `upload_protocol_file` | Upload a Protocol Challenge context file. Pass `file_id` in `artifacts`. |
 | `POST` | `/unsys-seed` | `generate_protocol_unsys_seed` | Generate the Unsys model from The Protocol Challenge and artifacts. |
 | `GET` | `/{protocol_id}` | `get_protocol` | Read one protocol. |
-| `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`) to prepopulate the participant ID so Identify yourself is skipped. Omit identity for a URL that asks for it. |
+| `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to prepopulate the participant ID so Identify yourself is skipped. LTI custom `study_code` is also accepted. Omit identity for a URL that asks for it, unless the protocol sets `require_study_code`. |
 | `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same wizard fields as create). |
 | `DELETE` | `/{protocol_id}` | `delete_protocol` | Delete one protocol. |
 

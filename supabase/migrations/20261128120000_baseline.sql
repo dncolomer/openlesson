@@ -810,6 +810,7 @@ CREATE TABLE public.session_embeddings (
     session_id uuid,
     channel_vectors jsonb DEFAULT '{}'::jsonb NOT NULL,
     link_label text,
+    study_code text,
     CONSTRAINT session_embeddings_flow_kind_check CHECK ((flow_kind = 'verify'::text))
 );
 
@@ -926,7 +927,8 @@ CREATE TABLE public.verify_flows (
     generate_problem_on_open boolean DEFAULT false NOT NULL,
     canvas_capture jsonb,
     organization_id uuid,
-    protocol_setting_id uuid
+    protocol_setting_id uuid,
+    require_study_code boolean DEFAULT false NOT NULL
 );
 
 
@@ -1496,6 +1498,13 @@ CREATE INDEX idx_session_embeddings_owner_flow ON public.session_embeddings USIN
 --
 
 CREATE UNIQUE INDEX idx_session_embeddings_owner_run_uidx ON public.session_embeddings USING btree (owner_user_id, run_id) WHERE ((owner_user_id IS NOT NULL) AND (run_id IS NOT NULL) AND (run_id <> ''::text));
+
+
+--
+-- Name: idx_session_embeddings_study_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_session_embeddings_study_code ON public.session_embeddings USING btree (study_code) WHERE ((study_code IS NOT NULL) AND (study_code <> ''::text));
 
 
 --

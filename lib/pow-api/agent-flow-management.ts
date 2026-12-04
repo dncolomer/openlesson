@@ -36,6 +36,7 @@ import {
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
 } from "@/lib/work-canvas/flow-canvas-capture";
+import { parseRequireStudyCode } from "@/lib/study-code";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import {
@@ -79,6 +80,7 @@ export type PresentedAgentProtocol = {
   owner_user_id: string | null;
   organization_id: string | null;
   protocol_setting_id: string | null;
+  require_study_code: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -171,6 +173,7 @@ export function presentAgentProtocol(flow: {
   canvasCapture?: unknown;
   openingCanvasScene?: unknown;
   protocolSettingId?: string | null;
+  requireStudyCode?: boolean;
   publicToken: string;
   ownerUserId?: string;
   organizationId?: string;
@@ -191,6 +194,7 @@ export function presentAgentProtocol(flow: {
     owner_user_id: flow.ownerUserId || null,
     organization_id: presentWorkspaceId(flow.organizationId),
     protocol_setting_id: parseProtocolSettingId(flow.protocolSettingId),
+    require_study_code: flow.requireStudyCode === true,
     created_at: flow.createdAt,
     updated_at: flow.updatedAt,
   };
@@ -401,6 +405,9 @@ export async function createAgentProtocol(
     protocolSettingId: parseProtocolSettingId(
       body.protocol_setting_id ?? body.protocolSettingId,
     ),
+    requireStudyCode: parseRequireStudyCode(
+      body.require_study_code ?? body.requireStudyCode,
+    ),
   };
   const accepted = acceptProtocolPublish(draft);
   if (!accepted.ok) throw new Error(publishReason(accepted.reason));
@@ -432,6 +439,7 @@ export async function createAgentProtocol(
     enforcedChannels: accepted.enforcedChannels,
     canvasCapture: accepted.canvasCapture,
     protocolSettingId,
+    requireStudyCode: accepted.requireStudyCode,
   });
   if (!created.ok || !created.flow) {
     throw new Error(created.ok ? "create_failed" : created.reason);
@@ -544,6 +552,10 @@ export async function updateAgentProtocol(
     enforcedChannels,
     canvasCapture,
     protocolSettingId,
+    requireStudyCode:
+      body.require_study_code === undefined && body.requireStudyCode === undefined
+        ? undefined
+        : parseRequireStudyCode(body.require_study_code ?? body.requireStudyCode),
   });
   if (!updated.ok || !updated.flow) {
     throw new Error(updated.ok ? "update_failed" : updated.reason);

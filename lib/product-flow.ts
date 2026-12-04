@@ -6,6 +6,7 @@
  */
 
 import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
+import { parseRequireStudyCode } from "@/lib/study-code";
 import { parseLearningModelSize } from "@/lib/learning-model";
 import { flowCountdownMinutes } from "@/lib/flow-countdown";
 import {
@@ -63,6 +64,7 @@ export type ProtocolDraft = {
   canvasCapture: FlowCanvasCapture;
   /** Null follows the organization default at run time. */
   protocolSettingId: string | null;
+  requireStudyCode: boolean;
 };
 
 /** @deprecated Use ProtocolDraft. */
@@ -268,6 +270,7 @@ export function emptyProtocolDraft(): ProtocolDraft {
     enforcedChannels: parseFlowEnforcedChannels(null),
     canvasCapture: { ...DEFAULT_FLOW_CANVAS_CAPTURE },
     protocolSettingId: null,
+    requireStudyCode: false,
   };
 }
 
@@ -373,6 +376,7 @@ export type AcceptedProtocolPublish =
       enforcedChannels: FlowEnforcedChannels;
       canvasCapture: FlowCanvasCapture;
       protocolSettingId: string | null;
+      requireStudyCode: boolean;
     }
   | { ok: false; reason: string };
 
@@ -445,6 +449,9 @@ export function acceptProtocolPublish(
     canvasCapture,
     protocolSettingId: parseProtocolSettingId(
       (draft as ProtocolDraft).protocolSettingId,
+    ),
+    requireStudyCode: parseRequireStudyCode(
+      (draft as ProtocolDraft).requireStudyCode,
     ),
   };
 }

@@ -46,6 +46,7 @@ import {
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
 } from "@/lib/work-canvas/flow-canvas-capture";
+import { parseRequireStudyCode } from "@/lib/study-code";
 
 export const VERIFICATION_WORKSPACE_LABEL = "Verification Workspace";
 
@@ -74,6 +75,8 @@ export type VerificationFlow = {
   canvasCapture: FlowCanvasCapture;
   /** Named protocol setting. Null uses the organization default at run time. */
   protocolSettingId?: string | null;
+  /** When true, the public start screen does not offer a free-text identity field. */
+  requireStudyCode: boolean;
   publicToken: string;
   createdAt: string;
   updatedAt: string;
@@ -232,7 +235,12 @@ export function verificationFlowPublicPath(token: string): string {
 }
 
 /** Query keys that pre-fill the public protocol identity. */
-export const PROTOCOL_LAUNCH_IDENTITY_KEYS = ["identity", "id", "candidate_id"] as const;
+export const PROTOCOL_LAUNCH_IDENTITY_KEYS = [
+  "identity",
+  "id",
+  "candidate_id",
+  "study_code",
+] as const;
 
 export function parseProtocolLaunchIdentity(
   source:
@@ -561,6 +569,7 @@ export type VerificationCommand =
       enforcedChannels?: unknown;
       canvasCapture?: unknown;
       protocolSettingId?: string | null;
+      requireStudyCode?: boolean;
       id?: string;
       publicToken?: string;
     }
@@ -582,12 +591,14 @@ export type VerificationCommand =
       enforcedChannels?: unknown;
       canvasCapture?: unknown;
       protocolSettingId?: string | null;
+      requireStudyCode?: boolean;
     }
   | { type: "remove"; ownerUserId?: string; flowId: string }
   | {
       type: "claim";
       flowId: string;
       identity: string;
+      studyCode?: string | null;
       runnerUserId?: string | null;
       flowLinkLabel?: string | null;
       flowLinkId?: string | null;
@@ -650,6 +661,7 @@ export function applyVerificationCommand(
       enforcedChannels: parseFlowEnforcedChannels(command.enforcedChannels),
       canvasCapture: parseFlowCanvasCapture(command.canvasCapture),
       protocolSettingId: parseProtocolSettingId(command.protocolSettingId),
+      requireStudyCode: parseRequireStudyCode(command.requireStudyCode),
       publicToken: token,
       createdAt: stamp,
       updatedAt: stamp,
@@ -710,6 +722,10 @@ export function applyVerificationCommand(
         command.protocolSettingId === undefined
           ? current.protocolSettingId ?? null
           : parseProtocolSettingId(command.protocolSettingId),
+      requireStudyCode:
+        command.requireStudyCode === undefined
+          ? Boolean(current.requireStudyCode)
+          : parseRequireStudyCode(command.requireStudyCode),
       updatedAt: nowIso(),
     };
     return {

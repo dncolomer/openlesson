@@ -16,6 +16,7 @@ import { addPublicFlowResult, getVerificationFlowByToken } from "@/lib/protocols
 import { getFlowLinkByToken } from "@/lib/protocols/flow-links";
 import { listProofOfWorkForRun } from "@/lib/regions/region-simulation-persist";
 import { policyScoreFromUnknown } from "@/lib/session-policy-score";
+import { normalizeStudyCode, withStudyCodeMetadata } from "@/lib/study-code";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,13 @@ export async function POST(
   const runId =
     typeof body.runId === "string" && body.runId.trim() ? body.runId.trim() : null;
   const storedPow = runId ? await listProofOfWorkForRun(runId) : [];
+  const studyCode = normalizeStudyCode(
+    body.study_code ?? body.studyCode ?? body.identity,
+  );
+  const stampedPow = storedPow.map((row) => ({
+    ...row,
+    metadata: withStudyCodeMetadata(row.metadata ?? {}, studyCode),
+  }));
   const raw = buildFlowEmbeddingRaw({
     flowKind: "verify",
     model: policy?.model ?? null,
@@ -46,7 +54,8 @@ export async function POST(
       source,
       prompt,
       sequence: policy?.sequence ?? null,
-      storedPow,
+      storedPow: stampedPow,
+      studyCode,
     }),
   });
   const stored = await persistCompletedFlowEmbedding({
@@ -55,6 +64,7 @@ export async function POST(
     flowId: flow.id,
     runId,
     identity: String(body.identity || ""),
+    studyCode,
     source,
     linkLabel: link?.label ?? null,
     raw,

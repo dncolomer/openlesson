@@ -90,6 +90,7 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(src).toContain("answersModelSeed: accepted.answersModelSeed");
     expect(src).toContain("enforcedChannels: accepted.enforcedChannels");
     expect(src).toContain("canvasCapture: accepted.canvasCapture");
+    expect(src).toContain("requireStudyCode: accepted.requireStudyCode");
     expect(src).toContain("resolveFlowArtifactsFromBody");
     expect(src).toContain("generateFlowUnsysSeedFromBody");
     expect(src).toContain("exact_problem_on_canvas");

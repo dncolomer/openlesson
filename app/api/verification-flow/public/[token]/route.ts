@@ -7,8 +7,10 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { claimPublicFlowBodySchema } from "@/lib/schemas/verify-session";
 import {
+  acceptParticipantIdentity,
   verificationQuestionStartingPrompt,
 } from "@/lib/protocols/verification-flow";
+import { normalizeStudyCode } from "@/lib/study-code";
 import {
   claimPublicIdentity,
   getVerificationFlowByToken,
@@ -38,6 +40,7 @@ export async function GET(
     canvasCapture: flow.canvasCapture,
     sidebarStyle,
     protocolSettingId: flow.protocolSettingId ?? null,
+    requireStudyCode: flow.requireStudyCode === true,
     questionCount: flow.questions.length,
     durationMinutes: flow.durationMinutes,
     actionCatalog: flow.actionCatalog,
@@ -54,7 +57,17 @@ export async function POST(
   if (!parsed.ok) return parsed.response;
   const body = parsed.data;
   try {
-  const claimed = await claimPublicIdentity(token, String(body.identity || ""));
+  const studyCode = normalizeStudyCode(
+    (body as { study_code?: unknown; studyCode?: unknown }).study_code ??
+      (body as { studyCode?: unknown }).studyCode,
+  );
+  const identityDecision = acceptParticipantIdentity(
+    String(body.identity || studyCode || ""),
+  );
+  if (!identityDecision.ok) return jsonError(400, identityDecision.reason);
+  const claimed = await claimPublicIdentity(token, identityDecision.identity, {
+    studyCode: studyCode || identityDecision.identity,
+  });
   if (!claimed.ok) {
     const status = claimed.reason === "not_found" ? 404 : 400;
     return jsonError(status, claimed.reason);
@@ -62,6 +75,7 @@ export async function POST(
   const question = claimed.choices.question;
   return NextResponse.json({
     identity: claimed.identity,
+    studyCode: claimed.studyCode || studyCode || identityDecision.identity,
     sessionId: claimed.sessionId ?? null,
     privateToken: claimed.privateToken ?? null,
     durationMinutes: claimed.flow.durationMinutes,
@@ -87,6 +101,7 @@ export async function POST(
       claimed.flow.protocolSettingId,
     ),
     protocolSettingId: claimed.flow.protocolSettingId ?? null,
+    requireStudyCode: claimed.flow.requireStudyCode === true,
   });
   } catch (error) {
     return jsonError(500, error instanceof Error ? error.message : "Could not start");

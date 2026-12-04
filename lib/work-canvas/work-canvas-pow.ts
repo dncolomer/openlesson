@@ -324,11 +324,14 @@ function drawActionForType(type: string): IleWorkCanvasPowAction | null {
 
 function eventOf(
   action: IleWorkCanvasPowAction,
-  elements: readonly Pick<IleWorkCanvasElement, "id" | "type">[],
+  elements: readonly Pick<IleWorkCanvasElement, "id" | "type" | "text" | "originalText">[],
   extra?: Record<string, unknown>,
 ): IleWorkCanvasPowEvent {
   const ids = elements.map((el) => el.id).filter(Boolean);
   const types = elements.map((el) => el.type).filter(Boolean);
+  const texts = elements
+    .map((el) => textOf(el as IleWorkCanvasElement).replace(/\s+/g, " ").trim())
+    .filter(Boolean);
   return {
     toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
     toolAction: action,
@@ -338,6 +341,7 @@ function eventOf(
       element_types: types,
       count: ids.length || Number(extra?.count) || 0,
       multi: ids.length > 1 || extra?.multi === true,
+      ...(texts.length ? { text: texts.join("\n"), texts } : {}),
       ...extra,
     },
   };
@@ -827,6 +831,12 @@ export function buildIleWorkCanvasActionUploadItem(
   const prompt = typeof metadata.prompt === "string" ? metadata.prompt : undefined;
   const commandId = typeof metadata.command_id === "string" ? metadata.command_id : undefined;
   const elementIds = Array.isArray(metadata.element_ids) ? metadata.element_ids : undefined;
+  const written =
+    typeof metadata.text === "string"
+      ? metadata.text
+      : typeof metadata.prompt === "string"
+        ? metadata.prompt
+        : undefined;
   return {
     kind: "tool",
     mimeType: "application/json",
@@ -837,6 +847,7 @@ export function buildIleWorkCanvasActionUploadItem(
       tool: ILE_WORK_CANVAS_POW_TOOL_NAME,
       action: toolAction,
       timestamp_ms: timestampMs,
+      ...(written !== undefined ? { payload: written, text: written } : {}),
       ...(prompt !== undefined ? { prompt } : {}),
       ...(commandId !== undefined ? { command_id: commandId } : {}),
       ...(elementIds !== undefined ? { element_ids: elementIds } : {}),

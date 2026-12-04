@@ -7,11 +7,13 @@
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { SignJWT, exportJWK, generateKeyPair } from "jose";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
@@ -228,10 +230,12 @@ async function main() {
     await assertStep("4. Open /v/[token] & claim identity (no credit ledger)", async () => {
       const pageRes = await fetch(`${BASE}/v/${publicToken}`);
       if (pageRes.status !== 200) throw new Error(`GET /v/${publicToken} -> ${pageRes.status}`);
+      const withStudyCode = await fetch(`${BASE}/v/${publicToken}?study_code=UNI-E2E-1`);
+      if (withStudyCode.status !== 200) throw new Error(`GET /v token?study_code -> ${withStudyCode.status}`);
       const claim = await jsonFetch(`${BASE}/api/verification-flow/public/${publicToken}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identity: "candidate-e2e@example.com" }),
+        body: JSON.stringify({ identity: "UNI-E2E-1", study_code: "UNI-E2E-1" }),
       });
       if (claim.status !== 200) throw new Error(`POST claim -> ${claim.status}: ${claim.text.slice(0, 300)}`);
       claimedSessionId = claim.json?.sessionId;
@@ -240,11 +244,14 @@ async function main() {
         throw new Error(`Claim failed: session=${claimedSessionId}`);
       }
       const sessions = await pool.query(
-        "SELECT id FROM public.sessions WHERE id = $1 AND kind = 'verify'",
+        "SELECT id, metadata FROM public.sessions WHERE id = $1 AND kind = 'verify'",
         [claimedSessionId],
       );
       if (!sessions.rows.length) throw new Error("Claim did not insert a verify session");
-      return `sessionId=${claimedSessionId.slice(0, 8)}`;
+      if (sessions.rows[0].metadata?.study_code !== "UNI-E2E-1") {
+        throw new Error(`Expected session metadata.study_code, got ${JSON.stringify(sessions.rows[0].metadata)}`);
+      }
+      return `sessionId=${claimedSessionId.slice(0, 8)} study_code=UNI-E2E-1`;
     });
 
     // 5. Branch-model & policy-infer
@@ -287,7 +294,7 @@ async function main() {
     await assertStep("6. Canvas/speech/idle PoW uploads persist 4 PG16 rows", async () => {
       const common = { sessionId: claimedSessionId, tapSessionId: claimedSessionId, privateToken: claimedPrivateToken };
       const reqs = [
-        [`${BASE}/api/verify/session/canvas`, { ...common, tool_name: "canvas", tool_action: "canvas_draw", payload: JSON.stringify({ elements: [{ id: "el-1", type: "text", text: "theta" }] }) }],
+        [`${BASE}/api/verify/session/canvas`, { ...common, tool_name: "canvas", tool_action: "draw_text", payload: JSON.stringify({ action: "draw_text", payload: "theta_{t+1} = theta_t - alpha grad L", text: "theta_{t+1} = theta_t - alpha grad L", element_ids: ["el-1"] }) }],
         [`${BASE}/api/verify/session/speech`, { ...common, event: "start", timestampMs: Date.now() - 2000 }],
         [`${BASE}/api/verify/session/speech`, { ...common, event: "stop", segmentDurationMs: 2000, transcriptSnapshot: "alpha < 2/L" }],
         [`${BASE}/api/verify/session/idle`, { ...common, idleDurationMs: 6500, lastActivityType: "speech" }],
@@ -296,15 +303,22 @@ async function main() {
         const r = await jsonFetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
         if (r.status !== 201 || r.json?.interruption !== null) throw new Error(`${u} -> ${r.status}`);
       }
-      const rows = await pool.query(`SELECT id FROM public.proof_of_work WHERE session_id = $1`, [claimedSessionId]);
+      const rows = await pool.query(
+        `SELECT id, tool_action, metadata FROM public.proof_of_work WHERE session_id = $1`,
+        [claimedSessionId],
+      );
       if (rows.rows.length !== 4) throw new Error(`Expected 4 PoW rows, got ${rows.rows.length}`);
-      return `4/4 PG16 rows persisted`;
+      if (!rows.rows.every((row) => row.metadata?.study_code === "UNI-E2E-1")) {
+        throw new Error("Expected study_code on every proof_of_work metadata row");
+      }
+      return `4/4 PG16 rows persisted study_code=UNI-E2E-1`;
     });
 
-    // 7. Embeddings persistence + idempotency
-    await assertStep("7. Public results (idempotent) + /api/session/embed -> remote /v1/embed", async () => {
+    // 7. Embeddings persistence + idempotency (same path as session timeout)
+    await assertStep("7. Public results / timeout path (idempotent) + hydrated written work", async () => {
       const payload = {
-        identity: "candidate-e2e@example.com",
+        identity: "UNI-E2E-1",
+        study_code: "UNI-E2E-1",
         runId: claimedSessionId,
         source: "runner",
         prompt: "0 < alpha < 2/L",
@@ -317,9 +331,170 @@ async function main() {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
       if (r1.status >= 300 || r2.status >= 300) throw new Error(`public results ${r1.status}/${r2.status}`);
-      const rows = await pool.query(`SELECT dim FROM public.session_embeddings WHERE run_id = $1`, [claimedSessionId]);
+      const written = (r1.json?.raw?.pow || []).some(
+        (row) => row?.payload === "theta_{t+1} = theta_t - alpha grad L" && row?.tool_action === "draw_text",
+      );
+      if (!written) {
+        throw new Error(
+          `Expected hydrated canvas text in embedding raw.pow, got ${JSON.stringify(r1.json?.raw?.pow || []).slice(0, 400)}`,
+        );
+      }
+      const rows = await pool.query(
+        `SELECT dim, study_code FROM public.session_embeddings WHERE run_id = $1`,
+        [claimedSessionId],
+      );
       if (rows.rows.length !== 1 || rows.rows[0].dim !== 96) throw new Error(`Expected 1 idempotent 96-d row`);
-      return `idempotent=1 row (dim=96)`;
+      if (rows.rows[0].study_code !== "UNI-E2E-1") {
+        throw new Error(`Expected session_embeddings.study_code=UNI-E2E-1, got ${rows.rows[0].study_code}`);
+      }
+      return `idempotent=1 row (dim=96) writtenWork=true study_code=UNI-E2E-1`;
+    });
+
+    await assertStep("7b. LTI 1.3 launch persists study_code, PoW, and embedding", async () => {
+      const { publicKey, privateKey } = await generateKeyPair("RS256", { extractable: true });
+      const publicJwk = await exportJWK(publicKey);
+      publicJwk.kid = "e2e-platform";
+      publicJwk.alg = "RS256";
+      const jwksServer = http.createServer((_req, res) => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ keys: [publicJwk] }));
+      });
+      await new Promise((resolve) => jwksServer.listen(0, "127.0.0.1", resolve));
+      const jwksPort = jwksServer.address().port;
+      try {
+        const platformId = crypto.randomUUID();
+        const issuer = `https://lms.e2e.example/${platformId.slice(0, 8)}`;
+        const clientId = "e2e-lti-client";
+        const nonce = `nonce-${crypto.randomUUID()}`;
+        const state = `state-${crypto.randomUUID()}`;
+        await pool.query(
+          `INSERT INTO public.lti_platforms
+            (id, organization_id, issuer, client_id, auth_login_url, auth_token_url, keyset_url, deployment_ids)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, ARRAY['dep-1']::text[])`,
+          [
+            platformId,
+            orgId,
+            issuer,
+            clientId,
+            `${issuer}/auth`,
+            `${issuer}/token`,
+            `http://127.0.0.1:${jwksPort}/jwks`,
+          ],
+        );
+        await pool.query(
+          `INSERT INTO public.lti_oidc_state (state, nonce, platform_id, iss, client_id, expires_at)
+           VALUES ($1, $2, $3, $4, $5, now() + interval '10 minutes')`,
+          [state, nonce, platformId, issuer, clientId],
+        );
+        const now = Math.floor(Date.now() / 1000);
+        const jwt = await new SignJWT({
+          "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiResourceLinkRequest",
+          "https://purl.imsglobal.org/spec/lti/claim/version": "1.3.0",
+          "https://purl.imsglobal.org/spec/lti/claim/deployment_id": "dep-1",
+          "https://purl.imsglobal.org/spec/lti/claim/target_link_uri": `${BASE}/lti/launch`,
+          "https://purl.imsglobal.org/spec/lti/claim/roles": [
+            "http://purl.imsglobal.org/vocab/lis/v2/membership#Learner",
+          ],
+          "https://purl.imsglobal.org/spec/lti/claim/resource_link": { id: "rl-e2e" },
+          "https://purl.imsglobal.org/spec/lti/claim/custom": {
+            flow_token: publicToken,
+            study_code: "UNI-LTI-E2E",
+          },
+          nonce,
+        })
+          .setProtectedHeader({ alg: "RS256", kid: "e2e-platform", typ: "JWT" })
+          .setIssuer(issuer)
+          .setAudience(clientId)
+          .setSubject("learner-e2e")
+          .setIssuedAt(now)
+          .setExpirationTime(now + 300)
+          .sign(privateKey);
+
+        const launch = await fetch(`${BASE}/lti/launch`, {
+          method: "POST",
+          redirect: "manual",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ id_token: jwt, state }).toString(),
+        });
+        if (![302, 303, 307].includes(launch.status)) {
+          const text = await launch.text();
+          throw new Error(`LTI launch -> ${launch.status} ${text.slice(0, 300)}`);
+        }
+        const location = launch.headers.get("location") || "";
+        if (!location.includes(`/v/${publicToken}`) || !location.includes("lti=1")) {
+          throw new Error(`Expected redirect to /v/{token}?lti=1, got ${location}`);
+        }
+        const setCookies = typeof launch.headers.getSetCookie === "function"
+          ? launch.headers.getSetCookie()
+          : [launch.headers.get("set-cookie")].filter(Boolean);
+        const cookie = setCookies
+          .map((line) => String(line).split(";")[0])
+          .find((part) => part.startsWith("us_lti_launch="));
+        if (!cookie) throw new Error("LTI launch did not set us_lti_launch");
+
+        const me = await jsonFetch(`${BASE}/api/lti/me`, { headers: { Cookie: cookie } });
+        if (me.status !== 200 || me.json?.studyCode !== "UNI-LTI-E2E") {
+          throw new Error(`/api/lti/me -> ${me.status} ${JSON.stringify(me.json)}`);
+        }
+
+        const claim = await jsonFetch(`${BASE}/api/verification-flow/public/${publicToken}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identity: me.json.identity, study_code: me.json.studyCode }),
+        });
+        const ltiSessionId = claim.json?.sessionId;
+        const ltiPrivate = claim.json?.privateToken;
+        if (claim.status !== 200 || !ltiSessionId || !ltiPrivate) {
+          throw new Error(`LTI claim -> ${claim.status} ${claim.text.slice(0, 200)}`);
+        }
+        const pow = await jsonFetch(`${BASE}/api/verify/session/canvas`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: ltiSessionId,
+            tapSessionId: ltiSessionId,
+            privateToken: ltiPrivate,
+            tool_name: "canvas",
+            tool_action: "draw_text",
+            payload: JSON.stringify({
+              action: "draw_text",
+              payload: "LTI written lemma",
+              text: "LTI written lemma",
+            }),
+          }),
+        });
+        if (pow.status !== 201) throw new Error(`LTI canvas PoW -> ${pow.status}`);
+        const timeoutResults = await jsonFetch(`${BASE}/api/verification-flow/public/${publicToken}/results`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            identity: "UNI-LTI-E2E",
+            study_code: "UNI-LTI-E2E",
+            runId: ltiSessionId,
+            source: "runner",
+            prompt: "timeout complete",
+          }),
+        });
+        if (timeoutResults.status >= 300) {
+          throw new Error(`LTI timeout results -> ${timeoutResults.status} ${timeoutResults.text.slice(0, 200)}`);
+        }
+        const written = (timeoutResults.json?.raw?.pow || []).some(
+          (row) => row?.payload === "LTI written lemma",
+        );
+        if (!written) {
+          throw new Error(`Expected LTI written work in embedding payload: ${JSON.stringify(timeoutResults.json?.raw?.pow || []).slice(0, 400)}`);
+        }
+        const rows = await pool.query(
+          `SELECT study_code FROM public.session_embeddings WHERE run_id = $1`,
+          [ltiSessionId],
+        );
+        if (rows.rows[0]?.study_code !== "UNI-LTI-E2E") {
+          throw new Error(`Expected LTI session_embeddings.study_code, got ${JSON.stringify(rows.rows)}`);
+        }
+        return `launch=302 study_code=UNI-LTI-E2E writtenWork=true timeoutEmbed=true`;
+      } finally {
+        await new Promise((resolve) => jwksServer.close(resolve));
+      }
     });
 
     // 8. Region simulation on the host: exploration + AI-use (cost cap, atomic lease)

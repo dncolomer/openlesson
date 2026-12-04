@@ -28,6 +28,8 @@ export const createProtocolBodySchema = z
     canvas_capture: z.unknown().optional(),
     protocolSettingId: z.string().nullable().optional(),
     protocol_setting_id: z.string().nullable().optional(),
+    requireStudyCode: z.boolean().optional(),
+    require_study_code: z.boolean().optional(),
   })
   .passthrough();
 

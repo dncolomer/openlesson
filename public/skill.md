@@ -69,7 +69,7 @@ Content-Type: application/json
 4. `create_protocol` with `challenge`. Choose one Author source: `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open` — a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw). Also `enforced_channels`, `answers_model_seed`, `duration_minutes`. Do not send `kind`.
 5. `prepare_protocol_board` — return the `/prepare/{token}` URL to the user
 6. `get_protocol`
-7. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`) to skip Identify yourself
+7. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
 8. `create_protocol_setting` with paintable parts or `preset`. Never send `prompt`. `preview_protocol_setting` returns a human URL
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed

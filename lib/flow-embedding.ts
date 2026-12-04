@@ -213,7 +213,12 @@ export function buildPublicVerificationEmbeddingPow(input: {
   prompt: string;
   sequence?: readonly string[] | null;
   storedPow?: readonly FlowPowRow[] | null;
+  studyCode?: string | null;
 }): FlowPowRow[] {
+  const studyMeta =
+    input.studyCode && String(input.studyCode).trim()
+      ? { study_code: String(input.studyCode).trim() }
+      : null;
   const stored = (input.storedPow ?? []).filter((row) => {
     const name = textOf(row.tool_name).toLowerCase();
     return name !== "session_policy" && name !== "runner" && name !== "skill";
@@ -229,6 +234,7 @@ export function buildPublicVerificationEmbeddingPow(input: {
       tool_name: input.source,
       timestamp_ms: 1,
       payload: input.prompt,
+      metadata: studyMeta,
     },
     ...stored,
     ...sequence.map((action, index) => ({
@@ -236,6 +242,7 @@ export function buildPublicVerificationEmbeddingPow(input: {
       tool_name: "session_policy",
       tool_action: action,
       timestamp_ms: lastStoredTs + index + 1,
+      metadata: studyMeta,
     })),
   ];
 }

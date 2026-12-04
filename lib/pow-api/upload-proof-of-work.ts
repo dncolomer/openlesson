@@ -52,12 +52,16 @@ async function resolveProofOfWorkSession(
 
   const { data: session } = await supabase
     .from("sessions")
-    .select("id")
+    .select("id, metadata")
     .eq("id", sessionId)
     .maybeSingle();
 
   if (session) {
-    return { session_id: sessionId, metadata };
+    const { studyCodeFromMetadata, withStudyCodeMetadata } = await import("@/lib/study-code");
+    return {
+      session_id: sessionId,
+      metadata: withStudyCodeMetadata(metadata, studyCodeFromMetadata(session.metadata)),
+    };
   }
 
   return {

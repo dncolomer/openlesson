@@ -238,6 +238,9 @@ describe("completion paths persist flow embeddings instead of snapshots", () => 
     expect(results).toContain("buildFlowEmbeddingRaw");
     expect(results).toContain("buildPublicVerificationEmbeddingPow");
     expect(results).toContain("listProofOfWorkForRun");
+    expect(read("lib/regions/region-simulation-persist.ts")).toContain(
+      "hydrateProofRowsForEmbedding",
+    );
     expect(results).toContain("persistCompletedFlowEmbedding");
     expect(results).toContain('flowKind: "verify"');
     expect(results).not.toContain("lwm_snapshot");

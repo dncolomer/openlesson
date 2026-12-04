@@ -118,6 +118,22 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     }
     expect(new Set(createdActions).size).toBe(drawTypes.length);
 
+    const written = classifyIleWorkCanvasSceneDiff(
+      empty,
+      scene([el("text", "note-1", { text: "epsilon > 0" })]),
+    );
+    expect(written[0].toolAction).toBe("draw_text");
+    expect(written[0].metadata.text).toBe("epsilon > 0");
+    const writtenUpload = buildIleWorkCanvasActionUploadItem("session-1", written[0], 40);
+    const writtenPayload = JSON.parse(writtenUpload!.payload) as {
+      payload?: string;
+      text?: string;
+      element_ids?: string[];
+    };
+    expect(writtenPayload.payload).toBe("epsilon > 0");
+    expect(writtenPayload.text).toBe("epsilon > 0");
+    expect(writtenPayload.element_ids).toEqual(["note-1"]);
+
     const rect = el("rectangle", "r1", { x: 10, y: 10 });
     const before = scene([rect]);
     const deleted = classifyIleWorkCanvasSceneDiff(before, scene([]));

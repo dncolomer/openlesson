@@ -237,7 +237,12 @@ describe("product flow owner_user_id", () => {
       }),
     ).toBe(true);
 
-    const seed = authorUnsysSeedForPersist(exampleAuthorUnsysModel("Limits"));
+    const seed = authorUnsysSeedForPersist({
+      model: exampleAuthorUnsysModel("Limits"),
+      embeddings_model_id: "um_limits",
+    });
+    expect(seed.embeddings_model_id).toBe("um_limits");
+    expect(parseFlowUnsysSeed(seed)?.embeddings_model_id).toBe("um_limits");
     const accepted = acceptProductFlowPublish({
       ...emptyProductFlowDraft(),
       name: "Limits practice",

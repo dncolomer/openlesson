@@ -1,12 +1,6 @@
 import { readExcalidrawSurface } from "../helpers/surface-source";
 import { describe, expect, it } from "vitest";
 import {
-  assembleSessionBranchDraft,
-  mapWithConcurrency,
-  planSessionBranchAvenueCalls,
-  planSessionBranchInquiryCalls,
-} from "@/lib/session-branch-model-generate";
-import {
   adoptSessionBranchGrowth,
   advanceSessionBranchModel,
   appendSessionBranchNotes,
@@ -372,40 +366,38 @@ describe("session branch model", () => {
     expect(SESSION_BRANCH_ACCEPT_COUNT).toBe(8);
   });
 
-  it("assembles a staged reply into one field", () => {
-    const draft = assembleSessionBranchDraft({
-      root: { premise: "A war can be wrong even when the cause is serious." },
-      regions: [{ title: "Just cause", question: "What injury has to be named?", territory: "The injury has to be named.", observation: "The cause is the first region." }],
-      avenues: [{ region: 1, title: "Civilian harm", question: "Who is harmed, and how?", territory: "Harm is one avenue.", observation: "Harm is still ahead." }],
-      inquiries: [{ region: 1, avenue: 1, title: "Who counts", question: "Who counts as a civilian here?", territory: "The count goes further.", observation: "The count is still ahead." }],
-    });
-    const model = normalizeSessionBranchModel(draft, "Just war");
+  it("assembles a nested region/avenue/inquiry draft into one field", () => {
+    const model = normalizeSessionBranchModel(
+      {
+        premise: "A war can be wrong even when the cause is serious.",
+        regions: [
+          {
+            title: "Just cause",
+            question: "What injury has to be named?",
+            territory: "The injury has to be named.",
+            observation: "The cause is the first region.",
+            avenues: [
+              {
+                title: "Civilian harm",
+                question: "Who is harmed, and how?",
+                territory: "Harm is one avenue.",
+                observation: "Harm is still ahead.",
+                inquiries: [
+                  {
+                    title: "Who counts",
+                    question: "Who counts as a civilian here?",
+                    territory: "The count goes further.",
+                    observation: "The count is still ahead.",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      "Just war",
+    );
     expect(model?.branches.map((branch) => branch.id)).toEqual(["root", "r1", "r1-a1", "r1-a1-q1"]);
     expect(sessionBranchById(model!, "r1-a1")?.status).toBe("latent");
-  });
-
-  it("splits avenue and inquiry generation so one reply stays small", () => {
-    const avenues = planSessionBranchAvenueCalls(6, 4);
-    expect(avenues).toHaveLength(6);
-    expect(Math.max(...avenues.map((call) => call.expected))).toBe(4);
-    const inquiries = planSessionBranchInquiryCalls(6, 4, 3, 2);
-    expect(inquiries).toHaveLength(12);
-    expect(Math.max(...inquiries.map((call) => call.expected))).toBe(6);
-    expect(inquiries.every((call) => call.avenueCount <= 2)).toBe(true);
-  });
-
-  it("runs field slices with a concurrency cap and keeps their order", async () => {
-    let inFlight = 0;
-    let maxInFlight = 0;
-    const results = await mapWithConcurrency([0, 1, 2, 3, 4, 5], 2, async (item) => {
-      inFlight += 1;
-      maxInFlight = Math.max(maxInFlight, inFlight);
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      inFlight -= 1;
-      return item;
-    });
-    expect(results).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(maxInFlight).toBeGreaterThan(1);
-    expect(maxInFlight).toBeLessThanOrEqual(2);
   });
 });

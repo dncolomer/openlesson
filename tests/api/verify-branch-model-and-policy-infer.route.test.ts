@@ -15,7 +15,6 @@ vi.mock("@/lib/protocols/verification-flow-repository", () => ({
 vi.mock("@/lib/session-branch-model-generate", () => ({
   generateSessionBranchOpening: mockGenerateOpening,
   continueSessionBranchModel: vi.fn(),
-  sessionBranchContinuationFromSeed: vi.fn(() => null),
 }));
 
 vi.mock("@/lib/session-policy-infer-xai", () => ({
@@ -49,6 +48,54 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
     expect(res.status).toBe(404);
   });
 
+  it("returns a hand-written professor seed without calling the host", async () => {
+    const seedModel = {
+      chapterTitle: "Limits",
+      rootId: "root",
+      focusId: "root",
+      step: 0,
+      boardNotes: [],
+      branches: [
+        {
+          id: "root",
+          parentId: null,
+          title: "Limits",
+          question: "What is a limit?",
+          territory: "limits",
+          observation: "Limits are open.",
+          depth: 0,
+          status: "open",
+          edges: [],
+        },
+      ],
+    };
+    mockGetFlowByToken.mockResolvedValue({
+      id: "vf-seeded",
+      topic: "Prove limit uniqueness",
+      artifacts: [],
+      exactProblemOnCanvas: true,
+      openingCanvasScene: null,
+      generateProblemOnOpen: false,
+      answersModelSeed: { model: seedModel },
+    });
+    const req = new NextRequest("http://localhost/api/verify/session/branch-model", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        verificationToken: "vtok-seeded",
+        chapterTitle: "Limits",
+        chapterBrief: "Prove limit uniqueness",
+      }),
+    });
+    const res = await branchModelPost(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.seeded).toBe(true);
+    expect(body.done).toBe(true);
+    expect(body.model.rootId).toBe("root");
+    expect(mockGenerateOpening).not.toHaveBeenCalled();
+  });
+
   it("prepares a verification branch model for a valid public verification token", async () => {
     mockGetFlowByToken.mockResolvedValue({
       id: "vf-1",
@@ -63,6 +110,8 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
       ok: true,
       model: { chapterTitle: "Limits", rootId: "root", focusId: "root", branches: [] },
       continuation: null,
+      done: true,
+      embeddingsModelId: "um_test",
     });
 
     const req = new NextRequest("http://localhost/api/verify/session/branch-model", {

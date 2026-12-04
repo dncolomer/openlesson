@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Local mock servers for zero-config development & CI E2E:
- *   :4101 — Mock remote embeddings + simulation host (POST /v1/embed, POST /simulate/jobs, GET /simulate/jobs/:id)
+ *   :4101 — Mock remote embeddings + simulation host (POST /v1/embed, POST /v1/uncertainty-models, POST /simulate/jobs, GET /simulate/jobs/:id)
  *   :4102 — Mock OpenRouter server (POST /chat/completions)
  *   :4103 — Mock OpenAI-compatible chat server (POST /v1/chat/completions)
  *   :54321 — Optional PG16-backed Supabase Auth + PostgREST shim (omitted when --mocks-only)
@@ -62,6 +62,42 @@ const embedServer = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${EMBED_PORT}`);
   if (url.pathname === "/_calls" && req.method === "GET") {
     return sendJson(res, 200, { count: embedCalls.length, calls: embedCalls });
+  }
+  if (url.pathname === "/v1/uncertainty-models" && req.method === "POST") {
+    const auth = String(req.headers.authorization || "");
+    if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
+      return sendJson(res, 401, { error: { message: "unauthorized" } });
+    }
+    const body = JSON.parse((await readBody(req)) || "{}");
+    const problem = String(body.problem || "").trim();
+    if (!problem) return sendJson(res, 400, { error: { message: "problem is required" } });
+    const model = simulateModel(problem);
+    const id = `um_mock${crypto.createHash("sha256").update(problem).digest("hex").slice(0, 12)}`;
+    return sendJson(res, 200, {
+      id,
+      input_hash: crypto.createHash("sha256").update(problem).digest("hex"),
+      depth: Number(body.depth) || 4,
+      cached: false,
+      spend_usd: 0,
+      created_at: Date.now(),
+      model,
+    });
+  }
+  const uncertaintyGet = /^\/v1\/uncertainty-models\/([^/]+)$/.exec(url.pathname);
+  if (uncertaintyGet && req.method === "GET") {
+    const auth = String(req.headers.authorization || "");
+    if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
+      return sendJson(res, 401, { error: { message: "unauthorized" } });
+    }
+    return sendJson(res, 200, {
+      id: decodeURIComponent(uncertaintyGet[1]),
+      input_hash: "mock",
+      depth: 4,
+      cached: true,
+      spend_usd: 0,
+      created_at: Date.now(),
+      model: simulateModel("cached"),
+    });
   }
   if (url.pathname === "/v1/embed" && req.method === "POST") {
     const auth = String(req.headers.authorization || "");

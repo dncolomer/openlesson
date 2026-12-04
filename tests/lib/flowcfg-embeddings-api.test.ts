@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FLOW_EMBEDDING_DIM, FLOW_EMBEDDING_MODEL_ID, FLOW_EMBEDDING_V1_MODEL_ID } from "@/lib/flow-embedding";
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import { persistCompletedFlowEmbedding, resetFlowEmbeddingStore } from "@/lib/flow-embedding-store";
-import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
+import {
+  getFlowcfgUncertaintyModel,
+  requestFlowcfgEmbeddings,
+  requestFlowcfgUncertaintyModel,
+} from "@/lib/flowcfg-embeddings-api";
 
 const FIXTURE_RAW = {
   flowKind: "verify" as const,
@@ -162,6 +166,47 @@ describe("flowcfg embeddings persist client", () => {
     await expect(requestFlowcfgEmbeddings(FIXTURE_RAW)).rejects.toThrow(
       /OpenAI envelope is not supported/,
     );
+  });
+});
+
+describe("flowcfg uncertainty-model client", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("POSTs /v1/uncertainty-models with Bearer auth and hydrates the tree", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const result = await requestFlowcfgUncertaintyModel({
+      problem: "Add 1/2 + 1/3. Give the sum as a simplified fraction.",
+      subject: "fractions",
+      depth: 4,
+    });
+    const call = fetchSpy.mock.calls.find(([input]) => String(input).includes("/v1/uncertainty-models"));
+    expect(call).toBeTruthy();
+    expect(String(call![0])).toBe("http://flowcfg-embeddings.test/v1/uncertainty-models");
+    const init = call![1] as RequestInit;
+    expect(init.method).toBe("POST");
+    expect(String((init.headers as Record<string, string>).Authorization)).toContain("Bearer sk-test-flowcfg");
+    const body = JSON.parse(String(init.body)) as { problem: string; subject: string; depth: number };
+    expect(body.problem).toContain("1/2 + 1/3");
+    expect(body.subject).toBe("fractions");
+    expect(body.depth).toBe(4);
+    expect(result.id).toMatch(/^um_/);
+    expect(result.model.rootId).toBe("root");
+    expect(result.model.branches.length).toBeGreaterThan(1);
+
+    const stored = await getFlowcfgUncertaintyModel(result.id);
+    expect(stored.id).toBe(result.id);
+    expect(stored.model.rootId).toBe("root");
+  });
+
+  it("rejects a host tree that cannot be hydrated", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({ id: "um_x", model: { branches: [] } }),
+    );
+    await expect(
+      requestFlowcfgUncertaintyModel({ problem: "Add 1/2 + 1/3" }),
+    ).rejects.toThrow(/invalid tree/i);
   });
 });
 

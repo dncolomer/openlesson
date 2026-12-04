@@ -1,7 +1,7 @@
 /**
  * Verification session start: prepares the session branch field for a protocol.
  * Uses the protocol's author seed (`verify_flows.answers_model_seed`) when
- * present; otherwise asks xAI to generate the opening field.
+ * present; otherwise asks the embeddings host for a tree.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
@@ -23,12 +23,12 @@ import {
 import {
   continueSessionBranchModel,
   generateSessionBranchOpening,
-  sessionBranchContinuationFromSeed,
   type SessionBranchContinuation,
 } from "@/lib/session-branch-model-generate";
 import { openingWorkFromArtifactProblem } from "@/lib/protocols/flow-problem-generate";
-import { sessionBranchParentsNeedingGrowth } from "@/lib/session-branch-model";
+import { serializeFlowUnsysSeed, flowUnsysSeedFromModel } from "@/lib/flow-unsys-seed";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { Json } from "@/lib/supabase/database.types";
 import { resolveTapSessionAccess } from "@/lib/verify-session/verify-session-auth";
 import {
   getVerificationFlowById,
@@ -192,13 +192,11 @@ export async function POST(request: NextRequest) {
         }
         const seeded = studentSessionModelFromAuthorSeed(flowSeed);
         if (seeded) {
-          const continuation = sessionBranchContinuationFromSeed(seeded);
-          const done = sessionBranchParentsNeedingGrowth(seeded).length === 0;
           const opening = await openingWorkPayload(plan, generateContext);
           return NextResponse.json({
             model: seeded,
-            continuation: done ? null : continuation,
-            done,
+            continuation: null,
+            done: true,
             seeded: true,
             ...opening,
           });
@@ -231,11 +229,27 @@ export async function POST(request: NextRequest) {
       ...generateContext,
     });
     if (!prepared.ok) return jsonError(502, prepared.error);
+    if (flowId) {
+      try {
+        const seed = flowUnsysSeedFromModel(prepared.model, prepared.embeddingsModelId);
+        if (seed) {
+          const supabase = createAdminClient();
+          await supabase
+            .from("verify_flows")
+            .update({ answers_model_seed: serializeFlowUnsysSeed(seed) as Json })
+            .eq("id", flowId)
+            .is("answers_model_seed", null);
+        }
+      } catch {
+        /* Cache write is best-effort; the session still receives the tree. */
+      }
+    }
     const opening = await openingWorkPayload(plan, generateContext);
     return NextResponse.json({
       model: prepared.model,
-      continuation: prepared.continuation,
-      done: false,
+      continuation: null,
+      done: true,
+      embeddingsModelId: prepared.embeddingsModelId ?? null,
       ...opening,
     });
   } catch (error) {

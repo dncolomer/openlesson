@@ -51,6 +51,8 @@ export type AuthorUnsysInspectFocus = {
 
 export type AuthorUnsysModelSeed = {
   model: SessionBranchModel;
+  /** Host id from POST /v1/uncertainty-models when this seed was generated. */
+  embeddings_model_id?: string | null;
 };
 
 export type StudentUnsysPrepare =
@@ -450,6 +452,25 @@ function pickLegacyCatalogModel(raw: unknown): unknown {
   return null;
 }
 
+function embeddingsModelIdOf(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const row = raw as Record<string, unknown>;
+  const nested =
+    row.seed && typeof row.seed === "object" && !Array.isArray(row.seed)
+      ? (row.seed as Record<string, unknown>)
+      : null;
+  const id = String(
+    row.embeddings_model_id ??
+      row.embeddingsModelId ??
+      row.uncertainty_model_id ??
+      nested?.embeddings_model_id ??
+      nested?.embeddingsModelId ??
+      "",
+  )
+    .trim();
+  return id || null;
+}
+
 export function normalizeAuthorUnsysModelSeed(raw: unknown): AuthorUnsysModelSeed | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const row = raw as {
@@ -468,9 +489,12 @@ export function normalizeAuthorUnsysModelSeed(raw: unknown): AuthorUnsysModelSee
     pickLegacyCatalogModel(nested?.models),
     row.models ? null : raw,
   ];
+  const embeddingsModelId = embeddingsModelIdOf(raw);
   for (const candidate of candidates) {
     const model = normalizeAuthorUnsysModel(candidate);
-    if (model) return { model };
+    if (model) {
+      return embeddingsModelId ? { model, embeddings_model_id: embeddingsModelId } : { model };
+    }
   }
   return null;
 }
@@ -478,9 +502,12 @@ export function normalizeAuthorUnsysModelSeed(raw: unknown): AuthorUnsysModelSee
 export function serializeAuthorUnsysModelSeed(
   seed: AuthorUnsysModelSeed,
 ): Record<string, unknown> {
-  return {
+  const serialized: Record<string, unknown> = {
     model: cloneAuthorUnsysModel(seed.model),
   };
+  const id = String(seed.embeddings_model_id || "").trim();
+  if (id) serialized.embeddings_model_id = id;
+  return serialized;
 }
 
 export function authorUnsysSeedForPersist(
@@ -488,7 +515,12 @@ export function authorUnsysSeedForPersist(
 ): AuthorUnsysModelSeed {
   if (input && typeof input === "object" && "model" in input && !Array.isArray(input)) {
     const seed = input as AuthorUnsysModelSeed;
-    if (seed.model) return { model: cloneAuthorUnsysModel(seed.model) };
+    if (seed.model) {
+      const id = String(seed.embeddings_model_id || "").trim();
+      return id
+        ? { model: cloneAuthorUnsysModel(seed.model), embeddings_model_id: id }
+        : { model: cloneAuthorUnsysModel(seed.model) };
+    }
   }
   const list = Array.isArray(input) ? input : [input as SessionBranchModel];
   const model = list.find((row) => row && Array.isArray(row.branches) && row.branches.length);

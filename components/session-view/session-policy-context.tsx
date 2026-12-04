@@ -50,7 +50,6 @@ import {
   type SessionPowLogInputEvent,
 } from "@/lib/session-pow-log";
 import { DEFAULT_POW_MODEL_ID, type PowModelId } from "@/lib/pow-models";
-import { SessionCommandBridgeProvider } from "@/components/session-view/session-command-bridge";
 import type { SessionMarkMode, SessionMarkState } from "@/lib/session-marks";
 
 const PublishContext = createContext<((state: SessionMarkState) => void) | null>(null);
@@ -288,7 +287,7 @@ export function SessionPolicyProvider({ children }: { children: ReactNode }) {
                                 setSuggestion={setSuggestion}
                               />
                               <DeveloperHudContext.Provider value={developerHud}>
-                              <SessionCommandBridgeProvider>{children}</SessionCommandBridgeProvider>
+                              {children}
                               </DeveloperHudContext.Provider>
                                 </FieldRevealContext.Provider>
                               </FieldRevealPublishContext.Provider>

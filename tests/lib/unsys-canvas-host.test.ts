@@ -12,7 +12,6 @@ import {
   IleWorkCanvasPowCollector,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { parseUnsysCanvasSwitch } from "@/lib/unsys-canvas/unsys-canvas-switch";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { unsysCanvasInitialScene } from "@/lib/unsys-canvas/unsys-canvas-opening-scene";
 import {
@@ -57,16 +56,12 @@ function kinds(events: IleWorkCanvasPowEvent[]): string[] {
   return unsysCanvasPowActionKinds(events);
 }
 
-describe("Unsys Canvas switch", () => {
-  it("is off unless the query flag is explicitly on", () => {
-    expect(parseUnsysCanvasSwitch(undefined)).toBe(false);
-    expect(parseUnsysCanvasSwitch("")).toBe(false);
-    expect(parseUnsysCanvasSwitch({ identity: "ada" })).toBe(false);
-    expect(parseUnsysCanvasSwitch("unsysCanvas=0")).toBe(false);
-    expect(parseUnsysCanvasSwitch("unsysCanvas=1")).toBe(true);
-    expect(parseUnsysCanvasSwitch("?unsys_canvas=true")).toBe(true);
-    expect(parseUnsysCanvasSwitch({ unsysCanvas: "yes" })).toBe(true);
-    expect(parseUnsysCanvasSwitch(new URLSearchParams("unsysCanvas=1"))).toBe(true);
+describe("Unsys Canvas is the only board", () => {
+  it("does not keep a query switch or the in-repo Excalidraw board", () => {
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/unsys-canvas-switch.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/use-unsys-canvas-switch.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/ExcalidrawCanvas.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "components/session-view/session-work-surface.tsx"))).toBe(false);
   });
 });
 
@@ -211,17 +206,16 @@ describe("Unsys Canvas PoW parity", () => {
 });
 
 describe("Unsys Canvas host wiring", () => {
-  it("mounts behind the switch on verify and authoring preview, and keeps the in-repo board", () => {
+  it("mounts UnsysCanvasHost on verify and authoring preview", () => {
     const phases = read("components/verify-session/verify-session-phases.tsx");
-    expect(phases).toContain("useUnsysCanvasSwitch");
     expect(phases).toContain("UnsysCanvasHost");
     expect(phases).toContain("onAsk={handleAskSelected}");
-    expect(phases).toContain("onAskSelected={handleAskSelected}");
     expect(phases).toContain("onCanvasPowActions={handleCanvasPowActions}");
-    expect(phases).toContain("<WorkCanvas");
+    expect(phases).not.toContain("<WorkCanvas");
+    expect(phases).not.toContain("useUnsysCanvasSwitch");
     const frame = read("components/verification-interface-frame.tsx");
     expect(frame).toContain("UnsysCanvasHost");
-    expect(frame).toContain("LiveExcalidrawCanvas");
+    expect(frame).not.toContain("LiveExcalidrawCanvas");
     const host = read("components/unsys-canvas/unsys-canvas-host.tsx");
     expect(host).toContain('from "unsys-canvas"');
     expect(host).toContain("unsys-canvas/styles.css");

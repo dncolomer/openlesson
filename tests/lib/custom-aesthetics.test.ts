@@ -619,8 +619,8 @@ describe("custom aesthetic surfaces", () => {
     expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
     expect(read("lib/organization/sidebar-style-generate.ts")).toContain("gridMode: keepGrid");
     expect(existsSync(join(ROOT, "lib/organization/apply-sidebar-style.ts"))).toBe(false);
-    expect(read("components/ExcalidrawCanvas.tsx")).toContain("sessionCanvasExcalidrawChrome");
-    expect(read("components/session-view/session-sidebar.tsx")).toContain("sessionSidebarStyleCssVars");
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain("sessionCanvasExcalidrawChrome");
+    expect(read("components/session-view/session-page-loading.tsx")).toContain("sessionSidebarStyleCssVars");
     const migration = read("supabase/archive/migrations-pre-20261128/20260923120000_organization_custom_aesthetics.sql");
     expect(migration).toContain("custom_aesthetic_urls");
     expect(migration).toContain("org-aesthetics");

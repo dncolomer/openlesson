@@ -1,7 +1,6 @@
 /**
- * Right-rail session chrome shared by TAP Learning, TAP, Calibrate, and
- * verification TAP. Learn mounts it from session chrome. Calibrate, Drill,
- * conversational TAP, and verification TAP mount it from SessionWorkSurface.
+ * Session rail layout tokens. Unsys Canvas mounts the live rail; these
+ * numbers still size topic/Data slots and the End session control.
  */
 
 export const SESSION_SIDEBAR_MODES = ["ile", "tap", "verification-tap", "calibrate"] as const;

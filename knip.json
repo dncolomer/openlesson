@@ -14,6 +14,7 @@
     "tests/**/*.{ts,tsx}"
   ],
   "ignoreDependencies": [
+    "@excalidraw/excalidraw",
     "tailwindcss",
     "@types/web-bluetooth",
     "@types/katex",

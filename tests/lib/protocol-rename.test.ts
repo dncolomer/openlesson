@@ -151,8 +151,8 @@ describe("knowledge verification protocols only", () => {
     expect(existsSync(join(ROOT, "app/insights/[id]/page.tsx"))).toBe(false);
     expect(existsSync(join(ROOT, "lib/insights.ts"))).toBe(false);
     expect(existsSync(join(ROOT, "lib/learn-turn-insights.ts"))).toBe(false);
-    const prompt = read("components/excalidraw-canvas/canvas-prompt-bar.tsx");
-    expect(prompt).not.toContain("IleCanvasCraftInsightForm");
+    const host = read("components/unsys-canvas/unsys-canvas-host.tsx");
+    expect(host).not.toContain("IleCanvasCraftInsightForm");
   });
 
   it("marketing sells Embeddable Knowledge Verification Protocols", () => {

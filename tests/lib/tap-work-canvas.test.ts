@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readExcalidrawSurface } from "../helpers/surface-source";
+import { readUnsysCanvasSurface } from "../helpers/surface-source";
 import ts from "typescript";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
@@ -61,7 +61,9 @@ function writeScratch(name: string, body: string) {
 }
 
 function read(rel: string) {
-  if (rel === "components/ExcalidrawCanvas.tsx") return readExcalidrawSurface();
+  if (rel === "components/ExcalidrawCanvas.tsx" || rel === "components/unsys-canvas/unsys-canvas-host.tsx") {
+    return readUnsysCanvasSurface();
+  }
   const path = join(ROOT, rel);
   expect(existsSync(path), `missing ${rel}`).toBe(true);
   return readFileSync(path, "utf8");
@@ -267,7 +269,7 @@ describe("TAP Work canvas apply / pull (shipped)", () => {
     expect(phases).toContain("laterMissing");
     expect(phases).toContain("applyFiles={canvasApplyFiles}");
     expect(phases).toContain("canvasSeedNonce");
-    expect(phases).toContain("tap-work-canvas:${phase}:${canvasSeedNonce}");
+    expect(phases).toContain("unsys-canvas:${phase}:${canvasSeedNonce}");
     const openingScratch =
       process.env.GROK_GOAL_SCRATCH ||
       join(tmpdir(), "openlesson-scratch", "grok-goal-8913821ad36e/implementer");
@@ -281,7 +283,7 @@ describe("TAP Work canvas apply / pull (shipped)", () => {
         `imageFile=${Boolean(liveSeed.applyFiles["file-verify-1"])}`,
         `liveSeed=${phases.includes("tapWorkCanvasOpeningLiveSeed")}`,
         `applyFiles=${phases.includes("applyFiles={canvasApplyFiles}")}`,
-        `remount=${phases.includes("tap-work-canvas:${phase}:${canvasSeedNonce}")}`,
+        `remount=${phases.includes("unsys-canvas:${phase}:${canvasSeedNonce}")}`,
         "",
       ].join("\n"),
       "utf8",
@@ -366,10 +368,9 @@ describe("TAP Work canvas live surface (shipped)", () => {
   it("conversational live left pane mounts Work canvas / Excalidraw, not the TAP map", () => {
     const live = readTapScoreSurface();
     const phases = read("components/verify-session/verify-session-phases.tsx");
-    expect(live).toContain("WorkCanvas");
+    expect(live).toContain("UnsysCanvasHost");
     expect(phases).toContain("data-tap-convo-work-canvas-pane");
-    expect(phases).toContain("onAskSelected");
-    expect(phases).toContain("onAskSelected={handleAskSelected}");
+    expect(phases).toContain("onAsk={handleAskSelected}");
     expect(phases).toContain("applyTapHeliosReplyToWorkCanvas");
     expect(phases).toContain("applyTapAssistantTurnsToWorkCanvas");
     expect(phases).toContain("tapWorkCanvasOpeningLiveSeed");
@@ -388,33 +389,22 @@ describe("TAP Work canvas live surface (shipped)", () => {
     expect(live).toContain("ThoughtMemoryPanel");
     expect(live).toContain("ImDoneAnsweringControl");
     expect(live).toContain("stashCurrentTranscription");
-    expect(live).toContain("<SessionWorkSurface");
+    expect(live).toContain("UnsysCanvasHost");
     expect(live).not.toContain("data-tap-convo-live-split");
     expect(live).not.toContain('data-tap-split="70-30"');
     expect(live).not.toContain("data-tap-transcript-container");
     expect(live).toContain("logTapTrace");
 
-    expect(phases).toContain("<WorkCanvas");
-    expect(phases).toContain('import { WorkCanvas } from "@/components/ExcalidrawCanvas"');
+    expect(phases).toContain("UnsysCanvasHost");
+    expect(phases).not.toContain('import { WorkCanvas } from "@/components/ExcalidrawCanvas"');
     expect(phases).toContain("buildTapWorkCanvasActionUploadItem");
     expect(phases).toContain("buildCanvasMermaidDocumentUploadItem");
-    const canvas = read("components/ExcalidrawCanvas.tsx");
+    const canvas = read("components/unsys-canvas/unsys-canvas-host.tsx");
     expect(canvas).toContain("heliosBusy");
-    expect(canvas).toContain("showHeliosThinking");
-    expect(canvas).toContain("data-ile-canvas-thinking");
-    expect(canvas).toContain("ileHeliosThinkingLine");
-    expect(canvas).toContain("flushPendingApply");
-    expect(canvas).toContain("pendingApplyRef");
-    expect(canvas).toContain("scheduleCenterOnOpen");
-    expect(canvas).toContain("scrollToContent");
-    expect(canvas).toContain("data-ile-canvas-prompt-bar");
-    expect(canvas).toContain("data-ile-command-dock");
-    expect(canvas).toContain("Math.max(promptBarWidth, ILE_CANVAS_PROMPT_BAR_FALLBACK_WIDTH)");
-    expect(canvas).not.toContain("inset-x-0 bottom-3 z-[58]");
-    expect(canvas).toContain("handleQuickAction");
+    expect(canvas).toContain("askBusy={heliosBusy}");
+    expect(canvas).toContain("onEvent={handleEvents}");
+    expect(canvas).toContain("UnsysCanvasPowAdapter");
     expect(canvas).not.toContain("data-ile-compress-work");
-    expect(canvas).toContain("applyIleWorkCanvasAskReply");
-    expect(canvas).toContain("ileWorkCanvasThinkingOverlayStyle");
 
     const propsType = phases.slice(
       phases.indexOf("export function TapScorePhases(props: {"),
@@ -438,7 +428,7 @@ describe("TAP Work canvas live surface (shipped)", () => {
     writeScratch(
       "tap-live-left-canvas.log",
       [
-        "left=ExcalidrawCanvas",
+        "left=UnsysCanvasHost",
         "pane=data-tap-convo-work-canvas-pane",
         "heliosBusy=TAP Learning thinking chip not Thinking... text",
         "no TapSessionMap",
@@ -533,10 +523,10 @@ describe("TAP Work canvas XAI origin + board ask (shipped)", () => {
     expect(ctx).toContain("compact:");
     expect(ctx).not.toContain(ILE_WORK_CANVAS_TURN_ORIGIN_INSTRUCTION);
 
-    const canvas = read("components/ExcalidrawCanvas.tsx");
-    expect(canvas).toContain("data-ile-canvas-prompt-bar");
+    const canvas = read("components/unsys-canvas/unsys-canvas-host.tsx");
+    expect(canvas).toContain("onAsk={handleAsk}");
     const phases = read("components/verify-session/verify-session-phases.tsx");
-    expect(phases).toContain("onAskSelected={handleAskSelected}");
+    expect(phases).toContain("onAsk={handleAskSelected}");
 
     const box = ileWorkCanvasThinkingOverlayStyle();
     expect(box.width).toBeGreaterThan(ILE_XAI_LOADING_BOX_WIDTH);
@@ -552,7 +542,7 @@ describe("TAP Work canvas XAI origin + board ask (shipped)", () => {
         `origin=${JSON.stringify(parsed.origin)}`,
         `placed=${reply?.x},${reply?.y}`,
         `contextAsksOrigin=${ctx.includes(ILE_WORK_CANVAS_TURN_ORIGIN_INSTRUCTION)}`,
-        `bar=${canvas.includes("data-ile-canvas-prompt-bar")}`,
+        `bar=${canvas.includes("onAsk={handleAsk}")}`,
         `overlay=${box.width}x${box.height}`,
       ].join("\n") + "\n",
     );
@@ -601,7 +591,7 @@ describe("TAP Work canvas workspace+block domain context (shipped)", () => {
     expect(flow).not.toContain("return { text: input.prompt, elements: null, origin: null, raw: input.prompt }");
     const phases = read("components/verify-session/verify-session-phases.tsx");
     expect(phases).toContain("workspace: { workspaceTitle }");
-    expect(phases).toContain("onAskSelected={handleAskSelected}");
+    expect(phases).toContain("onAsk={handleAskSelected}");
     expect(phases).toContain("heliosBusy={heliosBusy}");
     expect(phases).toContain("onSceneChange={handleSceneChange}");
     expect(phases).toContain("onCanvasPowActions={handleCanvasPowActions}");

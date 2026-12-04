@@ -7,9 +7,16 @@ export function readRepo(rel: string): string {
   return readFileSync(join(ROOT, rel), "utf8");
 }
 
-export function readExcalidrawSurface(): string {
-  const dir = join(ROOT, "components/excalidraw-canvas");
-  const parts = [readRepo("components/ExcalidrawCanvas.tsx")];
+/** Live board surface: Unsys Canvas host + PoW adapter + open-scene sanitizer. */
+export function readUnsysCanvasSurface(): string {
+  const parts = [
+    readRepo("components/unsys-canvas/unsys-canvas-host.tsx"),
+    readRepo("lib/unsys-canvas/unsys-canvas-pow-adapter.ts"),
+    readRepo("lib/unsys-canvas/unsys-canvas-host-commands.ts"),
+    readRepo("lib/unsys-canvas/unsys-canvas-opening-scene.ts"),
+    readRepo("lib/work-canvas/work-canvas-open-scene.ts"),
+  ];
+  const dir = join(ROOT, "lib/unsys-canvas");
   try {
     for (const name of readdirSync(dir).sort()) {
       if (name.endsWith(".ts") || name.endsWith(".tsx")) {
@@ -17,7 +24,7 @@ export function readExcalidrawSurface(): string {
       }
     }
   } catch {
-    // Directory is created as Excalidraw extracts land.
+    // Directory optional.
   }
   return parts.join("\n");
 }

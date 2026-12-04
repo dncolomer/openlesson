@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CanvasCommandRail, UnsysCanvas } from "unsys-canvas";
 import type {
   UnsysCanvasAskInput,
@@ -15,7 +15,10 @@ import {
   useSessionBranchSlot,
 } from "@/components/session-view/session-policy-context";
 import { unsysCanvasLearnOnlyHostCommands } from "@/lib/unsys-canvas/unsys-canvas-host-commands";
-import { UnsysCanvasPowAdapter } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
+import {
+  UnsysCanvasPowAdapter,
+  unsysCanvasHistoryFromKeyboardEvent,
+} from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
@@ -137,6 +140,7 @@ export function UnsysCanvasHost({
   const publishSessionProof = usePublishSessionProof();
   const branchSlot = useSessionBranchSlot();
   const adapterRef = useRef(new UnsysCanvasPowAdapter());
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<IleWorkCanvasScene>(initialScene ?? { elements: [], appState: {}, files: {} });
   const onCanvasPowActionsRef = useRef(onCanvasPowActions);
   onCanvasPowActionsRef.current = onCanvasPowActions;
@@ -172,6 +176,20 @@ export function UnsysCanvasHost({
   const handleEvents = useCallback((events: UnsysCanvasEvent[]) => {
     const pow = adapterRef.current.ingest(events, sceneRef.current);
     emitPow(pow);
+  }, [emitPow]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const host = hostRef.current;
+      if (host && event.target instanceof Node && !host.contains(event.target)) {
+        return;
+      }
+      const action = unsysCanvasHistoryFromKeyboardEvent(event);
+      if (!action) return;
+      emitPow(adapterRef.current.noteHistory(action, "keyboard"));
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [emitPow]);
 
   const handleAsk = useCallback(
@@ -222,7 +240,11 @@ export function UnsysCanvasHost({
   );
 
   return (
-    <div data-unsys-canvas-host="" className="relative h-full min-h-0 w-full overflow-hidden">
+    <div
+      ref={hostRef}
+      data-unsys-canvas-host=""
+      className="relative h-full min-h-0 w-full overflow-hidden"
+    >
       <UnsysCanvas
         boardId={boardId}
         className={className}

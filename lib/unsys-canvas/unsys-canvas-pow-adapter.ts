@@ -32,7 +32,12 @@ const DISCRETE_SKIP_SCENE = new Set<UnsysCanvasEvent["type"]>([
   "command:run",
   "prompt:submit",
   "dictate:text",
+  "undo",
+  "redo",
 ]);
+
+const HISTORY_SCENE_SUPPRESS_MS = 600;
+const HISTORY_DEDUPE_MS = 120;
 
 function asRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -225,14 +230,35 @@ export const UNSYS_CANVAS_POW_EVENT_GAPS = [
   "laser:gesture — old board fired the mapped command instead of a laser PoW row",
 ] as const;
 
+export function unsysCanvasHistoryFromKeyboardEvent(event: {
+  key?: string;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+}): "undo" | "redo" | null {
+  const key = String(event.key || "").toLowerCase();
+  const mod = Boolean(event.metaKey || event.ctrlKey);
+  if (!mod || event.altKey) return null;
+  if (key === "z") return event.shiftKey ? "redo" : "undo";
+  if (event.ctrlKey && !event.metaKey && !event.shiftKey && key === "y") return "redo";
+  return null;
+}
+
 export class UnsysCanvasPowAdapter {
   private readonly collector = new IleWorkCanvasPowCollector();
   private scene: IleWorkCanvasScene = emptyIleWorkCanvasScene();
+  private suppressSceneUntil = 0;
+  private lastHistoryAt = 0;
+  private lastHistoryAction: "undo" | "redo" | null = null;
 
   reset(scene?: IleWorkCanvasScene | null) {
     const next = snapshotIleWorkCanvasPowScene(scene ?? emptyIleWorkCanvasScene());
     this.scene = next;
     this.collector.reset(next);
+    this.suppressSceneUntil = 0;
+    this.lastHistoryAt = 0;
+    this.lastHistoryAction = null;
   }
 
   syncWithoutEmit(scene?: IleWorkCanvasScene | null) {
@@ -252,7 +278,11 @@ export class UnsysCanvasPowAdapter {
     }
 
     const sceneEvents = batch.filter((event) => SCENE_EVENT_TYPES.has(event.type));
-    const skipSceneClassify = batch.some((event) => DISCRETE_SKIP_SCENE.has(event.type));
+    const historyInBatch = batch.some((event) => event.type === "undo" || event.type === "redo");
+    if (historyInBatch) this.armHistorySceneSuppress();
+    const skipSceneClassify =
+      batch.some((event) => DISCRETE_SKIP_SCENE.has(event.type)) ||
+      Date.now() < this.suppressSceneUntil;
 
     let next = this.scene;
     if (liveScene) {
@@ -306,7 +336,7 @@ export class UnsysCanvasPowAdapter {
     }
     if (event.type === "undo" || event.type === "redo") {
       const via = String(payload.via || "keyboard") === "toolbar" ? "toolbar" : "keyboard";
-      return [buildIleWorkCanvasHistoryPowEvent(event.type, via)];
+      return this.emitHistory(event.type, via);
     }
     if (event.type === "laser:gesture") {
       const command = commandIdFromPayload(payload);
@@ -317,6 +347,32 @@ export class UnsysCanvasPowAdapter {
       });
     }
     return [];
+  }
+
+  /** Host capture-phase Ctrl/Cmd+Z (and Ctrl+Y) — same as the retired in-repo board. */
+  noteHistory(action: "undo" | "redo", via: "keyboard" | "toolbar" = "keyboard"): IleWorkCanvasPowEvent[] {
+    this.armHistorySceneSuppress();
+    return this.emitHistory(action, via);
+  }
+
+  private armHistorySceneSuppress() {
+    this.suppressSceneUntil = Date.now() + HISTORY_SCENE_SUPPRESS_MS;
+  }
+
+  private emitHistory(
+    action: "undo" | "redo",
+    via: "keyboard" | "toolbar",
+  ): IleWorkCanvasPowEvent[] {
+    const now = Date.now();
+    if (
+      this.lastHistoryAction === action &&
+      now - this.lastHistoryAt < HISTORY_DEDUPE_MS
+    ) {
+      return [];
+    }
+    this.lastHistoryAction = action;
+    this.lastHistoryAt = now;
+    return [buildIleWorkCanvasHistoryPowEvent(action, via)];
   }
 }
 

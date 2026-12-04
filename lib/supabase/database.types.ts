@@ -823,6 +823,7 @@ export type Database = {
           created_at: string;
           xai_collection_id: string | null;
           pow_model_version: string;
+          pow_catalog_version: string;
           verify_flow_id: string | null;
         };
         Insert: {
@@ -848,6 +849,7 @@ export type Database = {
           created_at?: string;
           xai_collection_id?: string | null;
           pow_model_version?: string;
+          pow_catalog_version?: string;
           verify_flow_id?: string | null;
         };
         Update: {
@@ -873,6 +875,7 @@ export type Database = {
           created_at?: string;
           xai_collection_id?: string | null;
           pow_model_version?: string;
+          pow_catalog_version?: string;
           verify_flow_id?: string | null;
         };
         Relationships: [];

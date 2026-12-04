@@ -5,7 +5,11 @@
  */
 
 import type { FlowPowRow } from "@/lib/flow-embedding";
+import { logger } from "@/lib/observability/logger";
+import { POW_CATALOG_VERSION, PowCatalogRejectedError } from "@/lib/pow-catalog";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
+
+export { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 
 export type SimulationJobStrategy = { id: string; name?: string; instructions?: string };
 
@@ -96,6 +100,14 @@ async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unkn
       payload && typeof payload.error?.message === "string"
         ? payload.error.message
         : `simulation host HTTP ${response.status}`;
+    if (response.status === 422) {
+      logger.error("Simulation host refused PoW catalog (HTTP 422)", {
+        status: 422,
+        pow_catalog_version: POW_CATALOG_VERSION,
+        message,
+      });
+      throw new PowCatalogRejectedError(message);
+    }
     throw new Error(message);
   }
   return payload as T;
@@ -106,6 +118,7 @@ export async function createSimulationJob(input: SimulationJobRequest): Promise<
     method: "POST",
     body: {
       idempotency_key: input.idempotencyKey,
+      pow_catalog_version: POW_CATALOG_VERSION,
       label: input.label,
       flows: input.flows.map((flow) => ({
         id: flow.id,

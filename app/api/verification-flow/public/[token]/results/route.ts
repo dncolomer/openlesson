@@ -11,7 +11,13 @@ import {
   buildPublicVerificationEmbeddingPow,
   FLOW_EMBEDDING_MODEL_ID,
 } from "@/lib/flow-embedding";
-import { persistCompletedFlowEmbedding } from "@/lib/flow-embedding-store";
+import { persistCompletedFlowEmbedding, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
+import { logger } from "@/lib/observability/logger";
+import {
+  isPowCatalogRejectedError,
+  POW_CATALOG_REJECTED_MESSAGE,
+  POW_CATALOG_VERSION,
+} from "@/lib/pow-catalog";
 import { addPublicFlowResult, getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { getFlowLinkByToken } from "@/lib/protocols/flow-links";
 import { listProofOfWorkForRun } from "@/lib/regions/region-simulation-persist";
@@ -58,20 +64,32 @@ export async function POST(
       studyCode,
     }),
   });
-  const stored = await persistCompletedFlowEmbedding({
-    ownerUserId: flow.ownerUserId,
-    flowKind: "verify",
-    flowId: flow.id,
-    runId,
-    identity: String(body.identity || ""),
-    studyCode,
-    source,
-    linkLabel: link?.label ?? null,
-    raw,
-    audioEnforced: flow.enforcedChannels.audio,
-  });
-  const { maybePostLtiUnsysGrades } = await import("@/lib/lti/maybe-post-grades");
-  await maybePostLtiUnsysGrades({ stored });
+  let stored: StoredFlowEmbedding | null = null;
+  try {
+    stored = await persistCompletedFlowEmbedding({
+      ownerUserId: flow.ownerUserId,
+      flowKind: "verify",
+      flowId: flow.id,
+      runId,
+      identity: String(body.identity || ""),
+      studyCode,
+      source,
+      linkLabel: link?.label ?? null,
+      raw,
+      audioEnforced: flow.enforcedChannels.audio,
+    });
+  } catch (error) {
+    if (!isPowCatalogRejectedError(error)) throw error;
+    logger.error("Embeddings host refused PoW catalog; keeping the session result", {
+      pow_catalog_version: POW_CATALOG_VERSION,
+      runId,
+      message: error.message,
+    });
+  }
+  if (stored) {
+    const { maybePostLtiUnsysGrades } = await import("@/lib/lti/maybe-post-grades");
+    await maybePostLtiUnsysGrades({ stored });
+  }
   const saved = await addPublicFlowResult({
     token,
     identity: String(body.identity || ""),
@@ -79,7 +97,7 @@ export async function POST(
     prompt,
     questionId: typeof body.questionId === "string" ? body.questionId : null,
     // Flow results are compared in the default Path model only.
-    embedding: stored.embedding_model_id === FLOW_EMBEDDING_MODEL_ID ? stored.vector : null,
+    embedding: stored && stored.embedding_model_id === FLOW_EMBEDDING_MODEL_ID ? stored.vector : null,
   });
   if (!saved.ok) {
     const status = saved.reason === "not_found" ? 404 : 400;
@@ -87,7 +105,13 @@ export async function POST(
   }
   return NextResponse.json({
     result: saved.result,
-    embedding_model_id: stored.embedding_model_id,
-    raw: stored.raw,
+    embedding_model_id: stored?.embedding_model_id ?? null,
+    raw: stored?.raw ?? raw,
+    ...(stored
+      ? {}
+      : {
+          embedding_skipped: true,
+          warning: POW_CATALOG_REJECTED_MESSAGE,
+        }),
   });
 }

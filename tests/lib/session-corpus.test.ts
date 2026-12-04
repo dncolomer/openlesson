@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 
 import { FLOW_EMBEDDING_DIM } from "@/lib/flow-embedding";
 import { encodeFlowEmbedding } from "@/lib/flow-embedding-encode";
@@ -88,6 +89,28 @@ describe("session corpus re-embed", () => {
     expect(rebuilt.vector).toHaveLength(FLOW_EMBEDDING_DIM);
     expect(rebuilt.vector).toEqual(original.vector);
     expect(rebuilt.vector_path_text).toEqual(original.vector_path_text);
+  });
+
+  it("re-embed POSTs pow_catalog_version with the Path request", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const model = fixtureModel();
+    await reembedSessionCorpus(
+      buildSessionCorpusRecord({
+        sessionId: "sess-catalog",
+        kind: "verify",
+        fieldModel: model,
+        result: {
+          kind: "verify",
+          projectedPolicy: { sequence: ["r1"], steps: 1, excess: 0, distance: 0 },
+        },
+        proofOfWork: [],
+      }),
+    );
+    const call = fetchSpy.mock.calls.find(([input]) => String(input).includes("/v1/embed"));
+    expect(call).toBeTruthy();
+    const body = JSON.parse(String((call![1] as RequestInit).body)) as { pow_catalog_version: string };
+    expect(body.pow_catalog_version).toBe(POW_CATALOG_VERSION);
+    fetchSpy.mockRestore();
   });
 
   it("changes the rebuilt vector when the walk changes", async () => {

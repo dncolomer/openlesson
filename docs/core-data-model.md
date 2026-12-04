@@ -83,7 +83,10 @@ Canonical TypeScript lives in `lib/core-data-model.ts` (`SESSION_KINDS` is
 
 Proof-of-work types stay `tool` | `screen` | `video` | `eeg`. Binaries live on
 xAI Files (`xai_file_id`). The database stores the pointer and the action
-metadata.
+metadata. `proof_of_work.pow_catalog_version` (default `pow-v1`) is the
+embeddings-host event catalog the row was collected under. Changing PoW event
+kinds or fields requires a new catalog version and a Path model that accepts
+it. Encode and simulation-job requests send `pow_catalog_version`.
 
 A finished run writes:
 

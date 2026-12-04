@@ -1,3 +1,4 @@
+import { POW_CATALOG_VERSION, type PowCatalogVersion } from "@/lib/pow-catalog";
 import type { AuthContext } from "./types";
 
 /** Current persisted Proof-of-Work model. Unknown versions are rejected on write. */
@@ -166,6 +167,7 @@ export interface WorkspaceProofOfWorkRow {
   session_id: string | null;
   proof_of_work_type: WorkspaceProofOfWorkType;
   pow_model_version: PowModelVersion;
+  pow_catalog_version: PowCatalogVersion;
   file_name: string;
   mime_type: string;
   file_size: number | null;
@@ -191,7 +193,7 @@ export function proofOfWorkQueryForAuth(auth: AuthContext) {
 }
 
 const PROOF_OF_WORK_SELECT =
-  "id, session_id, proof_of_work_type, pow_model_version, file_name, mime_type, file_size, xai_file_id, timestamp_ms, chunk_index, metadata, tool_name, tool_action, device_name, sample_count, created_at";
+  "id, session_id, proof_of_work_type, pow_model_version, pow_catalog_version, file_name, mime_type, file_size, xai_file_id, timestamp_ms, chunk_index, metadata, tool_name, tool_action, device_name, sample_count, created_at";
 
 export async function insertWorkspaceProofOfWorkRow(
   supabase: import("@supabase/supabase-js").SupabaseClient,
@@ -201,7 +203,7 @@ export async function insertWorkspaceProofOfWorkRow(
   if (!pow_model_version) {
     return { row: null, error: { message: `pow_model_version must be ${POW_MODEL_VERSION}` } };
   }
-  const stamped = { ...payload, pow_model_version };
+  const stamped = { ...payload, pow_model_version, pow_catalog_version: POW_CATALOG_VERSION };
 
   const { data, error } = await supabase
     .from("proof_of_work")

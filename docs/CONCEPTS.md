@@ -83,6 +83,8 @@ One row in `sessions`. Schema check is `kind = 'verify'` only. Identity, guest o
 
 Rows on `proof_of_work` (`tool` | `screen` | `video` | `eeg`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat, thought-trace. Optional Muse EEG.
 
+The event vocabulary sent to the embeddings host is versioned (`pow_catalog_version`, currently `pow-v1`). Changing PoW event kinds or fields means a new catalog version plus a Path model that accepts it. Requests include the tag; unknown versions or events that do not match the catalog are refused (HTTP 422).
+
 ### Path embedding
 
 Derived 96-dim vectors from the hosted embeddings service, one per Path model: `flowcfg-v2.1-learned-d96` (default, in `session_embedding_vectors`) and `flowcfg-v1-d96` (hand-coded, kept on the `session_embeddings` row). Vectors are only compared within one model. Region centroids follow the same split (`knowledge_regions` row + `knowledge_region_centroids`). Rebuildable. Unique per `(owner_user_id, run_id)`.

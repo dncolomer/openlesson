@@ -13,6 +13,7 @@ export type LtiLaunchSession = {
   clientId: string;
   sub: string;
   identity: string;
+  studyCode?: string;
   displayName: string;
   email: string;
   instructor: boolean;

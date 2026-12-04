@@ -44,6 +44,11 @@ import { parseFlowArtifacts, serializeFlowArtifacts } from "@/lib/protocols/flow
 import { parseFlowUnsysSeed, serializeFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
 import { writeFlowRowWithOptionalColumns } from "@/lib/protocols/flow-row-write";
+import {
+  normalizeStudyCode,
+  parseRequireStudyCode,
+  withStudyCodeMetadata,
+} from "@/lib/study-code";
 
 function inviteFlowSessionOwner(input: {
   flowOwnerUserId: string;
@@ -134,6 +139,7 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
     enforcedChannels: parseFlowEnforcedChannels(row.enforced_channels),
     canvasCapture: parseFlowCanvasCapture(row.canvas_capture),
     protocolSettingId: parseProtocolSettingId(row.protocol_setting_id),
+    requireStudyCode: parseRequireStudyCode(row.require_study_code),
     publicToken: String(row.public_token || ""),
     createdAt: String(row.created_at || ""),
     updatedAt: String(row.updated_at || ""),
@@ -230,6 +236,7 @@ async function persistCommand(
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       canvas_capture: serializeFlowCanvasCapture(value.flow.canvasCapture),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
+      require_study_code: Boolean(value.flow.requireStudyCode),
       public_token: value.flow.publicToken,
       created_at: value.flow.createdAt,
       updated_at: value.flow.updatedAt,
@@ -252,6 +259,7 @@ async function persistCommand(
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       canvas_capture: serializeFlowCanvasCapture(value.flow.canvasCapture),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
+      require_study_code: Boolean(value.flow.requireStudyCode),
       updated_at: value.flow.updatedAt,
     });
     if (error) throw new Error(error.message);
@@ -296,24 +304,27 @@ async function persistCommand(
           knowledgeRegionId: null,
           answers: [],
         },
-        metadata: withCanvasCaptureMetadata(
-          withEnforcedChannelsMetadata(
-            withFlowLinkMetadata(
-              {
-                ...(mapped?.exactProblemOnCanvas ? { exactProblemOnCanvas: true } : {}),
-                ...(mapped?.openingCanvasScene
-                  ? { openingCanvasScene: mapped.openingCanvasScene }
-                  : {}),
-                ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
-              },
-              {
-                id: command.flowLinkId,
-                label: command.flowLinkLabel,
-              },
+        metadata: withStudyCodeMetadata(
+          withCanvasCaptureMetadata(
+            withEnforcedChannelsMetadata(
+              withFlowLinkMetadata(
+                {
+                  ...(mapped?.exactProblemOnCanvas ? { exactProblemOnCanvas: true } : {}),
+                  ...(mapped?.openingCanvasScene
+                    ? { openingCanvasScene: mapped.openingCanvasScene }
+                    : {}),
+                  ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
+                },
+                {
+                  id: command.flowLinkId,
+                  label: command.flowLinkLabel,
+                },
+              ),
+              parseFlowEnforcedChannels(mapped?.enforcedChannels),
             ),
-            parseFlowEnforcedChannels(mapped?.enforcedChannels),
+            parseFlowCanvasCapture(mapped?.canvasCapture),
           ),
-          parseFlowCanvasCapture(mapped?.canvasCapture),
+          command.studyCode || command.identity,
         ) as unknown as Json,
       })
       .select("id")
@@ -465,6 +476,7 @@ async function writeVerificationFlow(
       "enforced_channels",
       "canvas_capture",
       "protocol_setting_id",
+      "require_study_code",
     ],
   );
 }
@@ -565,15 +577,17 @@ export async function getVerificationFlowByToken(token: string): Promise<Verific
 export async function claimPublicIdentity(
   token: string,
   identity: string,
-  opts?: { runnerUserId?: string | null },
+  opts?: { runnerUserId?: string | null; studyCode?: string | null },
 ) {
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return { ok: false as const, reason: "not_found" };
   const link = await getFlowLinkByToken(token);
+  const studyCode = normalizeStudyCode(opts?.studyCode) || normalizeStudyCode(identity);
   const claimed = await runVerificationCommand({
     type: "claim",
     flowId: flow.id,
     identity,
+    studyCode,
     runnerUserId: opts?.runnerUserId,
     flowLinkLabel: link?.label ?? null,
     flowLinkId: link?.id ?? null,
@@ -584,6 +598,7 @@ export async function claimPublicIdentity(
     ok: true as const,
     flow,
     identity: claimed.identity,
+    studyCode,
     choices,
     sessionId: claimed.sessionId ?? null,
     privateToken: claimed.privateToken ?? null,

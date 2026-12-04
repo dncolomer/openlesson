@@ -27,6 +27,7 @@ import {
 } from "@/lib/flow-embedding-space";
 import { normalizeFlowLinkLabel } from "@/lib/protocols/flow-links";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
+import { normalizeStudyCode } from "@/lib/study-code";
 
 const FLOW_EMBEDDING_GLOBAL = "__openlessonFlowEmbeddingStore";
 
@@ -37,6 +38,7 @@ export type StoredFlowEmbedding = {
   flow_id: string | null;
   run_id: string | null;
   identity: string | null;
+  study_code?: string | null;
   source: string | null;
   link_label?: string | null;
   /** Model of `vector`: the default Path model when this row has a vector for it. */
@@ -59,6 +61,7 @@ export type PersistFlowEmbeddingInput = {
   flowId?: string | null;
   runId?: string | null;
   identity?: string | null;
+  studyCode?: string | null;
   source?: string | null;
   linkLabel?: string | null;
   model?: SessionBranchModel | null;
@@ -235,6 +238,7 @@ function mapRow(row: Record<string, unknown>): StoredFlowEmbedding | null {
     flow_id: row.flow_id ? String(row.flow_id) : null,
     run_id: row.run_id ? String(row.run_id) : null,
     identity: row.identity ? String(row.identity) : null,
+    study_code: normalizeStudyCode(row.study_code) || null,
     source: row.source ? String(row.source) : null,
     link_label: normalizeFlowLinkLabel(row.link_label ?? row.linkLabel),
     embedding_model_id: rowModelId(row.embedding_model_id),
@@ -318,6 +322,7 @@ export async function persistCompletedFlowEmbedding(
     flow_id: text(input.flowId) || null,
     run_id: text(input.runId) || null,
     identity: text(input.identity) || null,
+    study_code: normalizeStudyCode(input.studyCode) || null,
     source: text(input.source) || null,
     link_label: normalizeFlowLinkLabel(input.linkLabel),
     embedding_model_id: encoded.model,
@@ -361,6 +366,7 @@ async function writeFlowEmbeddingRow(stored: StoredFlowEmbedding): Promise<Store
     flow_id: stored.flow_id,
     run_id: stored.run_id,
     identity: stored.identity,
+    study_code: stored.study_code || null,
     source: stored.source,
     link_label: stored.link_label,
     embedding_model_id: stored.embedding_model_id,
@@ -384,6 +390,7 @@ async function writeFlowEmbeddingRow(stored: StoredFlowEmbedding): Promise<Store
         flow_id: row.flow_id,
         run_id: row.run_id,
         identity: row.identity,
+        study_code: row.study_code,
         source: row.source,
         link_label: row.link_label,
         embedding_model_id: row.embedding_model_id,
@@ -430,6 +437,10 @@ async function writeFlowEmbeddingRow(stored: StoredFlowEmbedding): Promise<Store
     }
     if (message.includes("link_label") && "link_label" in retry) {
       delete retry.link_label;
+      dropped = true;
+    }
+    if (message.includes("study_code") && "study_code" in retry) {
+      delete retry.study_code;
       dropped = true;
     }
     if (dropped) {

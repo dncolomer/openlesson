@@ -113,6 +113,7 @@ describe("protocol launch URL identity", () => {
     expect(parseProtocolLaunchIdentity({ identity: " ada " })).toBe("ada");
     expect(parseProtocolLaunchIdentity({ id: "bob" })).toBe("bob");
     expect(parseProtocolLaunchIdentity({ candidate_id: "cara" })).toBe("cara");
+    expect(parseProtocolLaunchIdentity({ study_code: "UNI-1" })).toBe("UNI-1");
     expect(parseProtocolLaunchIdentity(new URLSearchParams("identity=dana"))).toBe("dana");
     expect(parseProtocolLaunchIdentity({ identity: "   " })).toBe("");
     expect(verificationFlowLaunchPath("tok", "")).toBe("/v/tok");

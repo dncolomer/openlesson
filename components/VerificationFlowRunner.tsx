@@ -28,7 +28,7 @@ import type { LtiColorScheme } from "@/lib/lti/theme";
 import { parseSessionSidebarStyle, type SessionSidebarStyle } from "@/lib/session-sidebar-style";
 import { SessionSidebarStyleOverride } from "@/lib/use-session-sidebar-style";
 
-type Phase = "identity" | "claiming" | "pick" | "empty";
+type Phase = "identity" | "claiming" | "pick" | "empty" | "need-code";
 
 export function VerificationFlowRunner({
   token,
@@ -44,6 +44,7 @@ export function VerificationFlowRunner({
   const [phase, setPhase] = useState<Phase>(prepopulatedIdentity ? "claiming" : "identity");
   const [identity, setIdentity] = useState("");
   const [claimedIdentity, setClaimedIdentity] = useState("");
+  const [claimedStudyCode, setClaimedStudyCode] = useState("");
   const [claimedSessionId, setClaimedSessionId] = useState<string | null>(null);
   const [claimedPrivateToken, setClaimedPrivateToken] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
@@ -68,7 +69,7 @@ export function VerificationFlowRunner({
       const response = await fetch(`/api/verification-flow/public/${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identity: nextIdentity }),
+        body: JSON.stringify({ identity: nextIdentity, study_code: nextIdentity }),
       });
       const payload = await response.json();
       if (!response.ok) {
@@ -76,6 +77,7 @@ export function VerificationFlowRunner({
         return;
       }
       setClaimedIdentity(String(payload.identity || nextIdentity.trim()));
+      setClaimedStudyCode(String(payload.studyCode || payload.identity || nextIdentity.trim()));
       setClaimedSessionId(
         typeof payload.sessionId === "string" && payload.sessionId.trim()
           ? payload.sessionId.trim()
@@ -133,7 +135,16 @@ export function VerificationFlowRunner({
       return;
     }
     void ltiIdentityForPublicToken(token).then((ltiIdentity) => {
-      if (ltiIdentity) void claimIdentity(ltiIdentity);
+      if (ltiIdentity) {
+        void claimIdentity(ltiIdentity);
+        return;
+      }
+      void fetch(`/api/verification-flow/public/${encodeURIComponent(token)}`)
+        .then((response) => response.json().catch(() => ({})))
+        .then((payload: { requireStudyCode?: unknown }) => {
+          if (payload.requireStudyCode === true) setPhase("need-code");
+        })
+        .catch(() => {});
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-claim once on prefilled identity
   }, [token, prepopulatedIdentity]);
@@ -157,6 +168,7 @@ export function VerificationFlowRunner({
         keepalive: true,
         body: JSON.stringify({
           identity: claimedIdentity,
+          study_code: claimedStudyCode || claimedIdentity,
           runId: claimedSessionId || undefined,
           source: "runner",
           prompt: input.prompt,
@@ -220,6 +232,20 @@ export function VerificationFlowRunner({
       </main>
     );
     return lti ? <LtiThemeShell theme={ltiTheme}>{empty}</LtiThemeShell> : empty;
+  }
+
+  if (phase === "need-code") {
+    const missing = (
+      <main className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"} data-verification-public-entry>
+        <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-6" data-verification-need-study-code>
+          <h1 className="font-serif text-2xl">Open this from your course link</h1>
+          <p className={lti ? "text-sm text-[var(--lti-muted)]" : "text-sm text-neutral-400"}>
+            This protocol is started with a study code from the university. It does not ask you to type a name.
+          </p>
+        </section>
+      </main>
+    );
+    return lti ? <LtiThemeShell theme={ltiTheme}>{missing}</LtiThemeShell> : missing;
   }
 
   if (prepopulatedIdentity || phase === "claiming") {

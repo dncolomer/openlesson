@@ -1050,6 +1050,7 @@ export type Database = {
           session_id: string | null;
           channel_vectors: Json;
           link_label: string | null;
+          study_code: string | null;
         };
         Insert: {
           id: string;
@@ -1067,6 +1068,7 @@ export type Database = {
           session_id?: string | null;
           channel_vectors?: Json;
           link_label?: string | null;
+          study_code?: string | null;
         };
         Update: {
           id?: string;
@@ -1084,6 +1086,7 @@ export type Database = {
           session_id?: string | null;
           channel_vectors?: Json;
           link_label?: string | null;
+          study_code?: string | null;
         };
         Relationships: [];
       };
@@ -1184,6 +1187,7 @@ export type Database = {
           canvas_capture: Json | null;
           organization_id: string | null;
           protocol_setting_id: string | null;
+          require_study_code: boolean;
         };
         Insert: {
           id?: string;
@@ -1206,6 +1210,7 @@ export type Database = {
           canvas_capture?: Json | null;
           organization_id?: string | null;
           protocol_setting_id?: string | null;
+          require_study_code?: boolean;
         };
         Update: {
           id?: string;
@@ -1228,6 +1233,7 @@ export type Database = {
           canvas_capture?: Json | null;
           organization_id?: string | null;
           protocol_setting_id?: string | null;
+          require_study_code?: boolean;
         };
         Relationships: [];
       };

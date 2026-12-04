@@ -45,6 +45,7 @@ export async function createLtiAuthoredProtocol(input: {
     enforcedChannels: accepted.enforcedChannels,
     canvasCapture: accepted.canvasCapture,
     protocolSettingId: accepted.protocolSettingId,
+    requireStudyCode: accepted.requireStudyCode,
   });
   if (!created.ok || !created.flow) {
     return { ok: false, reason: created.ok ? "create_failed" : created.reason };

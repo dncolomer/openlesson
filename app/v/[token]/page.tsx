@@ -10,9 +10,11 @@ interface PageProps {
 export default async function VerificationFlowPublicPage({ params, searchParams }: PageProps) {
   const { token } = await params;
   const query = await searchParams;
-  const prepopulatedIdentity = parseProtocolLaunchIdentity(query);
+  const fromQuery = parseProtocolLaunchIdentity(query);
   const lti = Array.isArray(query.lti) ? query.lti[0] === "1" : query.lti === "1";
   const session = lti ? await readLtiLaunchSession() : null;
+  const prepopulatedIdentity =
+    fromQuery || (session ? String(session.studyCode || session.identity || "").trim() : "");
   return (
     <VerificationFlowRunner
       token={token}

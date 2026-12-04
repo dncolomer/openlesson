@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
       clientId: launch.aud,
       sub: launch.sub,
       identity: launch.identity,
+      studyCode: launch.studyCode || undefined,
       displayName: launch.displayName,
       email: launch.email,
       instructor: launch.instructor,

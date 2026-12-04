@@ -8,7 +8,8 @@ export async function GET() {
   const session = await readLtiLaunchSession();
   if (!session) return jsonError(401, "No LTI launch");
   return NextResponse.json({
-    identity: session.identity,
+    identity: session.studyCode || session.identity,
+    studyCode: session.studyCode || null,
     displayName: session.displayName,
     instructor: session.instructor,
     flowToken: session.flowToken || null,

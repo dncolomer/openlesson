@@ -29,6 +29,7 @@ import {
   type LtiNrpsEndpoint,
 } from "@/lib/lti/claims";
 import { ltiDisplayName, ltiParticipantIdentity } from "@/lib/lti/identity";
+import { studyCodeFromLtiCustom } from "@/lib/study-code";
 import { oidcStateIsFresh, type LtiOidcState } from "@/lib/lti/oidc";
 import { ltiResourceTarget, type LtiResourceTarget } from "@/lib/lti/resource-link";
 import { resolveLtiLaunchTheme, type LtiColorScheme } from "@/lib/lti/theme";
@@ -42,6 +43,7 @@ export type LtiVerifiedLaunch = {
   messageType: LtiMessageType;
   targetLinkUri: string;
   identity: string;
+  studyCode: string;
   displayName: string;
   email: string;
   roles: string[];
@@ -111,6 +113,7 @@ export async function verifyLtiIdToken(
   if (!identity) return { ok: false, error: "sub is required" };
   const roles = stringArrayClaim(payload[LTI_ROLES_CLAIM]);
   const custom = parseCustomClaim(payload[LTI_CUSTOM_CLAIM]);
+  const studyCode = studyCodeFromLtiCustom(custom);
   const targetLinkUri = textClaim(payload[LTI_TARGET_LINK_URI_CLAIM]);
   const launchPresentation = payload[LTI_LAUNCH_PRESENTATION_CLAIM];
   return {
@@ -123,7 +126,8 @@ export async function verifyLtiIdToken(
       deploymentId,
       messageType,
       targetLinkUri,
-      identity,
+      identity: studyCode || identity,
+      studyCode,
       displayName: ltiDisplayName(payload as Record<string, unknown>),
       email: textClaim(payload.email),
       roles,

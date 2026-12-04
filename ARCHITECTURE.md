@@ -80,8 +80,8 @@ Generated TS types: `lib/supabase/database.types.ts` (wired into `lib/supabase/{
 - **Client-safe env:** `lib/env.public.ts` (`NEXT_PUBLIC_*` only).
 - **Server-only env:** `lib/env.ts` (`import "server-only"`) + `GET /api/health` (reports readiness without leaking secret values).
 - **Request proxy:** `proxy.ts` (Next.js 16 convention) refreshes Supabase auth cookies on public protocol routes.
-- **Blob storage:** Defaults to xAI Files (`BLOB_STORE=xai`); set `BLOB_STORE=fs` + `BLOB_STORE_DIR` for local or on-prem self-hosted deployments.
-- **LLM backend:** Defaults to xAI (`XAI_API_KEY`); set `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL` for any OpenAI-compatible on-prem/local server.
+- **Blob storage:** Hosted default is xAI Files (`BLOB_STORE` unset or `xai`). Switch with config only: `BLOB_STORE=fs` + `BLOB_STORE_DIR` for a local/on-prem disk, or `BLOB_STORE=openai-compatible` with `AI_BASE_URL` / `AI_API_KEY` for an OpenAI-compatible Files host (including a Files API in front of an EU S3-compatible bucket). Org backends can override the same settings per organization.
+- **LLM backend:** Defaults to xAI (`XAI_API_KEY`); set `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL` for any OpenAI-compatible on-prem/local server. Org backends can override provider URL, key, and model without a code change.
 - **Org secrets:** `ORG_SECRETS_ENCRYPTION_KEY` (AES-256-GCM). Cron drain: `CRON_SECRET`.
 
 ---

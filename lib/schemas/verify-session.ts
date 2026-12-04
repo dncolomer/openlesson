@@ -58,13 +58,25 @@ export const tracePowBodySchema = z
 
 export const claimPublicFlowBodySchema = z
   .object({
-    identity: z.string().trim().min(1, "identity is required").max(200),
+    identity: z.string().optional(),
+    study_code: z.string().optional(),
+    studyCode: z.string().optional(),
   })
-  .passthrough();
+  .passthrough()
+  .refine(
+    (v) =>
+      Boolean(
+        String(v.identity || v.study_code || v.studyCode || "")
+          .trim(),
+      ),
+    { message: "identity is required" },
+  );
 
 export const publicFlowResultsBodySchema = z
   .object({
     identity: z.string().optional(),
+    study_code: z.string().optional(),
+    studyCode: z.string().optional(),
     runId: z.string().optional(),
     source: z.enum(["runner", "skill"]).optional(),
     prompt: z.string().optional(),

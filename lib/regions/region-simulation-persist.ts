@@ -10,7 +10,7 @@ import { isUuid } from "@/lib/domain/types";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import { insertWorkspaceProofOfWorkRow } from "@/lib/pow-api/proof-of-work";
-import { flowPowFromWorkspaceRow } from "@/lib/regions/knowledge-region-view";
+import { hydrateProofRowsForEmbedding } from "@/lib/flow-embedding-pow-hydrate";
 import { REGION_SIMULATION_SOURCE } from "@/lib/regions/region-simulation";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { FlowKind } from "@/lib/flow-embedding";
@@ -46,7 +46,7 @@ export async function listProofOfWorkForRun(runId: string): Promise<FlowPowRow[]
   query = applyProofOfWorkRunIdFilter(query, id);
   const { data, error } = await query;
   if (error || !data) return [];
-  return data.map((row) => flowPowFromWorkspaceRow(row as Record<string, unknown>));
+  return hydrateProofRowsForEmbedding(data as Record<string, unknown>[]);
 }
 
 const supabaseConfigured = isSupabaseAdminConfigured;

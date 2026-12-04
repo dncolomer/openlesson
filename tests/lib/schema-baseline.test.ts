@@ -231,4 +231,33 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(baseline).not.toContain("openrouter_api_key_ciphertext");
     expect(baseline).not.toContain("openrouter_api_key_last_four");
   });
+
+  it("ships an additive upgrade for Path embeddings catalog tables (service-role only)", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261204120000_catalog_problem_dataset.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_problems");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_problem_versions");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_records");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_cluster_runs");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_clusters");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_assignments");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.catalog_labels");
+    expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
+    expect(sql).toContain("REVOKE ALL ON TABLE public.catalog_problems FROM anon, authenticated");
+    expect(sql).not.toContain("CREATE POLICY");
+    expect(sql).not.toMatch(/\b(DROP|TRUNCATE)\b/);
+    expect(sql).not.toMatch(/ALTER TABLE (ONLY )?public\.(session_embeddings|knowledge_regions)\b/);
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("CREATE TABLE IF NOT EXISTS public.catalog_problems");
+    expect(baseline).toContain("REVOKE ALL ON TABLE public.catalog_records FROM anon, authenticated");
+  });
 });

@@ -62,7 +62,7 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
 
 ---
 
-## 3. Database schema (25 public tables)
+## 3. Database schema (25 product tables + 7 catalog tables)
 
 Single clean-start baseline: `supabase/migrations/20261128120000_baseline.sql`  
 Forward upgrades for existing DBs: `supabase/upgrade/*.sql`  
@@ -70,6 +70,7 @@ Generated TS types: `lib/supabase/database.types.ts` (wired into `lib/supabase/{
 
 - **Auth & Orgs:** `profiles`, `organizations`, `organization_members`, `organization_invites`, `organization_guest_users`, `protocol_settings`
 - **Verification & Regions:** `verify_flows`, `flow_links`, `sessions`, `proof_of_work`, `embedding_models`, `session_embeddings`, `knowledge_regions`, `region_simulation_jobs`
+- **Path catalog (embeddings host, service-role only):** `catalog_problems`, `catalog_problem_versions`, `catalog_records`, `catalog_cluster_runs`, `catalog_clusters`, `catalog_assignments`, `catalog_labels`
 - **API & MCP OAuth:** `agent_api_keys`, `embeddings_api_keys`, `interface_tokens`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`, `mcp_oauth_tokens`
 - **LTI 1.3:** `lti_platforms`, `lti_tool_keys`, `lti_oidc_state`, `lti_launches`, `lti_context_regions`
 

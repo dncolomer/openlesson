@@ -1,7 +1,8 @@
 /**
- * Who may ask xAI to prepare a session field.
+ * Who may ask the embeddings host to prepare a session field.
  * Learn uses the owned session. Workspace Calibrate and Verification use the
  * TAP session. A public flow token is enough when there is no session row.
+ * A hand-written professor seed is used instead when one is stored.
  */
 
 export type SessionBranchPrepareInput = {

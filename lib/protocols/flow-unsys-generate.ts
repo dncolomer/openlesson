@@ -54,7 +54,7 @@ export async function runProductFlowUnsysGenerate(
   body: Record<string, unknown>,
   deps: AuthorUnsysGenerateDeps = {},
 ): Promise<
-  | { ok: true; model: SessionBranchModel }
+  | { ok: true; model: SessionBranchModel; embeddingsModelId?: string }
   | { ok: false; error: string }
 > {
   const parsed = productFlowUnsysGenerateInput(body);
@@ -82,7 +82,7 @@ export async function runProductFlowUnsysGenerate(
         )
       : await generateAuthorUnsysSessionField(input, deps);
   if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, model: result.model };
+  return { ok: true, model: result.model, embeddingsModelId: result.embeddingsModelId };
 }
 
 export async function generateFlowUnsysSeedFromBody(
@@ -100,5 +100,5 @@ export async function generateFlowUnsysSeedFromBody(
   if (!generate) return existing;
   const generated = await runProductFlowUnsysGenerate(body);
   if (!generated.ok) return existing;
-  return flowUnsysSeedFromModel(generated.model) ?? existing;
+  return flowUnsysSeedFromModel(generated.model, generated.embeddingsModelId) ?? existing;
 }

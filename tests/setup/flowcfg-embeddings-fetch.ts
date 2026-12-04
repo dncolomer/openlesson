@@ -1,8 +1,9 @@
 /**
  * Persist goes over HTTP. Tests intercept POST /v1/embed with a SHA-256
- * stand-in. This is not the production Path encoder. Path is hashed from
+ * stand-in and POST /v1/uncertainty-models with a scripted tree.
+ * This is not the production Path encoder. Path is hashed from
  * genModel + projectedPolicy only. Extra channels stay independent; the
- * OpenLesson client does not mix them.
+ * Uncertain Systems client does not mix them.
  */
 import { createHash } from "node:crypto";
 import {
@@ -63,6 +64,58 @@ function stubHostEmbedding(rawInput: unknown, model: string): {
   return { embedding: path, channel_vectors };
 }
 
+function scriptedUncertaintyModel(problem: string) {
+  const title = problem.trim() || "This chapter";
+  return {
+    chapterTitle: title,
+    rootId: "root",
+    focusId: "root",
+    step: 0,
+    boardNotes: [{ key: "root", text: `${title} is open.` }],
+    branches: [
+      {
+        id: "root",
+        parentId: null,
+        title,
+        question: `What still has to hold about ${title}?`,
+        territory: title,
+        observation: `${title} is open.`,
+        depth: 0,
+        status: "open",
+        edges: [{ toId: "c1", price: 12 }],
+      },
+      {
+        id: "c1",
+        parentId: "root",
+        title: "First region",
+        question: "What would you not trust yourself to answer in the first region?",
+        territory: "First region of the field.",
+        observation: "The first region is open on the board.",
+        depth: 1,
+        status: "open",
+        edges: [],
+      },
+    ],
+  };
+}
+
+const storedUncertaintyModels = new Map<string, ReturnType<typeof scriptedUncertaintyModel>>();
+
+function uncertaintyEnvelope(problem: string, cached = false) {
+  const model = scriptedUncertaintyModel(problem);
+  const id = `um_${createHash("sha256").update(problem).digest("hex").slice(0, 16)}`;
+  storedUncertaintyModels.set(id, model);
+  return {
+    id,
+    input_hash: createHash("sha256").update(problem).digest("hex"),
+    depth: 4,
+    cached,
+    spend_usd: cached ? 0 : 0.01,
+    created_at: Date.now(),
+    model,
+  };
+}
+
 globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   const url =
     typeof input === "string"
@@ -71,6 +124,42 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
         ? input.href
         : input.url;
   const embedUrl = `${origin}/v1/embed`;
+  const uncertaintyUrl = `${origin}/v1/uncertainty-models`;
+  const uncertaintyGet = url.match(new RegExp(`^${uncertaintyUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/([^/?]+)`));
+  if (url === uncertaintyUrl || url.startsWith(`${uncertaintyUrl}?`)) {
+    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    if (method !== "POST") {
+      return Response.json({ error: { message: "Only POST is supported.", code: "method_not_allowed" } }, { status: 405 });
+    }
+    const rawBody =
+      typeof init?.body === "string"
+        ? init.body
+        : input instanceof Request
+          ? await input.clone().text()
+          : "";
+    const parsed = JSON.parse(rawBody || "{}") as { problem?: string };
+    const problem = String(parsed.problem || "").trim();
+    if (!problem) {
+      return Response.json({ error: { message: "problem is required", code: "invalid_request" } }, { status: 400 });
+    }
+    return Response.json(uncertaintyEnvelope(problem, storedUncertaintyModels.size > 0 && false));
+  }
+  if (uncertaintyGet) {
+    const id = decodeURIComponent(uncertaintyGet[1] || "");
+    const model = storedUncertaintyModels.get(id);
+    if (!model) {
+      return Response.json({ error: { message: "Not found.", code: "not_found" } }, { status: 404 });
+    }
+    return Response.json({
+      id,
+      input_hash: createHash("sha256").update(model.chapterTitle).digest("hex"),
+      depth: 4,
+      cached: true,
+      spend_usd: 0,
+      created_at: Date.now(),
+      model,
+    });
+  }
   if (url !== embedUrl && !url.startsWith(`${embedUrl}?`)) {
     return originalFetch(input as RequestInfo, init);
   }

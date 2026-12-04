@@ -354,7 +354,9 @@ export async function generateAgentFlowUnsysSeed(
   if (!result.ok) throw new Error(result.error);
   return {
     model: result.model,
-    answers_model_seed: serializeFlowUnsysSeed(flowUnsysSeedFromModel(result.model)),
+    answers_model_seed: serializeFlowUnsysSeed(
+      flowUnsysSeedFromModel(result.model, result.embeddingsModelId),
+    ),
   };
 }
 

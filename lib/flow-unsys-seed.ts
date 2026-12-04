@@ -41,10 +41,13 @@ export function serializeFlowUnsysSeed(raw: unknown): Record<string, unknown> | 
 
 export function flowUnsysSeedFromModel(
   model: SessionBranchModel | null | undefined,
+  embeddingsModelId?: string | null,
 ): AuthorUnsysModelSeed | null {
   if (!model) return null;
   try {
-    return authorUnsysSeedForPersist(model);
+    const seed = authorUnsysSeedForPersist(model);
+    const id = String(embeddingsModelId || "").trim();
+    return id ? { ...seed, embeddings_model_id: id } : seed;
   } catch {
     return null;
   }

@@ -182,8 +182,9 @@ describe("session branch prepare", () => {
       }),
     ).not.toHaveProperty("catalogSize");
     expect(read("lib/session-branch-model-generate.ts")).not.toContain("catalogSize");
-    expect(read("lib/session-branch-model-generate.ts")).toContain("SESSION_BRANCH_CHILD_MIN");
-    expect(read("lib/session-branch-model-generate.ts")).toContain("SESSION_BRANCH_CHILD_MAX");
+    expect(read("lib/session-branch-model.ts")).toContain("SESSION_BRANCH_CHILD_MIN");
+    expect(read("lib/session-branch-model.ts")).toContain("SESSION_BRANCH_CHILD_MAX");
+    expect(read("lib/session-branch-model-generate.ts")).toContain("requestFlowcfgUncertaintyModel");
   });
 
   it("prepares the field for Verification and leaves conversational TAP alone", () => {

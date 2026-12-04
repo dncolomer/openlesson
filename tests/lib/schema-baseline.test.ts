@@ -259,5 +259,8 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     );
     expect(baseline).toContain("CREATE TABLE IF NOT EXISTS public.catalog_problems");
     expect(baseline).toContain("REVOKE ALL ON TABLE public.catalog_records FROM anon, authenticated");
+    expect(baseline).toContain("COMMENT ON TABLE public.catalog_problems IS");
+    expect(baseline).toContain("COMMENT ON TABLE public.catalog_records IS");
+    expect(baseline).toContain("COMMENT ON TABLE public.catalog_labels IS");
   });
 });

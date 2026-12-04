@@ -2875,6 +2875,13 @@ CREATE INDEX IF NOT EXISTS catalog_assignments_run_idx
 CREATE INDEX IF NOT EXISTS catalog_labels_kind_idx
   ON public.catalog_labels USING btree (kind, value);
 
+COMMENT ON TABLE public.catalog_problems IS
+  'Sold catalog problems (statement + SKU). Service-role only; Path embeddings host.';
+COMMENT ON TABLE public.catalog_records IS
+  'Pseudonymous catalog trajectories and embeddings. Not session_embeddings.';
+COMMENT ON TABLE public.catalog_labels IS
+  'Queryable labels on catalog records (persona, outcome, tags).';
+
 ALTER TABLE public.catalog_problems ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.catalog_problem_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.catalog_records ENABLE ROW LEVEL SECURITY;

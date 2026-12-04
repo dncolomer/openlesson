@@ -229,6 +229,10 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("publishRef.current(events)");
     expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle");
     expect(host).toContain("unsysCanvasLearnOnlyHostCommands");
+    expect(host).toContain("SessionPowLogOverlay");
+    expect(host).toContain("UnsysCanvasDataSlot");
+    expect(host).toContain("SESSION_DATA_CARD_REM");
+    expect(host).toContain('data-unsys-canvas-data-frame=""');
     expect(read("package.json")).toContain('"unsys-canvas": "^0.1.1"');
   });
 });

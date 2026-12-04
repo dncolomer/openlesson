@@ -9,6 +9,7 @@ import type {
   UnsysCanvasScene,
 } from "unsys-canvas";
 import "unsys-canvas/styles.css";
+import { SessionPowLogOverlay } from "@/components/session-view/session-pow-log-overlay";
 import {
   usePublishSessionProof,
   useSessionBranchSlot,
@@ -16,6 +17,7 @@ import {
 import { unsysCanvasLearnOnlyHostCommands } from "@/lib/unsys-canvas/unsys-canvas-host-commands";
 import { UnsysCanvasPowAdapter } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
+import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import type { SessionSidebarStyle } from "@/lib/session-sidebar-style";
 import type { IleWorkCanvasAskKind } from "@/lib/work-canvas/work-canvas-commands";
 import type {
@@ -28,6 +30,33 @@ import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 
 function asAppScene(scene: UnsysCanvasScene): IleWorkCanvasScene {
   return scene as unknown as IleWorkCanvasScene;
+}
+
+/**
+ * The Data card is `absolute inset-0`. The in-repo rail gives it a relative
+ * 9rem frame. The package footer slot does not, so without this wrap the
+ * standby overlay covers the whole host.
+ */
+function UnsysCanvasDataSlot({ children }: { children: ReactNode }) {
+  return (
+    <div data-unsys-canvas-data-slot="" className="shrink-0 bg-black">
+      <div className="flex items-center gap-2 border-b border-white/30 px-2 py-1">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+          Data
+        </p>
+      </div>
+      <div
+        data-unsys-canvas-data-frame=""
+        style={{
+          height: `${SESSION_DATA_CARD_REM}rem`,
+          minHeight: `${SESSION_DATA_CARD_REM}rem`,
+        }}
+        className="relative w-full min-w-0 overflow-hidden border border-white/25 bg-black"
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export function UnsysCanvasHost({
@@ -180,6 +209,9 @@ export function UnsysCanvasHost({
         style={packageStyle}
         slots={{
           ...slots,
+          footer: slots?.footer ? (
+            <UnsysCanvasDataSlot>{slots.footer}</UnsysCanvasDataSlot>
+          ) : slots?.footer,
           commands:
             slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
@@ -206,6 +238,7 @@ export function UnsysCanvasHost({
         replaceScene={replaceScene as UnsysCanvasScene | null}
         replaceSceneNonce={replaceSceneNonce}
       />
+      <SessionPowLogOverlay />
     </div>
   );
 }

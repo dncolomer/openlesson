@@ -16,7 +16,6 @@ import {
 } from "@/lib/flow-embedding";
 import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
 import { parseFlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
-import { logger } from "@/lib/observability/logger";
 import {
   POW_CATALOG_VERSION,
   PowCatalogRejectedError,
@@ -119,11 +118,9 @@ export async function requestFlowcfgEmbeddings(
   if (!response.ok) {
     const message = hostErrorMessage(payload, response.status, "flowcfg embeddings");
     if (response.status === 422) {
-      logger.error("Embeddings host refused PoW catalog (HTTP 422)", {
-        status: 422,
-        pow_catalog_version: POW_CATALOG_VERSION,
-        message,
-      });
+      console.error(
+        `[flowcfg-embeddings] PoW catalog refused (HTTP 422) catalog=${POW_CATALOG_VERSION}: ${message}`,
+      );
       throw new PowCatalogRejectedError(message);
     }
     throw new Error(message);

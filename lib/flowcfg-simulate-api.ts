@@ -5,7 +5,6 @@
  */
 
 import type { FlowPowRow } from "@/lib/flow-embedding";
-import { logger } from "@/lib/observability/logger";
 import { POW_CATALOG_VERSION, PowCatalogRejectedError } from "@/lib/pow-catalog";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 
@@ -101,11 +100,9 @@ async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unkn
         ? payload.error.message
         : `simulation host HTTP ${response.status}`;
     if (response.status === 422) {
-      logger.error("Simulation host refused PoW catalog (HTTP 422)", {
-        status: 422,
-        pow_catalog_version: POW_CATALOG_VERSION,
-        message,
-      });
+      console.error(
+        `[flowcfg-simulate] PoW catalog refused (HTTP 422) catalog=${POW_CATALOG_VERSION}: ${message}`,
+      );
       throw new PowCatalogRejectedError(message);
     }
     throw new Error(message);

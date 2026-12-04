@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   ssr: {
-    noExternal: ["@excalidraw/excalidraw"],
+    noExternal: ["@excalidraw/excalidraw", "unsys-canvas"],
   },
   resolve: {
     alias: {

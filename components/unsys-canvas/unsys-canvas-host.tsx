@@ -1,0 +1,211 @@
+"use client";
+
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { CanvasCommandRail, UnsysCanvas } from "unsys-canvas";
+import type {
+  UnsysCanvasAskInput,
+  UnsysCanvasEvent,
+  UnsysCanvasHostCommand,
+  UnsysCanvasScene,
+} from "unsys-canvas";
+import "unsys-canvas/styles.css";
+import {
+  usePublishSessionProof,
+  useSessionBranchSlot,
+} from "@/components/session-view/session-policy-context";
+import { unsysCanvasLearnOnlyHostCommands } from "@/lib/unsys-canvas/unsys-canvas-host-commands";
+import { UnsysCanvasPowAdapter } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
+import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
+import type { SessionSidebarStyle } from "@/lib/session-sidebar-style";
+import type { IleWorkCanvasAskKind } from "@/lib/work-canvas/work-canvas-commands";
+import type {
+  IleWorkCanvasElement,
+  IleWorkCanvasFiles,
+  IleWorkCanvasScene,
+  IleWorkCanvasSkeleton,
+} from "@/lib/work-canvas/work-canvas";
+import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
+
+function asAppScene(scene: UnsysCanvasScene): IleWorkCanvasScene {
+  return scene as unknown as IleWorkCanvasScene;
+}
+
+export function UnsysCanvasHost({
+  boardId,
+  initialScene,
+  onSceneChange,
+  onAsk,
+  onCanvasPowActions,
+  sidebarStyle = null,
+  slots,
+  commands,
+  applyElements = null,
+  applyElementsNonce = null,
+  applyFiles = null,
+  applyRemoveElementIds = null,
+  heliosBusy = false,
+  onLearnerWaitChange,
+  dictateTranscript,
+  getLiveTranscript,
+  onDictateActive,
+  viewModeEnabled = false,
+  liveCanvasChrome = false,
+  inertCommands = false,
+  className,
+}: {
+  boardId: string;
+  initialScene?: IleWorkCanvasScene | null;
+  onSceneChange: (scene: IleWorkCanvasScene) => void;
+  onAsk: (input: {
+    prompt: string;
+    selectedElements: IleWorkCanvasElement[];
+    scene: IleWorkCanvasScene;
+    kind?: IleWorkCanvasAskKind;
+  }) => Promise<{
+    text: string;
+    elements?: IleWorkCanvasSkeleton[] | null;
+    origin?: { x?: number; y?: number } | null;
+    raw?: string | null;
+  }>;
+  onCanvasPowActions?: (events: IleWorkCanvasPowEvent[]) => void;
+  sidebarStyle?: SessionSidebarStyle | null;
+  slots?: {
+    topic?: ReactNode;
+    commands?: ReactNode;
+    footer?: ReactNode;
+    actions?: ReactNode;
+  };
+  commands?: readonly UnsysCanvasHostCommand[];
+  applyElements?: readonly unknown[] | null;
+  applyElementsNonce?: string | number | null;
+  applyFiles?: IleWorkCanvasFiles | null;
+  applyRemoveElementIds?: readonly string[] | null;
+  heliosBusy?: boolean;
+  onLearnerWaitChange?: (wait: { canvasLoading: boolean; waitingForXaiReply: boolean }) => void;
+  dictateTranscript?: string;
+  getLiveTranscript?: () => string;
+  onDictateActive?: (active: boolean) => void;
+  viewModeEnabled?: boolean;
+  liveCanvasChrome?: boolean;
+  inertCommands?: boolean;
+  className?: string;
+}) {
+  const publishSessionProof = usePublishSessionProof();
+  const branchSlot = useSessionBranchSlot();
+  const adapterRef = useRef(new UnsysCanvasPowAdapter());
+  const sceneRef = useRef<IleWorkCanvasScene>(initialScene ?? { elements: [], appState: {}, files: {} });
+  const onCanvasPowActionsRef = useRef(onCanvasPowActions);
+  onCanvasPowActionsRef.current = onCanvasPowActions;
+  const publishRef = useRef(publishSessionProof);
+  publishRef.current = publishSessionProof;
+  const [replaceScene, setReplaceScene] = useState<IleWorkCanvasScene | null>(null);
+  const [replaceSceneNonce, setReplaceSceneNonce] = useState(0);
+  const boardIdRef = useRef(boardId);
+  if (boardIdRef.current !== boardId) {
+    boardIdRef.current = boardId;
+    adapterRef.current.reset(initialScene);
+    sceneRef.current = initialScene ?? { elements: [], appState: {}, files: {} };
+  }
+
+  const modelRef = useRef(branchSlot);
+  modelRef.current = branchSlot;
+
+  const emitPow = useCallback((events: IleWorkCanvasPowEvent[]) => {
+    if (!events.length) return;
+    onCanvasPowActionsRef.current?.(events);
+    publishRef.current(events);
+  }, []);
+
+  const handleSceneChange = useCallback(
+    (scene: UnsysCanvasScene) => {
+      const next = asAppScene(scene);
+      sceneRef.current = next;
+      onSceneChange(next);
+    },
+    [onSceneChange],
+  );
+
+  const handleEvents = useCallback((events: UnsysCanvasEvent[]) => {
+    const pow = adapterRef.current.ingest(events, sceneRef.current);
+    emitPow(pow);
+  }, [emitPow]);
+
+  const handleAsk = useCallback(
+    async (input: UnsysCanvasAskInput) => {
+      return onAsk({
+        prompt: input.prompt,
+        selectedElements: input.selectedElements as IleWorkCanvasElement[],
+        scene: asAppScene(input.scene),
+        kind: input.kind as IleWorkCanvasAskKind | undefined,
+      });
+    },
+    [onAsk],
+  );
+
+  const applyHostScene = useCallback((scene: IleWorkCanvasScene) => {
+    adapterRef.current.syncWithoutEmit(scene);
+    sceneRef.current = scene;
+    setReplaceScene(scene);
+    setReplaceSceneNonce((n) => n + 1);
+    onSceneChange(scene);
+  }, [onSceneChange]);
+
+  const learnOnlyCommands = useMemo(
+    () =>
+      unsysCanvasLearnOnlyHostCommands({
+        model: () =>
+          modelRef.current?.status === "ready" ? modelRef.current.model : null,
+        applyScene: applyHostScene,
+      }),
+    [applyHostScene],
+  );
+
+  const mergedCommands = useMemo(() => {
+    const extra = commands ?? [];
+    const seen = new Set(extra.map((command) => command.id));
+    return [...extra, ...learnOnlyCommands.filter((command) => !seen.has(command.id))];
+  }, [commands, learnOnlyCommands]);
+
+  const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
+
+  return (
+    <div data-unsys-canvas-host="" className="relative h-full min-h-0 w-full overflow-hidden">
+      <UnsysCanvas
+        boardId={boardId}
+        className={className}
+        initialScene={initialScene as UnsysCanvasScene | null | undefined}
+        onSceneChange={handleSceneChange}
+        onEvent={handleEvents}
+        onAsk={handleAsk}
+        style={packageStyle}
+        slots={{
+          ...slots,
+          commands:
+            slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
+        }}
+        commands={mergedCommands}
+        applyElements={applyElements}
+        applyElementsNonce={applyElementsNonce}
+        applyFiles={applyFiles}
+        applyRemoveElementIds={applyRemoveElementIds}
+        askBusy={heliosBusy}
+        onLearnerWaitChange={
+          onLearnerWaitChange
+            ? (wait) =>
+                onLearnerWaitChange({
+                  canvasLoading: wait.canvasLoading,
+                  waitingForXaiReply: wait.waitingForAskReply,
+                })
+            : undefined
+        }
+        dictateTranscript={dictateTranscript}
+        getLiveTranscript={getLiveTranscript}
+        onDictateActive={onDictateActive}
+        viewModeEnabled={viewModeEnabled}
+        liveCanvasChrome={liveCanvasChrome}
+        replaceScene={replaceScene as UnsysCanvasScene | null}
+        replaceSceneNonce={replaceSceneNonce}
+      />
+    </div>
+  );
+}

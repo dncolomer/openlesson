@@ -62,6 +62,7 @@
     "remark-math": "^6.0.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.4.0",
+    "unsys-canvas": "https://github.com/dncolomer/unsys-canvas/releases/download/v0.1.0-rc.1/unsys-canvas-0.1.0.tgz",
     "zod": "^4.6.7"
   },
   "devDependencies": {

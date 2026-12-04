@@ -60,7 +60,7 @@ Full agent reference: [`public/skill.md`](./public/skill.md) (`/skill.md`).
 | Database & Auth | Supabase (PostgreSQL 16 + RLS + Auth), LTI 1.3 |
 | LLM / AI | xAI, OpenRouter (AI-use simulations), or any OpenAI-compatible `AI_BASE_URL` |
 | Billing | Hosted monthly platform fee + Path embeddings monthly fee (invoices outside the app) |
-| Canvas & Signals | Excalidraw (`@excalidraw/excalidraw`), Web Speech, optional Muse EEG (Web Bluetooth) |
+| Canvas & Signals | Unsys Canvas (`unsys-canvas`, Excalidraw peer), Web Speech, optional Muse EEG (Web Bluetooth) |
 
 ---
 

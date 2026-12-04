@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CanvasCommandRail, UnsysCanvas } from "unsys-canvas";
 import type {
   UnsysCanvasAskInput,
@@ -15,10 +15,18 @@ import {
   useSessionBranchSlot,
 } from "@/components/session-view/session-policy-context";
 import { unsysCanvasLearnOnlyHostCommands } from "@/lib/unsys-canvas/unsys-canvas-host-commands";
-import { UnsysCanvasPowAdapter } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
+import {
+  UnsysCanvasPowAdapter,
+  unsysCanvasHistoryFromKeyboardEvent,
+} from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
-import type { SessionSidebarStyle } from "@/lib/session-sidebar-style";
+import {
+  sessionCanvasExcalidrawChrome,
+  sessionSidebarStyleCssVars,
+  type SessionSidebarStyle,
+} from "@/lib/session-sidebar-style";
+import { openCanvasScene } from "@/lib/work-canvas/work-canvas-open-scene";
 import type { IleWorkCanvasAskKind } from "@/lib/work-canvas/work-canvas-commands";
 import type {
   IleWorkCanvasElement,
@@ -33,13 +41,23 @@ function asAppScene(scene: UnsysCanvasScene): IleWorkCanvasScene {
 }
 
 /**
- * The Data card is `absolute inset-0`. The in-repo rail gives it a relative
- * 9rem frame. The package footer slot does not, so without this wrap the
- * standby overlay covers the whole host.
+ * The Data card is `absolute inset-0`. The package footer slot has no
+ * relative frame, so without this wrap the standby overlay covers the host.
  */
-function UnsysCanvasDataSlot({ children }: { children: ReactNode }) {
+function UnsysCanvasDataSlot({
+  children,
+  sidebarStyle,
+}: {
+  children: ReactNode;
+  sidebarStyle?: SessionSidebarStyle | null;
+}) {
   return (
-    <div data-unsys-canvas-data-slot="" className="shrink-0 bg-transparent">
+    <div
+      data-unsys-canvas-data-slot=""
+      data-session-sidebar=""
+      className="shrink-0 bg-transparent"
+      style={sessionSidebarStyleCssVars(sidebarStyle ?? null)}
+    >
       <div className="flex items-center gap-2 border-b border-white/30 px-2 py-1">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
           Data
@@ -122,6 +140,7 @@ export function UnsysCanvasHost({
   const publishSessionProof = usePublishSessionProof();
   const branchSlot = useSessionBranchSlot();
   const adapterRef = useRef(new UnsysCanvasPowAdapter());
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<IleWorkCanvasScene>(initialScene ?? { elements: [], appState: {}, files: {} });
   const onCanvasPowActionsRef = useRef(onCanvasPowActions);
   onCanvasPowActionsRef.current = onCanvasPowActions;
@@ -157,6 +176,20 @@ export function UnsysCanvasHost({
   const handleEvents = useCallback((events: UnsysCanvasEvent[]) => {
     const pow = adapterRef.current.ingest(events, sceneRef.current);
     emitPow(pow);
+  }, [emitPow]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const host = hostRef.current;
+      if (host && event.target instanceof Node && !host.contains(event.target)) {
+        return;
+      }
+      const action = unsysCanvasHistoryFromKeyboardEvent(event);
+      if (!action) return;
+      emitPow(adapterRef.current.noteHistory(action, "keyboard"));
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [emitPow]);
 
   const handleAsk = useCallback(
@@ -196,13 +229,26 @@ export function UnsysCanvasHost({
   }, [commands, learnOnlyCommands]);
 
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
+  const openedScene = useMemo(
+    () =>
+      openCanvasScene(
+        initialScene,
+        true,
+        sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
+      ),
+    [initialScene, sidebarStyle],
+  );
 
   return (
-    <div data-unsys-canvas-host="" className="relative h-full min-h-0 w-full overflow-hidden">
+    <div
+      ref={hostRef}
+      data-unsys-canvas-host=""
+      className="relative h-full min-h-0 w-full overflow-hidden"
+    >
       <UnsysCanvas
         boardId={boardId}
         className={className}
-        initialScene={initialScene as UnsysCanvasScene | null | undefined}
+        initialScene={openedScene as UnsysCanvasScene}
         onSceneChange={handleSceneChange}
         onEvent={handleEvents}
         onAsk={handleAsk}
@@ -210,7 +256,7 @@ export function UnsysCanvasHost({
         slots={{
           ...slots,
           footer: slots?.footer ? (
-            <UnsysCanvasDataSlot>{slots.footer}</UnsysCanvasDataSlot>
+            <UnsysCanvasDataSlot sidebarStyle={sidebarStyle}>{slots.footer}</UnsysCanvasDataSlot>
           ) : slots?.footer,
           commands:
             slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),

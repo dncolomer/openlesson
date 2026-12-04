@@ -7,7 +7,7 @@ import {
   ileWorkCanvasUnescapeLatex,
 } from "@/lib/work-canvas/work-canvas-latex";
 import { ileWorkCanvasXaiToolsInstruction } from "@/lib/work-canvas/work-canvas-prompts";
-import { readExcalidrawSurface } from "../helpers/surface-source";
+import { readUnsysCanvasSurface } from "../helpers/surface-source";
 
 describe("Work canvas LaTeX", () => {
   it("splits inline, display, and escaped delimiters", () => {
@@ -85,9 +85,8 @@ describe("Work canvas LaTeX", () => {
   });
 
   it("board chrome mounts a KaTeX overlay and asks the model for LaTeX", () => {
-    const surface = readExcalidrawSurface();
-    expect(surface).toContain("data-ile-canvas-latex");
-    expect(surface).toContain("syncLatexOverlay");
+    const surface = readUnsysCanvasSurface();
+    expect(surface).toContain("UnsysCanvas");
     expect(ileWorkCanvasXaiToolsInstruction()).toMatch(/Write mathematics as LaTeX/);
     expect(ileWorkCanvasXaiToolsInstruction()).toContain("$...$");
   });

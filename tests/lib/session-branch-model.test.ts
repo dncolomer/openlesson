@@ -1,4 +1,4 @@
-import { readExcalidrawSurface } from "../helpers/surface-source";
+import { readUnsysCanvasSurface } from "../helpers/surface-source";
 import { describe, expect, it } from "vitest";
 import {
   adoptSessionBranchGrowth,
@@ -347,7 +347,7 @@ describe("session branch model", () => {
   });
 
   it("does not paint prepared-field observations when a session opens", () => {
-    const canvas = readExcalidrawSurface();
+    const canvas = readUnsysCanvasSurface();
     expect(canvas).not.toContain("appendSessionBranchNotes");
     expect(canvas).toContain("withoutSessionBranchNotes");
   });

@@ -175,9 +175,9 @@ describe("flow canvas capture", () => {
     const tapClockIdx = tap.indexOf("clock.note(discreteCount)");
     expect(tapUploadIdx).toBeGreaterThan(0);
     expect(tapClockIdx).toBeGreaterThan(tapUploadIdx);
-    const canvas = read("components/ExcalidrawCanvas.tsx");
-    expect(canvas).toContain("onCanvasPowActionsRef.current?.(powEvents)");
-    expect(canvas).toContain("publishSessionProofRef.current(powEvents)");
+    const canvas = read("components/unsys-canvas/unsys-canvas-host.tsx");
+    expect(canvas).toContain("onCanvasPowActionsRef.current?.(events)");
+    expect(canvas).toContain("publishRef.current(events)");
     const policy = read("components/session-view/session-policy-context.tsx");
     expect(policy).toContain("sessionPolicyProofFromCanvas");
     expect(policy).not.toContain("canvasCapture");

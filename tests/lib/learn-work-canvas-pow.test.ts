@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readExcalidrawSurface } from "../helpers/surface-source";
+import { readUnsysCanvasSurface } from "../helpers/surface-source";
 import {
   convertToExcalidrawElements,
   emptyIleWorkCanvasScene,
@@ -60,7 +60,7 @@ function writeScratch(name: string, body: string) {
 }
 
 function _read(rel: string) {
-  if (rel === "components/ExcalidrawCanvas.tsx") return readExcalidrawSurface();
+  if (rel === "components/ExcalidrawCanvas.tsx") return readUnsysCanvasSurface();
   const path = join(ROOT, rel);
   expect(existsSync(path), `missing ${rel}`).toBe(true);
   return readFileSync(path, "utf8");

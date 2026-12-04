@@ -3,9 +3,8 @@
  * `payload` is the written work, not a blob file name.
  */
 
-import { getBlobStore } from "@/lib/ai/blob-store";
 import type { FlowPowRow } from "@/lib/flow-embedding";
-import { studyCodeFromMetadata, withStudyCodeMetadata } from "@/lib/study-code";
+import { withStudyCodeMetadata } from "@/lib/study-code";
 
 const FILE_NAME_RE = /\.(json|jsonl|md|txt|png|bin|webp)$/i;
 const FILE_NAME_PREFIX_RE = /^(ile-canvas-|tap-canvas-|tap-speech-|tap-idle-|tap-transcript-|canvas-document-)/i;
@@ -138,38 +137,4 @@ export function flowPowFromStoredProofRow(
     mime_type: textOf(row.mime_type) || null,
     file_size: Number.isFinite(fileSize) ? fileSize : null,
   };
-}
-
-const HYDRATE_MAX_FILES = 400;
-const HYDRATE_MAX_BYTES = 400_000;
-
-export async function hydrateProofRowsForEmbedding(
-  rows: readonly StoredProofRow[],
-  getText?: (fileId: string) => Promise<string | null>,
-  studyCode?: string | null,
-): Promise<FlowPowRow[]> {
-  const read =
-    getText ??
-    (async (fileId: string) => {
-      const store = getBlobStore();
-      const file = await store.get(fileId);
-      if (!file?.bytes?.length || file.bytes.length > HYDRATE_MAX_BYTES) return null;
-      return new TextDecoder().decode(file.bytes);
-    });
-  const limited = rows.slice(0, HYDRATE_MAX_FILES);
-  return Promise.all(
-    limited.map(async (row) => {
-      const id = textOf(row.xai_file_id);
-      let body: string | null = null;
-      if (id) {
-        try {
-          body = await read(id);
-        } catch {
-          body = null;
-        }
-      }
-      const rowCode = studyCodeFromMetadata(row.metadata) || studyCode || null;
-      return flowPowFromStoredProofRow(row, body, rowCode);
-    }),
-  );
 }

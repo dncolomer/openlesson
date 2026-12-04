@@ -12,10 +12,10 @@ import {
 } from "@/lib/flow-embedding";
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import {
-  hydrateProofRowsForEmbedding,
   looksLikeStoredFileName,
   writtenWorkFromUnknown,
 } from "@/lib/flow-embedding-pow-hydrate";
+import { hydrateProofRowsForEmbedding } from "@/lib/flow-embedding-pow-hydrate-server";
 import {
   persistCompletedFlowEmbedding,
   resetFlowEmbeddingStore,

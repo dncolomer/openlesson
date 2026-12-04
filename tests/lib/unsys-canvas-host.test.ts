@@ -233,6 +233,14 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("UnsysCanvasDataSlot");
     expect(host).toContain("SESSION_DATA_CARD_REM");
     expect(host).toContain('data-unsys-canvas-data-frame=""');
+    const globals = read("app/globals.css");
+    expect(globals).toContain("./unsys-canvas-sidebar.css");
+    const rail = read("app/unsys-canvas-sidebar.css");
+    expect(rail).toContain("[data-unsys-canvas-sidebar]");
+    expect(rail).toContain("height: 100%");
+    expect(rail).toContain("--unsys-canvas-sidebar-wash");
+    expect(rail).toContain("[data-tap-end-session] button");
+    expect(rail).toContain("--unsys-canvas-sidebar-accent");
     expect(read("package.json")).toContain('"unsys-canvas": "^0.1.1"');
   });
 });

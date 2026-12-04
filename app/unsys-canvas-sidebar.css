@@ -1,0 +1,52 @@
+/**
+ * Host overrides for the Unsys Canvas rail. The package aside is content-sized
+ * with `bg-black`, which leaves a void under Data. Stretch the column, let
+ * Commands consume leftover height, and paint the org wash in any remainder.
+ * End session uses the same accent fill as `[data-session-sidebar-actions]`.
+ */
+
+[data-unsys-canvas-sidebar] {
+  height: 100% !important;
+  min-height: 0;
+  overflow: hidden !important;
+  background-color: var(--unsys-canvas-sidebar-bg, #0a0c10) !important;
+  background-image: var(--unsys-canvas-sidebar-wash, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+[data-unsys-canvas-sidebar] > [data-unsys-canvas-guide] {
+  flex: 1 1 auto;
+  min-height: 0;
+  background-color: transparent;
+}
+
+[data-unsys-canvas-sidebar] [data-unsys-canvas-commands] {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+[data-unsys-canvas-sidebar] [data-unsys-canvas-data-slot] {
+  background-color: transparent;
+}
+
+[data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] {
+  margin-top: 0;
+  background-color: transparent;
+  border-color: var(--unsys-canvas-sidebar-border, rgba(255, 255, 255, 0.2));
+}
+
+[data-unsys-canvas-sidebar] [data-tap-end-session] button,
+[data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] button {
+  background-color: var(--unsys-canvas-sidebar-accent, #7fa6d6) !important;
+  border-color: var(--unsys-canvas-sidebar-accent, #7fa6d6) !important;
+  color: var(--unsys-canvas-sidebar-bg, #0a0c10) !important;
+}
+
+[data-unsys-canvas-sidebar] [data-tap-end-session] button:hover,
+[data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] button:hover {
+  background-color: var(--unsys-canvas-sidebar-text, #e8eaee) !important;
+  border-color: var(--unsys-canvas-sidebar-text, #e8eaee) !important;
+  color: var(--unsys-canvas-sidebar-bg, #0a0c10) !important;
+}

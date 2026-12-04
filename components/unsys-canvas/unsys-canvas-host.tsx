@@ -39,7 +39,7 @@ function asAppScene(scene: UnsysCanvasScene): IleWorkCanvasScene {
  */
 function UnsysCanvasDataSlot({ children }: { children: ReactNode }) {
   return (
-    <div data-unsys-canvas-data-slot="" className="shrink-0 bg-black">
+    <div data-unsys-canvas-data-slot="" className="shrink-0 bg-transparent">
       <div className="flex items-center gap-2 border-b border-white/30 px-2 py-1">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
           Data
@@ -51,7 +51,7 @@ function UnsysCanvasDataSlot({ children }: { children: ReactNode }) {
           height: `${SESSION_DATA_CARD_REM}rem`,
           minHeight: `${SESSION_DATA_CARD_REM}rem`,
         }}
-        className="relative w-full min-w-0 overflow-hidden border border-white/25 bg-black"
+        className="relative w-full min-w-0 overflow-hidden border border-white/25 bg-[var(--unsys-canvas-sidebar-panel,#000)]"
       >
         {children}
       </div>

@@ -208,6 +208,7 @@ function uncertaintyRequestBody(input: FlowcfgUncertaintyModelRequest): Record<s
   const body: Record<string, unknown> = {
     problem,
     depth: clampUncertaintyDepth(input.depth ?? FLOWCFG_UNCERTAINTY_MODEL_DEPTH_DEFAULT),
+    pow_catalog_version: POW_CATALOG_VERSION,
   };
   const subject = optionalText(input.subject);
   const level = optionalText(input.level);

@@ -2,7 +2,7 @@
 
 The Uncertain Systems application (this repository is named `openlesson`). Live at [uncertain.systems](https://uncertain.systems).
 
-It is the product host: organizations, protocols, knowledge regions, sessions, storage, org theming, session chat with the organization’s LLM, and LTI 1.3 launches from Moodle and Canvas. The public API is REST at `/api/v3/*` (OpenAPI at `/api/v3/openapi.json`) and JSON-RPC MCP at `/api/mcp`.
+It is the product host for **Embeddable Knowledge Verification Protocols** (`create_protocol` / `POST /api/v3/protocols`, with The Protocol Challenge as the prompt) and knowledge regions, plus organizations, sessions, storage, org theming, session chat with the organization’s LLM, and LTI 1.3 launches from Moodle and Canvas. The public API is REST at `/api/v3/*` (OpenAPI at `/api/v3/openapi.json`) and JSON-RPC MCP at `/api/mcp`.
 
 ## Role and dependencies
 

@@ -58,11 +58,11 @@ export const ILE_WORK_CANVAS_COMMANDS = [
     id: "simplify",
     label: "Simplify",
     tooltip:
-      "Replace the selected marks with a shorter, plainer rewrite. If the selection is a term, make the meaning plain.",
+      "Keep the original marks and place a shorter, plainer rewrite next to them. If the selection is a term, make the meaning plain.",
     shortcut: "s",
     needsSelection: true,
     learnOnly: false,
-    replacesSelection: true,
+    replacesSelection: false,
   },
   {
     id: "breakdown",
@@ -386,13 +386,21 @@ function ileWorkCanvasBindFanArrow(
   ];
 }
 
+type IleWorkCanvasFanMark = "ileBreakdown" | "ileConcepts" | "ileSimplify";
+
+function ileWorkCanvasFanNoteKind(mark: IleWorkCanvasFanMark): string {
+  if (mark === "ileConcepts") return "concepts";
+  if (mark === "ileSimplify") return "simplify";
+  return "breakdown";
+}
+
 function ileWorkCanvasFanStem(
   host: IleWorkCanvasElement,
   hostRect: { minX: number; minY: number; maxX: number; maxY: number },
   end: IleWorkCanvasElement,
   toX: number,
   toY: number,
-  mark: "ileBreakdown" | "ileConcepts",
+  mark: IleWorkCanvasFanMark,
   hostBounds: Array<{ id: string; type: "arrow" }>,
 ): IleWorkCanvasElement | null {
   const startX = hostRect.maxX;
@@ -427,7 +435,7 @@ function ileWorkCanvasFanConnectors(
   hostRect: { minX: number; minY: number; maxX: number; maxY: number },
   settledNodes: IleWorkCanvasElement[],
   nodeHosts: IleWorkCanvasElement[],
-  mark: "ileBreakdown" | "ileConcepts",
+  mark: IleWorkCanvasFanMark,
 ): { connectors: IleWorkCanvasElement[]; hostBounds: unknown[] } {
   const hostBounds = Array.isArray(host.boundElements) ? [...host.boundElements] : [];
   const connectors: IleWorkCanvasElement[] = [];
@@ -491,7 +499,7 @@ export function fanIleWorkCanvasLabeledNodes(
   scene: IleWorkCanvasScene | null | undefined,
   selectedElements: readonly IleWorkCanvasElement[] | null | undefined,
   chunks: readonly string[],
-  mark: "ileBreakdown" | "ileConcepts",
+  mark: IleWorkCanvasFanMark,
 ): { scene: IleWorkCanvasScene; split: boolean; parts: IleWorkCanvasElement[] } {
   const current = serializeIleWorkCanvasScene(scene);
   const labels = chunks.map((chunk) => String(chunk || "").replace(/\s+/g, " ").trim()).filter(Boolean);
@@ -519,7 +527,7 @@ export function fanIleWorkCanvasLabeledNodes(
       x: hostRect.maxX + gapX,
       y: cursorY,
       width: innerWidth,
-      label: ileWorkCanvasNoteLabel(mark === "ileConcepts" ? "concepts" : "breakdown"),
+      label: ileWorkCanvasNoteLabel(ileWorkCanvasFanNoteKind(mark)),
       customData: { [mark]: true },
     });
     created.push(...note.elements);
@@ -745,9 +753,9 @@ export function replaceIleWorkCanvasSelection(
 
 /**
  * Local result of a sidebar/dock command click.
- * Subdivide, Focus, and Next mutate now. Simplify and Refactor drop the
- * original marks immediately, then ask XAI. Do/run and Concepts keep the
- * original and ask. A click that cannot run returns a short board notice instead of going silent.
+ * Subdivide, Focus, and Next mutate now. Refactor drops the original marks
+ * immediately, then asks XAI. Simplify, Do/run, and Concepts keep the original
+ * and ask. A click that cannot run returns a short board notice instead of going silent.
  */
 export function runIleWorkCanvasCommand(input: {
   action: IleWorkCanvasCommandId;
@@ -832,7 +840,7 @@ export function runIleWorkCanvasCommand(input: {
         : "Select text, or a labeled shape, to subdivide.",
     );
   }
-  if (input.action === "simplify" || input.action === "refactor") {
+  if (input.action === "refactor") {
     const stripped = removeIleWorkCanvasSelection(current, selected);
     return {
       scene: withIleWorkCanvasAutoLayout(stripped.scene),
@@ -840,9 +848,12 @@ export function runIleWorkCanvasCommand(input: {
       parts: [],
       selected,
       prompt,
-      ask: { kind: input.action, prompt },
+      ask: { kind: "refactor", prompt },
       notice: null,
     };
+  }
+  if (input.action === "simplify") {
+    return idle(null, { kind: "simplify", prompt });
   }
   if (input.action === "concepts") {
     return idle(null, { kind: "concepts", prompt });

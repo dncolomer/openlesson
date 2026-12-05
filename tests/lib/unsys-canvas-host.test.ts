@@ -314,6 +314,6 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.1.1"');
+    expect(read("package.json")).toContain('"unsys-canvas": "^0.1.2"');
   });
 });

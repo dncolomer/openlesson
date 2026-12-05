@@ -85,7 +85,12 @@ export async function POST(
     );
 
     if (!response.success || !response.data) {
-      return jsonError(500, response.error || "Failed to generate Verify response");
+      const detail = String(response.error || "Failed to generate a board reply").trim();
+      const statusMatch = detail.match(/API error:\s*(\d{3})/i);
+      const apiStatus = statusMatch ? Number(statusMatch[1]) : 0;
+      const http =
+        apiStatus === 401 || apiStatus === 403 ? 401 : apiStatus === 429 ? 429 : 502;
+      return jsonError(http, detail);
     }
 
     const heliosReply = String(response.data);

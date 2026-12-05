@@ -628,13 +628,18 @@ export function applyIleWorkCanvasAskReply(input: {
   let next = live;
   if (kind === "selective-compress") {
     next = compressIleWorkCanvasSelection(live, selected, source);
-  } else if (kind === "simplify" || kind === "refactor") {
+  } else if (kind === "refactor") {
     next = replaceIleWorkCanvasSelection(live, selected, {
       text: input.payload.text,
       elements: input.payload.elements,
       turnId: input.payload.turnId,
       label: noteLabel,
     });
+  } else if (kind === "simplify") {
+    const text = stripLearnerFacingWrappers(String(input.payload.text || "").trim());
+    if (text) {
+      next = fanIleWorkCanvasLabeledNodes(live, selected, [text], "ileSimplify").scene;
+    }
   } else if (kind === "concepts") {
     const labels = ileWorkCanvasConceptLabels(source, {
       text: input.payload.text,

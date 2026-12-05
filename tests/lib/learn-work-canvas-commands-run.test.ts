@@ -12,6 +12,7 @@ import {
   expandIleWorkCanvasCommandSelection,
   ILE_WORK_CANVAS_COMMANDS,
   ileWorkCanvasAskFallback,
+  ileWorkCanvasCommandReplacesSelection,
   ileWorkCanvasPlacedHarnessNext,
   ileWorkCanvasSceneVisiblyChanged,
   ileWorkCanvasSplitTextChunks,
@@ -298,7 +299,26 @@ describe("work-canvas command buttons actually mutate the board", () => {
     expect(ileWorkCanvasPlacedHarnessNext(again.scene).ids).toEqual(["cheap", "dear"]);
   });
 
-  it("Simplify makes a term plain and replaces the original", () => {
+  it("only Refactor replaces the selection; other commands keep selected ids", () => {
+    expect(ILE_WORK_CANVAS_COMMANDS.find((command) => command.id === "simplify")?.replacesSelection).toBe(
+      false,
+    );
+    expect(ILE_WORK_CANVAS_COMMANDS.find((command) => command.id === "refactor")?.replacesSelection).toBe(
+      true,
+    );
+    expect(ileWorkCanvasCommandReplacesSelection("simplify")).toBe(false);
+    expect(ileWorkCanvasCommandReplacesSelection("breakdown")).toBe(false);
+    expect(ileWorkCanvasCommandReplacesSelection("concepts")).toBe(false);
+    expect(ileWorkCanvasCommandReplacesSelection("draw")).toBe(false);
+    expect(ileWorkCanvasCommandReplacesSelection("focus")).toBe(false);
+    expect(ileWorkCanvasCommandReplacesSelection("next")).toBe(false);
+    expect(ileWorkCanvasCommandReplacesSelection("refactor")).toBe(true);
+    expect(ILE_WORK_CANVAS_COMMANDS.find((command) => command.id === "simplify")?.tooltip).not.toMatch(
+      /replace/i,
+    );
+  });
+
+  it("Simplify keeps the original marks and places a rewrite beside them", () => {
     const source = "Last resort";
     const free = convertToExcalidrawElements([{ type: "text", text: source, x: 40, y: 80 }]);
     const originalId = free[0]!.id;
@@ -307,9 +327,9 @@ describe("work-canvas command buttons actually mutate the board", () => {
       scene: sceneOf(free),
       selectedElements: free,
     });
-    expect(asked.changed).toBe(true);
+    expect(asked.changed).toBe(false);
     expect(asked.ask).toEqual({ kind: "simplify", prompt: "Simplify" });
-    expect(asked.scene.elements.some((el) => el.id === originalId && !el.isDeleted)).toBe(false);
+    expect(asked.scene.elements.some((el) => el.id === originalId && !el.isDeleted)).toBe(true);
     const placed = applyIleWorkCanvasAskReply({
       kind: "simplify",
       live: asked.scene,
@@ -318,10 +338,25 @@ describe("work-canvas command buttons actually mutate the board", () => {
         text: "Last resort is using force only after every peaceful option is exhausted.",
       },
     });
-    expect(placed.elements.some((el) => el.id === originalId && !el.isDeleted)).toBe(false);
+    expect(placed.elements.some((el) => el.id === originalId && !el.isDeleted)).toBe(true);
+    expect(placed.elements.length).toBeGreaterThan(asked.scene.elements.length);
+    expect(
+      placed.elements.filter(
+        (el) =>
+          el.customData?.ileSimplify && el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body",
+      ).length,
+    ).toBe(1);
+    expect(placed.elements.some((el) => el.type === "arrow" && el.customData?.ileSimplify)).toBe(
+      true,
+    );
     expect(
       liveText(placed).some((line) => line.includes("every peaceful option")),
     ).toBe(true);
+    const original = placed.elements.find((el) => el.id === originalId)!;
+    const rewrite = placed.elements.find(
+      (el) => el.customData?.ileSimplify && el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body",
+    )!;
+    expect(Number(rewrite.x)).toBeGreaterThan(Number(original.x) + Number(original.width || 0));
     const prompt = buildIleWorkCanvasSimplifyUserMessage({ selectedElements: free });
     expect(prompt).toMatch(/make the meaning plain/i);
     expect(prompt).toMatch(/shorter, plainer/i);
@@ -344,8 +379,8 @@ describe("work-canvas command buttons actually mutate the board", () => {
       scene: board,
       selectedElements: text,
     });
-    expect(simplify.changed).toBe(true);
-    expect(simplify.scene.elements.some((el) => el.id === text[0]!.id)).toBe(false);
+    expect(simplify.changed).toBe(false);
+    expect(simplify.scene.elements.some((el) => el.id === text[0]!.id && !el.isDeleted)).toBe(true);
     expect(simplify.ask).toEqual({ kind: "simplify", prompt: "Simplify" });
     const simplified = applyIleWorkCanvasAskReply({
       kind: "simplify",
@@ -355,7 +390,7 @@ describe("work-canvas command buttons actually mutate the board", () => {
     });
     expect(ileWorkCanvasSceneVisiblyChanged(simplify.scene, simplified)).toBe(true);
     expect(liveText(simplified).some((line) => line.includes("weaker"))).toBe(true);
-    expect(simplified.elements.some((el) => el.id === text[0]!.id)).toBe(false);
+    expect(simplified.elements.some((el) => el.id === text[0]!.id && !el.isDeleted)).toBe(true);
 
     const draw = runIleWorkCanvasCommand({
       action: "draw",
@@ -434,7 +469,8 @@ describe("work-canvas command buttons actually mutate the board", () => {
       selectedElements: [container],
     });
     expect(simplify.selected.some((el) => el.type === "text")).toBe(true);
-    expect(simplify.changed).toBe(true);
-    expect(simplify.scene.elements.some((el) => el.id === container.id)).toBe(false);
+    expect(simplify.changed).toBe(false);
+    expect(simplify.scene.elements.some((el) => el.id === container.id && !el.isDeleted)).toBe(true);
+    expect(simplify.ask?.kind).toBe("simplify");
   });
 });

@@ -382,7 +382,7 @@ describe("TAP Work canvas live surface (shipped)", () => {
     expect(phases).toContain("heliosBusy");
     expect(phases).not.toContain("createTapXaiLoadingPlaceholder");
     expect(phases).not.toContain("replaceTapXaiLoadingPlaceholder");
-    expect(phases).toContain("buildIleWorkCanvasCommandUserMessage");
+    expect(phases).toContain("buildUnsysCanvasCommandUserMessage");
     expect(phases).not.toContain("TapSessionMap");
     expect(phases).not.toContain("tapConvoBlocksFromAssistantTurns");
     expect(phases).not.toContain("data-tap-convo-map-pane");

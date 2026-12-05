@@ -50,7 +50,11 @@ export const ILE_WORK_CANVAS_USE_AND_PROMPT_ACTIONS = [
   "board_prompt",
 ] as const;
 
-/** Canvas command buttons. Each id is its own `tool_action`, not `expand_more`. */
+/** Canvas command buttons. Each id is its own `tool_action`, not `expand_more`.
+ * Pretty (unsys-canvas 0.2.0) is intentionally absent: `pow-v1` has no
+ * `canvas/pretty` action, so its `command:run` is dropped instead of sending a
+ * row the embeddings host would reject. Add it with the next catalog version.
+ */
 export const ILE_WORK_CANVAS_COMMAND_POW_IDS = [
   "focus",
   "next",

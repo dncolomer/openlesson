@@ -85,7 +85,12 @@ import {
   uploadTapWorkCanvasPow,
 } from "@/lib/verify-session/verify-session-canvas";
 import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
-import { buildIleWorkCanvasCommandUserMessage } from "@/lib/work-canvas/work-canvas-prompts";
+import {
+  buildUnsysCanvasCommandUserMessage,
+  type UnsysCanvasAskKind,
+  type UnsysCanvasElement,
+  type UnsysCanvasScene,
+} from "unsys-canvas/core";
 import {
   ileWorkCanvasLiveApply,
   type IleWorkCanvasAskKind,
@@ -646,11 +651,12 @@ export function TapScorePhases(props: {
       scene: IleWorkCanvasScene;
       kind?: IleWorkCanvasAskKind;
     }) => {
-      const userText = buildIleWorkCanvasCommandUserMessage({
-        kind: input.kind,
+      // Command prompts (including Pretty) come from the unsys-canvas registry.
+      const userText = buildUnsysCanvasCommandUserMessage({
+        kind: input.kind as UnsysCanvasAskKind | undefined,
         prompt: input.prompt,
-        selectedElements: input.selectedElements,
-        scene: input.scene,
+        selectedElements: input.selectedElements as unknown as UnsysCanvasElement[],
+        scene: input.scene as unknown as UnsysCanvasScene,
         workspace: { workspaceTitle },
       });
       return sendCanvasAsk({

@@ -314,6 +314,8 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.1.2"');
+    expect(read("package.json")).toContain('"unsys-canvas": "^0.2.0"');
+    // Live collaboration (Invite) stays off in the app until it is designed as a feature.
+    expect(host).not.toMatch(/\bcollaboration=|\binvite\b|inviteHint/);
   });
 });

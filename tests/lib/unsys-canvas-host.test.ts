@@ -185,6 +185,15 @@ describe("Unsys Canvas PoW parity", () => {
     expect(kinds(adapter.ingest(raw.history("redo")))).toEqual(["redo"]);
   });
 
+  it("drops fragment:extract until the PoW catalog has a fragment action", () => {
+    const adapter = new UnsysCanvasPowAdapter();
+    adapter.reset(emptyIleWorkCanvasScene());
+    const raw = new UnsysCanvasEventCollector();
+    const events = raw.fragment({ sourceElementId: "a", newElementId: "b", kind: "text", length: 4, via: "drag" });
+    expect(events[0]?.type).toBe("fragment:extract");
+    expect(adapter.ingest(events)).toEqual([]);
+  });
+
   it("classifies capture-phase shortcuts as undo/redo, not scene delete/draw", () => {
     expect(unsysCanvasHistoryFromKeyboardEvent({ key: "z", metaKey: true })).toBe("undo");
     expect(unsysCanvasHistoryFromKeyboardEvent({ key: "z", ctrlKey: true })).toBe("undo");
@@ -314,7 +323,7 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.2.3"');
+    expect(read("package.json")).toContain('"unsys-canvas": "^0.3.0"');
     // Live collaboration (Invite) stays off in the app until it is designed as a feature.
     expect(host).not.toMatch(/\bcollaboration=|\binvite\b|inviteHint/);
     // Do not intercept right-click; unsys-canvas injects Commands into Excalidraw's menu.

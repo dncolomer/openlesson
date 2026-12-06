@@ -31,17 +31,19 @@ function read(rel: string): string {
 }
 
 describe("flow enforced channels", () => {
-  it("defaults to Audio on for null or missing values", async () => {
-    expect(parseFlowEnforcedChannels(null)).toEqual(DEFAULT_FLOW_ENFORCED_CHANNELS);
-    expect(parseFlowEnforcedChannels(undefined)).toEqual({
-      audio: true,
+  it("defaults to no required channel for null or missing values", async () => {
+    expect(DEFAULT_FLOW_ENFORCED_CHANNELS).toEqual({
+      audio: false,
       muse: false,
       video: false,
       screenshots: false,
     });
-    expect(sessionEnforcedChannels(null).audio).toBe(true);
-    expect(sessionEnforcedChannels({}).audio).toBe(true);
+    expect(parseFlowEnforcedChannels(null)).toEqual(DEFAULT_FLOW_ENFORCED_CHANNELS);
+    expect(parseFlowEnforcedChannels(undefined)).toEqual(DEFAULT_FLOW_ENFORCED_CHANNELS);
+    expect(sessionEnforcedChannels(null).audio).toBe(false);
+    expect(sessionEnforcedChannels({}).audio).toBe(false);
     expect(sessionEnforcedChannels({ enforcedChannels: { audio: false } }).audio).toBe(false);
+    expect(sessionEnforcedChannels({ enforcedChannels: { audio: true } }).audio).toBe(true);
   });
 
   it("keeps the current value when a PATCH omits channels", async () => {
@@ -157,5 +159,17 @@ describe("flow enforced channels", () => {
     expect(withSpeech.raw.pow).toHaveLength(1);
     expect(canvasOnly.vector).toEqual(withSpeech.vector);
     expect(canvasOnly.vector_path_text).toEqual(canvasOnly.vector);
+    const runnerPrompt = powRowsForCanvasEmbedding([
+      {
+        type: "speech",
+        tool_name: "runner",
+        timestamp_ms: 1,
+        payload: "timeout complete",
+        metadata: { study_code: "UNI-42" },
+      },
+      { type: "tool", tool_name: "speech-segment", tool_action: "speech_stop", payload: "hello" },
+    ]);
+    expect(runnerPrompt).toHaveLength(1);
+    expect(runnerPrompt[0]?.payload).toBe("timeout complete");
   });
 });

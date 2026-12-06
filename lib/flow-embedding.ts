@@ -192,6 +192,8 @@ function isSpeechEmbeddingPowRow(row: FlowPowRow): boolean {
   const name = textOf(row.tool_name).toLowerCase();
   const action = textOf(row.tool_action).toLowerCase();
   const type = textOf(row.type).toLowerCase();
+  // Session completion prompts are typed "speech" for the runner but are not mic audio.
+  if (name === "runner" || name === "skill") return false;
   return (
     type === "speech" ||
     name.includes("speech") ||

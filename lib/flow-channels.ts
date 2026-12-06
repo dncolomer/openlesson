@@ -1,6 +1,7 @@
 /**
  * Author-chosen channels a product-flow run requires.
- * Existing rows with a null column keep Audio on (think-aloud).
+ * Missing or null values mean no channel is required (board-only).
+ * A flow that sets a channel in its own config still requires that channel.
  */
 
 export const FLOW_CHANNEL_IDS = ["audio", "muse", "video", "screenshots"] as const;
@@ -14,9 +15,9 @@ export type FlowEnforcedChannels = {
   screenshots: boolean;
 };
 
-/** Legacy flows and map Learn sessions: think-aloud is required. */
+/** Default and unconfigured flows, including map Learn sessions: no channel is required. */
 export const DEFAULT_FLOW_ENFORCED_CHANNELS: FlowEnforcedChannels = {
-  audio: true,
+  audio: false,
   muse: false,
   video: false,
   screenshots: false,
@@ -85,7 +86,7 @@ export function flowChannelEnforced(
   return parseFlowEnforcedChannels(channels)[id];
 }
 
-/** Session claim stamp. Missing metadata keeps the Audio-on default. */
+/** Session claim stamp. Missing metadata keeps the board-only default. */
 export function sessionEnforcedChannels(metadata: unknown): FlowEnforcedChannels {
   const record = asRecord(metadata);
   if (!record) return { ...DEFAULT_FLOW_ENFORCED_CHANNELS };

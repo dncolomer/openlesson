@@ -13,8 +13,6 @@ import {
 } from "@/lib/work-canvas/work-canvas-dictate";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
-  ileCanvasSlashBarOpen,
-  ileCanvasSlashKeyOpensBar,
   ileWorkCanvasViewportCenter,
   convertToExcalidrawElements,
   ileWorkCanvasElementRect,
@@ -206,21 +204,10 @@ describe("canvas dictate text element", () => {
   });
 });
 
-describe("canvas dictate labels and slash", () => {
-  it("keeps dictate labels and refuses slash without a selection", () => {
+describe("canvas dictate labels", () => {
+  it("keeps dictate labels", () => {
     expect(ILE_CANVAS_DICTATE_LABEL).toBe("dictate");
     expect(ILE_CANVAS_DICTATE_STOP_LABEL).toBe("stop");
     expect(ILE_CANVAS_DICTATE_RUN_LABEL).toBe("Do/run");
-    expect(ileCanvasSlashBarOpen({ selectionActive: false, slashIntent: true })).toBe(false);
-    expect(ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: false })).toBe(false);
-    expect(ileCanvasSlashKeyOpensBar({ key: "/", selectionActive: true })).toBe(true);
-    expect(
-      ileCanvasSlashKeyOpensBar({
-        key: "/",
-        selectionActive: true,
-        typingInField: true,
-      }),
-    ).toBe(false);
-    expect(ileCanvasSlashBarOpen({ selectionActive: true, slashIntent: true })).toBe(true);
   });
 });

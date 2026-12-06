@@ -346,6 +346,14 @@ export class UnsysCanvasPowAdapter {
         ...selected,
       });
     }
+    if (event.type === "fragment:extract") {
+      // unsys-canvas 0.3.0: a reply piece copied out, highlighted text dragged
+      // out, or a LaTeX term pulled out. pow-v1 has no fragment action, so
+      // forwarding it would send a row the embeddings host rejects (same as
+      // Pretty). The new element itself still arrives as normal drawing via
+      // the scene diff. Map it when the next catalog version adds the action.
+      return [];
+    }
     return [];
   }
 

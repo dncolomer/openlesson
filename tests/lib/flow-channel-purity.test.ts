@@ -25,9 +25,12 @@ function read(rel: string): string {
 
 describe("enforced channel purity", () => {
   it("arms purity when any channel is on, and lists missing sensor streams", () => {
-    expect(sessionPurityArmed(DEFAULT_FLOW_ENFORCED_CHANNELS)).toBe(true);
-    expect(flowEnforcedChannelsKey(DEFAULT_FLOW_ENFORCED_CHANNELS)).toBe("a");
+    expect(sessionPurityArmed(DEFAULT_FLOW_ENFORCED_CHANNELS)).toBe(false);
+    expect(flowEnforcedChannelsKey(DEFAULT_FLOW_ENFORCED_CHANNELS)).toBe("");
     expect(anySensorChannelEnforced(DEFAULT_FLOW_ENFORCED_CHANNELS)).toBe(false);
+    const audioOn = parseFlowEnforcedChannels({ audio: true });
+    expect(sessionPurityArmed(audioOn)).toBe(true);
+    expect(flowEnforcedChannelsKey(audioOn)).toBe("a");
     const museOn = parseFlowEnforcedChannels({ audio: false, muse: true });
     expect(sessionPurityArmed(museOn)).toBe(true);
     expect(anySensorChannelEnforced(museOn)).toBe(true);
@@ -70,6 +73,8 @@ describe("enforced channel purity", () => {
     expect(signals).toContain("channels.screenshots");
     expect(tap).toContain("enforcedChannelsRef.current");
     expect(tap).toContain("enforcedChannelsKey");
+    expect(tap).toContain("onDictateActive={setDictateActive}");
+    expect(tap).toContain("enforcedChannels.audio || dictateActive");
     expect(read("components/VerificationFlowRunner.tsx")).toContain(
       "enforcedChannels={enforcedChannels}",
     );

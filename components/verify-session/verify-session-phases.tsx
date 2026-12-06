@@ -124,6 +124,7 @@ export function TapScorePhases(props: {
   canvasCapture?: FlowCanvasCapture;
   onChannelLive?: (live: FlowChannelLive) => void;
   getLiveTranscript?: () => string;
+  onDictateActive?: (active: boolean) => void;
   policyRef?: MutableRefObject<SessionPolicySnapshot>;
   durationLocked: boolean;
   aestheticPackages: AestheticPackage[];
@@ -267,11 +268,12 @@ export function TapScorePhases(props: {
     sendCanvasAsk,
     onLearnerWaitChange,
     onImDoneBusyChange,
-    audioEnforced = true,
+    audioEnforced = false,
     enforcedChannels,
     canvasCapture: canvasCaptureProp,
     onChannelLive,
     getLiveTranscript,
+    onDictateActive,
   } = props;
 
   const sessionSidebarStyle = useSessionSidebarStyle();
@@ -820,6 +822,7 @@ export function TapScorePhases(props: {
                 onAsk={handleAskSelected}
                 dictateTranscript={crystallizableText}
                 getLiveTranscript={getLiveTranscript}
+                onDictateActive={onDictateActive}
                 sidebarStyle={sessionSidebarStyle}
                 liveCanvasChrome
                 slots={{

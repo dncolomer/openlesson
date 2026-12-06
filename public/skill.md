@@ -596,7 +596,7 @@ if not response.ok:
 
 ### enforced_channels (request)
 
-Channels the protocol run requires. Audio default on for written protocols.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
 
 Used by: `create_protocol`, `update_protocol`
 
@@ -1698,7 +1698,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 #### enforced_channels (request)
 
-Channels the protocol run requires. Audio default on for written protocols.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
 
 ```json
 {
@@ -2963,7 +2963,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 #### enforced_channels (request)
 
-Channels the protocol run requires. Audio default on for written protocols.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
 
 ```json
 {

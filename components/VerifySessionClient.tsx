@@ -232,6 +232,7 @@ export function TapScoreClient({
   const [thoughts, setThoughts] = useState<Thought[]>([]);
   const [_interimText, setInterimText] = useState("");
   const [crystallizableText, setCrystallizableText] = useState("");
+  const [dictateActive, setDictateActive] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const durationLocked = lockDuration || typeof initialMinutes === "number";
@@ -379,7 +380,9 @@ export function TapScoreClient({
   );
 
   const tapThoughtSpeech = useSessionThoughtInterface({
-    enabled: isTapLiveThoughtSpeechEnabled(phase) && enforcedChannels.audio,
+    enabled:
+      isTapLiveThoughtSpeechEnabled(phase) &&
+      (enforcedChannels.audio || dictateActive),
     speechLang,
     sessionId: tapSessionId || sessionId || undefined,
     captureKeys: false,
@@ -737,6 +740,7 @@ export function TapScoreClient({
 
   useEffect(() => {
     if (isTapLiveThoughtSpeechEnabled(phase)) return;
+    setDictateActive(false);
     tapThoughtSpeech.pauseLiveSpeech();
   }, [phase, tapThoughtSpeech]);
 
@@ -920,6 +924,7 @@ export function TapScoreClient({
         channelLiveRef.current = live;
       }}
       getLiveTranscript={tapThoughtSpeech.getFormingText}
+      onDictateActive={setDictateActive}
       policyRef={policyRef}
       durationLocked={durationLocked}
       aestheticPackages={aestheticPackages}

@@ -169,7 +169,7 @@ export function SessionOnboardingGuide({
   step1VideoSrc = STEP1_ILE_GRID_PAN_VIDEO,
   insightGoalCount = ILE_SESSION_INSIGHT_GOAL_DEFAULT,
   className = "",
-  audioEnforced = true,
+  audioEnforced = false,
 }: SessionOnboardingGuideProps) {
   const [step, setStep] = useState(0);
   const [, setLocaleLoaded] = useState(0);

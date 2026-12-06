@@ -139,7 +139,7 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     id: "enforced_channels",
     title: "enforced_channels",
     kind: "request",
-    summary: "Channels the protocol run requires. Audio default on for written protocols.",
+    summary: "Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.",
     example: { audio: true, muse: false, video: false, screenshots: false },
     tools: ["create_protocol", "update_protocol"],
   },

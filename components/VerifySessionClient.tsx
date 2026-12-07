@@ -19,6 +19,7 @@ import {
   thoughtContextFillRatio,
 } from "@/lib/thought-context-auto-stash";
 import { MobileBlockScreen } from "@/components/MobileBlockScreen";
+import { SessionLoadingLineProvider } from "@/components/session-view/session-loading-line-context";
 import { isSmartphoneClient } from "@/lib/is-smartphone";
 import { useI18n } from "@/lib/i18n";
 import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
@@ -124,6 +125,7 @@ interface TapScoreClientProps {
   exactProblemOnCanvas?: boolean;
   openingCanvasScene?: IleWorkCanvasScene | null;
   canvasProblem?: string | null;
+  flowName?: string | null;
   enforcedChannels?: FlowEnforcedChannels | null;
   canvasCapture?: FlowCanvasCapture | null;
 }
@@ -155,6 +157,7 @@ export function TapScoreClient({
   exactProblemOnCanvas = false,
   openingCanvasScene = null,
   canvasProblem = null,
+  flowName = null,
   enforcedChannels: enforcedChannelsProp = null,
   canvasCapture: canvasCaptureProp = null,
 }: TapScoreClientProps) {
@@ -901,7 +904,27 @@ export function TapScoreClient({
     );
   }
 
+  const loadingHaystack = [
+    flowName,
+    workspaceTitle,
+    canvasProblem,
+    ...startingTopics.map((row) => [row.title, row.openingQuestion].filter(Boolean).join(" ")),
+  ]
+    .filter((part) => typeof part === "string" && part.trim())
+    .join("\n");
+
   return (
+    <SessionLoadingLineProvider
+      value={{
+        title: flowName || workspaceTitle,
+        name: flowName,
+        topic: canvasProblem || workspaceTitle,
+        description: canvasProblem,
+        haystack: loadingHaystack,
+        locale: conversationLanguage,
+        seed: verificationToken || sessionId || workspaceTitle,
+      }}
+    >
     <TapScorePhases
       phase={phase}
       bgImage={bgImage}
@@ -982,5 +1005,6 @@ export function TapScoreClient({
       onLearnerWaitChange={onLearnerWaitChange}
       onImDoneBusyChange={onImDoneBusyChange}
     />
+    </SessionLoadingLineProvider>
   );
 }

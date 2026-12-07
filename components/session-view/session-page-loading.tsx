@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Full-page wait shared by every session start, save, and route fallback.
- * With no children, the body is the tips plate. A caller that already mounts
+ * With no children, the body is the loading plate. A caller that already mounts
  * that plate (field progress, a retry control) passes it as children.
  * The field matches the session console: black square, scan, corner ticks.
  * Org sidebar tokens restyle this the same way they restyle the 16rem rail.

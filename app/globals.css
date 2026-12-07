@@ -882,3 +882,16 @@ polygon.learn-hidden-state-here {
   color: var(--arch-accent-hover);
   background-color: var(--arch-surface-pure);
 }
+
+@keyframes session-loading-line {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.session-loading-line {
+  animation: session-loading-line 700ms ease-out both;
+}

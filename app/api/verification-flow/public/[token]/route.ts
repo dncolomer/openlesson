@@ -33,6 +33,7 @@ export async function GET(
     flow.protocolSettingId,
   );
   return NextResponse.json({
+    name: flow.name,
     topic: flow.topic,
     exactProblemOnCanvas: flow.exactProblemOnCanvas,
     openingCanvasScene: flow.openingCanvasScene,
@@ -90,6 +91,7 @@ export async function POST(
         }
       : null,
     topics: claimed.choices.topics,
+    name: claimed.flow.name,
     topic: claimed.flow.topic,
     exactProblemOnCanvas: claimed.flow.exactProblemOnCanvas,
     openingCanvasScene: claimed.flow.openingCanvasScene,

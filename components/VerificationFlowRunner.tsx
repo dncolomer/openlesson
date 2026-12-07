@@ -175,7 +175,8 @@ export function VerificationFlowRunner({
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        keepalive: true,
+        // Keepalive is only for flush-on-unload. End session awaits this
+        // response, and keepalive can reject with "Failed to fetch" (64 KiB quota).
         body: JSON.stringify({
           identity: claimedIdentity,
           study_code: claimedStudyCode || claimedIdentity,

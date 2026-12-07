@@ -74,6 +74,8 @@ export type PersistFlowEmbeddingInput = {
   raw?: unknown;
   id?: string;
   organizationId?: string | null;
+  /** Abort each embeddings host request after this many milliseconds. */
+  embedTimeoutMs?: number;
 };
 
 type StoreGlobal = {
@@ -305,9 +307,18 @@ export async function persistCompletedFlowEmbedding(
   // The parent row keeps the hand-coded Path vector; the default model's vector is
   // stored beside it. A failed default encode leaves the row out of default-model
   // comparisons instead of failing the run.
+  const embedTimeoutMs = input.embedTimeoutMs;
   const [encoded, preferred] = await Promise.all([
-    requestFlowcfgEmbeddings(raw, { apiKey: orgKey, model: FLOW_EMBEDDING_V1_MODEL_ID }),
-    requestFlowcfgEmbeddings(raw, { apiKey: orgKey, model: FLOW_EMBEDDING_MODEL_ID }).catch((error) => {
+    requestFlowcfgEmbeddings(raw, {
+      apiKey: orgKey,
+      model: FLOW_EMBEDDING_V1_MODEL_ID,
+      timeoutMs: embedTimeoutMs,
+    }),
+    requestFlowcfgEmbeddings(raw, {
+      apiKey: orgKey,
+      model: FLOW_EMBEDDING_MODEL_ID,
+      timeoutMs: embedTimeoutMs,
+    }).catch((error) => {
       if (isPowCatalogRejectedError(error)) throw error;
       console.warn(
         "[flow-embedding-store] default Path model encode failed:",

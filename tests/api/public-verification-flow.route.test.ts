@@ -145,6 +145,54 @@ describe("public verification flow routes (/api/verification-flow/public/[token]
     expect(String(payload.warning || "")).toMatch(/catalog/i);
   });
 
+  it("keeps the session result when the embeddings host fails or times out", async () => {
+    const created = await runVerificationCommand({
+      type: "create",
+      ownerUserId: "owner-pub-embed-timeout",
+      topic: "Explain eigenvectors geometrically.",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok || !created.flow) return;
+    const token = created.flow.publicToken;
+
+    const claimRes = await POST(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identity: "candidate@example.com" }),
+      }),
+      { params: Promise.resolve({ token }) },
+    );
+    expect(claimRes.status).toBe(200);
+
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).includes("/v1/embed")) {
+        throw new Error("flowcfg embeddings: timed out after 15000ms");
+      }
+      return Response.json({});
+    });
+
+    const okResult = await POST_RESULTS(
+      new NextRequest(`http://localhost/api/verification-flow/public/${token}/results`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identity: "candidate@example.com",
+          source: "runner",
+          prompt: "Eigenvectors only scale under linear transformation.",
+        }),
+      }),
+      { params: Promise.resolve({ token }) },
+    );
+    fetchSpy.mockRestore();
+    errorSpy.mockRestore();
+    expect(okResult.status).toBe(200);
+    const payload = await okResult.json();
+    expect(payload.result).toBeTruthy();
+    expect(payload.embedding_skipped).toBe(true);
+  });
+
   it("returns 404 on unknown public token", async () => {
     const res = await GET(
       new NextRequest("http://localhost/api/verification-flow/public/does-not-exist"),

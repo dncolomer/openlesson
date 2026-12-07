@@ -83,6 +83,8 @@ export type RequestFlowcfgEmbeddingsOptions = {
   apiKey?: string | null;
   /** Path model to request. Defaults to the app's default Path model. */
   model?: FlowEmbeddingPathModelId;
+  /** Abort the host request after this many milliseconds. */
+  timeoutMs?: number;
 };
 
 export async function requestFlowcfgEmbeddings(
@@ -92,6 +94,7 @@ export async function requestFlowcfgEmbeddings(
   const raw = asRaw(rawInput);
   const requested = options?.model ?? FLOWCFG_EMBEDDINGS_MODEL;
   const { origin, key } = requireHost(options);
+  const timeoutMs = Number(options?.timeoutMs);
   const response = await fetch(`${origin}/v1/embed`, {
     method: "POST",
     headers: {
@@ -103,6 +106,14 @@ export async function requestFlowcfgEmbeddings(
       pow_catalog_version: POW_CATALOG_VERSION,
       raw: embedRequestBody(raw),
     }),
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? { signal: AbortSignal.timeout(timeoutMs) }
+      : {}),
+  }).catch((error) => {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`flowcfg embeddings: timed out after ${timeoutMs}ms`);
+    }
+    throw error;
   });
   const payload = (await response.json().catch(() => null)) as {
     model?: unknown;

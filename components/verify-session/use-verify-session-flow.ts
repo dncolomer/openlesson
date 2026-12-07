@@ -529,6 +529,7 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
           .map((message) => String(message.content || "").trim())
           .filter(Boolean)
           .join("\n\n");
+        let sessionSaved = false;
         if (s.tapSessionIdRef.current && s.privateToken) {
           const elapsedSeconds = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0;
           const saveTranscript = s.audioEnforced === true;
@@ -539,7 +540,7 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
                 at: message.at,
               }))
             : [];
-          await postTutoringSessionComplete(
+          const complete = await postTutoringSessionComplete(
             {
               sessionId: s.sessionId,
               privateToken: s.privateToken,
@@ -553,7 +554,8 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
               impure,
             },
             s.kind,
-          ).catch(() => {});
+          ).catch(() => null);
+          sessionSaved = Boolean(complete?.ok);
           if (saveTranscript) {
             emitSessionPowHudEvents([
               {
@@ -567,12 +569,18 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
             ]);
           }
         }
-        await s.onLocalProof?.({
-          prompt,
-          practice: false,
-          questionId: s.localQuestionIdRef?.current ?? null,
-          policy,
-        });
+        try {
+          await s.onLocalProof?.({
+            prompt,
+            practice: false,
+            questionId: s.localQuestionIdRef?.current ?? null,
+            policy,
+          });
+        } catch (err) {
+          // Complete already marked the session done. A Failed to fetch from the
+          // public results upload must not show "Could not end Verify session".
+          if (!sessionSaved) throw err;
+        }
         releaseSessionLocalMemory(s.sessionId);
             s.apply({ phase: "results" });
       } catch (err) {

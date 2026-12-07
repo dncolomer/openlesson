@@ -172,6 +172,24 @@ describe("flowcfg embeddings persist client", () => {
     expect(POW_CATALOG_VERSION).toBe("pow-v1");
   });
 
+  it("requestFlowcfgEmbeddings aborts when timeoutMs elapses", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      (_input, init) =>
+        new Promise((resolve, reject) => {
+          const signal = init?.signal;
+          if (signal) {
+            const onAbort = () => reject(Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }));
+            if (signal.aborted) onAbort();
+            else signal.addEventListener("abort", onAbort, { once: true });
+          }
+          setTimeout(() => resolve(Response.json({})), 1000);
+        }),
+    );
+    await expect(requestFlowcfgEmbeddings(FIXTURE_RAW, { timeoutMs: 20 })).rejects.toThrow(
+      /timed out after 20ms/,
+    );
+  });
+
   it("requestFlowcfgEmbeddings turns HTTP 422 into PowCatalogRejectedError", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(globalThis, "fetch").mockResolvedValue(

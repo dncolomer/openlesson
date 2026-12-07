@@ -218,7 +218,7 @@ describe("public and LTI live trace capture", () => {
     expect(client).toContain("endAndScoreRef.current()");
     expect(flow).toContain("onLocalProof");
     expect(runner).toContain("onLocalProof={storeProof}");
-    expect(runner).toContain("keepalive: true");
+    expect(runner).not.toContain("keepalive: true");
     expect(read("app/api/verification-flow/public/[token]/results/route.ts")).toContain(
       "listProofOfWorkForRun",
     );

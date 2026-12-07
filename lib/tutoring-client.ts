@@ -148,5 +148,7 @@ export async function postTutoringSessionComplete(
     kind === "scored"
       ? TAP_SESSION_RUNTIME_PATHS.complete
       : tapSessionRuntimePaths(kind).complete;
-  return postTutoringJson(completePath, body, { keepalive: true });
+  // Keepalive is only for flush-on-unload. The End session UI awaits this
+  // response, and keepalive can reject with "Failed to fetch" (64 KiB quota).
+  return postTutoringJson(completePath, body);
 }

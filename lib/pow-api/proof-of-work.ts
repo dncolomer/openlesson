@@ -195,6 +195,19 @@ export function proofOfWorkQueryForAuth(auth: AuthContext) {
 const PROOF_OF_WORK_SELECT =
   "id, session_id, proof_of_work_type, pow_model_version, pow_catalog_version, file_name, mime_type, file_size, xai_file_id, timestamp_ms, chunk_index, metadata, tool_name, tool_action, device_name, sample_count, created_at";
 
+const PROOF_OF_WORK_SELECT_WITHOUT_CATALOG = PROOF_OF_WORK_SELECT.replace(
+  "pow_model_version, pow_catalog_version, ",
+  "pow_model_version, ",
+);
+
+export function isMissingPowCatalogColumnError(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
+  if (!error) return false;
+  const message = String(error.message || "");
+  return error.code === "PGRST204" && message.includes("pow_catalog_version");
+}
+
 export async function insertWorkspaceProofOfWorkRow(
   supabase: import("@supabase/supabase-js").SupabaseClient,
   payload: Record<string, unknown>
@@ -205,17 +218,38 @@ export async function insertWorkspaceProofOfWorkRow(
   }
   const stamped = { ...payload, pow_model_version, pow_catalog_version: POW_CATALOG_VERSION };
 
-  const { data, error } = await supabase
+  const first = await supabase
     .from("proof_of_work")
     .insert(stamped)
     .select(PROOF_OF_WORK_SELECT)
     .single();
 
-  if (error || !data) {
-    return { row: null, error: error || { message: "Insert returned no row" } };
+  if (!first.error && first.data) {
+    return { row: first.data as WorkspaceProofOfWorkRow, error: null };
   }
 
-  return { row: data as WorkspaceProofOfWorkRow, error: null };
+  // Production may lag the upgrade that adds pow_catalog_version. Retry without
+  // that field so evidence is still stored; stamp the catalog on the returned row.
+  if (isMissingPowCatalogColumnError(first.error)) {
+    const { pow_catalog_version: _catalog, ...withoutCatalog } = stamped;
+    const second = await supabase
+      .from("proof_of_work")
+      .insert(withoutCatalog)
+      .select(PROOF_OF_WORK_SELECT_WITHOUT_CATALOG)
+      .single();
+    if (second.error || !second.data) {
+      return { row: null, error: second.error || { message: "Insert returned no row" } };
+    }
+    return {
+      row: {
+        ...(second.data as unknown as Omit<WorkspaceProofOfWorkRow, "pow_catalog_version">),
+        pow_catalog_version: POW_CATALOG_VERSION,
+      },
+      error: null,
+    };
+  }
+
+  return { row: null, error: first.error || { message: "Insert returned no row" } };
 }
 
 export async function queryWorkspaceProofOfWorkRows<T>(

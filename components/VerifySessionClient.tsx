@@ -128,6 +128,8 @@ interface TapScoreClientProps {
   flowName?: string | null;
   enforcedChannels?: FlowEnforcedChannels | null;
   canvasCapture?: FlowCanvasCapture | null;
+  protocolStill?: string | null;
+  aestheticUrls?: readonly string[] | null;
 }
 
 /** Resolve whether End Session UI should show (default yes). */
@@ -160,6 +162,8 @@ export function TapScoreClient({
   flowName = null,
   enforcedChannels: enforcedChannelsProp = null,
   canvasCapture: canvasCaptureProp = null,
+  protocolStill = null,
+  aestheticUrls = null,
 }: TapScoreClientProps) {
   const enforcedChannels = parseFlowEnforcedChannels(enforcedChannelsProp);
   const canvasCapture = parseFlowCanvasCapture(canvasCaptureProp);
@@ -258,7 +262,15 @@ export function TapScoreClient({
     selectedAestheticId,
     setSelectedAestheticId,
     selectedAesthetic,
-  } = useAestheticPackages();
+  } = useAestheticPackages(
+    sidebarMode === "verification-tap"
+      ? {
+          scopedToFlow: true,
+          protocolStill,
+          orgCustomUrls: aestheticUrls ?? [],
+        }
+      : undefined,
+  );
   const bgImage = selectedAesthetic?.previewImage ?? "";
   const userInitial = "Y";
   const [tapSessionId, setTapSessionId] = useState<string | null>(initialSession?.id ?? null);

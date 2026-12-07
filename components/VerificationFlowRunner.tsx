@@ -62,6 +62,7 @@ export function VerificationFlowRunner({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sidebarStyle, setSidebarStyle] = useState<SessionSidebarStyle | null>(null);
+  const [aestheticUrls, setAestheticUrls] = useState<string[]>([]);
 
   async function claimIdentity(nextIdentity: string) {
     setBusy(true);
@@ -118,6 +119,13 @@ export function VerificationFlowRunner({
       setEnforcedChannels(parseFlowEnforcedChannels(payload.enforcedChannels));
       setCanvasCapture(parseFlowCanvasCapture(payload.canvasCapture));
       setSidebarStyle(parseSessionSidebarStyle(payload.sidebarStyle));
+      setAestheticUrls(
+        Array.isArray(payload.aestheticUrls)
+          ? payload.aestheticUrls
+              .map((url: unknown) => String(url || "").trim())
+              .filter(Boolean)
+          : [],
+      );
       setPhase("pick");
     } finally {
       setBusy(false);
@@ -208,6 +216,8 @@ export function VerificationFlowRunner({
           canvasProblem={topic}
           enforcedChannels={enforcedChannels}
           canvasCapture={canvasCapture}
+          protocolStill={sidebarStyle?.backgroundImage ?? null}
+          aestheticUrls={aestheticUrls}
           initialMinutes={durationMinutes}
           lockDuration
           onLocalProof={storeProof}

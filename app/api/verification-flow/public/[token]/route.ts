@@ -15,8 +15,25 @@ import {
   claimPublicIdentity,
   getVerificationFlowByToken,
 } from "@/lib/protocols/verification-flow-repository";
+import { loadOrgAesthetics } from "@/lib/organization/aesthetics-store";
 import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+async function aestheticsForFlow(flow: { organizationId?: string | null; protocolSettingId?: string | null }) {
+  const organizationId = String(flow.organizationId || "").trim() || null;
+  const admin = createAdminClient();
+  const sidebarStyle = await resolveSidebarStyleForProtocol(
+    admin,
+    organizationId,
+    flow.protocolSettingId,
+  );
+  let aestheticUrls: string[] = [];
+  if (organizationId) {
+    const loaded = await loadOrgAesthetics(admin, organizationId);
+    if (loaded.ok) aestheticUrls = loaded.stored.urls;
+  }
+  return { organizationId, aestheticUrls, sidebarStyle };
+}
 
 export const runtime = "nodejs";
 
@@ -27,11 +44,7 @@ export async function GET(
   const { token } = await context.params;
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return jsonError(404, "Verification flow not found");
-  const sidebarStyle = await resolveSidebarStyleForProtocol(
-    createAdminClient(),
-    flow.organizationId,
-    flow.protocolSettingId,
-  );
+  const aesthetics = await aestheticsForFlow(flow);
   return NextResponse.json({
     name: flow.name,
     topic: flow.topic,
@@ -39,7 +52,9 @@ export async function GET(
     openingCanvasScene: flow.openingCanvasScene,
     enforcedChannels: flow.enforcedChannels,
     canvasCapture: flow.canvasCapture,
-    sidebarStyle,
+    sidebarStyle: aesthetics.sidebarStyle,
+    organizationId: aesthetics.organizationId,
+    aestheticUrls: aesthetics.aestheticUrls,
     protocolSettingId: flow.protocolSettingId ?? null,
     requireStudyCode: flow.requireStudyCode === true,
     questionCount: flow.questions.length,
@@ -74,6 +89,7 @@ export async function POST(
     return jsonError(status, claimed.reason);
   }
   const question = claimed.choices.question;
+  const aesthetics = await aestheticsForFlow(claimed.flow);
   return NextResponse.json({
     identity: claimed.identity,
     studyCode: claimed.studyCode || studyCode || identityDecision.identity,
@@ -97,11 +113,9 @@ export async function POST(
     openingCanvasScene: claimed.flow.openingCanvasScene,
     enforcedChannels: claimed.flow.enforcedChannels,
     canvasCapture: claimed.flow.canvasCapture,
-    sidebarStyle: await resolveSidebarStyleForProtocol(
-      createAdminClient(),
-      claimed.flow.organizationId,
-      claimed.flow.protocolSettingId,
-    ),
+    sidebarStyle: aesthetics.sidebarStyle,
+    organizationId: aesthetics.organizationId,
+    aestheticUrls: aesthetics.aestheticUrls,
     protocolSettingId: claimed.flow.protocolSettingId ?? null,
     requireStudyCode: claimed.flow.requireStudyCode === true,
   });

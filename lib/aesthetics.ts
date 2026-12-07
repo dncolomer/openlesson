@@ -114,6 +114,59 @@ export function pickWorkspaceCoverFromPool(
  * Session start picks one package at random. An org custom set arrives as a
  * single package; the preview still is then a random image from that set.
  */
+export const PROTOCOL_SETTING_AESTHETIC_PACKAGE_ID = "protocol-setting";
+
+export type FlowAestheticSource = "protocol-setting" | "org-custom" | "system";
+
+export type FlowAestheticPackages = {
+  source: FlowAestheticSource;
+  /** True when the protocol setting already defines the still/look. */
+  locked: boolean;
+  packages: AestheticPackage[];
+};
+
+/**
+ * Pre-start (and session) aesthetics for a verification flow.
+ * Only the flow's protocol still and the flow org's custom URLs are considered.
+ * Viewer-org customs are not an input and cannot appear in the result.
+ * A set protocol still is used directly (preview locked to that image).
+ * Otherwise the flow org's custom set is used, or system packs when both are empty.
+ */
+export function resolveFlowAestheticPackages(input: {
+  protocolStill?: string | null;
+  orgCustomUrls?: readonly string[] | null;
+  systemPackages?: readonly AestheticPackage[] | null;
+}): FlowAestheticPackages {
+  const still = String(input.protocolStill || "").trim();
+  const orgUrls = normalizePoolUrls(input.orgCustomUrls);
+  if (still) {
+    const images = [still, ...orgUrls.filter((url) => url !== still)];
+    return {
+      source: "protocol-setting",
+      locked: true,
+      packages: [
+        {
+          id: PROTOCOL_SETTING_AESTHETIC_PACKAGE_ID,
+          name: "Custom",
+          images,
+          previewImage: still,
+        },
+      ],
+    };
+  }
+  if (orgUrls.length > 0) {
+    return {
+      source: "org-custom",
+      locked: false,
+      packages: [aestheticPackageFromCustomUrls(orgUrls)],
+    };
+  }
+  const system = (input.systemPackages ?? []).filter(
+    (pkg) => Array.isArray(pkg.images) && pkg.images.length > 0,
+  );
+  return { source: "system", locked: false, packages: [...system] };
+}
+
 export function pickRandomAestheticPackage(
   packages: readonly AestheticPackage[],
   random: () => number = Math.random,

@@ -25,6 +25,10 @@ import { policyScoreFromUnknown } from "@/lib/session-policy-score";
 import { normalizeStudyCode, withStudyCodeMetadata } from "@/lib/study-code";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
+
+/** Cap the embeddings host so a hang cannot kill the function before the result is saved. */
+const RESULTS_EMBED_TIMEOUT_MS = 15_000;
 
 export async function POST(
   req: NextRequest,
@@ -77,14 +81,22 @@ export async function POST(
       linkLabel: link?.label ?? null,
       raw,
       audioEnforced: flow.enforcedChannels.audio,
+      embedTimeoutMs: RESULTS_EMBED_TIMEOUT_MS,
     });
   } catch (error) {
-    if (!isPowCatalogRejectedError(error)) throw error;
-    logger.error("Embeddings host refused PoW catalog; keeping the session result", {
-      pow_catalog_version: POW_CATALOG_VERSION,
-      runId,
-      message: error.message,
-    });
+    const message = error instanceof Error ? error.message : String(error);
+    if (isPowCatalogRejectedError(error)) {
+      logger.error("Embeddings host refused PoW catalog; keeping the session result", {
+        pow_catalog_version: POW_CATALOG_VERSION,
+        runId,
+        message,
+      });
+    } else {
+      logger.error("Could not persist flow embedding; keeping the session result", {
+        runId,
+        message,
+      });
+    }
   }
   if (stored) {
     const { maybePostLtiUnsysGrades } = await import("@/lib/lti/maybe-post-grades");

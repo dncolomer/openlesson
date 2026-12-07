@@ -50,6 +50,7 @@ export function SessionWelcomeModal({
   sessionStartedAt: _sessionStartedAt,
   sessionPlan: _sessionPlan,
   resumeSession: _resumeSession = false,
+  audioEnforced = false,
 }: SessionWelcomeModalProps) {
   if (isPreparing) {
     return (
@@ -78,7 +79,7 @@ export function SessionWelcomeModal({
             <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden border-neutral-800 lg:border-r">
               <TapBriefingConfig
                 title={title}
-                intro={t("session.welcomeMessage")}
+                intro={t(audioEnforced ? "session.welcomeMessageAudio" : "session.welcomeMessage")}
                 minutes={DEFAULT_DURATION_MINUTES}
                 onMinutesChange={() => {}}
                 conversationLanguage={tutoringLanguage}

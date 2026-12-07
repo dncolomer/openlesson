@@ -32,7 +32,7 @@ export function TapBriefingConfig({
    */
   intro,
   /**
-   * When set, replaces the default "Think Aloud Protocol" heading.
+   * When set, replaces the default "Verify" heading.
    */
   title,
   /**

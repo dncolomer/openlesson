@@ -99,4 +99,6 @@ export type SessionWelcomeModalProps = {
   sessionStartedAt?: string | null;
   sessionPlan?: SessionPlan | null;
   resumeSession?: boolean;
+  /** When true, the start intro may mention speaking. */
+  audioEnforced?: boolean;
 };

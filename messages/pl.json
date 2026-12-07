@@ -43,7 +43,8 @@
     "proofOfWork": "Model Proof of Work"
   },
   "session": {
-    "welcomeMessage": "Choose the look, then work on the canvas. Think out loud the whole time.",
+    "welcomeMessage": "Choose the look, then work on the canvas.",
+    "welcomeMessageAudio": "Choose the look, then work on the canvas. Speak while you work — including while you read the question.",
     "session": "Blok",
     "backToDashboard": "Powrót do panelu",
     "autoAdvanceOn": "Auto-advance ON",
@@ -56,12 +57,6 @@
     "pregamePresetSkirmishDesc": "One chapter. A short session on a single canvas.",
     "pregamePresetCampaignDesc": "Three chapters. A longer session, still one canvas at a time.",
     "pregamePresetBlitzDesc": "Five chapters. The full session, each with its own canvas.",
-    "startTipsTitle": "This run",
-    "startTipWork": "Work the question on the canvas. Writing and drawing are the record.",
-    "startTipSpeak": "Speak while you work. Speech is stored with the canvas.",
-    "startTipCommands": "Commands sit in the left rail. Select marks on the canvas, then run a command.",
-    "startTipDictate": "Dictate writes your speech onto the canvas. Press it again when the sentence is done.",
-    "startTipClock": "End session, or wait for the clock, to finish. Your work is stored.",
     "pregameTabDifficulty": "Difficulty",
     "pregameTabOther": "Other Settings",
     "difficultyPresetCasual": "Casual",
@@ -339,12 +334,12 @@
       "exploreUncertainSystems": "Explore Uncertain Systems",
       "backToDashboard": "Wróć do strony głównej",
       "impureTitle": "Session Invalidated",
-      "impureBody": "This session was invalidated because you remained silent for too long.\n\nYou can start again. Remember to think out loud the whole time — including while reading the question(s).",
+      "impureBody": "This session was invalidated because you remained silent for too long.\n\nYou can start again. If you do, keep talking while you work, including while you read the question.",
       "impureTryAgain": "Try again"
     },
     "briefing": {
       "conversationLanguage": "Conversation language",
-      "intro": "Speak freely. Pick length and language, then start.",
+      "intro": "Choose the look, then work on the canvas.",
       "sessionLength": "Session length",
       "minutes": "{minutes} minutes",
       "topicsLoading": "Generating starting topics…"
@@ -363,14 +358,17 @@
       "step1": {
         "title": "Tools & Chapters",
         "imageAlt": "Tools panel and chapter blocks",
-        "body": "Your block is organized as Chapters on a spatial grid — pan, zoom, and place steps where they belong. Open any chapter to work through it.\n\nThe Tools strip gives you Notebook, Canvas, Thought Memory, Grokipedia, and more. Chapters are living documents: you can edit and expand them freely during the session, even while paused."
+        "body": "Open a chapter to start a turn. Write and draw on the Work canvas — that is your Work. A timer is running: when it hits zero the canvas clears.",
+        "bodyAudio": "Open a chapter to start a turn. Write and draw on the Work canvas — that is your Work. You can also speak while you work, if you want. A timer is running: when it hits zero the canvas clears."
       },
       "step2": {
-        "title": "Think aloud, then send",
+        "title": "Work on the canvas",
         "imageAlt": "Selective thought interface",
-        "body": "Speak, write, and draw on the work canvas. Use Commands on a selection.",
+        "body": "Write and draw on the work canvas. Use Commands on a selection.",
         "titleProject": "Work on the canvas",
-        "bodyProject": "Speak, write, and draw on the work canvas. Use Commands on a selection."
+        "bodyProject": "Write and draw on the work canvas. Use Commands on a selection.",
+        "bodyAudio": "Write and draw on the work canvas. You can also speak while you work, if you want. Use Commands on a selection.",
+        "bodyProjectAudio": "Write and draw on the work canvas. You can also speak while you work, if you want. Use Commands on a selection."
       },
       "step3": {
         "title": "Then move on",
@@ -397,13 +395,16 @@
       "step1": {
         "title": "What you'll do",
         "imageAlt": "Verify overview",
-        "body": "Your job is to think out loud for the whole timed session — including while you read each question. Speak as you reason.\n\nWhen you finish a chain of thought, press I'm done answering to close your turn. Stay speaking: five seconds of silence auto-stashes your words, and too much silence invalidates the session.\n\nWhen the timer ends, your proof of work is saved.",
-        "highlight": "Thinking out loud also means reading the question out loud. Imagine you’re explaining this to someone — or recording a live stream — so you keep talking through the whole turn."
+        "body": "Work the question on the canvas for the timed session. When you finish a chain of thought, press I'm done answering to close your turn.\n\nWhen the timer ends, your work is saved.",
+        "highlight": "",
+        "bodyAudio": "Work the question on the canvas, and speak while you reason — including while you read each question.\n\nWhen you finish a chain of thought, press I'm done answering to close your turn. Five seconds of silence auto-stashes your words, and too much silence invalidates the session.\n\nWhen the timer ends, your work is saved.",
+        "highlightAudio": "Speaking here also means reading the question aloud. Keep talking through the whole turn."
       },
       "step2": {
         "title": "How the interface works",
         "imageAlt": "Selective thought interface",
-        "body": "Speak — your words appear in the live bar at the bottom.\n\n• Del — stash for later\n• I'm done answering — close your turn\n• See Older Thoughts — select, submit, or edit traces\n\nStay speaking. After 5 seconds of silence, the bar fades and auto-stashes. That lowers session purity. At zero purity, the session is invalidated."
+        "body": "Write and draw on the work canvas. Use Commands on a selection.",
+        "bodyAudio": "Your words appear in the live bar at the bottom.\n\n• Del — stash for later\n• Thought Memory — edit or delete individual thoughts while you keep speaking\n• I'm done answering — close your turn (you can still edit or delete first)\n\nAfter 5 seconds of silence, thoughts auto-stash. At zero purity, the session is invalidated."
       },
       "step3": {
         "title": "Pick your starting focus",
@@ -429,11 +430,12 @@
       },
       "step3": {
         "title": "Tap what you would not trust",
-        "body": "Read the opening lines out loud to start. Then tap every question you would not trust yourself to answer. The screens get finer or stop on their own. No speaking is required after the opening.\n\nThose taps are saved for later Learn sessions.",
+        "body": "Tap every question you would not trust yourself to answer. The screens get finer or stop on their own.",
         "quoteText": "",
         "quoteAuthor": "",
         "start": "Start",
-        "starting": "Starting…"
+        "starting": "Starting…",
+        "bodyAudio": "Read the opening lines out loud to start. Then tap every question you would not trust yourself to answer. The screens get finer or stop on their own. No speaking is required after the opening.\n\nThose taps are saved for later Learn sessions."
       }
     }
   }

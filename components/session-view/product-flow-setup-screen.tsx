@@ -25,6 +25,7 @@ export function ProductFlowSetupScreen({
   planError = null,
   onConfirm,
   onBackToWorkspace,
+  audioEnforced = false,
 }: {
   t: Translate;
   title: string;
@@ -39,6 +40,7 @@ export function ProductFlowSetupScreen({
   planError?: string | null;
   onConfirm: () => void;
   onBackToWorkspace?: () => void;
+  audioEnforced?: boolean;
 }) {
   return (
     <div data-product-flow-setup="" className="h-screen min-h-0 w-full">
@@ -63,6 +65,7 @@ export function ProductFlowSetupScreen({
         onBackToWorkspace={onBackToWorkspace}
         onReadyStart={() => {}}
         hasSessionPlan={false}
+        audioEnforced={audioEnforced}
       />
     </div>
   );

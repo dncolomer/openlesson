@@ -9,7 +9,7 @@ export type SessionGuideId = (typeof SESSION_GUIDES)[number];
  */
 export const SESSION_INSTRUCTIONS: Record<SessionGuideId, string> = {
   learn:
-    "Speak, write, and draw on the work canvas. That is your work.\n\nUse Commands on a selection. Switch chapters from the dock.",
+    "Write and draw on the work canvas. That is your work.\n\nUse Commands on a selection. Switch chapters from the dock.",
   calibrate:
     "Tap every question you would not trust yourself to answer. The screens get finer or stop on their own.\n\nYou might get an additional question to work through at the end, or the session may stop there.",
   verification:
@@ -18,9 +18,9 @@ export const SESSION_INSTRUCTIONS: Record<SessionGuideId, string> = {
 
 /** Start-screen intros. Short complete sentences. Do not stitch titles into them. */
 export const SESSION_BRIEFING_INTRO: Record<SessionGuideId, string> = {
-  learn: "Choose the look, then work on the canvas. Think out loud the whole time.",
+  learn: "Choose the look, then work on the canvas.",
   calibrate:
-    "Read the opening lines out loud to start. Then tap every question you would not trust yourself to answer. No speaking is required after the opening.",
+    "Tap every question you would not trust yourself to answer. No speaking is required.",
   verification:
     "Work the question on the canvas before the clock ends. End session, or wait for the clock, to finish.",
 };

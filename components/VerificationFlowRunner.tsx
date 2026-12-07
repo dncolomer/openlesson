@@ -48,6 +48,7 @@ export function VerificationFlowRunner({
   const [claimedSessionId, setClaimedSessionId] = useState<string | null>(null);
   const [claimedPrivateToken, setClaimedPrivateToken] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
+  const [flowName, setFlowName] = useState("");
   const [presetTopics, setPresetTopics] = useState<TapStartingTopic[]>([]);
   const [exactProblemOnCanvas, setExactProblemOnCanvas] = useState(false);
   const [openingCanvasScene, setOpeningCanvasScene] = useState<IleWorkCanvasScene | null>(null);
@@ -110,6 +111,7 @@ export function VerificationFlowRunner({
       }
       setPresetTopics(cards);
       setTopic(String(payload.topic || ""));
+      setFlowName(String(payload.name || ""));
       setExactProblemOnCanvas(payload.exactProblemOnCanvas === true);
       setOpeningCanvasScene(parseFlowOpeningCanvasScene(payload.openingCanvasScene));
       setDurationMinutes(flowCountdownMinutes(payload.durationMinutes));
@@ -202,6 +204,7 @@ export function VerificationFlowRunner({
           verificationToken={token}
           exactProblemOnCanvas={exactProblemOnCanvas}
           openingCanvasScene={openingCanvasScene}
+          flowName={flowName}
           canvasProblem={topic}
           enforcedChannels={enforcedChannels}
           canvasCapture={canvasCapture}

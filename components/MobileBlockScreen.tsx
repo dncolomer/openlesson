@@ -16,7 +16,7 @@ export function MobileBlockScreen({
 }) {
   const { t } = useI18n();
   const productLabel =
-    product === "tap" || product === "ile" ? "Think Aloud Protocol" : "this experience";
+    product === "tap" || product === "ile" ? "This protocol" : "this experience";
 
   return (
     <div

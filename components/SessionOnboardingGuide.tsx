@@ -236,12 +236,34 @@ export function SessionOnboardingGuide({
     return value;
   };
 
+  const guideCopy = (key: string): string => {
+    if (audioEnforced) {
+      return ttOptional(`${key}Audio`) ?? tt(key);
+    }
+    return tt(key);
+  };
+
+  const guideCopyOptional = (key: string): string | null => {
+    if (audioEnforced) {
+      return ttOptional(`${key}Audio`) ?? ttOptional(key);
+    }
+    return ttOptional(key);
+  };
+
   /** Prefer Project Mode body when present; fall back to Learning Mode copy. */
   const lastStepBody = () => {
     if (variant === "ile" && projectMode) {
+      if (audioEnforced) {
+        return (
+          ttOptional("step3.bodyProjectAudio") ??
+          ttOptional("step3.bodyAudio") ??
+          ttOptional("step3.bodyProject") ??
+          tt("step3.body")
+        );
+      }
       return ttOptional("step3.bodyProject") ?? tt("step3.body");
     }
-    return tt("step3.body");
+    return guideCopy("step3.body");
   };
 
   const lastStepTitle = () => {
@@ -275,7 +297,7 @@ export function SessionOnboardingGuide({
     ? undefined
     : variant === "ile"
       ? step1VideoSrc
-      : variant === "tap"
+      : variant === "tap" && audioEnforced
         ? STEP1_TAP_SPEAKING_VIDEO
         : variant === "scout"
           ? STEP1_ILE_GRID_PAN_VIDEO
@@ -287,7 +309,7 @@ export function SessionOnboardingGuide({
     body: lastStepBody(),
     quoteText: tt("step3.quoteText"),
     quoteAuthor: tt("step3.quoteAuthor"),
-    highlight: ttOptional("step3.highlight"),
+    highlight: guideCopyOptional("step3.highlight"),
   };
   const steps: GuideSlide[] =
     variant === "ile" || variant === "scout" || omitIntroSlide
@@ -296,11 +318,11 @@ export function SessionOnboardingGuide({
           {
             kind: "visual",
             title: tt("step1.title"),
-            body: tt("step1.body"),
+            body: guideCopy("step1.body"),
             imageAlt: tt("step1.imageAlt"),
             imageSrc: step1ImageSrc,
             videoSrc: step1Video,
-            highlight: ttOptional("step1.highlight"),
+            highlight: guideCopyOptional("step1.highlight"),
           },
           closingSlide,
         ];

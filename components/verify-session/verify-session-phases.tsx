@@ -735,6 +735,7 @@ export function TapScorePhases(props: {
                 if (topic) chooseTopic(topic);
               }}
               onBackToWorkspace={onBackToWorkspace}
+              audioEnforced={audioEnforced}
             />
           </div>
           ) : (
@@ -745,6 +746,7 @@ export function TapScorePhases(props: {
                       variant="tap"
                       omitIntroSlide
                       hideStep3Quote
+                      audioEnforced={audioEnforced}
                       renderStep3Action={() => (
                         <>
                           <TapStartingTopicCards

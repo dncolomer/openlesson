@@ -7,7 +7,7 @@ import { useSessionBranchSlot } from "@/components/session-view/session-policy-c
 import { useI18n } from "@/lib/i18n";
 import { sessionCanvasMayOpen } from "@/lib/session-field-gate";
 
-/** The tips plate while the action tree is built. The work canvas stays behind this until the tree is ready. */
+/** The loading plate while the action tree is built. The work canvas stays behind this until the tree is ready. */
 export function SessionFieldLoader({
   status,
   error,

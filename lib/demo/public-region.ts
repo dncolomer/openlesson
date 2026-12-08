@@ -15,8 +15,10 @@ import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import {
   buildDataStudioProjectionView,
+  studioEmbeddingVector,
   type DataStudioEmbeddingRow,
 } from "@/lib/regions/knowledge-region-view";
+import { knowledgeRegionFigureScreenZFromJoint } from "@/lib/regions/knowledge-region-figure-projection";
 import { studioEmbeddingOrigin } from "@/lib/regions/region-simulation";
 import {
   KNOWLEDGE_REGION_MAP_SIZE,
@@ -98,6 +100,17 @@ export function presentPublicRegionDetails(
         screen,
       })
     : null;
+  const screenZ = projection
+    ? knowledgeRegionFigureScreenZFromJoint({
+        coords: projection.coords,
+        jointVectors: [
+          ...details.embeddings.map((row) => studioEmbeddingVector(row)),
+          ...details.regions.map((region) =>
+            Array.isArray(region.centroid) ? region.centroid : [],
+          ),
+        ],
+      })
+    : [];
   const parentOverlay = projection?.regionOverlays.find((region) => region.id === details.id);
   const aiUseClusters = details.aiUseClusters.map((cluster) => ({
     id: cluster.id,
@@ -168,12 +181,13 @@ export function presentPublicRegionDetails(
     regionPath: publicDemoRegionPath(slug),
     visualProjection: projection
       ? {
-          coords: projection.coords.map((point) => {
+          coords: projection.coords.map((point, index) => {
             const sample = samples.find((row) => row.id === point.id);
             return {
               id: point.id,
               screenX: point.screenX,
               screenY: point.screenY,
+              screenZ: screenZ[index] ?? 0,
               identity:
                 sample?.identity ??
                 publicRegionIdentity({

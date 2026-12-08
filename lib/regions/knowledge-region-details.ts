@@ -65,6 +65,8 @@ export type KnowledgeRegionVisualProjection = {
     id: string;
     screenX: number;
     screenY: number;
+    /** PC3 in the same pixel frame as screenX/screenY. Visual-only. */
+    screenZ?: number;
     identity: string | null;
     origin: StudioEmbeddingOrigin;
   }>;

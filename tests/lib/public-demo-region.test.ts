@@ -166,7 +166,7 @@ describe("public demo knowledge region allowlist", () => {
     expect(json).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctor)/i);
   });
 
-  it("keeps AI-use clusters and distances for the public figure, without names or embeddings", () => {
+  it("keeps nearest AI-use assignment for the public figure, without names or embeddings", () => {
     const vector = Array.from({ length: 96 }, (_, i) => (i === 0 ? 1 : 0));
     const aiVector = Array.from({ length: 96 }, (_, i) => (i === 1 ? 1 : 0));
     const base = sampleDetails();
@@ -184,7 +184,12 @@ describe("public demo knowledge region allowlist", () => {
         },
       ],
       samples: [
-        ...base.samples,
+        ...base.samples.map((sample) => ({
+          ...sample,
+          nearestAiUseDistance: 0.41,
+          nearestAiUseClusterId: "ai-cluster",
+          nearestAiUseLabel: "Demo model",
+        })),
         {
           id: "ai-1",
           identity: "AI · Demo model",
@@ -196,6 +201,9 @@ describe("public demo knowledge region allowlist", () => {
           clusterId: "ai-cluster",
           strategyId: "demo-model",
           strategyName: "Demo model",
+          nearestAiUseDistance: 0.02,
+          nearestAiUseClusterId: "ai-cluster",
+          nearestAiUseLabel: "Demo model",
           embedding: {
             id: "ai-1",
             vector: aiVector,
@@ -215,6 +223,9 @@ describe("public demo knowledge region allowlist", () => {
           clusterId: null,
           strategyId: null,
           strategyName: null,
+          nearestAiUseDistance: 0.18,
+          nearestAiUseClusterId: "ai-cluster",
+          nearestAiUseLabel: "Demo model",
           embedding: {
             id: "human-1",
             vector,
@@ -260,9 +271,12 @@ describe("public demo knowledge region allowlist", () => {
     const human = publicDetails.samples.find((row) => row.pointKind === "analysis");
     expect(human?.identity).toMatch(/^Learner /);
     expect(human?.identity).not.toMatch(/Ada|lti:/i);
+    expect(human?.nearestAiUseLabel).toBe("Demo model");
+    expect(human?.nearestAiUseClusterId).toBe("ai-cluster");
+    expect(human?.nearestAiUseDistance).toBe(0.18);
     expect(
       publicDetails.samples.find((row) => row.pointKind === "simulated")?.nearestAiUseDistance,
-    ).toEqual(expect.any(Number));
+    ).toBe(0.41);
     expect(json).not.toContain("Ada Lovelace");
     expect(json).not.toContain("moodle-demo");
     expect(json).not.toContain('"vector":[1,');

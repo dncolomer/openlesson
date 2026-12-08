@@ -24,6 +24,11 @@ import {
   nearestAiUseClusterDistance,
   placeKnowledgeRegionAiUsePoints,
   defaultAiUseThreshold,
+  assignNearestAiUseModel,
+  normalizeAiUseRadius,
+  aiUseRadiusScale,
+  DEFAULT_AI_USE_THRESHOLD,
+  knowledgeRegionAiUseColor,
 } from "@/lib/regions/knowledge-region-figure-layout";
 
 import {
@@ -181,6 +186,8 @@ export type KnowledgeRegionFigurePoint = {
   createdAt?: string | null;
   unsysDistance?: number | null;
   nearestAiUseDistance?: number | null;
+  nearestAiUseClusterId?: string | null;
+  nearestAiUseLabel?: string | null;
 };
 
 export type KnowledgeRegionContour = {
@@ -200,6 +207,9 @@ export type KnowledgeRegionGlyph = {
   identity: string | null;
   glyph: KnowledgeRegionGlyphKind;
   stray: boolean;
+  nearestAiUseLabel?: string | null;
+  nearestAiUseDistance?: number | null;
+  closeToAiUse?: boolean;
 };
 
 export type KnowledgeRegionBadge = {
@@ -268,6 +278,15 @@ export type KnowledgeRegionFigureLegendItem = {
   color: string;
   toggle: "cluster" | "simulated" | "cohort" | "analysis" | "ai_use" | null;
   on: boolean;
+  count?: number;
+};
+
+export type KnowledgeRegionAiUsePlot = {
+  threshold: number;
+  scale: number;
+  thresholdRadius: number;
+  models: Array<{ id: string; label: string; color: string; count: number }>;
+  farCount: number;
 };
 
 export type KnowledgeRegionQuadrantSection = {
@@ -292,6 +311,7 @@ export type KnowledgeRegionFigureView = {
   path: KnowledgeRegionIdentityPath | null;
   focus: { id: string; x: number; y: number; label: string } | null;
   legend: KnowledgeRegionFigureLegendItem[];
+  aiUsePlot: KnowledgeRegionAiUsePlot | null;
 };
 
 function meanPoint(points: readonly { x: number; y: number }[]): { x: number; y: number } {
@@ -641,6 +661,11 @@ export {
   nearestAiUseClusterDistance,
   placeKnowledgeRegionAiUsePoints,
   defaultAiUseThreshold,
+  assignNearestAiUseModel,
+  normalizeAiUseRadius,
+  aiUseRadiusScale,
+  DEFAULT_AI_USE_THRESHOLD,
+  knowledgeRegionAiUseColor,
 };
 
 export function presentKnowledgeRegionFigure(input: {
@@ -699,41 +724,39 @@ export function presentKnowledgeRegionFigure(input: {
       colorIndex: index,
     }))
     .filter((cluster) => clusterVisibleInKnowledgeRegion(cluster.id, visibleClusterIds));
-  const aiUseClusters = input.aiUseClusters ?? [];
-  const classifiedForThreshold = visible.filter((point) => point.pointKind !== "ai_use");
-  const thresholdDistances = classifiedForThreshold
-    .map((point) =>
-      typeof point.nearestAiUseDistance === "number" && Number.isFinite(point.nearestAiUseDistance)
-        ? point.nearestAiUseDistance
-        : nearestAiUseClusterDistance({ vector: point.vector, clusters: aiUseClusters })?.distance,
-    )
-    .filter((value): value is number => typeof value === "number");
+  const aiUseClusters = (input.aiUseClusters ?? []).map((cluster, index) => ({
+    ...cluster,
+    color: knowledgeRegionAiUseColor(index),
+  }));
   const aiUseThreshold =
     typeof input.aiUseThreshold === "number" && Number.isFinite(input.aiUseThreshold)
       ? input.aiUseThreshold
-      : defaultAiUseThreshold(thresholdDistances);
-  const quadrant =
+      : DEFAULT_AI_USE_THRESHOLD;
+  const quadrantPlacement =
     space === "quadrant"
       ? placeKnowledgeRegionQuadrantPoints({
           points: visible,
           clusters: wedgeClusters,
           map,
         })
-      : space === "ai_use"
-        ? placeKnowledgeRegionAiUsePoints({
-            points: visible,
-            clusters: aiUseClusters,
-            threshold: aiUseThreshold,
-            map,
-          })
-        : null;
+      : null;
+  const aiUsePlacement =
+    space === "ai_use"
+      ? placeKnowledgeRegionAiUsePoints({
+          points: visible,
+          clusters: aiUseClusters,
+          threshold: aiUseThreshold,
+          map,
+        })
+      : null;
+  const quadrant = quadrantPlacement ?? aiUsePlacement;
   const grid = quadrant
     ? {
         ...knowledgeRegionPolarGrid({
           cx: map.cx,
           cy: map.cy,
           radius: map.radius,
-          spokes: Math.max(4, space === "ai_use" ? 2 : wedgeClusters.length),
+          spokes: Math.max(4, space === "ai_use" ? aiUseClusters.length : wedgeClusters.length),
         }),
         spokes: quadrant.spokes,
       }
@@ -794,6 +817,10 @@ export function presentKnowledgeRegionFigure(input: {
     const stray =
       !home?.center ||
       Math.hypot(point.x - home.center.x, point.y - home.center.y) > strayRadius;
+    const aiPlaced = aiUsePlacement?.placed.get(point.id);
+    const nearestLabel = aiPlaced?.nearestAiUseLabel ?? point.nearestAiUseLabel ?? null;
+    const nearestDistance = aiPlaced?.nearestAiUseDistance ?? point.nearestAiUseDistance ?? null;
+    const closeToAiUse = aiPlaced?.closeToAiUse;
     return {
       id: point.id,
       x: point.x,
@@ -804,6 +831,9 @@ export function presentKnowledgeRegionFigure(input: {
       identity: point.identity,
       glyph: knowledgeRegionGlyphForPoint(point, stray),
       stray,
+      nearestAiUseLabel: nearestLabel,
+      nearestAiUseDistance: nearestDistance,
+      closeToAiUse,
     };
   });
 
@@ -815,9 +845,16 @@ export function presentKnowledgeRegionFigure(input: {
     for (const section of sections) {
       const label = section.label;
       const width = badgeWidth(label);
-      const rimX = map.cx + Math.cos(section.midAngle) * (map.radius - 14);
-      const rimY = map.cy + Math.sin(section.midAngle) * (map.radius - 14);
-      const box = clampBadgeBox(rimX - width / 2, rimY - BADGE_HEIGHT / 2, width, map.size);
+      const rim =
+        space === "ai_use" ? Math.max(24, map.radius - 36) : map.radius - 14;
+      const rimX = map.cx + Math.cos(section.midAngle) * rim;
+      const rimY = map.cy + Math.sin(section.midAngle) * rim;
+      const box = clampBadgeBox(
+        rimX - width / 2,
+        rimY - BADGE_HEIGHT / 2,
+        width,
+        map.size,
+      );
       badges.push({
         id: section.clusterId,
         kind: "cluster",
@@ -902,7 +939,7 @@ export function presentKnowledgeRegionFigure(input: {
       ? presentKnowledgeRegionIdentityPath({
           points: located,
           identityKey: knowledgeRegionIdentityKey(focusPoint),
-          clusters: input.clusters,
+          clusters: space === "ai_use" ? aiUseClusters : input.clusters,
         })
       : null;
 
@@ -935,15 +972,43 @@ export function presentKnowledgeRegionFigure(input: {
     }
   }
 
+  const learnerGlyphs = glyphs.filter((glyph) => glyph.pointKind !== "ai_use");
+  const aiUsePlot: KnowledgeRegionAiUsePlot | null = aiUsePlacement
+    ? {
+          threshold: aiUsePlacement.threshold,
+          scale: aiUsePlacement.scale,
+          thresholdRadius: aiUsePlacement.thresholdRadius,
+          models: aiUseClusters.map((cluster) => ({
+            id: cluster.id,
+            label: cluster.strategyName,
+            color: cluster.color,
+            count: learnerGlyphs.filter(
+              (glyph) => glyph.clusterId === cluster.id && glyph.closeToAiUse,
+            ).length,
+          })),
+          farCount: learnerGlyphs.filter((glyph) => !glyph.closeToAiUse).length,
+        }
+      : null;
+
   const legend: KnowledgeRegionFigureLegendItem[] = [
-    ...input.clusters.map((cluster, index) => ({
-      id: cluster.id,
-      kind: "cluster" as const,
-      label: cluster.strategyName,
-      color: knowledgeRegionClusterColor(index),
-      toggle: "cluster" as const,
-      on: clusterVisibleInKnowledgeRegion(cluster.id, visibleClusterIds),
-    })),
+    ...(space === "ai_use"
+      ? (aiUsePlot?.models ?? []).map((model) => ({
+          id: model.id,
+          kind: "ai_use" as const,
+          label: model.label,
+          color: model.color,
+          toggle: null,
+          on: true,
+          count: model.count,
+        }))
+      : input.clusters.map((cluster, index) => ({
+          id: cluster.id,
+          kind: "cluster" as const,
+          label: cluster.strategyName,
+          color: knowledgeRegionClusterColor(index),
+          toggle: "cluster" as const,
+          on: clusterVisibleInKnowledgeRegion(cluster.id, visibleClusterIds),
+        }))),
     {
       id: "simulated",
       kind: "simulated",
@@ -990,5 +1055,6 @@ export function presentKnowledgeRegionFigure(input: {
     path,
     focus,
     legend,
+    aiUsePlot,
   };
 }

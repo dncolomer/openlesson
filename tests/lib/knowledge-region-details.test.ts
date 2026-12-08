@@ -282,6 +282,11 @@ describe("knowledge region details", () => {
       embeddings: [simulated, aiUse],
     });
     expect(withAiCluster?.samples.find((row) => row.id === "ai-1")?.clusterId).toBe("c-ai");
+    expect(withAiCluster?.samples.find((row) => row.id === "ai-1")?.nearestAiUseClusterId).toBe("c-ai");
+    expect(withAiCluster?.samples.find((row) => row.id === "sim-1")?.nearestAiUseLabel).toBeTruthy();
+    expect(withAiCluster?.samples.find((row) => row.id === "sim-1")?.nearestAiUseDistance).toEqual(
+      expect.any(Number),
+    );
     expect(presentKnowledgeRegionClusters(parent, [explorationCluster, aiUseCluster]).map((row) => row.id)).toEqual([
       "c-exploit",
     ]);

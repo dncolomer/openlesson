@@ -14,7 +14,9 @@ import {
 } from "@/lib/regions/knowledge-region-view";
 import type { RegionCentroidInput } from "@/lib/knowledge-config";
 import {
+  assignNearestAiUseModel,
   knowledgeRegionPointKind,
+  knowledgeRegionUnsysDistance,
   type KnowledgeRegionPointKind,
 } from "@/lib/regions/knowledge-region-figure";
 import { dashboardKnowledgeRegionHref } from "@/lib/dashboard-knowledge-regions";
@@ -54,6 +56,8 @@ export type KnowledgeRegionDetailsSample = {
   /** Precomputed for public visuals so clients never receive raw embeddings. */
   unsysDistance?: number | null;
   nearestAiUseDistance?: number | null;
+  nearestAiUseClusterId?: string | null;
+  nearestAiUseLabel?: string | null;
 };
 
 export type KnowledgeRegionVisualProjection = {
@@ -480,6 +484,24 @@ export function presentKnowledgeRegionDetails(input: {
 
   const description = text(input.parent.description) || null;
   const subjectCount = Number(input.parent.subject_count);
+
+  const aiUseGeometry = aiUseClusters.map((cluster) => ({
+    id: cluster.id,
+    strategyName: cluster.strategyName,
+    vector: clusterCentroids.find((row) => row.id === cluster.id)?.centroid ?? null,
+  }));
+  if (aiUseGeometry.some((cluster) => Array.isArray(cluster.vector) && cluster.vector.length)) {
+    for (const sample of samples) {
+      sample.unsysDistance = knowledgeRegionUnsysDistance(sample.embedding.raw);
+      const nearest = assignNearestAiUseModel({
+        vector: sample.embedding.vector,
+        clusters: aiUseGeometry,
+      });
+      sample.nearestAiUseDistance = nearest?.distance ?? null;
+      sample.nearestAiUseClusterId = nearest?.clusterId ?? null;
+      sample.nearestAiUseLabel = nearest?.label ?? null;
+    }
+  }
 
   return {
     id,

@@ -51,6 +51,20 @@ export type KnowledgeRegionDetailsSample = {
   strategyId: ExplorationStrategyId | null;
   strategyName: string | null;
   embedding: DataStudioEmbeddingRow;
+  /** Precomputed for public visuals so clients never receive raw embeddings. */
+  unsysDistance?: number | null;
+  nearestAiUseDistance?: number | null;
+};
+
+export type KnowledgeRegionVisualProjection = {
+  coords: Array<{
+    id: string;
+    screenX: number;
+    screenY: number;
+    identity: string | null;
+    origin: StudioEmbeddingOrigin;
+  }>;
+  parentCenter: { x: number; y: number } | null;
 };
 
 export type KnowledgeRegionDetails = {
@@ -72,6 +86,7 @@ export type KnowledgeRegionDetails = {
   embeddings: DataStudioEmbeddingRow[];
   regions: RegionCentroidInput[];
   regionPath: string;
+  visualProjection?: KnowledgeRegionVisualProjection;
 };
 
 export type KnowledgeRegionDetailsRow = {

@@ -180,6 +180,7 @@ export type KnowledgeRegionFigurePoint = {
   vector?: number[] | null;
   createdAt?: string | null;
   unsysDistance?: number | null;
+  nearestAiUseDistance?: number | null;
 };
 
 export type KnowledgeRegionContour = {
@@ -686,7 +687,11 @@ export function presentKnowledgeRegionFigure(input: {
   const aiUseClusters = input.aiUseClusters ?? [];
   const classifiedForThreshold = visible.filter((point) => point.pointKind !== "ai_use");
   const thresholdDistances = classifiedForThreshold
-    .map((point) => nearestAiUseClusterDistance({ vector: point.vector, clusters: aiUseClusters })?.distance)
+    .map((point) =>
+      typeof point.nearestAiUseDistance === "number" && Number.isFinite(point.nearestAiUseDistance)
+        ? point.nearestAiUseDistance
+        : nearestAiUseClusterDistance({ vector: point.vector, clusters: aiUseClusters })?.distance,
+    )
     .filter((value): value is number => typeof value === "number");
   const aiUseThreshold =
     typeof input.aiUseThreshold === "number" && Number.isFinite(input.aiUseThreshold)

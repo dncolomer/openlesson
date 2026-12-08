@@ -1,0 +1,220 @@
+/**
+ * Public, bookmarkable knowledge-region demos. Only slugs in this map are
+ * served; every other slug or id is 404. Payloads are visual-only.
+ */
+
+import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
+import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { presentKnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
+import type {
+  KnowledgeRegionDetails,
+  KnowledgeRegionDetailsSample,
+} from "@/lib/regions/knowledge-region-details";
+import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
+import { productFlowEmbeddingKind } from "@/lib/product-flow";
+import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
+import {
+  buildDataStudioProjectionView,
+  type DataStudioEmbeddingRow,
+} from "@/lib/regions/knowledge-region-view";
+import { studioEmbeddingOrigin } from "@/lib/regions/region-simulation";
+import {
+  KNOWLEDGE_REGION_MAP_SIZE,
+  knowledgeRegionUnsysDistance,
+  nearestAiUseClusterDistance,
+} from "@/lib/regions/knowledge-region-figure";
+/** Completed Rookmere demo parent region (University of Rookmere). */
+export const ROOKMERE_PUBLIC_REGION_ID = "9a4439f3-67eb-4e77-b3d8-8a1389355056";
+
+export const ROOKMERE_ORGANIZATION_ID = "4fc8d067-811a-40f5-a716-5fe06cd7bb9e";
+
+export const PUBLIC_DEMO_REGION_SLUGS = {
+  rookmere: ROOKMERE_PUBLIC_REGION_ID,
+} as const;
+
+export type PublicDemoRegionSlug = keyof typeof PUBLIC_DEMO_REGION_SLUGS;
+
+export const PUBLIC_DEMO_REGION_PATH_PREFIX = "/demo/region";
+
+export function publicDemoRegionPath(slug: string): string {
+  return `${PUBLIC_DEMO_REGION_PATH_PREFIX}/${encodeURIComponent(String(slug || "").trim())}`;
+}
+
+export function publicRegionIdForSlug(slug: unknown): string | null {
+  const key = String(slug || "")
+    .trim()
+    .toLowerCase();
+  if (!key) return null;
+  if (!Object.prototype.hasOwnProperty.call(PUBLIC_DEMO_REGION_SLUGS, key)) return null;
+  return PUBLIC_DEMO_REGION_SLUGS[key as PublicDemoRegionSlug];
+}
+
+function stubEmbedding(sample: KnowledgeRegionDetailsSample): DataStudioEmbeddingRow {
+  return {
+    id: sample.id,
+    identity: sample.identity,
+    vector: [],
+    raw: null,
+    created_at: sample.embedding.created_at ?? null,
+  };
+}
+
+export function presentPublicRegionDetails(
+  details: KnowledgeRegionDetails,
+  slug: string,
+): KnowledgeRegionDetails {
+  const screen = {
+    width: KNOWLEDGE_REGION_MAP_SIZE,
+    height: KNOWLEDGE_REGION_MAP_SIZE,
+    margin: 36,
+  };
+  const projection = details.embeddings.length
+    ? buildDataStudioProjectionView({
+        embeddings: details.embeddings,
+        regions: details.regions,
+        algorithm: "pca",
+        screen,
+      })
+    : null;
+  const aiUseClusters = details.aiUseClusters.map((cluster) => ({
+    id: cluster.id,
+    strategyName: cluster.strategyName,
+    vector: details.regions.find((region) => region.id === cluster.id)?.centroid ?? null,
+  }));
+  const parentOverlay = projection?.regionOverlays.find((region) => region.id === details.id);
+  const samples: KnowledgeRegionDetailsSample[] = details.samples.map((sample) => ({
+    id: sample.id,
+    identity: sample.identity,
+    origin: sample.origin,
+    pointKind: sample.pointKind,
+    flow_id: null,
+    run_id: null,
+    source: null,
+    clusterId: sample.clusterId,
+    strategyId: sample.strategyId,
+    strategyName: sample.strategyName,
+    unsysDistance: knowledgeRegionUnsysDistance(sample.embedding.raw),
+    nearestAiUseDistance:
+      nearestAiUseClusterDistance({
+        vector: sample.embedding.vector,
+        clusters: aiUseClusters,
+      })?.distance ?? null,
+    embedding: stubEmbedding(sample),
+  }));
+
+  return {
+    id: details.id,
+    name: details.name,
+    description: null,
+    createdAt: details.createdAt,
+    subjectCount: samples.length,
+    flows: [],
+    strategies: details.strategies.map((row) => ({ id: row.name, name: row.name })),
+    samplesPerStrategy: details.samplesPerStrategy,
+    simulatedCount: details.simulatedCount,
+    cohortCount: details.cohortCount,
+    analysisCount: details.analysisCount,
+    realSessionCount: details.realSessionCount,
+    clusters: details.clusters.map((cluster) => ({
+      id: cluster.id,
+      name: cluster.strategyName,
+      strategyId: cluster.strategyId,
+      strategyName: cluster.strategyName,
+      sampleCount: cluster.sampleCount,
+    })),
+    aiUseClusters: details.aiUseClusters.map((cluster) => ({
+      id: cluster.id,
+      name: cluster.strategyName,
+      strategyId: cluster.strategyId,
+      strategyName: cluster.strategyName,
+      sampleCount: cluster.sampleCount,
+    })),
+    samples,
+    embeddings: [],
+    regions: [],
+    regionPath: publicDemoRegionPath(slug),
+    visualProjection: projection
+      ? {
+          coords: projection.coords.map((point) => ({
+            id: point.id,
+            screenX: point.screenX,
+            screenY: point.screenY,
+            identity: point.identity,
+            origin: point.origin ?? studioEmbeddingOrigin({}),
+          })),
+          parentCenter: parentOverlay
+            ? { x: parentOverlay.screenX, y: parentOverlay.screenY }
+            : null,
+        }
+      : { coords: [], parentCenter: null },
+  };
+}
+
+const REGION_COLUMNS =
+  "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
+
+export async function loadPublicRegionDetails(
+  regionId: string,
+  slug: string,
+): Promise<KnowledgeRegionDetails | null> {
+  const id = String(regionId || "").trim();
+  if (!id || !isSupabaseAdminConfigured()) return null;
+  const admin = createAdminClient();
+  const { data: loadedRow, error } = await admin
+    .from("knowledge_regions")
+    .select(REGION_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error || !loadedRow) return null;
+  const [row] = await withRegionModelCentroids([loadedRow]);
+  if (!row) return null;
+  if (String(row.embedding_model_id || "") === FLOW_EMBEDDING_PATH_TEXT_MODEL_ID) {
+    return null;
+  }
+  const ownerId = String(row.owner_user_id || "");
+  if (!ownerId) return null;
+  const { data: siblings } = await admin
+    .from("knowledge_regions")
+    .select(
+      "id, name, description, owner_user_id, embedding_model_id, centroid, cosine_threshold, mean_radius, subject_count",
+    )
+    .eq("owner_user_id", ownerId);
+  const stored = await listFlowEmbeddingsForOwner({
+    ownerUserId: ownerId,
+    flowKind: productFlowEmbeddingKind(),
+  });
+  const embeddings: DataStudioEmbeddingRow[] = stored.map((item) => ({
+    id: item.id,
+    owner_user_id: item.owner_user_id,
+    flow_kind: item.flow_kind,
+    flow_id: item.flow_id,
+    run_id: item.run_id,
+    identity: item.identity,
+    vector: item.vector,
+    raw: item.raw,
+    embedding_model_id: item.embedding_model_id,
+    created_at: item.created_at,
+    source: item.source,
+  }));
+  const seedFlowId = String(row.verify_flow_id || "").trim();
+  const ids = [
+    seedFlowId,
+    ...embeddings.map((item) => String(item.flow_id || "").trim()),
+  ].filter(Boolean);
+  const unique = [...new Set(ids)];
+  const { data: flowRows } = unique.length
+    ? await admin.from("verify_flows").select("id, name").in("id", unique)
+    : { data: [] as Array<{ id: string; name: string }> };
+  const flowNames: Record<string, string> = {};
+  for (const flow of flowRows || []) {
+    if (flow.id && flow.name) flowNames[String(flow.id)] = String(flow.name);
+  }
+  const details = presentKnowledgeRegionDetails({
+    parent: row,
+    clusters: await withRegionModelCentroids(siblings || []),
+    embeddings,
+    flowNames,
+  });
+  if (!details) return null;
+  return presentPublicRegionDetails(details, slug);
+}

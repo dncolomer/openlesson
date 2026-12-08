@@ -54,6 +54,7 @@ export async function proxy(request: NextRequest) {
     "/v/",
     "/prepare/",
     "/preview/",
+    "/demo/",
   ];
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 

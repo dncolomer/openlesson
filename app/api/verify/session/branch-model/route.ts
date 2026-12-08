@@ -3,8 +3,9 @@
  * Uses the protocol's author seed (`verify_flows.answers_model_seed`) when
  * present; otherwise asks the embeddings host for a tree.
  */
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
 import { guardSessionRoute } from "@/lib/api/require-auth";
 import { entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { exactProblemOpeningWork } from "@/lib/session-opening-work";
@@ -222,6 +223,13 @@ export async function POST(request: NextRequest) {
         continuation: prepared.continuation,
         done: prepared.done,
       });
+    }
+
+    if (flowId) {
+      after(() => {
+        void ensureProtocolAnswersModelSeed(flowId);
+      });
+      return NextResponse.json({ preparing: true }, { status: 202 });
     }
 
     const prepared = await generateSessionBranchOpening({

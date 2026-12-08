@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireLtiOrgOwner } from "@/lib/lti/launch-auth";
+import { bindLaunchSessionRegion } from "@/lib/lti/store";
 import {
   getRegionSimulationJob,
   jobMatchesOrganization,
@@ -29,6 +30,7 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
     ) {
       return jsonError(404, "Job not found");
     }
+    await bindLaunchSessionRegion(auth.session, job.region_id);
     return NextResponse.json(jobsPublicPayload(job));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load job";

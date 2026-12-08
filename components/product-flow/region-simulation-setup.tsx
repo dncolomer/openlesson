@@ -28,7 +28,6 @@ import {
 } from "@/components/product-flow/product-flow-form";
 import { dashboardTabForProductSurface } from "@/lib/dashboard-nav";
 import {
-  DASHBOARD_REGION_SIMULATION_JOBS_PATH,
   DASHBOARD_REGION_SIMULATION_PATH,
   matchSimulationProtocols,
   nextRegionSimulationWizardStep,
@@ -57,6 +56,11 @@ import type {
   RegionSimulationRunResult,
   RegionSimulationSummary,
 } from "@/lib/regions/region-simulation-run";
+import {
+  interpretRegionSimulationJobPayload,
+  pollRegionSimulationJob,
+  regionSimulationJobsPath,
+} from "@/lib/regions/region-simulation-client";
 
 type SetupFlow = {
   id: string;
@@ -262,26 +266,11 @@ export function RegionSimulationSetup({
   }
 
   async function pollJob(jobId: string, onProgress: (progress: RegionSimulationProgress[]) => void) {
-    for (let i = 0; i < 180; i += 1) {
-      const status = await fetch(
-        withOrganizationId(`${DASHBOARD_REGION_SIMULATION_JOBS_PATH}/${jobId}`),
-      );
-      const payload = (await status.json().catch(() => ({}))) as Record<string, unknown>;
-      if (Array.isArray(payload.progress)) onProgress(payload.progress as RegionSimulationProgress[]);
-      const jobStatus = String(payload.status || "");
-      if (jobStatus === "failed") {
-        throw new Error(String(payload.error || "Simulation job failed"));
-      }
-      if (jobStatus === "done") return payload;
-      if (jobStatus === "queued" || jobStatus === "running") {
-        await fetch(
-          withOrganizationId(`${DASHBOARD_REGION_SIMULATION_JOBS_PATH}/${jobId}/tick`),
-          { method: "POST" },
-        ).catch(() => null);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-    }
-    throw new Error("Simulation job timed out");
+    return pollRegionSimulationJob({
+      jobId,
+      jobsPath: regionSimulationJobsPath(apiPath),
+      onProgress,
+    });
   }
 
   function removeFlow(id: string) {
@@ -358,26 +347,40 @@ export function RegionSimulationSetup({
         }),
         ),
       });
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(errorMessageFromBody(payload, "Could not run simulation"));
-      }
       const contentType = response.headers.get("content-type") || "";
       const payload = contentType.includes("application/json")
-        ? ((await response.json()) as Record<string, unknown>)
+        ? ((await response.json().catch(() => ({}))) as Record<string, unknown>)
         : await readSimulationStream(response, setProgress);
+      if (!response.ok && response.status !== 202) {
+        throw new Error(errorMessageFromBody(payload, "Could not run simulation"));
+      }
       if (payload.type === "jobs") {
-        const jobId = String(payload.jobId || payload.explorationJobId || "");
+        const first = interpretRegionSimulationJobPayload(payload, response.status);
+        if (first.phase === "failed") {
+          throw new Error(first.error || "Could not run simulation");
+        }
+        const jobId = first.jobId || String(payload.jobId || payload.explorationJobId || "");
         let done = payload;
-        if (jobId) {
-          done = await pollJob(jobId, setProgress);
-          const follow = String(done.followUpJobId || payload.aiUseJobId || "");
-          if (follow) {
-            const followDone = await pollJob(follow, setProgress);
-            if (regionIdFromSimulationJobPayload(followDone)) done = followDone;
+        if (first.phase !== "done" || !first.regionId) {
+          if (jobId) {
+            done = await pollJob(jobId, setProgress);
+            const follow = String(
+              interpretRegionSimulationJobPayload(done).followUpJobId ||
+                done.followUpJobId ||
+                payload.aiUseJobId ||
+                "",
+            );
+            if (follow) {
+              try {
+                const followDone = await pollJob(follow, setProgress);
+                if (regionIdFromSimulationJobPayload(followDone)) done = followDone;
+              } catch (followErr) {
+                if (!regionIdFromSimulationJobPayload(done) && !first.regionId) throw followErr;
+              }
+            }
           }
         }
-        const regionId = regionIdFromSimulationJobPayload(done) || regionIdFromSimulationJobPayload(payload);
+        const regionId = regionIdFromSimulationJobPayload(done) || first.regionId;
         if (!regionId) throw new Error(REGION_SIMULATION_FINISHED_WITHOUT_REGION);
         setResult({
           persisted: true,

@@ -323,6 +323,20 @@ export async function bindContextRegion(bind: LtiContextRegionBind): Promise<Lti
   return bind;
 }
 
+export async function bindLaunchSessionRegion(
+  session: Pick<LtiLaunchSession, "platformId" | "deploymentId" | "contextId">,
+  regionId: string | null | undefined,
+): Promise<void> {
+  const knowledgeRegionId = String(regionId || "").trim();
+  if (!knowledgeRegionId || !session.contextId) return;
+  await bindContextRegion({
+    platformId: session.platformId,
+    deploymentId: session.deploymentId,
+    contextId: session.contextId,
+    knowledgeRegionId,
+  });
+}
+
 export async function findContextRegion(input: {
   platformId: string;
   deploymentId: string;

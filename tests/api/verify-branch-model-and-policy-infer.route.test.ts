@@ -1,10 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { mockGetFlowByToken, mockGenerateOpening, mockInferPolicy } = vi.hoisted(() => ({
-  mockGetFlowByToken: vi.fn(),
-  mockGenerateOpening: vi.fn(),
-  mockInferPolicy: vi.fn(),
+const { mockGetFlowByToken, mockGenerateOpening, mockInferPolicy, mockEnsureSeed, mockAfter } =
+  vi.hoisted(() => ({
+    mockGetFlowByToken: vi.fn(),
+    mockGenerateOpening: vi.fn(),
+    mockInferPolicy: vi.fn(),
+    mockEnsureSeed: vi.fn(async () => null),
+    mockAfter: vi.fn((fn: () => void) => {
+      fn();
+    }),
+  }));
+
+vi.mock("next/server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/server")>();
+  return { ...actual, after: mockAfter };
+});
+
+vi.mock("@/lib/protocols/ensure-answers-model-seed", () => ({
+  ensureProtocolAnswersModelSeed: mockEnsureSeed,
+  protocolHasAnswersModelSeed: vi.fn(() => false),
 }));
 
 vi.mock("@/lib/protocols/verification-flow-repository", () => ({
@@ -31,6 +46,9 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
     mockGetFlowByToken.mockReset();
     mockGenerateOpening.mockReset();
     mockInferPolicy.mockReset();
+    mockEnsureSeed.mockReset();
+    mockEnsureSeed.mockResolvedValue(null);
+    mockAfter.mockClear();
   });
 
   it("returns 404 from branch-model when verification token is unknown", async () => {
@@ -96,7 +114,7 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
     expect(mockGenerateOpening).not.toHaveBeenCalled();
   });
 
-  it("prepares a verification branch model for a valid public verification token", async () => {
+  it("waits for seed generation instead of generating on the first start request", async () => {
     mockGetFlowByToken.mockResolvedValue({
       id: "vf-1",
       topic: "Prove limit uniqueness",
@@ -105,13 +123,6 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
       openingCanvasScene: null,
       generateProblemOnOpen: false,
       answersModelSeed: null,
-    });
-    mockGenerateOpening.mockResolvedValue({
-      ok: true,
-      model: { chapterTitle: "Limits", rootId: "root", focusId: "root", branches: [] },
-      continuation: null,
-      done: true,
-      embeddingsModelId: "um_test",
     });
 
     const req = new NextRequest("http://localhost/api/verify/session/branch-model", {
@@ -125,11 +136,11 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
       }),
     });
     const res = await branchModelPost(req);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(202);
     const body = await res.json();
-    expect(body.model.rootId).toBe("root");
-    expect(body.openingWorkExact).toBe(true);
-    expect(body.openingWork).toBe("Prove limit uniqueness");
+    expect(body.preparing).toBe(true);
+    expect(mockGenerateOpening).not.toHaveBeenCalled();
+    expect(mockEnsureSeed).toHaveBeenCalledWith("vf-1");
   });
 
   it("runs policy inference for a valid verification token", async () => {

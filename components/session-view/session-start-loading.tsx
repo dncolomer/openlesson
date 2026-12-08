@@ -17,6 +17,7 @@ export function IleStartLoading({
   statusLabel = null,
   fieldStatus = null,
   fieldError = null,
+  onRetry,
   children = null,
   hook,
   settings,
@@ -33,6 +34,7 @@ export function IleStartLoading({
   statusLabel?: string | null;
   fieldStatus?: "preparing" | "failed" | null;
   fieldError?: string | null;
+  onRetry?: () => void;
   /** Extra readout under the loading line. */
   children?: ReactNode;
 } & SessionLoadingLineInput) {
@@ -109,6 +111,16 @@ export function IleStartLoading({
                   <div className="h-full bg-white" style={{ width: `${field.percent}%` }} />
                 </div>
               </div>
+            ) : null}
+            {fieldStatus === "failed" && onRetry ? (
+              <button
+                type="button"
+                data-session-field-retry=""
+                onClick={onRetry}
+                className="mt-4 text-left font-mono text-xs uppercase tracking-[0.18em] text-white underline"
+              >
+                Try again
+              </button>
             ) : null}
             {children ? <div className="mt-5 border-t border-white/25 pt-5">{children}</div> : null}
           </section>

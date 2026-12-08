@@ -23,6 +23,7 @@ import {
   STUDIO_HUMAN_FILL,
   STUDIO_SIMULATED_FILL,
   buildDataStudioProjectionView,
+  formatStudioHighDimDistance,
   inspectStudioEmbedding,
   mergeStudioInspectPow,
   type DataStudioInspectPayload,
@@ -62,7 +63,7 @@ import {
   parseKnowledgeRegionFigureMode,
   parseKnowledgeRegionFigureSpace,
   parseKnowledgeRegionFigureTrack,
-  nearestAiUseClusterDistance,
+  DEFAULT_AI_USE_THRESHOLD,
   presentKnowledgeRegionClusterDistances,
   presentKnowledgeRegionFigure,
   resolveKnowledgeRegionPointKind,
@@ -154,9 +155,12 @@ export function KnowledgeRegionPage({
   const [loading, setLoading] = useState(!initialDetails);
   const [visibleClusterIds, setVisibleClusterIds] = useState<string[] | null>(null);
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null);
-  const [visiblePointKinds, setVisiblePointKinds] = useState<KnowledgeRegionPointKind[]>([
-    "simulated",
-  ]);
+  const [visiblePointKinds, setVisiblePointKinds] = useState<KnowledgeRegionPointKind[]>(() => {
+    const present = POINT_KIND_IDS.filter((kind) =>
+      (initialDetails?.samples ?? []).some((sample) => sample.pointKind === kind),
+    );
+    return present.length ? present : ["simulated"];
+  });
   const [algorithm, setAlgorithm] = useState<ProjectionAlgorithmId>("pca");
   const [figureMode, setFigureMode] = useState<KnowledgeRegionFigureMode>("individual");
   const [figureZoom, setFigureZoom] = useState(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
@@ -182,7 +186,7 @@ export function KnowledgeRegionPage({
   const [addSamples, setAddSamples] = useState(REGION_SIMULATION_DEFAULT_SAMPLES);
   const [addAiUseIds, setAddAiUseIds] = useState<string[]>([]);
   const [addAiUseSamples, setAddAiUseSamples] = useState(REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE);
-  const [aiUseThreshold, setAiUseThreshold] = useState<number | null>(null);
+  const [aiUseThreshold, setAiUseThreshold] = useState(DEFAULT_AI_USE_THRESHOLD);
   const [simBusy, setSimBusy] = useState(false);
   const [simError, setSimError] = useState("");
   const figureSpace = knowledgeRegionFigureSpace(figureMode);
@@ -392,6 +396,8 @@ export function KnowledgeRegionPage({
           unsysDistance:
             sample?.unsysDistance ?? knowledgeRegionUnsysDistance(sample?.embedding.raw),
           nearestAiUseDistance: sample?.nearestAiUseDistance ?? null,
+          nearestAiUseClusterId: sample?.nearestAiUseClusterId ?? null,
+          nearestAiUseLabel: sample?.nearestAiUseLabel ?? null,
         };
       }),
       clusters: details.clusters.map((cluster) => ({
@@ -1043,6 +1049,40 @@ export function KnowledgeRegionPage({
                           strokeWidth={0.7}
                         />
                       ))}
+                      {figure.aiUsePlot ? (
+                        <g data-knowledge-region-ai-use-scale="">
+                          <circle
+                            cx={figure.map.cx}
+                            cy={figure.map.cy}
+                            r={figure.aiUsePlot.thresholdRadius}
+                            fill="none"
+                            stroke="rgba(255,255,255,0.55)"
+                            strokeWidth={1.1}
+                            strokeDasharray="5 4"
+                            data-knowledge-region-ai-use-threshold-ring=""
+                          />
+                          <text
+                            x={figure.map.cx}
+                            y={figure.map.cy + 4}
+                            textAnchor="middle"
+                            fill="rgba(255,255,255,0.72)"
+                            fontSize={9}
+                            fontFamily="ui-monospace, monospace"
+                          >
+                            Close
+                          </text>
+                          <text
+                            x={figure.map.cx}
+                            y={figure.map.cy + figure.map.radius - 10}
+                            textAnchor="middle"
+                            fill="rgba(255,255,255,0.72)"
+                            fontSize={9}
+                            fontFamily="ui-monospace, monospace"
+                          >
+                            Far · {formatStudioHighDimDistance(figure.aiUsePlot.scale)}
+                          </text>
+                        </g>
+                      ) : null}
                     </g>
                     <g clipPath={`url(#kr-disk-${details.id})`}>
                       {figure.sections.map((section) => (
@@ -1207,12 +1247,17 @@ export function KnowledgeRegionPage({
                       ) : null}
                       {figure.glyphs.map((point) => {
                         const kind = resolveKnowledgeRegionPointKind(point);
-                        const fill =
-                          kind === "simulated"
+                        const farFromAiUse =
+                          figureSpace === "ai_use" && point.closeToAiUse === false;
+                        const fill = farFromAiUse
+                          ? "rgba(255,255,255,0.32)"
+                          : kind === "simulated"
                             ? STUDIO_SIMULATED_FILL
                             : kind === "analysis"
                               ? KNOWLEDGE_REGION_ANALYSIS_FILL
-                              : STUDIO_HUMAN_FILL;
+                              : kind === "ai_use"
+                                ? "#c48b6a"
+                                : STUDIO_HUMAN_FILL;
                         const open = point.glyph === "open-circle" || point.glyph === "open-diamond";
                         const selected = point.id === selectedSampleId;
                         const onPath = figureTrack !== "path" || pathIds.has(point.id);
@@ -1224,14 +1269,27 @@ export function KnowledgeRegionPage({
                         const showRosterName = Boolean(
                           point.identity && rosterNames[String(point.identity).trim()],
                         );
+                        const nearestHint =
+                          point.nearestAiUseLabel &&
+                          typeof point.nearestAiUseDistance === "number"
+                            ? `${point.nearestAiUseLabel} · ${formatStudioHighDimDistance(point.nearestAiUseDistance)}`
+                            : point.nearestAiUseLabel || "";
+                        const titleParts = [
+                          showRosterName ? rosterName : point.identity || point.id,
+                          nearestHint,
+                          farFromAiUse ? "not close to any AI use" : "",
+                        ].filter(Boolean);
                         return (
                           <g
                             key={point.id}
                             className="cursor-pointer"
-                            opacity={onPath ? 1 : 0.22}
+                            opacity={onPath ? (farFromAiUse ? 0.45 : 1) : 0.22}
                             data-knowledge-region-figure-point={point.id}
                             data-knowledge-region-glyph={point.glyph}
                             data-knowledge-region-point-kind={kind}
+                            data-knowledge-region-ai-use-close={
+                              figureSpace === "ai_use" ? String(point.closeToAiUse !== false) : undefined
+                            }
                             data-knowledge-region-on-path={
                               figureTrack === "path" ? String(onPath) : undefined
                             }
@@ -1240,7 +1298,7 @@ export function KnowledgeRegionPage({
                               setSelectedSampleId(point.id);
                             }}
                           >
-                            <title>{showRosterName ? rosterName : point.identity || point.id}</title>
+                            <title>{titleParts.join(" · ")}</title>
                             {point.glyph === "diamond" || point.glyph === "open-diamond" ? (
                               <polygon
                                 points={diamondGlyphPoints(point.x, point.y, radius)}
@@ -1475,20 +1533,62 @@ export function KnowledgeRegionPage({
                       </div>
                     ) : null}
                     {figureSpace === "ai_use" ? (
+                      <div className="flex min-w-0 w-full flex-col gap-2">
                       <label className="flex min-w-0 w-full flex-col gap-0.5">
                         <span className="text-[10px] uppercase tracking-wide text-neutral-500">
                           L2 to nearest AI use
+                          {figure?.aiUsePlot
+                            ? ` · ring ${formatStudioHighDimDistance(aiUseThreshold)} / far ${formatStudioHighDimDistance(figure.aiUsePlot.scale)}`
+                            : ""}
                         </span>
                         <input
                           type="range"
                           min={0}
                           max={1}
                           step={0.01}
-                          value={aiUseThreshold ?? 0.35}
+                          value={aiUseThreshold}
                           data-knowledge-region-ai-use-threshold=""
                           onChange={(event) => setAiUseThreshold(Number(event.target.value))}
                         />
                       </label>
+                      {figure?.aiUsePlot ? (
+                        <ul
+                          className="flex min-w-0 flex-wrap gap-x-3 gap-y-1.5 text-[10px] text-neutral-300"
+                          data-knowledge-region-ai-use-legend=""
+                        >
+                          {figure.aiUsePlot.models.map((model) => (
+                            <li
+                              key={model.id}
+                              className="flex min-w-0 max-w-full items-center gap-1.5"
+                              data-knowledge-region-ai-use-legend-item={model.id}
+                            >
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ background: model.color }}
+                                aria-hidden
+                              />
+                              <span className="min-w-0 break-words">
+                                {model.label}
+                                <span className="text-neutral-500"> · {model.count}</span>
+                              </span>
+                            </li>
+                          ))}
+                          <li
+                            className="flex min-w-0 max-w-full items-center gap-1.5 text-neutral-500"
+                            data-knowledge-region-ai-use-legend-item="far"
+                          >
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full bg-white/30"
+                              aria-hidden
+                            />
+                            <span className="min-w-0 break-words">
+                              Not close to any AI use
+                              <span> · {figure.aiUsePlot.farCount}</span>
+                            </span>
+                          </li>
+                        </ul>
+                      ) : null}
+                      </div>
                     ) : null}
                     {figureSpace === "quadrant" || figureSpace === "ai_use" || details.visualProjection ? null : (
                     <label className="flex min-w-0 w-full flex-col gap-0.5">
@@ -1586,19 +1686,19 @@ export function KnowledgeRegionPage({
                         }
                       : null
                   }
-                  unsysDistance={knowledgeRegionUnsysDistance(selectedSample.embedding.raw)}
+                  unsysDistance={
+                    selectedSample.unsysDistance ??
+                    knowledgeRegionUnsysDistance(selectedSample.embedding.raw)
+                  }
                   aiUseNearest={
-                    details.aiUseClusters?.length
-                      ? nearestAiUseClusterDistance({
-                          vector: selectedSample.embedding.vector,
-                          clusters: details.aiUseClusters.map((cluster) => ({
-                            id: cluster.id,
-                            strategyName: cluster.strategyName,
-                            vector:
-                              details.regions.find((region) => region.id === cluster.id)?.centroid ??
-                              null,
-                          })),
-                        })
+                    selectedSample.nearestAiUseLabel &&
+                    typeof selectedSample.nearestAiUseDistance === "number"
+                      ? {
+                          label: selectedSample.nearestAiUseLabel,
+                          formatted: formatStudioHighDimDistance(
+                            selectedSample.nearestAiUseDistance,
+                          ),
+                        }
                       : null
                   }
                   mode={figureMode}

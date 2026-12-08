@@ -607,6 +607,10 @@ describe("knowledge region figure", () => {
     expect(page).toContain('data-knowledge-region-figure-space-option="full"');
     expect(page).toContain('data-knowledge-region-figure-space-option="quadrant"');
     expect(page).toContain('data-knowledge-region-figure-space-option="ai_use"');
+    expect(page).toContain("data-knowledge-region-ai-use-legend");
+    expect(page).toContain("data-knowledge-region-ai-use-threshold-ring");
+    expect(page).toContain("Not close to any AI use");
+    expect(page).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);
     expect(page).toContain("data-knowledge-region-figure-track");
     expect(page).toContain('data-knowledge-region-figure-track-option="individual"');
     expect(page).toContain('data-knowledge-region-figure-track-option="path"');

@@ -90,6 +90,13 @@ function sampleDetails(): KnowledgeRegionDetails {
         cosine_threshold: 0.5,
         embedding_model_id: "flowcfg-v2.1-learned-d96",
       },
+      {
+        id: "cluster-1",
+        name: "Birthday region · Balanced",
+        centroid: vector,
+        mean_radius: 0.2,
+        cosine_threshold: 0.5,
+      },
     ],
     regionPath: `/lti/regions/${ROOKMERE_PUBLIC_REGION_ID}`,
   };
@@ -154,6 +161,9 @@ describe("public demo knowledge region allowlist", () => {
     expect(publicDetails.samples[0]?.flow_id).toBeNull();
     expect(publicDetails.samples[0]?.embedding.vector).toEqual([]);
     expect(publicDetails.samples[0]?.embedding.raw).toBeNull();
+    expect(publicDetails.samples[0]?.clusterDistances?.[0]?.distance).toBe(0);
+    expect(publicDetails.samples[0]?.clusterDistances?.[0]?.group).toBe("strategy");
+    expect(publicDetails.samples[0]?.clusterDistances?.[0]?.label).toBe("Balanced");
     expect(publicDetails.samples[0]?.embedding.embedding_model_id).toBeUndefined();
     expect(publicDetails.visualProjection?.coords.length).toBeGreaterThan(0);
     expect(json).not.toMatch(/flowcfg/i);
@@ -274,6 +284,10 @@ describe("public demo knowledge region allowlist", () => {
     expect(human?.nearestAiUseLabel).toBe("Demo model");
     expect(human?.nearestAiUseClusterId).toBe("ai-cluster");
     expect(human?.nearestAiUseDistance).toBe(0.18);
+    expect(human?.clusterDistances?.some((row) => row.group === "ai_use" && row.clusterId === "ai-cluster")).toBe(
+      true,
+    );
+    expect(human?.clusterDistances?.every((row) => Number.isFinite(row.distance))).toBe(true);
     expect(
       publicDetails.samples.find((row) => row.pointKind === "simulated")?.nearestAiUseDistance,
     ).toBe(0.41);

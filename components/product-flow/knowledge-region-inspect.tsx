@@ -264,7 +264,7 @@ export function KnowledgeRegionInspect({
                 <tbody>
                   {distances.map((row) => (
                     <tr
-                      key={row.clusterId}
+                      key={`${row.kind}:${row.clusterId}`}
                       className={row.nearest ? "text-white" : "text-neutral-300"}
                       data-knowledge-region-distance={row.clusterId}
                       data-knowledge-region-distance-nearest={String(row.nearest)}

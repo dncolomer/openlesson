@@ -45,6 +45,7 @@ import {
   KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS,
   KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT,
   KNOWLEDGE_REGION_FIGURE_HIT_PX,
+  KNOWLEDGE_REGION_FIGURE_CLICK_PX,
   KNOWLEDGE_REGION_FIGURE_WHEEL_SCALE,
   KNOWLEDGE_REGION_FIGURE_CAMERA_EASE,
   clampKnowledgeRegionFigureZoom,
@@ -57,6 +58,8 @@ import {
   knowledgeRegionFigureZoomToward,
   knowledgeRegionFigureLerpCamera,
   knowledgeRegionFigureHitRadius,
+  knowledgeRegionFigureHitTest,
+  knowledgeRegionFigurePointerIsClick,
   knowledgeRegionFigureTooltipOffset,
   knowledgeRegionFigureFocusOnPoints,
   knowledgeRegionFigureLabelScale,
@@ -91,6 +94,7 @@ export {
   KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS,
   KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT,
   KNOWLEDGE_REGION_FIGURE_HIT_PX,
+  KNOWLEDGE_REGION_FIGURE_CLICK_PX,
   KNOWLEDGE_REGION_FIGURE_WHEEL_SCALE,
   KNOWLEDGE_REGION_FIGURE_CAMERA_EASE,
   clampKnowledgeRegionFigureZoom,
@@ -103,6 +107,8 @@ export {
   knowledgeRegionFigureZoomToward,
   knowledgeRegionFigureLerpCamera,
   knowledgeRegionFigureHitRadius,
+  knowledgeRegionFigureHitTest,
+  knowledgeRegionFigurePointerIsClick,
   knowledgeRegionFigureTooltipOffset,
   knowledgeRegionFigureFocusOnPoints,
   type KnowledgeRegionFigureCamera,
@@ -201,6 +207,7 @@ export type KnowledgeRegionFigurePoint = {
   origin: StudioEmbeddingOrigin;
   pointKind?: KnowledgeRegionPointKind;
   clusterId: string | null;
+  strategyClusterId?: string | null;
   identity: string | null;
   vector?: number[] | null;
   createdAt?: string | null;
@@ -244,6 +251,7 @@ export type KnowledgeRegionBadge = {
 
 export type KnowledgeRegionRay = {
   clusterId: string;
+  kind: KnowledgeRegionClusterDistanceKind;
   x1: number;
   y1: number;
   x2: number;
@@ -452,6 +460,15 @@ export function toggleKnowledgeRegionCluster(
   return knowledgeRegionClustersShowingAll(next, all) ? null : next;
 }
 
+export type KnowledgeRegionClusterDistanceKind = "strategy" | "ai_use";
+
+export type KnowledgeRegionSampleClusterDistance = {
+  clusterId: string;
+  label: string;
+  distance: number;
+  group: KnowledgeRegionClusterDistanceKind;
+};
+
 export type KnowledgeRegionClusterDistance = {
   clusterId: string;
   label: string;
@@ -459,7 +476,13 @@ export type KnowledgeRegionClusterDistance = {
   formatted: string;
   inCluster: boolean;
   nearest: boolean;
+  kind: KnowledgeRegionClusterDistanceKind;
 };
+
+export function formatKnowledgeRegionClusterDistance(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  return value.toFixed(2);
+}
 
 export function formatKnowledgeRegionTimestamp(value: string | null | undefined): string {
   const raw = String(value || "").trim();
@@ -572,12 +595,40 @@ export function presentKnowledgeRegionIdentityPath(input: {
 }
 
 export function presentKnowledgeRegionClusterDistances(input: {
-  vector: number[] | null | undefined;
+  vector?: number[] | null | undefined;
   clusters: readonly { id: string; strategyName: string }[];
-  regions: readonly Pick<RegionCentroidInput, "id" | "centroid" | "cosine_threshold">[];
+  regions?: readonly Pick<RegionCentroidInput, "id" | "centroid" | "cosine_threshold">[];
+  precomputed?: readonly KnowledgeRegionSampleClusterDistance[] | null;
+  kind?: KnowledgeRegionClusterDistanceKind;
 }): KnowledgeRegionClusterDistance[] {
+  const kind = input.kind === "ai_use" ? "ai_use" : "strategy";
+  const labelById = new Map(input.clusters.map((cluster) => [cluster.id, cluster.strategyName] as const));
+  const allowed = new Set(labelById.keys());
+  const precomputed = (input.precomputed ?? []).filter(
+    (row) => row.group === kind && (!allowed.size || allowed.has(row.clusterId)),
+  );
+  if (precomputed.length) {
+    const rows = precomputed
+      .map((row) => {
+        const distance = Number(row.distance);
+        if (!Number.isFinite(distance)) return null;
+        return {
+          clusterId: row.clusterId,
+          label: labelById.get(row.clusterId) || row.label,
+          distance,
+          formatted: formatKnowledgeRegionClusterDistance(distance),
+          inCluster: false,
+          nearest: false,
+          kind,
+        };
+      })
+      .filter((row): row is KnowledgeRegionClusterDistance => !!row)
+      .sort((a, b) => a.distance - b.distance || a.label.localeCompare(b.label));
+    if (rows[0]) rows[0].nearest = true;
+    return rows;
+  }
   const vector = Array.isArray(input.vector) ? input.vector : [];
-  const regionById = new Map(input.regions.map((region) => [region.id, region] as const));
+  const regionById = new Map((input.regions ?? []).map((region) => [region.id, region] as const));
   const rows = input.clusters
     .map((cluster) => {
       const region = regionById.get(cluster.id);
@@ -596,15 +647,44 @@ export function presentKnowledgeRegionClusterDistances(input: {
         clusterId: cluster.id,
         label: cluster.strategyName,
         distance,
-        formatted: formatStudioHighDimDistance(distance),
+        formatted: formatKnowledgeRegionClusterDistance(distance),
         inCluster: studioPointInsideHighDimRegion(vector, region),
         nearest: false,
+        kind,
       };
     })
     .filter((row): row is KnowledgeRegionClusterDistance => !!row)
     .sort((a, b) => a.distance - b.distance);
   if (rows[0]) rows[0].nearest = true;
   return rows;
+}
+
+export function presentKnowledgeRegionPointDistances(input: {
+  vector?: number[] | null | undefined;
+  strategyClusters: readonly { id: string; strategyName: string }[];
+  aiUseClusters?: readonly { id: string; strategyName: string }[];
+  regions?: readonly Pick<RegionCentroidInput, "id" | "centroid" | "cosine_threshold">[];
+  precomputed?: readonly KnowledgeRegionSampleClusterDistance[] | null;
+}): {
+  strategy: KnowledgeRegionClusterDistance[];
+  aiUse: KnowledgeRegionClusterDistance[];
+  all: KnowledgeRegionClusterDistance[];
+} {
+  const strategy = presentKnowledgeRegionClusterDistances({
+    vector: input.vector,
+    clusters: input.strategyClusters,
+    regions: input.regions,
+    precomputed: input.precomputed,
+    kind: "strategy",
+  });
+  const aiUse = presentKnowledgeRegionClusterDistances({
+    vector: input.vector,
+    clusters: input.aiUseClusters ?? [],
+    regions: input.regions,
+    precomputed: input.precomputed,
+    kind: "ai_use",
+  });
+  return { strategy, aiUse, all: [...strategy, ...aiUse] };
 }
 
 export function knowledgeRegionClusterColor(index: number): string {
@@ -702,6 +782,8 @@ export function presentKnowledgeRegionFigure(input: {
   mode?: KnowledgeRegionFigureMode | string | null;
   aiUseClusters?: readonly { id: string; strategyName: string; vector?: number[] | null }[];
   aiUseThreshold?: number | null;
+  showDistanceLines?: boolean;
+  clusterDistances?: readonly KnowledgeRegionClusterDistance[] | null;
 }): KnowledgeRegionFigureView {
   const visiblePointKinds = new Set<KnowledgeRegionPointKind>(
     input.visiblePointKinds
@@ -785,7 +867,7 @@ export function presentKnowledgeRegionFigure(input: {
     ? new Map([...quadrant.placed].map(([id, row]) => [id, { x: row.x, y: row.y }] as const))
     : mapPointsToDisk(visible, map);
   const located = visible
-    .map((point) => {
+    .map((point): KnowledgeRegionFigurePoint | null => {
       const xy = placed.get(point.id);
       if (!xy) return null;
       const assigned = quadrant?.placed.get(point.id)?.clusterId;
@@ -793,13 +875,16 @@ export function presentKnowledgeRegionFigure(input: {
         ...point,
         x: xy.x,
         y: xy.y,
+        strategyClusterId: point.strategyClusterId ?? point.clusterId ?? null,
         clusterId: assigned ?? point.clusterId,
       };
     })
     .filter((point): point is KnowledgeRegionFigurePoint => !!point);
 
   const clusterMeta = input.clusters.map((cluster, index) => {
-    const members = located.filter((point) => point.clusterId === cluster.id);
+    const members = located.filter(
+      (point) => (point.strategyClusterId ?? point.clusterId) === cluster.id,
+    );
     const center = members.length ? meanPoint(members) : null;
     const memberVectors = members
       .map((point) => point.vector)
@@ -963,31 +1048,88 @@ export function presentKnowledgeRegionFigure(input: {
         })
       : null;
 
+  const aiUseMeta = aiUseClusters.map((cluster) => {
+    const members = located.filter(
+      (point) =>
+        point.pointKind === "ai_use"
+          ? point.strategyClusterId === cluster.id || point.clusterId === cluster.id
+          : point.nearestAiUseClusterId === cluster.id,
+    );
+    const center = members.length ? meanPoint(members) : null;
+    const section = space === "ai_use" ? sections.find((row) => row.clusterId === cluster.id) : null;
+    const visual = section
+      ? {
+          x: map.cx + Math.cos(section.midAngle) * map.radius * 0.42,
+          y: map.cy + Math.sin(section.midAngle) * map.radius * 0.42,
+        }
+      : center;
+    return { ...cluster, center: visual };
+  });
+  const strategyVisual = clusterMeta.map((cluster) => {
+    const section = space === "quadrant" ? sections.find((row) => row.clusterId === cluster.id) : null;
+    const visual = section
+      ? {
+          x: map.cx + Math.cos(section.midAngle) * map.radius * 0.42,
+          y: map.cy + Math.sin(section.midAngle) * map.radius * 0.42,
+        }
+      : cluster.center;
+    return { ...cluster, center: visual };
+  });
+
   const rays: KnowledgeRegionRay[] = [];
-  if (track === "individual" && space === "full" && focus && focusPoint) {
-    const ranked = [...clusterMeta]
-      .filter((cluster) => cluster.center)
-      .map((cluster) => ({
-        cluster,
-        distance: pointDistance(focusPoint, {
-          x: cluster.center!.x,
-          y: cluster.center!.y,
-          vector: cluster.vector,
-        }),
-      }))
+  const showDistanceLines = input.showDistanceLines !== false;
+  if (showDistanceLines && focus && focusPoint) {
+    const distanceById = new Map(
+      (input.clusterDistances ?? []).map((row) => [row.clusterId, row] as const),
+    );
+    const targets: Array<{
+      clusterId: string;
+      kind: KnowledgeRegionClusterDistanceKind;
+      x: number;
+      y: number;
+      vector?: number[] | null;
+    }> = [];
+    for (const cluster of strategyVisual) {
+      if (!cluster.center) continue;
+      targets.push({
+        clusterId: cluster.id,
+        kind: "strategy",
+        x: cluster.center.x,
+        y: cluster.center.y,
+        vector: cluster.vector,
+      });
+    }
+    for (const cluster of aiUseMeta) {
+      if (!cluster.center) continue;
+      targets.push({
+        clusterId: cluster.id,
+        kind: "ai_use",
+        x: cluster.center.x,
+        y: cluster.center.y,
+        vector: cluster.vector,
+      });
+    }
+    const ranked = targets
+      .map((target) => {
+        const listed = distanceById.get(target.clusterId);
+        const distance =
+          listed?.distance ??
+          pointDistance(focusPoint, { x: target.x, y: target.y, vector: target.vector });
+        return { ...target, distance, formatted: listed?.formatted };
+      })
       .sort((a, b) => a.distance - b.distance);
     for (const row of ranked) {
-      const center = row.cluster.center!;
       rays.push({
-        clusterId: row.cluster.id,
+        clusterId: row.clusterId,
+        kind: row.kind,
         x1: focus.x,
         y1: focus.y,
-        x2: center.x,
-        y2: center.y,
-        midX: (focus.x + center.x) / 2,
-        midY: (focus.y + center.y) / 2,
+        x2: row.x,
+        y2: row.y,
+        midX: (focus.x + row.x) / 2,
+        midY: (focus.y + row.y) / 2,
         distance: row.distance,
-        label: formatStudioHighDimDistance(row.distance),
+        label: row.formatted ?? formatKnowledgeRegionClusterDistance(row.distance),
       });
     }
   }

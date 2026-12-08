@@ -12,6 +12,7 @@ export const KNOWLEDGE_REGION_FIGURE_LABEL_PAD = 8;
 export const KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS = 4.2;
 export const KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT = 40;
 export const KNOWLEDGE_REGION_FIGURE_HIT_PX = 12;
+export const KNOWLEDGE_REGION_FIGURE_CLICK_PX = 6;
 export const KNOWLEDGE_REGION_FIGURE_WHEEL_SCALE = 0.0016;
 export const KNOWLEDGE_REGION_FIGURE_CAMERA_EASE = 160;
 
@@ -161,6 +162,41 @@ export function knowledgeRegionFigureLerpCamera(
     panX: clampKnowledgeRegionFigurePan(from.panX + (to.panX - from.panX) * u, size, zoom),
     panY: clampKnowledgeRegionFigurePan(from.panY + (to.panY - from.panY) * u, size, zoom),
   };
+}
+
+export function knowledgeRegionFigurePointerIsClick(input: {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  thresholdPx?: number;
+}): boolean {
+  const threshold =
+    typeof input.thresholdPx === "number" && Number.isFinite(input.thresholdPx)
+      ? Math.max(0, input.thresholdPx)
+      : KNOWLEDGE_REGION_FIGURE_CLICK_PX;
+  return Math.hypot(input.endX - input.startX, input.endY - input.startY) <= threshold;
+}
+
+export function knowledgeRegionFigureHitTest<T extends { id: string; x: number; y: number }>(
+  points: readonly T[],
+  x: number,
+  y: number,
+  radius: number,
+): T | null {
+  const reach = Number.isFinite(radius) && radius > 0 ? radius : 0;
+  let best: T | null = null;
+  let bestDistance = reach;
+  for (let index = points.length - 1; index >= 0; index -= 1) {
+    const point = points[index];
+    if (!point) continue;
+    const distance = Math.hypot(point.x - x, point.y - y);
+    if (distance <= bestDistance) {
+      best = point;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
 export function knowledgeRegionFigureHitRadius(input: {

@@ -18,6 +18,7 @@ import {
   knowledgeRegionPointKind,
   knowledgeRegionUnsysDistance,
   type KnowledgeRegionPointKind,
+  type KnowledgeRegionSampleClusterDistance,
 } from "@/lib/regions/knowledge-region-figure";
 import { dashboardKnowledgeRegionHref } from "@/lib/dashboard-knowledge-regions";
 import {
@@ -58,6 +59,8 @@ export type KnowledgeRegionDetailsSample = {
   nearestAiUseDistance?: number | null;
   nearestAiUseClusterId?: string | null;
   nearestAiUseLabel?: string | null;
+  /** Precomputed L2 distances to cluster centres; numbers only, no embeddings. */
+  clusterDistances?: KnowledgeRegionSampleClusterDistance[];
 };
 
 export type KnowledgeRegionVisualProjection = {

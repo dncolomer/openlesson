@@ -714,9 +714,11 @@ describe("knowledge region figure", () => {
     expect(page).toContain("data-knowledge-region-focus");
     expect(page).toContain("data-knowledge-region-legend");
     expect(page).toContain("data-knowledge-region-projection");
-    expect(page).toContain("parseProjectionAlgorithmId");
-    expect(page).toContain("PROJECTION_ALGORITHM_OPTIONS");
-    expect(page).toContain("algorithm");
+    expect(page).toContain("data-knowledge-region-figure-projection");
+    expect(page).toContain('data-knowledge-region-figure-projection-option={option.id}');
+    expect(page).toContain("KNOWLEDGE_REGION_FIGURE_PROJECTION_OPTIONS");
+    expect(page).toContain("parseKnowledgeRegionFigureProjection");
+    expect(page).toContain("figureProjection");
     expect(page).toContain("data-knowledge-region-show-real");
     expect(page).not.toContain("inspectWidth");
     expect(page).not.toContain("zoomStudioCamera");
@@ -873,5 +875,57 @@ describe("knowledge region figure", () => {
     expect(
       two.legend.filter((item) => item.kind === "cluster" && item.on).map((item) => item.id),
     ).toEqual(["c-exploit", "c-balanced"]);
+  });
+
+  it("keeps 1–2 layout as the default and moves points on 1–3 / polar", () => {
+    const points = [
+      {
+        id: "a",
+        x: 40,
+        y: 80,
+        z: 200,
+        origin: "simulated" as const,
+        clusterId: "c-exploit",
+        identity: "a",
+      },
+      {
+        id: "b",
+        x: 120,
+        y: 90,
+        z: 40,
+        origin: "simulated" as const,
+        clusterId: "c-balanced",
+        identity: "b",
+      },
+    ];
+    const clusters = [
+      { id: "c-exploit", strategyName: "Exploit-heavy" },
+      { id: "c-balanced", strategyName: "Balanced" },
+    ];
+    const parent = { id: "parent", name: "Limits styles" };
+    const def = presentKnowledgeRegionFigure({ parent, clusters, points });
+    const pca12 = presentKnowledgeRegionFigure({
+      parent,
+      clusters,
+      points,
+      projection: "pca12",
+    });
+    const pca13 = presentKnowledgeRegionFigure({
+      parent,
+      clusters,
+      points,
+      projection: "pca13",
+    });
+    const polar = presentKnowledgeRegionFigure({
+      parent,
+      clusters,
+      points,
+      projection: "polar",
+    });
+    expect(def.glyphs.map((g) => [g.id, g.x, g.y])).toEqual(
+      pca12.glyphs.map((g) => [g.id, g.x, g.y]),
+    );
+    expect(pca13.glyphs[0]!.y).not.toBeCloseTo(pca12.glyphs[0]!.y, 5);
+    expect(polar.glyphs[0]!.x).not.toBeCloseTo(pca12.glyphs[0]!.x, 5);
   });
 });

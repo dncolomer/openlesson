@@ -269,8 +269,13 @@ async function main() {
           verificationToken: publicToken,
         }),
       });
-      if (bm.status !== 200) throw new Error(`branch-model -> ${bm.status}`);
-      branchModel = bm.json?.model || bm.json;
+      if (bm.status !== 200 && bm.status !== 202) {
+        throw new Error(`branch-model -> ${bm.status}`);
+      }
+      if (bm.status === 202 && bm.json?.preparing !== true) {
+        throw new Error("branch-model 202 without preparing");
+      }
+      branchModel = bm.json?.model || (bm.status === 202 ? null : bm.json);
       const pi = await jsonFetch(`${BASE}/api/verify/session/policy-infer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -287,7 +292,7 @@ async function main() {
         }),
       });
       if (pi.status !== 200) throw new Error(`policy-infer -> ${pi.status}`);
-      return `branch-model=200 policy-infer=200`;
+      return `branch-model=${bm.status} policy-infer=200`;
     });
 
     // 6. Canvas/speech/idle PoW uploads (thought-trace route was removed)

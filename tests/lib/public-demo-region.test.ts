@@ -139,8 +139,11 @@ describe("public demo knowledge region allowlist", () => {
     expect(visual).toContain("data-public-knowledge-region-shell");
     expect(visual).toContain("Uncertain Systems");
     expect(visual).toContain("min-h-dvh");
+    expect(visual).toContain("md:h-dvh");
     expect(visual).toContain("overflow-x-hidden");
+    expect(visual).toContain("md:overflow-hidden");
     expect(visual).toContain("md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]");
+    expect(visual).toContain("data-knowledge-region-distance-list");
     expect(visual).toContain("whitespace-normal break-words");
     expect(visual).toContain("disabled:opacity-100");
     expect(visual).toContain("max-h-[min(100vw,calc(100dvh-11rem))]");

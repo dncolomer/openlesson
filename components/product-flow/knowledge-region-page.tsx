@@ -73,6 +73,7 @@ import {
   knowledgeRegionFigureLabelScale,
   knowledgeRegionFigureLabelTransform,
   knowledgeRegionFigureOverviewLabels,
+  knowledgeRegionFigureShowDistanceLines,
   knowledgeRegionFigureShowSegmentLabel,
   knowledgeRegionFigureStepLabelOffset,
   knowledgeRegionFigureViewBox,
@@ -578,7 +579,10 @@ export function KnowledgeRegionPage({
       visibleClusterIds,
       selectedPointId: selectedSampleId,
       mode: figureMode,
-      showDistanceLines: Boolean(selectedSampleId) && showDistanceLines,
+      showDistanceLines: knowledgeRegionFigureShowDistanceLines({
+        space: figureSpace,
+        enabled: Boolean(selectedSampleId) && showDistanceLines,
+      }),
       clusterDistances: selectedSampleId ? pointDistances.all : [],
     });
   }, [
@@ -586,6 +590,7 @@ export function KnowledgeRegionPage({
     details,
     displayProjectionCoords,
     figureMode,
+    figureSpace,
     pointDistances.all,
     projection,
     selectedSampleId,
@@ -1097,7 +1102,7 @@ export function KnowledgeRegionPage({
       <div
         className={
           standalone
-            ? "flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col gap-3 overflow-x-hidden sm:gap-4"
+            ? "flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col gap-3 overflow-x-hidden sm:gap-4 md:overflow-hidden"
             : `${PRODUCT_CREATE_SHELL} min-h-[32rem]`
         }
         data-knowledge-region-details=""
@@ -1105,7 +1110,7 @@ export function KnowledgeRegionPage({
         data-public-knowledge-region={standalone ? "" : undefined}
       >
           {standalone ? (
-            <header className="flex min-w-0 flex-col gap-1 px-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-0">
+            <header className="flex shrink-0 min-w-0 flex-col gap-1 px-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
                 Uncertain Systems
               </p>
@@ -1397,14 +1402,14 @@ export function KnowledgeRegionPage({
                 <FlowFormCard
                   className={
                     standalone
-                      ? "min-w-0 overflow-x-hidden p-0 sm:p-5"
+                      ? "flex min-h-0 min-w-0 flex-1 flex-col space-y-0 overflow-x-hidden p-0 sm:p-5 md:overflow-hidden"
                       : "overflow-hidden p-4 sm:p-5"
                   }
                 >
                   <div
                     className={
                       standalone
-                        ? "grid min-w-0 w-full items-start gap-3 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:gap-4"
+                        ? "grid min-h-0 min-w-0 w-full flex-1 items-start gap-3 md:h-full md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:items-stretch md:gap-4"
                         : "grid items-start gap-5 lg:grid-cols-[7fr_3fr]"
                     }
                   >
@@ -1412,7 +1417,7 @@ export function KnowledgeRegionPage({
                     ref={figureFrameRef}
                     className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black touch-manipulation select-none ${
                       standalone
-                        ? "mx-auto max-h-[min(100vw,calc(100dvh-11rem))] max-w-[min(100%,calc(100dvh-11rem))]"
+                        ? "mx-auto max-h-[min(100vw,calc(100dvh-11rem))] max-w-[min(100%,calc(100dvh-11rem))] md:h-full md:w-auto md:max-h-full md:max-w-full md:justify-self-center"
                         : ""
                     } ${
                       figureDragging
@@ -1947,99 +1952,12 @@ export function KnowledgeRegionPage({
                   <div
                     className={
                       standalone
-                        ? "mx-3 mb-3 min-w-0 space-y-3 border border-white/15 bg-black/50 px-3 py-3 md:mx-0 md:mb-0 [&_button]:min-h-11 [&_button]:touch-manipulation"
-                        : "space-y-2 border border-white/15 bg-black/50 px-3 py-2.5"
+                        ? "mx-3 mb-3 flex min-h-0 min-w-0 flex-col space-y-3 overflow-x-hidden border border-white/15 bg-black/50 px-3 py-3 md:mx-0 md:mb-0 md:h-full md:overflow-hidden [&_button]:min-h-11 [&_button]:touch-manipulation"
+                        : "flex min-h-0 flex-col space-y-2 border border-white/15 bg-black/50 px-3 py-2.5"
                     }
                     data-knowledge-region-controls=""
                   >
-                    {selectedSample ? (
-                      <div
-                        className="space-y-2 border border-white/20 bg-black/70 px-2.5 py-2"
-                        data-knowledge-region-distance-card=""
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="min-w-0 text-[11px] leading-snug text-white">
-                            {standalone
-                              ? selectedSample.identity || "Selected point"
-                              : knowledgeRegionIdentityLabel(
-                                  selectedSample.identity,
-                                  rosterNames,
-                                ) || selectedSample.identity || "Selected point"}
-                          </p>
-                          <button
-                            type="button"
-                            className={
-                              standalone
-                                ? "min-h-11 shrink-0 px-2 text-[11px] uppercase tracking-[0.14em] text-neutral-400 hover:text-white"
-                                : "shrink-0 text-[11px] text-neutral-500 hover:text-white"
-                            }
-                            data-knowledge-region-distance-card-close=""
-                            onClick={() => setSelectedSampleId(null)}
-                          >
-                            Close
-                          </button>
-                        </div>
-                        <label className="flex min-h-11 items-center gap-2 text-[11px] text-neutral-300">
-                          <input
-                            type="checkbox"
-                            className="h-4 w-4 accent-white"
-                            checked={showDistanceLines}
-                            onChange={(event) => setShowDistanceLines(event.target.checked)}
-                            data-knowledge-region-distance-lines=""
-                          />
-                          Show distance lines
-                        </label>
-                        {pointDistances.strategy.length ? (
-                          <div data-knowledge-region-distance-group="strategy">
-                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
-                              Clusters
-                            </p>
-                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
-                              {pointDistances.strategy.map((row) => (
-                                <li
-                                  key={`strategy:${row.clusterId}`}
-                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
-                                  data-knowledge-region-distance={row.clusterId}
-                                  data-knowledge-region-distance-nearest={String(row.nearest)}
-                                >
-                                  <span className="min-w-0 truncate">
-                                    {row.label}
-                                    {row.nearest ? " · nearest" : ""}
-                                  </span>
-                                  <span>{row.formatted}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ) : null}
-                        {pointDistances.aiUse.length ? (
-                          <div data-knowledge-region-distance-group="ai_use">
-                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
-                              AI use
-                            </p>
-                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
-                              {pointDistances.aiUse.map((row) => (
-                                <li
-                                  key={`ai_use:${row.clusterId}`}
-                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
-                                  data-knowledge-region-distance={row.clusterId}
-                                  data-knowledge-region-distance-nearest={String(row.nearest)}
-                                >
-                                  <span className="min-w-0 truncate">
-                                    {row.label}
-                                    {row.nearest ? " · nearest" : ""}
-                                  </span>
-                                  <span>{row.formatted}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ) : null}
-                        {!pointDistances.all.length ? (
-                          <p className="text-[11px] text-neutral-500">No cluster distances for this point.</p>
-                        ) : null}
-                      </div>
-                    ) : null}
+                    <div className="shrink-0 space-y-3 md:space-y-2" data-knowledge-region-filters="">
                     <div data-knowledge-region-figure-mode="">
                       <div data-knowledge-region-figure-space="">
                         <span className="text-[10px] uppercase tracking-wide text-neutral-500">
@@ -2302,6 +2220,102 @@ export function KnowledgeRegionPage({
                         marker="data-knowledge-region-legend"
                       />
                     </div>
+                    </div>
+                    {selectedSample ? (
+                      <div
+                        className="flex min-h-0 flex-col space-y-2 border border-white/20 bg-black/70 px-2.5 py-2 md:flex-1 md:overflow-hidden"
+                        data-knowledge-region-distance-card=""
+                      >
+                        <div className="flex shrink-0 items-start justify-between gap-2">
+                          <p className="min-w-0 text-[11px] leading-snug text-white">
+                            {standalone
+                              ? selectedSample.identity || "Selected point"
+                              : knowledgeRegionIdentityLabel(
+                                  selectedSample.identity,
+                                  rosterNames,
+                                ) || selectedSample.identity || "Selected point"}
+                          </p>
+                          <button
+                            type="button"
+                            className={
+                              standalone
+                                ? "min-h-11 shrink-0 px-2 text-[11px] uppercase tracking-[0.14em] text-neutral-400 hover:text-white"
+                                : "shrink-0 text-[11px] text-neutral-500 hover:text-white"
+                            }
+                            data-knowledge-region-distance-card-close=""
+                            onClick={() => setSelectedSampleId(null)}
+                          >
+                            Close
+                          </button>
+                        </div>
+                        {figureSpace === "full" ? (
+                          <label className="flex min-h-11 shrink-0 items-center gap-2 text-[11px] text-neutral-300">
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 accent-white"
+                              checked={showDistanceLines}
+                              onChange={(event) => setShowDistanceLines(event.target.checked)}
+                              data-knowledge-region-distance-lines=""
+                            />
+                            Show distance lines
+                          </label>
+                        ) : null}
+                        <div
+                          className="min-h-0 space-y-2 overflow-y-auto"
+                          data-knowledge-region-distance-list=""
+                        >
+                        {pointDistances.strategy.length ? (
+                          <div data-knowledge-region-distance-group="strategy">
+                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+                              Clusters
+                            </p>
+                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+                              {pointDistances.strategy.map((row) => (
+                                <li
+                                  key={`strategy:${row.clusterId}`}
+                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
+                                  data-knowledge-region-distance={row.clusterId}
+                                  data-knowledge-region-distance-nearest={String(row.nearest)}
+                                >
+                                  <span className="min-w-0 truncate">
+                                    {row.label}
+                                    {row.nearest ? " · nearest" : ""}
+                                  </span>
+                                  <span>{row.formatted}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                        {pointDistances.aiUse.length ? (
+                          <div data-knowledge-region-distance-group="ai_use">
+                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+                              AI use
+                            </p>
+                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+                              {pointDistances.aiUse.map((row) => (
+                                <li
+                                  key={`ai_use:${row.clusterId}`}
+                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
+                                  data-knowledge-region-distance={row.clusterId}
+                                  data-knowledge-region-distance-nearest={String(row.nearest)}
+                                >
+                                  <span className="min-w-0 truncate">
+                                    {row.label}
+                                    {row.nearest ? " · nearest" : ""}
+                                  </span>
+                                  <span>{row.formatted}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                        {!pointDistances.all.length ? (
+                          <p className="text-[11px] text-neutral-500">No cluster distances for this point.</p>
+                        ) : null}
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                   </div>
                 </FlowFormCard>
@@ -2354,10 +2368,10 @@ export function KnowledgeRegionPage({
   if (standalone) {
     return (
       <div
-        className="flex min-h-dvh max-w-full flex-col overflow-x-hidden bg-black text-white"
+        className="flex max-w-full flex-col overflow-x-hidden bg-black text-white max-md:min-h-dvh md:h-dvh md:overflow-hidden"
         data-public-knowledge-region-shell=""
       >
-        <main className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col px-0 py-2 sm:p-6">
+        <main className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col px-0 py-2 sm:p-6 md:overflow-hidden">
           {body}
         </main>
       </div>

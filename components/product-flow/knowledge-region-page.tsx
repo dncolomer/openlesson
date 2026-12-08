@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import { StudioMultiSelect } from "@/components/knowledge-region/RegionMultiSelect";
@@ -38,8 +46,16 @@ import {
   clusterVisibleInKnowledgeRegion,
   diamondGlyphPoints,
   KNOWLEDGE_REGION_ANALYSIS_FILL,
+  KNOWLEDGE_REGION_FIGURE_CAMERA_EASE,
   KNOWLEDGE_REGION_FIGURE_ZOOM_FIT,
   KNOWLEDGE_REGION_MAP_SIZE,
+  knowledgeRegionFigureClientToMap,
+  knowledgeRegionFigureHitRadius,
+  knowledgeRegionFigureLerpCamera,
+  knowledgeRegionFigureTooltipOffset,
+  knowledgeRegionFigureZoomFromWheel,
+  knowledgeRegionFigureZoomToward,
+  type KnowledgeRegionFigureCamera,
   knowledgeRegionAnalysisPointLabel,
   knowledgeRegionFigureMode,
   knowledgeRegionFigureSpace,
@@ -173,7 +189,21 @@ export function KnowledgeRegionPage({
   const [figureMode, setFigureMode] = useState<KnowledgeRegionFigureMode>("individual");
   const [figureZoom, setFigureZoom] = useState(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
   const [figurePan, setFigurePan] = useState({ x: 0, y: 0 });
+  const [figureFrameSize, setFigureFrameSize] = useState(KNOWLEDGE_REGION_MAP_SIZE);
+  const [figureDragging, setFigureDragging] = useState(false);
+  const [figureHover, setFigureHover] = useState<{
+    id: string;
+    label: string;
+    x: number;
+    y: number;
+  } | null>(null);
   const figureFrameRef = useRef<HTMLDivElement | null>(null);
+  const cameraRef = useRef<KnowledgeRegionFigureCamera>({
+    zoom: KNOWLEDGE_REGION_FIGURE_ZOOM_FIT,
+    panX: 0,
+    panY: 0,
+  });
+  const figureEaseRef = useRef<number | null>(null);
   const figureDragRef = useRef<{
     clientX: number;
     clientY: number;
@@ -453,18 +483,114 @@ export function KnowledgeRegionPage({
   );
   const overviewLabels = knowledgeRegionFigureOverviewLabels(figureZoom);
   const pointLabelReach = knowledgeRegionFigureLabelOffset(figureZoom);
+  const mapSize = figure?.map.size ?? KNOWLEDGE_REGION_MAP_SIZE;
+  const pointHitRadius = knowledgeRegionFigureHitRadius({
+    viewBoxWidth: figureViewBox.width,
+    frameSize: figureFrameSize,
+  });
+  const figureTooltip = figureHover
+    ? {
+        ...figureHover,
+        ...knowledgeRegionFigureTooltipOffset({
+          localX: figureHover.x,
+          localY: figureHover.y,
+          frameWidth: figureFrameSize,
+          frameHeight: figureFrameSize,
+        }),
+      }
+    : null;
 
-  function applyFigureZoom(next: number) {
-    setFigureZoom(next);
-    setFigurePan((pan) => ({
-      x: clampKnowledgeRegionFigurePan(pan.x, KNOWLEDGE_REGION_MAP_SIZE, next),
-      y: clampKnowledgeRegionFigurePan(pan.y, KNOWLEDGE_REGION_MAP_SIZE, next),
-    }));
+  function cancelFigureEase() {
+    if (figureEaseRef.current != null) {
+      cancelAnimationFrame(figureEaseRef.current);
+      figureEaseRef.current = null;
+    }
+  }
+
+  function commitFigureCamera(next: KnowledgeRegionFigureCamera, ease = false) {
+    const size = mapSize;
+    const target: KnowledgeRegionFigureCamera = {
+      zoom: next.zoom,
+      panX: clampKnowledgeRegionFigurePan(next.panX, size, next.zoom),
+      panY: clampKnowledgeRegionFigurePan(next.panY, size, next.zoom),
+    };
+    if (!ease) {
+      cancelFigureEase();
+      cameraRef.current = target;
+      setFigureZoom(target.zoom);
+      setFigurePan({ x: target.panX, y: target.panY });
+      return;
+    }
+    cancelFigureEase();
+    const from = cameraRef.current;
+    const started = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - started) / KNOWLEDGE_REGION_FIGURE_CAMERA_EASE);
+      const eased = 1 - (1 - t) ** 3;
+      const camera = knowledgeRegionFigureLerpCamera(from, target, eased, size);
+      cameraRef.current = camera;
+      setFigureZoom(camera.zoom);
+      setFigurePan({ x: camera.panX, y: camera.panY });
+      if (t < 1) {
+        figureEaseRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      figureEaseRef.current = null;
+    };
+    figureEaseRef.current = requestAnimationFrame(tick);
+  }
+
+  function applyFigureZoom(next: number, ease = true) {
+    const zoom = next;
+    commitFigureCamera(
+      {
+        zoom,
+        panX: clampKnowledgeRegionFigurePan(cameraRef.current.panX, mapSize, zoom),
+        panY: clampKnowledgeRegionFigurePan(cameraRef.current.panY, mapSize, zoom),
+      },
+      ease,
+    );
+  }
+
+  function zoomFigureTowardClient(clientX: number, clientY: number, nextZoom: number, ease = false) {
+    const frame = figureFrameRef.current;
+    if (!frame) {
+      applyFigureZoom(nextZoom, ease);
+      return;
+    }
+    const camera = cameraRef.current;
+    const view = knowledgeRegionFigureViewBox({
+      size: mapSize,
+      zoom: camera.zoom,
+      panX: camera.panX,
+      panY: camera.panY,
+    });
+    const rect = frame.getBoundingClientRect();
+    const focus = knowledgeRegionFigureClientToMap({
+      clientX,
+      clientY,
+      frame: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      viewBox: view,
+    });
+    commitFigureCamera(
+      knowledgeRegionFigureZoomToward({
+        size: mapSize,
+        zoom: camera.zoom,
+        panX: camera.panX,
+        panY: camera.panY,
+        nextZoom,
+        focusX: focus.x,
+        focusY: focus.y,
+      }),
+      ease,
+    );
   }
 
   function fitFigure() {
-    setFigureZoom(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
-    setFigurePan({ x: 0, y: 0 });
+    commitFigureCamera(
+      { zoom: KNOWLEDGE_REGION_FIGURE_ZOOM_FIT, panX: 0, panY: 0 },
+      true,
+    );
   }
 
   function focusIdentity() {
@@ -479,32 +605,48 @@ export function KnowledgeRegionPage({
     const points = (figure?.glyphs ?? []).filter(
       (point) => knowledgeRegionIdentityKey(point) === key,
     );
-    const camera = knowledgeRegionFigureFocusOnPoints(
-      points,
-      figure?.map.size ?? KNOWLEDGE_REGION_MAP_SIZE,
+    commitFigureCamera(
+      knowledgeRegionFigureFocusOnPoints(points, mapSize),
+      true,
     );
-    setFigureZoom(camera.zoom);
-    setFigurePan({ x: camera.panX, y: camera.panY });
   }
 
   function onFigurePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (figureZoom <= KNOWLEDGE_REGION_FIGURE_ZOOM_FIT || event.button !== 0) return;
+    if (event.button !== 0) return;
+    if (cameraRef.current.zoom <= KNOWLEDGE_REGION_FIGURE_ZOOM_FIT) return;
+    cancelFigureEase();
     figurePannedRef.current = false;
     figureDragRef.current = {
       clientX: event.clientX,
       clientY: event.clientY,
-      panX: figurePan.x,
-      panY: figurePan.y,
+      panX: cameraRef.current.panX,
+      panY: cameraRef.current.panY,
     };
+    setFigureDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function onFigurePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const drag = figureDragRef.current;
     const frame = figureFrameRef.current;
+    if (frame && !figureDragRef.current) {
+      const rect = frame.getBoundingClientRect();
+      setFigureHover((current) =>
+        current
+          ? { ...current, x: event.clientX - rect.left, y: event.clientY - rect.top }
+          : current,
+      );
+    }
+    const drag = figureDragRef.current;
     if (!drag || !frame) return;
     const width = frame.clientWidth || 1;
-    const scale = figureViewBox.width / width;
+    const camera = cameraRef.current;
+    const view = knowledgeRegionFigureViewBox({
+      size: mapSize,
+      zoom: camera.zoom,
+      panX: camera.panX,
+      panY: camera.panY,
+    });
+    const scale = view.width / width;
     const nextX = drag.panX - (event.clientX - drag.clientX) * scale;
     const nextY = drag.panY - (event.clientY - drag.clientY) * scale;
     if (
@@ -512,10 +654,12 @@ export function KnowledgeRegionPage({
       Math.abs(event.clientY - drag.clientY) > 3
     ) {
       figurePannedRef.current = true;
+      setFigureHover(null);
     }
-    setFigurePan({
-      x: clampKnowledgeRegionFigurePan(nextX, KNOWLEDGE_REGION_MAP_SIZE, figureZoom),
-      y: clampKnowledgeRegionFigurePan(nextY, KNOWLEDGE_REGION_MAP_SIZE, figureZoom),
+    commitFigureCamera({
+      zoom: camera.zoom,
+      panX: nextX,
+      panY: nextY,
     });
   }
 
@@ -524,7 +668,86 @@ export function KnowledgeRegionPage({
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     figureDragRef.current = null;
+    setFigureDragging(false);
   }
+
+  function onFigureDoubleClick(event: ReactMouseEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    zoomFigureTowardClient(
+      event.clientX,
+      event.clientY,
+      knowledgeRegionFigureZoomIn(cameraRef.current.zoom),
+      true,
+    );
+  }
+
+  useEffect(() => {
+    return () => {
+      if (figureEaseRef.current != null) {
+        cancelAnimationFrame(figureEaseRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const frame = figureFrameRef.current;
+    if (!frame) return;
+    const syncSize = () => {
+      const width = frame.clientWidth || KNOWLEDGE_REGION_MAP_SIZE;
+      setFigureFrameSize(width);
+    };
+    syncSize();
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [figure]);
+
+  useEffect(() => {
+    const frame = figureFrameRef.current;
+    if (!frame) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const camera = cameraRef.current;
+      const size = KNOWLEDGE_REGION_MAP_SIZE;
+      const nextZoom = knowledgeRegionFigureZoomFromWheel(
+        camera.zoom,
+        event.deltaY,
+        event.deltaMode,
+      );
+      const rect = frame.getBoundingClientRect();
+      const view = knowledgeRegionFigureViewBox({
+        size,
+        zoom: camera.zoom,
+        panX: camera.panX,
+        panY: camera.panY,
+      });
+      const focus = knowledgeRegionFigureClientToMap({
+        clientX: event.clientX,
+        clientY: event.clientY,
+        frame: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+        viewBox: view,
+      });
+      const next = knowledgeRegionFigureZoomToward({
+        size,
+        zoom: camera.zoom,
+        panX: camera.panX,
+        panY: camera.panY,
+        nextZoom,
+        focusX: focus.x,
+        focusY: focus.y,
+      });
+      if (figureEaseRef.current != null) {
+        cancelAnimationFrame(figureEaseRef.current);
+        figureEaseRef.current = null;
+      }
+      cameraRef.current = next;
+      setFigureZoom(next.zoom);
+      setFigurePan({ x: next.panX, y: next.panY });
+    };
+    frame.addEventListener("wheel", onWheel, { passive: false });
+    return () => frame.removeEventListener("wheel", onWheel);
+  }, [figure]);
 
   function selectIdentity(key: string) {
     const id = knowledgeRegionSampleIdForIdentity({
@@ -972,12 +1195,16 @@ export function KnowledgeRegionPage({
                   >
                   <div
                     ref={figureFrameRef}
-                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black ${
+                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black touch-manipulation select-none ${
                       standalone
                         ? "mx-auto max-h-[min(100vw,calc(100dvh-11rem))] max-w-[min(100%,calc(100dvh-11rem))]"
                         : ""
                     } ${
-                      figureZoom > KNOWLEDGE_REGION_FIGURE_ZOOM_FIT ? "cursor-grab" : ""
+                      figureDragging
+                        ? "cursor-grabbing"
+                        : figureZoom > KNOWLEDGE_REGION_FIGURE_ZOOM_FIT
+                          ? "cursor-grab"
+                          : ""
                     }`}
                     data-knowledge-region-figure-frame=""
                     data-knowledge-region-figure-zoom={String(figureZoom)}
@@ -985,11 +1212,16 @@ export function KnowledgeRegionPage({
                     onPointerMove={onFigurePointerMove}
                     onPointerUp={onFigurePointerUp}
                     onPointerCancel={onFigurePointerUp}
+                    onDoubleClick={onFigureDoubleClick}
+                    onPointerLeave={() => {
+                      if (!figureDragRef.current) setFigureHover(null);
+                    }}
                   >
                   <div
                     className="absolute right-2 top-2 z-10 flex gap-1"
                     data-knowledge-region-figure-zoom-controls=""
                     onPointerDown={(event) => event.stopPropagation()}
+                    onDoubleClick={(event) => event.stopPropagation()}
                   >
                     <button
                       type="button"
@@ -1286,8 +1518,9 @@ export function KnowledgeRegionPage({
                                 : STUDIO_HUMAN_FILL;
                         const open = point.glyph === "open-circle" || point.glyph === "open-diamond";
                         const selected = point.id === selectedSampleId;
+                        const hovered = figureHover?.id === point.id;
                         const onPath = figureTrack !== "path" || pathIds.has(point.id);
-                        const radius = selected ? 5.5 : 4.2;
+                        const radius = selected || hovered ? 5.5 : 4.2;
                         const rosterName = knowledgeRegionIdentityLabel(
                           point.identity,
                           rosterNames,
@@ -1319,27 +1552,68 @@ export function KnowledgeRegionPage({
                             data-knowledge-region-on-path={
                               figureTrack === "path" ? String(onPath) : undefined
                             }
+                            onPointerEnter={(event) => {
+                              const frame = figureFrameRef.current;
+                              if (!frame) return;
+                              const rect = frame.getBoundingClientRect();
+                              setFigureHover({
+                                id: point.id,
+                                label: titleParts.join(" · "),
+                                x: event.clientX - rect.left,
+                                y: event.clientY - rect.top,
+                              });
+                            }}
+                            onPointerLeave={() => {
+                              setFigureHover((current) =>
+                                current?.id === point.id ? null : current,
+                              );
+                            }}
                             onClick={() => {
                               if (figurePannedRef.current) return;
                               setSelectedSampleId(point.id);
                             }}
                           >
-                            <title>{titleParts.join(" · ")}</title>
+                            {hovered ? (
+                              <circle
+                                cx={point.x}
+                                cy={point.y}
+                                r={Math.max(pointHitRadius, radius) + 1.6}
+                                fill="none"
+                                stroke="white"
+                                strokeOpacity={0.85}
+                                strokeWidth={1.1 * knowledgeRegionFigureLabelScale(figureZoom)}
+                                data-knowledge-region-glyph-hover=""
+                              />
+                            ) : null}
+                            <circle
+                              cx={point.x}
+                              cy={point.y}
+                              r={pointHitRadius}
+                              fill={fill}
+                              fillOpacity={0.001}
+                              stroke="none"
+                              pointerEvents="all"
+                              data-knowledge-region-glyph-hit=""
+                            />
                             {point.glyph === "diamond" || point.glyph === "open-diamond" ? (
                               <polygon
                                 points={diamondGlyphPoints(point.x, point.y, radius)}
-                                fill={open ? "none" : fill}
+                                fill={fill}
+                                fillOpacity={open ? 0.001 : 1}
                                 stroke={fill}
                                 strokeWidth={open ? 1.35 : 1.05}
+                                pointerEvents="none"
                               />
                             ) : (
                               <circle
                                 cx={point.x}
                                 cy={point.y}
                                 r={radius}
-                                fill={open ? "none" : fill}
+                                fill={fill}
+                                fillOpacity={open ? 0.001 : 1}
                                 stroke={fill}
                                 strokeWidth={open ? 1.35 : 1.05}
+                                pointerEvents="none"
                               />
                             )}
                             {showRosterName && figureTrack !== "path" ? (
@@ -1437,6 +1711,15 @@ export function KnowledgeRegionPage({
                         ))
                       : null}
                   </svg>
+                  {figureTooltip ? (
+                    <div
+                      className="pointer-events-none absolute z-20 max-w-[min(16rem,calc(100%-1rem))] border border-white/25 bg-black/90 px-2 py-1 font-mono text-[10px] leading-snug text-white"
+                      style={{ left: figureTooltip.x, top: figureTooltip.y }}
+                      data-knowledge-region-figure-tooltip=""
+                    >
+                      {figureTooltip.label}
+                    </div>
+                  ) : null}
                   </div>
                   <div
                     className={

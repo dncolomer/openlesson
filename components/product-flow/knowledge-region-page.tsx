@@ -962,7 +962,9 @@ export function KnowledgeRegionPage({
                   >
                   <div
                     ref={figureFrameRef}
-                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black ${
+                    className={`relative aspect-square min-w-0 w-full max-w-full bg-black ${
+                      standalone ? "overflow-visible p-4 sm:p-5" : "overflow-hidden"
+                    } ${
                       figureZoom > KNOWLEDGE_REGION_FIGURE_ZOOM_FIT ? "cursor-grab" : ""
                     }`}
                     data-knowledge-region-figure-frame=""
@@ -1018,7 +1020,7 @@ export function KnowledgeRegionPage({
                   </div>
                   <svg
                     viewBox={figureViewBox.value}
-                    className="block h-full w-full max-w-full"
+                    className={`block h-full w-full max-w-full ${standalone ? "overflow-visible" : ""}`}
                     data-knowledge-region-figure=""
                     data-knowledge-region-figure-mode={figureMode}
                     role="img"

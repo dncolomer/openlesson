@@ -221,4 +221,51 @@ describe("AI-use sector figure", () => {
     expect(b.clusterId).toBe("b");
     expect(a.angle).not.toBeCloseTo(b.angle, 1);
   });
+
+  it("keeps Path track working when sample vectors are omitted", () => {
+    const figure = presentKnowledgeRegionFigure({
+      parent: { id: "parent", name: "Birthday region" },
+      clusters: [{ id: "c-balanced", strategyName: "Balanced" }],
+      aiUseClusters: [
+        { id: "gpt", strategyName: "GPT Mini · hints" },
+        { id: "grok", strategyName: "Grok · full solve" },
+      ],
+      mode: "ai_use-path",
+      selectedPointId: "sim-1",
+      visiblePointKinds: ["simulated"],
+      points: [
+        {
+          id: "sim-1",
+          x: 20,
+          y: 20,
+          origin: "simulated",
+          pointKind: "simulated",
+          clusterId: "c-balanced",
+          identity: "Simulated · Balanced",
+          createdAt: "2026-12-08T00:00:00.000Z",
+          nearestAiUseDistance: 0.2,
+          nearestAiUseClusterId: "gpt",
+          nearestAiUseLabel: "GPT Mini · hints",
+        },
+        {
+          id: "sim-2",
+          x: 30,
+          y: 30,
+          origin: "simulated",
+          pointKind: "simulated",
+          clusterId: "c-balanced",
+          identity: "Simulated · Balanced",
+          createdAt: "2026-12-08T00:01:00.000Z",
+          nearestAiUseDistance: 0.4,
+          nearestAiUseClusterId: "grok",
+          nearestAiUseLabel: "Grok · full solve",
+        },
+      ],
+    });
+    expect(figure.path?.steps.map((step) => step.id)).toEqual(["sim-1", "sim-2"]);
+    expect(figure.path?.segments).toHaveLength(1);
+    expect(figure.glyphs.every((glyph) => glyph.clusterId === "gpt" || glyph.clusterId === "grok")).toBe(
+      true,
+    );
+  });
 });

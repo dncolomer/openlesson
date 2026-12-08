@@ -274,7 +274,9 @@ export function KnowledgeRegionPage({
     : "";
 
   const inspect: DataStudioInspectPayload | null = useMemo(() => {
-    const base = inspectStudioEmbedding(selectedSample?.embedding);
+    const vector = selectedSample?.embedding?.vector;
+    if (!selectedSample || !Array.isArray(vector) || vector.length < 8) return null;
+    const base = inspectStudioEmbedding(selectedSample.embedding);
     if (!base) return null;
     if (!runPow.length && !runRecord) return base;
     return mergeStudioInspectPow(base, runPow, runRecord);

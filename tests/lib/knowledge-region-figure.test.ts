@@ -607,6 +607,7 @@ describe("knowledge region figure", () => {
     expect(page).toContain('data-knowledge-region-figure-space-option="full"');
     expect(page).toContain('data-knowledge-region-figure-space-option="quadrant"');
     expect(page).toContain('data-knowledge-region-figure-space-option="ai_use"');
+    expect(page).toContain("vector.length < 8");
     expect(page).toContain("data-knowledge-region-ai-use-legend");
     expect(page).toContain("data-knowledge-region-ai-use-threshold-ring");
     expect(page).toContain("Not close to any AI use");

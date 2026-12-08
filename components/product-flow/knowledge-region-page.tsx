@@ -151,7 +151,9 @@ export function KnowledgeRegionPage({
   const standalone = chrome === "standalone";
   const modeOn = standalone ? `${MODE_ON} min-h-11 px-2` : MODE_ON;
   const modeOff = standalone ? `${MODE_OFF} min-h-11 px-2` : MODE_OFF;
-  const zoomBtn = standalone ? `${ZOOM_BTN} min-h-9 min-w-9 touch-manipulation` : ZOOM_BTN;
+  const zoomBtn = standalone
+    ? "h-9 min-w-9 border border-white/80 bg-black/85 px-2 font-mono text-sm text-white touch-manipulation hover:border-white hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:border-white/55 disabled:bg-black/70 disabled:text-white/80 disabled:opacity-100"
+    : ZOOM_BTN;
   const controlSelect = standalone
     ? `${CONTROL_SELECT} min-h-11 touch-manipulation`
     : CONTROL_SELECT;
@@ -657,11 +659,11 @@ export function KnowledgeRegionPage({
         data-public-knowledge-region={standalone ? "" : undefined}
       >
           {standalone ? (
-            <header className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <header className="flex min-w-0 flex-col gap-1 px-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
                 Uncertain Systems
               </p>
-              <h1 className="min-w-0 text-sm leading-snug text-white sm:truncate sm:text-right">
+              <h1 className="min-w-0 max-w-full whitespace-normal break-words text-sm leading-snug text-white sm:text-right">
                 {details?.name || (loading ? "Knowledge region" : "Region not found")}
               </h1>
             </header>
@@ -949,21 +951,23 @@ export function KnowledgeRegionPage({
                 <FlowFormCard
                   className={
                     standalone
-                      ? "min-w-0 overflow-x-hidden p-3 sm:p-5"
+                      ? "min-w-0 overflow-x-hidden p-0 sm:p-5"
                       : "overflow-hidden p-4 sm:p-5"
                   }
                 >
                   <div
                     className={
                       standalone
-                        ? "grid min-w-0 w-full items-start gap-4 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]"
+                        ? "grid min-w-0 w-full items-start gap-3 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:gap-4"
                         : "grid items-start gap-5 lg:grid-cols-[7fr_3fr]"
                     }
                   >
                   <div
                     ref={figureFrameRef}
-                    className={`relative aspect-square min-w-0 w-full max-w-full bg-black ${
-                      standalone ? "overflow-visible p-4 sm:p-5" : "overflow-hidden"
+                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black ${
+                      standalone
+                        ? "mx-auto max-h-[min(100vw,calc(100dvh-11rem))] max-w-[min(100%,calc(100dvh-11rem))]"
+                        : ""
                     } ${
                       figureZoom > KNOWLEDGE_REGION_FIGURE_ZOOM_FIT ? "cursor-grab" : ""
                     }`}
@@ -1020,7 +1024,7 @@ export function KnowledgeRegionPage({
                   </div>
                   <svg
                     viewBox={figureViewBox.value}
-                    className={`block h-full w-full max-w-full ${standalone ? "overflow-visible" : ""}`}
+                    className="block h-full w-full max-w-full overflow-visible"
                     data-knowledge-region-figure=""
                     data-knowledge-region-figure-mode={figureMode}
                     role="img"
@@ -1377,7 +1381,7 @@ export function KnowledgeRegionPage({
                   <div
                     className={
                       standalone
-                        ? "min-w-0 space-y-3 border border-white/15 bg-black/50 px-3 py-3 [&_button]:min-h-11 [&_button]:touch-manipulation"
+                        ? "mx-3 mb-3 min-w-0 space-y-3 border border-white/15 bg-black/50 px-3 py-3 md:mx-0 md:mb-0 [&_button]:min-h-11 [&_button]:touch-manipulation"
                         : "space-y-2 border border-white/15 bg-black/50 px-3 py-2.5"
                     }
                     data-knowledge-region-controls=""
@@ -1647,7 +1651,7 @@ export function KnowledgeRegionPage({
         className="flex min-h-dvh max-w-full flex-col overflow-x-hidden bg-black text-white"
         data-public-knowledge-region-shell=""
       >
-        <main className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col px-3 py-3 sm:p-6">
+        <main className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col px-0 py-2 sm:p-6">
           {body}
         </main>
       </div>

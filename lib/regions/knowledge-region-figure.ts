@@ -79,6 +79,11 @@ import {
   knowledgeRegionPolarGrid,
   type KnowledgeRegionPolarGrid,
 } from "@/lib/regions/knowledge-region-figure-geometry";
+import {
+  knowledgeRegionFigureProjectionCoords,
+  parseKnowledgeRegionFigureProjection,
+  type KnowledgeRegionFigureProjection,
+} from "@/lib/regions/knowledge-region-figure-projection";
 
 export {
   KNOWLEDGE_REGION_MAP_CENTER,
@@ -126,6 +131,15 @@ export {
   knowledgeRegionPolarGrid,
   type KnowledgeRegionPolarGrid,
 };
+
+export {
+  knowledgeRegionFigureProjectionCoords,
+  parseKnowledgeRegionFigureProjection,
+  KNOWLEDGE_REGION_FIGURE_PROJECTION_IDS,
+  KNOWLEDGE_REGION_FIGURE_PROJECTION_OPTIONS,
+  KNOWLEDGE_REGION_FIGURE_PROJECTION_EASE,
+  type KnowledgeRegionFigureProjection,
+} from "@/lib/regions/knowledge-region-figure-projection";
 
 export const KNOWLEDGE_REGION_CLUSTER_COLORS = [
   "#b7d6f4",
@@ -204,6 +218,7 @@ export type KnowledgeRegionFigurePoint = {
   id: string;
   x: number;
   y: number;
+  z?: number;
   origin: StudioEmbeddingOrigin;
   pointKind?: KnowledgeRegionPointKind;
   clusterId: string | null;
@@ -780,6 +795,7 @@ export function presentKnowledgeRegionFigure(input: {
   visibleClusterIds?: readonly string[] | null;
   selectedPointId?: string | null;
   mode?: KnowledgeRegionFigureMode | string | null;
+  projection?: KnowledgeRegionFigureProjection | string | null;
   aiUseClusters?: readonly { id: string; strategyName: string; vector?: number[] | null }[];
   aiUseThreshold?: number | null;
   showDistanceLines?: boolean;
@@ -805,6 +821,7 @@ export function presentKnowledgeRegionFigure(input: {
   const mode = parseKnowledgeRegionFigureMode(input.mode);
   const space = knowledgeRegionFigureSpace(mode);
   const track = knowledgeRegionFigureTrack(mode);
+  const projection = parseKnowledgeRegionFigureProjection(input.projection);
   const map = {
     size: KNOWLEDGE_REGION_MAP_SIZE,
     cx: KNOWLEDGE_REGION_MAP_CENTER.x,
@@ -863,10 +880,20 @@ export function presentKnowledgeRegionFigure(input: {
         spokes: quadrant.spokes,
       }
     : knowledgeRegionPolarGrid(map);
+  const projected =
+    space === "full"
+      ? visible.map((point) => {
+          const xy = knowledgeRegionFigureProjectionCoords(
+            { x: point.x, y: point.y, z: point.z ?? 0 },
+            projection,
+          );
+          return { ...point, x: xy.x, y: xy.y };
+        })
+      : visible;
   const placed = quadrant
     ? new Map([...quadrant.placed].map(([id, row]) => [id, { x: row.x, y: row.y }] as const))
-    : mapPointsToDisk(visible, map);
-  const located = visible
+    : mapPointsToDisk(projected, map);
+  const located = projected
     .map((point): KnowledgeRegionFigurePoint | null => {
       const xy = placed.get(point.id);
       if (!xy) return null;

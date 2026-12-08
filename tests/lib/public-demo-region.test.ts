@@ -146,6 +146,9 @@ describe("public demo knowledge region allowlist", () => {
     expect(visual).toContain("max-h-[min(100vw,calc(100dvh-11rem))]");
     expect(visual).toContain("min-h-11");
     expect(visual).toContain('data-knowledge-region-figure-space-option="ai_use"');
+    expect(visual).toContain("data-knowledge-region-figure-projection");
+    expect(visual).toContain('data-knowledge-region-figure-projection-option={option.id}');
+    expect(visual).not.toContain("data-projection-algorithm-select");
     expect(visual).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);
   });
 
@@ -166,6 +169,11 @@ describe("public demo knowledge region allowlist", () => {
     expect(publicDetails.samples[0]?.clusterDistances?.[0]?.label).toBe("Balanced");
     expect(publicDetails.samples[0]?.embedding.embedding_model_id).toBeUndefined();
     expect(publicDetails.visualProjection?.coords.length).toBeGreaterThan(0);
+    expect(
+      publicDetails.visualProjection?.coords.every(
+        (point) => typeof point.screenZ === "number" && Number.isFinite(point.screenZ),
+      ),
+    ).toBe(true);
     expect(json).not.toMatch(/flowcfg/i);
     expect(json).not.toMatch(/embedding_model/i);
     expect(json).not.toMatch(/projectedPolicy/i);

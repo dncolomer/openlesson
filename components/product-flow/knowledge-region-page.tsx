@@ -34,13 +34,19 @@ import {
   formatStudioHighDimDistance,
   inspectStudioEmbedding,
   mergeStudioInspectPow,
+  studioEmbeddingVector,
   type DataStudioInspectPayload,
 } from "@/lib/regions/knowledge-region-view";
 import {
-  parseProjectionAlgorithmId,
-  PROJECTION_ALGORITHM_OPTIONS,
-  type ProjectionAlgorithmId,
-} from "@/lib/knowledge-config";
+  knowledgeRegionFigureEase,
+  knowledgeRegionFigureProjectionCoords,
+  knowledgeRegionFigureScreenZFromJoint,
+  KNOWLEDGE_REGION_FIGURE_PROJECTION_EASE,
+  KNOWLEDGE_REGION_FIGURE_PROJECTION_OPTIONS,
+  lerpKnowledgeRegionFigureCoords,
+  parseKnowledgeRegionFigureProjection,
+  type KnowledgeRegionFigureProjection,
+} from "@/lib/regions/knowledge-region-figure-projection";
 import {
   clampKnowledgeRegionFigurePan,
   clusterVisibleInKnowledgeRegion,
@@ -187,7 +193,8 @@ export function KnowledgeRegionPage({
     );
     return present.length ? present : ["simulated"];
   });
-  const [algorithm, setAlgorithm] = useState<ProjectionAlgorithmId>("pca");
+  const [figureProjection, setFigureProjection] =
+    useState<KnowledgeRegionFigureProjection>("pca12");
   const [figureMode, setFigureMode] = useState<KnowledgeRegionFigureMode>("individual");
   const [figureZoom, setFigureZoom] = useState(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
   const [figurePan, setFigurePan] = useState({ x: 0, y: 0 });
@@ -207,6 +214,11 @@ export function KnowledgeRegionPage({
     panY: 0,
   });
   const figureEaseRef = useRef<number | null>(null);
+  const projectionEaseRef = useRef<number | null>(null);
+  const displayProjectionRef = useRef<Array<{ id: string; x: number; y: number }>>([]);
+  const [displayProjectionCoords, setDisplayProjectionCoords] = useState<
+    Array<{ id: string; x: number; y: number }>
+  >([]);
   const figureDragRef = useRef<{
     clientX: number;
     clientY: number;
@@ -430,24 +442,106 @@ export function KnowledgeRegionPage({
       };
     }
     if (!details?.embeddings.length) return null;
-    return buildDataStudioProjectionView({
+    const view = buildDataStudioProjectionView({
       embeddings: details.embeddings,
       regions: details.regions,
-      algorithm,
+      algorithm: "pca",
       screen: FIGURE_SCREEN,
     });
-  }, [algorithm, details]);
+    const screenZ = knowledgeRegionFigureScreenZFromJoint({
+      coords: view.coords,
+      jointVectors: [
+        ...details.embeddings.map((row) => studioEmbeddingVector(row)),
+        ...details.regions.map((region) =>
+          Array.isArray(region.centroid) ? region.centroid : [],
+        ),
+      ],
+    });
+    return {
+      ...view,
+      coords: view.coords.map((point, index) => ({
+        ...point,
+        screenZ: screenZ[index] ?? 0,
+      })),
+    };
+  }, [details]);
+
+  const targetProjectionCoords = useMemo(() => {
+    if (!projection) return [];
+    return projection.coords.map((point) => {
+      const z =
+        "screenZ" in point && typeof point.screenZ === "number" && Number.isFinite(point.screenZ)
+          ? point.screenZ
+          : 0;
+      return {
+        id: point.id,
+        ...knowledgeRegionFigureProjectionCoords(
+          { x: point.screenX, y: point.screenY, z },
+          figureProjection,
+        ),
+      };
+    });
+  }, [figureProjection, projection]);
+
+  useEffect(() => {
+    const to = targetProjectionCoords;
+    if (!to.length) {
+      displayProjectionRef.current = [];
+      setDisplayProjectionCoords([]);
+      return;
+    }
+    const from = displayProjectionRef.current;
+    if (projectionEaseRef.current != null) {
+      cancelAnimationFrame(projectionEaseRef.current);
+      projectionEaseRef.current = null;
+    }
+    if (!from.length) {
+      displayProjectionRef.current = to;
+      setDisplayProjectionCoords(to);
+      return;
+    }
+    const started = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - started) / KNOWLEDGE_REGION_FIGURE_PROJECTION_EASE);
+      const next = lerpKnowledgeRegionFigureCoords(from, to, knowledgeRegionFigureEase(t));
+      displayProjectionRef.current = next;
+      setDisplayProjectionCoords(next);
+      if (t < 1) {
+        projectionEaseRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      projectionEaseRef.current = null;
+    };
+    projectionEaseRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (projectionEaseRef.current != null) {
+        cancelAnimationFrame(projectionEaseRef.current);
+        projectionEaseRef.current = null;
+      }
+    };
+  }, [targetProjectionCoords]);
 
   const figure = useMemo(() => {
     if (!details || !projection) return null;
     const parentOverlay = projection.regionOverlays.find((region) => region.id === details.id);
+    const shown = new Map(
+      (displayProjectionCoords.length ? displayProjectionCoords : targetProjectionCoords).map(
+        (point) => [point.id, point] as const,
+      ),
+    );
     return presentKnowledgeRegionFigure({
       points: projection.coords.map((point) => {
         const sample = details.samples.find((row) => row.id === point.id);
+        const xy = shown.get(point.id);
+        const z =
+          "screenZ" in point && typeof point.screenZ === "number" && Number.isFinite(point.screenZ)
+            ? point.screenZ
+            : 0;
         return {
           id: point.id,
-          x: point.screenX,
-          y: point.screenY,
+          x: xy?.x ?? point.screenX,
+          y: xy?.y ?? point.screenY,
+          z,
           origin: point.origin,
           clusterId: sample?.clusterId ?? null,
           identity: point.identity,
@@ -490,11 +584,13 @@ export function KnowledgeRegionPage({
   }, [
     aiUseThreshold,
     details,
+    displayProjectionCoords,
     figureMode,
     pointDistances.all,
     projection,
     selectedSampleId,
     showDistanceLines,
+    targetProjectionCoords,
     visibleClusterIds,
     visiblePointKinds,
   ]);
@@ -802,6 +898,9 @@ export function KnowledgeRegionPage({
     return () => {
       if (figureEaseRef.current != null) {
         cancelAnimationFrame(figureEaseRef.current);
+      }
+      if (projectionEaseRef.current != null) {
+        cancelAnimationFrame(projectionEaseRef.current);
       }
     };
   }, []);
@@ -2025,6 +2124,38 @@ export function KnowledgeRegionPage({
                           </button>
                         </div>
                       </div>
+                      <div
+                        className="mt-2"
+                        data-knowledge-region-figure-projection=""
+                        data-knowledge-region-projection=""
+                      >
+                        <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                          Projection
+                        </span>
+                        <div
+                          className="mt-0.5 flex flex-wrap gap-1"
+                          role="tablist"
+                          aria-label="Figure projection"
+                        >
+                          {KNOWLEDGE_REGION_FIGURE_PROJECTION_OPTIONS.map((option) => (
+                            <button
+                              key={option.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={figureProjection === option.id}
+                              className={figureProjection === option.id ? modeOn : modeOff}
+                              data-knowledge-region-figure-projection-option={option.id}
+                              onClick={() =>
+                                setFigureProjection(
+                                  parseKnowledgeRegionFigureProjection(option.id),
+                                )
+                              }
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                     {figureTrack === "path" ? (
                       <div className="flex min-w-0 w-full flex-col gap-1">
@@ -2115,28 +2246,6 @@ export function KnowledgeRegionPage({
                       ) : null}
                       </div>
                     ) : null}
-                    {figureSpace === "quadrant" || figureSpace === "ai_use" || details.visualProjection ? null : (
-                    <label className="flex min-w-0 w-full flex-col gap-0.5">
-                      <span className="text-[10px] uppercase tracking-wide text-neutral-500">
-                        Project
-                      </span>
-                      <select
-                        className={controlSelect}
-                        value={algorithm}
-                        onChange={(event) =>
-                          setAlgorithm(parseProjectionAlgorithmId(event.target.value, "pca"))
-                        }
-                        data-knowledge-region-projection=""
-                        data-projection-algorithm-select=""
-                      >
-                        {PROJECTION_ALGORITHM_OPTIONS.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.shortLabel}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    )}
                     <div data-knowledge-region-clusters="">
                       <StudioMultiSelect
                         label="Clusters"

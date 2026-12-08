@@ -187,6 +187,18 @@ export function knowledgeRegionFigureTrack(mode: KnowledgeRegionFigureMode): Kno
   return mode === "path" || mode === "quadrant-path" || mode === "ai_use-path" ? "path" : "individual";
 }
 
+export function knowledgeRegionFigureShowDistanceLines(input: {
+  space?: KnowledgeRegionFigureSpace | string | null;
+  mode?: KnowledgeRegionFigureMode | string | null;
+  enabled?: boolean;
+}): boolean {
+  if (input.enabled === false) return false;
+  const space = input.space
+    ? parseKnowledgeRegionFigureSpace(input.space)
+    : knowledgeRegionFigureSpace(parseKnowledgeRegionFigureMode(input.mode));
+  return space === "full";
+}
+
 export function knowledgeRegionFigureMode(
   space: KnowledgeRegionFigureSpace,
   track: KnowledgeRegionFigureTrack,
@@ -1104,7 +1116,10 @@ export function presentKnowledgeRegionFigure(input: {
   });
 
   const rays: KnowledgeRegionRay[] = [];
-  const showDistanceLines = input.showDistanceLines !== false;
+  const showDistanceLines = knowledgeRegionFigureShowDistanceLines({
+    space,
+    enabled: input.showDistanceLines,
+  });
   if (showDistanceLines && focus && focusPoint) {
     const distanceById = new Map(
       (input.clusterDistances ?? []).map((row) => [row.clusterId, row] as const),

@@ -19,6 +19,7 @@ import {
   parseKnowledgeRegionFigureSpace,
   parseKnowledgeRegionFigureTrack,
   knowledgeRegionFigureMode,
+  knowledgeRegionFigureShowDistanceLines,
   knowledgeRegionFigureSpace,
   knowledgeRegionFigureTrack,
   knowledgeRegionFigureFocusOnPoints,
@@ -304,6 +305,25 @@ describe("knowledge region figure", () => {
       ],
     });
     expect(hiddenLines.rays).toEqual([]);
+    const quadrantFocused = presentKnowledgeRegionFigure({
+      parent: { id: "parent", name: "Limits styles" },
+      clusters: [
+        { id: "c-exploit", strategyName: "Exploit-heavy" },
+        { id: "c-balanced", strategyName: "Balanced" },
+      ],
+      selectedPointId: "sim-1",
+      mode: "quadrant",
+      showDistanceLines: true,
+      points: [
+        { id: "sim-1", x: 20, y: 20, origin: "simulated", clusterId: "c-exploit", identity: "a", vector: [1, 0] },
+        { id: "sim-3", x: 80, y: 24, origin: "simulated", clusterId: "c-balanced", identity: "b", vector: [0, 1] },
+      ],
+    });
+    expect(quadrantFocused.rays).toEqual([]);
+    expect(knowledgeRegionFigureShowDistanceLines({ space: "full", enabled: true })).toBe(true);
+    expect(knowledgeRegionFigureShowDistanceLines({ space: "quadrant", enabled: true })).toBe(false);
+    expect(knowledgeRegionFigureShowDistanceLines({ space: "ai_use", enabled: true })).toBe(false);
+    expect(knowledgeRegionFigureShowDistanceLines({ space: "full", enabled: false })).toBe(false);
     expect(focused.legend.find((item) => item.kind === "cohort")?.on).toBe(true);
     expect(focused.legend.find((item) => item.kind === "analysis")?.on).toBe(true);
     expect(focused.glyphs.find((point) => point.origin === "simulated")?.glyph).toBe("open-circle");
@@ -705,7 +725,7 @@ describe("knowledge region figure", () => {
     expect(crossed.sections).toHaveLength(2);
     expect(crossed.contours).toEqual([]);
     expect(crossed.centroids).toEqual([]);
-    expect(crossed.rays.length).toBeGreaterThan(0);
+    expect(crossed.rays).toEqual([]);
     expect(crossed.path?.label).toBe("ada");
     expect(crossed.path?.steps.map((step) => step.id)).toEqual(["ada-early", "ada-late"]);
     expect(crossed.path?.steps.map((step) => step.clusterId)).toEqual([
@@ -759,9 +779,18 @@ describe("knowledge region figure", () => {
     expect(page).toContain("knowledgeRegionFigurePointerIsClick");
     expect(page).toContain("knowledgeRegionFigureHitTest");
     expect(page).toContain("Show distance lines");
+    expect(page).toContain("data-knowledge-region-filters");
     expect(page).toContain("data-knowledge-region-distance-card");
+    expect(page).toContain("data-knowledge-region-distance-list");
     expect(page).toContain("data-knowledge-region-distance-lines");
     expect(page).toContain("data-knowledge-region-distance-card-close");
+    expect(page).toContain("knowledgeRegionFigureShowDistanceLines");
+    expect(page).toContain("md:h-dvh");
+    expect(page).toContain("md:overflow-hidden");
+    expect(page).toContain('figureSpace === "full"');
+    expect(page.indexOf("data-knowledge-region-legend")).toBeLessThan(
+      page.indexOf("data-knowledge-region-distance-card"),
+    );
     expect(page).toContain('strokeDasharray="3.5 3"');
     expect(page).toContain("data-knowledge-region-figure-frame");
     expect(page).toContain("data-knowledge-region-figure-zoom-controls");

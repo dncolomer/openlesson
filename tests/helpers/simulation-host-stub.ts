@@ -64,7 +64,8 @@ function walkSample(input: {
   flow: SimulationJobRequest["flows"][number];
   index: number;
 }): SimulationJobSample {
-  const problem = input.flow.problems[input.index % Math.max(1, input.flow.problems.length)] || input.flow.name;
+  const problems = Array.isArray(input.flow.problems) ? input.flow.problems : [];
+  const problem = problems[input.index % Math.max(1, problems.length)] || input.flow.name;
   const seed = `${input.group.id}:${input.flow.id}:${input.index}`;
   const bytes = digest(seed);
   const model = input.flow.referenceModel ?? stubModel(problem);
@@ -129,7 +130,7 @@ function runJob(request: SimulationJobRequest): SimulationJobSample[] {
         flow_id: flow.id,
         identity: `AI · ${catalog?.displayName || catalogId}`,
         link_label: "ai-use",
-        model: flow.referenceModel ?? stubModel(flow.problems[0] || flow.name),
+        model: flow.referenceModel ?? stubModel((Array.isArray(flow.problems) ? flow.problems[0] : "") || flow.name),
         sequence: ["root"],
         pow: [{ type: "tool_call", tool_name: "ai_use", tool_action: "board_done", timestamp_ms: 1_000, payload: "done", metadata: { simulated: true, catalogId, seed } }],
         cost_usd: 0.01,

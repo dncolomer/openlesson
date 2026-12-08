@@ -4,7 +4,7 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { requireLtiOrgOwner } from "@/lib/lti/launch-auth";
 import { organizationMemberIds } from "@/lib/lti/store";
-import { ownerInOrganization } from "@/lib/lti/resource-link";
+import { regionInLaunchOrganization } from "@/lib/lti/resource-link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { presentDashboardKnowledgeRegions } from "@/lib/dashboard-knowledge-regions";
 import { presentKnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
@@ -30,7 +30,7 @@ export async function GET(
     const { data: loadedRow, error } = await admin
       .from("knowledge_regions")
       .select(
-        "id, owner_user_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id",
+        "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id",
       )
       .eq("id", id)
       .maybeSingle();
@@ -41,7 +41,12 @@ export async function GET(
       return jsonError(404, "Region not found");
     }
     const members = await organizationMemberIds(session.organizationId);
-    if (!ownerInOrganization(String(row.owner_user_id || ""), members)) {
+    if (
+      !regionInLaunchOrganization(row, {
+        organizationId: session.organizationId,
+        memberIds: members,
+      })
+    ) {
       return jsonError(403, "Region is not in this organization");
     }
     const ownerId = String(row.owner_user_id || "");

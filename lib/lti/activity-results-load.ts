@@ -14,7 +14,7 @@ import {
 import { ltiSubjectFromIdentity } from "@/lib/lti/identity";
 import { unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
-import { ownerInOrganization } from "@/lib/lti/resource-link";
+import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
 import { ltiLearnerPreviewPath, type LtiLaunchSession } from "@/lib/lti/session";
 import { listLtiLaunchesForFlow, organizationMemberIds } from "@/lib/lti/store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
@@ -51,10 +51,14 @@ export async function loadLtiActivityResults(input: {
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return { ok: false, status: 404, message: "Protocol not found" };
   const members = await organizationMemberIds(session.organizationId);
-  const flowOrg = text(flow.organizationId);
-  const inOrg =
-    (flowOrg && flowOrg === session.organizationId) || ownerInOrganization(flow.ownerUserId, members);
-  if (!inOrg) return { ok: false, status: 403, message: "Protocol is not in this organization" };
+  if (
+    !protocolInLaunchOrganization(flow, {
+      organizationId: session.organizationId,
+      memberIds: members,
+    })
+  ) {
+    return { ok: false, status: 403, message: "Protocol is not in this organization" };
+  }
 
   const ownerUserId = text(flow.ownerUserId);
   const admin = isSupabaseAdminConfigured() ? createAdminClient() : null;

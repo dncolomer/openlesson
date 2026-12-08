@@ -117,13 +117,13 @@ export async function createSimulationJob(input: SimulationJobRequest): Promise<
       idempotency_key: input.idempotencyKey,
       pow_catalog_version: POW_CATALOG_VERSION,
       label: input.label,
-      flows: input.flows.map((flow) => ({
+      flows: (Array.isArray(input.flows) ? input.flows : []).map((flow) => ({
         id: flow.id,
         name: flow.name,
-        problems: flow.problems,
+        problems: Array.isArray(flow.problems) ? [...flow.problems] : [],
         reference_model: flow.referenceModel ?? undefined,
       })),
-      strategies: input.strategies,
+      strategies: Array.isArray(input.strategies) ? input.strategies : [],
       samples_per_strategy: input.samplesPerStrategy,
       start_index_by_strategy: input.startIndexByStrategy ?? undefined,
       ai_use: input.aiUse

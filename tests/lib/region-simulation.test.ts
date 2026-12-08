@@ -36,11 +36,13 @@ import { removeRegionSimulationSamples } from "@/lib/regions/region-simulation-r
 import {
   enqueueRegionSimulation,
   REGION_SIM_MAX_TICK_FAILURES,
+  regionSimulationHostJobRequest,
   regionSimulationPlanTotal,
   resetRegionSimulationJobsForTests,
   tickRegionSimulationJob,
   type RegionSimulationJobRow,
 } from "@/lib/regions/region-simulation-jobs";
+import { problemsForSimulationFlow } from "@/lib/regions/region-simulation-run";
 import type { ExplorationStrategy } from "@/lib/regions/region-simulation";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import {
@@ -350,6 +352,8 @@ describe("region simulation", () => {
     expect(route).toContain("challenge: flow.topic");
     expect(route).toContain("protocols: listed");
     expect(route).toContain("protocolIdsFromRequestBody");
+    expect(route).toContain("organizationId: auth.session.organizationId");
+    expect(route).toContain("contentInLaunchOrganization");
     expect(route).not.toContain("body.flowIds");
     expect(route).not.toContain("flow.goal");
     expect(read("app/lti/regions/new/page.tsx")).toContain("RegionSimulationSetup");
@@ -815,5 +819,99 @@ describe("region simulation", () => {
     expect(read("app/api/lti/knowledge-regions/[id]/simulation/route.ts")).not.toContain(
       "removeRegionSimulationSamples",
     );
+  });
+
+  it("turns LTI-shaped protocol questions into host problems and ticks without mapping undefined", async () => {
+    const birthdayFlow = {
+      id: "flow-birthday",
+      name: "Demo · Birthday coincidences",
+      topic: "Birthday coincidences",
+      questions: [{ id: "q-1", text: "How surprising is a shared birthday in a room of 23?" }],
+    };
+    expect(problemsForSimulationFlow(birthdayFlow)).toEqual([
+      "How surprising is a shared birthday in a room of 23?",
+    ]);
+    expect(problemsForSimulationFlow({ name: "Demo · Birthday coincidences" })).toEqual([
+      "Demo · Birthday coincidences",
+    ]);
+    const ltiBody = {
+      name: "Birthday region",
+      protocolIds: [birthdayFlow.id],
+      strategyIds: EXPLORATION_STRATEGIES.map((row) => row.id),
+      customStrategies: [],
+      samplesPerStrategy: 3,
+      includeHumanData: false,
+      aiUseCatalogIds: [],
+    };
+    const strategies = parseSimulationStrategies({
+      strategyIds: ltiBody.strategyIds,
+      customStrategies: ltiBody.customStrategies,
+    });
+    const job = await enqueueRegionSimulation({
+      ownerUserId: "owner-lti",
+      organizationId: "org-moodle",
+      family: "exploration",
+      name: ltiBody.name,
+      kind: "verification",
+      flows: [
+        {
+          id: birthdayFlow.id,
+          name: birthdayFlow.name,
+          problems: problemsForSimulationFlow(birthdayFlow),
+          answersModelSeed: {
+            model: {
+              chapterTitle: birthdayFlow.topic,
+              rootId: "root",
+              focusId: "root",
+              step: 0,
+              branches: [
+                {
+                  id: "root",
+                  parentId: null,
+                  title: "Birthday",
+                  question: birthdayFlow.questions[0]!.text,
+                  territory: "root",
+                  observation: "shared birthday",
+                  depth: 0,
+                  status: "open",
+                  edges: [],
+                },
+              ],
+            },
+          },
+        },
+      ],
+      strategies,
+      samplesPerStrategy: ltiBody.samplesPerStrategy,
+      includeHumanData: ltiBody.includeHumanData,
+      followUp: ltiBody.aiUseCatalogIds.length
+        ? { family: "ai_use", catalogIds: ltiBody.aiUseCatalogIds, samplesPerAiUse: 6 }
+        : null,
+    });
+    expect(job.plan.organizationId).toBe("org-moodle");
+    const hostBody = regionSimulationHostJobRequest(job);
+    expect(hostBody.flows[0]?.problems).toEqual([
+      "How surprising is a shared birthday in a room of 23?",
+    ]);
+    expect(hostBody.strategies).toHaveLength(5);
+    expect(() => regionSimulationHostJobRequest({
+      ...job,
+      plan: {
+        ...job.plan,
+        flows: [{ id: "flow-birthday", name: birthdayFlow.name } as never],
+        strategies: undefined as never,
+      },
+    })).not.toThrow();
+    const missingProblems = regionSimulationHostJobRequest({
+      ...job,
+      plan: {
+        ...job.plan,
+        flows: [{ id: "flow-birthday", name: birthdayFlow.name } as never],
+      },
+    });
+    expect(missingProblems.flows[0]?.problems).toEqual([birthdayFlow.name]);
+    const finished = await runJobToEnd(job.id);
+    expect(finished.status).toBe("done");
+    expect(finished.error).toBeNull();
   });
 });

@@ -41,6 +41,14 @@ describe("lti surfaces", () => {
     expect(read("app/lti-theme.css")).toContain("[data-lti-start]");
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
+    expect(read("app/api/lti/catalog/route.ts")).toContain('eq("organization_id", session.organizationId)');
+    expect(read("app/api/lti/catalog/route.ts")).toContain("catalogRegionsForOrganization");
+    expect(read("app/api/lti/region-simulation/route.ts")).toContain("contentInLaunchOrganization");
+    expect(read("app/api/lti/region-simulation/route.ts")).toContain(
+      "organizationId: auth.session.organizationId",
+    );
+    expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain("regionInLaunchOrganization");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("protocolInLaunchOrganization");
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
     expect(read("app/lti/launch/route.ts")).toContain("ltiInstructorResultsPath");
     expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);

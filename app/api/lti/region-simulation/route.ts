@@ -2,7 +2,8 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { bindContextRegion, organizationAdminUserId } from "@/lib/lti/store";
-import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
+import { contentInLaunchOrganization } from "@/lib/lti/catalog";
+import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
   clampSamplesPerStrategy,
@@ -73,6 +74,7 @@ export async function GET(_req: NextRequest) {
     const flows = await listVerificationFlowsForOwnerUserId(auth.ownerUserId);
     const listed = [];
     for (const flow of flows) {
+      if (!contentInLaunchOrganization(flow.organizationId, auth.session.organizationId)) continue;
       listed.push({
         id: flow.id,
         name: flow.name,
@@ -130,7 +132,9 @@ export async function POST(req: NextRequest) {
     }> = [];
     for (const flowId of protocolIds) {
       const flow = await getVerificationFlowById(flowId);
-      if (!flow || !flowOwnedByUser(flow, auth.ownerUserId)) return jsonError(404, "Protocol not found");
+      if (!flow || !contentInLaunchOrganization(flow.organizationId, auth.session.organizationId)) {
+        return jsonError(404, "Protocol not found");
+      }
       flows.push({
         id: flow.id,
         name: flow.name,
@@ -142,6 +146,7 @@ export async function POST(req: NextRequest) {
     const samplesPerAiUse = clampSamplesPerAiUse(body.samplesPerAiUse);
     const job = await enqueueRegionSimulation({
       ownerUserId: auth.ownerUserId,
+      organizationId: auth.session.organizationId,
       family: "exploration",
       name,
       kind: "verification",

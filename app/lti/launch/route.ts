@@ -15,16 +15,16 @@ import {
 import { consumeOidcState, findLtiPlatform, saveLtiLaunch } from "@/lib/lti/store";
 import { LTI_DEEP_LINK_PATH } from "@/lib/lti/tool-urls";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
-import { ownerInOrganization } from "@/lib/lti/resource-link";
+import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
 import { organizationMemberIds } from "@/lib/lti/store";
 
 export const runtime = "nodejs";
 
 async function resolveFlow(
   token: string,
-): Promise<{ ownerUserId: string | null } | null> {
+): Promise<{ ownerUserId: string | null; organizationId?: string } | null> {
   const flow = await getVerificationFlowByToken(token);
-  if (flow) return { ownerUserId: flow.ownerUserId || null };
+  if (flow) return { ownerUserId: flow.ownerUserId || null, organizationId: flow.organizationId };
   return null;
 }
 
@@ -76,7 +76,12 @@ export async function POST(req: NextRequest) {
       const resolved = await resolveFlow(session.flowToken);
       if (!resolved) return jsonError(404, "Flow not found");
       const members = await organizationMemberIds(platform.organizationId);
-      if (!ownerInOrganization(resolved.ownerUserId, members)) {
+      if (
+        !protocolInLaunchOrganization(resolved, {
+          organizationId: platform.organizationId,
+          memberIds: members,
+        })
+      ) {
         return jsonError(403, "Flow is not in this organization");
       }
       session = { ...session, flowKind: "verification" };

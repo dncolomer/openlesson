@@ -73,3 +73,28 @@ export function ownerInOrganization(
   if (!owner) return false;
   return orgMemberIds.some((id) => String(id || "").trim() === owner);
 }
+
+/**
+ * A knowledge region is in the launch org when it has organization_id set to that
+ * org. Rows without organization_id fall back to owner membership (legacy).
+ */
+export function regionInLaunchOrganization(
+  row: { owner_user_id?: unknown; organization_id?: unknown },
+  input: { organizationId: string; memberIds: readonly string[] },
+): boolean {
+  const regionOrg = String(row.organization_id || "").trim();
+  const launchOrg = String(input.organizationId || "").trim();
+  if (regionOrg) return Boolean(launchOrg) && regionOrg === launchOrg;
+  return ownerInOrganization(String(row.owner_user_id || ""), input.memberIds);
+}
+
+/** A protocol is in the launch org when its organizationId matches; otherwise owner membership. */
+export function protocolInLaunchOrganization(
+  flow: { ownerUserId?: string | null; organizationId?: string | null },
+  input: { organizationId: string; memberIds: readonly string[] },
+): boolean {
+  const flowOrg = String(flow.organizationId || "").trim();
+  const launchOrg = String(input.organizationId || "").trim();
+  if (flowOrg) return Boolean(launchOrg) && flowOrg === launchOrg;
+  return ownerInOrganization(flow.ownerUserId, input.memberIds);
+}

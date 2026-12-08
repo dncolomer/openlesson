@@ -76,13 +76,15 @@ function cloneEdges(edges: readonly SessionBranchEdge[] | null | undefined): Ses
 }
 
 export function cloneAuthorUnsysModel(model: SessionBranchModel): SessionBranchModel {
+  const branches = Array.isArray(model.branches) ? model.branches : [];
+  const boardNotes = Array.isArray(model.boardNotes) ? model.boardNotes : [];
   return {
     ...model,
-    branches: model.branches.map((branch) => ({
+    branches: branches.map((branch) => ({
       ...branch,
       edges: cloneEdges(branch.edges),
     })),
-    boardNotes: model.boardNotes.map((note) => ({ ...note })),
+    boardNotes: boardNotes.map((note) => ({ ...note })),
   };
 }
 

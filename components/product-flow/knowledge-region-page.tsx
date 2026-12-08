@@ -137,16 +137,21 @@ export function KnowledgeRegionPage({
   regionId,
   detailsUrl,
   mode = "view",
+  chrome = "app",
+  initialDetails = null,
 }: {
   regionId: string;
   detailsUrl?: string;
   mode?: "view" | "edit";
+  chrome?: "app" | "standalone";
+  initialDetails?: KnowledgeRegionDetails | null;
 }) {
   const router = useRouter();
   const productLabel = PROTOCOL_LABEL;
-  const [details, setDetails] = useState<KnowledgeRegionDetails | null>(null);
+  const standalone = chrome === "standalone";
+  const [details, setDetails] = useState<KnowledgeRegionDetails | null>(initialDetails);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialDetails);
   const [visibleClusterIds, setVisibleClusterIds] = useState<string[] | null>(null);
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null);
   const [visiblePointKinds, setVisiblePointKinds] = useState<KnowledgeRegionPointKind[]>([
@@ -184,13 +189,16 @@ export function KnowledgeRegionPage({
   const figureTrack = knowledgeRegionFigureTrack(figureMode);
 
   const loadDetails = useCallback(() => {
+    if (initialDetails) {
+      return () => undefined;
+    }
     let cancelled = false;
     setLoading(true);
     setError("");
     const href =
       detailsUrl ||
       `${DASHBOARD_KNOWLEDGE_REGIONS_PATH}/${encodeURIComponent(regionId)}`;
-    void fetch(withOrganizationId(href))
+    void fetch(standalone ? href : withOrganizationId(href))
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -215,7 +223,7 @@ export function KnowledgeRegionPage({
     return () => {
       cancelled = true;
     };
-  }, [regionId, detailsUrl]);
+  }, [regionId, detailsUrl, initialDetails, standalone]);
 
   useEffect(() => {
     return loadDetails();
@@ -278,7 +286,7 @@ export function KnowledgeRegionPage({
   }, [details, selectedSample]);
 
   useEffect(() => {
-    if (!selectedSample?.run_id) {
+    if (standalone || !selectedSample?.run_id) {
       setRunPow([]);
       setRunRecord(null);
       return;
@@ -304,10 +312,10 @@ export function KnowledgeRegionPage({
     return () => {
       cancelled = true;
     };
-  }, [regionId, selectedSample?.id, selectedSample?.run_id]);
+  }, [regionId, selectedSample?.id, selectedSample?.run_id, standalone]);
 
   useEffect(() => {
-    if (!details?.id || !selectedSample) {
+    if (standalone || !details?.id || !selectedSample) {
       setUnsysModel(null);
       return;
     }
@@ -332,7 +340,7 @@ export function KnowledgeRegionPage({
       cancelled = true;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- load run once per selected sample id
-  }, [details?.id, selectedSample?.id, selectedSample?.identity, selectedSample?.run_id]);
+  }, [details?.id, selectedSample?.id, selectedSample?.identity, selectedSample?.run_id, standalone]);
 
   useEffect(() => {
     if (selectedSample && !visiblePointKinds.includes(selectedSample.pointKind)) {
@@ -341,6 +349,21 @@ export function KnowledgeRegionPage({
   }, [selectedSample, visiblePointKinds]);
 
   const projection = useMemo(() => {
+    if (details?.visualProjection) {
+      return {
+        algorithm: "pca" as const,
+        coords: details.visualProjection.coords,
+        regionOverlays: details.visualProjection.parentCenter
+          ? [
+              {
+                id: details.id,
+                screenX: details.visualProjection.parentCenter.x,
+                screenY: details.visualProjection.parentCenter.y,
+              },
+            ]
+          : [],
+      };
+    }
     if (!details?.embeddings.length) return null;
     return buildDataStudioProjectionView({
       embeddings: details.embeddings,
@@ -364,9 +387,11 @@ export function KnowledgeRegionPage({
           clusterId: sample?.clusterId ?? null,
           identity: point.identity,
           pointKind: sample?.pointKind,
-          vector: sample?.embedding.vector ?? null,
+          vector: sample?.embedding.vector?.length ? sample.embedding.vector : null,
           createdAt: sample?.embedding.created_at ?? null,
-          unsysDistance: knowledgeRegionUnsysDistance(sample?.embedding.raw),
+          unsysDistance:
+            sample?.unsysDistance ?? knowledgeRegionUnsysDistance(sample?.embedding.raw),
+          nearestAiUseDistance: sample?.nearestAiUseDistance ?? null,
         };
       }),
       clusters: details.clusters.map((cluster) => ({
@@ -514,6 +539,8 @@ export function KnowledgeRegionPage({
     );
   }
 
+  const showEdit = mode === "edit" && !standalone;
+  const showInspect = mode === "view" && !standalone;
   const simulationPath = dashboardKnowledgeRegionSimulationPath(regionId);
   const catalogStrategyIds = new Set(EXPLORATION_STRATEGIES.map((row) => row.id));
   const existingCustomStrategies = (details?.strategies ?? []).filter(
@@ -612,16 +639,27 @@ export function KnowledgeRegionPage({
     }
   }
 
-  return (
-    <ProductSurface
-      label={`${productLabel} knowledge region`}
-      activeTab={dashboardTabForProductSurface(undefined, "region")}
-    >
+  const body = (
       <div
-        className={`${PRODUCT_CREATE_SHELL} min-h-[32rem]`}
+        className={
+          standalone
+            ? "flex min-h-0 flex-1 flex-col gap-4"
+            : `${PRODUCT_CREATE_SHELL} min-h-[32rem]`
+        }
         data-knowledge-region-details=""
-        data-knowledge-region-mode={mode}
+        data-knowledge-region-mode={standalone ? "readonly" : mode}
+        data-public-knowledge-region={standalone ? "" : undefined}
       >
+          {standalone ? (
+            <header className="flex items-baseline justify-between gap-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+                Uncertain Systems
+              </p>
+              <h1 className="truncate text-sm text-white">
+                {details?.name || (loading ? "Knowledge region" : "Region not found")}
+              </h1>
+            </header>
+          ) : (
           <FlowFormHeader
             backHref={productRegionNewPath()}
             backLabel="Back to knowledge regions"
@@ -643,7 +681,7 @@ export function KnowledgeRegionPage({
                     : `This ${productLabel.toLowerCase()} knowledge region could not be opened.`)
             }
             extra={
-              details && mode === "view" ? (
+              details && mode === "view" && !standalone ? (
                 <div className="mt-6 space-y-4">
                   <details
                     className="border border-white/15"
@@ -689,6 +727,7 @@ export function KnowledgeRegionPage({
               ) : null
             }
           />
+          )}
 
           {error ? <p className="text-sm text-red-300">{error}</p> : null}
 
@@ -698,7 +737,7 @@ export function KnowledgeRegionPage({
             </p>
           ) : details ? (
             <>
-              {mode === "edit" ? (
+              {showEdit ? (
               <FlowFormCard data-knowledge-region-simulation="" data-knowledge-region-edit="">
                 <div className="space-y-5">
                   <div>
@@ -1451,7 +1490,7 @@ export function KnowledgeRegionPage({
                         />
                       </label>
                     ) : null}
-                    {figureSpace === "quadrant" || figureSpace === "ai_use" ? null : (
+                    {figureSpace === "quadrant" || figureSpace === "ai_use" || details.visualProjection ? null : (
                     <label className="flex min-w-0 w-full flex-col gap-0.5">
                       <span className="text-[10px] uppercase tracking-wide text-neutral-500">
                         Project
@@ -1534,7 +1573,7 @@ export function KnowledgeRegionPage({
                 </FlowFormCard>
               ) : null}
 
-              {mode === "view" && inspect && selectedSample ? (
+              {showInspect && inspect && selectedSample ? (
                 <KnowledgeRegionInspect
                   inspect={inspect}
                   sample={selectedSample}
@@ -1576,6 +1615,25 @@ export function KnowledgeRegionPage({
             </>
           ) : null}
       </div>
+  );
+
+  if (standalone) {
+    return (
+      <div
+        className="flex min-h-screen flex-col bg-black text-white"
+        data-public-knowledge-region-shell=""
+      >
+        <main className="flex min-h-0 flex-1 flex-col p-4 sm:p-6">{body}</main>
+      </div>
+    );
+  }
+
+  return (
+    <ProductSurface
+      label={`${productLabel} knowledge region`}
+      activeTab={dashboardTabForProductSurface(undefined, "region")}
+    >
+      {body}
     </ProductSurface>
   );
 }

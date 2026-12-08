@@ -233,8 +233,11 @@ export function placeKnowledgeRegionAiUsePoints(input: {
   >();
   for (const point of input.points) {
     if (point.pointKind === "ai_use") continue;
-    const nearest = nearestAiUseClusterDistance({ vector: point.vector, clusters: input.clusters });
-    const close = nearest ? nearest.distance <= input.threshold : false;
+    const nearestDistance =
+      typeof point.nearestAiUseDistance === "number" && Number.isFinite(point.nearestAiUseDistance)
+        ? point.nearestAiUseDistance
+        : nearestAiUseClusterDistance({ vector: point.vector, clusters: input.clusters })?.distance;
+    const close = typeof nearestDistance === "number" ? nearestDistance <= input.threshold : false;
     const section = close ? sections[0]! : sections[1]!;
     const unsysDistance =
       typeof point.unsysDistance === "number" && Number.isFinite(point.unsysDistance)

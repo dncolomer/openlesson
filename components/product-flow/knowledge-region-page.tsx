@@ -149,6 +149,12 @@ export function KnowledgeRegionPage({
   const router = useRouter();
   const productLabel = PROTOCOL_LABEL;
   const standalone = chrome === "standalone";
+  const modeOn = standalone ? `${MODE_ON} min-h-11 px-2` : MODE_ON;
+  const modeOff = standalone ? `${MODE_OFF} min-h-11 px-2` : MODE_OFF;
+  const zoomBtn = standalone ? `${ZOOM_BTN} min-h-9 min-w-9 touch-manipulation` : ZOOM_BTN;
+  const controlSelect = standalone
+    ? `${CONTROL_SELECT} min-h-11 touch-manipulation`
+    : CONTROL_SELECT;
   const [details, setDetails] = useState<KnowledgeRegionDetails | null>(initialDetails);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!initialDetails);
@@ -643,7 +649,7 @@ export function KnowledgeRegionPage({
       <div
         className={
           standalone
-            ? "flex min-h-0 flex-1 flex-col gap-4"
+            ? "flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col gap-3 overflow-x-hidden sm:gap-4"
             : `${PRODUCT_CREATE_SHELL} min-h-[32rem]`
         }
         data-knowledge-region-details=""
@@ -651,11 +657,11 @@ export function KnowledgeRegionPage({
         data-public-knowledge-region={standalone ? "" : undefined}
       >
           {standalone ? (
-            <header className="flex items-baseline justify-between gap-4">
+            <header className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
                 Uncertain Systems
               </p>
-              <h1 className="truncate text-sm text-white">
+              <h1 className="min-w-0 text-sm leading-snug text-white sm:truncate sm:text-right">
                 {details?.name || (loading ? "Knowledge region" : "Region not found")}
               </h1>
             </header>
@@ -940,11 +946,23 @@ export function KnowledgeRegionPage({
               </FlowFormCard>
               ) : null}
               {mode === "view" && figure ? (
-                <FlowFormCard className="overflow-hidden p-4 sm:p-5">
-                  <div className="grid items-start gap-5 lg:grid-cols-[7fr_3fr]">
+                <FlowFormCard
+                  className={
+                    standalone
+                      ? "min-w-0 overflow-x-hidden p-3 sm:p-5"
+                      : "overflow-hidden p-4 sm:p-5"
+                  }
+                >
+                  <div
+                    className={
+                      standalone
+                        ? "grid min-w-0 w-full items-start gap-4 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]"
+                        : "grid items-start gap-5 lg:grid-cols-[7fr_3fr]"
+                    }
+                  >
                   <div
                     ref={figureFrameRef}
-                    className={`relative aspect-square w-full overflow-hidden bg-black ${
+                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black ${
                       figureZoom > KNOWLEDGE_REGION_FIGURE_ZOOM_FIT ? "cursor-grab" : ""
                     }`}
                     data-knowledge-region-figure-frame=""
@@ -961,7 +979,7 @@ export function KnowledgeRegionPage({
                   >
                     <button
                       type="button"
-                      className={ZOOM_BTN}
+                      className={zoomBtn}
                       data-knowledge-region-figure-zoom-out=""
                       aria-label="Zoom out"
                       disabled={figureZoom <= KNOWLEDGE_REGION_FIGURE_ZOOM_FIT}
@@ -971,7 +989,7 @@ export function KnowledgeRegionPage({
                     </button>
                     <button
                       type="button"
-                      className={ZOOM_BTN}
+                      className={zoomBtn}
                       data-knowledge-region-figure-zoom-fit=""
                       aria-label="Fit figure"
                       onClick={() => fitFigure()}
@@ -980,7 +998,7 @@ export function KnowledgeRegionPage({
                     </button>
                     <button
                       type="button"
-                      className={ZOOM_BTN}
+                      className={zoomBtn}
                       data-knowledge-region-figure-zoom-in=""
                       aria-label="Zoom in"
                       onClick={() => applyFigureZoom(knowledgeRegionFigureZoomIn(figureZoom))}
@@ -989,7 +1007,7 @@ export function KnowledgeRegionPage({
                     </button>
                     <button
                       type="button"
-                      className={ZOOM_BTN}
+                      className={zoomBtn}
                       data-knowledge-region-identity-focus=""
                       aria-label="Identity focus"
                       disabled={!selectedIdentityKey && !identityOptions[0]}
@@ -1000,7 +1018,7 @@ export function KnowledgeRegionPage({
                   </div>
                   <svg
                     viewBox={figureViewBox.value}
-                    className="block h-full w-full"
+                    className="block h-full w-full max-w-full"
                     data-knowledge-region-figure=""
                     data-knowledge-region-figure-mode={figureMode}
                     role="img"
@@ -1355,7 +1373,11 @@ export function KnowledgeRegionPage({
                   </svg>
                   </div>
                   <div
-                    className="space-y-2 border border-white/15 bg-black/50 px-3 py-2.5"
+                    className={
+                      standalone
+                        ? "min-w-0 space-y-3 border border-white/15 bg-black/50 px-3 py-3 [&_button]:min-h-11 [&_button]:touch-manipulation"
+                        : "space-y-2 border border-white/15 bg-black/50 px-3 py-2.5"
+                    }
                     data-knowledge-region-controls=""
                   >
                     <div data-knowledge-region-figure-mode="">
@@ -1372,7 +1394,7 @@ export function KnowledgeRegionPage({
                             type="button"
                             role="tab"
                             aria-selected={figureSpace === "full"}
-                            className={figureSpace === "full" ? MODE_ON : MODE_OFF}
+                            className={figureSpace === "full" ? modeOn : modeOff}
                             data-knowledge-region-figure-space-option="full"
                             onClick={() => setSpace("full")}
                           >
@@ -1382,7 +1404,7 @@ export function KnowledgeRegionPage({
                             type="button"
                             role="tab"
                             aria-selected={figureSpace === "quadrant"}
-                            className={figureSpace === "quadrant" ? MODE_ON : MODE_OFF}
+                            className={figureSpace === "quadrant" ? modeOn : modeOff}
                             data-knowledge-region-figure-space-option="quadrant"
                             data-knowledge-region-figure-mode-option="quadrant"
                             onClick={() => setSpace("quadrant")}
@@ -1394,7 +1416,7 @@ export function KnowledgeRegionPage({
                             role="tab"
                             aria-selected={figureSpace === "ai_use"}
                             aria-disabled={!details.aiUseClusters?.length}
-                            className={figureSpace === "ai_use" ? MODE_ON : MODE_OFF}
+                            className={figureSpace === "ai_use" ? modeOn : modeOff}
                             data-knowledge-region-figure-space-option="ai_use"
                             title={
                               details.aiUseClusters?.length
@@ -1422,7 +1444,7 @@ export function KnowledgeRegionPage({
                             type="button"
                             role="tab"
                             aria-selected={figureTrack === "individual"}
-                            className={figureTrack === "individual" ? MODE_ON : MODE_OFF}
+                            className={figureTrack === "individual" ? modeOn : modeOff}
                             data-knowledge-region-figure-track-option="individual"
                             data-knowledge-region-figure-mode-option="individual"
                             onClick={() => setTrack("individual")}
@@ -1433,7 +1455,7 @@ export function KnowledgeRegionPage({
                             type="button"
                             role="tab"
                             aria-selected={figureTrack === "path"}
-                            className={figureTrack === "path" ? MODE_ON : MODE_OFF}
+                            className={figureTrack === "path" ? modeOn : modeOff}
                             data-knowledge-region-figure-track-option="path"
                             data-knowledge-region-figure-mode-option="path"
                             onClick={() => setTrack("path")}
@@ -1450,7 +1472,7 @@ export function KnowledgeRegionPage({
                           Identity
                         </span>
                         <select
-                          className={CONTROL_SELECT}
+                          className={controlSelect}
                           value={selectedIdentityKey}
                           onChange={(event) => selectIdentity(event.target.value)}
                           data-knowledge-region-identity=""
@@ -1465,7 +1487,7 @@ export function KnowledgeRegionPage({
                       </label>
                       <button
                         type="button"
-                        className={ZOOM_BTN}
+                        className={zoomBtn}
                         data-knowledge-region-identity-focus=""
                         disabled={!selectedIdentityKey && !identityOptions[0]}
                         onClick={() => focusIdentity()}
@@ -1496,7 +1518,7 @@ export function KnowledgeRegionPage({
                         Project
                       </span>
                       <select
-                        className={CONTROL_SELECT}
+                        className={controlSelect}
                         value={algorithm}
                         onChange={(event) =>
                           setAlgorithm(parseProjectionAlgorithmId(event.target.value, "pca"))
@@ -1620,10 +1642,12 @@ export function KnowledgeRegionPage({
   if (standalone) {
     return (
       <div
-        className="flex min-h-screen flex-col bg-black text-white"
+        className="flex min-h-dvh max-w-full flex-col overflow-x-hidden bg-black text-white"
         data-public-knowledge-region-shell=""
       >
-        <main className="flex min-h-0 flex-1 flex-col p-4 sm:p-6">{body}</main>
+        <main className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col px-3 py-3 sm:p-6">
+          {body}
+        </main>
       </div>
     );
   }

@@ -910,6 +910,18 @@ describe("region simulation", () => {
       },
     });
     expect(missingProblems.flows[0]?.problems).toEqual([birthdayFlow.name]);
+    expect(missingProblems.flows[0]?.referenceModel?.branches.length).toBeGreaterThan(0);
+    const noSeed = regionSimulationHostJobRequest({
+      ...job,
+      plan: {
+        ...job.plan,
+        flows: [{ id: "flow-missing-seed", name: birthdayFlow.name, problems: [birthdayFlow.name] }],
+      },
+    });
+    expect(noSeed.flows[0]?.referenceModel?.branches.map((branch) => branch.id)).toEqual([
+      "root",
+      "c1",
+    ]);
     const finished = await runJobToEnd(job.id);
     expect(finished.status).toBe("done");
     expect(finished.error).toBeNull();

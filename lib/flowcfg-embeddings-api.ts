@@ -236,9 +236,10 @@ function uncertaintyRequestBody(input: FlowcfgUncertaintyModelRequest): Record<s
 
 export async function requestFlowcfgUncertaintyModel(
   input: FlowcfgUncertaintyModelRequest,
-  options?: { apiKey?: string | null },
+  options?: { apiKey?: string | null; timeoutMs?: number },
 ): Promise<FlowcfgUncertaintyModelResult> {
   const { origin, key } = requireHost(options);
+  const timeoutMs = Number(options?.timeoutMs);
   const response = await fetch(`${origin}${FLOWCFG_UNCERTAINTY_MODELS_PATH}`, {
     method: "POST",
     headers: {
@@ -246,6 +247,14 @@ export async function requestFlowcfgUncertaintyModel(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(uncertaintyRequestBody(input)),
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? { signal: AbortSignal.timeout(timeoutMs) }
+      : {}),
+  }).catch((error) => {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`flowcfg uncertainty models: timed out after ${timeoutMs}ms`);
+    }
+    throw error;
   });
   const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   return parseUncertaintyModelPayload(payload, response.status, response.ok);

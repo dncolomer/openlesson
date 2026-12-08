@@ -1,7 +1,7 @@
 import { SignJWT } from "jose";
 import type { LtiSigningKey } from "@/lib/lti/keys";
 import { LTI_VERSION, type LtiDeepLinkingSettings } from "@/lib/lti/claims";
-import { LTI_AGS_TAG_LATEST, LTI_UNSYS_SCORE_MAXIMUM } from "@/lib/lti/unsys-score";
+import { LTI_ACTIVITY_SCORE_MAXIMUM, LTI_AGS_TAG_LATEST } from "@/lib/lti/unsys-score";
 import { LTI_LAUNCH_PATH } from "@/lib/lti/tool-urls";
 
 /** LMS activity subtitle / description. */
@@ -27,7 +27,7 @@ export type LtiDeepLinkCatalogItem =
 
 export function protocolDeepLinkLineItem(title: string, resourceId: string): Record<string, unknown> {
   return {
-    scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
+    scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
     label: title,
     resourceId,
     tag: LTI_AGS_TAG_LATEST,

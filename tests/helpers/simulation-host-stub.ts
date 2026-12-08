@@ -69,7 +69,7 @@ function walkSample(input: {
   const seed = `${input.group.id}:${input.flow.id}:${input.index}`;
   const bytes = digest(seed);
   const model = input.flow.referenceModel ?? stubModel(problem);
-  const ids = model.branches.map((branch) => branch.id);
+  const ids = (Array.isArray(model.branches) ? model.branches : []).map((branch) => branch.id);
   const sequence = bytes.slice(0, 6).map((value) => ids[Math.floor(value * ids.length) % ids.length]!);
   const pow: FlowPowRow[] = sequence.map((branchId, step) => ({
     type: "tool_call",

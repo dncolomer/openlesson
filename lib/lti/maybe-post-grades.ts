@@ -32,7 +32,7 @@ export async function maybePostLtiUnsysGrades(input: {
     });
     await postLtiUnsysGrades({
       session,
-      flowName: input.flowName || "Flow",
+      flowName: input.flowName || "Uncertain Systems",
       scores,
     });
   } catch (error) {

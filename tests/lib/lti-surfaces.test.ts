@@ -35,9 +35,11 @@ describe("lti surfaces", () => {
     expect(read("app/lti/deep-link/page.tsx")).toContain("readLtiLaunchSession");
     expect(read("app/api/lti/deep-link/route.ts")).toContain("create_protocol");
     expect(read("app/api/lti/deep-link/route.ts")).toContain("createLtiAuthoredProtocol");
+    expect(read("app/api/lti/deep-link/route.ts")).toContain("ensureProtocolAnswersModelSeed");
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
     expect(read("app/lti/layout.tsx")).toContain("LtiThemeShell");
     expect(read("app/lti-theme.css")).toContain("prefers-color-scheme");
+    expect(read("app/lti-theme.css")).toContain("[data-knowledge-region-details] h1");
     expect(read("app/lti-theme.css")).toContain("[data-lti-start]");
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");

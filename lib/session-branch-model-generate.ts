@@ -4,8 +4,8 @@
  */
 
 import {
+  FLOWCFG_UNCERTAINTY_MODEL_DEPTH_DEFAULT,
   requestFlowcfgUncertaintyModel,
-  type FlowcfgUncertaintyModelResult,
 } from "@/lib/flowcfg-embeddings-api";
 import { hydrateSessionBranchModel, type SessionBranchModel } from "@/lib/session-branch-model";
 import {
@@ -25,6 +25,24 @@ export type SessionBranchGenerateResult =
 
 const SERVICE_UNREACHABLE =
   "The uncertainty-model service could not be reached. The field was not prepared.";
+
+/** Stay well under the 300s branch-model route budget even with a retry. */
+export const SESSION_BRANCH_GENERATE_TIMEOUT_MS = 40_000;
+export const SESSION_BRANCH_GENERATE_ATTEMPTS = 3;
+
+const DEPTH_REPAIR_GUIDANCE =
+  "The field must be 4 levels deep: root, regions, avenues, and inquiries.";
+
+function requestedTreeDepth(input: SessionBranchGenerateContext): number {
+  const n = Math.floor(Number(input.depth));
+  if (Number.isFinite(n) && n > 0) return n;
+  return FLOWCFG_UNCERTAINTY_MODEL_DEPTH_DEFAULT;
+}
+
+export function isUncertaintyModelDepthError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error || "");
+  return /\d+\s+levels?\s+deep/i.test(message) && /required/i.test(message);
+}
 
 export type SessionBranchGenerateKind = "verification" | "learn";
 
@@ -160,20 +178,34 @@ async function generateFromService(
   if (!run.problem && !run.chapterTitle) {
     return { ok: false, error: "A chapter is required." };
   }
-  let hosted: FlowcfgUncertaintyModelResult;
-  try {
-    hosted = await requestFlowcfgUncertaintyModel({
-      problem: run.problem || run.chapterTitle,
-      subject: run.subject || null,
-      level: input.level,
-      answer: input.answer,
-      misconceptions: run.misconceptions,
-      depth: input.depth,
-    });
-  } catch (error) {
-    return { ok: false, error: serviceError(error) };
+  const depth = requestedTreeDepth(input);
+  let lastError = "";
+  for (let attempt = 1; attempt <= SESSION_BRANCH_GENERATE_ATTEMPTS; attempt += 1) {
+    const repair = attempt > 1;
+    try {
+      const hosted = await requestFlowcfgUncertaintyModel(
+        {
+          problem: run.problem || run.chapterTitle,
+          subject: run.subject || null,
+          level: input.level,
+          answer: input.answer,
+          misconceptions: repair
+            ? [...run.misconceptions, DEPTH_REPAIR_GUIDANCE]
+            : run.misconceptions,
+          depth,
+        },
+        { timeoutMs: SESSION_BRANCH_GENERATE_TIMEOUT_MS },
+      );
+      return { ok: true, model: hosted.model, embeddingsModelId: hosted.id };
+    } catch (error) {
+      lastError = serviceError(error);
+      const retry =
+        attempt < SESSION_BRANCH_GENERATE_ATTEMPTS &&
+        (isUncertaintyModelDepthError(error) || /timed out/i.test(lastError));
+      if (!retry) return { ok: false, error: lastError };
+    }
   }
-  return { ok: true, model: hosted.model, embeddingsModelId: hosted.id };
+  return { ok: false, error: lastError || SERVICE_UNREACHABLE };
 }
 
 export async function generateSessionBranchFirstLevel(

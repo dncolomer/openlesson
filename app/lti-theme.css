@@ -77,6 +77,10 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
   color-scheme: light;
 }
 
+[data-lti-shell][data-lti-theme="light"] [data-knowledge-region-details] h1 {
+  color: var(--lti-fg) !important;
+}
+
 @media (prefers-color-scheme: light) {
   html:has([data-lti-shell]:not([data-lti-theme="dark"])) {
     --background: #f4f4f5;
@@ -101,6 +105,10 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
     --lti-btn-fg: #fafafa;
     --lti-tick: rgba(24, 24, 27, 0.45);
     color-scheme: light;
+  }
+
+  [data-lti-shell]:not([data-lti-theme="dark"]) [data-knowledge-region-details] h1 {
+    color: var(--lti-fg) !important;
   }
 }
 

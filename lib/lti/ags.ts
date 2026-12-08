@@ -6,9 +6,11 @@ import {
   LTI_AGS_SCOPE_SCORE,
 } from "@/lib/lti/claims";
 import {
+  LTI_ACTIVITY_SCORE_MAXIMUM,
   LTI_AGS_TAG_AVERAGE,
   LTI_AGS_TAG_LATEST,
   LTI_UNSYS_SCORE_MAXIMUM,
+  ltiActivityScoreGiven,
   ltiAgsComment,
   ltiAgsGradingProgress,
   type LtiUnsysScoreSet,
@@ -35,13 +37,13 @@ export function buildUnsysLineItems(input: {
   return [
     {
       scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
-      label: `${input.flowName} · Unsys (latest)`,
+      label: `${input.flowName} · Uncertain Systems (latest)`,
       tag: LTI_AGS_TAG_LATEST,
       ...resource,
     },
     {
       scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
-      label: `${input.flowName} · Unsys (average)`,
+      label: `${input.flowName} · Uncertain Systems (average)`,
       tag: LTI_AGS_TAG_AVERAGE,
       ...resource,
     },
@@ -51,6 +53,7 @@ export function buildUnsysLineItems(input: {
 export function buildAgsScore(input: {
   userId: string;
   scoreGiven: number | null;
+  scoreMaximum?: number;
   comment?: string;
   activityProgress?: "Completed" | "InProgress" | "Initialized";
 }): Record<string, unknown> {
@@ -63,10 +66,25 @@ export function buildAgsScore(input: {
   };
   if (input.scoreGiven != null && Number.isFinite(input.scoreGiven)) {
     body.scoreGiven = input.scoreGiven;
-    body.scoreMaximum = LTI_UNSYS_SCORE_MAXIMUM;
+    body.scoreMaximum =
+      input.scoreMaximum != null && Number.isFinite(input.scoreMaximum)
+        ? input.scoreMaximum
+        : LTI_UNSYS_SCORE_MAXIMUM;
   }
   if (input.comment) body.comment = input.comment;
   return body;
+}
+
+export function buildAgsActivityScore(input: {
+  userId: string;
+  scores: LtiUnsysScoreSet;
+}): Record<string, unknown> {
+  return buildAgsScore({
+    userId: input.userId,
+    scoreGiven: ltiActivityScoreGiven(input.scores.latest),
+    scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
+    comment: ltiAgsComment(input.scores),
+  });
 }
 
 export function agsScoresForUnsys(input: {
@@ -135,6 +153,10 @@ export function agsTokenRequestBody(assertion: string, scopes?: string[]): URLSe
 
 export function agsLineItemsUrl(endpoint: LtiAgsEndpoint | null | undefined): string {
   return String(endpoint?.lineitems || "").trim();
+}
+
+export function agsResourceLineItemUrl(endpoint: LtiAgsEndpoint | null | undefined): string {
+  return String(endpoint?.lineitem || "").trim();
 }
 
 /**

@@ -725,7 +725,7 @@ export async function drainRegionSimulationJobs(
 }
 
 export function jobsPublicPayload(job: RegionSimulationJobRow): Record<string, unknown> {
-  return {
+  const payload: Record<string, unknown> = {
     type: "jobs",
     jobId: job.id,
     family: job.family,
@@ -734,10 +734,11 @@ export function jobsPublicPayload(job: RegionSimulationJobRow): Record<string, u
     followUpJobId: job.follow_up_job_id,
     progress: job.progress,
     costUsd: job.cost_usd,
-    error: job.error,
     planCursor: job.plan_cursor,
     planLength: regionSimulationPlanTotal(job.plan),
   };
+  if (job.error) payload.error = job.error;
+  return payload;
 }
 
 export { regionSimulationJobsEnabled };

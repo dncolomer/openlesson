@@ -1,7 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
-import { bindContextRegion, organizationAdminUserId } from "@/lib/lti/store";
+import { organizationAdminUserId } from "@/lib/lti/store";
 import { contentInLaunchOrganization } from "@/lib/lti/catalog";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
@@ -158,23 +158,15 @@ export async function POST(req: NextRequest) {
         ? { family: "ai_use", catalogIds: aiUseCatalogIds, samplesPerAiUse }
         : null,
     });
-    const ticked = await tickRegionSimulationJob(job.id);
-    if (ticked.shouldContinue) after(() => tickRegionSimulationJob(job.id));
-    const followUpId = ticked.followUpJobId;
-    if (followUpId) after(() => tickRegionSimulationJob(followUpId));
-    if (ticked.job.region_id && auth.session.contextId) {
-      await bindContextRegion({
-        platformId: auth.session.platformId,
-        deploymentId: auth.session.deploymentId,
-        contextId: auth.session.contextId,
-        knowledgeRegionId: ticked.job.region_id,
-      });
-    }
-    return NextResponse.json({
-      ...jobsPublicPayload(ticked.job),
-      explorationJobId: job.id,
-      aiUseJobId: ticked.followUpJobId,
-    });
+    after(() => tickRegionSimulationJob(job.id));
+    return NextResponse.json(
+      {
+        ...jobsPublicPayload(job),
+        explorationJobId: job.id,
+        aiUseJobId: null,
+      },
+      { status: 202 },
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to run simulation";
     return jsonError(500, message);

@@ -91,6 +91,7 @@ describe("session field gate", () => {
     expect(later.percent).toBeGreaterThan(start.percent);
     expect(later.percent).toBeLessThan(100);
     expect(later.label).not.toBe(start.label);
+    expect(start.label).toBe("Preparing your problem.");
     expect(ready.percent).toBe(100);
     expect(failed.label).toContain("too small");
     expect(sessionCanvasMayOpen({ status: "failed", model: null })).toBe(false);
@@ -100,6 +101,15 @@ describe("session field gate", () => {
     expect(loader).toContain('data-session-field-open="false"');
     expect(loader).toContain('role="progressbar"');
     expect(loader).toContain(start.label);
+    const failedLoader = renderToStaticMarkup(
+      createElement(SessionFieldLoader, {
+        status: "failed",
+        error: "This problem is still being prepared. Try again.",
+        onRetry: () => {},
+      }),
+    );
+    expect(failedLoader).toContain("data-session-field-retry");
+    expect(failedLoader).toContain("Try again");
   });
 
 });
@@ -570,6 +580,58 @@ describe("sidebar actions wait until the canvas can place an observation", () =>
     expect(read("components/session-view/session-page-loading.tsx")).toContain("<IleStartLoading");
     expect(existsSync(join(ROOT, "components/exercise-tap/exercise-tap-phases.tsx"))).toBe(false);
     expect(read("components/session-view/session-branch-prepare.tsx")).toContain("loadSessionBranchField");
+  });
+
+  it("retries a preparing branch-model response until the seed is ready", async () => {
+    clearSessionBranchFieldCache();
+    let calls = 0;
+    const loaded = await loadSessionBranchField(
+      {
+        chapterTitle: "Just war",
+        chapterBrief: "A cause can fail.",
+        sessionId: "session-prep",
+        scope: "prep",
+      },
+      {
+        seedRetryMs: 0,
+        seedWaitMs: 60_000,
+        fetchImpl: async () => {
+          calls += 1;
+          if (calls < 3) {
+            return new Response(JSON.stringify({ preparing: true }), { status: 202 });
+          }
+          return new Response(JSON.stringify({ model: { branches: [{ id: "root" }] }, done: true }), {
+            status: 200,
+          });
+        },
+      },
+    );
+    expect(loaded.ok).toBe(true);
+    expect(calls).toBe(3);
+  });
+
+  it("leaves a retry path when the seed is still not ready", async () => {
+    clearSessionBranchFieldCache();
+    let now = 0;
+    const loaded = await loadSessionBranchField(
+      {
+        chapterTitle: "Just war",
+        chapterBrief: "A cause can fail.",
+        sessionId: "session-timeout",
+        scope: "timeout",
+      },
+      {
+        seedRetryMs: 0,
+        seedWaitMs: 10,
+        now: () => now,
+        sleep: async () => {
+          now += 10;
+        },
+        fetchImpl: async () => new Response(JSON.stringify({ preparing: true }), { status: 202 }),
+      },
+    );
+    expect(loaded.ok).toBe(false);
+    if (!loaded.ok) expect(loaded.error).toContain("still being prepared");
   });
 
   it("returns the opening field and applies a later batch without waiting for it", async () => {

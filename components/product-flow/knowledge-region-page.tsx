@@ -106,6 +106,7 @@ import {
 } from "@/lib/regions/knowledge-region-details";
 import { PROTOCOL_LABEL, productRegionNewPath } from "@/lib/product-flow";
 import { parseLtiRosterNames } from "@/lib/lti/nrps";
+import { pollRegionSimulationJob } from "@/lib/regions/region-simulation-client";
 
 const FIGURE_SCREEN = {
   width: KNOWLEDGE_REGION_MAP_SIZE,
@@ -551,25 +552,10 @@ export function KnowledgeRegionPage({
   }
 
   async function pollSimulationJob(jobId: string): Promise<Record<string, unknown>> {
-    for (let i = 0; i < 180; i += 1) {
-      const status = await fetch(
-        withOrganizationId(`${DASHBOARD_REGION_SIMULATION_JOBS_PATH}/${jobId}`),
-      );
-      const payload = (await status.json().catch(() => ({}))) as Record<string, unknown>;
-      const jobStatus = String(payload.status || "");
-      if (jobStatus === "done") return payload;
-      if (jobStatus === "failed") {
-        throw new Error(String(payload.error || "Simulation job failed"));
-      }
-      if (jobStatus === "queued" || jobStatus === "running") {
-        await fetch(
-          withOrganizationId(`${DASHBOARD_REGION_SIMULATION_JOBS_PATH}/${jobId}/tick`),
-          { method: "POST" },
-        ).catch(() => null);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-    }
-    throw new Error("Simulation job timed out");
+    return pollRegionSimulationJob({
+      jobId,
+      jobsPath: DASHBOARD_REGION_SIMULATION_JOBS_PATH,
+    });
   }
 
   async function mutateSimulation(body: Record<string, unknown>): Promise<void> {

@@ -11,9 +11,11 @@ import { sessionCanvasMayOpen } from "@/lib/session-field-gate";
 export function SessionFieldLoader({
   status,
   error,
+  onRetry,
 }: {
   status?: "idle" | "preparing" | "ready" | "failed" | null;
   error?: string | null;
+  onRetry?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -27,16 +29,23 @@ export function SessionFieldLoader({
         t={t}
         fieldStatus={status === "failed" ? "failed" : "preparing"}
         fieldError={error}
+        onRetry={status === "failed" ? onRetry : undefined}
       />
     </SessionPageLoading>
   );
 }
 
 /** Children render only when the prepared tree is ready. A missing provider stays closed. */
-export function SessionFieldGate({ children }: { children: ReactNode }) {
+export function SessionFieldGate({
+  children,
+  onRetry,
+}: {
+  children: ReactNode;
+  onRetry?: () => void;
+}) {
   const slot = useSessionBranchSlot();
   if (!sessionCanvasMayOpen(slot)) {
-    return <SessionFieldLoader status={slot?.status} error={slot?.error} />;
+    return <SessionFieldLoader status={slot?.status} error={slot?.error} onRetry={onRetry} />;
   }
   return (
     <div data-session-field-gate data-session-field-open="true" className="flex h-full min-h-0 min-w-0 flex-1 flex-col">

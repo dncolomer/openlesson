@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SessionFieldGate } from "@/components/session-view/session-field-gate";
 import {
   SessionPolicyProvider,
@@ -29,6 +29,7 @@ import {
 export function useSessionBranchField(
   input: SessionBranchPrepareInput,
   storedMetadata?: unknown,
+  attempt = 0,
 ): void {
   const publish = usePublishSessionBranchSlot();
   const publishPrepare = usePublishSessionPrepareRequest();
@@ -86,7 +87,7 @@ export function useSessionBranchField(
       controller.abort();
       unsubscribe();
     };
-  }, [publish, publishPrepare, restore, requestKey]);
+  }, [publish, publishPrepare, restore, requestKey, attempt]);
 }
 
 export function SessionBranchFieldPrepare({
@@ -96,8 +97,11 @@ export function SessionBranchFieldPrepare({
   input: SessionBranchPrepareInput;
   children: ReactNode;
 }) {
-  useSessionBranchField(input);
-  return <SessionFieldGate>{children}</SessionFieldGate>;
+  const [attempt, setAttempt] = useState(0);
+  useSessionBranchField(input, undefined, attempt);
+  return (
+    <SessionFieldGate onRetry={() => setAttempt((current) => current + 1)}>{children}</SessionFieldGate>
+  );
 }
 
 /** Public and workspace live surfaces sit outside Learn chrome, so they carry their own provider. */

@@ -334,7 +334,9 @@ describe("region simulation", () => {
     expect(setup).toContain("data-region-simulation-custom-instructions");
     expect(setup).toContain("data-region-simulation-ai-use");
     expect(setup).toContain("setAiUseCatalogIds([])");
-    expect(setup).toContain("DASHBOARD_REGION_SIMULATION_JOBS_PATH");
+    expect(setup).toContain("regionSimulationJobsPath");
+    expect(setup).toContain("interpretRegionSimulationJobPayload");
+    expect(setup).toContain("pollRegionSimulationJob");
     expect(setup).not.toContain("/api/dashboard/region-simulation/jobs");
     expect(setup).toContain("customStrategies");
     expect(setup).toContain("REGION_SIMULATION_FLOW_MATCH_LIMIT");
@@ -343,6 +345,9 @@ describe("region simulation", () => {
     expect(route).toContain("customStrategies: body.customStrategies");
     expect(route).toContain("parseSimulationStrategies");
     expect(route).toContain("enqueueRegionSimulation");
+    expect(route).toContain("{ status: 202 }");
+    expect(route).toContain("after(() => tickRegionSimulationJob(job.id))");
+    expect(route).not.toContain("await tickRegionSimulationJob(job.id)");
     expect(route).toContain("defaultChecked: AI_USE_DEFAULT_CHECKED");
     expect(route).toContain("readLtiLaunchSession");
     expect(route).toContain("listVerificationFlowsForOwnerUserId");

@@ -58,6 +58,16 @@ const CONTINUATION_ROUNDS = 20;
 const cache = new Map<string, CacheEntry>();
 const pendingListeners = new Map<string, CacheEntry["listeners"]>();
 const FIELD_ERROR = "The field could not be prepared.";
+export const SESSION_BRANCH_SEED_RETRY_MS = 4_000;
+export const SESSION_BRANCH_SEED_WAIT_MS = 15 * 60 * 1000;
+export const SESSION_BRANCH_PREPARING_TIMEOUT_MESSAGE =
+  "This problem is still being prepared. Try again.";
+
+export function isSessionBranchPreparingResponse(status: number, payload: unknown): boolean {
+  if (status === 202) return true;
+  if (!payload || typeof payload !== "object") return false;
+  return (payload as { preparing?: unknown }).preparing === true;
+}
 
 export function sessionBranchFieldRequestKey(
   input: SessionBranchPrepareInput | null | undefined,
@@ -126,17 +136,32 @@ function openingWorkOf(
   return resolveLearnOpeningWork(model, generated, salt);
 }
 
-async function readPayload(
-  response: Response,
-  salt: string,
-): Promise<{
+type BranchModelPayload = {
   model: SessionBranchModel;
   continuation: SessionBranchContinuation | null;
   done: boolean;
   openingWork: string;
   openingWorkExact: boolean;
   openingCanvasScene: IleWorkCanvasScene | null;
-}> {
+};
+
+function sleepMs(ms: number, signal?: AbortSignal): Promise<void> {
+  if (!ms) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = setTimeout(resolve, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function readPayload(response: Response, salt: string): Promise<BranchModelPayload> {
   const payload = (await response.json().catch(() => null)) as {
     model?: unknown;
     continuation?: unknown;
@@ -144,8 +169,12 @@ async function readPayload(
     openingWork?: unknown;
     openingWorkExact?: unknown;
     openingCanvasScene?: unknown;
+    preparing?: unknown;
     error?: { message?: unknown };
   } | null;
+  if (isSessionBranchPreparingResponse(response.status, payload)) {
+    throw new Error("preparing");
+  }
   if (!response.ok) {
     const message = typeof payload?.error?.message === "string" ? payload.error.message : "";
     throw new Error(message || FIELD_ERROR);
@@ -160,6 +189,41 @@ async function readPayload(
     openingWorkExact,
     openingCanvasScene: parseFlowOpeningCanvasScene(payload.openingCanvasScene),
   };
+}
+
+async function fetchOpeningUntilReady(
+  fetchImpl: FetchLike,
+  body: Record<string, unknown>,
+  salt: string,
+  options: {
+    signal?: AbortSignal;
+    seedRetryMs?: number;
+    seedWaitMs?: number;
+    now?: () => number;
+    sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  },
+): Promise<BranchModelPayload> {
+  const retryMs = options.seedRetryMs ?? SESSION_BRANCH_SEED_RETRY_MS;
+  const waitMs = options.seedWaitMs ?? SESSION_BRANCH_SEED_WAIT_MS;
+  const now = options.now ?? Date.now;
+  const sleep = options.sleep ?? sleepMs;
+  const deadline = now() + waitMs;
+  while (true) {
+    if (options.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const response = await fetchImpl("/api/verify/session/branch-model", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: options.signal,
+      body: JSON.stringify({ ...body, phase: "opening" }),
+    });
+    const payload = (await response.clone().json().catch(() => null)) as unknown;
+    if (isSessionBranchPreparingResponse(response.status, payload)) {
+      if (now() >= deadline) throw new Error(SESSION_BRANCH_PREPARING_TIMEOUT_MESSAGE);
+      await sleep(retryMs, options.signal);
+      continue;
+    }
+    return readPayload(response, salt);
+  }
 }
 
 function publishGrowth(key: string, token: object, model: SessionBranchModel) {
@@ -201,7 +265,14 @@ async function finishSessionBranchField(
 
 export async function loadSessionBranchField(
   input: SessionBranchPrepareInput,
-  options?: { fetchImpl?: FetchLike; signal?: AbortSignal },
+  options?: {
+    fetchImpl?: FetchLike;
+    signal?: AbortSignal;
+    seedRetryMs?: number;
+    seedWaitMs?: number;
+    now?: () => number;
+    sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  },
 ): Promise<SessionBranchFieldLoadResult> {
   const key = sessionBranchFieldRequestKey(input);
   if (!key) return { ok: false, error: FIELD_ERROR, key: null };
@@ -245,12 +316,13 @@ export async function loadSessionBranchField(
   else options?.signal?.addEventListener("abort", onAbort);
   const fetchImpl = options?.fetchImpl ?? fetch;
   const body = (JSON.parse(key) as { body: Record<string, unknown> }).body;
-  const promise = fetchImpl("/api/verify/session/branch-model", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+  const promise = fetchOpeningUntilReady(fetchImpl, body, key, {
     signal: controller.signal,
-    body: JSON.stringify({ ...body, phase: "opening" }),
-  }).then((response) => readPayload(response, key));
+    seedRetryMs: options?.seedRetryMs,
+    seedWaitMs: options?.seedWaitMs,
+    now: options?.now,
+    sleep: options?.sleep,
+  });
   const entry: CacheEntry = {
     token,
     status: "preparing",

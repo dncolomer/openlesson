@@ -11,6 +11,22 @@ export const KNOWLEDGE_REGION_FIGURE_FOCUS_MIN_SPAN = 12;
 export const KNOWLEDGE_REGION_FIGURE_LABEL_PAD = 8;
 export const KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS = 4.2;
 export const KNOWLEDGE_REGION_FIGURE_LABEL_MIN_SEGMENT = 40;
+export const KNOWLEDGE_REGION_FIGURE_HIT_PX = 12;
+export const KNOWLEDGE_REGION_FIGURE_WHEEL_SCALE = 0.0016;
+export const KNOWLEDGE_REGION_FIGURE_CAMERA_EASE = 160;
+
+export type KnowledgeRegionFigureCamera = {
+  zoom: number;
+  panX: number;
+  panY: number;
+};
+
+export type KnowledgeRegionFigureFrameBox = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
 
 export function clampKnowledgeRegionFigureZoom(value: unknown): number {
   const zoom = typeof value === "number" ? value : Number(value);
@@ -47,22 +63,147 @@ export function clampKnowledgeRegionFigurePan(
   return Math.max(-max, Math.min(max, value));
 }
 
+export function knowledgeRegionFigureMapSize(size: unknown): number {
+  return Number.isFinite(size) && (size as number) > 0
+    ? (size as number)
+    : KNOWLEDGE_REGION_MAP_SIZE;
+}
+
 export function knowledgeRegionFigureViewBox(input: {
   size?: number;
   zoom?: unknown;
   panX?: unknown;
   panY?: unknown;
 }): { x: number; y: number; width: number; height: number; value: string } {
-  const size =
-    Number.isFinite(input.size) && (input.size as number) > 0
-      ? (input.size as number)
-      : KNOWLEDGE_REGION_MAP_SIZE;
+  const size = knowledgeRegionFigureMapSize(input.size);
   const zoom = clampKnowledgeRegionFigureZoom(input.zoom);
   const width = size / zoom;
   const height = size / zoom;
   const x = (size - width) / 2 + clampKnowledgeRegionFigurePan(input.panX, size, zoom);
   const y = (size - height) / 2 + clampKnowledgeRegionFigurePan(input.panY, size, zoom);
   return { x, y, width, height, value: `${x} ${y} ${width} ${height}` };
+}
+
+export function knowledgeRegionFigureClientToMap(input: {
+  clientX: number;
+  clientY: number;
+  frame: KnowledgeRegionFigureFrameBox;
+  viewBox: { x: number; y: number; width: number; height: number };
+}): { x: number; y: number } {
+  const width = input.frame.width || 1;
+  const height = input.frame.height || 1;
+  return {
+    x: input.viewBox.x + ((input.clientX - input.frame.left) / width) * input.viewBox.width,
+    y: input.viewBox.y + ((input.clientY - input.frame.top) / height) * input.viewBox.height,
+  };
+}
+
+export function knowledgeRegionFigureWheelPixels(deltaY: number, deltaMode = 0): number {
+  const dy = Number.isFinite(deltaY) ? deltaY : 0;
+  if (deltaMode === 1) return dy * 16;
+  if (deltaMode === 2) return dy * 800;
+  return dy;
+}
+
+export function knowledgeRegionFigureZoomFromWheel(
+  zoom: unknown,
+  deltaY: number,
+  deltaMode = 0,
+): number {
+  const pixels = knowledgeRegionFigureWheelPixels(deltaY, deltaMode);
+  return clampKnowledgeRegionFigureZoom(
+    clampKnowledgeRegionFigureZoom(zoom) *
+      Math.exp(-pixels * KNOWLEDGE_REGION_FIGURE_WHEEL_SCALE),
+  );
+}
+
+export function knowledgeRegionFigureZoomToward(input: {
+  size?: number;
+  zoom: unknown;
+  panX: unknown;
+  panY: unknown;
+  nextZoom: unknown;
+  focusX: number;
+  focusY: number;
+}): KnowledgeRegionFigureCamera {
+  const size = knowledgeRegionFigureMapSize(input.size);
+  const zoom = clampKnowledgeRegionFigureZoom(input.zoom);
+  const nextZoom = clampKnowledgeRegionFigureZoom(input.nextZoom);
+  const panX = clampKnowledgeRegionFigurePan(input.panX, size, zoom);
+  const panY = clampKnowledgeRegionFigurePan(input.panY, size, zoom);
+  const current = knowledgeRegionFigureViewBox({ size, zoom, panX, panY });
+  const width = size / nextZoom;
+  const t = current.width > 0 ? (input.focusX - current.x) / current.width : 0.5;
+  const u = current.height > 0 ? (input.focusY - current.y) / current.height : 0.5;
+  const nextPanX = clampKnowledgeRegionFigurePan(
+    input.focusX - t * width - (size - width) / 2,
+    size,
+    nextZoom,
+  );
+  const nextPanY = clampKnowledgeRegionFigurePan(
+    input.focusY - u * width - (size - width) / 2,
+    size,
+    nextZoom,
+  );
+  return { zoom: nextZoom, panX: nextPanX, panY: nextPanY };
+}
+
+export function knowledgeRegionFigureLerpCamera(
+  from: KnowledgeRegionFigureCamera,
+  to: KnowledgeRegionFigureCamera,
+  t: number,
+  size = KNOWLEDGE_REGION_MAP_SIZE,
+): KnowledgeRegionFigureCamera {
+  const u = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 0));
+  const zoom = from.zoom + (to.zoom - from.zoom) * u;
+  return {
+    zoom: clampKnowledgeRegionFigureZoom(zoom),
+    panX: clampKnowledgeRegionFigurePan(from.panX + (to.panX - from.panX) * u, size, zoom),
+    panY: clampKnowledgeRegionFigurePan(from.panY + (to.panY - from.panY) * u, size, zoom),
+  };
+}
+
+export function knowledgeRegionFigureHitRadius(input: {
+  viewBoxWidth: number;
+  frameSize: number;
+  visualRadius?: number;
+  minPx?: number;
+}): number {
+  const visual =
+    typeof input.visualRadius === "number" && Number.isFinite(input.visualRadius)
+      ? input.visualRadius
+      : KNOWLEDGE_REGION_FIGURE_LABEL_GLYPH_RADIUS;
+  const minPx =
+    typeof input.minPx === "number" && Number.isFinite(input.minPx)
+      ? input.minPx
+      : KNOWLEDGE_REGION_FIGURE_HIT_PX;
+  const frame = input.frameSize > 0 ? input.frameSize : KNOWLEDGE_REGION_MAP_SIZE;
+  const box = input.viewBoxWidth > 0 ? input.viewBoxWidth : KNOWLEDGE_REGION_MAP_SIZE;
+  return Math.max(visual, minPx * (box / frame));
+}
+
+export function knowledgeRegionFigureTooltipOffset(input: {
+  localX: number;
+  localY: number;
+  frameWidth: number;
+  frameHeight: number;
+  width?: number;
+  height?: number;
+  pad?: number;
+}): { x: number; y: number } {
+  const pad = typeof input.pad === "number" && Number.isFinite(input.pad) ? input.pad : 8;
+  const width = typeof input.width === "number" && input.width > 0 ? input.width : 220;
+  const height = typeof input.height === "number" && input.height > 0 ? input.height : 32;
+  const maxX = Math.max(pad, input.frameWidth - width - pad);
+  const maxY = Math.max(pad, input.frameHeight - height - pad);
+  let x = input.localX + 14;
+  let y = input.localY + 14;
+  if (x > maxX) x = input.localX - width - 10;
+  if (y > maxY) y = input.localY - height - 10;
+  return {
+    x: Math.min(maxX, Math.max(pad, x)),
+    y: Math.min(maxY, Math.max(pad, y)),
+  };
 }
 
 export function knowledgeRegionFigureFocusOnPoints(

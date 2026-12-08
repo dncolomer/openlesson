@@ -31,8 +31,16 @@ import {
   knowledgeRegionFigureViewBox,
   knowledgeRegionFigureZoomIn,
   knowledgeRegionFigureZoomOut,
+  knowledgeRegionFigureClientToMap,
+  knowledgeRegionFigureZoomFromWheel,
+  knowledgeRegionFigureZoomToward,
+  knowledgeRegionFigureLerpCamera,
+  knowledgeRegionFigureHitRadius,
+  knowledgeRegionFigureTooltipOffset,
   clampKnowledgeRegionFigureZoom,
+  KNOWLEDGE_REGION_FIGURE_HIT_PX,
   KNOWLEDGE_REGION_FIGURE_ZOOM_FIT,
+  KNOWLEDGE_REGION_FIGURE_ZOOM_MAX,
   KNOWLEDGE_REGION_MAP_SIZE,
   knowledgeRegionUnsysDistance,
   placeKnowledgeRegionQuadrantPoints,
@@ -356,6 +364,73 @@ describe("knowledge region figure", () => {
     expect(knowledgeRegionFigureOverviewLabels(4)).toBe(false);
     expect(knowledgeRegionFigureShowSegmentLabel(100, 100, 108, 104, 1)).toBe(false);
     expect(knowledgeRegionFigureShowSegmentLabel(100, 100, 108, 104, 8)).toBe(true);
+    const toward = knowledgeRegionFigureZoomToward({
+      size: KNOWLEDGE_REGION_MAP_SIZE,
+      zoom: 2,
+      panX: 40,
+      panY: -20,
+      nextZoom: 4,
+      focusX: 300,
+      focusY: 180,
+    });
+    const before = knowledgeRegionFigureViewBox({
+      size: KNOWLEDGE_REGION_MAP_SIZE,
+      zoom: 2,
+      panX: 40,
+      panY: -20,
+    });
+    const after = knowledgeRegionFigureViewBox({
+      size: KNOWLEDGE_REGION_MAP_SIZE,
+      zoom: toward.zoom,
+      panX: toward.panX,
+      panY: toward.panY,
+    });
+    expect(toward.zoom).toBe(4);
+    expect((300 - before.x) / before.width).toBeCloseTo((300 - after.x) / after.width);
+    expect((180 - before.y) / before.height).toBeCloseTo((180 - after.y) / after.height);
+    expect(knowledgeRegionFigureZoomFromWheel(2, 0)).toBe(2);
+    expect(knowledgeRegionFigureZoomFromWheel(2, -80)).toBeGreaterThan(2);
+    expect(knowledgeRegionFigureZoomFromWheel(2, 80)).toBeLessThan(2);
+    expect(knowledgeRegionFigureZoomFromWheel(1, 400)).toBe(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
+    expect(knowledgeRegionFigureZoomFromWheel(16, -800)).toBe(KNOWLEDGE_REGION_FIGURE_ZOOM_MAX);
+    const mapped = knowledgeRegionFigureClientToMap({
+      clientX: 250,
+      clientY: 150,
+      frame: { left: 100, top: 50, width: 400, height: 400 },
+      viewBox: { x: 120, y: 120, width: 240, height: 240 },
+    });
+    expect(mapped.x).toBeCloseTo(120 + 0.375 * 240);
+    expect(mapped.y).toBeCloseTo(120 + 0.25 * 240);
+    expect(
+      knowledgeRegionFigureHitRadius({
+        viewBoxWidth: 480,
+        frameSize: 480,
+        visualRadius: 4.2,
+      }),
+    ).toBe(KNOWLEDGE_REGION_FIGURE_HIT_PX);
+    expect(
+      knowledgeRegionFigureHitRadius({
+        viewBoxWidth: 120,
+        frameSize: 480,
+        visualRadius: 4.2,
+      }),
+    ).toBeGreaterThanOrEqual(4.2);
+    const lerp = knowledgeRegionFigureLerpCamera(
+      { zoom: 1, panX: 0, panY: 0 },
+      { zoom: 3, panX: 40, panY: 10 },
+      0.5,
+    );
+    expect(lerp.zoom).toBe(2);
+    const tooltip = knowledgeRegionFigureTooltipOffset({
+      localX: 470,
+      localY: 10,
+      frameWidth: 480,
+      frameHeight: 480,
+      width: 180,
+      height: 28,
+    });
+    expect(tooltip.x + 180).toBeLessThanOrEqual(480);
+    expect(tooltip.y).toBeGreaterThanOrEqual(0);
     expect(knowledgeRegionFigureLabelOffset(1)).toBeCloseTo(12.2);
     expect(knowledgeRegionFigureLabelOffset(4)).toBeGreaterThan(knowledgeRegionFigureLabelOffset(1));
     const stepOffset = knowledgeRegionFigureStepLabelOffset(
@@ -663,6 +738,14 @@ describe("knowledge region figure", () => {
     expect(page).toContain("data-knowledge-region-figure-zoom-in");
     expect(page).toContain("data-knowledge-region-figure-zoom-out");
     expect(page).toContain("data-knowledge-region-figure-zoom-fit");
+    expect(page).toContain("data-knowledge-region-glyph-hit");
+    expect(page).toContain("data-knowledge-region-figure-tooltip");
+    expect(page).toContain("knowledgeRegionFigureZoomFromWheel");
+    expect(page).toContain("knowledgeRegionFigureZoomToward");
+    expect(page).toContain("onDoubleClick");
+    expect(page).toContain('addEventListener("wheel"');
+    expect(page).toContain("fillOpacity={open ? 0.001 : 1}");
+    expect(page).toContain("cursor-grabbing");
     expect(page).toContain("aspect-square");
     expect(page).toContain("knowledgeRegionFigureViewBox");
     expect(page).toContain("data-knowledge-region-figure-mode");

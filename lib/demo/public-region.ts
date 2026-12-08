@@ -24,6 +24,7 @@ import {
   KNOWLEDGE_REGION_MAP_SIZE,
   assignNearestAiUseModel,
   knowledgeRegionUnsysDistance,
+  presentKnowledgeRegionPointDistances,
 } from "@/lib/regions/knowledge-region-figure";
 
 function shortPublicId(value: string): string {
@@ -128,6 +129,13 @@ export function presentPublicRegionDetails(
       nearestAiUseLabel: sample.nearestAiUseLabel,
       clusters: aiUseClusters,
     });
+    const distances = presentKnowledgeRegionPointDistances({
+      vector: sample.embedding.vector,
+      strategyClusters: details.clusters,
+      aiUseClusters: details.aiUseClusters,
+      regions: details.regions,
+      precomputed: sample.clusterDistances,
+    });
     return {
       id: sample.id,
       identity,
@@ -144,6 +152,12 @@ export function presentPublicRegionDetails(
       nearestAiUseDistance: nearest?.distance ?? null,
       nearestAiUseClusterId: nearest?.clusterId ?? null,
       nearestAiUseLabel: nearest?.label ?? null,
+      clusterDistances: distances.all.map((row) => ({
+        clusterId: row.clusterId,
+        label: row.label,
+        distance: row.distance,
+        group: row.kind,
+      })),
       embedding: stub,
     };
   });

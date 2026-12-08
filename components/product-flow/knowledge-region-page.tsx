@@ -57,7 +57,9 @@ import {
   KNOWLEDGE_REGION_MAP_SIZE,
   knowledgeRegionFigureClientToMap,
   knowledgeRegionFigureHitRadius,
+  knowledgeRegionFigureHitTest,
   knowledgeRegionFigureLerpCamera,
+  knowledgeRegionFigurePointerIsClick,
   knowledgeRegionFigureTooltipOffset,
   knowledgeRegionFigureZoomFromWheel,
   knowledgeRegionFigureZoomToward,
@@ -86,8 +88,8 @@ import {
   parseKnowledgeRegionFigureSpace,
   parseKnowledgeRegionFigureTrack,
   DEFAULT_AI_USE_THRESHOLD,
-  presentKnowledgeRegionClusterDistances,
   presentKnowledgeRegionFigure,
+  presentKnowledgeRegionPointDistances,
   resolveKnowledgeRegionPointKind,
   type KnowledgeRegionFigureMode,
   type KnowledgeRegionFigureSpace,
@@ -198,6 +200,7 @@ export function KnowledgeRegionPage({
   const [figurePan, setFigurePan] = useState({ x: 0, y: 0 });
   const [figureFrameSize, setFigureFrameSize] = useState(KNOWLEDGE_REGION_MAP_SIZE);
   const [figureDragging, setFigureDragging] = useState(false);
+  const [showDistanceLines, setShowDistanceLines] = useState(true);
   const [figureHover, setFigureHover] = useState<{
     id: string;
     label: string;
@@ -332,14 +335,19 @@ export function KnowledgeRegionPage({
     return mergeStudioInspectPow(base, runPow, runRecord);
   }, [runPow, runRecord, selectedSample]);
 
-  const clusterDistances = useMemo(() => {
-    if (!details || !selectedSample) return [];
-    return presentKnowledgeRegionClusterDistances({
+  const pointDistances = useMemo(() => {
+    if (!details || !selectedSample) {
+      return { strategy: [], aiUse: [], all: [] };
+    }
+    return presentKnowledgeRegionPointDistances({
       vector: selectedSample.embedding.vector,
-      clusters: details.clusters,
+      strategyClusters: details.clusters,
+      aiUseClusters: details.aiUseClusters,
       regions: details.regions,
+      precomputed: selectedSample.clusterDistances,
     });
   }, [details, selectedSample]);
+  const clusterDistances = pointDistances.all;
 
   useEffect(() => {
     if (standalone || !selectedSample?.run_id) {
@@ -403,6 +411,19 @@ export function KnowledgeRegionPage({
       setSelectedSampleId(null);
     }
   }, [selectedSample, visiblePointKinds]);
+
+  useEffect(() => {
+    if (selectedSampleId) setShowDistanceLines(true);
+  }, [selectedSampleId]);
+
+  useEffect(() => {
+    if (!selectedSampleId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedSampleId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedSampleId]);
 
   const projection = useMemo(() => {
     if (details?.visualProjection) {
@@ -557,14 +578,18 @@ export function KnowledgeRegionPage({
       visibleClusterIds,
       selectedPointId: selectedSampleId,
       mode: figureMode,
+      showDistanceLines: Boolean(selectedSampleId) && showDistanceLines,
+      clusterDistances: selectedSampleId ? pointDistances.all : [],
     });
   }, [
     aiUseThreshold,
     details,
     displayProjectionCoords,
     figureMode,
+    pointDistances.all,
     projection,
     selectedSampleId,
+    showDistanceLines,
     targetProjectionCoords,
     visibleClusterIds,
     visiblePointKinds,
@@ -715,9 +740,61 @@ export function KnowledgeRegionPage({
     );
   }
 
+  function figureMapPoint(clientX: number, clientY: number) {
+    const frame = figureFrameRef.current;
+    if (!frame) return null;
+    const rect = frame.getBoundingClientRect();
+    const camera = cameraRef.current;
+    const view = knowledgeRegionFigureViewBox({
+      size: mapSize,
+      zoom: camera.zoom,
+      panX: camera.panX,
+      panY: camera.panY,
+    });
+    return {
+      localX: clientX - rect.left,
+      localY: clientY - rect.top,
+      map: knowledgeRegionFigureClientToMap({
+        clientX,
+        clientY,
+        frame: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+        viewBox: view,
+      }),
+    };
+  }
+
+  function hoverFigurePoint(clientX: number, clientY: number) {
+    const located = figureMapPoint(clientX, clientY);
+    if (!located || !figure) return;
+    const hit = knowledgeRegionFigureHitTest(figure.glyphs, located.map.x, located.map.y, pointHitRadius);
+    if (!hit) {
+      setFigureHover(null);
+      return;
+    }
+    const sample = details?.samples.find((row) => row.id === hit.id);
+    const kind = resolveKnowledgeRegionPointKind(sample ?? hit);
+    const farFromAiUse = figureSpace === "ai_use" && hit.closeToAiUse === false;
+    const nearestHint =
+      hit.nearestAiUseLabel && typeof hit.nearestAiUseDistance === "number"
+        ? `${hit.nearestAiUseLabel} · ${formatStudioHighDimDistance(hit.nearestAiUseDistance)}`
+        : hit.nearestAiUseLabel || "";
+    const identity = standalone
+      ? sample?.identity || hit.identity || hit.id
+      : knowledgeRegionIdentityLabel(hit.identity, rosterNames) || hit.identity || hit.id;
+    setFigureHover({
+      id: hit.id,
+      label: [identity, nearestHint, farFromAiUse ? "not close to any AI use" : "", kind === "ai_use" ? "AI use" : ""]
+        .filter(Boolean)
+        .join(" · "),
+      x: located.localX,
+      y: located.localY,
+    });
+  }
+
   function onFigurePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
-    if (cameraRef.current.zoom <= KNOWLEDGE_REGION_FIGURE_ZOOM_FIT) return;
+    const target = event.target as Element | null;
+    if (target?.closest?.("[data-knowledge-region-figure-zoom-controls]")) return;
     cancelFigureEase();
     figurePannedRef.current = false;
     figureDragRef.current = {
@@ -726,22 +803,34 @@ export function KnowledgeRegionPage({
       panX: cameraRef.current.panX,
       panY: cameraRef.current.panY,
     };
-    setFigureDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* capture is optional on some pointers */
+    }
   }
 
   function onFigurePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const frame = figureFrameRef.current;
-    if (frame && !figureDragRef.current) {
-      const rect = frame.getBoundingClientRect();
-      setFigureHover((current) =>
-        current
-          ? { ...current, x: event.clientX - rect.left, y: event.clientY - rect.top }
-          : current,
-      );
-    }
     const drag = figureDragRef.current;
-    if (!drag || !frame) return;
+    const frame = figureFrameRef.current;
+    if (!drag) {
+      hoverFigurePoint(event.clientX, event.clientY);
+      return;
+    }
+    if (!frame) return;
+    const isClick = knowledgeRegionFigurePointerIsClick({
+      startX: drag.clientX,
+      startY: drag.clientY,
+      endX: event.clientX,
+      endY: event.clientY,
+    });
+    if (isClick) {
+      hoverFigurePoint(event.clientX, event.clientY);
+      return;
+    }
+    figurePannedRef.current = true;
+    setFigureHover(null);
+    if (cameraRef.current.zoom <= KNOWLEDGE_REGION_FIGURE_ZOOM_FIT) return;
     const width = frame.clientWidth || 1;
     const camera = cameraRef.current;
     const view = knowledgeRegionFigureViewBox({
@@ -753,13 +842,7 @@ export function KnowledgeRegionPage({
     const scale = view.width / width;
     const nextX = drag.panX - (event.clientX - drag.clientX) * scale;
     const nextY = drag.panY - (event.clientY - drag.clientY) * scale;
-    if (
-      Math.abs(event.clientX - drag.clientX) > 3 ||
-      Math.abs(event.clientY - drag.clientY) > 3
-    ) {
-      figurePannedRef.current = true;
-      setFigureHover(null);
-    }
+    setFigureDragging(true);
     commitFigureCamera({
       zoom: camera.zoom,
       panX: nextX,
@@ -768,11 +851,36 @@ export function KnowledgeRegionPage({
   }
 
   function onFigurePointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (figureDragRef.current) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    const drag = figureDragRef.current;
+    if (drag) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {
+        /* already released */
+      }
     }
+    const isClick =
+      !!drag &&
+      !figurePannedRef.current &&
+      knowledgeRegionFigurePointerIsClick({
+        startX: drag.clientX,
+        startY: drag.clientY,
+        endX: event.clientX,
+        endY: event.clientY,
+      });
     figureDragRef.current = null;
     setFigureDragging(false);
+    figurePannedRef.current = false;
+    if (!isClick || !figure) return;
+    const located = figureMapPoint(event.clientX, event.clientY);
+    if (!located) return;
+    const hit = knowledgeRegionFigureHitTest(
+      figure.glyphs,
+      located.map.x,
+      located.map.y,
+      pointHitRadius,
+    );
+    setSelectedSampleId(hit?.id ?? null);
   }
 
   function onFigureDoubleClick(event: ReactMouseEvent<HTMLDivElement>) {
@@ -1391,7 +1499,7 @@ export function KnowledgeRegionPage({
                       strokeWidth={1.1}
                       data-knowledge-region-rim=""
                     />
-                    <g data-knowledge-region-polar="">
+                    <g data-knowledge-region-polar="" pointerEvents="none">
                       {figure.grid.rings.map((r) => (
                         <circle
                           key={r}
@@ -1459,6 +1567,7 @@ export function KnowledgeRegionPage({
                           stroke={section.color}
                           strokeOpacity={0.55}
                           strokeWidth={1}
+                          pointerEvents="none"
                           data-knowledge-region-section={section.clusterId}
                         />
                       ))}
@@ -1474,19 +1583,26 @@ export function KnowledgeRegionPage({
                           strokeWidth={1.05 - contour.level * 0.18}
                           strokeLinejoin="round"
                           strokeLinecap="round"
+                          pointerEvents="none"
                           data-knowledge-region-contour={contour.clusterId}
                           data-knowledge-region-contour-level={contour.level}
                         />
                       ))}
                       {figure.rays.map((ray) => (
-                        <g key={ray.clusterId} data-knowledge-region-ray={ray.clusterId}>
+                        <g
+                          key={`${ray.kind}:${ray.clusterId}`}
+                          data-knowledge-region-ray={ray.clusterId}
+                          data-knowledge-region-distance-line={ray.kind}
+                          pointerEvents="none"
+                        >
                           <line
                             x1={ray.x1}
                             y1={ray.y1}
                             x2={ray.x2}
                             y2={ray.y2}
-                            stroke="rgba(255,255,255,0.45)"
-                            strokeWidth={0.9}
+                            stroke="rgba(255,255,255,0.55)"
+                            strokeWidth={0.85}
+                            strokeDasharray="3.5 3"
                           />
                           {knowledgeRegionFigureShowSegmentLabel(
                             ray.x1,
@@ -1527,7 +1643,7 @@ export function KnowledgeRegionPage({
                         </g>
                       ))}
                       {figure.path ? (
-                        <g data-knowledge-region-path={figure.path.key}>
+                        <g data-knowledge-region-path={figure.path.key} pointerEvents="none">
                           {figure.path.segments.map((segment) => (
                             <g
                               key={`${segment.fromId}:${segment.toId}`}
@@ -1675,10 +1791,6 @@ export function KnowledgeRegionPage({
                                 current?.id === point.id ? null : current,
                               );
                             }}
-                            onClick={() => {
-                              if (figurePannedRef.current) return;
-                              setSelectedSampleId(point.id);
-                            }}
                           >
                             {hovered ? (
                               <circle
@@ -1690,6 +1802,7 @@ export function KnowledgeRegionPage({
                                 strokeOpacity={0.85}
                                 strokeWidth={1.1 * knowledgeRegionFigureLabelScale(figureZoom)}
                                 data-knowledge-region-glyph-hover=""
+                                pointerEvents="none"
                               />
                             ) : null}
                             <circle
@@ -1753,6 +1866,7 @@ export function KnowledgeRegionPage({
                           data-knowledge-region-center={centroid.id}
                           stroke={centroid.color}
                           strokeWidth={1.15}
+                          pointerEvents="none"
                         >
                           <line
                             x1={centroid.x - 7}
@@ -1777,6 +1891,7 @@ export function KnowledgeRegionPage({
                           stroke="white"
                           strokeWidth={1.35 * knowledgeRegionFigureLabelScale(figureZoom)}
                           data-knowledge-region-focus=""
+                          pointerEvents="none"
                         />
                       ) : null}
                     </g>
@@ -1790,6 +1905,7 @@ export function KnowledgeRegionPage({
                               figureZoom,
                             )}
                             data-knowledge-region-figure-label="badge"
+                            pointerEvents="none"
                             data-knowledge-region-badge={badge.kind}
                             data-knowledge-region-cluster-label={
                               badge.kind === "cluster" ? badge.id : undefined
@@ -1836,6 +1952,94 @@ export function KnowledgeRegionPage({
                     }
                     data-knowledge-region-controls=""
                   >
+                    {selectedSample ? (
+                      <div
+                        className="space-y-2 border border-white/20 bg-black/70 px-2.5 py-2"
+                        data-knowledge-region-distance-card=""
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="min-w-0 text-[11px] leading-snug text-white">
+                            {standalone
+                              ? selectedSample.identity || "Selected point"
+                              : knowledgeRegionIdentityLabel(
+                                  selectedSample.identity,
+                                  rosterNames,
+                                ) || selectedSample.identity || "Selected point"}
+                          </p>
+                          <button
+                            type="button"
+                            className={
+                              standalone
+                                ? "min-h-11 shrink-0 px-2 text-[11px] uppercase tracking-[0.14em] text-neutral-400 hover:text-white"
+                                : "shrink-0 text-[11px] text-neutral-500 hover:text-white"
+                            }
+                            data-knowledge-region-distance-card-close=""
+                            onClick={() => setSelectedSampleId(null)}
+                          >
+                            Close
+                          </button>
+                        </div>
+                        <label className="flex min-h-11 items-center gap-2 text-[11px] text-neutral-300">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-white"
+                            checked={showDistanceLines}
+                            onChange={(event) => setShowDistanceLines(event.target.checked)}
+                            data-knowledge-region-distance-lines=""
+                          />
+                          Show distance lines
+                        </label>
+                        {pointDistances.strategy.length ? (
+                          <div data-knowledge-region-distance-group="strategy">
+                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+                              Clusters
+                            </p>
+                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+                              {pointDistances.strategy.map((row) => (
+                                <li
+                                  key={`strategy:${row.clusterId}`}
+                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
+                                  data-knowledge-region-distance={row.clusterId}
+                                  data-knowledge-region-distance-nearest={String(row.nearest)}
+                                >
+                                  <span className="min-w-0 truncate">
+                                    {row.label}
+                                    {row.nearest ? " · nearest" : ""}
+                                  </span>
+                                  <span>{row.formatted}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                        {pointDistances.aiUse.length ? (
+                          <div data-knowledge-region-distance-group="ai_use">
+                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+                              AI use
+                            </p>
+                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+                              {pointDistances.aiUse.map((row) => (
+                                <li
+                                  key={`ai_use:${row.clusterId}`}
+                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
+                                  data-knowledge-region-distance={row.clusterId}
+                                  data-knowledge-region-distance-nearest={String(row.nearest)}
+                                >
+                                  <span className="min-w-0 truncate">
+                                    {row.label}
+                                    {row.nearest ? " · nearest" : ""}
+                                  </span>
+                                  <span>{row.formatted}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                        {!pointDistances.all.length ? (
+                          <p className="text-[11px] text-neutral-500">No cluster distances for this point.</p>
+                        ) : null}
+                      </div>
+                    ) : null}
                     <div data-knowledge-region-figure-mode="">
                       <div data-knowledge-region-figure-space="">
                         <span className="text-[10px] uppercase tracking-wide text-neutral-500">

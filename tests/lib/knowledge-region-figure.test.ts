@@ -36,6 +36,8 @@ import {
   knowledgeRegionFigureZoomToward,
   knowledgeRegionFigureLerpCamera,
   knowledgeRegionFigureHitRadius,
+  knowledgeRegionFigureHitTest,
+  knowledgeRegionFigurePointerIsClick,
   knowledgeRegionFigureTooltipOffset,
   clampKnowledgeRegionFigureZoom,
   KNOWLEDGE_REGION_FIGURE_HIT_PX,
@@ -44,10 +46,13 @@ import {
   KNOWLEDGE_REGION_MAP_SIZE,
   knowledgeRegionUnsysDistance,
   placeKnowledgeRegionQuadrantPoints,
+  formatKnowledgeRegionClusterDistance,
   presentKnowledgeRegionClusterDistances,
   presentKnowledgeRegionFigure,
+  presentKnowledgeRegionPointDistances,
   presentKnowledgeRegionIdentityPath,
   toggleKnowledgeRegionCluster,
+  KNOWLEDGE_REGION_FIGURE_PROJECTION_IDS,
 } from "@/lib/regions/knowledge-region-figure";
 
 const ROOT = join(__dirname, "../..");
@@ -284,6 +289,21 @@ describe("knowledge region figure", () => {
     expect(focused.badges.some((badge) => badge.kind === "focus")).toBe(true);
     expect(focused.rays.length).toBe(2);
     expect(focused.rays.every((ray) => ray.label.length > 0)).toBe(true);
+    expect(focused.rays.every((ray) => ray.kind === "strategy")).toBe(true);
+    const hiddenLines = presentKnowledgeRegionFigure({
+      parent: { id: "parent", name: "Limits styles" },
+      clusters: [
+        { id: "c-exploit", strategyName: "Exploit-heavy" },
+        { id: "c-balanced", strategyName: "Balanced" },
+      ],
+      selectedPointId: "sim-1",
+      showDistanceLines: false,
+      points: [
+        { id: "sim-1", x: 20, y: 20, origin: "simulated", clusterId: "c-exploit", identity: "a", vector: [1, 0] },
+        { id: "sim-3", x: 80, y: 24, origin: "simulated", clusterId: "c-balanced", identity: "b", vector: [0, 1] },
+      ],
+    });
+    expect(hiddenLines.rays).toEqual([]);
     expect(focused.legend.find((item) => item.kind === "cohort")?.on).toBe(true);
     expect(focused.legend.find((item) => item.kind === "analysis")?.on).toBe(true);
     expect(focused.glyphs.find((point) => point.origin === "simulated")?.glyph).toBe("open-circle");
@@ -543,7 +563,8 @@ describe("knowledge region figure", () => {
       mode: "path",
       points,
     });
-    expect(followed.rays).toEqual([]);
+    expect(followed.rays.length).toBeGreaterThan(0);
+    expect(followed.rays.every((ray) => ray.kind === "strategy")).toBe(true);
     expect(followed.path?.label).toBe("Simulated · Exploit-heavy");
     expect(followed.path?.steps.map((step) => step.id)).toEqual(["sim-early", "sim-late"]);
     expect(followed.path?.segments).toHaveLength(1);
@@ -684,7 +705,7 @@ describe("knowledge region figure", () => {
     expect(crossed.sections).toHaveLength(2);
     expect(crossed.contours).toEqual([]);
     expect(crossed.centroids).toEqual([]);
-    expect(crossed.rays).toEqual([]);
+    expect(crossed.rays.length).toBeGreaterThan(0);
     expect(crossed.path?.label).toBe("ada");
     expect(crossed.path?.steps.map((step) => step.id)).toEqual(["ada-early", "ada-late"]);
     expect(crossed.path?.steps.map((step) => step.clusterId)).toEqual([
@@ -734,7 +755,14 @@ describe("knowledge region figure", () => {
     expect(page).not.toContain("max-w-5xl");
     expect(page).toContain("<details");
     expect(page).toContain("KnowledgeRegionInspect");
-    expect(page).toContain("presentKnowledgeRegionClusterDistances");
+    expect(page).toContain("presentKnowledgeRegionPointDistances");
+    expect(page).toContain("knowledgeRegionFigurePointerIsClick");
+    expect(page).toContain("knowledgeRegionFigureHitTest");
+    expect(page).toContain("Show distance lines");
+    expect(page).toContain("data-knowledge-region-distance-card");
+    expect(page).toContain("data-knowledge-region-distance-lines");
+    expect(page).toContain("data-knowledge-region-distance-card-close");
+    expect(page).toContain('strokeDasharray="3.5 3"');
     expect(page).toContain("data-knowledge-region-figure-frame");
     expect(page).toContain("data-knowledge-region-figure-zoom-controls");
     expect(page).toContain("data-knowledge-region-figure-zoom-in");
@@ -831,8 +859,85 @@ describe("knowledge region figure", () => {
     expect(rows.map((row) => row.clusterId)).toEqual(["c-near", "c-far"]);
     expect(rows[0]?.nearest).toBe(true);
     expect(rows[0]?.inCluster).toBe(true);
+    expect(rows[0]?.formatted).toBe("0.00");
     expect(rows[1]?.nearest).toBe(false);
     expect(rows[1]?.inCluster).toBe(false);
+    expect(formatKnowledgeRegionClusterDistance(1.234)).toBe("1.23");
+    expect(formatKnowledgeRegionClusterDistance(Number.NaN)).toBe("—");
+
+    const mixed = presentKnowledgeRegionPointDistances({
+      vector: [1, 0],
+      strategyClusters: [
+        { id: "c-far", strategyName: "Far" },
+        { id: "c-near", strategyName: "Near" },
+      ],
+      aiUseClusters: [
+        { id: "ai-mid", strategyName: "Mid model" },
+        { id: "ai-close", strategyName: "Close model" },
+      ],
+      regions: [
+        { id: "c-far", centroid: [0, 1], cosine_threshold: 0.9 },
+        { id: "c-near", centroid: [1, 0], cosine_threshold: 0.5 },
+        { id: "ai-mid", centroid: [0.5, 0], cosine_threshold: 0.5 },
+        { id: "ai-close", centroid: [0.9, 0], cosine_threshold: 0.5 },
+      ],
+    });
+    expect(mixed.strategy.map((row) => row.clusterId)).toEqual(["c-near", "c-far"]);
+    expect(mixed.aiUse.map((row) => row.clusterId)).toEqual(["ai-close", "ai-mid"]);
+    expect(mixed.aiUse[0]?.nearest).toBe(true);
+    expect(mixed.aiUse[0]?.formatted).toBe("0.10");
+    expect(mixed.all.every((row) => row.formatted === Number(row.distance).toFixed(2))).toBe(true);
+
+    const fromPublic = presentKnowledgeRegionPointDistances({
+      vector: [],
+      strategyClusters: [{ id: "c-near", strategyName: "Near" }],
+      aiUseClusters: [{ id: "ai-close", strategyName: "Close model" }],
+      regions: [],
+      precomputed: [
+        { clusterId: "ai-close", label: "Close model", distance: 0.184, group: "ai_use" },
+        { clusterId: "c-near", label: "Near", distance: 0.041, group: "strategy" },
+        { clusterId: "c-far", label: "Far", distance: 9, group: "strategy" },
+      ],
+    });
+    expect(fromPublic.strategy.map((row) => row.clusterId)).toEqual(["c-near"]);
+    expect(fromPublic.strategy[0]?.formatted).toBe("0.04");
+    expect(fromPublic.aiUse[0]?.formatted).toBe("0.18");
+  });
+
+  it("treats a tap without movement as a click and a moved pointer as a drag", () => {
+    expect(
+      knowledgeRegionFigurePointerIsClick({
+        startX: 10,
+        startY: 10,
+        endX: 12,
+        endY: 11,
+      }),
+    ).toBe(true);
+    expect(
+      knowledgeRegionFigurePointerIsClick({
+        startX: 10,
+        startY: 10,
+        endX: 18,
+        endY: 10,
+      }),
+    ).toBe(false);
+    expect(
+      knowledgeRegionFigurePointerIsClick({
+        startX: 0,
+        startY: 0,
+        endX: 6,
+        endY: 0,
+        thresholdPx: 6,
+      }),
+    ).toBe(true);
+    const points = [
+      { id: "a", x: 10, y: 10 },
+      { id: "b", x: 40, y: 10 },
+      { id: "c", x: 12, y: 11 },
+    ];
+    expect(knowledgeRegionFigureHitTest(points, 12, 11, 6)?.id).toBe("c");
+    expect(knowledgeRegionFigureHitTest(points, 100, 100, 6)).toBeNull();
+    expect(knowledgeRegionFigureHitTest(points, 10, 10, 6)?.id).toBe("a");
   });
 
   it("isolates one cluster then adds others back", () => {
@@ -927,5 +1032,21 @@ describe("knowledge region figure", () => {
     );
     expect(pca13.glyphs[0]!.y).not.toBeCloseTo(pca12.glyphs[0]!.y, 5);
     expect(polar.glyphs[0]!.x).not.toBeCloseTo(pca12.glyphs[0]!.x, 5);
+
+    for (const projection of KNOWLEDGE_REGION_FIGURE_PROJECTION_IDS) {
+      const view = presentKnowledgeRegionFigure({
+        parent,
+        clusters,
+        points,
+        projection,
+        selectedPointId: "a",
+      });
+      const glyph = view.glyphs.find((row) => row.id === "a");
+      expect(glyph).toBeTruthy();
+      expect(
+        knowledgeRegionFigureHitTest(view.glyphs, glyph!.x, glyph!.y, 8)?.id,
+      ).toBe("a");
+      expect(knowledgeRegionFigureHitTest(view.glyphs, 0, 0, 0.5)).toBeNull();
+    }
   });
 });

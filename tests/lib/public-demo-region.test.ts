@@ -131,6 +131,14 @@ describe("public demo knowledge region allowlist", () => {
     expect(visual).toContain('chrome === "standalone"');
     expect(visual).toContain("data-public-knowledge-region-shell");
     expect(visual).toContain("Uncertain Systems");
+    expect(visual).toContain("min-h-dvh");
+    expect(visual).toContain("overflow-x-hidden");
+    expect(visual).toContain("md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]");
+    expect(visual).toContain("whitespace-normal break-words");
+    expect(visual).toContain("disabled:opacity-100");
+    expect(visual).toContain("max-h-[min(100vw,calc(100dvh-11rem))]");
+    expect(visual).toContain("min-h-11");
+    expect(visual).toContain('data-knowledge-region-figure-space-option="ai_use"');
     expect(visual).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);
   });
 
@@ -156,5 +164,108 @@ describe("public demo knowledge region allowlist", () => {
     expect(json).not.toContain('"vector":[1,');
     expect(json).not.toMatch(/openlesson/i);
     expect(json).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctor)/i);
+  });
+
+  it("keeps AI-use clusters and distances for the public figure, without names or embeddings", () => {
+    const vector = Array.from({ length: 96 }, (_, i) => (i === 0 ? 1 : 0));
+    const aiVector = Array.from({ length: 96 }, (_, i) => (i === 1 ? 1 : 0));
+    const base = sampleDetails();
+    const details: KnowledgeRegionDetails = {
+      ...base,
+      analysisCount: 1,
+      realSessionCount: 1,
+      aiUseClusters: [
+        {
+          id: "ai-cluster",
+          name: "AI · Demo model",
+          strategyId: "demo-model",
+          strategyName: "Demo model",
+          sampleCount: 1,
+        },
+      ],
+      samples: [
+        ...base.samples,
+        {
+          id: "ai-1",
+          identity: "AI · Demo model",
+          origin: "simulated",
+          pointKind: "ai_use",
+          flow_id: "flow-secret",
+          run_id: "ai-run",
+          source: "simulated",
+          clusterId: "ai-cluster",
+          strategyId: "demo-model",
+          strategyName: "Demo model",
+          embedding: {
+            id: "ai-1",
+            vector: aiVector,
+            identity: "AI · Demo model",
+            created_at: "2026-12-08T00:00:00.000Z",
+            link_label: "ai-use",
+          },
+        },
+        {
+          id: "human-1",
+          identity: "lti:https://unsys-moodle-demo.up.railway.app:3",
+          origin: "human",
+          pointKind: "analysis",
+          flow_id: "flow-secret",
+          run_id: "human-run",
+          source: "runner",
+          clusterId: null,
+          strategyId: null,
+          strategyName: null,
+          embedding: {
+            id: "human-1",
+            vector,
+            identity: "Ada Lovelace",
+            created_at: "2026-12-08T00:00:00.000Z",
+          },
+        },
+      ],
+      embeddings: [
+        ...base.embeddings,
+        {
+          id: "ai-1",
+          vector: aiVector,
+          identity: "AI · Demo model",
+          created_at: "2026-12-08T00:00:00.000Z",
+          link_label: "ai-use",
+        },
+        {
+          id: "human-1",
+          vector,
+          identity: "Ada Lovelace",
+          created_at: "2026-12-08T00:00:00.000Z",
+        },
+      ],
+      regions: [
+        ...base.regions,
+        {
+          id: "ai-cluster",
+          name: "AI · Demo model",
+          centroid: aiVector,
+          mean_radius: 0.1,
+          cosine_threshold: 0.5,
+        },
+      ],
+    };
+    const publicDetails = presentPublicRegionDetails(details, "rookmere");
+    const json = JSON.stringify(publicDetails);
+    expect(publicDetails.aiUseClusters).toHaveLength(1);
+    expect(publicDetails.aiUseClusters[0]?.strategyName).toBe("Demo model");
+    const aiSample = publicDetails.samples.find((row) => row.pointKind === "ai_use");
+    expect(aiSample?.identity).toBe("AI · Demo model");
+    expect(aiSample?.run_id).toBeNull();
+    const human = publicDetails.samples.find((row) => row.pointKind === "analysis");
+    expect(human?.identity).toMatch(/^Learner /);
+    expect(human?.identity).not.toMatch(/Ada|lti:/i);
+    expect(
+      publicDetails.samples.find((row) => row.pointKind === "simulated")?.nearestAiUseDistance,
+    ).toEqual(expect.any(Number));
+    expect(json).not.toContain("Ada Lovelace");
+    expect(json).not.toContain("moodle-demo");
+    expect(json).not.toContain('"vector":[1,');
+    expect(json).not.toMatch(/embedding_model/i);
   });
 });

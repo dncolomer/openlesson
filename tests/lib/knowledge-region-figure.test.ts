@@ -125,6 +125,70 @@ describe("knowledge region figure", () => {
     expect(hidden.legend.find((item) => item.kind === "cohort")?.on).toBe(false);
     expect(hidden.legend.find((item) => item.kind === "analysis")?.on).toBe(false);
     expect(hidden.legend.find((item) => item.kind === "simulated")?.on).toBe(true);
+    for (const badge of hidden.badges) {
+      expect(badge.x).toBeGreaterThanOrEqual(0);
+      expect(badge.y).toBeGreaterThanOrEqual(0);
+      expect(badge.x + badge.width).toBeLessThanOrEqual(KNOWLEDGE_REGION_MAP_SIZE);
+      expect(badge.y + 18).toBeLessThanOrEqual(KNOWLEDGE_REGION_MAP_SIZE);
+    }
+
+    const edgeCloud = presentKnowledgeRegionFigure({
+      parent: { id: "parent", name: "Limits styles" },
+      clusters: [{ id: "c-info", strategyName: "Information-seeking" }],
+      showReal: false,
+      points: [
+        {
+          id: "sim-edge",
+          x: 0,
+          y: 240,
+          origin: "simulated",
+          clusterId: "c-info",
+          identity: "Simulated · Information-seeking",
+          vector: [1, 0],
+        },
+        {
+          id: "sim-edge-2",
+          x: 2,
+          y: 242,
+          origin: "simulated",
+          clusterId: "c-info",
+          identity: "Simulated · Information-seeking",
+          vector: [0.95, 0.05],
+        },
+      ],
+    });
+    const info = edgeCloud.badges.find((badge) => badge.label === "Information-seeking");
+    expect(info).toBeTruthy();
+    expect(info!.x).toBeGreaterThanOrEqual(0);
+    expect(info!.x + info!.width).toBeLessThanOrEqual(KNOWLEDGE_REGION_MAP_SIZE);
+
+    const aiUse = presentKnowledgeRegionFigure({
+      parent: { id: "parent", name: "Limits styles" },
+      clusters: [{ id: "c-info", strategyName: "Information-seeking" }],
+      aiUseClusters: [{ id: "ai-1", strategyName: "Demo model", vector: [0, 1] }],
+      mode: "ai_use",
+      showReal: false,
+      points: [
+        {
+          id: "sim-1",
+          x: 20,
+          y: 20,
+          origin: "simulated",
+          clusterId: "c-info",
+          identity: "Simulated · Information-seeking",
+          vector: [1, 0],
+          nearestAiUseDistance: 0.2,
+        },
+      ],
+    });
+    const closeFar = aiUse.badges.filter((badge) => badge.label === "Close" || badge.label === "Far");
+    expect(closeFar).toHaveLength(2);
+    for (const badge of closeFar) {
+      expect(badge.x).toBeGreaterThanOrEqual(0);
+      expect(badge.y).toBeGreaterThanOrEqual(0);
+      expect(badge.x + badge.width).toBeLessThanOrEqual(KNOWLEDGE_REGION_MAP_SIZE);
+      expect(badge.y + 18).toBeLessThanOrEqual(KNOWLEDGE_REGION_MAP_SIZE);
+    }
 
     const noSim = presentKnowledgeRegionFigure({
       parent: { id: "parent", name: "Limits styles" },

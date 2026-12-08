@@ -23,6 +23,27 @@ import {
   knowledgeRegionUnsysDistance,
   nearestAiUseClusterDistance,
 } from "@/lib/regions/knowledge-region-figure";
+
+function shortPublicId(value: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).slice(0, 6);
+}
+
+/** Keep simulated/AI labels; drop person names and LTI subject ids. */
+export function publicRegionIdentity(
+  sample: Pick<KnowledgeRegionDetailsSample, "id" | "identity" | "origin" | "pointKind">,
+): string | null {
+  if (sample.pointKind === "ai_use" || sample.origin === "simulated") {
+    return sample.identity;
+  }
+  const key = String(sample.identity || sample.id || "").trim();
+  if (!key) return null;
+  return `Learner ${shortPublicId(key)}`;
+}
 /** Completed Rookmere demo parent region (University of Rookmere). */
 export const ROOKMERE_PUBLIC_REGION_ID = "9a4439f3-67eb-4e77-b3d8-8a1389355056";
 
@@ -82,25 +103,30 @@ export function presentPublicRegionDetails(
     vector: details.regions.find((region) => region.id === cluster.id)?.centroid ?? null,
   }));
   const parentOverlay = projection?.regionOverlays.find((region) => region.id === details.id);
-  const samples: KnowledgeRegionDetailsSample[] = details.samples.map((sample) => ({
-    id: sample.id,
-    identity: sample.identity,
-    origin: sample.origin,
-    pointKind: sample.pointKind,
-    flow_id: null,
-    run_id: null,
-    source: null,
-    clusterId: sample.clusterId,
-    strategyId: sample.strategyId,
-    strategyName: sample.strategyName,
-    unsysDistance: knowledgeRegionUnsysDistance(sample.embedding.raw),
-    nearestAiUseDistance:
-      nearestAiUseClusterDistance({
-        vector: sample.embedding.vector,
-        clusters: aiUseClusters,
-      })?.distance ?? null,
-    embedding: stubEmbedding(sample),
-  }));
+  const samples: KnowledgeRegionDetailsSample[] = details.samples.map((sample) => {
+    const identity = publicRegionIdentity(sample);
+    const stub = stubEmbedding(sample);
+    stub.identity = identity;
+    return {
+      id: sample.id,
+      identity,
+      origin: sample.origin,
+      pointKind: sample.pointKind,
+      flow_id: null,
+      run_id: null,
+      source: null,
+      clusterId: sample.clusterId,
+      strategyId: sample.strategyId,
+      strategyName: sample.strategyName,
+      unsysDistance: knowledgeRegionUnsysDistance(sample.embedding.raw),
+      nearestAiUseDistance:
+        nearestAiUseClusterDistance({
+          vector: sample.embedding.vector,
+          clusters: aiUseClusters,
+        })?.distance ?? null,
+      embedding: stub,
+    };
+  });
 
   return {
     id: details.id,
@@ -135,13 +161,21 @@ export function presentPublicRegionDetails(
     regionPath: publicDemoRegionPath(slug),
     visualProjection: projection
       ? {
-          coords: projection.coords.map((point) => ({
-            id: point.id,
-            screenX: point.screenX,
-            screenY: point.screenY,
-            identity: point.identity,
-            origin: point.origin ?? studioEmbeddingOrigin({}),
-          })),
+          coords: projection.coords.map((point) => {
+            const sample = samples.find((row) => row.id === point.id);
+            return {
+              id: point.id,
+              screenX: point.screenX,
+              screenY: point.screenY,
+              identity: sample?.identity ?? publicRegionIdentity({
+                id: point.id,
+                identity: point.identity,
+                origin: point.origin ?? studioEmbeddingOrigin({}),
+                pointKind: sample?.pointKind ?? "analysis",
+              }),
+              origin: point.origin ?? studioEmbeddingOrigin({}),
+            };
+          }),
           parentCenter: parentOverlay
             ? { x: parentOverlay.screenX, y: parentOverlay.screenY }
             : null,
@@ -195,6 +229,7 @@ export async function loadPublicRegionDetails(
     embedding_model_id: item.embedding_model_id,
     created_at: item.created_at,
     source: item.source,
+    link_label: item.link_label,
   }));
   const seedFlowId = String(row.verify_flow_id || "").trim();
   const ids = [

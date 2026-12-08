@@ -1,7 +1,9 @@
 import {
   agsLineItemsUrl,
+  agsResourceLineItemUrl,
   agsScoresForUnsys,
   agsScoresUrl,
+  buildAgsActivityScore,
   buildUnsysLineItems,
   lineItemByTag,
 } from "@/lib/lti/ags";
@@ -27,15 +29,34 @@ export async function postLtiUnsysGrades(input: {
   flowName: string;
   scores: LtiUnsysScoreSet;
 }): Promise<void> {
+  const resourceLineItem = agsResourceLineItemUrl(input.session.ags);
   const lineitems = agsLineItemsUrl(input.session.ags);
-  if (!lineitems) return;
+  if (!resourceLineItem && !lineitems) return;
   const access = await requestLtiPlatformToken({
     platformId: input.session.platformId,
     scopes: input.session.ags?.scope?.length
       ? input.session.ags.scope
-      : [LTI_AGS_SCOPE_LINEITEM, LTI_AGS_SCOPE_SCORE],
+      : resourceLineItem
+        ? [LTI_AGS_SCOPE_SCORE]
+        : [LTI_AGS_SCOPE_LINEITEM, LTI_AGS_SCOPE_SCORE],
   });
   if (!access) return;
+  if (resourceLineItem) {
+    await fetch(agsScoresUrl(resourceLineItem), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access}`,
+        "Content-Type": "application/vnd.ims.lis.v1.score+json",
+      },
+      body: JSON.stringify(
+        buildAgsActivityScore({
+          userId: input.session.sub,
+          scores: input.scores,
+        }),
+      ),
+    }).catch(() => undefined);
+    return;
+  }
   const headers = {
     Authorization: `Bearer ${access}`,
     "Content-Type": "application/vnd.ims.lis.v2.lineitem+json",

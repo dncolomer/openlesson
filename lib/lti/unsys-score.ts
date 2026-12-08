@@ -1,7 +1,10 @@
 import { knowledgeRegionUnsysDistance } from "@/lib/regions/knowledge-region-figure";
 
-/** Brightspace line-item ceiling so scoreGiven has a max. Raw unsys is not inverted. */
+/** Shared fallback line items (no resource lineitem). Raw distance, not inverted. */
 export const LTI_UNSYS_SCORE_MAXIMUM = 1000;
+
+/** Activity column scale. Closer to the reference is a higher grade, 0–100. */
+export const LTI_ACTIVITY_SCORE_MAXIMUM = 100;
 
 export const LTI_AGS_TAG_LATEST = "unsys_distance";
 export const LTI_AGS_TAG_AVERAGE = "unsys_average";
@@ -42,6 +45,16 @@ export function ltiAgsComment(scores: LtiUnsysScoreSet): string {
   const latest = scores.latest == null ? "" : String(scores.latest);
   const average = scores.average == null ? "" : String(scores.average);
   return `unsys_distance=${latest}; unsys_average=${average}; observations=${scores.observationCount}`;
+}
+
+/**
+ * LMS activity column: invert latest distance (same number the instructor
+ * results table shows) onto 0–100 so nearer work is a higher grade.
+ */
+export function ltiActivityScoreGiven(distance: number | null): number | null {
+  if (distance == null || !Number.isFinite(distance)) return null;
+  const loss = Math.min(Math.max(distance, 0), LTI_ACTIVITY_SCORE_MAXIMUM);
+  return Math.round((LTI_ACTIVITY_SCORE_MAXIMUM - loss) * 100) / 100;
 }
 
 export function ltiAgsGradingProgress(score: number | null): "FullyGraded" | "Pending" {

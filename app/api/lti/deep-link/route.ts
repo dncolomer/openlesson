@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getAppOrigin } from "@/lib/app-url";
 import { jsonError } from "@/lib/api-error-envelope";
 import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
+import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
 import { deepLinkContentItem, deepLinkReturnForm, signDeepLinkingResponse } from "@/lib/lti/deep-link";
 import { importLtiPrivateKey } from "@/lib/lti/keys";
 import { readLtiFormBody } from "@/lib/lti/form-body";
@@ -70,6 +71,8 @@ export async function POST(req: NextRequest) {
         name: created.flow.name,
         publicToken: created.flow.publicToken,
       };
+      const seedFlowId = created.flow.id;
+      after(() => ensureProtocolAnswersModelSeed(seedFlowId));
     }
     if (!item) return jsonError(400, "Select a protocol or knowledge region");
     const keys = await getOrCreateToolKeys();

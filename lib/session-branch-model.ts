@@ -190,6 +190,20 @@ export function sessionBranchById(
   return model.branches.find((branch) => branch.id === id) ?? null;
 }
 
+/** Root is depth 0. A four-level field has nodes at depth 3. */
+export function sessionBranchLevelCount(
+  model: Pick<SessionBranchModel, "branches"> | null | undefined,
+): number {
+  const branches = Array.isArray(model?.branches) ? model.branches : [];
+  if (!branches.length) return 0;
+  let deepest = 0;
+  for (const branch of branches) {
+    const depth = Number.isFinite(Number(branch.depth)) ? Number(branch.depth) : 0;
+    if (depth > deepest) deepest = depth;
+  }
+  return deepest + 1;
+}
+
 /**
  * How many children a live session still wants under this depth.
  * The author's first ring (root children) stays as written.

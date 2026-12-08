@@ -14,6 +14,7 @@ import {
   SESSION_BRANCH_TARGET_COUNT,
   sessionBranchById,
   sessionBranchChildQuota,
+  sessionBranchLevelCount,
   sessionBranchModelPrompt,
   sessionBranchParentsNeedingGrowth,
   type SessionBranchDraft,
@@ -100,6 +101,8 @@ describe("session branch model", () => {
     expect(SESSION_BRANCH_TARGET_COUNT).toBe(103);
     expect(model.branches).toHaveLength(SESSION_BRANCH_TARGET_COUNT);
     expect(model.branches.filter((branch) => branch.depth === 3 && branch.status === "latent")).toHaveLength(72);
+    expect(sessionBranchLevelCount(model)).toBe(4);
+    expect(sessionBranchLevelCount({ branches: [] })).toBe(0);
     expect(model.branches.filter((branch) => branch.status === "open").map((branch) => branch.id)).toEqual([
       "root",
       "r1",

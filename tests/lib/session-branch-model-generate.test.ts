@@ -3,6 +3,8 @@ import {
   continueSessionBranchModel,
   generateSessionBranchModel,
   generateSessionBranchOpening,
+  isUncertaintyModelDepthError,
+  SESSION_BRANCH_GENERATE_TIMEOUT_MS,
 } from "@/lib/session-branch-model-generate";
 import { hydrateSessionBranchModel } from "@/lib/session-branch-model";
 
@@ -100,6 +102,47 @@ describe("generateSessionBranchModel", () => {
     expect(body.problem).toContain("When is a war permitted?");
     expect(body.problem).toContain("brief.pdf");
     expect(body.misconceptions).toContain("Keep the first ring on necessity.");
+  });
+
+  it("retries a depth-validation failure with a repair prompt", async () => {
+    expect(SESSION_BRANCH_GENERATE_TIMEOUT_MS).toBeLessThan(60_000);
+    expect(isUncertaintyModelDepthError(new Error("The field is 3 levels deep; 4 are required."))).toBe(
+      true,
+    );
+    let calls = 0;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (!url.includes("/v1/uncertainty-models")) {
+        return new Response("not found", { status: 404 });
+      }
+      calls += 1;
+      if (calls === 1) {
+        return Response.json(
+          { error: { message: "The field is 3 levels deep; 4 are required." } },
+          { status: 502 },
+        );
+      }
+      const body = JSON.parse(String(init?.body || "{}")) as {
+        misconceptions?: string[];
+        depth: number;
+      };
+      expect(body.depth).toBe(4);
+      expect(body.misconceptions?.join(" ")).toMatch(/4 levels/i);
+      return Response.json({
+        id: "um_repaired",
+        input_hash: "rep",
+        depth: 4,
+        cached: false,
+        spend_usd: 0,
+        model: hostedTree("Just war"),
+      });
+    });
+    const result = await generateSessionBranchModel({
+      chapterTitle: "Just war",
+      chapterBrief: "A cause",
+    });
+    expect(result.ok).toBe(true);
+    expect(calls).toBe(2);
   });
 
   it("returns a clear error when the host is unreachable", async () => {

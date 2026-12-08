@@ -8,6 +8,8 @@
 import { randomUUID } from "node:crypto";
 import type { FlowKind } from "@/lib/flow-embedding";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
+import { hydrateSessionBranchModel, type SessionBranchModel } from "@/lib/session-branch-model";
+import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
 import { productFlowEmbeddingKind, type ProductFlowKind } from "@/lib/product-flow";
 import {
   aiUseIdentityLabel,
@@ -205,6 +207,66 @@ function hostStrategies(strategies: readonly ExplorationStrategy[] | null | unde
   );
 }
 
+function fallbackSimulationTree(title: string): SessionBranchModel {
+  const name = String(title || "Problem").trim() || "Problem";
+  return {
+    chapterTitle: name,
+    rootId: "root",
+    focusId: "root",
+    step: 0,
+    boardNotes: [],
+    branches: [
+      {
+        id: "root",
+        parentId: null,
+        title: name,
+        question: name,
+        territory: name,
+        observation: name,
+        depth: 0,
+        status: "open",
+        edges: [{ toId: "c1", price: 12 }],
+      },
+      {
+        id: "c1",
+        parentId: "root",
+        title: name,
+        question: name,
+        territory: name,
+        observation: name,
+        depth: 1,
+        status: "open",
+        edges: [],
+      },
+    ],
+  };
+}
+
+export function regionSimulationReferenceModel(
+  seed: unknown,
+  fallbackTitle?: string,
+): SessionBranchModel {
+  try {
+    const fromSeed =
+      studentSessionModelFromAuthorSeed(seed) ?? hydrateSessionBranchModel(seed);
+    if (fromSeed && Array.isArray(fromSeed.branches) && fromSeed.branches.length) {
+      return { ...fromSeed, focusId: fromSeed.rootId };
+    }
+  } catch {
+    /* missing or incomplete seed */
+  }
+  return fallbackSimulationTree(fallbackTitle || "Problem");
+}
+
+function hasUsableSimulationSeed(seed: unknown): boolean {
+  try {
+    const model = studentSessionModelFromAuthorSeed(seed) ?? hydrateSessionBranchModel(seed);
+    return Boolean(model && Array.isArray(model.branches) && model.branches.length);
+  } catch {
+    return false;
+  }
+}
+
 export function regionSimulationHostJobRequest(job: RegionSimulationJobRow) {
   const plan = job.plan || ({} as RegionSimulationJobPlan);
   const flows = Array.isArray(plan.flows) ? plan.flows : [];
@@ -212,17 +274,15 @@ export function regionSimulationHostJobRequest(job: RegionSimulationJobRow) {
     idempotencyKey: job.id,
     label: plan.name,
     flows: flows.map((flow) => {
-      let seed = null;
-      try {
-        seed = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
-      } catch {
-        seed = null;
-      }
+      const problems = problemsForSimulationFlow(flow);
       return {
         id: flow.id,
         name: flow.name,
-        problems: problemsForSimulationFlow(flow),
-        referenceModel: seed ? { ...seed, focusId: seed.rootId } : null,
+        problems,
+        referenceModel: regionSimulationReferenceModel(
+          flow?.answersModelSeed,
+          problems[0] || flow.name,
+        ),
       };
     }),
     strategies: plan.family === "exploration" ? hostStrategies(plan.strategies) : [],
@@ -475,9 +535,9 @@ async function persistHostSample(job: RegionSimulationJobRow, sample: Simulation
       identity: aiUseIdentityLabel(catalog?.displayName || sample.group_name),
       linkLabel: "ai-use",
       family: "ai_use",
-      model: sample.model,
-      sequence: sample.sequence,
-      pow: sample.pow,
+      model: hydrateSessionBranchModel(sample.model) ?? fallbackSimulationTree(sample.group_name),
+      sequence: Array.isArray(sample.sequence) ? sample.sequence : [],
+      pow: Array.isArray(sample.pow) ? sample.pow : [],
     });
     return;
   }
@@ -491,9 +551,9 @@ async function persistHostSample(job: RegionSimulationJobRow, sample: Simulation
     runId: sample.run_id,
     identity: simulatedIdentityLabel(strategy?.name || sample.group_name),
     family: "exploration",
-    model: sample.model,
-    sequence: sample.sequence,
-    pow: sample.pow,
+    model: hydrateSessionBranchModel(sample.model) ?? fallbackSimulationTree(sample.group_name),
+    sequence: Array.isArray(sample.sequence) ? sample.sequence : [],
+    pow: Array.isArray(sample.pow) ? sample.pow : [],
   });
 }
 
@@ -512,6 +572,13 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
   try {
     const state = hostState(job);
     if (!state.host_job_id) {
+      const planFlows = Array.isArray(job.plan.flows) ? job.plan.flows : [];
+      for (const flow of planFlows) {
+        if (hasUsableSimulationSeed(flow.answersModelSeed)) continue;
+        const generated = await ensureProtocolAnswersModelSeed(flow.id);
+        if (generated) flow.answersModelSeed = generated;
+      }
+      job.plan = { ...job.plan, flows: planFlows };
       // Idempotent on the host by our job id, so a lost response cannot start a second job.
       const created = await createSimulationJob(regionSimulationHostJobRequest(job));
       state.host_job_id = created.id;

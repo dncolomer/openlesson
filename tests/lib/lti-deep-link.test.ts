@@ -20,7 +20,7 @@ import {
   protocolDeepLinkLineItem,
   signDeepLinkingResponse,
 } from "@/lib/lti/deep-link";
-import { LTI_AGS_TAG_LATEST, LTI_UNSYS_SCORE_MAXIMUM } from "@/lib/lti/unsys-score";
+import { LTI_ACTIVITY_SCORE_MAXIMUM, LTI_AGS_TAG_LATEST } from "@/lib/lti/unsys-score";
 import { generateLtiToolKey, importLtiPrivateKey } from "@/lib/lti/keys";
 import {
   parseNrpsMembers,
@@ -50,7 +50,7 @@ describe("lti deep linking", () => {
       lineItem: protocolDeepLinkLineItem("Ohm", "tok"),
     });
     expect(protocolDeepLinkLineItem("Ohm", "tok")).toEqual({
-      scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
+      scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
       label: "Ohm",
       resourceId: "tok",
       tag: LTI_AGS_TAG_LATEST,
@@ -122,7 +122,7 @@ describe("lti deep linking", () => {
       text: "Verify your learning",
       custom: { flow_token: "bayes-tok" },
       lineItem: {
-        scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
+        scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
         tag: LTI_AGS_TAG_LATEST,
       },
     });
@@ -173,6 +173,7 @@ describe("lti authored protocol", () => {
     expect(created.flow.enforcedChannels).toEqual(OPTIONAL_FLOW_ENFORCED_CHANNELS);
     expect(created.flow.canvasCapture.enabled).toBe(false);
     expect(created.flow.artifacts).toEqual([]);
+    expect(created.flow.answersModelSeed).toBeNull();
   });
 });
 

@@ -20,6 +20,7 @@ import {
 import { studioEmbeddingOrigin } from "@/lib/regions/region-simulation";
 import {
   KNOWLEDGE_REGION_MAP_SIZE,
+  assignNearestAiUseModel,
   knowledgeRegionUnsysDistance,
 } from "@/lib/regions/knowledge-region-figure";
 
@@ -98,10 +99,22 @@ export function presentPublicRegionDetails(
       })
     : null;
   const parentOverlay = projection?.regionOverlays.find((region) => region.id === details.id);
+  const aiUseClusters = details.aiUseClusters.map((cluster) => ({
+    id: cluster.id,
+    strategyName: cluster.strategyName,
+    vector: details.regions.find((region) => region.id === cluster.id)?.centroid ?? null,
+  }));
   const samples: KnowledgeRegionDetailsSample[] = details.samples.map((sample) => {
     const identity = publicRegionIdentity(sample);
     const stub = stubEmbedding(sample);
     stub.identity = identity;
+    const nearest = assignNearestAiUseModel({
+      vector: sample.embedding.vector,
+      nearestAiUseDistance: sample.nearestAiUseDistance,
+      nearestAiUseClusterId: sample.nearestAiUseClusterId,
+      nearestAiUseLabel: sample.nearestAiUseLabel,
+      clusters: aiUseClusters,
+    });
     return {
       id: sample.id,
       identity,
@@ -115,9 +128,9 @@ export function presentPublicRegionDetails(
       strategyName: sample.strategyName,
       unsysDistance:
         sample.unsysDistance ?? knowledgeRegionUnsysDistance(sample.embedding.raw),
-      nearestAiUseDistance: sample.nearestAiUseDistance ?? null,
-      nearestAiUseClusterId: sample.nearestAiUseClusterId ?? null,
-      nearestAiUseLabel: sample.nearestAiUseLabel ?? null,
+      nearestAiUseDistance: nearest?.distance ?? null,
+      nearestAiUseClusterId: nearest?.clusterId ?? null,
+      nearestAiUseLabel: nearest?.label ?? null,
       embedding: stub,
     };
   });

@@ -131,6 +131,14 @@ describe("public demo knowledge region allowlist", () => {
     expect(visual).toContain('chrome === "standalone"');
     expect(visual).toContain("data-public-knowledge-region-shell");
     expect(visual).toContain("Uncertain Systems");
+    expect(visual).toContain("min-h-dvh");
+    expect(visual).toContain("overflow-x-hidden");
+    expect(visual).toContain("md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]");
+    expect(visual).toContain("whitespace-normal break-words");
+    expect(visual).toContain("disabled:opacity-100");
+    expect(visual).toContain("max-h-[min(100vw,calc(100dvh-11rem))]");
+    expect(visual).toContain("min-h-11");
+    expect(visual).toContain('data-knowledge-region-figure-space-option="ai_use"');
     expect(visual).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);
   });
 

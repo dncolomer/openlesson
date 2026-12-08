@@ -606,6 +606,21 @@ function badgeWidth(label: string): number {
   return Math.min(168, Math.max(40, label.length * 6.35 + 16));
 }
 
+const BADGE_HEIGHT = 18;
+
+function clampBadgeBox(
+  x: number,
+  y: number,
+  width: number,
+  size: number,
+  pad = 6,
+): { x: number; y: number } {
+  return {
+    x: Math.min(size - width - pad, Math.max(pad, x)),
+    y: Math.min(size - BADGE_HEIGHT - pad, Math.max(pad, y)),
+  };
+}
+
 function mapPointsToDisk(
   points: readonly { id: string; x: number; y: number }[],
   disk: { cx: number; cy: number; radius: number },
@@ -831,22 +846,21 @@ export function presentKnowledgeRegionFigure(input: {
       const label = section.label;
       const width = badgeWidth(label);
       const rim =
-        space === "ai_use" ? Math.max(24, map.radius - 36) : map.radius + 18;
+        space === "ai_use" ? Math.max(24, map.radius - 36) : map.radius - 14;
       const rimX = map.cx + Math.cos(section.midAngle) * rim;
       const rimY = map.cy + Math.sin(section.midAngle) * rim;
-      let x = rimX - width / 2;
-      let y = rimY - 9;
-      if (space === "ai_use") {
-        const pad = 8;
-        x = Math.min(map.size - width - pad, Math.max(pad, x));
-        y = Math.min(map.size - 18 - pad, Math.max(pad, y));
-      }
+      const box = clampBadgeBox(
+        rimX - width / 2,
+        rimY - BADGE_HEIGHT / 2,
+        width,
+        map.size,
+      );
       badges.push({
         id: section.clusterId,
         kind: "cluster",
         label,
-        x,
-        y,
+        x: box.x,
+        y: box.y,
         width,
         color: section.color,
       });
@@ -874,12 +888,18 @@ export function presentKnowledgeRegionFigure(input: {
       const outward = Math.hypot(outwardX, outwardY) || 1;
       const label = cluster.strategyName;
       const width = badgeWidth(label);
+      const box = clampBadgeBox(
+        cluster.center.x + (outwardX / outward) * 26 - width / 2,
+        cluster.center.y + (outwardY / outward) * 26 - 28,
+        width,
+        map.size,
+      );
       badges.push({
         id: cluster.id,
         kind: "cluster",
         label,
-        x: cluster.center.x + (outwardX / outward) * 26 - width / 2,
-        y: cluster.center.y + (outwardY / outward) * 26 - 28,
+        x: box.x,
+        y: box.y,
         width,
         color: cluster.color,
       });
@@ -902,12 +922,13 @@ export function presentKnowledgeRegionFigure(input: {
     : null;
   if (focus) {
     const width = badgeWidth(focus.label);
+    const box = clampBadgeBox(focus.x - width / 2, focus.y - 34, width, map.size);
     badges.push({
       id: `focus-${focus.id}`,
       kind: "focus",
       label: focus.label,
-      x: focus.x - width / 2,
-      y: focus.y - 34,
+      x: box.x,
+      y: box.y,
       width,
       color: "#ffffff",
     });

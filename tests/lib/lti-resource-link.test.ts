@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ltiResourceTarget, ownerInOrganization } from "@/lib/lti/resource-link";
+import {
+  ltiResourceTarget,
+  ownerInOrganization,
+  protocolInLaunchOrganization,
+  regionInLaunchOrganization,
+} from "@/lib/lti/resource-link";
 
 describe("ltiResourceTarget", () => {
   it("reads flow_token from custom claims", () => {
@@ -33,5 +38,38 @@ describe("ltiResourceTarget", () => {
     expect(ownerInOrganization("u1", ["u1", "u2"])).toBe(true);
     expect(ownerInOrganization("u9", ["u1"])).toBe(false);
     expect(ownerInOrganization("", ["u1"])).toBe(false);
+  });
+
+  it("scopes regions and protocols to the launching organization when organization_id is set", () => {
+    expect(
+      regionInLaunchOrganization(
+        { owner_user_id: "u1", organization_id: "org-a" },
+        { organizationId: "org-a", memberIds: ["u1"] },
+      ),
+    ).toBe(true);
+    expect(
+      regionInLaunchOrganization(
+        { owner_user_id: "u1", organization_id: "org-b" },
+        { organizationId: "org-a", memberIds: ["u1"] },
+      ),
+    ).toBe(false);
+    expect(
+      regionInLaunchOrganization(
+        { owner_user_id: "u1", organization_id: null },
+        { organizationId: "org-a", memberIds: ["u1"] },
+      ),
+    ).toBe(true);
+    expect(
+      protocolInLaunchOrganization(
+        { ownerUserId: "u1", organizationId: "org-b" },
+        { organizationId: "org-a", memberIds: ["u1"] },
+      ),
+    ).toBe(false);
+    expect(
+      protocolInLaunchOrganization(
+        { ownerUserId: "u1", organizationId: "org-a" },
+        { organizationId: "org-a", memberIds: ["other"] },
+      ),
+    ).toBe(true);
   });
 });

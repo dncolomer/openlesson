@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { catalogProtocolsForOrganization } from "@/lib/lti/catalog";
+import { catalogProtocolsForOrganization, catalogRegionsForOrganization } from "@/lib/lti/catalog";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId, organizationMemberIds } from "@/lib/lti/store";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
@@ -25,20 +25,16 @@ export async function GET() {
     const adminId = await organizationAdminUserId(session.organizationId);
     const ownerIds = members.length ? members : adminId ? [adminId] : [];
     const protocols = await protocolsForOwners(ownerIds, session.organizationId);
-    const { data: regions } = ownerIds.length
+    const { data: regions } = session.organizationId
       ? await createAdminClient()
           .from("knowledge_regions")
-          .select("id, name, owner_user_id")
-          .in("owner_user_id", ownerIds)
+          .select("id, name, owner_user_id, organization_id")
+          .eq("organization_id", session.organizationId)
           .order("created_at", { ascending: false })
       : { data: [] as Array<Record<string, unknown>> };
     return NextResponse.json({
       protocols,
-      regions: (regions || []).map((row) => ({
-        type: "region" as const,
-        id: String(row.id),
-        name: String(row.name || "Knowledge region"),
-      })),
+      regions: catalogRegionsForOrganization(regions || [], session.organizationId),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load LTI catalog";

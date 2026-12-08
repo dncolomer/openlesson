@@ -36,6 +36,7 @@ import {
 } from "@/lib/flowcfg-simulate-api";
 import { persistRegionSimulationSample } from "@/lib/regions/region-simulation-persist";
 import {
+  problemsForSimulationFlow,
   refreshSimulationFamilyClusters,
   type RegionSimulationFlowInput,
 } from "@/lib/regions/region-simulation-run";
@@ -151,7 +152,8 @@ export function regionSimulationPlanTotal(plan: RegionSimulationJobPlan): number
 
 function progressForPlan(plan: RegionSimulationJobPlan): RegionSimulationProgress[] {
   if (plan.family === "ai_use") {
-    return plan.catalogIds.map((id) => {
+    const catalogIds = Array.isArray(plan.catalogIds) ? plan.catalogIds : [];
+    return catalogIds.map((id) => {
       const row = aiUseCatalogById(id);
       return {
         strategyId: id,
@@ -162,7 +164,8 @@ function progressForPlan(plan: RegionSimulationJobPlan): RegionSimulationProgres
       };
     });
   }
-  return emptySimulationProgress(plan.strategies, plan.samplesPerStrategy).map((row) => ({
+  const strategies = Array.isArray(plan.strategies) ? plan.strategies : [];
+  return emptySimulationProgress(strategies, plan.samplesPerStrategy).map((row) => ({
     ...row,
     family: "exploration" as const,
   }));
@@ -194,25 +197,31 @@ function hostState(job: RegionSimulationJobRow): SimulationHostJobState {
 }
 
 /** Built-ins go by id; custom strategies carry their prompt so the host can run them. */
-function hostStrategies(strategies: readonly ExplorationStrategy[]): SimulationJobStrategy[] {
-  return strategies.map((row) =>
+function hostStrategies(strategies: readonly ExplorationStrategy[] | null | undefined): SimulationJobStrategy[] {
+  return (Array.isArray(strategies) ? strategies : []).map((row) =>
     isBuiltInExplorationStrategyId(row.id)
       ? { id: row.id }
       : { id: row.id, name: row.name, instructions: row.instructions },
   );
 }
 
-function hostJobRequest(job: RegionSimulationJobRow) {
-  const plan = job.plan;
+export function regionSimulationHostJobRequest(job: RegionSimulationJobRow) {
+  const plan = job.plan || ({} as RegionSimulationJobPlan);
+  const flows = Array.isArray(plan.flows) ? plan.flows : [];
   return {
     idempotencyKey: job.id,
     label: plan.name,
-    flows: plan.flows.map((flow) => {
-      const seed = studentSessionModelFromAuthorSeed(flow.answersModelSeed);
+    flows: flows.map((flow) => {
+      let seed = null;
+      try {
+        seed = studentSessionModelFromAuthorSeed(flow?.answersModelSeed);
+      } catch {
+        seed = null;
+      }
       return {
         id: flow.id,
         name: flow.name,
-        problems: flow.problems,
+        problems: problemsForSimulationFlow(flow),
         referenceModel: seed ? { ...seed, focusId: seed.rootId } : null,
       };
     }),
@@ -221,9 +230,12 @@ function hostJobRequest(job: RegionSimulationJobRow) {
     startIndexByStrategy: plan.startIndexByStrategy,
     aiUse:
       plan.family === "ai_use"
-        ? { catalogIds: plan.catalogIds, samplesPerAiUse: plan.samplesPerAiUse }
+        ? {
+            catalogIds: Array.isArray(plan.catalogIds) ? plan.catalogIds : [],
+            samplesPerAiUse: plan.samplesPerAiUse,
+          }
         : null,
-    includeHumanData: plan.includeHumanData,
+    includeHumanData: plan.includeHumanData === true,
   };
 }
 
@@ -384,10 +396,14 @@ export async function enqueueRegionSimulation(input: {
   const ownerUserId = String(input.ownerUserId || "").trim();
   if (!ownerUserId) throw new Error("owner is required");
   const family = input.family;
+  const normalizedFlows = (Array.isArray(input.flows) ? input.flows : []).map((flow) => ({
+    ...flow,
+    problems: problemsForSimulationFlow(flow),
+  }));
   const flows =
     family === "ai_use" || (input.catalogIds?.length ?? 0) > 0
-      ? input.flows.slice(0, 1)
-      : [...input.flows];
+      ? normalizedFlows.slice(0, 1)
+      : normalizedFlows;
   if (!flows.length) throw new Error("Select at least one flow");
   const strategies = [...(input.strategies || [])];
   if (family === "exploration" && !strategies.length) {
@@ -445,9 +461,10 @@ export async function enqueueRegionSimulation(input: {
 }
 
 async function persistHostSample(job: RegionSimulationJobRow, sample: SimulationJobSample): Promise<void> {
-  const flowId = job.plan.flows.some((row) => row.id === sample.flow_id)
+  const planFlows = Array.isArray(job.plan.flows) ? job.plan.flows : [];
+  const flowId = planFlows.some((row) => row.id === sample.flow_id)
     ? sample.flow_id
-    : job.plan.flows[0]?.id || sample.flow_id;
+    : planFlows[0]?.id || sample.flow_id;
   if (sample.family === "ai_use") {
     const catalog = aiUseCatalogById(sample.group_id);
     await persistRegionSimulationSample({
@@ -464,7 +481,9 @@ async function persistHostSample(job: RegionSimulationJobRow, sample: Simulation
     });
     return;
   }
-  const strategy = job.plan.strategies.find((row) => row.id === sample.group_id);
+  const strategy = (Array.isArray(job.plan.strategies) ? job.plan.strategies : []).find(
+    (row) => row.id === sample.group_id,
+  );
   await persistRegionSimulationSample({
     ownerUserId: job.owner_user_id,
     flowKind: flowKindFor(job.plan.kind),
@@ -494,7 +513,7 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
     const state = hostState(job);
     if (!state.host_job_id) {
       // Idempotent on the host by our job id, so a lost response cannot start a second job.
-      const created = await createSimulationJob(hostJobRequest(job));
+      const created = await createSimulationJob(regionSimulationHostJobRequest(job));
       state.host_job_id = created.id;
       job.checkpoint = { ...state };
       await writeJob(job);
@@ -565,7 +584,7 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
 async function maybeEnqueueFollowUp(job: RegionSimulationJobRow): Promise<string | null> {
   if (job.follow_up_job_id) return job.follow_up_job_id;
   const follow = job.plan.followUp;
-  if (!follow || follow.family !== "ai_use" || !follow.catalogIds.length) return null;
+  if (!follow || follow.family !== "ai_use" || !follow.catalogIds?.length) return null;
   if (!regionSimulationAiUseEnabled()) return null;
   const next = await enqueueRegionSimulation({
     ownerUserId: job.owner_user_id,
@@ -573,7 +592,7 @@ async function maybeEnqueueFollowUp(job: RegionSimulationJobRow): Promise<string
     family: "ai_use",
     name: job.plan.name,
     kind: job.plan.kind,
-    flows: job.plan.flows.slice(0, 1),
+    flows: (Array.isArray(job.plan.flows) ? job.plan.flows : []).slice(0, 1),
     catalogIds: follow.catalogIds,
     samplesPerAiUse: follow.samplesPerAiUse,
     regionId: job.region_id,
@@ -590,7 +609,7 @@ async function refreshAfterTick(job: RegionSimulationJobRow): Promise<void> {
     family: job.family,
     name: job.plan.name,
     kind: job.plan.kind,
-    flows: job.plan.flows,
+    flows: Array.isArray(job.plan.flows) ? job.plan.flows : [],
     strategies: job.plan.strategies,
   });
   if (records.id) job.region_id = records.id;

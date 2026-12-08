@@ -144,17 +144,40 @@ function specFromEmbeddings(
   });
 }
 
+function problemTextsFromUnknown(raw: unknown): string[] {
+  const listed = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object"
+      ? Object.values(raw as Record<string, unknown>)
+      : [];
+  const texts: string[] = [];
+  for (const item of listed) {
+    if (typeof item === "string") {
+      const text = item.trim();
+      if (text) texts.push(text);
+      continue;
+    }
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const text = String(
+      record.text ?? record.prompt ?? record.problem ?? record.question ?? "",
+    ).trim();
+    if (text) texts.push(text);
+  }
+  return texts;
+}
+
 export function problemsForSimulationFlow(flow: {
-  questions?: readonly (string | { text?: string | null })[] | null;
+  questions?: unknown;
+  problems?: unknown;
   topic?: string | null;
   goal?: string | null;
   name?: string | null;
 }): string[] {
-  const questions = (flow.questions ?? [])
-    .map((item) => (typeof item === "string" ? item : item.text))
-    .map((item) => String(item || "").trim())
-    .filter(Boolean);
-  if (questions.length) return questions;
+  const fromProblems = problemTextsFromUnknown(flow.problems);
+  if (fromProblems.length) return fromProblems;
+  const fromQuestions = problemTextsFromUnknown(flow.questions);
+  if (fromQuestions.length) return fromQuestions;
   const topic = String(flow.topic || flow.goal || "").trim();
   if (topic) return [topic];
   const name = String(flow.name || "").trim();

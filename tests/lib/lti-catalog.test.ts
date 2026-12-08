@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { catalogProtocolsForOrganization } from "@/lib/lti/catalog";
+import {
+  catalogProtocolsForOrganization,
+  catalogRegionsForOrganization,
+  contentInLaunchOrganization,
+} from "@/lib/lti/catalog";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 
 function flow(partial: Partial<VerificationFlow>): VerificationFlow {
@@ -32,5 +36,22 @@ describe("LTI deep-link catalog", () => {
       catalogProtocolsForOrganization([flow({ id: "x", publicToken: "" as unknown as string })], "org-a"),
     ).toEqual([]);
     expect(catalogProtocolsForOrganization([flow({})], "")).toEqual([]);
+  });
+
+  it("lists only knowledge regions that belong to the launching organization", () => {
+    const items = catalogRegionsForOrganization(
+      [
+        { id: "mine", name: "Mine", organization_id: "org-a" },
+        { id: "other-org", name: "Other org", organization_id: "org-b" },
+        { id: "personal", name: "Personal", organization_id: null },
+      ],
+      "org-a",
+    );
+    expect(items.map((item) => item.id)).toEqual(["mine"]);
+    expect(items[0]).toMatchObject({ type: "region", name: "Mine" });
+    expect(catalogRegionsForOrganization([{ id: "x", organization_id: "org-a" }], "")).toEqual([]);
+    expect(contentInLaunchOrganization("org-a", "org-a")).toBe(true);
+    expect(contentInLaunchOrganization("org-b", "org-a")).toBe(false);
+    expect(contentInLaunchOrganization(null, "org-a")).toBe(false);
   });
 });

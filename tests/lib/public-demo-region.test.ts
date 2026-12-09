@@ -151,6 +151,9 @@ describe("public demo knowledge region allowlist", () => {
     expect(visual).toContain('data-knowledge-region-figure-space-option="ai_use"');
     expect(visual).toContain("data-knowledge-region-figure-projection");
     expect(visual).toContain('data-knowledge-region-figure-projection-option={option.id}');
+    expect(visual).toContain('data-knowledge-region-view-option="drift"');
+    expect(visual).toContain("Class drift");
+    expect(visual).toContain("KnowledgeRegionClassDrift");
     expect(visual).not.toContain("data-projection-algorithm-select");
     expect(visual).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);
   });
@@ -171,6 +174,9 @@ describe("public demo knowledge region allowlist", () => {
     expect(publicDetails.samples[0]?.clusterDistances?.[0]?.group).toBe("strategy");
     expect(publicDetails.samples[0]?.clusterDistances?.[0]?.label).toBe("Balanced");
     expect(publicDetails.samples[0]?.embedding.embedding_model_id).toBeUndefined();
+    expect(publicDetails.classDrift?.students).toHaveLength(60);
+    expect(publicDetails.classDrift?.weekCount).toBe(12);
+    expect(publicDetails.classDrift?.students.some((row) => row.label === "S-129")).toBe(true);
     expect(publicDetails.visualProjection?.coords.length).toBeGreaterThan(0);
     expect(
       publicDetails.visualProjection?.coords.every(

@@ -12,6 +12,7 @@ import {
 import { useRouter } from "next/navigation";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import { StudioMultiSelect } from "@/components/knowledge-region/RegionMultiSelect";
+import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-region-class-drift";
 import { KnowledgeRegionInspect } from "@/components/product-flow/knowledge-region-inspect";
 import { ProductSurface } from "@/components/product-flow/product-surface";
 import {
@@ -197,6 +198,7 @@ export function KnowledgeRegionPage({
   const [figureProjection, setFigureProjection] =
     useState<KnowledgeRegionFigureProjection>("pca12");
   const [figureMode, setFigureMode] = useState<KnowledgeRegionFigureMode>("individual");
+  const [regionView, setRegionView] = useState<"map" | "drift">("map");
   const [figureZoom, setFigureZoom] = useState(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
   const [figurePan, setFigurePan] = useState({ x: 0, y: 0 });
   const [figureFrameSize, setFigureFrameSize] = useState(KNOWLEDGE_REGION_MAP_SIZE);
@@ -1000,6 +1002,8 @@ export function KnowledgeRegionPage({
 
   const showEdit = mode === "edit" && !standalone;
   const showInspect = mode === "view" && !standalone;
+  const classDriftSeries = standalone ? details?.classDrift : undefined;
+  const showClassDrift = Boolean(classDriftSeries) && regionView === "drift";
   const simulationPath = dashboardKnowledgeRegionSimulationPath(regionId);
   const catalogStrategyIds = new Set(EXPLORATION_STRATEGIES.map((row) => row.id));
   const existingCustomStrategies = (details?.strategies ?? []).filter(
@@ -1398,7 +1402,7 @@ export function KnowledgeRegionPage({
                 </div>
               </FlowFormCard>
               ) : null}
-              {mode === "view" && figure ? (
+              {mode === "view" && (figure || classDriftSeries) ? (
                 <FlowFormCard
                   className={
                     standalone
@@ -1406,6 +1410,46 @@ export function KnowledgeRegionPage({
                       : "overflow-hidden p-4 sm:p-5"
                   }
                 >
+                  {classDriftSeries ? (
+                    <div
+                      className="shrink-0 px-3 pt-3 sm:px-0 sm:pt-0"
+                      data-knowledge-region-view=""
+                    >
+                      <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                        View
+                      </span>
+                      <div
+                        className="mt-0.5 flex flex-wrap gap-1"
+                        role="tablist"
+                        aria-label="Region view"
+                      >
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={regionView === "map"}
+                          className={regionView === "map" ? modeOn : modeOff}
+                          data-knowledge-region-view-option="map"
+                          onClick={() => setRegionView("map")}
+                        >
+                          Region
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={regionView === "drift"}
+                          className={regionView === "drift" ? modeOn : modeOff}
+                          data-knowledge-region-view-option="drift"
+                          onClick={() => setRegionView("drift")}
+                        >
+                          Class drift
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {showClassDrift && classDriftSeries ? (
+                    <KnowledgeRegionClassDrift series={classDriftSeries} />
+                  ) : null}
+                  {figure && !showClassDrift ? (
                   <div
                     className={
                       standalone
@@ -2318,6 +2362,7 @@ export function KnowledgeRegionPage({
                     ) : null}
                   </div>
                   </div>
+                  ) : null}
                 </FlowFormCard>
               ) : null}
 

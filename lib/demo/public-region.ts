@@ -3,6 +3,7 @@
  * served; every other slug or id is 404. Payloads are visual-only.
  */
 
+import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { presentKnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
@@ -88,6 +89,9 @@ export function presentPublicRegionDetails(
   details: KnowledgeRegionDetails,
   slug: string,
 ): KnowledgeRegionDetails {
+  const slugKey = String(slug || "")
+    .trim()
+    .toLowerCase();
   const screen = {
     width: KNOWLEDGE_REGION_MAP_SIZE,
     height: KNOWLEDGE_REGION_MAP_SIZE,
@@ -192,7 +196,8 @@ export function presentPublicRegionDetails(
     samples,
     embeddings: [],
     regions: [],
-    regionPath: publicDemoRegionPath(slug),
+    regionPath: publicDemoRegionPath(slugKey || slug),
+    classDrift: slugKey === "rookmere" ? ROOKMERE_CLASS_DRIFT_SERIES : undefined,
     visualProjection: projection
       ? {
           coords: projection.coords.map((point, index) => {

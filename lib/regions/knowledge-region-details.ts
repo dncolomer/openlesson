@@ -20,6 +20,7 @@ import {
   type KnowledgeRegionPointKind,
   type KnowledgeRegionSampleClusterDistance,
 } from "@/lib/regions/knowledge-region-figure";
+import type { ClassDriftSeries } from "@/lib/demo/class-drift";
 import { dashboardKnowledgeRegionHref } from "@/lib/dashboard-knowledge-regions";
 import {
   aiUseIdentityLabel,
@@ -96,6 +97,8 @@ export type KnowledgeRegionDetails = {
   regions: RegionCentroidInput[];
   regionPath: string;
   visualProjection?: KnowledgeRegionVisualProjection;
+  /** Simulated weekly class-drift series. Public Rookmere demo only. */
+  classDrift?: ClassDriftSeries;
 };
 
 export type KnowledgeRegionDetailsRow = {

@@ -21,27 +21,32 @@ function UseCasePdfLinks({
   className?: string;
 }) {
   const { t } = useI18n();
+  if (!item.caseStudyPdf && !item.deckPdf) return null;
   return (
     <div
       className={`flex flex-col gap-2 ${className ?? ""}`}
       data-use-case-pdfs
     >
-      <a
-        href={item.caseStudyPdf}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={PDF_LINK_CLASS}
-      >
-        {t("useCasesPage.sampleCaseStudyPdf")}
-      </a>
-      <a
-        href={item.deckPdf}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={PDF_LINK_CLASS}
-      >
-        {t("useCasesPage.slideDeckPdf")}
-      </a>
+      {item.caseStudyPdf && (
+        <a
+          href={item.caseStudyPdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={PDF_LINK_CLASS}
+        >
+          {t("useCasesPage.sampleCaseStudyPdf")}
+        </a>
+      )}
+      {item.deckPdf && (
+        <a
+          href={item.deckPdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={PDF_LINK_CLASS}
+        >
+          {t("useCasesPage.slideDeckPdf")}
+        </a>
+      )}
     </div>
   );
 }
@@ -218,9 +223,11 @@ export function UseCasesGallery({ items }: { items: readonly UseCaseVideoItem[] 
                   </div>
                 </div>
 
-                <div className="border-b border-neutral-700/50 px-5 py-4 sm:px-6">
-                  <UseCasePdfLinks item={openItem} />
-                </div>
+                {(openItem.caseStudyPdf || openItem.deckPdf) && (
+                  <div className="border-b border-neutral-700/50 px-5 py-4 sm:px-6">
+                    <UseCasePdfLinks item={openItem} />
+                  </div>
+                )}
 
                 <div className="p-5 sm:p-6">
                   <p className="text-sm leading-relaxed text-[#9aa3b0] sm:text-base">

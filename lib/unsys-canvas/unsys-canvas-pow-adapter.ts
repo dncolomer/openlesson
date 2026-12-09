@@ -26,6 +26,8 @@ const SCENE_EVENT_TYPES = new Set<UnsysCanvasEvent["type"]>([
   "selection:changed",
   "tool:changed",
   "viewport:changed",
+  // 0.5.0: position-only updates are a `stroke` event, not `element:moved`.
+  "stroke",
 ]);
 
 const DISCRETE_SKIP_SCENE = new Set<UnsysCanvasEvent["type"]>([
@@ -110,9 +112,10 @@ export function applyUnsysCanvasEventToScene(
       const el = asElement(payload.element ?? payload, id, String(payload.type || ""));
       return { ...current, elements: [...current.elements, { ...el, isDeleted: true }] };
     }
-    case "element:moved": {
+    case "element:moved":
+    case "stroke": {
       const to = asRecord(payload.to);
-      if (!id) return current;
+      if (!id || id === "pointer") return current;
       return {
         ...current,
         elements: patchElement(current.elements, id, {
@@ -352,6 +355,19 @@ export class UnsysCanvasPowAdapter {
       // forwarding it would send a row the embeddings host rejects (same as
       // Pretty). The new element itself still arrives as normal drawing via
       // the scene diff. Map it when the next catalog version adds the action.
+      return [];
+    }
+    if (
+      event.type === "bookmark:save" ||
+      event.type === "bookmark:jump" ||
+      event.type === "session:start" ||
+      event.type === "session:end" ||
+      event.type === "idle" ||
+      event.type === "prompt:reply" ||
+      event.type === "prompt:reply-disposition"
+    ) {
+      // 0.5.0 capture/bookmark feed. pow-v1 has no matching actions; scene
+      // diffs still classify drawing. Do not invent catalog rows.
       return [];
     }
     return [];

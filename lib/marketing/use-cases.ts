@@ -33,8 +33,8 @@ export type UseCaseVideoItem = {
   readonly videoEmbedUrl: string;
   readonly videoWatchUrl: string;
   readonly videoTitle: string;
-  readonly caseStudyPdf: string;
-  readonly deckPdf: string;
+  readonly caseStudyPdf?: string;
+  readonly deckPdf?: string;
   readonly details: readonly UseCaseDetail[];
 };
 
@@ -49,11 +49,11 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Six short walkthroughs. University courses, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
+    "Seven short walkthroughs. University courses, schools and K-12, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
     "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "Six walkthroughs.",
+  directoryTitle: "Seven walkthroughs.",
   directoryLead: "Pick a demo, then read how it fits.",
   closeEyebrow: "NEXT STEP",
   closeTitle: "Try it on one problem from your course, interview loop, or tutor",
@@ -136,6 +136,37 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       {
         label: "How it fits",
         body: "It sits alongside your existing lectures, assignments, and LMS instead of replacing them. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
+  },
+  {
+    id: "schools-k12",
+    eyebrow: "SCHOOLS AND K-12",
+    directoryLabel: "Schools & K-12",
+    hint: "3 min demo",
+    title: "Uncertain Systems for younger students: a K-12 demo",
+    summary:
+      "How Uncertain Systems works with younger students, in a maths lesson at Fernhollow Primary: the teacher lays out an open canvas, the student shares 12 counters among 3 friends, and the teacher sees where the class is. Fernhollow Primary is a made-up school.",
+    videoId: "Ft4lU2HI70U",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/Ft4lU2HI70U",
+    videoWatchUrl: "https://youtu.be/Ft4lU2HI70U",
+    videoTitle: "Uncertain Systems for younger students: a K-12 demo",
+    details: [
+      {
+        label: "The problem",
+        body: "A worksheet shows the answer, not how a child got there. And many young students can't use a mouse and keyboard yet.",
+      },
+      {
+        label: "What the student does",
+        body: "The student opens the lesson on an open canvas the teacher laid out in advance, the way you'd get a digital whiteboard ready, with no programming. They share 12 counters among 3 friends, and can use one I'm stuck command to get a short hint.",
+      },
+      {
+        label: "What the teacher sees",
+        body: "Afterwards, the teacher can see how each student worked through the problem, in a simple proof-of-work catalog made for K-12, and an optional teacher view shows where the class is on the breakdown tree the teacher set.",
+      },
+      {
+        label: "How it fits",
+        body: "It sits alongside your existing lessons and school systems instead of replacing them. Uncertain Systems is open source and can run on your own stack.",
       },
     ],
   },

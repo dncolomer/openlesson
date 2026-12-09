@@ -66,10 +66,11 @@ describe("use cases page", () => {
     expect(gallery).toContain("youtubeThumbnailUrl");
     expect(gallery).toContain("hashchange");
 
-    expect(USE_CASES).toHaveLength(6);
+    expect(USE_CASES).toHaveLength(7);
     expect(USE_CASES.map((item) => item.id)).toEqual([
       "university-education",
       "university-class-as-a-whole",
+      "schools-k12",
       "lms-academy",
       "technical-hiring",
       "ai-tutors",
@@ -78,6 +79,7 @@ describe("use cases page", () => {
     expect(USE_CASES.map((item) => item.videoId)).toEqual([
       "GbkkbBN7wUU",
       "7BUqc_q2QgE",
+      "Ft4lU2HI70U",
       ASSESSMENT_DECK_VIDEO_ID,
       "sO3iM_2-FD8",
       "H5OZBeE8EE4",
@@ -86,6 +88,7 @@ describe("use cases page", () => {
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
       "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
       "https://www.youtube-nocookie.com/embed/7BUqc_q2QgE",
+      "https://www.youtube-nocookie.com/embed/Ft4lU2HI70U",
       ASSESSMENT_DECK_VIDEO_EMBED_URL,
       "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
       "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
@@ -94,6 +97,7 @@ describe("use cases page", () => {
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#university-education",
       "#university-class-as-a-whole",
+      "#schools-k12",
       "#lms-academy",
       "#technical-hiring",
       "#ai-tutors",
@@ -130,11 +134,16 @@ describe("use cases page", () => {
     expect(en.useCasesPage.slideDeckPdf).toBe(USE_CASES_COPY.deckPdfLabel);
 
     for (const item of USE_CASES) {
+      if (item.id === "schools-k12") {
+        expect(item.caseStudyPdf).toBeUndefined();
+        expect(item.deckPdf).toBeUndefined();
+        continue;
+      }
       const pdfId = item.id === "university-class-as-a-whole" ? "university-education" : item.id;
       expect(item.caseStudyPdf).toBe(`/use-cases/${pdfId}-case-study.pdf`);
       expect(item.deckPdf).toBe(`/use-cases/${pdfId}-deck.pdf`);
-      expect(existsSync(join(ROOT, "public", item.caseStudyPdf.replace(/^\//, "")))).toBe(true);
-      expect(existsSync(join(ROOT, "public", item.deckPdf.replace(/^\//, "")))).toBe(true);
+      expect(existsSync(join(ROOT, "public", item.caseStudyPdf!.replace(/^\//, "")))).toBe(true);
+      expect(existsSync(join(ROOT, "public", item.deckPdf!.replace(/^\//, "")))).toBe(true);
     }
 
     const gallery = read("components/marketing/UseCasesGallery.tsx");
@@ -194,5 +203,32 @@ describe("use cases page", () => {
     expect(USE_CASES.map((item) => item.id).indexOf("university-class-as-a-whole")).toBe(
       USE_CASES.map((item) => item.id).indexOf("university-education") + 1,
     );
+  });
+
+  it("adds a K-12 demo card after the university cards and before lms-academy", () => {
+    const k12 = USE_CASES.find((item) => item.id === "schools-k12");
+    expect(k12?.eyebrow).toBe("SCHOOLS AND K-12");
+    expect(k12?.directoryLabel).toBe("Schools & K-12");
+    expect(k12?.hint).toBe("3 min demo");
+    expect(k12?.title).toBe("Uncertain Systems for younger students: a K-12 demo");
+    expect(k12?.videoTitle).toBe("Uncertain Systems for younger students: a K-12 demo");
+    expect(k12?.videoId).toBe("Ft4lU2HI70U");
+    expect(k12?.videoEmbedUrl).toBe("https://www.youtube-nocookie.com/embed/Ft4lU2HI70U");
+    expect(k12?.videoWatchUrl).toBe("https://youtu.be/Ft4lU2HI70U");
+    expect(youtubeThumbnailUrl("Ft4lU2HI70U")).toBe("https://i.ytimg.com/vi/Ft4lU2HI70U/hqdefault.jpg");
+    expect(k12?.summary).toContain("Fernhollow Primary");
+    expect(k12?.summary).toContain("made-up school");
+    expect(k12?.caseStudyPdf).toBeUndefined();
+    expect(k12?.deckPdf).toBeUndefined();
+    expect(k12?.details).toHaveLength(4);
+    expect(k12?.details.map((d) => d.label)).toEqual([
+      "The problem",
+      "What the student does",
+      "What the teacher sees",
+      "How it fits",
+    ]);
+    const ids = USE_CASES.map((item) => item.id);
+    expect(ids.indexOf("schools-k12")).toBe(ids.indexOf("university-class-as-a-whole") + 1);
+    expect(ids.indexOf("schools-k12")).toBe(ids.indexOf("lms-academy") - 1);
   });
 });

@@ -66,9 +66,10 @@ describe("use cases page", () => {
     expect(gallery).toContain("youtubeThumbnailUrl");
     expect(gallery).toContain("hashchange");
 
-    expect(USE_CASES).toHaveLength(5);
+    expect(USE_CASES).toHaveLength(6);
     expect(USE_CASES.map((item) => item.id)).toEqual([
       "university-education",
+      "university-class-as-a-whole",
       "lms-academy",
       "technical-hiring",
       "ai-tutors",
@@ -76,6 +77,7 @@ describe("use cases page", () => {
     ]);
     expect(USE_CASES.map((item) => item.videoId)).toEqual([
       "GbkkbBN7wUU",
+      "7BUqc_q2QgE",
       ASSESSMENT_DECK_VIDEO_ID,
       "sO3iM_2-FD8",
       "H5OZBeE8EE4",
@@ -83,6 +85,7 @@ describe("use cases page", () => {
     ]);
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
       "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
+      "https://www.youtube-nocookie.com/embed/7BUqc_q2QgE",
       ASSESSMENT_DECK_VIDEO_EMBED_URL,
       "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
       "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
@@ -90,6 +93,7 @@ describe("use cases page", () => {
     ]);
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#university-education",
+      "#university-class-as-a-whole",
       "#lms-academy",
       "#technical-hiring",
       "#ai-tutors",
@@ -126,8 +130,9 @@ describe("use cases page", () => {
     expect(en.useCasesPage.slideDeckPdf).toBe(USE_CASES_COPY.deckPdfLabel);
 
     for (const item of USE_CASES) {
-      expect(item.caseStudyPdf).toBe(`/use-cases/${item.id}-case-study.pdf`);
-      expect(item.deckPdf).toBe(`/use-cases/${item.id}-deck.pdf`);
+      const pdfId = item.id === "university-class-as-a-whole" ? "university-education" : item.id;
+      expect(item.caseStudyPdf).toBe(`/use-cases/${pdfId}-case-study.pdf`);
+      expect(item.deckPdf).toBe(`/use-cases/${pdfId}-deck.pdf`);
       expect(existsSync(join(ROOT, "public", item.caseStudyPdf.replace(/^\//, "")))).toBe(true);
       expect(existsSync(join(ROOT, "public", item.deckPdf.replace(/^\//, "")))).toBe(true);
     }
@@ -169,5 +174,25 @@ describe("use cases page", () => {
     expect(USE_CASES.filter((item) => item.videoId === ASSESSMENT_DECK_VIDEO_ID).map((item) => item.id)).toEqual([
       "lms-academy",
     ]);
+  });
+
+  it("adds a class-as-a-whole Rookmere university demo next to the existing university video", () => {
+    const university = USE_CASES.find((item) => item.id === "university-education");
+    const classAsAWhole = USE_CASES.find((item) => item.id === "university-class-as-a-whole");
+    expect(university?.videoId).toBe("GbkkbBN7wUU");
+    expect(classAsAWhole?.eyebrow).toBe("UNIVERSITY AND EDUCATION");
+    expect(classAsAWhole?.hint).toBe("4 min demo");
+    expect(classAsAWhole?.title).toBe("The class as a whole: a Rookmere University demo");
+    expect(classAsAWhole?.videoTitle).toBe("The class as a whole: a Rookmere University demo");
+    expect(classAsAWhole?.videoId).toBe("7BUqc_q2QgE");
+    expect(classAsAWhole?.videoEmbedUrl).toBe("https://www.youtube-nocookie.com/embed/7BUqc_q2QgE");
+    expect(classAsAWhole?.videoWatchUrl).toBe("https://youtu.be/7BUqc_q2QgE");
+    expect(youtubeThumbnailUrl("7BUqc_q2QgE")).toBe("https://i.ytimg.com/vi/7BUqc_q2QgE/hqdefault.jpg");
+    expect(classAsAWhole?.summary).toContain("All data is fictional");
+    expect(classAsAWhole?.caseStudyPdf).toBe(university?.caseStudyPdf);
+    expect(classAsAWhole?.deckPdf).toBe(university?.deckPdf);
+    expect(USE_CASES.map((item) => item.id).indexOf("university-class-as-a-whole")).toBe(
+      USE_CASES.map((item) => item.id).indexOf("university-education") + 1,
+    );
   });
 });

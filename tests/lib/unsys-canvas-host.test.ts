@@ -185,6 +185,30 @@ describe("Unsys Canvas PoW parity", () => {
     expect(kinds(adapter.ingest(raw.history("redo")))).toEqual(["redo"]);
   });
 
+  it("maps 0.5.0 stroke position events to move", () => {
+    const rect = el("rectangle", "r1");
+    const adapter = new UnsysCanvasPowAdapter();
+    adapter.reset(scene([rect]));
+    expect(
+      kinds(
+        adapter.ingest([
+          {
+            seq: 1,
+            ts: 1,
+            type: "stroke",
+            payload: {
+              id: "r1",
+              type: "rectangle",
+              pointCount: 2,
+              from: { x: 40, y: 40 },
+              to: { x: 120, y: 80 },
+            },
+          },
+        ]),
+      ),
+    ).toEqual(["move"]);
+  });
+
   it("drops fragment:extract until the PoW catalog has a fragment action", () => {
     const adapter = new UnsysCanvasPowAdapter();
     adapter.reset(emptyIleWorkCanvasScene());
@@ -323,7 +347,7 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.4.6"');
+    expect(read("package.json")).toContain('"unsys-canvas": "^0.5.0"');
     // Live collaboration (Invite) stays off in the app until it is designed as a feature.
     expect(host).not.toMatch(/\bcollaboration=|\binvite\b|inviteHint/);
     // Do not intercept right-click; unsys-canvas injects Commands into Excalidraw's menu.

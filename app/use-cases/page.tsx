@@ -78,7 +78,7 @@ export default function UseCasesPage() {
         >
           <div className="arch-plate overflow-hidden p-6 sm:p-8 lg:p-10">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7fa6d6]">
-              06 · {USE_CASES_COPY.closeEyebrow}
+              {String(USE_CASES.length + 1).padStart(2, "0")} · {USE_CASES_COPY.closeEyebrow}
             </p>
             <h2
               id="use-cases-close-heading"

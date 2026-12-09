@@ -49,11 +49,11 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Five short walkthroughs. University courses, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
+    "Six short walkthroughs. University courses, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
     "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "Five walkthroughs.",
+  directoryTitle: "Six walkthroughs.",
   directoryLead: "Pick a demo, then read how it fits.",
   closeEyebrow: "NEXT STEP",
   closeTitle: "Try it on one problem from your course, interview loop, or tutor",
@@ -100,6 +100,38 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       {
         label: "What the teacher sees",
         body: "Afterwards, you can see how a student approached the problem and where they got stuck. Across a large cohort, aggregated metrics and outliers surface which students need attention first.",
+      },
+      {
+        label: "How it fits",
+        body: "It sits alongside your existing lectures, assignments, and LMS instead of replacing them. Uncertain Systems is open source and can run on your own stack.",
+      },
+    ],
+  },
+  {
+    id: "university-class-as-a-whole",
+    eyebrow: "UNIVERSITY AND EDUCATION",
+    directoryLabel: "Class as a whole",
+    hint: "4 min demo",
+    title: "The class as a whole: a Rookmere University demo",
+    summary:
+      "How a university sees the class as a whole: class drift, groups of approaches, where the class gets stuck, closeness to AI-only runs, and what past cohorts say. All data is fictional.",
+    videoId: "7BUqc_q2QgE",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/7BUqc_q2QgE",
+    videoWatchUrl: "https://youtu.be/7BUqc_q2QgE",
+    videoTitle: "The class as a whole: a Rookmere University demo",
+    ...pdfsForUseCase("university-education"),
+    details: [
+      {
+        label: "The problem",
+        body: "In a large cohort you can see individual submissions and still miss how the class as a whole is moving: whether it has drifted, split into a few approaches, or got stuck on the same step.",
+      },
+      {
+        label: "What the student does",
+        body: "Each student opens a course problem in Uncertain Systems and works through it step by step on a shared canvas, writing, drawing, and talking through their reasoning as they go.",
+      },
+      {
+        label: "What the teacher sees",
+        body: "Afterwards, you can see class drift, groups of approaches, where the class gets stuck, closeness to AI-only runs, and what past cohorts say. The walkthrough uses fictional data.",
       },
       {
         label: "How it fits",

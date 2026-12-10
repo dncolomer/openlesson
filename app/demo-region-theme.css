@@ -1,0 +1,131 @@
+/* Scientific instrument theme for standalone public knowledge region demos.
+   Strictly scoped to [data-public-knowledge-region-shell] so dashboard and LTI
+   surfaces remain untouched. */
+
+[data-public-knowledge-region-shell] {
+  --kr-bg: #000000;
+  --kr-surface: #07090d;
+  --kr-surface-subtle: #0b0e14;
+  --kr-surface-elevated: #111620;
+  --kr-plate: #05070a;
+  --kr-ink: #eef1f6;
+  --kr-ink-secondary: #a5b0c0;
+  --kr-ink-muted: #768296;
+  --kr-border: rgba(226, 232, 240, 0.14);
+  --kr-border-strong: rgba(226, 232, 240, 0.34);
+  --kr-accent: #eef1f6;
+  --kr-accent-fg: #07090d;
+  --kr-gold: #c8a66e;
+  --kr-gold-soft: rgba(184, 149, 95, 0.16);
+  --kr-control-bg: #07090d;
+  --kr-control-hover: #141a24;
+  --kr-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  --kr-focus-ring: rgba(200, 166, 110, 0.75);
+  background-color: var(--kr-bg);
+  color: var(--kr-ink);
+  color-scheme: dark;
+  font-family: var(--font-arch-sans), "Inter", system-ui, -apple-system, sans-serif;
+}
+
+[data-public-knowledge-region-shell][data-region-theme="light"] {
+  --kr-bg: #f3f5f8;
+  --kr-surface: #ffffff;
+  --kr-surface-subtle: #f8f9fb;
+  --kr-surface-elevated: #ffffff;
+  --kr-plate: #ffffff;
+  --kr-ink: #141c28;
+  --kr-ink-secondary: #3b4758;
+  --kr-ink-muted: #606e82;
+  --kr-border: #d6dde6;
+  --kr-border-strong: #93a3b8;
+  --kr-accent: #1a2433;
+  --kr-accent-fg: #ffffff;
+  --kr-gold: #9a773e;
+  --kr-gold-soft: rgba(184, 149, 95, 0.14);
+  --kr-control-bg: #ffffff;
+  --kr-control-hover: #edf1f6;
+  --kr-shadow: 0 10px 28px rgba(20, 28, 40, 0.09);
+  --kr-focus-ring: rgba(26, 36, 51, 0.55);
+  color-scheme: light;
+}
+
+[data-public-knowledge-region-shell] h1,
+[data-public-knowledge-region-shell] h2 {
+  font-family: var(--font-arch-display), var(--font-arch-sans), system-ui, sans-serif;
+}
+
+[data-public-knowledge-region-shell] .font-mono {
+  font-family: var(--font-arch-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Override .console-copy corner ticks inside the standalone scientific shell */
+[data-public-knowledge-region-shell] .kr-surface-card {
+  background-color: var(--kr-surface);
+  border: 1px solid var(--kr-border);
+  box-shadow: none;
+}
+
+[data-public-knowledge-region-shell] .kr-seg-track {
+  background-color: var(--kr-surface-subtle);
+  border: 1px solid var(--kr-border);
+}
+
+[data-public-knowledge-region-shell] .kr-seg-btn {
+  color: var(--kr-ink-secondary);
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+[data-public-knowledge-region-shell] .kr-seg-btn:hover:not(:disabled) {
+  color: var(--kr-ink);
+  background-color: var(--kr-control-hover);
+}
+
+[data-public-knowledge-region-shell] .kr-seg-btn[aria-selected="true"],
+[data-public-knowledge-region-shell] .kr-seg-btn[aria-pressed="true"] {
+  background-color: var(--kr-accent);
+  color: var(--kr-accent-fg);
+}
+
+[data-public-knowledge-region-shell] .kr-control-btn {
+  border: 1px solid var(--kr-border-strong);
+  background-color: var(--kr-surface-elevated);
+  color: var(--kr-ink);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+[data-public-knowledge-region-shell] .kr-control-btn:hover:not(:disabled) {
+  border-color: var(--kr-ink);
+  background-color: var(--kr-accent);
+  color: var(--kr-accent-fg);
+}
+
+[data-public-knowledge-region-shell] .kr-control-btn:disabled {
+  border-color: var(--kr-border);
+  color: var(--kr-ink-muted);
+  background-color: var(--kr-surface-subtle);
+}
+
+[data-public-knowledge-region-shell] .kr-select {
+  border: 1px solid var(--kr-border);
+  background-color: var(--kr-control-bg);
+  color: var(--kr-ink);
+}
+
+[data-public-knowledge-region-shell] .kr-select:hover {
+  border-color: var(--kr-border-strong);
+}
+
+[data-public-knowledge-region-shell] .kr-select:focus-visible,
+[data-public-knowledge-region-shell] button:focus-visible,
+[data-public-knowledge-region-shell] input:focus-visible {
+  outline: 2px solid var(--kr-focus-ring);
+  outline-offset: 1px;
+}
+
+[data-public-knowledge-region-shell] input[type="range"] {
+  accent-color: var(--kr-gold);
+}
+
+[data-public-knowledge-region-shell] input[type="checkbox"] {
+  accent-color: var(--kr-accent);
+}

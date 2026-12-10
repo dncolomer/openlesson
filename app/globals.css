@@ -9,6 +9,7 @@
 @import "./session-sidebar-theme.css";
 @import "./unsys-canvas-sidebar.css";
 @import "./lti-theme.css";
+@import "./demo-region-theme.css";
 
 body {
   background: var(--background);

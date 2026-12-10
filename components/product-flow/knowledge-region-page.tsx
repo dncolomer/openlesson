@@ -10,7 +10,15 @@ import {
   type PointerEvent,
 } from "react";
 import { useRouter } from "next/navigation";
+import { Moon, Sun } from "lucide-react";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
+import {
+  REGION_DEMO_THEME_STORAGE_KEY,
+  regionFigurePalette,
+  resolveInitialRegionDemoTheme,
+  toggleRegionDemoTheme,
+  type RegionDemoTheme,
+} from "@/lib/demo/region-theme";
 import { StudioMultiSelect } from "@/components/knowledge-region/RegionMultiSelect";
 import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-region-class-drift";
 import { KnowledgeRegionInspect } from "@/components/product-flow/knowledge-region-inspect";
@@ -166,39 +174,121 @@ export function KnowledgeRegionPage({
   mode = "view",
   chrome = "app",
   initialDetails = null,
+  initialTheme = null,
+  initialView = null,
+  initialSpace = null,
+  initialTrack = null,
+  initialProjection = null,
+  initialIdentity = null,
 }: {
   regionId: string;
   detailsUrl?: string;
   mode?: "view" | "edit";
   chrome?: "app" | "standalone";
   initialDetails?: KnowledgeRegionDetails | null;
+  initialTheme?: RegionDemoTheme | null;
+  initialView?: "map" | "drift" | null;
+  initialSpace?: KnowledgeRegionFigureSpace | null;
+  initialTrack?: KnowledgeRegionFigureTrack | null;
+  initialProjection?: KnowledgeRegionFigureProjection | null;
+  initialIdentity?: string | null;
 }) {
   const router = useRouter();
   const productLabel = PROTOCOL_LABEL;
   const standalone = chrome === "standalone";
-  const modeOn = standalone ? `${MODE_ON} min-h-11 px-2` : MODE_ON;
-  const modeOff = standalone ? `${MODE_OFF} min-h-11 px-2` : MODE_OFF;
+  const [demoTheme, setDemoTheme] = useState<RegionDemoTheme>(initialTheme ?? "dark");
+  const figurePalette = useMemo(
+    () => (standalone ? regionFigurePalette(demoTheme) : null),
+    [demoTheme, standalone],
+  );
+  const modeOn = standalone
+    ? "kr-seg-btn flex-1 min-h-9 rounded-[1px] px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] max-md:min-h-11 touch-manipulation"
+    : MODE_ON;
+  const modeOff = standalone
+    ? "kr-seg-btn flex-1 min-h-9 rounded-[1px] px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] max-md:min-h-11 touch-manipulation"
+    : MODE_OFF;
   const zoomBtn = standalone
-    ? "h-9 min-w-9 border border-white/80 bg-black/85 px-2 font-mono text-sm text-white touch-manipulation hover:border-white hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:border-white/55 disabled:bg-black/70 disabled:text-white/80 disabled:opacity-100"
+    ? "kr-control-btn h-8 min-w-8 rounded-[2px] px-2.5 font-mono text-xs font-medium touch-manipulation disabled:cursor-not-allowed disabled:opacity-100"
     : ZOOM_BTN;
   const controlSelect = standalone
-    ? `${CONTROL_SELECT} min-h-11 touch-manipulation`
+    ? "kr-select h-9 min-h-9 w-full min-w-0 rounded-[2px] px-2.5 font-mono text-xs outline-none max-md:min-h-11 touch-manipulation"
     : CONTROL_SELECT;
   const [details, setDetails] = useState<KnowledgeRegionDetails | null>(initialDetails);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!initialDetails);
   const [visibleClusterIds, setVisibleClusterIds] = useState<string[] | null>(null);
-  const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null);
+  const [selectedSampleId, setSelectedSampleId] = useState<string | null>(() => {
+    if (!initialIdentity || !initialDetails?.samples.length) return null;
+    const points = initialDetails.samples.map((sample) => ({
+      id: sample.id,
+      identity: sample.identity,
+      createdAt: sample.embedding.created_at ?? null,
+    }));
+    const direct = initialDetails.samples.find(
+      (sample) => sample.id === initialIdentity || sample.identity === initialIdentity,
+    );
+    return (
+      knowledgeRegionSampleIdForIdentity({
+        points,
+        identityKey: direct ? knowledgeRegionIdentityKey(direct) : initialIdentity,
+      }) ?? null
+    );
+  });
   const [visiblePointKinds, setVisiblePointKinds] = useState<KnowledgeRegionPointKind[]>(() => {
     const present = POINT_KIND_IDS.filter((kind) =>
       (initialDetails?.samples ?? []).some((sample) => sample.pointKind === kind),
     );
     return present.length ? present : ["simulated"];
   });
-  const [figureProjection, setFigureProjection] =
-    useState<KnowledgeRegionFigureProjection>("pca12");
-  const [figureMode, setFigureMode] = useState<KnowledgeRegionFigureMode>("individual");
-  const [regionView, setRegionView] = useState<"map" | "drift">("map");
+  const [figureProjection, setFigureProjection] = useState<KnowledgeRegionFigureProjection>(() =>
+    initialProjection ? parseKnowledgeRegionFigureProjection(initialProjection) : "pca12",
+  );
+  const [figureMode, setFigureMode] = useState<KnowledgeRegionFigureMode>(() => {
+    const space = initialSpace ? parseKnowledgeRegionFigureSpace(initialSpace) : "full";
+    const track = initialTrack ? parseKnowledgeRegionFigureTrack(initialTrack) : "individual";
+    return knowledgeRegionFigureMode(space, track);
+  });
+  const [regionView, setRegionView] = useState<"map" | "drift">(() =>
+    initialView === "drift" && Boolean(initialDetails?.classDrift) ? "drift" : "map",
+  );
+
+  useEffect(() => {
+    if (!standalone) return;
+    if (initialTheme) return;
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(REGION_DEMO_THEME_STORAGE_KEY);
+    } catch {
+      stored = null;
+    }
+    const prefersDark =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)").matches
+        : true;
+    setDemoTheme(
+      resolveInitialRegionDemoTheme({
+        storedTheme: stored,
+        prefersDark,
+      }),
+    );
+  }, [initialTheme, standalone]);
+
+  const applyDemoTheme = useCallback((next: RegionDemoTheme) => {
+    setDemoTheme(next);
+    try {
+      window.localStorage.setItem(REGION_DEMO_THEME_STORAGE_KEY, next);
+    } catch {
+      /* storage may be unavailable */
+    }
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("theme")) {
+        url.searchParams.set("theme", next);
+        window.history.replaceState(null, "", url.toString());
+      }
+    }
+  }, []);
   const [figureZoom, setFigureZoom] = useState(KNOWLEDGE_REGION_FIGURE_ZOOM_FIT);
   const [figurePan, setFigurePan] = useState({ x: 0, y: 0 });
   const [figureFrameSize, setFigureFrameSize] = useState(KNOWLEDGE_REGION_MAP_SIZE);
@@ -1004,6 +1094,84 @@ export function KnowledgeRegionPage({
   const showInspect = mode === "view" && !standalone;
   const classDriftSeries = standalone ? details?.classDrift : undefined;
   const showClassDrift = Boolean(classDriftSeries) && regionView === "drift";
+
+  const clusterColorIndex = useMemo(() => {
+    const map = new Map<string, number>();
+    (details?.clusters ?? []).forEach((cluster, index) => {
+      map.set(cluster.id, index);
+    });
+    return map;
+  }, [details?.clusters]);
+
+  const aiUseColorIndex = useMemo(() => {
+    const map = new Map<string, number>();
+    (details?.aiUseClusters ?? []).forEach((cluster, index) => {
+      map.set(cluster.id, index);
+    });
+    return map;
+  }, [details?.aiUseClusters]);
+
+  const themedClusterColor = useCallback(
+    (clusterId: string, fallback: string, forBadge = false): string => {
+      if (!figurePalette) return fallback;
+      if (aiUseColorIndex.has(clusterId)) {
+        const index = aiUseColorIndex.get(clusterId) ?? 0;
+        const list = forBadge ? figurePalette.aiUseBadgeColors : figurePalette.aiUseColors;
+        return list[index % list.length] ?? fallback;
+      }
+      const index = clusterColorIndex.get(clusterId) ?? 0;
+      const list = forBadge ? figurePalette.clusterBadgeColors : figurePalette.clusterColors;
+      return list[index % list.length] ?? fallback;
+    },
+    [aiUseColorIndex, clusterColorIndex, figurePalette],
+  );
+
+  useEffect(() => {
+    if (!standalone) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "SELECT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "t" || event.key === "T") {
+        event.preventDefault();
+        applyDemoTheme(toggleRegionDemoTheme(demoTheme));
+        return;
+      }
+      if (classDriftSeries && event.key === "1") {
+        event.preventDefault();
+        setRegionView("map");
+        return;
+      }
+      if (classDriftSeries && event.key === "2") {
+        event.preventDefault();
+        setRegionView("drift");
+        return;
+      }
+      if (!showClassDrift) {
+        if (event.key === "+" || event.key === "=") {
+          event.preventDefault();
+          applyFigureZoom(knowledgeRegionFigureZoomIn(cameraRef.current.zoom));
+        } else if (event.key === "-") {
+          event.preventDefault();
+          applyFigureZoom(knowledgeRegionFigureZoomOut(cameraRef.current.zoom));
+        } else if (event.key === "0") {
+          event.preventDefault();
+          fitFigure();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   const simulationPath = dashboardKnowledgeRegionSimulationPath(regionId);
   const catalogStrategyIds = new Set(EXPLORATION_STRATEGIES.map((row) => row.id));
   const existingCustomStrategies = (details?.strategies ?? []).filter(
@@ -1114,13 +1282,81 @@ export function KnowledgeRegionPage({
         data-public-knowledge-region={standalone ? "" : undefined}
       >
           {standalone ? (
-            <header className="flex shrink-0 min-w-0 flex-col gap-1 px-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
-                Uncertain Systems
-              </p>
-              <h1 className="min-w-0 max-w-full whitespace-normal break-words text-sm leading-snug text-white sm:text-right">
-                {details?.name || (loading ? "Knowledge region" : "Region not found")}
-              </h1>
+            <header className="flex shrink-0 min-w-0 flex-col gap-2.5 px-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-0">
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  className="hidden h-7 w-[2px] shrink-0 bg-[var(--kr-gold)] sm:block"
+                  aria-hidden
+                />
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--kr-ink-muted)]">
+                    Uncertain Systems
+                  </p>
+                  <h1 className="min-w-0 max-w-full whitespace-normal break-words text-base font-medium leading-tight tracking-[-0.015em] text-[var(--kr-ink)] sm:text-lg">
+                    {details?.name || (loading ? "Knowledge region" : "Region not found")}
+                  </h1>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                {classDriftSeries ? (
+                  <div
+                    className="kr-seg-track inline-flex items-center rounded-[2px] p-0.5"
+                    data-knowledge-region-view=""
+                    role="tablist"
+                    aria-label="Region view"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={regionView === "map"}
+                      className="kr-seg-btn min-h-8 rounded-[1px] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] max-md:min-h-11 touch-manipulation"
+                      data-knowledge-region-view-option="map"
+                      onClick={() => setRegionView("map")}
+                    >
+                      Region
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={regionView === "drift"}
+                      className="kr-seg-btn min-h-8 rounded-[1px] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] max-md:min-h-11 touch-manipulation"
+                      data-knowledge-region-view-option="drift"
+                      onClick={() => setRegionView("drift")}
+                    >
+                      Class drift
+                    </button>
+                  </div>
+                ) : null}
+                <div
+                  className="kr-seg-track inline-flex items-center rounded-[2px] p-0.5"
+                  role="group"
+                  aria-label="Appearance mode"
+                  data-knowledge-region-theme-toggle=""
+                >
+                  <button
+                    type="button"
+                    aria-pressed={demoTheme === "light"}
+                    aria-label="Light mode"
+                    className="kr-seg-btn inline-flex min-h-8 items-center gap-1.5 rounded-[1px] px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] max-md:min-h-11 touch-manipulation"
+                    data-knowledge-region-theme-option="light"
+                    onClick={() => applyDemoTheme("light")}
+                  >
+                    <Sun className="h-3.5 w-3.5" aria-hidden />
+                    <span>Light</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={demoTheme === "dark"}
+                    aria-label="Black mode"
+                    className="kr-seg-btn inline-flex min-h-8 items-center gap-1.5 rounded-[1px] px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] max-md:min-h-11 touch-manipulation"
+                    data-knowledge-region-theme-option="dark"
+                    onClick={() => applyDemoTheme("dark")}
+                  >
+                    <Moon className="h-3.5 w-3.5" aria-hidden />
+                    <span>Black</span>
+                  </button>
+                </div>
+              </div>
             </header>
           ) : (
           <FlowFormHeader
@@ -1406,63 +1642,34 @@ export function KnowledgeRegionPage({
                 <FlowFormCard
                   className={
                     standalone
-                      ? "flex min-h-0 min-w-0 flex-1 flex-col space-y-0 overflow-x-hidden p-0 sm:p-5 md:overflow-hidden"
+                      ? "kr-surface-card flex min-h-0 min-w-0 flex-1 flex-col space-y-0 overflow-x-hidden p-0 sm:p-0 md:overflow-hidden"
                       : "overflow-hidden p-4 sm:p-5"
                   }
                 >
-                  {classDriftSeries ? (
-                    <div
-                      className="shrink-0 px-3 pt-3 sm:px-0 sm:pt-0"
-                      data-knowledge-region-view=""
-                    >
-                      <span className="text-[10px] uppercase tracking-wide text-neutral-500">
-                        View
-                      </span>
-                      <div
-                        className="mt-0.5 flex flex-wrap gap-1"
-                        role="tablist"
-                        aria-label="Region view"
-                      >
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={regionView === "map"}
-                          className={regionView === "map" ? modeOn : modeOff}
-                          data-knowledge-region-view-option="map"
-                          onClick={() => setRegionView("map")}
-                        >
-                          Region
-                        </button>
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={regionView === "drift"}
-                          className={regionView === "drift" ? modeOn : modeOff}
-                          data-knowledge-region-view-option="drift"
-                          onClick={() => setRegionView("drift")}
-                        >
-                          Class drift
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
                   {showClassDrift && classDriftSeries ? (
-                    <KnowledgeRegionClassDrift series={classDriftSeries} />
+                    <KnowledgeRegionClassDrift series={classDriftSeries} theme={demoTheme} />
                   ) : null}
                   {figure && !showClassDrift ? (
                   <div
                     className={
                       standalone
-                        ? "grid min-h-0 min-w-0 w-full flex-1 items-start gap-3 md:h-full md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:items-stretch md:gap-4"
+                        ? "grid min-h-0 min-w-0 w-full flex-1 items-start gap-0 md:h-full md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:items-stretch"
                         : "grid items-start gap-5 lg:grid-cols-[7fr_3fr]"
                     }
                   >
                   <div
-                    ref={figureFrameRef}
-                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden bg-black touch-manipulation select-none ${
+                    className={
                       standalone
-                        ? "mx-auto max-h-[min(100vw,calc(100dvh-11rem))] max-w-[min(100%,calc(100dvh-11rem))] md:h-full md:w-auto md:max-h-full md:max-w-full md:justify-self-center"
-                        : ""
+                        ? "relative flex min-h-0 min-w-0 w-full items-center justify-center bg-[var(--kr-plate)] p-2 sm:p-4 md:h-full md:border-r md:border-[var(--kr-border)]"
+                        : "contents"
+                    }
+                  >
+                  <div
+                    ref={figureFrameRef}
+                    className={`relative aspect-square min-w-0 w-full max-w-full overflow-hidden touch-manipulation select-none ${
+                      standalone
+                        ? "mx-auto max-h-[min(100vw,calc(100dvh-11rem))] max-w-[min(100%,calc(100dvh-11rem))] bg-[var(--kr-plate)] md:h-full md:w-auto md:max-h-full md:max-w-full"
+                        : "bg-black"
                     } ${
                       figureDragging
                         ? "cursor-grabbing"
@@ -1543,9 +1750,9 @@ export function KnowledgeRegionPage({
                       cx={figure.map.cx}
                       cy={figure.map.cy}
                       r={figure.map.radius}
-                      fill="#070707"
-                      stroke="rgba(255,255,255,0.42)"
-                      strokeWidth={1.1}
+                      fill={figurePalette ? figurePalette.diskFill : "#070707"}
+                      stroke={figurePalette ? figurePalette.rimStroke : "rgba(255,255,255,0.42)"}
+                      strokeWidth={figurePalette ? 1.2 : 1.1}
                       data-knowledge-region-rim=""
                     />
                     <g data-knowledge-region-polar="" pointerEvents="none">
@@ -1556,8 +1763,8 @@ export function KnowledgeRegionPage({
                           cy={figure.grid.cy}
                           r={r}
                           fill="none"
-                          stroke="rgba(255,255,255,0.12)"
-                          strokeWidth={r === figure.map.radius ? 0 : 0.75}
+                          stroke={figurePalette ? figurePalette.gridRingStroke : "rgba(255,255,255,0.12)"}
+                          strokeWidth={r === figure.map.radius ? 0 : 0.8}
                         />
                       ))}
                       {figure.grid.spokes.map((spoke, index) => (
@@ -1567,8 +1774,8 @@ export function KnowledgeRegionPage({
                           y1={spoke.y1}
                           x2={spoke.x2}
                           y2={spoke.y2}
-                          stroke="rgba(255,255,255,0.1)"
-                          strokeWidth={0.7}
+                          stroke={figurePalette ? figurePalette.gridSpokeStroke : "rgba(255,255,255,0.1)"}
+                          strokeWidth={0.75}
                         />
                       ))}
                       {figure.aiUsePlot ? (
@@ -1578,8 +1785,12 @@ export function KnowledgeRegionPage({
                             cy={figure.map.cy}
                             r={figure.aiUsePlot.thresholdRadius}
                             fill="none"
-                            stroke="rgba(255,255,255,0.55)"
-                            strokeWidth={1.1}
+                            stroke={
+                              figurePalette
+                                ? figurePalette.aiUseThresholdStroke
+                                : "rgba(255,255,255,0.55)"
+                            }
+                            strokeWidth={1.25}
                             strokeDasharray="5 4"
                             data-knowledge-region-ai-use-threshold-ring=""
                           />
@@ -1587,9 +1798,11 @@ export function KnowledgeRegionPage({
                             x={figure.map.cx}
                             y={figure.map.cy + 4}
                             textAnchor="middle"
-                            fill="rgba(255,255,255,0.72)"
-                            fontSize={9}
-                            fontFamily="ui-monospace, monospace"
+                            fill={
+                              figurePalette ? figurePalette.aiUseScaleText : "rgba(255,255,255,0.72)"
+                            }
+                            fontSize={10}
+                            fontFamily="var(--font-arch-mono), ui-monospace, monospace"
                           >
                             Close
                           </text>
@@ -1597,9 +1810,11 @@ export function KnowledgeRegionPage({
                             x={figure.map.cx}
                             y={figure.map.cy + figure.map.radius - 10}
                             textAnchor="middle"
-                            fill="rgba(255,255,255,0.72)"
-                            fontSize={9}
-                            fontFamily="ui-monospace, monospace"
+                            fill={
+                              figurePalette ? figurePalette.aiUseScaleText : "rgba(255,255,255,0.72)"
+                            }
+                            fontSize={10}
+                            fontFamily="var(--font-arch-mono), ui-monospace, monospace"
                           >
                             Far · {formatStudioHighDimDistance(figure.aiUsePlot.scale)}
                           </text>
@@ -1607,36 +1822,52 @@ export function KnowledgeRegionPage({
                       ) : null}
                     </g>
                     <g clipPath={`url(#kr-disk-${details.id})`}>
-                      {figure.sections.map((section) => (
-                        <path
-                          key={section.clusterId}
-                          d={section.path}
-                          fill={section.color}
-                          fillOpacity={0.16}
-                          stroke={section.color}
-                          strokeOpacity={0.55}
-                          strokeWidth={1}
-                          pointerEvents="none"
-                          data-knowledge-region-section={section.clusterId}
-                        />
-                      ))}
-                      {figure.contours.map((contour) => (
-                        <path
-                          key={`${contour.clusterId}-${contour.level}`}
-                          d={contour.path}
-                          fill={contour.color}
-                          fillOpacity={0.07 + contour.level * 0.09}
-                          fillRule="nonzero"
-                          stroke={contour.color}
-                          strokeOpacity={0.55 - contour.level * 0.1}
-                          strokeWidth={1.05 - contour.level * 0.18}
-                          strokeLinejoin="round"
-                          strokeLinecap="round"
-                          pointerEvents="none"
-                          data-knowledge-region-contour={contour.clusterId}
-                          data-knowledge-region-contour-level={contour.level}
-                        />
-                      ))}
+                      {figure.sections.map((section) => {
+                        const sectionColor = themedClusterColor(section.clusterId, section.color);
+                        return (
+                          <path
+                            key={section.clusterId}
+                            d={section.path}
+                            fill={sectionColor}
+                            fillOpacity={figurePalette ? figurePalette.sectionFillOpacity : 0.16}
+                            stroke={sectionColor}
+                            strokeOpacity={figurePalette ? figurePalette.sectionStrokeOpacity : 0.55}
+                            strokeWidth={1}
+                            pointerEvents="none"
+                            data-knowledge-region-section={section.clusterId}
+                          />
+                        );
+                      })}
+                      {figure.contours.map((contour) => {
+                        const contourColor = themedClusterColor(contour.clusterId, contour.color);
+                        return (
+                          <path
+                            key={`${contour.clusterId}-${contour.level}`}
+                            d={contour.path}
+                            fill={contourColor}
+                            fillOpacity={
+                              figurePalette
+                                ? figurePalette.contourFillBase +
+                                  contour.level * figurePalette.contourFillStep
+                                : 0.07 + contour.level * 0.09
+                            }
+                            fillRule="nonzero"
+                            stroke={contourColor}
+                            strokeOpacity={
+                              figurePalette
+                                ? figurePalette.contourStrokeBase -
+                                  contour.level * figurePalette.contourStrokeStep
+                                : 0.55 - contour.level * 0.1
+                            }
+                            strokeWidth={1.05 - contour.level * 0.18}
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                            pointerEvents="none"
+                            data-knowledge-region-contour={contour.clusterId}
+                            data-knowledge-region-contour-level={contour.level}
+                          />
+                        );
+                      })}
                       {figure.rays.map((ray) => (
                         <g
                           key={`${ray.kind}:${ray.clusterId}`}
@@ -1649,8 +1880,8 @@ export function KnowledgeRegionPage({
                             y1={ray.y1}
                             x2={ray.x2}
                             y2={ray.y2}
-                            stroke="rgba(255,255,255,0.55)"
-                            strokeWidth={0.85}
+                            stroke={figurePalette ? figurePalette.rayStroke : "rgba(255,255,255,0.55)"}
+                            strokeWidth={1}
                             strokeDasharray="3.5 3"
                           />
                           {knowledgeRegionFigureShowSegmentLabel(
@@ -1669,21 +1900,29 @@ export function KnowledgeRegionPage({
                               data-knowledge-region-figure-label="ray"
                             >
                               <rect
-                                x={-18}
-                                y={-8}
-                                width={36}
-                                height={14}
-                                rx={3}
-                                fill="#0b0b0b"
-                                stroke="rgba(255,255,255,0.25)"
+                                x={-20}
+                                y={-8.5}
+                                width={40}
+                                height={16}
+                                rx={2}
+                                fill={figurePalette ? figurePalette.labelPillFill : "#0b0b0b"}
+                                stroke={
+                                  figurePalette
+                                    ? figurePalette.labelPillStroke
+                                    : "rgba(255,255,255,0.25)"
+                                }
                               />
                               <text
                                 x={0}
                                 y={3}
                                 textAnchor="middle"
-                                fill="rgba(255,255,255,0.82)"
-                                fontSize={9}
-                                fontFamily="ui-monospace, monospace"
+                                fill={
+                                  figurePalette
+                                    ? figurePalette.labelPillText
+                                    : "rgba(255,255,255,0.82)"
+                                }
+                                fontSize={9.5}
+                                fontFamily="var(--font-arch-mono), ui-monospace, monospace"
                               >
                                 {ray.label}
                               </text>
@@ -1703,8 +1942,10 @@ export function KnowledgeRegionPage({
                                 y1={segment.y1}
                                 x2={segment.x2}
                                 y2={segment.y2}
-                                stroke="rgba(255,255,255,0.72)"
-                                strokeWidth={1.2}
+                                stroke={
+                                  figurePalette ? figurePalette.pathStroke : "rgba(255,255,255,0.72)"
+                                }
+                                strokeWidth={1.5}
                               />
                               {knowledgeRegionFigureShowSegmentLabel(
                                 segment.x1,
@@ -1722,21 +1963,29 @@ export function KnowledgeRegionPage({
                                   data-knowledge-region-figure-label="segment"
                                 >
                                   <rect
-                                    x={-18}
-                                    y={-8}
-                                    width={36}
-                                    height={14}
-                                    rx={3}
-                                    fill="#0b0b0b"
-                                    stroke="rgba(255,255,255,0.25)"
+                                    x={-20}
+                                    y={-8.5}
+                                    width={40}
+                                    height={16}
+                                    rx={2}
+                                    fill={figurePalette ? figurePalette.labelPillFill : "#0b0b0b"}
+                                    stroke={
+                                      figurePalette
+                                        ? figurePalette.labelPillStroke
+                                        : "rgba(255,255,255,0.25)"
+                                    }
                                   />
                                   <text
                                     x={0}
                                     y={3}
                                     textAnchor="middle"
-                                    fill="rgba(255,255,255,0.82)"
-                                    fontSize={9}
-                                    fontFamily="ui-monospace, monospace"
+                                    fill={
+                                      figurePalette
+                                        ? figurePalette.labelPillText
+                                        : "rgba(255,255,255,0.82)"
+                                    }
+                                    fontSize={9.5}
+                                    fontFamily="var(--font-arch-mono), ui-monospace, monospace"
                                   >
                                     {segment.label}
                                   </text>
@@ -1764,9 +2013,12 @@ export function KnowledgeRegionPage({
                                 <text
                                   x={offset.x}
                                   y={offset.y}
-                                  fill="rgba(255,255,255,0.9)"
-                                  fontSize={9}
-                                  fontFamily="ui-monospace, monospace"
+                                  fill={
+                                    figurePalette ? figurePalette.stepText : "rgba(255,255,255,0.9)"
+                                  }
+                                  fontSize={10}
+                                  fontWeight={600}
+                                  fontFamily="var(--font-arch-mono), ui-monospace, monospace"
                                 >
                                   {step.index}
                                 </text>
@@ -1779,20 +2031,30 @@ export function KnowledgeRegionPage({
                         const kind = resolveKnowledgeRegionPointKind(point);
                         const farFromAiUse =
                           figureSpace === "ai_use" && point.closeToAiUse === false;
-                        const fill = farFromAiUse
-                          ? "rgba(255,255,255,0.32)"
-                          : kind === "simulated"
-                            ? STUDIO_SIMULATED_FILL
-                            : kind === "analysis"
-                              ? KNOWLEDGE_REGION_ANALYSIS_FILL
-                              : kind === "ai_use"
-                                ? "#c48b6a"
-                                : STUDIO_HUMAN_FILL;
+                        const fill = figurePalette
+                          ? farFromAiUse
+                            ? figurePalette.pointFar
+                            : kind === "simulated"
+                              ? figurePalette.pointSimulated
+                              : kind === "analysis"
+                                ? figurePalette.pointAnalysis
+                                : kind === "ai_use"
+                                  ? figurePalette.pointAiUse
+                                  : figurePalette.pointCohort
+                          : farFromAiUse
+                            ? "rgba(255,255,255,0.32)"
+                            : kind === "simulated"
+                              ? STUDIO_SIMULATED_FILL
+                              : kind === "analysis"
+                                ? KNOWLEDGE_REGION_ANALYSIS_FILL
+                                : kind === "ai_use"
+                                  ? "#c48b6a"
+                                  : STUDIO_HUMAN_FILL;
                         const open = point.glyph === "open-circle" || point.glyph === "open-diamond";
                         const selected = point.id === selectedSampleId;
                         const hovered = figureHover?.id === point.id;
                         const onPath = figureTrack !== "path" || pathIds.has(point.id);
-                        const radius = selected || hovered ? 5.5 : 4.2;
+                        const radius = selected || hovered ? 5.8 : 4.4;
                         const rosterName = knowledgeRegionIdentityLabel(
                           point.identity,
                           rosterNames,
@@ -1814,7 +2076,7 @@ export function KnowledgeRegionPage({
                           <g
                             key={point.id}
                             className="cursor-pointer"
-                            opacity={onPath ? (farFromAiUse ? 0.45 : 1) : 0.22}
+                            opacity={onPath ? (farFromAiUse ? 0.5 : 1) : 0.22}
                             data-knowledge-region-figure-point={point.id}
                             data-knowledge-region-glyph={point.glyph}
                             data-knowledge-region-point-kind={kind}
@@ -1847,9 +2109,9 @@ export function KnowledgeRegionPage({
                                 cy={point.y}
                                 r={Math.max(pointHitRadius, radius) + 1.6}
                                 fill="none"
-                                stroke="white"
+                                stroke={figurePalette ? figurePalette.hoverStroke : "white"}
                                 strokeOpacity={0.85}
-                                strokeWidth={1.1 * knowledgeRegionFigureLabelScale(figureZoom)}
+                                strokeWidth={1.15 * knowledgeRegionFigureLabelScale(figureZoom)}
                                 data-knowledge-region-glyph-hover=""
                                 pointerEvents="none"
                               />
@@ -1870,7 +2132,7 @@ export function KnowledgeRegionPage({
                                 fill={fill}
                                 fillOpacity={open ? 0.001 : 1}
                                 stroke={fill}
-                                strokeWidth={open ? 1.35 : 1.05}
+                                strokeWidth={open ? 1.45 : 1.1}
                                 pointerEvents="none"
                               />
                             ) : (
@@ -1881,7 +2143,7 @@ export function KnowledgeRegionPage({
                                 fill={fill}
                                 fillOpacity={open ? 0.001 : 1}
                                 stroke={fill}
-                                strokeWidth={open ? 1.35 : 1.05}
+                                strokeWidth={open ? 1.45 : 1.1}
                                 pointerEvents="none"
                               />
                             )}
@@ -1898,9 +2160,13 @@ export function KnowledgeRegionPage({
                                 <text
                                   x={pointLabelReach}
                                   y={3}
-                                  fill="rgba(255,255,255,0.92)"
-                                  fontSize={9}
-                                  fontFamily="ui-sans-serif, system-ui, sans-serif"
+                                  fill={
+                                    figurePalette
+                                      ? figurePalette.rosterText
+                                      : "rgba(255,255,255,0.92)"
+                                  }
+                                  fontSize={9.5}
+                                  fontFamily="var(--font-arch-sans), ui-sans-serif, system-ui, sans-serif"
                                 >
                                   {rosterName}
                                 </text>
@@ -1913,8 +2179,8 @@ export function KnowledgeRegionPage({
                         <g
                           key={centroid.id}
                           data-knowledge-region-center={centroid.id}
-                          stroke={centroid.color}
-                          strokeWidth={1.15}
+                          stroke={themedClusterColor(centroid.id, centroid.color, true)}
+                          strokeWidth={1.35}
                           pointerEvents="none"
                         >
                           <line
@@ -1932,60 +2198,91 @@ export function KnowledgeRegionPage({
                         </g>
                       ))}
                       {figure.focus ? (
-                        <circle
-                          cx={figure.focus.x}
-                          cy={figure.focus.y}
-                          r={11 * knowledgeRegionFigureLabelScale(figureZoom)}
-                          fill="none"
-                          stroke="white"
-                          strokeWidth={1.35 * knowledgeRegionFigureLabelScale(figureZoom)}
-                          data-knowledge-region-focus=""
-                          pointerEvents="none"
-                        />
+                        <g pointerEvents="none">
+                          {figurePalette ? (
+                            <circle
+                              cx={figure.focus.x}
+                              cy={figure.focus.y}
+                              r={11 * knowledgeRegionFigureLabelScale(figureZoom)}
+                              fill="none"
+                              stroke={figurePalette.focusHalo}
+                              strokeWidth={3 * knowledgeRegionFigureLabelScale(figureZoom)}
+                            />
+                          ) : null}
+                          <circle
+                            cx={figure.focus.x}
+                            cy={figure.focus.y}
+                            r={11 * knowledgeRegionFigureLabelScale(figureZoom)}
+                            fill="none"
+                            stroke={figurePalette ? figurePalette.focusStroke : "white"}
+                            strokeWidth={1.5 * knowledgeRegionFigureLabelScale(figureZoom)}
+                            data-knowledge-region-focus=""
+                          />
+                        </g>
                       ) : null}
                     </g>
                     {overviewLabels
-                      ? figure.badges.map((badge) => (
-                          <g
-                            key={badge.id}
-                            transform={knowledgeRegionFigureLabelTransform(
-                              badge.x + badge.width / 2,
-                              badge.y + 9,
-                              figureZoom,
-                            )}
-                            data-knowledge-region-figure-label="badge"
-                            pointerEvents="none"
-                            data-knowledge-region-badge={badge.kind}
-                            data-knowledge-region-cluster-label={
-                              badge.kind === "cluster" ? badge.id : undefined
-                            }
-                          >
-                            <rect
-                              x={-badge.width / 2}
-                              y={-9}
-                              width={badge.width}
-                              height={18}
-                              rx={4}
-                              fill="#101010"
-                              stroke={badge.color}
-                              strokeWidth={0.9}
-                            />
-                            <text
-                              x={0}
-                              y={3.5}
-                              textAnchor="middle"
-                              fill={badge.color}
-                              fontSize={10}
+                      ? figure.badges.map((badge) => {
+                          const badgeColor =
+                            badge.kind === "focus"
+                              ? figurePalette
+                                ? figurePalette.focusStroke
+                                : badge.color
+                              : themedClusterColor(badge.id, badge.color, true);
+                          const badgeW = figurePalette ? badge.width + 10 : badge.width;
+                          const badgeH = figurePalette ? 21 : 18;
+                          return (
+                            <g
+                              key={badge.id}
+                              transform={knowledgeRegionFigureLabelTransform(
+                                badge.x + badge.width / 2,
+                                badge.y + 9,
+                                figureZoom,
+                              )}
+                              data-knowledge-region-figure-label="badge"
+                              pointerEvents="none"
+                              data-knowledge-region-badge={badge.kind}
+                              data-knowledge-region-cluster-label={
+                                badge.kind === "cluster" ? badge.id : undefined
+                              }
                             >
-                              {badge.label}
-                            </text>
-                          </g>
-                        ))
+                              <rect
+                                x={-badgeW / 2}
+                                y={-badgeH / 2}
+                                width={badgeW}
+                                height={badgeH}
+                                rx={figurePalette ? 2.5 : 4}
+                                fill={figurePalette ? figurePalette.badgeFill : "#101010"}
+                                stroke={badgeColor}
+                                strokeWidth={figurePalette ? 1.1 : 0.9}
+                              />
+                              <text
+                                x={0}
+                                y={3.8}
+                                textAnchor="middle"
+                                fill={badgeColor}
+                                fontSize={figurePalette ? 10.5 : 10}
+                                fontWeight={figurePalette ? 500 : 400}
+                                fontFamily={
+                                  figurePalette
+                                    ? "var(--font-arch-mono), ui-monospace, monospace"
+                                    : undefined
+                                }
+                              >
+                                {badge.label}
+                              </text>
+                            </g>
+                          );
+                        })
                       : null}
                   </svg>
                   {figureTooltip ? (
                     <div
-                      className="pointer-events-none absolute z-20 max-w-[min(16rem,calc(100%-1rem))] border border-white/25 bg-black/90 px-2 py-1 font-mono text-[10px] leading-snug text-white"
+                      className={
+                        standalone
+                          ? "pointer-events-none absolute z-20 max-w-[min(18rem,calc(100%-1rem))] rounded-[2px] border border-[var(--kr-border-strong)] bg-[var(--kr-surface-elevated)] px-2.5 py-1.5 font-mono text-[11px] leading-snug text-[var(--kr-ink)] shadow-[var(--kr-shadow)]"
+                          : "pointer-events-none absolute z-20 max-w-[min(16rem,calc(100%-1rem))] border border-white/25 bg-black/90 px-2 py-1 font-mono text-[10px] leading-snug text-white"
+                      }
                       style={{ left: figureTooltip.x, top: figureTooltip.y }}
                       data-knowledge-region-figure-tooltip=""
                     >
@@ -1993,22 +2290,86 @@ export function KnowledgeRegionPage({
                     </div>
                   ) : null}
                   </div>
+                  {standalone && figurePalette ? (
+                    <div
+                      className="pointer-events-none absolute bottom-2.5 left-3 z-10 hidden flex-wrap items-center gap-x-3.5 gap-y-1 rounded-[2px] border border-[var(--kr-border)] bg-[var(--kr-surface-elevated)]/90 px-2.5 py-1.5 font-mono text-[10px] text-[var(--kr-ink-secondary)] backdrop-blur-[2px] sm:flex"
+                      aria-hidden
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg width="10" height="10" viewBox="0 0 10 10">
+                          <polygon
+                            points="5,1 9,5 5,9 1,5"
+                            fill={figurePalette.pointAnalysis}
+                            stroke={figurePalette.pointAnalysis}
+                            strokeWidth="1"
+                          />
+                        </svg>
+                        {knowledgeRegionAnalysisPointLabel(PROTOCOL_LABEL)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg width="10" height="10" viewBox="0 0 10 10">
+                          <circle cx="5" cy="5" r="3.5" fill={figurePalette.pointCohort} />
+                        </svg>
+                        Reference
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg width="10" height="10" viewBox="0 0 10 10">
+                          <circle
+                            cx="5"
+                            cy="5"
+                            r="3.2"
+                            fill="none"
+                            stroke={figurePalette.pointSimulated}
+                            strokeWidth="1.5"
+                          />
+                        </svg>
+                        Simulated
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg width="10" height="10" viewBox="0 0 10 10">
+                          <circle
+                            cx="5"
+                            cy="5"
+                            r="3.2"
+                            fill="none"
+                            stroke={figurePalette.pointAiUse}
+                            strokeWidth="1.5"
+                          />
+                        </svg>
+                        AI use
+                      </span>
+                    </div>
+                  ) : null}
+                  </div>
                   <div
                     className={
                       standalone
-                        ? "mx-3 mb-3 flex min-h-0 min-w-0 flex-col space-y-3 overflow-x-hidden border border-white/15 bg-black/50 px-3 py-3 md:mx-0 md:mb-0 md:h-full md:overflow-hidden [&_button]:min-h-11 [&_button]:touch-manipulation"
+                        ? "flex min-h-0 min-w-0 flex-col space-y-3.5 overflow-x-hidden border-t border-[var(--kr-border)] bg-[var(--kr-surface-subtle)] px-4 py-3.5 md:h-full md:overflow-y-auto md:border-t-0 md:px-4 md:py-4"
                         : "flex min-h-0 flex-col space-y-2 border border-white/15 bg-black/50 px-3 py-2.5"
                     }
                     data-knowledge-region-controls=""
                   >
-                    <div className="shrink-0 space-y-3 md:space-y-2" data-knowledge-region-filters="">
-                    <div data-knowledge-region-figure-mode="">
+                    <div
+                      className={standalone ? "shrink-0 space-y-3.5" : "shrink-0 space-y-3 md:space-y-2"}
+                      data-knowledge-region-filters=""
+                    >
+                    <div className={standalone ? "space-y-2.5" : undefined} data-knowledge-region-figure-mode="">
                       <div data-knowledge-region-figure-space="">
-                        <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                        <span
+                          className={
+                            standalone
+                              ? "block font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                              : "text-[10px] uppercase tracking-wide text-neutral-500"
+                          }
+                        >
                           Space
                         </span>
                         <div
-                          className="mt-0.5 flex flex-wrap gap-1"
+                          className={
+                            standalone
+                              ? "kr-seg-track mt-1 flex rounded-[2px] p-0.5"
+                              : "mt-0.5 flex flex-wrap gap-1"
+                          }
                           role="tablist"
                           aria-label="Figure space"
                         >
@@ -2053,12 +2414,22 @@ export function KnowledgeRegionPage({
                           </button>
                         </div>
                       </div>
-                      <div className="mt-2" data-knowledge-region-figure-track="">
-                        <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                      <div className={standalone ? undefined : "mt-2"} data-knowledge-region-figure-track="">
+                        <span
+                          className={
+                            standalone
+                              ? "block font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                              : "text-[10px] uppercase tracking-wide text-neutral-500"
+                          }
+                        >
                           Track
                         </span>
                         <div
-                          className="mt-0.5 flex flex-wrap gap-1"
+                          className={
+                            standalone
+                              ? "kr-seg-track mt-1 flex rounded-[2px] p-0.5"
+                              : "mt-0.5 flex flex-wrap gap-1"
+                          }
                           role="tablist"
                           aria-label="Figure track"
                         >
@@ -2087,15 +2458,31 @@ export function KnowledgeRegionPage({
                         </div>
                       </div>
                       <div
-                        className="mt-2"
+                        className={
+                          standalone
+                            ? figureSpace === "full"
+                              ? undefined
+                              : "opacity-55 transition-opacity"
+                            : "mt-2"
+                        }
                         data-knowledge-region-figure-projection=""
                         data-knowledge-region-projection=""
                       >
-                        <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                        <span
+                          className={
+                            standalone
+                              ? "block font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                              : "text-[10px] uppercase tracking-wide text-neutral-500"
+                          }
+                        >
                           Projection
                         </span>
                         <div
-                          className="mt-0.5 flex flex-wrap gap-1"
+                          className={
+                            standalone
+                              ? "kr-seg-track mt-1 flex rounded-[2px] p-0.5"
+                              : "mt-0.5 flex flex-wrap gap-1"
+                          }
                           role="tablist"
                           aria-label="Figure projection"
                         >
@@ -2120,9 +2507,21 @@ export function KnowledgeRegionPage({
                       </div>
                     </div>
                     {figureTrack === "path" ? (
-                      <div className="flex min-w-0 w-full flex-col gap-1">
-                      <label className="flex min-w-0 w-full flex-col gap-0.5">
-                        <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                      <div
+                        className={
+                          standalone
+                            ? "flex min-w-0 w-full flex-col gap-2 border-t border-[var(--kr-border)] pt-3"
+                            : "flex min-w-0 w-full flex-col gap-1"
+                        }
+                      >
+                      <label className="flex min-w-0 w-full flex-col gap-1">
+                        <span
+                          className={
+                            standalone
+                              ? "font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                              : "text-[10px] uppercase tracking-wide text-neutral-500"
+                          }
+                        >
                           Identity
                         </span>
                         <select
@@ -2151,13 +2550,34 @@ export function KnowledgeRegionPage({
                       </div>
                     ) : null}
                     {figureSpace === "ai_use" ? (
-                      <div className="flex min-w-0 w-full flex-col gap-2">
-                      <label className="flex min-w-0 w-full flex-col gap-0.5">
-                        <span className="text-[10px] uppercase tracking-wide text-neutral-500">
-                          L2 to nearest AI use
-                          {figure?.aiUsePlot
-                            ? ` · ring ${formatStudioHighDimDistance(aiUseThreshold)} / far ${formatStudioHighDimDistance(figure.aiUsePlot.scale)}`
-                            : ""}
+                      <div
+                        className={
+                          standalone
+                            ? "flex min-w-0 w-full flex-col gap-2.5 border-t border-[var(--kr-border)] pt-3"
+                            : "flex min-w-0 w-full flex-col gap-2"
+                        }
+                      >
+                      <label className="flex min-w-0 w-full flex-col gap-1">
+                        <span
+                          className={
+                            standalone
+                              ? "flex items-baseline justify-between gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                              : "text-[10px] uppercase tracking-wide text-neutral-500"
+                          }
+                        >
+                          <span>L2 to nearest AI use</span>
+                          {figure?.aiUsePlot ? (
+                            <span
+                              className={
+                                standalone
+                                  ? "tabular-nums text-[var(--kr-ink-secondary)]"
+                                  : undefined
+                              }
+                            >
+                              {standalone ? "" : " · "}ring {formatStudioHighDimDistance(aiUseThreshold)} / far{" "}
+                              {formatStudioHighDimDistance(figure.aiUsePlot.scale)}
+                            </span>
+                          ) : null}
                         </span>
                         <input
                           type="range"
@@ -2171,7 +2591,11 @@ export function KnowledgeRegionPage({
                       </label>
                       {figure?.aiUsePlot ? (
                         <ul
-                          className="flex min-w-0 flex-wrap gap-x-3 gap-y-1.5 text-[10px] text-neutral-300"
+                          className={
+                            standalone
+                              ? "flex min-w-0 flex-wrap gap-x-3.5 gap-y-1.5 font-mono text-[11px] tabular-nums text-[var(--kr-ink)]"
+                              : "flex min-w-0 flex-wrap gap-x-3 gap-y-1.5 text-[10px] text-neutral-300"
+                          }
                           data-knowledge-region-ai-use-legend=""
                         >
                           {figure.aiUsePlot.models.map((model) => (
@@ -2181,22 +2605,42 @@ export function KnowledgeRegionPage({
                               data-knowledge-region-ai-use-legend-item={model.id}
                             >
                               <span
-                                className="h-2 w-2 shrink-0 rounded-full"
-                                style={{ background: model.color }}
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{
+                                  background: standalone
+                                    ? themedClusterColor(model.id, model.color)
+                                    : model.color,
+                                }}
                                 aria-hidden
                               />
                               <span className="min-w-0 break-words">
                                 {model.label}
-                                <span className="text-neutral-500"> · {model.count}</span>
+                                <span
+                                  className={
+                                    standalone ? "text-[var(--kr-ink-muted)]" : "text-neutral-500"
+                                  }
+                                >
+                                  {" "}
+                                  · {model.count}
+                                </span>
                               </span>
                             </li>
                           ))}
                           <li
-                            className="flex min-w-0 max-w-full items-center gap-1.5 text-neutral-500"
+                            className={
+                              standalone
+                                ? "flex min-w-0 max-w-full items-center gap-1.5 text-[var(--kr-ink-muted)]"
+                                : "flex min-w-0 max-w-full items-center gap-1.5 text-neutral-500"
+                            }
                             data-knowledge-region-ai-use-legend-item="far"
                           >
                             <span
-                              className="h-2 w-2 shrink-0 rounded-full bg-white/30"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{
+                                background: figurePalette
+                                  ? figurePalette.pointFar
+                                  : "rgba(255,255,255,0.3)",
+                              }}
                               aria-hidden
                             />
                             <span className="min-w-0 break-words">
@@ -2208,10 +2652,18 @@ export function KnowledgeRegionPage({
                       ) : null}
                       </div>
                     ) : null}
+                    <div
+                      className={
+                        standalone
+                          ? "grid grid-cols-1 gap-2.5 border-t border-[var(--kr-border)] pt-3 sm:grid-cols-2 md:grid-cols-1"
+                          : "space-y-2"
+                      }
+                    >
                     <div data-knowledge-region-clusters="">
                       <StudioMultiSelect
                         label="Clusters"
                         compact
+                        themed={standalone}
                         showSearch={details.clusters.length > 6}
                         options={details.clusters.map((cluster) => ({
                           id: cluster.id,
@@ -2240,6 +2692,7 @@ export function KnowledgeRegionPage({
                       <StudioMultiSelect
                         label="Points"
                         compact
+                        themed={standalone}
                         showSearch={false}
                         options={POINT_KIND_IDS.map((id) => ({
                           id,
@@ -2265,13 +2718,24 @@ export function KnowledgeRegionPage({
                       />
                     </div>
                     </div>
+                    </div>
                     {selectedSample ? (
                       <div
-                        className="flex min-h-0 flex-col space-y-2 border border-white/20 bg-black/70 px-2.5 py-2 md:flex-1 md:overflow-hidden"
+                        className={
+                          standalone
+                            ? "flex min-h-0 flex-col space-y-2.5 rounded-[2px] border border-[var(--kr-border)] border-l-2 border-l-[var(--kr-gold)] bg-[var(--kr-surface)] px-3 py-2.5 md:flex-1 md:overflow-hidden"
+                            : "flex min-h-0 flex-col space-y-2 border border-white/20 bg-black/70 px-2.5 py-2 md:flex-1 md:overflow-hidden"
+                        }
                         data-knowledge-region-distance-card=""
                       >
-                        <div className="flex shrink-0 items-start justify-between gap-2">
-                          <p className="min-w-0 text-[11px] leading-snug text-white">
+                        <div className="flex shrink-0 items-center justify-between gap-2">
+                          <p
+                            className={
+                              standalone
+                                ? "min-w-0 truncate font-mono text-xs font-medium text-[var(--kr-ink)]"
+                                : "min-w-0 text-[11px] leading-snug text-white"
+                            }
+                          >
                             {standalone
                               ? selectedSample.identity || "Selected point"
                               : knowledgeRegionIdentityLabel(
@@ -2283,7 +2747,7 @@ export function KnowledgeRegionPage({
                             type="button"
                             className={
                               standalone
-                                ? "min-h-11 shrink-0 px-2 text-[11px] uppercase tracking-[0.14em] text-neutral-400 hover:text-white"
+                                ? "shrink-0 rounded-[2px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--kr-ink-muted)] hover:bg-[var(--kr-control-hover)] hover:text-[var(--kr-ink)] max-md:min-h-11"
                                 : "shrink-0 text-[11px] text-neutral-500 hover:text-white"
                             }
                             data-knowledge-region-distance-card-close=""
@@ -2293,10 +2757,16 @@ export function KnowledgeRegionPage({
                           </button>
                         </div>
                         {figureSpace === "full" ? (
-                          <label className="flex min-h-11 shrink-0 items-center gap-2 text-[11px] text-neutral-300">
+                          <label
+                            className={
+                              standalone
+                                ? "flex shrink-0 cursor-pointer items-center gap-2 text-xs text-[var(--kr-ink-secondary)] max-md:min-h-11"
+                                : "flex min-h-11 shrink-0 items-center gap-2 text-[11px] text-neutral-300"
+                            }
+                          >
                             <input
                               type="checkbox"
-                              className="h-4 w-4 accent-white"
+                              className={standalone ? "h-3.5 w-3.5" : "h-4 w-4 accent-white"}
                               checked={showDistanceLines}
                               onChange={(event) => setShowDistanceLines(event.target.checked)}
                               data-knowledge-region-distance-lines=""
@@ -2305,19 +2775,39 @@ export function KnowledgeRegionPage({
                           </label>
                         ) : null}
                         <div
-                          className="min-h-0 space-y-2 overflow-y-auto"
+                          className="min-h-0 space-y-2.5 overflow-y-auto"
                           data-knowledge-region-distance-list=""
                         >
                         {pointDistances.strategy.length ? (
                           <div data-knowledge-region-distance-group="strategy">
-                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+                            <p
+                              className={
+                                standalone
+                                  ? "font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                                  : "text-[10px] uppercase tracking-wide text-neutral-500"
+                              }
+                            >
                               Clusters
                             </p>
-                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+                            <ul
+                              className={
+                                standalone
+                                  ? "mt-1 space-y-1 font-mono text-[11px] tabular-nums"
+                                  : "mt-1 space-y-0.5 font-mono text-[11px]"
+                              }
+                            >
                               {pointDistances.strategy.map((row) => (
                                 <li
                                   key={`strategy:${row.clusterId}`}
-                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
+                                  className={
+                                    standalone
+                                      ? `flex justify-between gap-2 ${
+                                          row.nearest
+                                            ? "font-medium text-[var(--kr-ink)]"
+                                            : "text-[var(--kr-ink-secondary)]"
+                                        }`
+                                      : `flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`
+                                  }
                                   data-knowledge-region-distance={row.clusterId}
                                   data-knowledge-region-distance-nearest={String(row.nearest)}
                                 >
@@ -2333,14 +2823,34 @@ export function KnowledgeRegionPage({
                         ) : null}
                         {pointDistances.aiUse.length ? (
                           <div data-knowledge-region-distance-group="ai_use">
-                            <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+                            <p
+                              className={
+                                standalone
+                                  ? "font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
+                                  : "text-[10px] uppercase tracking-wide text-neutral-500"
+                              }
+                            >
                               AI use
                             </p>
-                            <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
+                            <ul
+                              className={
+                                standalone
+                                  ? "mt-1 space-y-1 font-mono text-[11px] tabular-nums"
+                                  : "mt-1 space-y-0.5 font-mono text-[11px]"
+                              }
+                            >
                               {pointDistances.aiUse.map((row) => (
                                 <li
                                   key={`ai_use:${row.clusterId}`}
-                                  className={`flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`}
+                                  className={
+                                    standalone
+                                      ? `flex justify-between gap-2 ${
+                                          row.nearest
+                                            ? "font-medium text-[var(--kr-ink)]"
+                                            : "text-[var(--kr-ink-secondary)]"
+                                        }`
+                                      : `flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`
+                                  }
                                   data-knowledge-region-distance={row.clusterId}
                                   data-knowledge-region-distance-nearest={String(row.nearest)}
                                 >
@@ -2355,7 +2865,15 @@ export function KnowledgeRegionPage({
                           </div>
                         ) : null}
                         {!pointDistances.all.length ? (
-                          <p className="text-[11px] text-neutral-500">No cluster distances for this point.</p>
+                          <p
+                            className={
+                              standalone
+                                ? "text-xs text-[var(--kr-ink-muted)]"
+                                : "text-[11px] text-neutral-500"
+                            }
+                          >
+                            No cluster distances for this point.
+                          </p>
                         ) : null}
                         </div>
                       </div>
@@ -2413,10 +2931,11 @@ export function KnowledgeRegionPage({
   if (standalone) {
     return (
       <div
-        className="flex max-w-full flex-col overflow-x-hidden bg-black text-white max-md:min-h-dvh md:h-dvh md:overflow-hidden"
+        className="flex max-w-full flex-col overflow-x-hidden bg-[var(--kr-bg)] text-[var(--kr-ink)] max-md:min-h-dvh md:h-dvh md:overflow-hidden"
         data-public-knowledge-region-shell=""
+        data-region-theme={demoTheme}
       >
-        <main className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col px-0 py-2 sm:p-6 md:overflow-hidden">
+        <main className="mx-auto flex min-h-0 min-w-0 w-full max-w-[1680px] flex-1 flex-col px-3 py-2.5 sm:px-5 sm:py-3.5 md:overflow-hidden">
           {body}
         </main>
       </div>

@@ -18,12 +18,28 @@ import {
   ROOKMERE_SETUP_STILL_PATH,
   ROOKMERE_STYLE_PROMPT,
   adaptRookmereLightBoardElement,
+  adaptRookmereLightBoardScene,
   applyRookmereDemoProblem,
   applyRookmereLearnerChrome,
   isRookmereOrganizationId,
   isRookmereSessionSidebarStyle,
+  rookmereLightBoardSceneNeedsAdapt,
 } from "@/lib/demo/rookmere-brand";
 import { invertSessionCanvasColor } from "@/lib/session-sidebar-style";
+import {
+  BOARD_INSTRUCTION_NOTE_KEY,
+  boardInstructionNoteElements,
+  ILE_WORK_CANVAS_STROKE_COLOR,
+} from "@/lib/work-canvas/work-canvas-scene";
+
+type RookmereBoardMark = {
+  type?: string;
+  strokeColor?: string | null;
+  backgroundColor?: string | null;
+  text?: string;
+  originalText?: string;
+  customData?: Record<string, unknown> | null;
+};
 import {
   DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
   EMPTY_SESSION_SIDEBAR_STYLE,
@@ -216,6 +232,88 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     });
     expect(adapted.strokeColor).toBe(invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE));
     expect(adapted.backgroundColor).toBe(invertSessionCanvasColor("#f3efe6"));
+  });
+
+  it("restyles MAGI Concepts cards, labels, and connectors for the cream board", () => {
+    const prior = boardInstructionNoteElements({
+      text: "Prior probability",
+      x: 40,
+      y: 40,
+      textWidth: 220,
+      label: "Concepts",
+    });
+    const sensitivity = boardInstructionNoteElements({
+      text: "Sensitivity",
+      x: 40,
+      y: 200,
+      textWidth: 220,
+      label: "Concepts",
+    });
+    const connectors: RookmereBoardMark[] = [
+      {
+        type: "arrow",
+        strokeColor: ILE_WORK_CANVAS_STROKE_COLOR,
+        backgroundColor: "transparent",
+      },
+      {
+        type: "line",
+        strokeColor: "#1e1e1e",
+        backgroundColor: "transparent",
+      },
+    ];
+    const elements: RookmereBoardMark[] = [...prior.elements, ...sensitivity.elements, ...connectors];
+    const scene = {
+      elements,
+      appState: {
+        viewBackgroundColor: invertSessionCanvasColor("#0a0c10"),
+        currentItemStrokeColor: "#1e1e1e",
+        gridSize: 20,
+      },
+    };
+    expect(rookmereLightBoardSceneNeedsAdapt(scene)).toBe(true);
+    const adapted = adaptRookmereLightBoardScene(scene);
+    expect(rookmereLightBoardSceneNeedsAdapt(adapted)).toBe(false);
+    expect(adaptRookmereLightBoardScene(adapted)).toEqual(adapted);
+
+    const storedStroke = invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE);
+    const storedNote = invertSessionCanvasColor("#f3efe6");
+    const storedFill = invertSessionCanvasColor("#ffffff");
+    const bodies = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body",
+    );
+    const headers = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "header",
+    );
+    const labels = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "label",
+    );
+    const texts = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "text",
+    );
+    expect(bodies).toHaveLength(2);
+    expect(headers).toHaveLength(2);
+    expect(labels.every((el) => el.strokeColor === storedStroke)).toBe(true);
+    expect(texts.every((el) => el.strokeColor === storedStroke)).toBe(true);
+    const copy = texts.map((el) => String(el.originalText || el.text || "")).join("\n");
+    expect(copy).toContain("Prior probability");
+    expect(copy).toContain("Sensitivity");
+    for (const body of bodies) {
+      expect(body.backgroundColor).toBe(storedNote);
+      expect(body.strokeColor).toBe(storedStroke);
+    }
+    for (const header of headers) {
+      expect(header.backgroundColor).toBe(storedFill);
+      expect(header.strokeColor).toBe(storedStroke);
+    }
+    expect(adapted.elements.at(-1)?.strokeColor).toBe(storedStroke);
+    expect(adapted.elements.at(-2)?.strokeColor).toBe(storedStroke);
+    expect(adapted.elements.at(-1)?.backgroundColor).toBe("transparent");
+    expect(adapted.appState.currentItemStrokeColor).toBe(storedStroke);
+    expect(adapted.appState.viewBackgroundColor).toBe(
+      invertSessionCanvasColor(ROOKMERE_CANVAS_BACKGROUND),
+    );
+    expect(adapted.appState.gridSize).toBe(20);
+    expect(adaptRookmereLightBoardScene(scene, { gridSize: 40 }).appState.gridSize).toBe(40);
   });
 
   it("keeps the prompt dock overlay transparent so the board grid shows around the bar", () => {

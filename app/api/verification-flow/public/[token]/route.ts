@@ -15,6 +15,10 @@ import {
   claimPublicIdentity,
   getVerificationFlowByToken,
 } from "@/lib/protocols/verification-flow-repository";
+import {
+  applyRookmereDemoProblem,
+  applyRookmereLearnerChrome,
+} from "@/lib/demo/rookmere-brand";
 import { loadOrgAesthetics } from "@/lib/organization/aesthetics-store";
 import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,7 +36,11 @@ async function aestheticsForFlow(flow: { organizationId?: string | null; protoco
     const loaded = await loadOrgAesthetics(admin, organizationId);
     if (loaded.ok) aestheticUrls = loaded.stored.urls;
   }
-  return { organizationId, aestheticUrls, sidebarStyle };
+  const themed = applyRookmereLearnerChrome(organizationId, {
+    style: sidebarStyle,
+    urls: aestheticUrls,
+  });
+  return { organizationId, aestheticUrls: themed.urls, sidebarStyle: themed.style };
 }
 
 export const runtime = "nodejs";
@@ -45,23 +53,25 @@ export async function GET(
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return jsonError(404, "Verification flow not found");
   const aesthetics = await aestheticsForFlow(flow);
-  return NextResponse.json({
-    name: flow.name,
-    topic: flow.topic,
-    exactProblemOnCanvas: flow.exactProblemOnCanvas,
-    openingCanvasScene: flow.openingCanvasScene,
-    enforcedChannels: flow.enforcedChannels,
-    canvasCapture: flow.canvasCapture,
-    sidebarStyle: aesthetics.sidebarStyle,
-    organizationId: aesthetics.organizationId,
-    aestheticUrls: aesthetics.aestheticUrls,
-    protocolSettingId: flow.protocolSettingId ?? null,
-    requireStudyCode: flow.requireStudyCode === true,
-    questionCount: flow.questions.length,
-    durationMinutes: flow.durationMinutes,
-    actionCatalog: flow.actionCatalog,
-    flowId: flow.id,
-  });
+  return NextResponse.json(
+    applyRookmereDemoProblem(token, {
+      name: flow.name,
+      topic: flow.topic,
+      exactProblemOnCanvas: flow.exactProblemOnCanvas,
+      openingCanvasScene: flow.openingCanvasScene,
+      enforcedChannels: flow.enforcedChannels,
+      canvasCapture: flow.canvasCapture,
+      sidebarStyle: aesthetics.sidebarStyle,
+      organizationId: aesthetics.organizationId,
+      aestheticUrls: aesthetics.aestheticUrls,
+      protocolSettingId: flow.protocolSettingId ?? null,
+      requireStudyCode: flow.requireStudyCode === true,
+      questionCount: flow.questions.length,
+      durationMinutes: flow.durationMinutes,
+      actionCatalog: flow.actionCatalog,
+      flowId: flow.id,
+    }),
+  );
 }
 
 export async function POST(
@@ -90,35 +100,37 @@ export async function POST(
   }
   const question = claimed.choices.question;
   const aesthetics = await aestheticsForFlow(claimed.flow);
-  return NextResponse.json({
-    identity: claimed.identity,
-    studyCode: claimed.studyCode || studyCode || identityDecision.identity,
-    sessionId: claimed.sessionId ?? null,
-    privateToken: claimed.privateToken ?? null,
-    durationMinutes: claimed.flow.durationMinutes,
-    actionCatalog: claimed.flow.actionCatalog,
-    emptyPool: claimed.choices.emptyPool,
-    practice: claimed.choices.practice,
-    question: question
-      ? {
-          id: question.id,
-          title: question.text,
-          openingQuestion: verificationQuestionStartingPrompt(question),
-        }
-      : null,
-    topics: claimed.choices.topics,
-    name: claimed.flow.name,
-    topic: claimed.flow.topic,
-    exactProblemOnCanvas: claimed.flow.exactProblemOnCanvas,
-    openingCanvasScene: claimed.flow.openingCanvasScene,
-    enforcedChannels: claimed.flow.enforcedChannels,
-    canvasCapture: claimed.flow.canvasCapture,
-    sidebarStyle: aesthetics.sidebarStyle,
-    organizationId: aesthetics.organizationId,
-    aestheticUrls: aesthetics.aestheticUrls,
-    protocolSettingId: claimed.flow.protocolSettingId ?? null,
-    requireStudyCode: claimed.flow.requireStudyCode === true,
-  });
+  return NextResponse.json(
+    applyRookmereDemoProblem(token, {
+      identity: claimed.identity,
+      studyCode: claimed.studyCode || studyCode || identityDecision.identity,
+      sessionId: claimed.sessionId ?? null,
+      privateToken: claimed.privateToken ?? null,
+      durationMinutes: claimed.flow.durationMinutes,
+      actionCatalog: claimed.flow.actionCatalog,
+      emptyPool: claimed.choices.emptyPool,
+      practice: claimed.choices.practice,
+      question: question
+        ? {
+            id: question.id,
+            title: question.text,
+            openingQuestion: verificationQuestionStartingPrompt(question),
+          }
+        : null,
+      topics: claimed.choices.topics,
+      name: claimed.flow.name,
+      topic: claimed.flow.topic,
+      exactProblemOnCanvas: claimed.flow.exactProblemOnCanvas,
+      openingCanvasScene: claimed.flow.openingCanvasScene,
+      enforcedChannels: claimed.flow.enforcedChannels,
+      canvasCapture: claimed.flow.canvasCapture,
+      sidebarStyle: aesthetics.sidebarStyle,
+      organizationId: aesthetics.organizationId,
+      aestheticUrls: aesthetics.aestheticUrls,
+      protocolSettingId: claimed.flow.protocolSettingId ?? null,
+      requireStudyCode: claimed.flow.requireStudyCode === true,
+    }),
+  );
   } catch (error) {
     return jsonError(500, error instanceof Error ? error.message : "Could not start");
   }

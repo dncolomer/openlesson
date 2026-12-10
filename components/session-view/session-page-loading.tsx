@@ -4,6 +4,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { IleStartLoading } from "@/components/session-view/session-start-loading";
 import { SessionConsoleMarks, SessionConsoleScan } from "@/components/session-view/session-console-marks";
 import { useI18n } from "@/lib/i18n";
+import { isRookmereSessionSidebarStyle } from "@/lib/demo/rookmere-brand";
 import {
   isDefaultSessionSidebarStyle,
   sessionSidebarStyleCssVars,
@@ -32,11 +33,13 @@ export function SessionPageLoading({
   const sidebarStyle = useSessionSidebarStyle();
   const styleVars = sessionSidebarStyleCssVars(sidebarStyle);
   const isDefaultTheme = isDefaultSessionSidebarStyle(sidebarStyle);
+  const rookmere = isRookmereSessionSidebarStyle(sidebarStyle);
   return (
     <div
       data-session-page-loading=""
       data-session-default-theme={isDefaultTheme ? "true" : undefined}
       data-session-page-loading-wash={sidebarStyle.backgroundImage ? "true" : undefined}
+      {...(rookmere ? { "data-rookmere-loading": "" } : {})}
       data-console-frame=""
       {...rest}
       style={

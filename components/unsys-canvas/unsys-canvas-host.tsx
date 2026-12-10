@@ -19,6 +19,11 @@ import {
   UnsysCanvasPowAdapter,
   unsysCanvasHistoryFromKeyboardEvent,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
+import {
+  adaptRookmereLightBoardElement,
+  adaptRookmereLightBoardScene,
+  isRookmereSessionSidebarStyle,
+} from "@/lib/demo/rookmere-brand";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
@@ -58,8 +63,14 @@ function UnsysCanvasDataSlot({
       className="shrink-0 bg-transparent"
       style={sessionSidebarStyleCssVars(sidebarStyle ?? null)}
     >
-      <div className="flex items-center gap-2 border-b border-white/30 px-2 py-1">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+      <div
+        className="flex items-center gap-2 border-b px-2 py-1"
+        style={{ borderColor: "var(--session-sidebar-border, rgba(255,255,255,0.3))" }}
+      >
+        <p
+          className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em]"
+          style={{ color: "var(--session-sidebar-text, #e8eaee)" }}
+        >
           Data
         </p>
       </div>
@@ -68,8 +79,9 @@ function UnsysCanvasDataSlot({
         style={{
           height: `${SESSION_DATA_CARD_REM}rem`,
           minHeight: `${SESSION_DATA_CARD_REM}rem`,
+          borderColor: "var(--session-sidebar-border, rgba(255,255,255,0.25))",
         }}
-        className="relative w-full min-w-0 overflow-hidden border border-white/25 bg-[var(--unsys-canvas-sidebar-panel,#000)]"
+        className="relative w-full min-w-0 overflow-hidden border bg-[var(--unsys-canvas-sidebar-panel,#000)]"
       >
         {children}
       </div>
@@ -229,20 +241,29 @@ export function UnsysCanvasHost({
   }, [commands, learnOnlyCommands]);
 
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
-  const openedScene = useMemo(
-    () =>
-      openCanvasScene(
-        initialScene,
-        true,
-        sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
+  const rookmereCanvas = isRookmereSessionSidebarStyle(sidebarStyle);
+  const openedScene = useMemo(() => {
+    const opened = openCanvasScene(
+      initialScene,
+      true,
+      sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
+    );
+    return rookmereCanvas ? adaptRookmereLightBoardScene(opened) : opened;
+  }, [initialScene, rookmereCanvas, sidebarStyle]);
+  const rookmereApplyElements = useMemo(() => {
+    if (!rookmereCanvas || !applyElements?.length) return applyElements;
+    return applyElements.map((el) =>
+      adaptRookmereLightBoardElement(
+        el as { strokeColor?: string | null; backgroundColor?: string | null },
       ),
-    [initialScene, sidebarStyle],
-  );
+    );
+  }, [applyElements, rookmereCanvas]);
 
   return (
     <div
       ref={hostRef}
       data-unsys-canvas-host=""
+      {...(rookmereCanvas ? { "data-rookmere-canvas": "" } : {})}
       className="relative h-full min-h-0 w-full overflow-hidden"
     >
       <UnsysCanvas
@@ -262,7 +283,7 @@ export function UnsysCanvasHost({
             slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
         commands={mergedCommands}
-        applyElements={applyElements}
+        applyElements={rookmereApplyElements}
         applyElementsNonce={applyElementsNonce}
         applyFiles={applyFiles}
         applyRemoveElementIds={applyRemoveElementIds}

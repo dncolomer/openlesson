@@ -6,6 +6,7 @@ import {
   resolveFlowAestheticPackages,
   type AestheticPackage,
 } from "@/lib/aesthetics";
+import { applyRookmereLearnerChrome } from "@/lib/demo/rookmere-brand";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOrgAesthetics } from "@/lib/organization/aesthetics-store";
 import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
@@ -33,10 +34,10 @@ async function scopedOrgAesthetics(
     protocolSettingId,
   );
   const loaded = await loadOrgAesthetics(admin, organizationId);
-  return {
+  return applyRookmereLearnerChrome(organizationId, {
     urls: loaded.ok ? loaded.stored.urls : [],
     style,
-  };
+  });
 }
 
 function randomItem<T>(items: T[]) {

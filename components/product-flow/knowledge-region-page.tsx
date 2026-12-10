@@ -10,7 +10,6 @@ import {
   type PointerEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import { Moon, Sun } from "lucide-react";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import {
   REGION_DEMO_THEME_STORAGE_KEY,
@@ -20,7 +19,12 @@ import {
   type RegionDemoTheme,
 } from "@/lib/demo/region-theme";
 import { StudioMultiSelect } from "@/components/knowledge-region/RegionMultiSelect";
+import { PublicRegionDemoDashboard } from "@/components/demo/public-region-demo-dashboard";
 import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-region-class-drift";
+import {
+  parseDemoTab,
+  type DemoTabId,
+} from "@/lib/demo/region-analytics";
 import { KnowledgeRegionInspect } from "@/components/product-flow/knowledge-region-inspect";
 import { ProductSurface } from "@/components/product-flow/product-surface";
 import {
@@ -187,7 +191,7 @@ export function KnowledgeRegionPage({
   chrome?: "app" | "standalone";
   initialDetails?: KnowledgeRegionDetails | null;
   initialTheme?: RegionDemoTheme | null;
-  initialView?: "map" | "drift" | null;
+  initialView?: DemoTabId | null;
   initialSpace?: KnowledgeRegionFigureSpace | null;
   initialTrack?: KnowledgeRegionFigureTrack | null;
   initialProjection?: KnowledgeRegionFigureProjection | null;
@@ -248,9 +252,23 @@ export function KnowledgeRegionPage({
     const track = initialTrack ? parseKnowledgeRegionFigureTrack(initialTrack) : "individual";
     return knowledgeRegionFigureMode(space, track);
   });
-  const [regionView, setRegionView] = useState<"map" | "drift">(() =>
-    initialView === "drift" && Boolean(initialDetails?.classDrift) ? "drift" : "map",
+  const [demoTab, setDemoTab] = useState<DemoTabId>(() =>
+    standalone
+      ? parseDemoTab({
+          view: initialView,
+          space: initialSpace,
+          track: initialTrack,
+          identity: initialIdentity,
+          hasClassDrift: Boolean(initialDetails?.classDrift),
+        })
+      : initialView === "drift" && Boolean(initialDetails?.classDrift)
+        ? "drift"
+        : "map",
   );
+  const regionView: "map" | "drift" = demoTab === "drift" ? "drift" : "map";
+  const setRegionView = useCallback((next: "map" | "drift") => {
+    setDemoTab(next);
+  }, []);
 
   useEffect(() => {
     if (!standalone) return;
@@ -1013,7 +1031,7 @@ export function KnowledgeRegionPage({
     const observer = new ResizeObserver(syncSize);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [figure]);
+  }, [figure, demoTab]);
 
   useEffect(() => {
     const frame = figureFrameRef.current;
@@ -1059,7 +1077,7 @@ export function KnowledgeRegionPage({
     };
     frame.addEventListener("wheel", onWheel, { passive: false });
     return () => frame.removeEventListener("wheel", onWheel);
-  }, [figure]);
+  }, [figure, demoTab]);
 
   function selectIdentity(key: string) {
     const id = knowledgeRegionSampleIdForIdentity({
@@ -1145,17 +1163,23 @@ export function KnowledgeRegionPage({
         applyDemoTheme(toggleRegionDemoTheme(demoTheme));
         return;
       }
-      if (classDriftSeries && event.key === "1") {
+      const tabHotkeys: Record<string, DemoTabId> = {
+        "1": "overview",
+        "2": "drift",
+        "3": "approaches",
+        "4": "ai_use",
+        "5": "paths",
+        "6": "map",
+      };
+      const hotkeyTab = tabHotkeys[event.key];
+      if (hotkeyTab) {
+        if (hotkeyTab === "drift" && !classDriftSeries) return;
+        if (hotkeyTab === "ai_use" && !details?.aiUseClusters?.length) return;
         event.preventDefault();
-        setRegionView("map");
+        setDemoTab(hotkeyTab);
         return;
       }
-      if (classDriftSeries && event.key === "2") {
-        event.preventDefault();
-        setRegionView("drift");
-        return;
-      }
-      if (!showClassDrift) {
+      if (demoTab === "map") {
         if (event.key === "+" || event.key === "=") {
           event.preventDefault();
           applyFigureZoom(knowledgeRegionFigureZoomIn(cameraRef.current.zoom));
@@ -1270,173 +1294,7 @@ export function KnowledgeRegionPage({
     }
   }
 
-  const body = (
-      <div
-        className={
-          standalone
-            ? "flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col gap-3 overflow-x-hidden sm:gap-4 md:overflow-hidden"
-            : `${PRODUCT_CREATE_SHELL} min-h-[32rem]`
-        }
-        data-knowledge-region-details=""
-        data-knowledge-region-mode={standalone ? "readonly" : mode}
-        data-public-knowledge-region={standalone ? "" : undefined}
-      >
-          {standalone ? (
-            <header className="flex shrink-0 min-w-0 flex-col gap-2.5 px-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-0">
-              <div className="flex min-w-0 items-center gap-3">
-                <span
-                  className="hidden h-7 w-[2px] shrink-0 bg-[var(--kr-gold)] sm:block"
-                  aria-hidden
-                />
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--kr-ink-muted)]">
-                    Uncertain Systems
-                  </p>
-                  <h1 className="min-w-0 max-w-full whitespace-normal break-words text-base font-medium leading-tight tracking-[-0.015em] text-[var(--kr-ink)] sm:text-lg">
-                    {details?.name || (loading ? "Knowledge region" : "Region not found")}
-                  </h1>
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                {classDriftSeries ? (
-                  <div
-                    className="kr-seg-track inline-flex items-center rounded-[2px] p-0.5"
-                    data-knowledge-region-view=""
-                    role="tablist"
-                    aria-label="Region view"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={regionView === "map"}
-                      className="kr-seg-btn min-h-8 rounded-[1px] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] max-md:min-h-11 touch-manipulation"
-                      data-knowledge-region-view-option="map"
-                      onClick={() => setRegionView("map")}
-                    >
-                      Region
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={regionView === "drift"}
-                      className="kr-seg-btn min-h-8 rounded-[1px] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] max-md:min-h-11 touch-manipulation"
-                      data-knowledge-region-view-option="drift"
-                      onClick={() => setRegionView("drift")}
-                    >
-                      Class drift
-                    </button>
-                  </div>
-                ) : null}
-                <div
-                  className="kr-seg-track inline-flex items-center rounded-[2px] p-0.5"
-                  role="group"
-                  aria-label="Appearance mode"
-                  data-knowledge-region-theme-toggle=""
-                >
-                  <button
-                    type="button"
-                    aria-pressed={demoTheme === "light"}
-                    aria-label="Light mode"
-                    className="kr-seg-btn inline-flex min-h-8 items-center gap-1.5 rounded-[1px] px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] max-md:min-h-11 touch-manipulation"
-                    data-knowledge-region-theme-option="light"
-                    onClick={() => applyDemoTheme("light")}
-                  >
-                    <Sun className="h-3.5 w-3.5" aria-hidden />
-                    <span>Light</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={demoTheme === "dark"}
-                    aria-label="Black mode"
-                    className="kr-seg-btn inline-flex min-h-8 items-center gap-1.5 rounded-[1px] px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] max-md:min-h-11 touch-manipulation"
-                    data-knowledge-region-theme-option="dark"
-                    onClick={() => applyDemoTheme("dark")}
-                  >
-                    <Moon className="h-3.5 w-3.5" aria-hidden />
-                    <span>Black</span>
-                  </button>
-                </div>
-              </div>
-            </header>
-          ) : (
-          <FlowFormHeader
-            backHref={productRegionNewPath()}
-            backLabel="Back to knowledge regions"
-            title={
-              details
-                ? mode === "edit"
-                  ? `Edit ${details.name}`
-                  : details.name
-                : loading
-                  ? "Knowledge region"
-                  : "Region not found"
-            }
-            description={
-              mode === "edit"
-                ? "Add another simulation round. Trashing the region leaves flow data in place."
-                : details?.description ||
-                  (loading
-                    ? `Loading this ${productLabel.toLowerCase()} region.`
-                    : `This ${productLabel.toLowerCase()} knowledge region could not be opened.`)
-            }
-            extra={
-              details && mode === "view" && !standalone ? (
-                <div className="mt-6 space-y-4">
-                  <details
-                    className="border border-white/15"
-                    data-knowledge-region-summary=""
-                  >
-                    <summary className="cursor-pointer px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-400">
-                      Region details
-                    </summary>
-                    <dl className="grid gap-4 border-t border-white/10 px-3 py-3 text-sm text-neutral-300 sm:grid-cols-2 lg:grid-cols-3">
-                      <div>
-                        <dt className={FLOW_FORM_LABEL}>Flows</dt>
-                        <dd className="mt-1 text-white">
-                          {details.flows.map((flow) => flow.name).join(", ") || "—"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className={FLOW_FORM_LABEL}>Strategies</dt>
-                        <dd className="mt-1 text-white">
-                          {details.strategies.map((row) => row.name).join(", ") || "—"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className={FLOW_FORM_LABEL}>Samples per strategy</dt>
-                        <dd className="mt-1 text-white">{details.samplesPerStrategy || "—"}</dd>
-                      </div>
-                      <div>
-                        <dt className={FLOW_FORM_LABEL}>Simulated samples</dt>
-                        <dd className="mt-1 text-white">{details.simulatedCount}</dd>
-                      </div>
-                      <div>
-                        <dt className={FLOW_FORM_LABEL}>Reference</dt>
-                        <dd className="mt-1 text-white">{details.cohortCount}</dd>
-                      </div>
-                      <div>
-                        <dt className={FLOW_FORM_LABEL}>
-                          {knowledgeRegionAnalysisPointLabel(PROTOCOL_LABEL)}
-                        </dt>
-                        <dd className="mt-1 text-white">{details.analysisCount}</dd>
-                      </div>
-                    </dl>
-                  </details>
-                </div>
-              ) : null
-            }
-          />
-          )}
-
-          {error ? <p className="text-sm text-red-300">{error}</p> : null}
-
-          {loading ? (
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
-              Loading
-            </p>
-          ) : details ? (
-            <>
-              {showEdit ? (
+  const editCard = showEdit && details ? (
               <FlowFormCard data-knowledge-region-simulation="" data-knowledge-region-edit="">
                 <div className="space-y-5">
                   <div>
@@ -1637,12 +1495,13 @@ export function KnowledgeRegionPage({
                   </button>
                 </div>
               </FlowFormCard>
-              ) : null}
-              {mode === "view" && (figure || classDriftSeries) ? (
+  ) : null;
+
+  const regionMapCard = details && mode === "view" && (figure || classDriftSeries) ? (
                 <FlowFormCard
                   className={
                     standalone
-                      ? "kr-surface-card flex min-h-0 min-w-0 flex-1 flex-col space-y-0 overflow-x-hidden p-0 sm:p-0 md:overflow-hidden"
+                      ? "kr-card flex min-h-0 min-w-0 flex-1 flex-col space-y-0 overflow-x-hidden p-0 sm:p-0 md:overflow-hidden"
                       : "overflow-hidden p-4 sm:p-5"
                   }
                 >
@@ -2882,7 +2741,163 @@ export function KnowledgeRegionPage({
                   </div>
                   ) : null}
                 </FlowFormCard>
-              ) : null}
+  ) : null;
+
+  const body = (
+    <div
+      className={
+        standalone
+          ? "flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col overflow-x-hidden md:overflow-hidden"
+          : `${PRODUCT_CREATE_SHELL} min-h-[32rem]`
+      }
+      data-knowledge-region-details=""
+      data-knowledge-region-mode={standalone ? "readonly" : mode}
+      data-public-knowledge-region={standalone ? "" : undefined}
+    >
+      {standalone && details && mode === "view" ? (
+        <PublicRegionDemoDashboard
+          details={details}
+          activeTab={demoTab}
+          theme={demoTheme}
+          aiUseThreshold={aiUseThreshold}
+          selectedIdentityKey={selectedIdentityKey}
+          onSelectTab={setDemoTab}
+          onThemeChange={applyDemoTheme}
+          onAiUseThresholdChange={setAiUseThreshold}
+          onSelectLearner={selectIdentity}
+          onOpenPolarAiUseMap={() => {
+            setFigureMode(knowledgeRegionFigureMode("ai_use", figureTrack));
+            setDemoTab("map");
+          }}
+          onOpenLearnerOnMap={(identityKey) => {
+            selectIdentity(identityKey);
+            setFigureMode(knowledgeRegionFigureMode(figureSpace, "path"));
+            setDemoTab("map");
+          }}
+          regionMapSlot={regionMapCard}
+        />
+      ) : (
+        <>
+          {standalone ? (
+            <header className="mx-auto flex w-full max-w-[1440px] shrink-0 items-center justify-between px-6 py-4">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
+                  Uncertain Systems
+                </p>
+                <h1 className="whitespace-normal break-words text-base font-semibold text-[var(--kr-ink)]">
+                  {loading ? "Loading class overview" : "Region not found"}
+                </h1>
+              </div>
+            </header>
+          ) : (
+            <FlowFormHeader
+              backHref={productRegionNewPath()}
+              backLabel="Back to knowledge regions"
+              title={
+                details
+                  ? mode === "edit"
+                    ? `Edit ${details.name}`
+                    : details.name
+                  : loading
+                    ? "Knowledge region"
+                    : "Region not found"
+              }
+              description={
+                mode === "edit"
+                  ? "Add another simulation round. Trashing the region leaves flow data in place."
+                  : details?.description ||
+                    (loading
+                      ? `Loading this ${productLabel.toLowerCase()} region.`
+                      : `This ${productLabel.toLowerCase()} knowledge region could not be opened.`)
+              }
+              extra={
+                details && mode === "view" && !standalone ? (
+                  <div className="mt-6 space-y-4">
+                    {classDriftSeries ? (
+                      <div
+                        className="inline-flex border border-white/15"
+                        data-knowledge-region-view=""
+                        role="tablist"
+                        aria-label="Region view"
+                      >
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={regionView === "map"}
+                          className={regionView === "map" ? MODE_ON : MODE_OFF}
+                          data-knowledge-region-view-option="map"
+                          onClick={() => setRegionView("map")}
+                        >
+                          Region
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={regionView === "drift"}
+                          className={regionView === "drift" ? MODE_ON : MODE_OFF}
+                          data-knowledge-region-view-option="drift"
+                          onClick={() => setRegionView("drift")}
+                        >
+                          Class drift
+                        </button>
+                      </div>
+                    ) : null}
+                    <details
+                      className="border border-white/15"
+                      data-knowledge-region-summary=""
+                    >
+                      <summary className="cursor-pointer px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+                        Region details
+                      </summary>
+                      <dl className="grid gap-4 border-t border-white/10 px-3 py-3 text-sm text-neutral-300 sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                          <dt className={FLOW_FORM_LABEL}>Flows</dt>
+                          <dd className="mt-1 text-white">
+                            {details.flows.map((flow) => flow.name).join(", ") || "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className={FLOW_FORM_LABEL}>Strategies</dt>
+                          <dd className="mt-1 text-white">
+                            {details.strategies.map((row) => row.name).join(", ") || "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className={FLOW_FORM_LABEL}>Samples per strategy</dt>
+                          <dd className="mt-1 text-white">{details.samplesPerStrategy || "—"}</dd>
+                        </div>
+                        <div>
+                          <dt className={FLOW_FORM_LABEL}>Simulated samples</dt>
+                          <dd className="mt-1 text-white">{details.simulatedCount}</dd>
+                        </div>
+                        <div>
+                          <dt className={FLOW_FORM_LABEL}>Reference</dt>
+                          <dd className="mt-1 text-white">{details.cohortCount}</dd>
+                        </div>
+                        <div>
+                          <dt className={FLOW_FORM_LABEL}>
+                            {knowledgeRegionAnalysisPointLabel(PROTOCOL_LABEL)}
+                          </dt>
+                          <dd className="mt-1 text-white">{details.analysisCount}</dd>
+                        </div>
+                      </dl>
+                    </details>
+                  </div>
+                ) : null
+              }
+            />
+          )}
+
+          {error ? <p className="text-sm text-red-300">{error}</p> : null}
+
+          {loading ? (
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+              Loading
+            </p>
+          ) : details ? (
+            <>
+              {editCard}
+              {regionMapCard}
 
               {showInspect && inspect && selectedSample ? (
                 <KnowledgeRegionInspect
@@ -2925,7 +2940,9 @@ export function KnowledgeRegionPage({
               ) : null}
             </>
           ) : null}
-      </div>
+        </>
+      )}
+    </div>
   );
 
   if (standalone) {
@@ -2935,7 +2952,7 @@ export function KnowledgeRegionPage({
         data-public-knowledge-region-shell=""
         data-region-theme={demoTheme}
       >
-        <main className="mx-auto flex min-h-0 min-w-0 w-full max-w-[1680px] flex-1 flex-col px-3 py-2.5 sm:px-5 sm:py-3.5 md:overflow-hidden">
+        <main className="flex min-h-0 min-w-0 w-full flex-1 flex-col md:overflow-hidden">
           {body}
         </main>
       </div>

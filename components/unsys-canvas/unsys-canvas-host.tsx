@@ -19,7 +19,11 @@ import {
   UnsysCanvasPowAdapter,
   unsysCanvasHistoryFromKeyboardEvent,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
-import { isRookmereSessionSidebarStyle } from "@/lib/demo/rookmere-brand";
+import {
+  adaptRookmereLightBoardElement,
+  adaptRookmereLightBoardScene,
+  isRookmereSessionSidebarStyle,
+} from "@/lib/demo/rookmere-brand";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
@@ -238,15 +242,22 @@ export function UnsysCanvasHost({
 
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
   const rookmereCanvas = isRookmereSessionSidebarStyle(sidebarStyle);
-  const openedScene = useMemo(
-    () =>
-      openCanvasScene(
-        initialScene,
-        true,
-        sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
+  const openedScene = useMemo(() => {
+    const opened = openCanvasScene(
+      initialScene,
+      true,
+      sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
+    );
+    return rookmereCanvas ? adaptRookmereLightBoardScene(opened) : opened;
+  }, [initialScene, rookmereCanvas, sidebarStyle]);
+  const rookmereApplyElements = useMemo(() => {
+    if (!rookmereCanvas || !applyElements?.length) return applyElements;
+    return applyElements.map((el) =>
+      adaptRookmereLightBoardElement(
+        el as { strokeColor?: string | null; backgroundColor?: string | null },
       ),
-    [initialScene, sidebarStyle],
-  );
+    );
+  }, [applyElements, rookmereCanvas]);
 
   return (
     <div
@@ -272,7 +283,7 @@ export function UnsysCanvasHost({
             slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
         commands={mergedCommands}
-        applyElements={applyElements}
+        applyElements={rookmereApplyElements}
         applyElementsNonce={applyElementsNonce}
         applyFiles={applyFiles}
         applyRemoveElementIds={applyRemoveElementIds}

@@ -38,7 +38,14 @@ export function SessionStartShell({
           {frameLabel}
         </p>
       ) : null}
-      <div className="relative z-[2] flex min-h-0 flex-1 flex-col pt-7">{children}</div>
+      <div
+        className={cn(
+          "relative z-[2] flex min-h-0 flex-1 flex-col",
+          rookmere ? "pt-0" : "pt-7",
+        )}
+      >
+        {children}
+      </div>
     </section>
   );
 }

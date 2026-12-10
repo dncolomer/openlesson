@@ -65,6 +65,12 @@
 
 /* Protocol still is the navy set-up panel; do not wash the light rail with it. */
 [data-rookmere-canvas] [data-unsys-canvas-sidebar] {
+  --unsys-canvas-sidebar-bg: #f6f7f9;
+  --unsys-canvas-sidebar-border: rgba(196, 165, 116, 0.55);
+  --unsys-canvas-sidebar-text: #1a2433;
+  --unsys-canvas-sidebar-muted: #7a6a55;
+  --unsys-canvas-sidebar-panel: #ffffff;
+  --unsys-canvas-sidebar-accent: #0f766e;
   background-image: none !important;
   background-color: #f6f7f9 !important;
   color: #1a2433;
@@ -72,11 +78,84 @@
 
 [data-rookmere-canvas] [data-unsys-canvas-data-slot],
 [data-rookmere-canvas] [data-unsys-canvas-data-slot] p,
-[data-rookmere-canvas] [data-unsys-canvas-command],
+[data-rookmere-canvas] [data-unsys-canvas-command]:not(:disabled),
 [data-rookmere-canvas] [data-unsys-canvas-guide-tab],
 [data-rookmere-canvas] [data-unsys-canvas-instructions],
-[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button {
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button:not(:disabled) {
   color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-guide],
+[data-rookmere-canvas] [data-unsys-canvas-guide-tabs],
+[data-rookmere-canvas] [data-unsys-canvas-guide-collapsed],
+[data-rookmere-canvas] [data-unsys-canvas-commands],
+[data-rookmere-canvas] [data-unsys-canvas-instructions] {
+  background-color: #f6f7f9 !important;
+  color: #1a2433 !important;
+  border-color: rgba(196, 165, 116, 0.45) !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-command]:disabled,
+[data-rookmere-canvas] [data-unsys-canvas-canvas-pointer]:disabled,
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button:disabled {
+  background-color: #f3efe6 !important;
+  color: #7a6a55 !important;
+  border-color: rgba(196, 165, 116, 0.45) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-host] {
+  background-color: #fbfaf7 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-host] .excalidraw.theme--dark {
+  --island-bg-color: #f3efe6 !important;
+  --island-bg-color-alt: #f6f7f9;
+  --default-bg-color: #fbfaf7;
+  --color-surface-high: #ffffff !important;
+  --color-surface-mid: #f6f7f9 !important;
+  --color-surface-low: #f3efe6 !important;
+  --color-surface-lowest: #ffffff;
+  --color-on-surface: #1a2433;
+  --color-on-primary-container: #1a2433 !important;
+  --icon-fill-color: #1a2433;
+  --color-border-outline: rgba(196, 165, 116, 0.7);
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-host] .minimap {
+  background: #f6f7f9 !important;
+  border-color: rgba(196, 165, 116, 0.55) !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-prompt-frame],
+[data-rookmere-canvas] [data-unsys-canvas-prompt-frame] form,
+[data-rookmere-canvas] [data-unsys-canvas-prompt-chip] {
+  background-color: #ffffff !important;
+  border-color: rgba(196, 165, 116, 0.55) !important;
+  color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-prompt-input] {
+  color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-prompt-input]::placeholder {
+  color: #7a6a55 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-prompt-mic]:not(:disabled),
+[data-rookmere-canvas] [data-unsys-canvas-prompt-run]:not(:disabled) {
+  background-color: #f3efe6 !important;
+  border-color: rgba(196, 165, 116, 0.55) !important;
+  color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-prompt-mic]:disabled,
+[data-rookmere-canvas] [data-unsys-canvas-prompt-run]:disabled {
+  background-color: #f3efe6 !important;
+  border-color: rgba(196, 165, 116, 0.45) !important;
+  color: #7a6a55 !important;
 }
 
 [data-rookmere-canvas] [data-unsys-canvas-data-slot] .border-white\/30,
@@ -148,4 +227,46 @@
   background-color: #0f766e !important;
   border-color: #0f766e !important;
   color: #f3efe6 !important;
+}
+
+[data-rookmere-setup] [data-tap-aesthetic-section] .bg-cover {
+  background-position: center center !important;
+}
+
+[data-session-page-loading][data-rookmere-loading] {
+  background-color: #1a2433 !important;
+  border-color: rgba(196, 165, 116, 0.45) !important;
+  color: #f3efe6 !important;
+}
+
+[data-session-page-loading][data-rookmere-loading] [data-session-console-scan],
+[data-session-page-loading][data-rookmere-loading] [data-session-console-mark] {
+  display: none;
+}
+
+[data-session-page-loading][data-rookmere-loading][data-session-page-loading-wash="true"]::before {
+  opacity: 1;
+}
+
+[data-session-page-loading][data-rookmere-loading][data-session-page-loading-wash="true"]::after {
+  background: rgba(26, 36, 51, 0.18);
+}
+
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-plate],
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-tip] {
+  background-color: rgba(26, 36, 51, 0.62);
+  border-color: rgba(196, 165, 116, 0.55);
+  color: #f3efe6;
+}
+
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-loading],
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-status],
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-status] *,
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-tip-index],
+[data-session-page-loading][data-rookmere-loading] [data-session-field-label] {
+  color: #f3efe6;
+}
+
+[data-session-page-loading][data-rookmere-loading] [data-ile-start-tips-kicker] {
+  color: #c4a574;
 }

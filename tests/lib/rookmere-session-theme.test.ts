@@ -5,17 +5,25 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
 import {
+  ROOKMERE_CANVAS_BACKGROUND,
+  ROOKMERE_CANVAS_STROKE,
   ROOKMERE_COURSE_CARD,
   ROOKMERE_CREST_PATH,
   ROOKMERE_ORGANIZATION_ID,
+  ROOKMERE_PI201_DEMO_TOKEN,
+  ROOKMERE_PI201_FLOW_NAME,
+  ROOKMERE_PI201_PROBLEM,
   ROOKMERE_PUBLIC_FLOW_DEMOS,
   ROOKMERE_SESSION_SIDEBAR_STYLE,
   ROOKMERE_SETUP_STILL_PATH,
   ROOKMERE_STYLE_PROMPT,
+  adaptRookmereLightBoardElement,
+  applyRookmereDemoProblem,
   applyRookmereLearnerChrome,
   isRookmereOrganizationId,
   isRookmereSessionSidebarStyle,
 } from "@/lib/demo/rookmere-brand";
+import { invertSessionCanvasColor } from "@/lib/session-sidebar-style";
 import {
   DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
   EMPTY_SESSION_SIDEBAR_STYLE,
@@ -55,7 +63,8 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(rookmere.style.tokens.background).toBe("#f6f7f9");
     expect(rookmere.style.tokens.accent).toBe("#0f766e");
     expect(rookmere.style.tokens.text).toBe("#1a2433");
-    expect(rookmere.style.canvas.background).toBe("#0a0c10");
+    expect(rookmere.style.canvas.background).toBe(ROOKMERE_CANVAS_BACKGROUND);
+    expect(rookmere.style.canvas.stroke).toBe(ROOKMERE_CANVAS_STROKE);
     expect(rookmere.style.backgroundImage).toBe(ROOKMERE_SETUP_STILL_PATH);
     expect(rookmere.urls[0]).toBe(ROOKMERE_SETUP_STILL_PATH);
     expect(isRookmereSessionSidebarStyle(rookmere.style)).toBe(true);
@@ -78,7 +87,7 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
 
   it("lists the known public Rookmere /v/ demos and ships crest assets", () => {
     expect(ROOKMERE_PUBLIC_FLOW_DEMOS.length).toBeGreaterThan(0);
-    expect(ROOKMERE_PUBLIC_FLOW_DEMOS[0]?.token).toBe("1f1a15693ad41005bf5bb2b2b3d640e6");
+    expect(ROOKMERE_PUBLIC_FLOW_DEMOS[0]?.token).toBe(ROOKMERE_PI201_DEMO_TOKEN);
     expect(ROOKMERE_PUBLIC_FLOW_DEMOS[0]?.path).toBe(
       "/v/1f1a15693ad41005bf5bb2b2b3d640e6",
     );
@@ -132,8 +141,75 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(read("app/rookmere-session.css")).toContain("#1a2433");
     expect(read("app/rookmere-session.css")).toContain("#0f766e");
     expect(read("app/rookmere-session.css")).toContain("background-image: none");
+    expect(read("app/rookmere-session.css")).toContain("[data-unsys-canvas-command]:disabled");
+    expect(read("app/rookmere-session.css")).toContain("[data-rookmere-loading]");
     expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
       "--session-sidebar-text",
     );
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
+      "adaptRookmereLightBoardScene",
+    );
+    expect(read("components/session-view/session-start-shell.tsx")).toContain('rookmere ? "pt-0"');
+    expect(read("components/session-view/session-page-loading.tsx")).toContain(
+      "data-rookmere-loading",
+    );
+    expect(read("app/api/verification-flow/public/[token]/route.ts")).toContain(
+      "applyRookmereDemoProblem",
+    );
+    expect(read("public/branding/rookmere/rookmere-setup-panel.svg")).toContain(
+      'transform="translate(360 450)"',
+    );
+    expect(read("public/branding/rookmere/rookmere-setup-panel.svg")).not.toContain(
+      "translate(178.6",
+    );
+  });
+
+  it("overlays the Bayesian PI-201 problem on the catalog token without a database write", () => {
+    const birthday = applyRookmereDemoProblem(ROOKMERE_PI201_DEMO_TOKEN, {
+      name: "Demo · Birthday coincidences",
+      topic: "How surprising is a shared birthday in a room of 23?",
+      questionCount: 3,
+      emptyPool: false,
+      exactProblemOnCanvas: false,
+      openingCanvasScene: { elements: [{ id: "birthday" }] },
+      question: {
+        id: "q-birthday",
+        title: "Birthday coincidences",
+        openingQuestion: "How surprising is a shared birthday in a room of 23?",
+      },
+      topics: [
+        {
+          id: "q-birthday",
+          title: "Birthday coincidences",
+          subtitle: "Starting prompt",
+          openingQuestion: "How surprising is a shared birthday in a room of 23?",
+        },
+      ],
+    });
+    expect(birthday.name).toBe(ROOKMERE_PI201_FLOW_NAME);
+    expect(birthday.topic).toBe(ROOKMERE_PI201_PROBLEM);
+    expect(birthday.topic).toContain("P(sick | +)");
+    expect(birthday.question?.title).toBe("P(sick | +)");
+    expect(birthday.question?.openingQuestion).toBe(ROOKMERE_PI201_PROBLEM);
+    expect(birthday.topics).toHaveLength(1);
+    expect(birthday.exactProblemOnCanvas).toBe(true);
+    expect(birthday.openingCanvasScene).toBeNull();
+    expect(birthday.questionCount).toBe(1);
+
+    const other = applyRookmereDemoProblem("d3ce18d4da8cd36fe639710231ce3d97", {
+      name: "UAB demo",
+      topic: "Keep this",
+    });
+    expect(other.name).toBe("UAB demo");
+    expect(other.topic).toBe("Keep this");
+  });
+
+  it("stores inverted navy strokes so generated notes stay readable on the cream board", () => {
+    const adapted = adaptRookmereLightBoardElement({
+      strokeColor: "#1e1e1e",
+      backgroundColor: "#f4f4f5",
+    });
+    expect(adapted.strokeColor).toBe(invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE));
+    expect(adapted.backgroundColor).toBe(invertSessionCanvasColor("#f3efe6"));
   });
 });

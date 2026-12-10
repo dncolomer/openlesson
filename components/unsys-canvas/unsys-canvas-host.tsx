@@ -23,6 +23,7 @@ import {
   adaptRookmereLightBoardElement,
   adaptRookmereLightBoardScene,
   isRookmereSessionSidebarStyle,
+  rookmereLightBoardSceneNeedsAdapt,
 } from "@/lib/demo/rookmere-brand";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
@@ -160,6 +161,9 @@ export function UnsysCanvasHost({
   publishRef.current = publishSessionProof;
   const [replaceScene, setReplaceScene] = useState<IleWorkCanvasScene | null>(null);
   const [replaceSceneNonce, setReplaceSceneNonce] = useState(0);
+  const rookmereCanvas = isRookmereSessionSidebarStyle(sidebarStyle);
+  const rookmereCanvasRef = useRef(rookmereCanvas);
+  rookmereCanvasRef.current = rookmereCanvas;
   const boardIdRef = useRef(boardId);
   if (boardIdRef.current !== boardId) {
     boardIdRef.current = boardId;
@@ -178,9 +182,19 @@ export function UnsysCanvasHost({
 
   const handleSceneChange = useCallback(
     (scene: UnsysCanvasScene) => {
-      const next = asAppScene(scene);
+      const incoming = asAppScene(scene);
+      const rookmere = rookmereCanvasRef.current;
+      const next =
+        rookmere && rookmereLightBoardSceneNeedsAdapt(incoming)
+          ? adaptRookmereLightBoardScene(incoming)
+          : incoming;
       sceneRef.current = next;
       onSceneChange(next);
+      if (rookmere && next !== incoming) {
+        adapterRef.current.syncWithoutEmit(next);
+        setReplaceScene(next);
+        setReplaceSceneNonce((n) => n + 1);
+      }
     },
     [onSceneChange],
   );
@@ -217,11 +231,12 @@ export function UnsysCanvasHost({
   );
 
   const applyHostScene = useCallback((scene: IleWorkCanvasScene) => {
-    adapterRef.current.syncWithoutEmit(scene);
-    sceneRef.current = scene;
-    setReplaceScene(scene);
+    const next = rookmereCanvasRef.current ? adaptRookmereLightBoardScene(scene) : scene;
+    adapterRef.current.syncWithoutEmit(next);
+    sceneRef.current = next;
+    setReplaceScene(next);
     setReplaceSceneNonce((n) => n + 1);
-    onSceneChange(scene);
+    onSceneChange(next);
   }, [onSceneChange]);
 
   const learnOnlyCommands = useMemo(
@@ -241,14 +256,13 @@ export function UnsysCanvasHost({
   }, [commands, learnOnlyCommands]);
 
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
-  const rookmereCanvas = isRookmereSessionSidebarStyle(sidebarStyle);
   const openedScene = useMemo(() => {
     const opened = openCanvasScene(
       initialScene,
       true,
       sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
     );
-    return rookmereCanvas ? adaptRookmereLightBoardScene(opened) : opened;
+    return rookmereCanvas ? adaptRookmereLightBoardScene(opened, { gridSize: 40 }) : opened;
   }, [initialScene, rookmereCanvas, sidebarStyle]);
   const rookmereApplyElements = useMemo(() => {
     if (!rookmereCanvas || !applyElements?.length) return applyElements;

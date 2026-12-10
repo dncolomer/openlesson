@@ -18,12 +18,19 @@ import {
   ROOKMERE_SETUP_STILL_PATH,
   ROOKMERE_STYLE_PROMPT,
   adaptRookmereLightBoardElement,
+  adaptRookmereLightBoardScene,
   applyRookmereDemoProblem,
   applyRookmereLearnerChrome,
   isRookmereOrganizationId,
   isRookmereSessionSidebarStyle,
+  rookmereLightBoardSceneNeedsAdapt,
 } from "@/lib/demo/rookmere-brand";
 import { invertSessionCanvasColor } from "@/lib/session-sidebar-style";
+import {
+  BOARD_INSTRUCTION_NOTE_KEY,
+  boardInstructionNoteElements,
+  ILE_WORK_CANVAS_STROKE_COLOR,
+} from "@/lib/work-canvas/work-canvas-scene";
 import {
   DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
   EMPTY_SESSION_SIDEBAR_STYLE,
@@ -211,5 +218,64 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     });
     expect(adapted.strokeColor).toBe(invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE));
     expect(adapted.backgroundColor).toBe(invertSessionCanvasColor("#f3efe6"));
+  });
+
+  it("restyles MAGI Concepts cards, labels, and connectors for the cream board", () => {
+    const note = boardInstructionNoteElements({
+      text: "Prior probability",
+      x: 40,
+      y: 40,
+      textWidth: 220,
+      label: "Concepts",
+    });
+    const connectors = [
+      {
+        type: "arrow",
+        strokeColor: ILE_WORK_CANVAS_STROKE_COLOR,
+        backgroundColor: "transparent",
+      },
+      {
+        type: "line",
+        strokeColor: "#1e1e1e",
+        backgroundColor: "transparent",
+      },
+    ];
+    const scene = {
+      elements: [...note.elements, ...connectors],
+      appState: {
+        viewBackgroundColor: invertSessionCanvasColor("#0a0c10"),
+        currentItemStrokeColor: "#1e1e1e",
+        gridSize: 20,
+      },
+    };
+    expect(rookmereLightBoardSceneNeedsAdapt(scene)).toBe(true);
+    const adapted = adaptRookmereLightBoardScene(scene);
+    expect(rookmereLightBoardSceneNeedsAdapt(adapted)).toBe(false);
+    expect(adaptRookmereLightBoardScene(adapted)).toEqual(adapted);
+
+    const storedStroke = invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE);
+    const storedNote = invertSessionCanvasColor("#f3efe6");
+    const storedFill = invertSessionCanvasColor("#ffffff");
+    const body = adapted.elements.find((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body");
+    const header = adapted.elements.find(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "header",
+    );
+    const label = adapted.elements.find((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "label");
+    const text = adapted.elements.find((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "text");
+    expect(body?.backgroundColor).toBe(storedNote);
+    expect(body?.strokeColor).toBe(storedStroke);
+    expect(header?.backgroundColor).toBe(storedFill);
+    expect(header?.strokeColor).toBe(storedStroke);
+    expect(label?.strokeColor).toBe(storedStroke);
+    expect(text?.strokeColor).toBe(storedStroke);
+    expect(adapted.elements.at(-1)?.strokeColor).toBe(storedStroke);
+    expect(adapted.elements.at(-2)?.strokeColor).toBe(storedStroke);
+    expect(adapted.elements.at(-1)?.backgroundColor).toBe("transparent");
+    expect(adapted.appState.currentItemStrokeColor).toBe(storedStroke);
+    expect(adapted.appState.viewBackgroundColor).toBe(
+      invertSessionCanvasColor(ROOKMERE_CANVAS_BACKGROUND),
+    );
+    expect(adapted.appState.gridSize).toBe(20);
+    expect(adaptRookmereLightBoardScene(scene, { gridSize: 40 }).appState.gridSize).toBe(40);
   });
 });

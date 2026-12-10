@@ -54,8 +54,25 @@ const DARK_BOARD_STORED_STROKES = new Set([
   "#0a0c10",
   "#0a0a0a",
   "#171717",
+  "#212121",
+  "#191919",
+  "#2c2c2c",
 ]);
-const DARK_BOARD_STORED_FILLS = new Set(["#f4f4f5", "#ffffff", "#f5f5f5", "#eeeeee"]);
+const DARK_BOARD_STORED_FILLS = new Set([
+  "#f4f4f5",
+  "#ffffff",
+  "#f5f5f5",
+  "#eeeeee",
+  "#fafafa",
+  "#f8f8f8",
+  "#f4f4f4",
+  "#e4e4e7",
+  "#f8fafc",
+]);
+/** Near-black stored MAGI ink (renders white under Excalidraw invert). */
+const MAGI_INK_LUMA_MAX = 0.22;
+/** Near-white stored MAGI paper (renders as a dark card under invert). */
+const MAGI_PAPER_LUMA_MIN = 0.86;
 
 export const ROOKMERE_SESSION_SIDEBAR_STYLE: SessionSidebarStyle = {
   prompt: ROOKMERE_STYLE_PROMPT,
@@ -135,7 +152,45 @@ export function applyRookmereDemoProblem<T extends RookmereDemoProblemPayload>(
 }
 
 function hex6(value: unknown): string {
-  return String(value || "").trim().toLowerCase();
+  const text = String(value || "").trim().toLowerCase();
+  if (text === "black") return "#000000";
+  if (text === "white") return "#ffffff";
+  return text;
+}
+
+function isTransparentPaint(value: string): boolean {
+  return !value || value === "transparent" || value === "none";
+}
+
+function relativeLuma(hex: string): number | null {
+  const match = hex.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (!match) return null;
+  let digits = match[1];
+  if (digits.length === 3) {
+    digits = digits
+      .split("")
+      .map((ch) => `${ch}${ch}`)
+      .join("");
+  }
+  const n = Number.parseInt(digits, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+}
+
+function isMagiStoredInk(color: string): boolean {
+  if (isTransparentPaint(color)) return false;
+  if (DARK_BOARD_STORED_STROKES.has(color)) return true;
+  const luma = relativeLuma(color);
+  return luma != null && luma <= MAGI_INK_LUMA_MAX;
+}
+
+function isMagiStoredPaper(color: string): boolean {
+  if (isTransparentPaint(color)) return false;
+  if (DARK_BOARD_STORED_FILLS.has(color)) return true;
+  const luma = relativeLuma(color);
+  return luma != null && luma >= MAGI_PAPER_LUMA_MIN;
 }
 
 /**
@@ -153,13 +208,14 @@ export function adaptRookmereLightBoardElement<T extends {
   const stroke = hex6(element.strokeColor);
   const fill = hex6(element.backgroundColor);
   let next = element;
-  if (DARK_BOARD_STORED_STROKES.has(stroke)) {
+  if (isMagiStoredInk(stroke) && stroke !== storedStroke) {
     next = { ...next, strokeColor: storedStroke };
   }
-  if (fill === "#f4f4f5") {
-    next = { ...next, backgroundColor: storedNote };
-  } else if (DARK_BOARD_STORED_FILLS.has(fill)) {
-    next = { ...next, backgroundColor: storedFill };
+  if (isMagiStoredPaper(fill)) {
+    next = {
+      ...next,
+      backgroundColor: fill === "#ffffff" || fill === "white" ? storedFill : storedNote,
+    };
   }
   return next;
 }
@@ -167,7 +223,7 @@ export function adaptRookmereLightBoardElement<T extends {
 export function adaptRookmereLightBoardScene<T extends {
   elements?: Array<{ strokeColor?: string | null; backgroundColor?: string | null }>;
   appState?: Record<string, unknown> | null;
-}>(scene: T): T {
+}>(scene: T, options?: { gridSize?: number }): T {
   const storedStroke = invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE);
   const storedBackground = invertSessionCanvasColor(ROOKMERE_CANVAS_BACKGROUND);
   const elements = Array.isArray(scene.elements)
@@ -177,11 +233,39 @@ export function adaptRookmereLightBoardScene<T extends {
     ? {
         ...scene.appState,
         viewBackgroundColor: storedBackground,
-        currentItemStrokeColor: storedStroke,
-        gridSize: 40,
+        currentItemStrokeColor: isMagiStoredInk(hex6(scene.appState.currentItemStrokeColor))
+          ? storedStroke
+          : scene.appState.currentItemStrokeColor,
+        ...(options?.gridSize != null ? { gridSize: options.gridSize } : {}),
       }
     : scene.appState;
   return { ...scene, elements, appState };
+}
+
+/** True when MAGI dark-board paints are still stored on the scene. */
+export function rookmereLightBoardSceneNeedsAdapt<T extends {
+  elements?: Array<{ strokeColor?: string | null; backgroundColor?: string | null }>;
+  appState?: Record<string, unknown> | null;
+}>(scene: T | null | undefined): boolean {
+  if (!scene) return false;
+  const adapted = adaptRookmereLightBoardScene(scene);
+  const before = scene.elements ?? [];
+  const after = adapted.elements ?? [];
+  if (before.length !== after.length) return true;
+  for (let i = 0; i < before.length; i += 1) {
+    const prev = before[i];
+    const next = after[i];
+    if (!prev || !next) continue;
+    if (hex6(prev.strokeColor) !== hex6(next.strokeColor)) return true;
+    if (hex6(prev.backgroundColor) !== hex6(next.backgroundColor)) return true;
+  }
+  const prevApp = scene.appState;
+  const nextApp = adapted.appState;
+  if (!prevApp || !nextApp) return false;
+  return (
+    hex6(prevApp.viewBackgroundColor) !== hex6(nextApp.viewBackgroundColor) ||
+    hex6(prevApp.currentItemStrokeColor) !== hex6(nextApp.currentItemStrokeColor)
+  );
 }
 
 export function isRookmereOrganizationId(value: unknown): boolean {

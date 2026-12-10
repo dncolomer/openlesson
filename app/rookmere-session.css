@@ -61,6 +61,7 @@
 
 [data-rookmere-canvas] {
   --session-topic-card-height: 11.5rem;
+  --rookmere-board: #e4e1db;
 }
 
 /* Protocol still is the navy set-up panel; do not wash the light rail with it. */
@@ -106,17 +107,17 @@
 }
 
 [data-rookmere-canvas] [data-unsys-canvas-host] {
-  background-color: #fbfaf7 !important;
+  background-color: var(--rookmere-board) !important;
 }
 
 [data-rookmere-canvas] [data-unsys-canvas-host] .excalidraw.theme--dark {
   --island-bg-color: #f3efe6 !important;
   --island-bg-color-alt: #f6f7f9;
-  --default-bg-color: #fbfaf7;
+  --default-bg-color: var(--rookmere-board);
   --color-surface-high: #ffffff !important;
   --color-surface-mid: #f6f7f9 !important;
   --color-surface-low: #f3efe6 !important;
-  --color-surface-lowest: #ffffff;
+  --color-surface-lowest: var(--rookmere-board);
   --color-on-surface: #1a2433;
   --color-on-primary-container: #1a2433 !important;
   --icon-fill-color: #1a2433;
@@ -129,12 +130,24 @@
 }
 
 [data-rookmere-canvas] [data-unsys-canvas] {
-  background-color: #fbfaf7 !important;
+  background-color: var(--rookmere-board) !important;
   color: #1a2433;
 }
 
+/*
+ * The package docks the prompt in a full-bleed overlay
+ * (`[data-unsys-canvas-prompt]`, inset-x-0) wrapping a max-width
+ * `[data-unsys-canvas-prompt-frame]`. Painting those white (PR #66)
+ * drew a slab wider than the bar that hid the grid. Keep the overlay
+ * transparent; only the form / chip / input well stay opaque.
+ */
 [data-rookmere-canvas] [data-unsys-canvas-prompt],
-[data-rookmere-canvas] [data-unsys-canvas-prompt-frame],
+[data-rookmere-canvas] [data-unsys-canvas-prompt-frame] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+
 [data-rookmere-canvas] [data-unsys-canvas-prompt-frame] form,
 [data-rookmere-canvas] [data-unsys-canvas-prompt] .bg-black,
 [data-rookmere-canvas] [data-unsys-canvas-prompt] .bg-neutral-950,

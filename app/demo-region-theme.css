@@ -1,0 +1,176 @@
+/* Professional analytics theme for standalone public knowledge region demos.
+   Strictly scoped to [data-public-knowledge-region-shell] so dashboard, LTI,
+   and /v/ surfaces remain untouched. */
+
+[data-public-knowledge-region-shell] {
+  --kr-bg: #000000;
+  --kr-surface: #0a0c10;
+  --kr-surface-subtle: #11141c;
+  --kr-surface-elevated: #161a24;
+  --kr-plate: #06080c;
+  --kr-ink: #f1f5f9;
+  --kr-ink-secondary: #94a3b8;
+  --kr-ink-muted: #64748b;
+  --kr-border: rgba(255, 255, 255, 0.1);
+  --kr-border-strong: rgba(255, 255, 255, 0.22);
+  --kr-accent: #f1f5f9;
+  --kr-accent-fg: #0a0c10;
+  --kr-accent-primary: #60a5fa;
+  --kr-accent-soft: rgba(96, 165, 250, 0.14);
+  --kr-warn: #f87171;
+  --kr-warn-soft: rgba(248, 113, 113, 0.14);
+  --kr-ok: #34d399;
+  --kr-ok-soft: rgba(52, 211, 153, 0.14);
+  --kr-gold: #c8a66e;
+  --kr-gold-soft: rgba(200, 166, 110, 0.16);
+  --kr-control-bg: #0d1017;
+  --kr-control-hover: #181d28;
+  --kr-bar-track: rgba(255, 255, 255, 0.08);
+  --kr-bar-fill: #60a5fa;
+  --kr-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  --kr-focus-ring: rgba(96, 165, 250, 0.7);
+  background-color: var(--kr-bg);
+  color: var(--kr-ink);
+  color-scheme: dark;
+  font-family: var(--font-arch-sans), "Inter", system-ui, -apple-system, sans-serif;
+}
+
+[data-public-knowledge-region-shell][data-region-theme="light"] {
+  --kr-bg: #f8f9fb;
+  --kr-surface: #ffffff;
+  --kr-surface-subtle: #f4f6f9;
+  --kr-surface-elevated: #ffffff;
+  --kr-plate: #ffffff;
+  --kr-ink: #0f172a;
+  --kr-ink-secondary: #475569;
+  --kr-ink-muted: #64748b;
+  --kr-border: #e2e8f0;
+  --kr-border-strong: #cbd5e1;
+  --kr-accent: #0f172a;
+  --kr-accent-fg: #ffffff;
+  --kr-accent-primary: #1e3a5f;
+  --kr-accent-soft: rgba(30, 58, 95, 0.08);
+  --kr-warn: #b91c1c;
+  --kr-warn-soft: #fef2f2;
+  --kr-ok: #0f766e;
+  --kr-ok-soft: #f0fdfa;
+  --kr-gold: #a68246;
+  --kr-gold-soft: rgba(184, 149, 95, 0.14);
+  --kr-control-bg: #ffffff;
+  --kr-control-hover: #f1f5f9;
+  --kr-bar-track: #eef2f6;
+  --kr-bar-fill: #1e3a5f;
+  --kr-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --kr-focus-ring: rgba(30, 58, 95, 0.45);
+  color-scheme: light;
+}
+
+[data-public-knowledge-region-shell] h1,
+[data-public-knowledge-region-shell] h2,
+[data-public-knowledge-region-shell] h3 {
+  font-family: var(--font-arch-sans), "Inter", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+[data-public-knowledge-region-shell] .font-mono {
+  font-family: var(--font-arch-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-public-knowledge-region-shell] .kr-surface-card {
+  background-color: var(--kr-surface);
+  border: 1px solid var(--kr-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+[data-public-knowledge-region-shell] .kr-card {
+  background-color: var(--kr-surface);
+  border: 1px solid var(--kr-border);
+  border-radius: 8px;
+}
+
+[data-public-knowledge-region-shell] .kr-nav-tab {
+  position: relative;
+  color: var(--kr-ink-secondary);
+  border-bottom: 2px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+[data-public-knowledge-region-shell] .kr-nav-tab:hover {
+  color: var(--kr-ink);
+}
+
+[data-public-knowledge-region-shell] .kr-nav-tab[aria-selected="true"] {
+  color: var(--kr-ink);
+  font-weight: 600;
+  border-bottom-color: var(--kr-accent-primary);
+}
+
+[data-public-knowledge-region-shell] .kr-seg-track {
+  background-color: var(--kr-surface-subtle);
+  border: 1px solid var(--kr-border);
+  border-radius: 6px;
+}
+
+[data-public-knowledge-region-shell] .kr-seg-btn {
+  color: var(--kr-ink-secondary);
+  border-radius: 4px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+[data-public-knowledge-region-shell] .kr-seg-btn:hover:not(:disabled) {
+  color: var(--kr-ink);
+  background-color: var(--kr-control-hover);
+}
+
+[data-public-knowledge-region-shell] .kr-seg-btn[aria-selected="true"],
+[data-public-knowledge-region-shell] .kr-seg-btn[aria-pressed="true"] {
+  background-color: var(--kr-accent);
+  color: var(--kr-accent-fg);
+}
+
+[data-public-knowledge-region-shell] .kr-control-btn {
+  border: 1px solid var(--kr-border-strong);
+  border-radius: 6px;
+  background-color: var(--kr-surface-elevated);
+  color: var(--kr-ink);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+[data-public-knowledge-region-shell] .kr-control-btn:hover:not(:disabled) {
+  border-color: var(--kr-ink);
+  background-color: var(--kr-accent);
+  color: var(--kr-accent-fg);
+}
+
+[data-public-knowledge-region-shell] .kr-control-btn:disabled {
+  border-color: var(--kr-border);
+  color: var(--kr-ink-muted);
+  background-color: var(--kr-surface-subtle);
+}
+
+[data-public-knowledge-region-shell] .kr-select {
+  border: 1px solid var(--kr-border);
+  border-radius: 6px;
+  background-color: var(--kr-control-bg);
+  color: var(--kr-ink);
+}
+
+[data-public-knowledge-region-shell] .kr-select:hover {
+  border-color: var(--kr-border-strong);
+}
+
+[data-public-knowledge-region-shell] .kr-select:focus-visible,
+[data-public-knowledge-region-shell] button:focus-visible,
+[data-public-knowledge-region-shell] input:focus-visible {
+  outline: 2px solid var(--kr-focus-ring);
+  outline-offset: 1px;
+}
+
+[data-public-knowledge-region-shell] input[type="range"] {
+  accent-color: var(--kr-accent-primary);
+}
+
+[data-public-knowledge-region-shell] input[type="checkbox"] {
+  accent-color: var(--kr-accent-primary);
+}

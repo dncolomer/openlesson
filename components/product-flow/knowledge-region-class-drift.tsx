@@ -2,22 +2,21 @@
 
 import { useMemo, useState } from "react";
 import {
-  CLASS_DRIFT_BAND_FILL,
   CLASS_DRIFT_CONSECUTIVE_WEEK_OPTIONS,
   CLASS_DRIFT_DEFAULT_CONSECUTIVE_WEEKS,
   CLASS_DRIFT_DEFAULT_UPPER_PERCENTILE,
-  CLASS_DRIFT_MEDIAN_STROKE,
   CLASS_DRIFT_UPPER_PERCENTILE_OPTIONS,
-  CLASS_DRIFT_UPPER_STROKE,
   clampClassDriftConsecutiveWeeks,
   clampClassDriftUpperPercentile,
   presentClassDriftView,
   type ClassDriftSeries,
+  type ClassDriftStudentView,
 } from "@/lib/demo/class-drift";
+import { classDriftPalette, type RegionDemoTheme } from "@/lib/demo/region-theme";
 
-const WIDTH = 880;
+const WIDTH = 960;
 const HEIGHT = 520;
-const MARGIN = { top: 18, right: 118, bottom: 44, left: 58 };
+const MARGIN = { top: 22, right: 152, bottom: 52, left: 68 };
 
 function xAt(week: number, weekCount: number): number {
   const inner = WIDTH - MARGIN.left - MARGIN.right;
@@ -63,10 +62,13 @@ function bandPath(
   return `${top} ${bottom} Z`;
 }
 
-const CONTROL =
-  "h-7 min-h-7 border border-neutral-300 bg-white px-1.5 font-mono text-[11px] text-neutral-800 outline-none focus:border-neutral-600";
-
-export function KnowledgeRegionClassDrift({ series }: { series: ClassDriftSeries }) {
+export function KnowledgeRegionClassDrift({
+  series,
+  theme = "light",
+}: {
+  series: ClassDriftSeries;
+  theme?: RegionDemoTheme;
+}) {
   const [upperPercentile, setUpperPercentile] = useState(CLASS_DRIFT_DEFAULT_UPPER_PERCENTILE);
   const [consecutiveWeeks, setConsecutiveWeeks] = useState(CLASS_DRIFT_DEFAULT_CONSECUTIVE_WEEKS);
   const view = useMemo(
@@ -78,29 +80,57 @@ export function KnowledgeRegionClassDrift({ series }: { series: ClassDriftSeries
       }),
     [series, upperPercentile, consecutiveWeeks],
   );
+  const palette = useMemo(() => classDriftPalette(theme), [theme]);
+
+  const studentStroke = useMemo(() => {
+    const flagged = view.students.filter((row) => row.role === "flagged");
+    const byId = new Map<string, string>();
+    let fallbackIndex = 0;
+    for (const row of flagged) {
+      const preferred = palette.flagColorsByLabel[row.label];
+      byId.set(
+        row.id,
+        preferred ?? palette.flagFallbackColors[fallbackIndex++ % palette.flagFallbackColors.length]!,
+      );
+    }
+    return (row: ClassDriftStudentView) => {
+      if (row.role === "recovered") return palette.recoveredStroke;
+      if (row.role === "flagged") return byId.get(row.id) ?? row.color;
+      return palette.backgroundStudentStroke;
+    };
+  }, [palette, view.students]);
+
   const plotTop = MARGIN.top;
   const plotBottom = HEIGHT - MARGIN.bottom;
   const plotLeft = MARGIN.left;
   const plotRight = WIDTH - MARGIN.right;
   const yTicks = [0, 0.2, 0.4, 0.6, 0.8];
+  const flaggedCount = view.students.filter((row) => row.role === "flagged").length;
+  const recoveredCount = view.students.filter((row) => row.role === "recovered").length;
 
   return (
     <div
-      className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#f7f6f2] px-3 py-3 text-neutral-800 sm:px-4"
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--kr-surface)] px-4 py-3.5 text-[var(--kr-ink)] sm:px-5 sm:py-4"
       data-knowledge-region-class-drift=""
     >
-      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <h2 className="min-w-0 text-[15px] font-medium leading-snug text-neutral-900 sm:text-base">
-          Who is drifting away from the class, and since when
-        </h2>
+      <div className="flex shrink-0 min-w-0 flex-col gap-2.5 border-b border-[var(--kr-border)] pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="min-w-0 text-base font-medium leading-snug tracking-[-0.015em] text-[var(--kr-ink)] sm:text-lg">
+            Who is drifting away from the class, and since when
+          </h2>
+          <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--kr-ink-muted)]">
+            {view.students.length} learners · {view.weekCount} weeks · {flaggedCount} sustained above{" "}
+            {upperPercentile}th · {recoveredCount} recovered
+          </p>
+        </div>
         <div
-          className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1"
+          className="flex shrink-0 flex-wrap items-center gap-3"
           data-knowledge-region-class-drift-controls=""
         >
-          <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-neutral-500">
+          <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kr-ink-muted)]">
             Upper percentile
             <select
-              className={CONTROL}
+              className="kr-select h-8 min-h-8 rounded-[2px] px-2 font-mono text-xs tabular-nums outline-none"
               value={upperPercentile}
               onChange={(event) =>
                 setUpperPercentile(clampClassDriftUpperPercentile(event.target.value))
@@ -109,15 +139,15 @@ export function KnowledgeRegionClassDrift({ series }: { series: ClassDriftSeries
             >
               {CLASS_DRIFT_UPPER_PERCENTILE_OPTIONS.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {value}th
                 </option>
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-neutral-500">
+          <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kr-ink-muted)]">
             Consecutive weeks
             <select
-              className={CONTROL}
+              className="kr-select h-8 min-h-8 rounded-[2px] px-2 font-mono text-xs tabular-nums outline-none"
               value={consecutiveWeeks}
               onChange={(event) =>
                 setConsecutiveWeeks(clampClassDriftConsecutiveWeeks(event.target.value))
@@ -133,180 +163,261 @@ export function KnowledgeRegionClassDrift({ series }: { series: ClassDriftSeries
           </label>
         </div>
       </div>
-      <svg
-        className="mt-2 h-auto w-full max-h-[min(34rem,calc(100dvh-16rem))]"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label="Class drift: weekly distance from the class trajectory"
-        data-knowledge-region-class-drift-chart=""
-      >
-        <rect x={0} y={0} width={WIDTH} height={HEIGHT} fill="#f7f6f2" />
-        {view.midterm ? (
-          <g data-knowledge-region-class-drift-midterm="">
-            <rect
-              x={xAt(view.midterm.from, view.weekCount)}
-              y={plotTop}
-              width={Math.max(
-                0,
-                xAt(view.midterm.to, view.weekCount) - xAt(view.midterm.from, view.weekCount),
-              )}
-              height={plotBottom - plotTop}
-              fill="#deddd8"
-              opacity={0.85}
-            />
-            <text
-              x={
-                (xAt(view.midterm.from, view.weekCount) + xAt(view.midterm.to, view.weekCount)) / 2
-              }
-              y={plotTop + 16}
-              textAnchor="middle"
-              fill="#6b6b6b"
-              fontSize={11}
-            >
-              {view.midterm.label}
-            </text>
-          </g>
-        ) : null}
-        {yTicks.map((tick) => (
-          <g key={tick}>
-            <line
-              x1={plotLeft}
-              x2={plotRight}
-              y1={yAt(tick, view.yMax)}
-              y2={yAt(tick, view.yMax)}
-              stroke="#e4e2dc"
-              strokeWidth={1}
-            />
-            <text
-              x={plotLeft - 8}
-              y={yAt(tick, view.yMax) + 4}
-              textAnchor="end"
-              fill="#5c5c5c"
-              fontSize={11}
-            >
-              {tick.toFixed(1)}
-            </text>
-          </g>
-        ))}
-        <text
-          transform={`translate(16 ${(plotTop + plotBottom) / 2}) rotate(-90)`}
-          textAnchor="middle"
-          fill="#3f3f3f"
-          fontSize={12}
+
+      <div className="flex min-h-0 flex-1 items-center justify-center py-2">
+        <svg
+          className="h-full max-h-[min(40rem,calc(100dvh-13.5rem))] w-full"
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label="Class drift: weekly distance from the class trajectory"
+          data-knowledge-region-class-drift-chart=""
         >
-          Distance from the class trajectory
-        </text>
-        <path
-          d={bandPath(view.weeks, view.band.lower, view.band.upper, view.weekCount, view.yMax)}
-          fill={CLASS_DRIFT_BAND_FILL}
-          fillOpacity={0.55}
-          data-knowledge-region-class-drift-band=""
-        />
-        {view.students
-          .filter((row) => row.role === "background")
-          .map((row) => (
-            <path
-              key={row.id}
-              d={linePath(view.weeks, row.distances, view.weekCount, view.yMax)}
-              fill="none"
-              stroke={row.color}
-              strokeWidth={1}
-              opacity={0.7}
-              data-knowledge-region-class-drift-student={row.label}
-            />
-          ))}
-        <path
-          d={linePath(view.weeks, view.band.median, view.weekCount, view.yMax)}
-          fill="none"
-          stroke={CLASS_DRIFT_MEDIAN_STROKE}
-          strokeWidth={2.6}
-          data-knowledge-region-class-drift-median=""
-        />
-        <path
-          d={linePath(view.weeks, view.band.upper, view.weekCount, view.yMax)}
-          fill="none"
-          stroke={CLASS_DRIFT_UPPER_STROKE}
-          strokeWidth={1.4}
-          strokeDasharray="5 4"
-          data-knowledge-region-class-drift-upper=""
-        />
-        {view.students
-          .filter((row) => row.role !== "background")
-          .map((row) => (
-            <g key={row.id} data-knowledge-region-class-drift-role={row.role}>
-              <path
-                d={linePath(view.weeks, row.distances, view.weekCount, view.yMax)}
-                fill="none"
-                stroke={row.color}
-                strokeWidth={2}
-                data-knowledge-region-class-drift-student={row.label}
+          <rect x={0} y={0} width={WIDTH} height={HEIGHT} fill={palette.background} />
+          {view.midterm ? (
+            <g data-knowledge-region-class-drift-midterm="">
+              <rect
+                x={xAt(view.midterm.from, view.weekCount)}
+                y={plotTop}
+                width={Math.max(
+                  0,
+                  xAt(view.midterm.to, view.weekCount) - xAt(view.midterm.from, view.weekCount),
+                )}
+                height={plotBottom - plotTop}
+                fill={palette.midtermFill}
+                opacity={palette.midtermOpacity}
               />
-              {row.role === "flagged" && row.flagStartWeek != null ? (
-                <circle
-                  cx={xAt(row.flagStartWeek, view.weekCount)}
-                  cy={yAt(row.distances[row.flagStartWeek - 1] ?? 0, view.yMax)}
-                  r={5.5}
-                  fill={row.color}
-                  stroke="#1a1a1a"
-                  strokeWidth={1.4}
-                  data-knowledge-region-class-drift-flag-dot={row.label}
-                />
-              ) : null}
-              {row.edgeLabel ? (
-                <text
-                  x={plotRight + 8}
-                  y={yAt(row.distances[view.weekCount - 1] ?? 0, view.yMax) + 4}
-                  fill={row.color}
-                  fontSize={12}
-                  fontWeight={600}
-                  data-knowledge-region-class-drift-label={row.label}
-                >
-                  {row.edgeLabel}
-                </text>
-              ) : null}
+              <text
+                x={
+                  (xAt(view.midterm.from, view.weekCount) + xAt(view.midterm.to, view.weekCount)) / 2
+                }
+                y={plotTop + 18}
+                textAnchor="middle"
+                fill={palette.midtermText}
+                fontSize={11.5}
+                fontFamily="var(--font-arch-mono), ui-monospace, monospace"
+                letterSpacing="0.06em"
+              >
+                {view.midterm.label}
+              </text>
+            </g>
+          ) : null}
+
+          {yTicks.map((tick) => (
+            <g key={tick}>
+              <line
+                x1={plotLeft}
+                x2={plotRight}
+                y1={yAt(tick, view.yMax)}
+                y2={yAt(tick, view.yMax)}
+                stroke={tick === 0 ? palette.axisLineStroke : palette.gridStroke}
+                strokeWidth={tick === 0 ? 1.15 : 1}
+              />
+              <text
+                x={plotLeft - 10}
+                y={yAt(tick, view.yMax) + 4}
+                textAnchor="end"
+                fill={palette.tickText}
+                fontSize={12}
+                fontFamily="var(--font-arch-mono), ui-monospace, monospace"
+              >
+                {tick.toFixed(1)}
+              </text>
             </g>
           ))}
-        {view.weeks.map((week) => (
-          <text
-            key={week}
-            x={xAt(week, view.weekCount)}
-            y={plotBottom + 18}
-            textAnchor="middle"
-            fill="#5c5c5c"
-            fontSize={11}
-          >
-            {week}
-          </text>
-        ))}
-        <text
-          x={(plotLeft + plotRight) / 2}
-          y={HEIGHT - 8}
-          textAnchor="middle"
-          fill="#3f3f3f"
-          fontSize={12}
-        >
-          Course week
-        </text>
-        <g data-knowledge-region-class-drift-legend="" transform={`translate(${plotLeft + 10} ${plotTop + 28})`}>
-          <rect x={0} y={0} width={14} height={10} fill={CLASS_DRIFT_BAND_FILL} fillOpacity={0.7} />
-          <text x={20} y={9} fill="#3f3f3f" fontSize={11}>
-            {view.bandLegend}
-          </text>
+
           <line
-            x1={0}
-            x2={14}
-            y1={22}
-            y2={22}
-            stroke={CLASS_DRIFT_MEDIAN_STROKE}
-            strokeWidth={2.6}
+            x1={plotLeft}
+            x2={plotLeft}
+            y1={plotTop}
+            y2={plotBottom}
+            stroke={palette.axisLineStroke}
+            strokeWidth={1}
           />
-          <text x={20} y={26} fill="#3f3f3f" fontSize={11}>
-            Class median trajectory
+
+          <text
+            transform={`translate(18 ${(plotTop + plotBottom) / 2}) rotate(-90)`}
+            textAnchor="middle"
+            fill={palette.axisLabelText}
+            fontSize={13}
+            fontWeight={500}
+            fontFamily="var(--font-arch-sans), system-ui, sans-serif"
+          >
+            Distance from the class trajectory
           </text>
-        </g>
-      </svg>
+
+          <path
+            d={bandPath(view.weeks, view.band.lower, view.band.upper, view.weekCount, view.yMax)}
+            fill={palette.bandFill}
+            fillOpacity={palette.bandOpacity}
+            data-knowledge-region-class-drift-band=""
+          />
+
+          {view.students
+            .filter((row) => row.role === "background")
+            .map((row) => (
+              <path
+                key={row.id}
+                d={linePath(view.weeks, row.distances, view.weekCount, view.yMax)}
+                fill="none"
+                stroke={studentStroke(row)}
+                strokeWidth={1}
+                opacity={palette.backgroundStudentOpacity}
+                data-knowledge-region-class-drift-student={row.label}
+              />
+            ))}
+
+          <path
+            d={linePath(view.weeks, view.band.median, view.weekCount, view.yMax)}
+            fill="none"
+            stroke={palette.medianStroke}
+            strokeWidth={2.75}
+            data-knowledge-region-class-drift-median=""
+          />
+
+          <path
+            d={linePath(view.weeks, view.band.upper, view.weekCount, view.yMax)}
+            fill="none"
+            stroke={palette.upperStroke}
+            strokeWidth={1.5}
+            strokeDasharray="6 4"
+            data-knowledge-region-class-drift-upper=""
+          />
+
+          {view.students
+            .filter((row) => row.role !== "background")
+            .map((row) => {
+              const stroke = studentStroke(row);
+              return (
+                <g key={row.id} data-knowledge-region-class-drift-role={row.role}>
+                  <path
+                    d={linePath(view.weeks, row.distances, view.weekCount, view.yMax)}
+                    fill="none"
+                    stroke={stroke}
+                    strokeWidth={2.25}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    data-knowledge-region-class-drift-student={row.label}
+                  >
+                    <title>{row.edgeLabel || row.label}</title>
+                  </path>
+                  {row.role === "flagged" && row.flagStartWeek != null ? (
+                    <circle
+                      cx={xAt(row.flagStartWeek, view.weekCount)}
+                      cy={yAt(row.distances[row.flagStartWeek - 1] ?? 0, view.yMax)}
+                      r={5.75}
+                      fill={stroke}
+                      stroke={palette.flagDotStroke}
+                      strokeWidth={1.75}
+                      data-knowledge-region-class-drift-flag-dot={row.label}
+                    />
+                  ) : null}
+                  {row.edgeLabel ? (
+                    <text
+                      x={plotRight + 10}
+                      y={yAt(row.distances[view.weekCount - 1] ?? 0, view.yMax) + 4}
+                      fill={stroke}
+                      fontSize={12.5}
+                      fontWeight={600}
+                      fontFamily="var(--font-arch-mono), ui-monospace, monospace"
+                      data-knowledge-region-class-drift-label={row.label}
+                    >
+                      {row.edgeLabel}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            })}
+
+          {view.weeks.map((week) => (
+            <g key={week}>
+              <line
+                x1={xAt(week, view.weekCount)}
+                x2={xAt(week, view.weekCount)}
+                y1={plotBottom}
+                y2={plotBottom + 5}
+                stroke={palette.axisLineStroke}
+                strokeWidth={1}
+              />
+              <text
+                x={xAt(week, view.weekCount)}
+                y={plotBottom + 21}
+                textAnchor="middle"
+                fill={palette.tickText}
+                fontSize={12}
+                fontFamily="var(--font-arch-mono), ui-monospace, monospace"
+              >
+                {week}
+              </text>
+            </g>
+          ))}
+
+          <text
+            x={(plotLeft + plotRight) / 2}
+            y={HEIGHT - 10}
+            textAnchor="middle"
+            fill={palette.axisLabelText}
+            fontSize={13}
+            fontWeight={500}
+            fontFamily="var(--font-arch-sans), system-ui, sans-serif"
+          >
+            Course week
+          </text>
+
+          <g
+            data-knowledge-region-class-drift-legend=""
+            transform={`translate(${plotLeft + 14} ${plotTop + 14})`}
+          >
+            <rect
+              x={-8}
+              y={-8}
+              width={266}
+              height={54}
+              rx={2}
+              fill={palette.legendFill}
+              stroke={palette.legendStroke}
+              strokeWidth={1}
+            />
+            <rect
+              x={2}
+              y={2}
+              width={16}
+              height={11}
+              fill={palette.bandFill}
+              fillOpacity={Math.min(0.85, palette.bandOpacity * 2.2)}
+            />
+            <text
+              x={26}
+              y={11.5}
+              fill={palette.legendText}
+              fontSize={11.5}
+              fontFamily="var(--font-arch-sans), system-ui, sans-serif"
+            >
+              {view.bandLegend}
+            </text>
+            <line
+              x1={2}
+              x2={18}
+              y1={28}
+              y2={28}
+              stroke={palette.medianStroke}
+              strokeWidth={2.75}
+            />
+            <text
+              x={26}
+              y={32}
+              fill={palette.legendText}
+              fontSize={11.5}
+              fontFamily="var(--font-arch-sans), system-ui, sans-serif"
+            >
+              Class median trajectory
+            </text>
+          </g>
+        </svg>
+      </div>
+
       <p
-        className="mt-1 text-[12px] leading-snug text-neutral-600"
+        className="shrink-0 border-t border-[var(--kr-border)] pt-2.5 text-xs leading-relaxed text-[var(--kr-ink-secondary)]"
         data-knowledge-region-class-drift-caption=""
       >
         {view.caption}

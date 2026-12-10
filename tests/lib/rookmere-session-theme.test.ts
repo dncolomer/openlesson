@@ -31,6 +31,15 @@ import {
   boardInstructionNoteElements,
   ILE_WORK_CANVAS_STROKE_COLOR,
 } from "@/lib/work-canvas/work-canvas-scene";
+
+type RookmereBoardMark = {
+  type?: string;
+  strokeColor?: string | null;
+  backgroundColor?: string | null;
+  text?: string;
+  originalText?: string;
+  customData?: Record<string, unknown> | null;
+};
 import {
   DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
   EMPTY_SESSION_SIDEBAR_STYLE,
@@ -71,6 +80,9 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(rookmere.style.tokens.accent).toBe("#0f766e");
     expect(rookmere.style.tokens.text).toBe("#1a2433");
     expect(rookmere.style.canvas.background).toBe(ROOKMERE_CANVAS_BACKGROUND);
+    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).toBe("#e4e1db");
+    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).not.toBe("#fbfaf7");
+    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).not.toBe("#ffffff");
     expect(rookmere.style.canvas.stroke).toBe(ROOKMERE_CANVAS_STROKE);
     expect(rookmere.style.backgroundImage).toBe(ROOKMERE_SETUP_STILL_PATH);
     expect(rookmere.urls[0]).toBe(ROOKMERE_SETUP_STILL_PATH);
@@ -147,6 +159,8 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(read("app/globals.css")).toContain("./rookmere-session.css");
     expect(read("app/rookmere-session.css")).toContain("#1a2433");
     expect(read("app/rookmere-session.css")).toContain("#0f766e");
+    expect(read("app/rookmere-session.css")).toContain("--rookmere-board: #e4e1db");
+    expect(read("app/rookmere-session.css")).not.toContain("#fbfaf7");
     expect(read("app/rookmere-session.css")).toContain("background-image: none");
     expect(read("app/rookmere-session.css")).toContain("[data-unsys-canvas-command]:disabled");
     expect(read("app/rookmere-session.css")).toContain("[data-rookmere-loading]");
@@ -221,14 +235,21 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
   });
 
   it("restyles MAGI Concepts cards, labels, and connectors for the cream board", () => {
-    const note = boardInstructionNoteElements({
+    const prior = boardInstructionNoteElements({
       text: "Prior probability",
       x: 40,
       y: 40,
       textWidth: 220,
       label: "Concepts",
     });
-    const connectors = [
+    const sensitivity = boardInstructionNoteElements({
+      text: "Sensitivity",
+      x: 40,
+      y: 200,
+      textWidth: 220,
+      label: "Concepts",
+    });
+    const connectors: RookmereBoardMark[] = [
       {
         type: "arrow",
         strokeColor: ILE_WORK_CANVAS_STROKE_COLOR,
@@ -240,8 +261,9 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
         backgroundColor: "transparent",
       },
     ];
+    const elements: RookmereBoardMark[] = [...prior.elements, ...sensitivity.elements, ...connectors];
     const scene = {
-      elements: [...note.elements, ...connectors],
+      elements,
       appState: {
         viewBackgroundColor: invertSessionCanvasColor("#0a0c10"),
         currentItemStrokeColor: "#1e1e1e",
@@ -256,18 +278,33 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     const storedStroke = invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE);
     const storedNote = invertSessionCanvasColor("#f3efe6");
     const storedFill = invertSessionCanvasColor("#ffffff");
-    const body = adapted.elements.find((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body");
-    const header = adapted.elements.find(
+    const bodies = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body",
+    );
+    const headers = adapted.elements.filter(
       (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "header",
     );
-    const label = adapted.elements.find((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "label");
-    const text = adapted.elements.find((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "text");
-    expect(body?.backgroundColor).toBe(storedNote);
-    expect(body?.strokeColor).toBe(storedStroke);
-    expect(header?.backgroundColor).toBe(storedFill);
-    expect(header?.strokeColor).toBe(storedStroke);
-    expect(label?.strokeColor).toBe(storedStroke);
-    expect(text?.strokeColor).toBe(storedStroke);
+    const labels = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "label",
+    );
+    const texts = adapted.elements.filter(
+      (el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "text",
+    );
+    expect(bodies).toHaveLength(2);
+    expect(headers).toHaveLength(2);
+    expect(labels.every((el) => el.strokeColor === storedStroke)).toBe(true);
+    expect(texts.every((el) => el.strokeColor === storedStroke)).toBe(true);
+    const copy = texts.map((el) => String(el.originalText || el.text || "")).join("\n");
+    expect(copy).toContain("Prior probability");
+    expect(copy).toContain("Sensitivity");
+    for (const body of bodies) {
+      expect(body.backgroundColor).toBe(storedNote);
+      expect(body.strokeColor).toBe(storedStroke);
+    }
+    for (const header of headers) {
+      expect(header.backgroundColor).toBe(storedFill);
+      expect(header.strokeColor).toBe(storedStroke);
+    }
     expect(adapted.elements.at(-1)?.strokeColor).toBe(storedStroke);
     expect(adapted.elements.at(-2)?.strokeColor).toBe(storedStroke);
     expect(adapted.elements.at(-1)?.backgroundColor).toBe("transparent");
@@ -277,5 +314,20 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     );
     expect(adapted.appState.gridSize).toBe(20);
     expect(adaptRookmereLightBoardScene(scene, { gridSize: 40 }).appState.gridSize).toBe(40);
+  });
+
+  it("keeps the prompt dock overlay transparent so the board grid shows around the bar", () => {
+    const css = read("app/rookmere-session.css");
+    const overlayAt = css.indexOf(
+      "[data-rookmere-canvas] [data-unsys-canvas-prompt],\n[data-rookmere-canvas] [data-unsys-canvas-prompt-frame]",
+    );
+    expect(overlayAt).toBeGreaterThan(-1);
+    const overlayBlock = css.slice(overlayAt, overlayAt + 420);
+    expect(overlayBlock).toContain("background-color: transparent !important");
+    const formAt = css.indexOf("[data-rookmere-canvas] [data-unsys-canvas-prompt-frame] form");
+    expect(formAt).toBeGreaterThan(overlayAt);
+    const formBlock = css.slice(formAt, formAt + 420);
+    expect(formBlock).toContain("background-color: #ffffff !important");
+    expect(css).toContain("[data-rookmere-canvas]");
   });
 });

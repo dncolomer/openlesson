@@ -128,8 +128,16 @@
   border-color: rgba(196, 165, 116, 0.55) !important;
 }
 
+[data-rookmere-canvas] [data-unsys-canvas] {
+  background-color: #fbfaf7 !important;
+  color: #1a2433;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-prompt],
 [data-rookmere-canvas] [data-unsys-canvas-prompt-frame],
 [data-rookmere-canvas] [data-unsys-canvas-prompt-frame] form,
+[data-rookmere-canvas] [data-unsys-canvas-prompt] .bg-black,
+[data-rookmere-canvas] [data-unsys-canvas-prompt] .bg-neutral-950,
 [data-rookmere-canvas] [data-unsys-canvas-prompt-chip] {
   background-color: #ffffff !important;
   border-color: rgba(196, 165, 116, 0.55) !important;
@@ -137,11 +145,20 @@
 }
 
 [data-rookmere-canvas] [data-unsys-canvas-prompt-input] {
+  background-color: transparent !important;
   color: #1a2433 !important;
 }
 
 [data-rookmere-canvas] [data-unsys-canvas-prompt-input]::placeholder {
   color: #7a6a55 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-host] .App-toolbar,
+[data-rookmere-canvas] [data-unsys-canvas-host] .Island,
+[data-rookmere-canvas] [data-unsys-canvas-host] .ToolIcon__icon {
+  background: #f3efe6 !important;
+  color: #1a2433 !important;
+  --icon-fill-color: #1a2433;
 }
 
 [data-rookmere-canvas] [data-unsys-canvas-prompt-mic]:not(:disabled),
@@ -254,7 +271,7 @@
 
 [data-session-page-loading][data-rookmere-loading] [data-ile-start-plate],
 [data-session-page-loading][data-rookmere-loading] [data-ile-start-tip] {
-  background-color: rgba(26, 36, 51, 0.62);
+  background-color: rgba(26, 36, 51, 0.92);
   border-color: rgba(196, 165, 116, 0.55);
   color: #f3efe6;
 }

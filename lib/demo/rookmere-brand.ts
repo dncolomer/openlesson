@@ -178,10 +178,7 @@ export function adaptRookmereLightBoardScene<T extends {
         ...scene.appState,
         viewBackgroundColor: storedBackground,
         currentItemStrokeColor: storedStroke,
-        gridColor:
-          scene.appState.gridColor && typeof scene.appState.gridColor === "object"
-            ? scene.appState.gridColor
-            : { Bold: invertSessionCanvasColor("#d9d4c8"), Regular: invertSessionCanvasColor("#ebe6dc") },
+        gridSize: 40,
       }
     : scene.appState;
   return { ...scene, elements, appState };

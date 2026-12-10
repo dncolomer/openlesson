@@ -15,6 +15,7 @@ import {
   claimPublicIdentity,
   getVerificationFlowByToken,
 } from "@/lib/protocols/verification-flow-repository";
+import { applyRookmereLearnerChrome } from "@/lib/demo/rookmere-brand";
 import { loadOrgAesthetics } from "@/lib/organization/aesthetics-store";
 import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,7 +33,11 @@ async function aestheticsForFlow(flow: { organizationId?: string | null; protoco
     const loaded = await loadOrgAesthetics(admin, organizationId);
     if (loaded.ok) aestheticUrls = loaded.stored.urls;
   }
-  return { organizationId, aestheticUrls, sidebarStyle };
+  const themed = applyRookmereLearnerChrome(organizationId, {
+    style: sidebarStyle,
+    urls: aestheticUrls,
+  });
+  return { organizationId, aestheticUrls: themed.urls, sidebarStyle: themed.style };
 }
 
 export const runtime = "nodejs";

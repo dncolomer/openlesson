@@ -3,6 +3,7 @@
  * served; every other slug or id is 404. Payloads are visual-only.
  */
 
+import { ROOKMERE_ORGANIZATION_ID } from "@/lib/demo/rookmere-brand";
 import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
@@ -52,7 +53,7 @@ export function publicRegionIdentity(
 /** Completed Rookmere demo parent region (University of Rookmere). */
 export const ROOKMERE_PUBLIC_REGION_ID = "9a4439f3-67eb-4e77-b3d8-8a1389355056";
 
-export const ROOKMERE_ORGANIZATION_ID = "4fc8d067-811a-40f5-a716-5fe06cd7bb9e";
+export { ROOKMERE_ORGANIZATION_ID };
 
 export const PUBLIC_DEMO_REGION_SLUGS = {
   rookmere: ROOKMERE_PUBLIC_REGION_ID,

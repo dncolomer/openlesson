@@ -10,6 +10,11 @@ import {
 import { SESSION_TOPIC_CARD_REM, formatLearnElapsedClock } from "@/lib/session-sidebar";
 
 import { useSurfaceAestheticImages } from "@/lib/use-surface-aesthetic-images";
+import {
+  ROOKMERE_COURSE_CARD,
+  ROOKMERE_CREST_PATH,
+  isRookmereSessionSidebarStyle,
+} from "@/lib/demo/rookmere-brand";
 import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import type { SessionSidebarStyle } from "@/lib/session-sidebar-style";
 
@@ -141,6 +146,52 @@ export function SessionTopicCard({
   const heading = title.trim() || "Topic";
   const timer = useContext(SessionTopicCardTimerContext);
   const height = `var(--session-topic-card-height, ${SESSION_TOPIC_CARD_REM}rem)`;
+  const rookmere = isRookmereSessionSidebarStyle(sidebarStyle);
+  if (rookmere) {
+    return (
+      <div
+        data-session-topic-card={id}
+        data-session-topic-card-static="true"
+        data-rookmere-topic-card=""
+        aria-label={heading}
+        className="relative w-full min-w-0 max-w-full shrink-0 overflow-hidden border-b"
+        style={{
+          height,
+          minHeight: height,
+          borderColor: sidebarStyle.tokens.border,
+          backgroundColor: "#f3efe6",
+        }}
+      >
+        <div className="relative z-10 flex h-full w-full flex-col px-2.5 pb-2 pt-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ROOKMERE_CREST_PATH}
+              alt=""
+              width={36}
+              height={40}
+              className="h-10 w-9 shrink-0 object-contain"
+            />
+            <div className="min-w-0 leading-tight">
+              <p className="font-[family-name:var(--font-arch-sans)] text-[9px] font-semibold uppercase tracking-[0.22em] text-[#7a6a55]">
+                University of
+              </p>
+              <p className="font-[family-name:var(--font-rookmere-serif)] text-[15px] font-bold tracking-wide text-[#1a2433]">
+                ROOKMERE
+              </p>
+            </div>
+          </div>
+          <p
+            data-rookmere-course-card=""
+            className="mt-2 border border-[#c4a574]/50 bg-[#f6f7f9] px-2 py-1.5 font-[family-name:var(--font-arch-sans)] text-[10px] leading-snug text-[#1a2433]"
+          >
+            {ROOKMERE_COURSE_CARD}
+          </p>
+          <span className="mt-auto">{timer}</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       data-session-topic-card={id}

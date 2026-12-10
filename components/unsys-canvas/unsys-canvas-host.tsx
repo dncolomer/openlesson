@@ -19,6 +19,7 @@ import {
   UnsysCanvasPowAdapter,
   unsysCanvasHistoryFromKeyboardEvent,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
+import { isRookmereSessionSidebarStyle } from "@/lib/demo/rookmere-brand";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
@@ -229,6 +230,7 @@ export function UnsysCanvasHost({
   }, [commands, learnOnlyCommands]);
 
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
+  const rookmereCanvas = isRookmereSessionSidebarStyle(sidebarStyle);
   const openedScene = useMemo(
     () =>
       openCanvasScene(
@@ -243,6 +245,7 @@ export function UnsysCanvasHost({
     <div
       ref={hostRef}
       data-unsys-canvas-host=""
+      {...(rookmereCanvas ? { "data-rookmere-canvas": "" } : {})}
       className="relative h-full min-h-0 w-full overflow-hidden"
     >
       <UnsysCanvas

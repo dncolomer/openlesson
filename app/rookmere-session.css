@@ -1,0 +1,76 @@
+/**
+ * University of Rookmere learner chrome. Scoped with data attributes so other
+ * orgs keep the default Uncertain Systems look.
+ */
+
+[data-rookmere-setup] {
+  background-color: #f3efe6 !important;
+  border-color: rgba(196, 165, 116, 0.55) !important;
+  color: #1a2433;
+}
+
+[data-rookmere-setup] [data-session-console-scan],
+[data-rookmere-setup] [data-session-console-mark],
+[data-rookmere-setup] [data-console-frame-label] {
+  display: none;
+}
+
+[data-rookmere-setup] [data-tap-briefing-config] h2 {
+  color: #1a2433;
+}
+
+[data-rookmere-setup] [data-tap-briefing-config] p {
+  color: #7a6a55;
+}
+
+[data-rookmere-setup] [data-ile-confirm-settings-footer] {
+  border-color: rgba(196, 165, 116, 0.45);
+  background-color: #f6f7f9;
+}
+
+[data-rookmere-setup] [data-ile-confirm-settings] {
+  background-color: #0f766e !important;
+  color: #f3efe6 !important;
+}
+
+[data-rookmere-setup] [data-ile-confirm-settings]:hover {
+  background-color: #1a2433 !important;
+  color: #f3efe6 !important;
+}
+
+[data-rookmere-setup] [data-tap-aesthetic-section] {
+  background-color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] {
+  --session-topic-card-height: 11.5rem;
+}
+
+[data-rookmere-canvas] [data-session-topic-card] {
+  background-color: #f3efe6;
+  border-color: rgba(196, 165, 116, 0.55);
+}
+
+[data-rookmere-canvas] [data-tap-clock-placement="card"] {
+  color: #1a2433;
+}
+
+[data-rookmere-canvas] [data-tap-clock-placement="card"] .text-white,
+[data-rookmere-canvas] [data-tap-clock-placement="card"] .text-white\/80,
+[data-rookmere-canvas] [data-learn-elapsed-timer] {
+  color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-tap-end-session] button,
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] button {
+  background-color: #1a2433 !important;
+  border-color: #1a2433 !important;
+  color: #f3efe6 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-tap-end-session] button:hover,
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] button:hover {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #f3efe6 !important;
+}

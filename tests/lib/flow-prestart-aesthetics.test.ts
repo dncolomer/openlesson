@@ -105,5 +105,6 @@ describe("learner aesthetics stay on the flow org", () => {
     const api = read("app/api/verification-flow/public/[token]/route.ts");
     expect(api).toContain("aestheticUrls");
     expect(api).toContain("loadOrgAesthetics");
+    expect(api).toContain("applyRookmereLearnerChrome");
   });
 });

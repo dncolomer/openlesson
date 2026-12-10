@@ -106,6 +106,9 @@ describe("session sidebar mode configuration", () => {
     expect(readFileSync(join(ROOT, "app/globals.css"), "utf8")).toContain(
       "./unsys-canvas-sidebar.css",
     );
+    expect(readFileSync(join(ROOT, "app/globals.css"), "utf8")).toContain(
+      "./rookmere-session.css",
+    );
   });
 
   it("keeps the topic card taller than the Data console", () => {

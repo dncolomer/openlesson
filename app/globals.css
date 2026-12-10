@@ -10,6 +10,7 @@
 @import "./unsys-canvas-sidebar.css";
 @import "./rookmere-session.css";
 @import "./lti-theme.css";
+@import "./demo-region-theme.css";
 
 body {
   background: var(--background);

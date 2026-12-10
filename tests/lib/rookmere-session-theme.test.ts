@@ -64,6 +64,9 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(rookmere.style.tokens.accent).toBe("#0f766e");
     expect(rookmere.style.tokens.text).toBe("#1a2433");
     expect(rookmere.style.canvas.background).toBe(ROOKMERE_CANVAS_BACKGROUND);
+    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).toBe("#e4e1db");
+    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).not.toBe("#fbfaf7");
+    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).not.toBe("#ffffff");
     expect(rookmere.style.canvas.stroke).toBe(ROOKMERE_CANVAS_STROKE);
     expect(rookmere.style.backgroundImage).toBe(ROOKMERE_SETUP_STILL_PATH);
     expect(rookmere.urls[0]).toBe(ROOKMERE_SETUP_STILL_PATH);
@@ -140,6 +143,8 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(read("app/globals.css")).toContain("./rookmere-session.css");
     expect(read("app/rookmere-session.css")).toContain("#1a2433");
     expect(read("app/rookmere-session.css")).toContain("#0f766e");
+    expect(read("app/rookmere-session.css")).toContain("--rookmere-board: #e4e1db");
+    expect(read("app/rookmere-session.css")).not.toContain("#fbfaf7");
     expect(read("app/rookmere-session.css")).toContain("background-image: none");
     expect(read("app/rookmere-session.css")).toContain("[data-unsys-canvas-command]:disabled");
     expect(read("app/rookmere-session.css")).toContain("[data-rookmere-loading]");
@@ -211,5 +216,20 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     });
     expect(adapted.strokeColor).toBe(invertSessionCanvasColor(ROOKMERE_CANVAS_STROKE));
     expect(adapted.backgroundColor).toBe(invertSessionCanvasColor("#f3efe6"));
+  });
+
+  it("keeps the prompt dock overlay transparent so the board grid shows around the bar", () => {
+    const css = read("app/rookmere-session.css");
+    const overlayAt = css.indexOf(
+      "[data-rookmere-canvas] [data-unsys-canvas-prompt],\n[data-rookmere-canvas] [data-unsys-canvas-prompt-frame]",
+    );
+    expect(overlayAt).toBeGreaterThan(-1);
+    const overlayBlock = css.slice(overlayAt, overlayAt + 420);
+    expect(overlayBlock).toContain("background-color: transparent !important");
+    const formAt = css.indexOf("[data-rookmere-canvas] [data-unsys-canvas-prompt-frame] form");
+    expect(formAt).toBeGreaterThan(overlayAt);
+    const formBlock = css.slice(formAt, formAt + 420);
+    expect(formBlock).toContain("background-color: #ffffff !important");
+    expect(css).toContain("[data-rookmere-canvas]");
   });
 });

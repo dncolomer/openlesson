@@ -45,7 +45,8 @@ export const ROOKMERE_PUBLIC_FLOW_DEMOS = [
   },
 ] as const;
 
-export const ROOKMERE_CANVAS_BACKGROUND = "#fbfaf7";
+/** Light-mode board: off-white grey, clearly not #fff / #fbfaf7. */
+export const ROOKMERE_CANVAS_BACKGROUND = "#e4e1db";
 export const ROOKMERE_CANVAS_STROKE = "#1a2433";
 
 const DARK_BOARD_STORED_STROKES = new Set([

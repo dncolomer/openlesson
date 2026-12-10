@@ -17,7 +17,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "University of Rookmere · Class overview — Uncertain Systems",
+  title: {
+    absolute: "University of Rookmere · Class overview — Uncertain Systems",
+  },
   robots: {
     index: false,
     follow: false,

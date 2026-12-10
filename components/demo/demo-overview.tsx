@@ -77,17 +77,17 @@ export function DemoOverview({
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto"
+      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
       data-demo-view="overview"
     >
       {/* Headline KPI strip */}
       <div className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="kr-card px-4 py-3.5">
+        <div className="kr-card px-4 py-2.5">
           <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Class cohort</p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[var(--kr-ink)]">
+          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--kr-ink)]">
             {summary.cohortCount}
           </p>
-          <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">
+          <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
             {summary.weekCount > 0
               ? `${summary.weekCount} course weeks · ${approaches.totalLearnerRuns} traced runs`
               : `${approaches.totalLearnerRuns} traced runs`}
@@ -97,7 +97,7 @@ export function DemoOverview({
         <button
           type="button"
           onClick={() => onNavigate("drift")}
-          className="kr-card px-4 py-3.5 text-left transition hover:border-[var(--kr-border-strong)]"
+          className="kr-card px-4 py-2.5 text-left transition hover:border-[var(--kr-border-strong)]"
         >
           <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Sustained drift</p>
           <div className="mt-1.5 flex items-baseline gap-2">
@@ -118,7 +118,7 @@ export function DemoOverview({
         <button
           type="button"
           onClick={() => onNavigate("approaches")}
-          className="kr-card px-4 py-3.5 text-left transition hover:border-[var(--kr-border-strong)]"
+          className="kr-card px-4 py-2.5 text-left transition hover:border-[var(--kr-border-strong)]"
         >
           <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Primary approach group</p>
           <p className="mt-1.5 truncate text-xl font-semibold text-[var(--kr-ink)]">
@@ -135,7 +135,7 @@ export function DemoOverview({
         <button
           type="button"
           onClick={() => onNavigate("ai_use")}
-          className="kr-card px-4 py-3.5 text-left transition hover:border-[var(--kr-border-strong)]"
+          className="kr-card px-4 py-2.5 text-left transition hover:border-[var(--kr-border-strong)]"
         >
           <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Close to AI-only runs</p>
           <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[var(--kr-ink)]">
@@ -153,9 +153,9 @@ export function DemoOverview({
       {/* Main 7:5 analytical grid */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left 7 cols: Class drift + Where the class diverges */}
-        <div className="flex min-h-0 flex-col gap-4 lg:col-span-7">
+        <div className="flex min-h-0 flex-col gap-3 lg:col-span-7">
           {driftView ? (
-            <div className="kr-card flex min-h-0 flex-1 flex-col justify-between p-4 sm:p-5">
+            <div className="kr-card flex min-h-0 flex-1 flex-col justify-between p-3.5 sm:p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-[var(--kr-ink)]">
@@ -175,10 +175,10 @@ export function DemoOverview({
                 </button>
               </div>
 
-              <div className="my-2 min-h-[200px] flex-1">
+              <div className="my-1.5 min-h-[160px] flex-1">
                 <svg
                   viewBox="0 0 700 265"
-                  className="h-full max-h-[280px] w-full"
+                  className="h-full max-h-[260px] w-full"
                   preserveAspectRatio="xMidYMid meet"
                   role="img"
                   aria-label="Class drift overview chart"
@@ -429,9 +429,9 @@ export function DemoOverview({
         </div>
 
         {/* Right 5 cols: Approaches + AI-use proximity */}
-        <div className="flex min-h-0 flex-col gap-4 lg:col-span-5">
+        <div className="flex min-h-0 flex-col gap-3 lg:col-span-5">
           {/* Groups of approaches */}
-          <div className="kr-card p-4 sm:p-5">
+          <div className="kr-card p-3.5 sm:p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--kr-ink)]">
@@ -451,7 +451,7 @@ export function DemoOverview({
               </button>
             </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-3 space-y-2">
               {approaches.rows.map((row) => {
                 const widthPct =
                   approaches.totalLearnerRuns > 0
@@ -479,7 +479,7 @@ export function DemoOverview({
           </div>
 
           {/* Closeness to AI-only runs */}
-          <div className="kr-card flex min-h-0 flex-1 flex-col justify-between p-4 sm:p-5">
+          <div className="kr-card flex min-h-0 flex-1 flex-col justify-between p-3.5 sm:p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--kr-ink)]">

@@ -42,8 +42,83 @@
   background-color: #1a2433 !important;
 }
 
+[data-rookmere-setup] [data-ile-session-settings] .border-neutral-800,
+[data-rookmere-setup] [data-ile-confirm-settings-footer].border-t {
+  border-color: rgba(196, 165, 116, 0.45) !important;
+}
+
+[data-rookmere-setup] [data-thought-variant="toggleOff"] {
+  background-color: #f6f7f9 !important;
+  border-color: rgba(196, 165, 116, 0.55) !important;
+  color: #1a2433 !important;
+}
+
+[data-rookmere-setup] [data-thought-variant="toggleOn"] {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #f3efe6 !important;
+}
+
 [data-rookmere-canvas] {
   --session-topic-card-height: 11.5rem;
+}
+
+/* Protocol still is the navy set-up panel; do not wash the light rail with it. */
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] {
+  background-image: none !important;
+  background-color: #f6f7f9 !important;
+  color: #1a2433;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-data-slot],
+[data-rookmere-canvas] [data-unsys-canvas-data-slot] p,
+[data-rookmere-canvas] [data-unsys-canvas-command],
+[data-rookmere-canvas] [data-unsys-canvas-guide-tab],
+[data-rookmere-canvas] [data-unsys-canvas-instructions],
+[data-rookmere-canvas] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button {
+  color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-unsys-canvas-data-slot] .border-white\/30,
+[data-rookmere-canvas] [data-unsys-canvas-data-frame],
+[data-rookmere-canvas] [data-unsys-canvas-rail-actions] {
+  border-color: rgba(196, 165, 116, 0.55) !important;
+}
+
+[data-rookmere-canvas] [data-session-data-card],
+[data-rookmere-canvas] [data-session-data-tabs],
+[data-rookmere-canvas] [data-session-data-standby],
+[data-rookmere-canvas] [data-session-data-video],
+[data-rookmere-canvas] [data-session-data-screen],
+[data-rookmere-canvas] [data-unsys-canvas-data-frame] {
+  background-color: #ffffff !important;
+  color: #1a2433 !important;
+  border-color: rgba(196, 165, 116, 0.55) !important;
+}
+
+[data-rookmere-canvas] [data-session-data-tab][aria-selected="true"] {
+  background-color: #0f766e !important;
+  color: #f3efe6 !important;
+}
+
+[data-rookmere-canvas] [data-session-data-tab]:not([aria-selected="true"]) {
+  background-color: #f6f7f9 !important;
+  color: #7a6a55 !important;
+}
+
+[data-rookmere-canvas] [data-session-data-enable],
+[data-rookmere-canvas] [data-session-data-stop] {
+  background-color: #ffffff !important;
+  border-color: #0f766e !important;
+  color: #1a2433 !important;
+}
+
+[data-rookmere-canvas] [data-session-data-standby] p,
+[data-rookmere-canvas] [data-session-data-card] .text-white,
+[data-rookmere-canvas] [data-session-data-card] .text-white\/70,
+[data-rookmere-canvas] [data-session-data-card] .text-white\/80,
+[data-rookmere-canvas] [data-session-data-card] .text-neutral-500 {
+  color: #7a6a55 !important;
 }
 
 [data-rookmere-canvas] [data-session-topic-card] {

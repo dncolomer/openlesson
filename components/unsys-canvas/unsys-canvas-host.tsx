@@ -59,8 +59,14 @@ function UnsysCanvasDataSlot({
       className="shrink-0 bg-transparent"
       style={sessionSidebarStyleCssVars(sidebarStyle ?? null)}
     >
-      <div className="flex items-center gap-2 border-b border-white/30 px-2 py-1">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+      <div
+        className="flex items-center gap-2 border-b px-2 py-1"
+        style={{ borderColor: "var(--session-sidebar-border, rgba(255,255,255,0.3))" }}
+      >
+        <p
+          className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em]"
+          style={{ color: "var(--session-sidebar-text, #e8eaee)" }}
+        >
           Data
         </p>
       </div>
@@ -69,8 +75,9 @@ function UnsysCanvasDataSlot({
         style={{
           height: `${SESSION_DATA_CARD_REM}rem`,
           minHeight: `${SESSION_DATA_CARD_REM}rem`,
+          borderColor: "var(--session-sidebar-border, rgba(255,255,255,0.25))",
         }}
-        className="relative w-full min-w-0 overflow-hidden border border-white/25 bg-[var(--unsys-canvas-sidebar-panel,#000)]"
+        className="relative w-full min-w-0 overflow-hidden border bg-[var(--unsys-canvas-sidebar-panel,#000)]"
       >
         {children}
       </div>

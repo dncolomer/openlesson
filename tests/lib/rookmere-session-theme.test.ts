@@ -131,5 +131,9 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(read("app/globals.css")).toContain("./rookmere-session.css");
     expect(read("app/rookmere-session.css")).toContain("#1a2433");
     expect(read("app/rookmere-session.css")).toContain("#0f766e");
+    expect(read("app/rookmere-session.css")).toContain("background-image: none");
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
+      "--session-sidebar-text",
+    );
   });
 });

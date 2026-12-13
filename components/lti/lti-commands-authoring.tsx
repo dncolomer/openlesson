@@ -8,7 +8,7 @@
 import { useMemo, useState } from "react";
 import { UnsysCanvas } from "unsys-canvas";
 import "unsys-canvas/styles.css";
-import { parseProblemCommandsConfig } from "@/lib/extended-commands";
+import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
 import { COMMAND_AUTHORING_DRAFT_PATH } from "@/lib/extended-commands/types";
 import { createHostCommandBridge } from "@/lib/unsys-canvas/extended-commands-from-canvas";
 

@@ -20,8 +20,8 @@ import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import {
   parseProblemCommandsConfig,
   serializeProblemCommandsConfig,
-  type ProblemCommandsConfig,
-} from "@/lib/extended-commands";
+} from "@/lib/extended-commands/parse";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import {
   parseFlowEnforcedChannels,
   serializeFlowEnforcedChannels,

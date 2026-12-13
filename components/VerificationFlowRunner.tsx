@@ -22,7 +22,8 @@ import {
 } from "@/lib/work-canvas/flow-canvas-capture";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
-import { parseProblemCommandsConfig, type ProblemCommandsConfig } from "@/lib/extended-commands";
+import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import type { LtiColorScheme } from "@/lib/lti/theme";

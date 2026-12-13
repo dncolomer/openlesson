@@ -164,6 +164,7 @@ export async function invokeExtendedCommand(input: {
   const limited = commandLimitsReached(existing.store.records, def.name, def.limits);
   let status = limited ?? ("ok" as const);
   let output: unknown = null;
+  let fieldErrors: Record<string, string> | undefined;
   let values: Record<string, unknown> = parsed.inputs;
 
   if (!limited) {
@@ -171,6 +172,7 @@ export async function invokeExtendedCommand(input: {
     if (!validated.ok) {
       status = "invalid_input";
       output = { issues: validated.issues };
+      fieldErrors = Object.fromEntries(validated.issues.map((issue) => [issue.field, issue.message]));
     } else {
       values = validated.values;
       const handled = await runCommandHandler({
@@ -213,6 +215,7 @@ export async function invokeExtendedCommand(input: {
       status,
       output,
       trace_seq: record.seq,
+      fieldErrors,
     },
   };
 }

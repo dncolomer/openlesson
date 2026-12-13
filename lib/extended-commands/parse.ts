@@ -64,22 +64,22 @@ function parseChoiceOptions(raw: unknown, path: string, issues: ParseIssue[]) {
     issues.push({ path, message: "Choice fields need at least one option" });
     return [];
   }
-  const options: { id: string; label: string }[] = [];
+  const options: { value: string; label: string }[] = [];
   const seen = new Set<string>();
   raw.forEach((item, index) => {
     const rec = asRecord(item);
-    const id = text(rec?.id);
-    const label = text(rec?.label) || id;
-    if (!id) {
-      issues.push({ path: `${path}[${index}].id`, message: "Option id is required" });
+    const value = text(rec?.value ?? rec?.id);
+    const label = text(rec?.label) || value;
+    if (!value) {
+      issues.push({ path: `${path}[${index}].value`, message: "Option value is required" });
       return;
     }
-    if (seen.has(id)) {
-      issues.push({ path: `${path}[${index}].id`, message: `Duplicate option id "${id}"` });
+    if (seen.has(value)) {
+      issues.push({ path: `${path}[${index}].value`, message: `Duplicate option value "${value}"` });
       return;
     }
-    seen.add(id);
-    options.push({ id, label });
+    seen.add(value);
+    options.push({ value, label });
   });
   return options;
 }
@@ -107,68 +107,72 @@ function parseFieldSpecInner(
     issues.push({ path: `${path}.type`, message: "Unknown field type" });
     return null;
   }
-  const id = text(rec.id);
+  const name = text(rec.name ?? rec.id);
   const label = text(rec.label);
-  if (!id) issues.push({ path: `${path}.id`, message: "Field id is required" });
+  if (!name) issues.push({ path: `${path}.name`, message: "Field name is required" });
   if (!label) issues.push({ path: `${path}.label`, message: "Field label is required" });
-  if (!id || !label) return null;
-  if (ancestors.has(id)) {
-    issues.push({ path: `${path}.id`, message: `Nested field id "${id}" repeats an ancestor` });
+  if (!name || !label) return null;
+  if (ancestors.has(name)) {
+    issues.push({ path: `${path}.name`, message: `Nested field name "${name}" repeats an ancestor` });
   }
 
+  const required = optionalBool(rec.required);
+  const min = optionalNumber(rec.min);
+  const max = optionalNumber(rec.max ?? rec.maxLength ?? rec.max_length);
+  const step = optionalNumber(rec.step);
+  const placeholder = optionalText(rec.placeholder);
+  const fieldDefault = rec.default;
+
   if (type === "number") {
-    const min = optionalNumber(rec.min);
-    const max = optionalNumber(rec.max);
     if (min != null && max != null && min > max) {
       issues.push({ path: `${path}.min`, message: "min cannot be greater than max" });
     }
-    const step = optionalNumber(rec.step);
     if (step != null && step <= 0) {
       issues.push({ path: `${path}.step`, message: "step must be positive" });
     }
     return {
       type: "number",
-      id,
+      name,
       label,
-      unit: optionalText(rec.unit),
       min,
       max,
       step,
-      required: optionalBool(rec.required),
-      placeholder: optionalText(rec.placeholder),
+      required,
+      placeholder,
+      default: fieldDefault,
     };
   }
 
   if (type === "text") {
-    const maxLength = optionalNumber(rec.maxLength ?? rec.max_length);
-    if (maxLength != null && maxLength < 1) {
-      issues.push({ path: `${path}.maxLength`, message: "maxLength must be at least 1" });
+    if (max != null && max < 1) {
+      issues.push({ path: `${path}.max`, message: "max must be at least 1" });
     }
     return {
       type: "text",
-      id,
+      name,
       label,
-      maxLength: maxLength != null ? Math.floor(maxLength) : undefined,
-      multiline: optionalBool(rec.multiline),
-      required: optionalBool(rec.required),
-      placeholder: optionalText(rec.placeholder),
+      min,
+      max: max != null ? Math.floor(max) : undefined,
+      required,
+      placeholder,
+      default: fieldDefault,
     };
   }
 
   if (type === "choice") {
     return {
       type: "choice",
-      id,
+      name,
       label,
       options: parseChoiceOptions(rec.options, `${path}.options`, issues),
-      multiple: optionalBool(rec.multiple),
-      required: optionalBool(rec.required),
+      required,
+      default: fieldDefault,
     };
   }
 
   if (type === "rows") {
     const nested = new Set(ancestors);
-    nested.add(id);
+    nested.add(name);
     const columnsRaw = Array.isArray(rec.columns) ? rec.columns : [];
     if (!columnsRaw.length) {
       issues.push({ path: `${path}.columns`, message: "Row fields need at least one column" });
@@ -176,29 +180,27 @@ function parseFieldSpecInner(
     const columns = columnsRaw
       .map((col, index) => parseFieldSpecInner(col, `${path}.columns[${index}]`, issues, nested))
       .filter((col): col is FieldSpec => Boolean(col));
-    const maxRows = optionalNumber(rec.maxRows ?? rec.max_rows);
-    if (maxRows != null && maxRows < 1) {
-      issues.push({ path: `${path}.maxRows`, message: "maxRows must be at least 1" });
-    }
     return {
       type: "rows",
-      id,
+      name,
       label,
       columns,
-      maxRows: maxRows != null ? Math.floor(maxRows) : undefined,
-      required: optionalBool(rec.required),
+      required,
+      default: fieldDefault,
     };
   }
 
   return {
     type: "toggle",
-    id,
+    name,
     label,
-    default: optionalBool(rec.default),
+    required,
+    default: fieldDefault,
   };
 }
 
 function parseHandler(raw: unknown, path: string, issues: ParseIssue[]): CommandHandler {
+  if (raw == null) return { kind: "record" };
   const rec = asRecord(raw);
   const kind = text(rec?.kind);
   if (!COMMAND_HANDLERS.includes(kind as CommandHandler["kind"])) {
@@ -281,14 +283,14 @@ function parseCommandDefInner(raw: unknown, path: string, issues: ParseIssue[]):
     inputsRaw.forEach((item, index) => {
       const field = parseFieldSpecInner(item, `${path}.inputs[${index}]`, issues, new Set());
       if (!field) return;
-      if (ids.has(field.id)) {
+      if (ids.has(field.name)) {
         issues.push({
-          path: `${path}.inputs[${index}].id`,
-          message: `Duplicate field id "${field.id}"`,
+          path: `${path}.inputs[${index}].name`,
+          message: `Duplicate field name "${field.name}"`,
         });
         return;
       }
-      ids.add(field.id);
+      ids.add(field.name);
       inputs.push(field);
     });
   }
@@ -449,10 +451,10 @@ export function parseCommandInvokeRequest(raw: unknown): CommandInvokeRequest | 
   if (!rec) return null;
   const command = text(rec.command);
   const invocation_id = text(rec.invocation_id ?? rec.invocationId);
-  const board_id = text(rec.board_id ?? rec.boardId);
+  const board_id = text(rec.board_id ?? rec.boardId) || "board";
   const actorRec = asRecord(rec.actor);
   const actorId = text(actorRec?.id ?? rec.actor_id ?? rec.actorId);
-  if (!command || !invocation_id || !board_id || !actorId) return null;
+  if (!command || !invocation_id || !actorId) return null;
   const inputs = asRecord(rec.inputs) ?? {};
   return {
     command,
@@ -473,9 +475,9 @@ export function validateCommandInputs(
   const issues: InputIssue[] = [];
   const values: Record<string, unknown> = {};
   for (const field of fields) {
-    const result = validateFieldValue(field, inputs[field.id]);
-    if (!result.ok) issues.push({ field: field.id, message: result.message });
-    else values[field.id] = result.value;
+    const result = validateFieldValue(field, inputs[field.name]);
+    if (!result.ok) issues.push({ field: field.name, message: result.message });
+    else values[field.name] = result.value;
   }
   if (issues.length) return { ok: false, issues };
   return { ok: true, values };
@@ -499,53 +501,40 @@ function validateFieldValue(
     if ("required" in field && field.required) {
       return { ok: false, message: `${field.label} is required` };
     }
-    return { ok: true, value: field.type === "number" ? null : field.type === "choice" && field.multiple ? [] : "" };
+    return { ok: true, value: field.type === "number" ? null : "" };
   }
   if (field.type === "number") {
     const n = typeof raw === "number" ? raw : Number(raw);
     if (!Number.isFinite(n)) return { ok: false, message: `${field.label} must be a number` };
     if (field.min != null && n < field.min) {
-      return { ok: false, message: `${field.label} must be at least ${field.min}${field.unit ? ` ${field.unit}` : ""}` };
+      return { ok: false, message: `${field.label} must be at least ${field.min}` };
     }
     if (field.max != null && n > field.max) {
-      return { ok: false, message: `${field.label} must be at most ${field.max}${field.unit ? ` ${field.unit}` : ""}` };
+      return { ok: false, message: `${field.label} must be at most ${field.max}` };
     }
     return { ok: true, value: n };
   }
   if (field.type === "text") {
     if (typeof raw !== "string") return { ok: false, message: `${field.label} must be text` };
-    if (field.maxLength != null && raw.length > field.maxLength) {
+    if (field.max != null && raw.length > field.max) {
       return { ok: false, message: `${field.label} is too long` };
     }
     return { ok: true, value: raw };
   }
   if (field.type === "choice") {
-    const allowed = new Set(field.options.map((option) => option.id));
-    if (field.multiple) {
-      const list = Array.isArray(raw) ? raw.map((item) => String(item)) : [String(raw)];
-      if (field.required && list.length === 0) {
-        return { ok: false, message: `${field.label} is required` };
-      }
-      if (list.some((id) => !allowed.has(id))) {
-        return { ok: false, message: `${field.label} has an unknown option` };
-      }
-      return { ok: true, value: list };
-    }
+    const allowed = new Set((field.options ?? []).map((option) => option.value));
     const id = String(raw);
     if (!allowed.has(id)) return { ok: false, message: `${field.label} has an unknown option` };
     return { ok: true, value: id };
   }
   if (!Array.isArray(raw)) return { ok: false, message: `${field.label} must be a list of rows` };
-  if (field.maxRows != null && raw.length > field.maxRows) {
-    return { ok: false, message: `${field.label} has too many rows` };
-  }
   if (field.required && raw.length === 0) {
     return { ok: false, message: `${field.label} needs at least one row` };
   }
   const rows: Record<string, unknown>[] = [];
   for (let i = 0; i < raw.length; i += 1) {
     const row = asRecord(raw[i]) ?? {};
-    const validated = validateCommandInputs(field.columns, row);
+    const validated = validateCommandInputs(field.columns ?? [], row);
     if (!validated.ok) {
       return { ok: false, message: `${field.label} row ${i + 1}: ${validated.issues[0]?.message}` };
     }
@@ -600,9 +589,8 @@ export function labeledCommandInputs(
   inputs: Record<string, unknown>,
 ): { id: string; label: string; unit?: string; value: unknown }[] {
   return command.inputs.map((field) => ({
-    id: field.id,
+    id: field.name,
     label: field.label,
-    unit: field.type === "number" ? field.unit : undefined,
-    value: inputs[field.id],
+    value: inputs[field.name],
   }));
 }

@@ -42,7 +42,7 @@ function receiptOutput(ctx: HandlerContext, extra?: Record<string, unknown>) {
 }
 
 export async function runCommandHandler(ctx: HandlerContext): Promise<HandlerResult> {
-  const handler = ctx.command.handler;
+  const handler = ctx.command.handler ?? { kind: "record" as const };
   if (handler.kind === "record") {
     return { status: "ok", output: receiptOutput(ctx) };
   }

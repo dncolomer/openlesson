@@ -2,19 +2,22 @@
 
 /**
  * Host authoring helper: drafts canvas-schema command JSON and previews with
- * the unsys-canvas stand-in renderer (WILL COME FROM unsys-canvas).
+ * UnsysCanvas (`commandsConfig` + `commandBridge`).
  */
 
 import { useMemo, useState } from "react";
+import { UnsysCanvas } from "unsys-canvas";
+import "unsys-canvas/styles.css";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands";
 import { COMMAND_AUTHORING_DRAFT_PATH } from "@/lib/extended-commands/types";
 import { createHostCommandBridge } from "@/lib/unsys-canvas/extended-commands-from-canvas";
-import { CanvasExtendedCommandsPanel } from "@/lib/unsys-canvas/extended-commands-ui";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
 const FIELD = "lti-field mt-2 w-full rounded-none px-4 py-2.5 text-sm";
 const BTN =
   "lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium";
+
+const EMPTY_SCENE = { elements: [], appState: {}, files: {} };
 
 export function LtiCommandsAuthoring({
   getTitle,
@@ -34,7 +37,7 @@ export function LtiCommandsAuthoring({
       return null;
     }
   }, [json]);
-  const bridge = useMemo(
+  const commandBridge = useMemo(
     () => createHostCommandBridge({ preview: true, commandsConfig: config }),
     [config],
   );
@@ -82,13 +85,17 @@ export function LtiCommandsAuthoring({
       </button>
       {message ? <p className="text-sm text-[var(--lti-muted)]">{message}</p> : null}
       {config?.commands.length ? (
-        <div className="border border-[var(--lti-subtle)]/40" data-lti-commands-preview="">
-          <p className={`${LABEL} px-3 pt-3`}>Live preview (canvas renderer)</p>
-          <CanvasExtendedCommandsPanel
-            config={config}
-            commandBridge={bridge}
+        <div className="h-[28rem] border border-[var(--lti-subtle)]/40" data-lti-commands-preview="">
+          <p className={`${LABEL} px-3 pt-3`}>Live preview (Unsys Canvas)</p>
+          <UnsysCanvas
             boardId="authoring-preview"
+            initialScene={EMPTY_SCENE}
+            onSceneChange={() => {}}
+            onAsk={async () => ({ text: "" })}
+            commandsConfig={config}
+            commandBridge={commandBridge}
             actor={{ id: "author", label: "Author" }}
+            viewModeEnabled
           />
         </div>
       ) : null}

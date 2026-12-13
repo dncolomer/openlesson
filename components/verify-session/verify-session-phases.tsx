@@ -100,7 +100,7 @@ import {
   type IleWorkCanvasSkeleton,
 } from "@/lib/work-canvas/work-canvas";
 import type { MutableRefObject } from "react";
-import type { ProblemCommandsConfig } from "@/lib/unsys-canvas/extended-commands-schema";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 

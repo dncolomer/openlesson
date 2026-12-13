@@ -219,17 +219,21 @@ describe("Extended Commands host (canvas schema, OpenLesson persist/invoke)", ()
     expect(JSON.stringify(generic)).not.toMatch(/lorem/i);
   });
 
-  it("keeps command UI in the canvas adapter, not a host sidebar", () => {
+  it("keeps command UI in unsys-canvas, not a host sidebar", () => {
     expect(existsSync(join(ROOT, "components/extended-commands"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/extended-commands-ui.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/extended-commands-schema.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/unsys-canvas/unsys-canvas-presence.ts"))).toBe(false);
     const host = readFileSync(join(ROOT, "components/unsys-canvas/unsys-canvas-host.tsx"), "utf8");
     expect(host).toContain("commandsConfig");
-    expect(host).toContain("lib/unsys-canvas/extended-commands-ui");
-    const ui = readFileSync(join(ROOT, "lib/unsys-canvas/extended-commands-ui.tsx"), "utf8");
-    expect(ui).toContain("WILL COME FROM unsys-canvas");
-    const schema = readFileSync(join(ROOT, "lib/unsys-canvas/extended-commands-schema.ts"), "utf8");
-    expect(schema).toContain("THIS BELONGS IN `unsys-canvas`");
-    expect(readFileSync(join(ROOT, "lib/unsys-canvas/unsys-canvas-presence.ts"), "utf8")).toContain(
-      "does not draw cursors",
-    );
+    expect(host).toContain("commandBridge");
+    expect(host).toContain("hostCanvasPresence");
+    expect(host).toContain("commands={mergedCommands}");
+    const types = readFileSync(join(ROOT, "lib/extended-commands/types.ts"), "utf8");
+    expect(types).toContain('from "unsys-canvas"');
+    expect(types).toContain('from "unsys-canvas/core"');
+    expect(types).toContain("FieldSpec");
+    expect(types).toContain("CommandDef");
+    expect(types).toContain("ProblemCommandsConfig");
   });
 });

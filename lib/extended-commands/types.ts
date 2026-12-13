@@ -1,30 +1,77 @@
 /**
- * Host invoke/trace types. Canvas schema (FieldSpec, CommandDef) lives in
- * `lib/unsys-canvas/extended-commands-schema.ts` until unsys-canvas exports it.
+ * Canvas schema types come from unsys-canvas / unsys-canvas/core.
+ * Host-only: handlers, traces, invoke dispatcher.
  */
 
-export type {
-  ChoiceOption,
-  CommandDef,
-  CommandFieldType,
-  CommandHandler,
-  CommandHandlerKind,
-  CommandLimits,
-  CommandOutputRenderer,
-  CommandOutputSpec,
-  CommandVisibleTo,
+import type {
+  CommandDef as CanvasCommandDef,
   FieldSpec,
-  ProblemCommandsConfig,
-} from "@/lib/unsys-canvas/extended-commands-schema";
+  ProblemCommandsConfig as CanvasProblemCommandsConfig,
+} from "unsys-canvas";
+import type {
+  CommandDef as CoreCommandDef,
+  ProblemCommandsConfig as CoreProblemCommandsConfig,
+} from "unsys-canvas/core";
 
-export {
-  COMMAND_FIELD_TYPES,
-  COMMAND_HANDLERS,
-  COMMAND_NAME_PATTERN,
-  COMMAND_OUTPUT_RENDERERS,
-  COMMAND_PRIVACY_SENTENCE,
-  COMMAND_VISIBLE_TO,
-} from "@/lib/unsys-canvas/extended-commands-schema";
+export type { FieldSpec };
+export type {
+  FieldType,
+  UnsysCanvasBoardEditPolicy,
+  UnsysCanvasCommandBridge,
+  UnsysCanvasCommandBridgeRequest,
+  UnsysCanvasCommandBridgeResult,
+  UnsysCanvasHandle,
+  UnsysCanvasSpawnRegion,
+} from "unsys-canvas/core";
+
+export const COMMAND_FIELD_TYPES = ["number", "text", "choice", "rows", "toggle"] as const;
+export type CommandFieldType = (typeof COMMAND_FIELD_TYPES)[number];
+
+export const COMMAND_HANDLERS = ["record", "http", "builtin"] as const;
+export type CommandHandlerKind = (typeof COMMAND_HANDLERS)[number];
+
+export const COMMAND_OUTPUT_RENDERERS = [
+  "auto",
+  "text",
+  "key_values",
+  "table",
+  "readout_bars",
+] as const;
+export type CommandOutputRenderer = (typeof COMMAND_OUTPUT_RENDERERS)[number];
+
+export const COMMAND_VISIBLE_TO = ["learner", "team"] as const;
+export type CommandVisibleTo = (typeof COMMAND_VISIBLE_TO)[number];
+
+export const COMMAND_NAME_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
+
+export type ChoiceOption = { value: string; label: string };
+
+export type CommandHandler =
+  | { kind: "record" }
+  | { kind: "http"; url: string; auth?: "session" }
+  | { kind: "builtin"; id: string };
+
+export type CommandOutputSpec = {
+  renderer?: CommandOutputRenderer;
+  keepHistory?: boolean;
+};
+
+export type CommandLimits = {
+  maxInvocations?: number;
+  cooldownS?: number;
+};
+
+/** Canvas CommandDef plus host handler / visibility. */
+export type CommandDef = CanvasCommandDef &
+  CoreCommandDef & {
+    handler?: CommandHandler;
+    visibleTo?: CommandVisibleTo[];
+  };
+
+export type ProblemCommandsConfig = Omit<CanvasProblemCommandsConfig & CoreProblemCommandsConfig, "commands"> & {
+  version?: number;
+  commands: CommandDef[];
+};
 
 export type CommandActor = { id: string; label?: string };
 
@@ -50,6 +97,7 @@ export interface CommandInvokeResponse {
   status: CommandInvokeStatus;
   output: unknown;
   trace_seq: number;
+  fieldErrors?: Record<string, string>;
 }
 
 export const COMMAND_TRACE_KIND = "command_invocation" as const;

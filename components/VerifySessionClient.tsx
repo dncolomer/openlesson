@@ -13,7 +13,7 @@ import {
   type SessionPolicySnapshot,
 } from "@/components/session-view/session-policy-context";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
-import type { ProblemCommandsConfig } from "@/lib/unsys-canvas/extended-commands-schema";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import {
   THOUGHT_CONTEXT_AUTO_STASH_MAX_CHARS,
   shouldAutoStashOnContextFull,

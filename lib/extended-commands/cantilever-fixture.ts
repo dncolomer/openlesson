@@ -2,6 +2,7 @@ import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 
 /**
  * University cantilever example — fixture/test only, not a built-in handler set.
+ * Field names follow unsys-canvas FieldSpec (`name`, option `value`).
  */
 export const CANTILEVER_COMMANDS_FIXTURE: ProblemCommandsConfig = {
   version: 1,
@@ -22,9 +23,8 @@ export const CANTILEVER_COMMANDS_FIXTURE: ProblemCommandsConfig = {
       inputs: [
         {
           type: "number",
-          id: "length_m",
+          name: "length_m",
           label: "Length",
-          unit: "m",
           min: 0.1,
           max: 20,
           step: 0.01,
@@ -32,20 +32,19 @@ export const CANTILEVER_COMMANDS_FIXTURE: ProblemCommandsConfig = {
         },
         {
           type: "number",
-          id: "point_load_n",
+          name: "point_load_n",
           label: "Point load",
-          unit: "N",
           min: 0,
           required: true,
         },
         {
           type: "choice",
-          id: "section",
+          name: "section",
           label: "Section",
           required: true,
           options: [
-            { id: "rect_20x40", label: "20 × 40 mm rectangle" },
-            { id: "ibeam_80", label: "80 mm I-beam" },
+            { value: "rect_20x40", label: "20 × 40 mm rectangle" },
+            { value: "ibeam_80", label: "80 mm I-beam" },
           ],
         },
       ],
@@ -60,10 +59,9 @@ export const CANTILEVER_COMMANDS_FIXTURE: ProblemCommandsConfig = {
       inputs: [
         {
           type: "text",
-          id: "assumption",
+          name: "assumption",
           label: "Assumption",
-          multiline: true,
-          maxLength: 800,
+          max: 800,
           required: true,
           placeholder: "Linear elasticity, small deflection, load at the free end…",
         },

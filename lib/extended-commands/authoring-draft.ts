@@ -10,7 +10,7 @@ const SYSTEM = `You draft Extended Commands JSON for Unsys Canvas (not an OpenLe
 Return only JSON matching:
 { "version": 1, "sidePanel": { "tabs": [{ "id": string, "label": string }] }, "commands": [CommandDef] }
 CommandDef: name (snake_case), label, optional description, optional tab, inputs (FieldSpec[]), handler ({"kind":"record"} unless a real http url is given), optional output.renderer (auto|text|key_values|table|readout_bars), optional limits.
-FieldSpec types: number, text, choice, rows, toggle. Commands are recorded for the professor and never graded. Do not invent scoring, correctness, or canvas writes.`;
+FieldSpec: name, label, type (number|text|choice|rows|toggle); choice options use {value,label}. Commands are recorded for the professor and never graded. Do not invent scoring, correctness, or canvas writes.`;
 
 export function heuristicCommandDraft(input: {
   title?: string;
@@ -33,10 +33,9 @@ export function heuristicCommandDraft(input: {
         inputs: [
           {
             type: "text",
-            id: "note",
+            name: "note",
             label: "Note",
-            multiline: true,
-            maxLength: 800,
+            max: 800,
             required: true,
             placeholder: "What did you try, and what would you like reviewed?",
           },

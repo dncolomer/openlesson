@@ -127,7 +127,7 @@ describe("product flow owner_user_id", () => {
             name: "record_notes",
             label: "Record notes",
             handler: { kind: "record" },
-            inputs: [{ type: "text", id: "note", label: "Note", required: true }],
+            inputs: [{ type: "text", name: "note", label: "Note", required: true }],
           },
         ],
       },

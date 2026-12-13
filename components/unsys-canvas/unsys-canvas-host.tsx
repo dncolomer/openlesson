@@ -8,16 +8,17 @@ import type {
   UnsysCanvasHostCommand,
   UnsysCanvasScene,
 } from "unsys-canvas";
+import type {
+  UnsysCanvasBoardEditPolicy,
+  UnsysCanvasCommandBridge,
+  UnsysCanvasHandle,
+  UnsysCanvasSpawnRegion,
+} from "unsys-canvas/core";
 import {
   createHostCommandBridge,
-  packageExportsExtendedCommands,
-  type CanvasCommandBridge,
-  type CanvasPresencePassThrough,
-  type UnsysCanvasExtendedHostProps,
+  hostCanvasPresence,
 } from "@/lib/unsys-canvas/extended-commands-from-canvas";
-import type { ProblemCommandsConfig } from "@/lib/unsys-canvas/extended-commands-schema";
-import { CanvasExtendedCommandsPanel } from "@/lib/unsys-canvas/extended-commands-ui";
-import { createCanvasPresencePassThrough } from "@/lib/unsys-canvas/unsys-canvas-presence";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import "unsys-canvas/styles.css";
 import { SessionPowLogOverlay } from "@/components/session-view/session-pow-log-overlay";
 import {
@@ -125,10 +126,12 @@ export function UnsysCanvasHost({
   commandsConfig = null,
   commandBridge = null,
   commandActor = null,
-  presence = null,
   commandSessionId = null,
   commandPrivateToken = null,
   commandPreview = false,
+  spawnRegion = null,
+  teamId = null,
+  boardEditPolicy = null,
 }: {
   boardId: string;
   initialScene?: IleWorkCanvasScene | null;
@@ -167,16 +170,19 @@ export function UnsysCanvasHost({
   inertCommands?: boolean;
   className?: string;
   commandsConfig?: ProblemCommandsConfig | null;
-  commandBridge?: CanvasCommandBridge | null;
+  commandBridge?: UnsysCanvasCommandBridge | null;
   commandActor?: { id: string; label?: string } | null;
-  presence?: CanvasPresencePassThrough | null;
   commandSessionId?: string | null;
   commandPrivateToken?: string | null;
   commandPreview?: boolean;
+  spawnRegion?: UnsysCanvasSpawnRegion | null;
+  teamId?: string | null;
+  boardEditPolicy?: UnsysCanvasBoardEditPolicy | null;
 }) {
   const publishSessionProof = usePublishSessionProof();
   const branchSlot = useSessionBranchSlot();
   const adapterRef = useRef(new UnsysCanvasPowAdapter());
+  const canvasRef = useRef<UnsysCanvasHandle | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<IleWorkCanvasScene>(initialScene ?? { elements: [], appState: {}, files: {} });
   const onCanvasPowActionsRef = useRef(onCanvasPowActions);
@@ -289,17 +295,17 @@ export function UnsysCanvasHost({
       preview: commandPreview,
     });
   }, [commandBridge, commandsConfig, commandSessionId, commandPrivateToken, commandPreview]);
-  const resolvedPresence = presence ?? createCanvasPresencePassThrough();
-  const packageOwnsExtended = packageExportsExtendedCommands();
-  const extendedSlot =
-    !packageOwnsExtended && commandsConfig?.commands.length ? (
-      <CanvasExtendedCommandsPanel
-        config={commandsConfig}
-        commandBridge={resolvedBridge}
-        boardId={boardId}
-        actor={commandActor ?? { id: "learner" }}
-      />
-    ) : null;
+  useEffect(() => {
+    const presence = hostCanvasPresence(canvasRef.current);
+    if (!presence.upsert || !commandActor?.id) return;
+    presence.upsert({
+      actorId: commandActor.id,
+      label: commandActor.label || commandActor.id,
+      kind: "learner",
+      x: 0,
+      y: 0,
+    });
+  }, [commandActor]);
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
   const openedScene = useMemo(() => {
     const opened = openCanvasScene(
@@ -333,19 +339,20 @@ export function UnsysCanvasHost({
         onEvent={handleEvents}
         onAsk={handleAsk}
         style={packageStyle}
-        {...({
-          commandsConfig: commandsConfig ?? undefined,
-          commandBridge: resolvedBridge ?? undefined,
-          presence: resolvedPresence,
-        } as Partial<UnsysCanvasExtendedHostProps>)}
+        commandsConfig={commandsConfig}
+        commandBridge={resolvedBridge}
+        actor={commandActor ?? { id: "learner" }}
+        canvasRef={canvasRef}
+        spawnRegion={spawnRegion}
+        teamId={teamId}
+        boardEditPolicy={boardEditPolicy}
         slots={{
           ...slots,
           footer: slots?.footer ? (
             <UnsysCanvasDataSlot sidebarStyle={sidebarStyle}>{slots.footer}</UnsysCanvasDataSlot>
           ) : slots?.footer,
           commands:
-            slots?.commands ??
-            (extendedSlot ? extendedSlot : inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
+            slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
         commands={mergedCommands}
         applyElements={rookmereApplyElements}

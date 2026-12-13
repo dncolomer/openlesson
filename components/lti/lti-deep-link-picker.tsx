@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 
 type CatalogProtocol = {
   type: "protocol";
@@ -40,6 +41,7 @@ export function LtiDeepLinkPicker() {
   const [error, setError] = useState("");
   const [protocols, setProtocols] = useState<CatalogProtocol[]>([]);
   const [regions, setRegions] = useState<CatalogRegion[]>([]);
+  const createFormRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     void fetch("/api/lti/catalog")
@@ -67,7 +69,13 @@ export function LtiDeepLinkPicker() {
         </div>
         {error ? <p className="text-sm text-[var(--lti-danger)]">{error}</p> : null}
 
-        <form method="post" action="/api/lti/deep-link" className={CARD} data-lti-deep-link-create-problem="">
+        <form
+          ref={createFormRef}
+          method="post"
+          action="/api/lti/deep-link"
+          className={CARD}
+          data-lti-deep-link-create-problem=""
+        >
           <input type="hidden" name="type" value="create_protocol" />
           <p className={LABEL}>New problem</p>
           <h2 className="mt-2 text-lg">Create and publish</h2>
@@ -104,6 +112,16 @@ export function LtiDeepLinkPicker() {
               placeholder="Work on the canvas. Write the steps you take."
             />
           </label>
+          <LtiCommandsAuthoring
+            getTitle={() => {
+              const field = createFormRef.current?.elements.namedItem("name");
+              return field && "value" in field ? String(field.value) : "";
+            }}
+            getProblem={() => {
+              const field = createFormRef.current?.elements.namedItem("problem");
+              return field && "value" in field ? String(field.value) : "";
+            }}
+          />
           <button type="submit" className={`${BTN} mt-4`}>
             Publish
           </button>

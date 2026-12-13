@@ -13,6 +13,7 @@ import {
   type SessionPolicySnapshot,
 } from "@/components/session-view/session-policy-context";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
+import type { ProblemCommandsConfig } from "@/lib/unsys-canvas/extended-commands-schema";
 import {
   THOUGHT_CONTEXT_AUTO_STASH_MAX_CHARS,
   shouldAutoStashOnContextFull,
@@ -125,6 +126,7 @@ interface TapScoreClientProps {
   exactProblemOnCanvas?: boolean;
   openingCanvasScene?: IleWorkCanvasScene | null;
   canvasProblem?: string | null;
+  commandsConfig?: ProblemCommandsConfig | null;
   flowName?: string | null;
   enforcedChannels?: FlowEnforcedChannels | null;
   canvasCapture?: FlowCanvasCapture | null;
@@ -159,6 +161,7 @@ export function TapScoreClient({
   exactProblemOnCanvas = false,
   openingCanvasScene = null,
   canvasProblem = null,
+  commandsConfig = null,
   flowName = null,
   enforcedChannels: enforcedChannelsProp = null,
   canvasCapture: canvasCaptureProp = null,
@@ -952,6 +955,7 @@ export function TapScoreClient({
       exactProblemOnCanvas={exactProblemOnCanvas}
       openingCanvasScene={openingCanvasScene}
       canvasProblem={canvasProblem}
+      commandsConfig={commandsConfig}
       audioEnforced={enforcedChannels.audio}
       enforcedChannels={enforcedChannels}
       canvasCapture={canvasCapture}

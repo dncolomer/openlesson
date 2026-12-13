@@ -930,6 +930,7 @@ CREATE TABLE public.verify_flows (
     artifacts jsonb DEFAULT '[]'::jsonb NOT NULL,
     exact_problem_on_canvas boolean DEFAULT false NOT NULL,
     answers_model_seed jsonb,
+    commands jsonb,
     enforced_channels jsonb,
     opening_canvas_scene jsonb,
     generate_problem_on_open boolean DEFAULT false NOT NULL,
@@ -973,6 +974,8 @@ COMMENT ON COLUMN public.verify_flows.exact_problem_on_canvas IS 'When true, the
 --
 
 COMMENT ON COLUMN public.verify_flows.answers_model_seed IS 'Author unsys hidden-state seed used for this Verification flow. Null generates on the fly.';
+
+COMMENT ON COLUMN public.verify_flows.commands IS 'Optional Extended Commands for the learner side panel. JSON { commands, sidePanel }. Null or empty means the protocol behaves as today. Invocations are recorded, never graded.';
 
 
 --

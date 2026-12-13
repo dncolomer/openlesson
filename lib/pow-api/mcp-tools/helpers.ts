@@ -11,7 +11,7 @@ export const MCP_PROOF_OF_WORK_SERVER_INSTRUCTIONS = `Uncertain Systems public a
 Every tool requires organization_id (the org to target; users belong to multiple orgs). REST: query organization_id, JSON body, or header X-Organization-Id.
 
 Create, list, update, and delete knowledge verification protocols. REST: /api/v3/protocols.
-Author sources on create_protocol / update_protocol (choose one): challenge (The Protocol Challenge; optional exact_problem_on_canvas), artifacts/files (challenge generated when a learner opens; generate_problem_on_open), or opening_canvas_scene. Also answers_model_seed / uncertainty_model (custom tree with weights, or generate_unsys), enforced_channels, canvas_capture.
+Author sources on create_protocol / update_protocol (choose one): challenge (The Protocol Challenge; optional exact_problem_on_canvas), artifacts/files (challenge generated when a learner opens; generate_problem_on_open), or opening_canvas_scene. Also answers_model_seed / uncertainty_model (custom tree with weights, or generate_unsys), optional commands / side_panel (Extended Commands; recorded, never graded), enforced_channels, canvas_capture.
 Do not send kind. Create and list reject solve, calibration, calibrate, learn, mapping, and map.
 Upload context files with upload_protocol_file. Generate the Unsys model with generate_protocol_unsys_seed.
 Mint a public launch URL with get_protocol_url. Pass identity (or id) to prepopulate the participant ID so the protocol does not ask for it.

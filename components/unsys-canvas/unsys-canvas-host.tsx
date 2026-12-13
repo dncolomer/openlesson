@@ -8,6 +8,16 @@ import type {
   UnsysCanvasHostCommand,
   UnsysCanvasScene,
 } from "unsys-canvas";
+import {
+  createHostCommandBridge,
+  packageExportsExtendedCommands,
+  type CanvasCommandBridge,
+  type CanvasPresencePassThrough,
+  type UnsysCanvasExtendedHostProps,
+} from "@/lib/unsys-canvas/extended-commands-from-canvas";
+import type { ProblemCommandsConfig } from "@/lib/unsys-canvas/extended-commands-schema";
+import { CanvasExtendedCommandsPanel } from "@/lib/unsys-canvas/extended-commands-ui";
+import { createCanvasPresencePassThrough } from "@/lib/unsys-canvas/unsys-canvas-presence";
 import "unsys-canvas/styles.css";
 import { SessionPowLogOverlay } from "@/components/session-view/session-pow-log-overlay";
 import {
@@ -112,6 +122,13 @@ export function UnsysCanvasHost({
   liveCanvasChrome = false,
   inertCommands = false,
   className,
+  commandsConfig = null,
+  commandBridge = null,
+  commandActor = null,
+  presence = null,
+  commandSessionId = null,
+  commandPrivateToken = null,
+  commandPreview = false,
 }: {
   boardId: string;
   initialScene?: IleWorkCanvasScene | null;
@@ -149,6 +166,13 @@ export function UnsysCanvasHost({
   liveCanvasChrome?: boolean;
   inertCommands?: boolean;
   className?: string;
+  commandsConfig?: ProblemCommandsConfig | null;
+  commandBridge?: CanvasCommandBridge | null;
+  commandActor?: { id: string; label?: string } | null;
+  presence?: CanvasPresencePassThrough | null;
+  commandSessionId?: string | null;
+  commandPrivateToken?: string | null;
+  commandPreview?: boolean;
 }) {
   const publishSessionProof = usePublishSessionProof();
   const branchSlot = useSessionBranchSlot();
@@ -255,6 +279,27 @@ export function UnsysCanvasHost({
     return [...extra, ...learnOnlyCommands.filter((command) => !seen.has(command.id))];
   }, [commands, learnOnlyCommands]);
 
+  const resolvedBridge = useMemo(() => {
+    if (commandBridge) return commandBridge;
+    if (!commandsConfig?.commands.length) return null;
+    return createHostCommandBridge({
+      commandsConfig,
+      sessionId: commandSessionId,
+      privateToken: commandPrivateToken,
+      preview: commandPreview,
+    });
+  }, [commandBridge, commandsConfig, commandSessionId, commandPrivateToken, commandPreview]);
+  const resolvedPresence = presence ?? createCanvasPresencePassThrough();
+  const packageOwnsExtended = packageExportsExtendedCommands();
+  const extendedSlot =
+    !packageOwnsExtended && commandsConfig?.commands.length ? (
+      <CanvasExtendedCommandsPanel
+        config={commandsConfig}
+        commandBridge={resolvedBridge}
+        boardId={boardId}
+        actor={commandActor ?? { id: "learner" }}
+      />
+    ) : null;
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
   const openedScene = useMemo(() => {
     const opened = openCanvasScene(
@@ -288,13 +333,19 @@ export function UnsysCanvasHost({
         onEvent={handleEvents}
         onAsk={handleAsk}
         style={packageStyle}
+        {...({
+          commandsConfig: commandsConfig ?? undefined,
+          commandBridge: resolvedBridge ?? undefined,
+          presence: resolvedPresence,
+        } as Partial<UnsysCanvasExtendedHostProps>)}
         slots={{
           ...slots,
           footer: slots?.footer ? (
             <UnsysCanvasDataSlot sidebarStyle={sidebarStyle}>{slots.footer}</UnsysCanvasDataSlot>
           ) : slots?.footer,
           commands:
-            slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
+            slots?.commands ??
+            (extendedSlot ? extendedSlot : inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
         commands={mergedCommands}
         applyElements={rookmereApplyElements}

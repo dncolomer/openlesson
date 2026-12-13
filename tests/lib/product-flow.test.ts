@@ -117,6 +117,23 @@ describe("product flow owner_user_id", () => {
     expect(accepted.exactProblemOnCanvas).toBe(false);
     expect(accepted.openingCanvasScene).toBeNull();
     expect(accepted.answersModelSeed).toBeNull();
+    expect(accepted.commands).toBeNull();
+    const withCommands = acceptProtocolPublish({
+      ...draft,
+      commands: {
+        version: 1,
+        commands: [
+          {
+            name: "record_notes",
+            label: "Record notes",
+            handler: { kind: "record" },
+            inputs: [{ type: "text", id: "note", label: "Note", required: true }],
+          },
+        ],
+      },
+    });
+    expect(withCommands.ok).toBe(true);
+    if (withCommands.ok) expect(withCommands.commands?.commands[0]?.name).toBe("record_notes");
   });
 
   it("advances authoring when artifacts generate the problem on open", () => {

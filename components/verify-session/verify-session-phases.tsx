@@ -100,6 +100,7 @@ import {
   type IleWorkCanvasSkeleton,
 } from "@/lib/work-canvas/work-canvas";
 import type { MutableRefObject } from "react";
+import type { ProblemCommandsConfig } from "@/lib/unsys-canvas/extended-commands-schema";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -119,6 +120,7 @@ export function TapScorePhases(props: {
   exactProblemOnCanvas?: boolean;
   openingCanvasScene?: IleWorkCanvasScene | null;
   canvasProblem?: string | null;
+  commandsConfig?: ProblemCommandsConfig | null;
   audioEnforced?: boolean;
   enforcedChannels?: FlowEnforcedChannels;
   canvasCapture?: FlowCanvasCapture;
@@ -221,6 +223,7 @@ export function TapScorePhases(props: {
     exactProblemOnCanvas = false,
     openingCanvasScene = null,
     canvasProblem = null,
+    commandsConfig = null,
     durationLocked,
     aestheticPackages,
     aestheticsLoading,
@@ -233,7 +236,7 @@ export function TapScorePhases(props: {
     topicsError,
     error,
     startSession,
-    participantIdentity: _participantIdentity,
+    participantIdentity,
     lastAssistantTurn,
     messages,
     isSending,
@@ -827,6 +830,20 @@ export function TapScorePhases(props: {
                 onDictateActive={onDictateActive}
                 sidebarStyle={sessionSidebarStyle}
                 liveCanvasChrome
+                commandsConfig={commandsConfig}
+                commandSessionId={tapSessionId || sessionId || null}
+                commandPrivateToken={privateToken || null}
+                commandActor={
+                  participantIdentity
+                    ? {
+                        id:
+                          participantIdentity.userId ||
+                          participantIdentity.guestUserId ||
+                          "learner",
+                        label: participantIdentity.badgeLabel,
+                      }
+                    : { id: "learner" }
+                }
                 slots={{
                   topic: (
                     <SessionTopicCardTimerProvider

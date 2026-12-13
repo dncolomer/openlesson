@@ -341,6 +341,12 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("adaptRookmereLightBoardScene(opened, { gridSize: 40 })");
     expect(host).toContain("SessionPowLogOverlay");
     expect(host).toContain("UnsysCanvasDataSlot");
+    expect(host).toContain("commandsConfig");
+    expect(host).toContain("commandBridge");
+    expect(host).toContain("createHostCommandBridge");
+    expect(host).toContain("CanvasExtendedCommandsPanel");
+    expect(host).toContain("createCanvasPresencePassThrough");
+    expect(host).not.toContain("components/extended-commands");
     expect(host).toContain("SESSION_DATA_CARD_REM");
     expect(host).toContain('data-unsys-canvas-data-frame=""');
     const globals = read("app/globals.css");

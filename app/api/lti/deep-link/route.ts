@@ -55,6 +55,7 @@ export async function POST(req: NextRequest) {
         title: String(body.name || "").trim(),
         problem: String(body.problem || "").trim(),
         note: String(body.note || "").trim(),
+        commands: body.commands || undefined,
       });
       if (!created.ok) {
         const message =

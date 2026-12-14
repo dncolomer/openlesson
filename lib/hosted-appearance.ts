@@ -151,7 +151,7 @@ export function adaptHostedLightBoardElement<T extends {
 export function adaptHostedLightBoardScene<T extends {
   elements?: Array<{ strokeColor?: string | null; backgroundColor?: string | null }>;
   appState?: Record<string, unknown> | null;
-}>(scene: T, options?: { gridSize?: number }): T {
+}>(scene: T): T {
   const storedStroke = invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.stroke);
   const storedBackground = invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.background);
   const elements = Array.isArray(scene.elements)
@@ -164,10 +164,78 @@ export function adaptHostedLightBoardScene<T extends {
         currentItemStrokeColor: isMagiStoredInk(hex6(scene.appState.currentItemStrokeColor))
           ? storedStroke
           : scene.appState.currentItemStrokeColor,
-        ...(options?.gridSize != null ? { gridSize: options.gridSize } : {}),
       }
     : scene.appState;
   return { ...scene, elements, appState };
+}
+
+/** Excalidraw dark-theme grid, after applyDarkModeFilter, on the hosted light board. */
+const HOSTED_LIGHT_FILTERED_GRID_STROKES = new Set(["#282828", "#2f2f2f"]);
+/** Same 20px pitch as dark. Solid hairline that stays near the light paper. */
+export const HOSTED_LIGHT_BOARD_GRID_STROKE = "rgba(24, 24, 27, 0.07)";
+
+function canvasStrokeHex(value: unknown): string {
+  const raw = String(value ?? "").trim().toLowerCase();
+  const rgb = raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (rgb) {
+    const hex = [rgb[1], rgb[2], rgb[3]]
+      .map((part) => Number(part).toString(16).padStart(2, "0"))
+      .join("");
+    return `#${hex}`;
+  }
+  return hex6(raw);
+}
+
+export function hostedLightBoardGridStroke(value: unknown): string | null {
+  return HOSTED_LIGHT_FILTERED_GRID_STROKES.has(canvasStrokeHex(value))
+    ? HOSTED_LIGHT_BOARD_GRID_STROKE
+    : null;
+}
+
+function canvasIsHostedLightBoard(canvas: HTMLCanvasElement | OffscreenCanvas | undefined): boolean {
+  if (!canvas || !("closest" in canvas)) return false;
+  const host = canvas.closest("[data-unsys-canvas-host]");
+  return Boolean(host?.closest("[data-hosted-appearance='light']"));
+}
+
+let hostedLightGridPatched = false;
+
+/** Draw the light board grid as a faint solid line instead of the dark dashed invert. */
+export function installHostedLightBoardGridPatch(): void {
+  if (typeof window === "undefined" || hostedLightGridPatched) return;
+  const proto = CanvasRenderingContext2D.prototype;
+  const strokeDesc = Object.getOwnPropertyDescriptor(proto, "strokeStyle");
+  if (!strokeDesc?.get || !strokeDesc.set) return;
+  hostedLightGridPatched = true;
+  const getStroke = strokeDesc.get;
+  const setStroke = strokeDesc.set;
+  const setDash = proto.setLineDash;
+  const gridFlag = new WeakMap<CanvasRenderingContext2D, boolean>();
+  proto.setLineDash = function patchedSetLineDash(segments: Iterable<number>) {
+    if (gridFlag.get(this)) {
+      return setDash.call(this, []);
+    }
+    return setDash.call(this, Array.from(segments));
+  };
+  Object.defineProperty(proto, "strokeStyle", {
+    configurable: true,
+    enumerable: true,
+    get() {
+      return getStroke.call(this);
+    },
+    set(value: unknown) {
+      const ctx = this as CanvasRenderingContext2D;
+      if (canvasIsHostedLightBoard(ctx.canvas)) {
+        const faint = hostedLightBoardGridStroke(value);
+        gridFlag.set(ctx, Boolean(faint));
+        setStroke.call(ctx, faint ?? value);
+        if (faint) setDash.call(ctx, []);
+        return;
+      }
+      gridFlag.set(ctx, false);
+      setStroke.call(ctx, value);
+    },
+  });
 }
 
 export function hostedLightBoardSceneNeedsAdapt<T extends {

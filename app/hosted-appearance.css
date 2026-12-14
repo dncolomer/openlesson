@@ -157,6 +157,41 @@ html:has([data-lti-shell]) body {
   border-color: rgba(24, 24, 27, 0.12);
 }
 
+[data-hosted-appearance="light"] [data-ile-start-hook-line] {
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-hook-line] .font-mono {
+  color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-status],
+[data-hosted-appearance="light"] [data-ile-start-status] .text-white\/90,
+[data-hosted-appearance="light"] [data-ile-start-status] .text-neutral-400,
+[data-hosted-appearance="light"] [data-ile-start-status] .text-neutral-500 {
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-session-field-label] {
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-loading] .bg-white\/20 {
+  background-color: rgba(24, 24, 27, 0.12) !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-loading] .h-full.bg-white {
+  background-color: #18181b !important;
+}
+
+[data-hosted-appearance="dark"] [data-ile-start-hook-line] {
+  color: #d4d4d8 !important;
+}
+
+[data-hosted-appearance="dark"] [data-ile-start-hook-line] .font-mono {
+  color: #a1a1aa !important;
+}
+
 [data-hosted-appearance="dark"] [data-session-page-loading],
 [data-hosted-appearance="dark"] [data-session-start-shell],
 [data-hosted-appearance="dark"] [data-ile-start-plate] {

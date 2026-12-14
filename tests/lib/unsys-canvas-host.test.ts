@@ -338,7 +338,9 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("hostedLightBoardSceneNeedsAdapt");
     expect(host).toContain("adaptHostedLightBoardScene(incoming)");
     expect(host).toContain("adaptHostedLightBoardScene(scene)");
-    expect(host).toContain("adaptHostedLightBoardScene(opened, { gridSize: 40 })");
+    expect(host).toContain("adaptHostedLightBoardScene(opened)");
+    expect(host).toContain("installHostedLightBoardGridPatch");
+    expect(host).not.toContain("gridSize: 40");
     expect(host).toContain("SessionPowLogOverlay");
     expect(host).toContain("UnsysCanvasDataSlot");
     expect(host).toContain("commandsConfig");

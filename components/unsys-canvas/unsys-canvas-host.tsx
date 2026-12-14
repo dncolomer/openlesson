@@ -37,6 +37,7 @@ import {
   adaptHostedLightBoardElement,
   adaptHostedLightBoardScene,
   hostedLightBoardSceneNeedsAdapt,
+  installHostedLightBoardGridPatch,
 } from "@/lib/hosted-appearance";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
@@ -197,6 +198,9 @@ export function UnsysCanvasHost({
   const [replaceSceneNonce, setReplaceSceneNonce] = useState(0);
   const { appearance } = useHostedAppearance();
   const lightBoard = appearance === "light";
+  useEffect(() => {
+    installHostedLightBoardGridPatch();
+  }, []);
   const lightBoardRef = useRef(lightBoard);
   lightBoardRef.current = lightBoard;
   const boardIdRef = useRef(boardId);
@@ -319,7 +323,7 @@ export function UnsysCanvasHost({
       true,
       sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
     );
-    return lightBoard ? adaptHostedLightBoardScene(opened, { gridSize: 40 }) : opened;
+    return lightBoard ? adaptHostedLightBoardScene(opened) : opened;
   }, [initialScene, lightBoard, sidebarStyle]);
 
   useEffect(() => {

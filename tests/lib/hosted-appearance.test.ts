@@ -16,6 +16,8 @@ import {
   adaptHostedLightBoardElement,
   adaptHostedLightBoardScene,
   hostedAppearanceSidebarStyle,
+  hostedLightBoardGridStroke,
+  HOSTED_LIGHT_BOARD_GRID_STROKE,
   hostedLightBoardSceneNeedsAdapt,
   parseHostedAppearance,
   resolveHostedAppearance,
@@ -199,6 +201,18 @@ describe("hosted appearance and org logo branding", () => {
         )
         .every((el) => el.strokeColor === storedStroke),
     ).toBe(true);
-    expect(adaptHostedLightBoardScene(scene, { gridSize: 40 }).appState.gridSize).toBe(40);
+    expect(next.appState.gridSize).toBe(20);
+    expect(hostedLightBoardGridStroke("#282828")).toBe(HOSTED_LIGHT_BOARD_GRID_STROKE);
+    expect(hostedLightBoardGridStroke("rgb(47, 47, 47)")).toBe(HOSTED_LIGHT_BOARD_GRID_STROKE);
+    expect(hostedLightBoardGridStroke("#333330")).toBeNull();
+    expect(HOSTED_LIGHT_BOARD_GRID_STROKE).toMatch(/rgba\(24, 24, 27, 0\.0[5-9]\)/);
+    const css = read("app/hosted-appearance.css");
+    expect(css).toContain("[data-ile-start-hook-line]");
+    expect(css).toContain("#3f3f46");
+    expect(css).toContain("#d4d4d8");
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
+      "installHostedLightBoardGridPatch",
+    );
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).not.toContain("gridSize: 40");
   });
 });

@@ -42,6 +42,10 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/deep-link-select.ts")).toContain("ensureProtocolAnswersModelSeed");
     expect(read("lib/lti/deep-link-select.ts")).toContain("enqueueRegionSimulation");
     expect(read("lib/lti/deep-link-select.ts")).toContain("createFlowLink");
+    expect(read("lib/lti/deep-link-select.ts")).toContain("ensureLtiActivityClassMap");
+    expect(read("lib/lti/activity-class-map-persist.ts")).toContain("ensureLtiActivityClassMap");
+    expect(read("lib/lti/activity-class-map.ts")).not.toContain("@/lib/supabase/admin");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("pickLtiActivityClassMap");
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
     expect(read("app/api/lti/deep-link/handoff/route.ts")).toContain("signDeepLinkHandoffToken");

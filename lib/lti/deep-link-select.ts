@@ -1,10 +1,12 @@
 import { after } from "next/server";
 import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
+import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map-persist";
 import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
 import { catalogItemFromFields, type LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
 import { createFlowLink } from "@/lib/protocols/flow-links";
 import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
+import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { organizationAdminUserId } from "@/lib/lti/store";
 import {
   enqueueRegionSimulation,
@@ -16,13 +18,29 @@ export type DeepLinkSelectResult =
   | { ok: true; item: LtiDeepLinkCatalogItem }
   | { ok: false; status: number; message: string };
 
-async function attachActivityComparison(input: {
+function scheduleDeepLinkFollowUp(task: () => Promise<unknown> | void) {
+  const run = () => {
+    void Promise.resolve(task()).catch(() => undefined);
+  };
+  try {
+    after(run);
+  } catch {
+    run();
+  }
+}
+
+async function attachActivityClassMap(input: {
   body: Record<string, string>;
   ownerUserId: string;
   organizationId: string;
   flow: VerificationFlow;
-}): Promise<void> {
+}): Promise<{ regionId: string | null }> {
   const plan = parseActivityComparisonFields(input.body, input.flow.name);
+  const map = await ensureLtiActivityClassMap({
+    ownerUserId: input.ownerUserId,
+    organizationId: input.organizationId,
+    flow: input.flow,
+  });
   if (plan.createReference) {
     await createFlowLink({
       ownerUserId: input.ownerUserId,
@@ -30,13 +48,14 @@ async function attachActivityComparison(input: {
       label: "reference",
     });
   }
-  if (!plan.simulate || !plan.strategies.length) return;
+  if (!plan.simulate || !plan.strategies.length) return { regionId: map.id };
   const job = await enqueueRegionSimulation({
     ownerUserId: input.ownerUserId,
     organizationId: input.organizationId,
     family: "exploration",
     name: plan.regionName,
     kind: "verification",
+    regionId: map.id,
     flows: [
       {
         id: input.flow.id,
@@ -56,7 +75,8 @@ async function attachActivityComparison(input: {
         }
       : null,
   });
-  after(() => tickRegionSimulationJob(job.id));
+  scheduleDeepLinkFollowUp(() => tickRegionSimulationJob(job.id));
+  return { regionId: map.id || job.region_id };
 }
 
 export async function resolveDeepLinkSelection(
@@ -93,16 +113,22 @@ export async function resolveDeepLinkSelection(
       publicToken: created.flow.publicToken,
     };
     const seedFlowId = created.flow.id;
-    after(() => ensureProtocolAnswersModelSeed(seedFlowId));
-    after(() =>
-      attachActivityComparison({
+    scheduleDeepLinkFollowUp(() => ensureProtocolAnswersModelSeed(seedFlowId));
+  }
+  if (!item) return { ok: false, status: 400, message: "Select a protocol or knowledge region" };
+  if (item.type === "protocol") {
+    const publicToken = item.publicToken;
+    scheduleDeepLinkFollowUp(async () => {
+      const ownerUserId = await organizationAdminUserId(organizationId);
+      const flow = await getVerificationFlowByToken(publicToken);
+      if (!ownerUserId || !flow) return;
+      await attachActivityClassMap({
         body,
         ownerUserId,
         organizationId,
-        flow: created.flow,
-      }).catch(() => undefined),
-    );
+        flow,
+      });
+    });
   }
-  if (!item) return { ok: false, status: 400, message: "Select a protocol or knowledge region" };
   return { ok: true, item };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { UnsysCanvas } from "unsys-canvas";
 import "unsys-canvas/styles.css";
 import {
@@ -29,7 +29,15 @@ function toggleApproach(
   return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
 }
 
-export function LtiActivityComparison() {
+export function LtiActivityComparison({
+  onContentsChange,
+}: {
+  onContentsChange?: (contents: {
+    simulatedClass: boolean;
+    aiUse: boolean;
+    referenceSolution: boolean;
+  }) => void;
+} = {}) {
   const [simulate, setSimulate] = useState(false);
   const [classSize, setClassSize] = useState(String(DEFAULT_SIMULATED_CLASS_SIZE));
   const [approaches, setApproaches] = useState<ClassApproachId[]>(
@@ -45,11 +53,24 @@ export function LtiActivityComparison() {
     return `${timeLimit} min timer when you start`;
   }, [timeLimit]);
 
+  useEffect(() => {
+    onContentsChange?.({
+      simulatedClass: simulate,
+      aiUse: simulate && includeAiUse,
+      referenceSolution: recordReference,
+    });
+  }, [simulate, includeAiUse, recordReference, onContentsChange]);
+
   return (
     <section className="mt-2 space-y-4" data-lti-comparison="">
       <div>
         <p className={LTI_LABEL}>Comparison data</p>
         <h2 className="mt-2 text-lg">Give your class a starting point</h2>
+        <p className={`${LTI_HINT} mt-2`}>
+          Add a simulated class first so you have labelled paths to compare with. Recording a
+          reference solution is optional after that. Both write to this activity&apos;s one class
+          map.
+        </p>
       </div>
 
       <div className="space-y-3" data-lti-simulated-class="">
@@ -69,9 +90,9 @@ export function LtiActivityComparison() {
           <span className="min-w-0">
             <span className="block text-sm">Add a simulated class</span>
             <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-              You can see the class views before real students start, and early students have
-              something to compare against. Simulated students are always labelled and never mixed
-              into real results.
+              This helps you when assessing the group or individual students: you can compare them
+              with simulated students. Simulated students are always labelled and never mixed into
+              real results.
             </span>
           </span>
         </button>

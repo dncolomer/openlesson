@@ -44,7 +44,7 @@ export const LTI_TEACHER_TABS: ReadonlyArray<{ id: LtiTeacherTabId; label: strin
   { id: "approaches", label: "Approaches" },
   { id: "ai_use", label: "AI use" },
   { id: "paths", label: "Learner paths" },
-  { id: "map", label: "Region map" },
+  { id: "map", label: "Class map" },
 ];
 
 export type LtiLearnerSession = {

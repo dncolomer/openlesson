@@ -59,7 +59,8 @@ export function emptyLtiClassMapSpec(name: string): CustomVerificationModelSpec 
     cohort_cohesion: 0,
     mean_radius: 0,
     cosine_threshold: 0,
-    subject_count: 0,
+    // knowledge_regions.subject_count CHECK is >= 1; 0 is rejected on insert.
+    subject_count: 1,
     subjects: [],
   };
 }

@@ -29,7 +29,8 @@ import {
   seedLtiRosterNames,
   parseLtiRosterNames,
 } from "@/lib/lti/nrps";
-import { LtiDeepLinkPicker } from "@/components/lti/lti-deep-link-picker";
+import { LtiDeepLinkDone, LtiDeepLinkPicker } from "@/components/lti/lti-deep-link-picker";
+import { LtiDeepLinkIntro } from "@/components/lti/lti-deep-link-intro";
 import { OPTIONAL_FLOW_ENFORCED_CHANNELS } from "@/lib/flow-channels";
 import { resetVerificationFlowRepository } from "@/lib/protocols/verification-flow-repository";
 
@@ -190,6 +191,27 @@ describe("lti deep link picker", () => {
     expect(html).toContain("data-lti-deep-link-protocols");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
+  });
+});
+
+describe("lti deep link intro", () => {
+  it("explains the editor and opens a new page, without the cramped form", () => {
+    const html = renderToStaticMarkup(createElement(LtiDeepLinkIntro));
+    expect(html).toContain("Uncertain Systems");
+    expect(html).toContain("Open the editor in a new page");
+    expect(html).toContain("data-lti-deep-link-intro");
+    expect(html).toContain("answer setup (commands)");
+    expect(html).toContain("knowledge region");
+    expect(html).not.toContain("data-lti-deep-link-create-problem");
+    expect(html).not.toContain("Extended Commands JSON");
+    expect(html).not.toMatch(/openlesson/i);
+    expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
+  });
+
+  it("shows a close-tab message after the editor finishes", () => {
+    const html = renderToStaticMarkup(createElement(LtiDeepLinkDone));
+    expect(html).toContain("Done, you can close this tab");
+    expect(html).not.toMatch(/openlesson/i);
   });
 });
 

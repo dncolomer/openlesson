@@ -5,7 +5,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 12;
 
 let warnedLtiFallback = false;
 
-function cookieSecret(): Uint8Array {
+export function ltiMacSecret(): Uint8Array {
   const dedicated =
     process.env.LTI_COOKIE_SECRET || process.env.ORG_SECRETS_ENCRYPTION_KEY;
   if (dedicated) {
@@ -30,14 +30,14 @@ function cookieSecret(): Uint8Array {
 
 export async function encodeLaunchCookie(session: LtiLaunchSession): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(session));
-  return new CompactSign(bytes).setProtectedHeader({ alg: "HS256" }).sign(cookieSecret());
+  return new CompactSign(bytes).setProtectedHeader({ alg: "HS256" }).sign(ltiMacSecret());
 }
 
 export async function decodeLaunchCookie(token: string): Promise<LtiLaunchSession | null> {
   const value = String(token || "").trim();
   if (!value) return null;
   try {
-    const { payload } = await compactVerify(value, cookieSecret());
+    const { payload } = await compactVerify(value, ltiMacSecret());
     const session = JSON.parse(new TextDecoder().decode(payload)) as LtiLaunchSession;
     if (!session || typeof session !== "object") return null;
     if (!String(session.identity || "").trim()) return null;

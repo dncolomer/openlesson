@@ -1,0 +1,169 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { encodeLaunchCookie } from "@/lib/lti/cookie";
+import { resetDeepLinkHandoffs } from "@/lib/lti/handoff-store";
+import { verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
+import type { LtiLaunchSession } from "@/lib/lti/session";
+
+let cookieValue = "";
+
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(async () => ({
+    get: () => (cookieValue ? { value: cookieValue } : undefined),
+    getAll: () => [],
+  })),
+}));
+
+import { GET as GET_CATALOG } from "@/app/api/lti/catalog/route";
+import {
+  DELETE as DELETE_HANDOFF,
+  GET as GET_HANDOFF,
+  POST as POST_HANDOFF,
+} from "@/app/api/lti/deep-link/handoff/route";
+import { POST as POST_COMPLETE } from "@/app/api/lti/deep-link/handoff/complete/route";
+
+function instructorSession(overrides: Partial<LtiLaunchSession> = {}): LtiLaunchSession {
+  return {
+    launchId: "launch-1",
+    platformId: "platform-1",
+    organizationId: "org-1",
+    issuer: "https://moodle.example",
+    clientId: "cid",
+    sub: "teacher-1",
+    identity: "lti:https://moodle.example:teacher-1",
+    displayName: "Ada",
+    email: "ada@school.edu",
+    instructor: true,
+    contextId: "ctx-1",
+    deploymentId: "dep-1",
+    resourceLinkId: "",
+    deepLinking: { deep_link_return_url: "https://moodle.example/mod/lti/contentitem_return.php" },
+    ...overrides,
+  };
+}
+
+async function setSession(session: LtiLaunchSession | null) {
+  cookieValue = session ? await encodeLaunchCookie(session) : "";
+}
+
+describe("LTI deep-link handoff routes", () => {
+  beforeEach(() => {
+    cookieValue = "";
+    resetDeepLinkHandoffs();
+  });
+
+  it("refuses to mint a handoff without an instructor deep-link launch cookie", async () => {
+    const res = await POST_HANDOFF(new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }));
+    expect(res.status).toBe(403);
+
+    await setSession(instructorSession({ instructor: false }));
+    const learner = await POST_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
+    );
+    expect(learner.status).toBe(403);
+  });
+
+  it("mints a token, completes from the editor tab without cookies, and lets the modal poll", async () => {
+    await setSession(instructorSession());
+    const created = await POST_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
+    );
+    expect(created.status).toBe(200);
+    const payload = (await created.json()) as {
+      handoffId: string;
+      token: string;
+      url: string;
+      channel: string;
+    };
+    expect(payload.url).toContain("/lti/deep-link/editor?handoff=");
+    expect(payload.channel).toBe(`us-lti-dl:${payload.handoffId}`);
+    const parsed = await verifyDeepLinkHandoffToken(payload.token);
+    expect(parsed?.launchId).toBe("launch-1");
+
+    cookieValue = "";
+    const complete = await POST_COMPLETE(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff/complete", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${payload.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "protocol",
+          id: "flow-1",
+          name: "Ohm",
+          publicToken: "pub-1",
+        }),
+      }),
+    );
+    expect(complete.status).toBe(200);
+    const finished = (await complete.json()) as { status: string; item: { publicToken: string } };
+    expect(finished.status).toBe("complete");
+    expect(finished.item.publicToken).toBe("pub-1");
+
+    await setSession(instructorSession());
+    const polled = await GET_HANDOFF(
+      new NextRequest(`http://localhost/api/lti/deep-link/handoff?id=${payload.handoffId}`),
+    );
+    expect(polled.status).toBe(200);
+    const pollBody = (await polled.json()) as { status: string; item: { name: string } };
+    expect(pollBody.status).toBe("complete");
+    expect(pollBody.item.name).toBe("Ohm");
+  });
+
+  it("does not let another launch poll or cancel the handoff", async () => {
+    await setSession(instructorSession());
+    const created = await POST_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
+    );
+    const payload = (await created.json()) as { handoffId: string };
+    await setSession(instructorSession({ launchId: "launch-2" }));
+    const polled = await GET_HANDOFF(
+      new NextRequest(`http://localhost/api/lti/deep-link/handoff?id=${payload.handoffId}`),
+    );
+    expect(polled.status).toBe(404);
+    const cancelled = await DELETE_HANDOFF(
+      new NextRequest(`http://localhost/api/lti/deep-link/handoff?id=${payload.handoffId}`, {
+        method: "DELETE",
+      }),
+    );
+    expect(cancelled.status).toBe(404);
+  });
+
+  it("cancels from the modal cookie session", async () => {
+    await setSession(instructorSession());
+    const created = await POST_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
+    );
+    const payload = (await created.json()) as { handoffId: string };
+    const cancelled = await DELETE_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: payload.handoffId }),
+      }),
+    );
+    expect(cancelled.status).toBe(200);
+    const body = (await cancelled.json()) as { status: string };
+    expect(body.status).toBe("cancelled");
+  });
+
+  it("lets the catalog load with a handoff bearer token", async () => {
+    await setSession(instructorSession());
+    const created = await POST_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
+    );
+    const payload = (await created.json()) as { token: string };
+    cookieValue = "";
+    const catalog = await GET_CATALOG(
+      new NextRequest("http://localhost/api/lti/catalog", {
+        headers: { authorization: `Bearer ${payload.token}` },
+      }),
+    );
+    expect([200, 500]).toContain(catalog.status);
+    if (catalog.status === 500) {
+      const body = (await catalog.json()) as { error?: { message?: string } };
+      expect(body.error?.message || "").not.toMatch(/Instructor launch required/i);
+    }
+  });
+});

@@ -1,0 +1,73 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAppOrigin } from "@/lib/app-url";
+import { jsonError } from "@/lib/api-error-envelope";
+import { readLtiFormBody } from "@/lib/lti/form-body";
+import {
+  cancelDeepLinkHandoff,
+  createDeepLinkHandoff,
+  getDeepLinkHandoff,
+  handoffMatchesLaunch,
+  publicHandoffState,
+} from "@/lib/lti/handoff-store";
+import {
+  deepLinkEditorUrl,
+  deepLinkHandoffChannelName,
+  isUsableDeepLinkLaunch,
+  signDeepLinkHandoffToken,
+} from "@/lib/lti/handoff";
+import { readLtiLaunchSession } from "@/lib/lti/request-session";
+
+export const runtime = "nodejs";
+
+export async function POST(req: NextRequest) {
+  try {
+    const session = await readLtiLaunchSession();
+    if (!session?.instructor) return jsonError(403, "Instructor launch required");
+    if (!isUsableDeepLinkLaunch(session)) {
+      return jsonError(400, "Deep Linking return URL is missing");
+    }
+    const row = await createDeepLinkHandoff(session);
+    const token = await signDeepLinkHandoffToken({ session, handoffId: row.handoffId });
+    return NextResponse.json({
+      handoffId: row.handoffId,
+      token,
+      url: deepLinkEditorUrl(getAppOrigin(req), token),
+      channel: deepLinkHandoffChannelName(row.handoffId),
+      expiresAt: row.expiresAt,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not open the editor";
+    return jsonError(500, message);
+  }
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const session = await readLtiLaunchSession();
+    if (!session?.instructor) return jsonError(403, "Instructor launch required");
+    const handoffId = String(req.nextUrl.searchParams.get("id") || "").trim();
+    if (!handoffId) return jsonError(400, "Handoff id is required");
+    const row = await getDeepLinkHandoff(handoffId);
+    if (!row || !handoffMatchesLaunch(row, session)) return jsonError(404, "Handoff not found");
+    return NextResponse.json(publicHandoffState(row));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not read handoff";
+    return jsonError(500, message);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const session = await readLtiLaunchSession();
+    if (!session?.instructor) return jsonError(403, "Instructor launch required");
+    const body = await readLtiFormBody(req);
+    const handoffId = String(body.id || req.nextUrl.searchParams.get("id") || "").trim();
+    if (!handoffId) return jsonError(400, "Handoff id is required");
+    const row = await cancelDeepLinkHandoff({ handoffId, launchId: session.launchId });
+    if (!row || !handoffMatchesLaunch(row, session)) return jsonError(404, "Handoff not found");
+    return NextResponse.json(publicHandoffState(row));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not cancel handoff";
+    return jsonError(500, message);
+  }
+}

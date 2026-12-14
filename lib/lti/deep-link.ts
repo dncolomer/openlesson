@@ -25,6 +25,33 @@ export type LtiDeepLinkCatalogItem =
   | LtiDeepLinkCatalogRegion
   | { type: "create_region" };
 
+export function catalogItemFromFields(
+  body: Record<string, string>,
+): LtiDeepLinkCatalogItem | null {
+  const type = String(body.type || "").trim();
+  if (type === "create_region") return { type: "create_region" };
+  if (type === "region") {
+    const id = String(body.id || "").trim();
+    if (!id) return null;
+    return {
+      type: "region",
+      id,
+      name: String(body.name || "Knowledge region"),
+    };
+  }
+  if (type === "protocol") {
+    const publicToken = String(body.publicToken || body.flow_token || "").trim();
+    if (!publicToken) return null;
+    return {
+      type: "protocol",
+      id: String(body.id || publicToken),
+      name: String(body.name || "Protocol"),
+      publicToken,
+    };
+  }
+  return null;
+}
+
 export function protocolDeepLinkLineItem(title: string, resourceId: string): Record<string, unknown> {
   return {
     scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,

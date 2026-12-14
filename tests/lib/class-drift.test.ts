@@ -107,7 +107,7 @@ describe("class drift copy and wiring", () => {
     const demo = read("lib/demo/rookmere-class-drift.ts");
     expect(demo).toMatch(/Simulated weekly distances/);
     expect(demo).toMatch(/not written to any database/);
-    expect(read("lib/demo/public-region.ts")).toContain("ROOKMERE_CLASS_DRIFT_SERIES");
+    expect(read("lib/demo/public-region-visual.ts")).toContain("ROOKMERE_CLASS_DRIFT_SERIES");
     const page = read("components/product-flow/knowledge-region-page.tsx");
     expect(page).toContain("KnowledgeRegionClassDrift");
     expect(page).toContain('data-knowledge-region-view-option="drift"');

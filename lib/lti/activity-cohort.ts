@@ -8,7 +8,7 @@ import {
   type ClassDriftSeries,
   type ClassDriftStudentSeries,
 } from "@/lib/demo/class-drift";
-import { presentVisualRegionDetails } from "@/lib/demo/public-region";
+import { presentVisualRegionDetails } from "@/lib/demo/public-region-visual";
 import {
   isRookmereOrganizationId,
   isRookmerePi201DemoToken,

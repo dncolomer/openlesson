@@ -1,9 +1,25 @@
 "use client";
 
-import { useId, useState } from "react";
-import { formatStudioHighDimDistance } from "@/lib/regions/knowledge-region-view";
+import { useId, useMemo, useState } from "react";
+import { DemoAiUse } from "@/components/demo/demo-ai-use";
+import { DemoApproaches } from "@/components/demo/demo-approaches";
+import { DemoLearnerPaths } from "@/components/demo/demo-learner-paths";
+import { DemoOverview } from "@/components/demo/demo-overview";
+import { LtiLearnerDrilldown } from "@/components/lti/lti-learner-drilldown";
+import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-region-class-drift";
+import { KnowledgeRegionPage } from "@/components/product-flow/knowledge-region-page";
+import type { DemoTabId } from "@/lib/demo/region-analytics";
+import { presentDemoOverviewSummary } from "@/lib/demo/region-analytics";
+import type { RegionDemoTheme } from "@/lib/demo/region-theme";
+import {
+  ltiCohortLowDataCopy,
+  LTI_TEACHER_TABS,
+  parseLtiTeacherTab,
+  type LtiTeacherTabId,
+} from "@/lib/lti/activity-cohort";
 import { placeLtiClusterWheel } from "@/lib/lti/activity-results-layout";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
+import { formatStudioHighDimDistance } from "@/lib/regions/knowledge-region-view";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
 const CARD = "console-copy rounded-none p-5 sm:p-6";
@@ -46,7 +62,13 @@ export function LtiActivityResultsMissing({ message }: { message: string }) {
   );
 }
 
-export function LtiActivityResultsView({ model }: { model: LtiActivityResultsModel }) {
+function LtiLearnersPanel({
+  model,
+  onOpenLearner,
+}: {
+  model: LtiActivityResultsModel;
+  onOpenLearner: (identity: string) => void;
+}) {
   const layout = placeLtiClusterWheel({ clusters: model.clusters, learners: model.learners });
   const titleId = useId();
   const descId = useId();
@@ -56,19 +78,7 @@ export function LtiActivityResultsView({ model }: { model: LtiActivityResultsMod
   const letterByIdentity = new Map(layout.marks.map((mark) => [mark.identity, mark.letter]));
 
   return (
-    <main className="min-h-screen px-6 py-10" data-lti-activity-results="">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className={LABEL}>Uncertain Systems</p>
-            <h1 className="mt-2 font-serif text-2xl">Verify your learning</h1>
-            <p className="mt-1 text-sm text-[var(--lti-muted)]">{model.protocolName}</p>
-          </div>
-          <a className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium" href={model.previewHref}>
-            Preview as a learner
-          </a>
-        </header>
-
+    <div className="flex flex-col gap-6" data-lti-learners-panel="">
         <section className={CARD} aria-labelledby={`${titleId}-table`}>
           <p className={LABEL}>Learners</p>
           <h2 id={`${titleId}-table`} className="mt-2 text-lg">
@@ -95,10 +105,17 @@ export function LtiActivityResultsView({ model }: { model: LtiActivityResultsMod
                     <tr key={row.identity} className="border-b border-[var(--lti-border)]">
                       <td className="py-2 pr-3">{letterByIdentity.get(row.identity) || "—"}</td>
                       <td className="py-2 pr-3">
-                        <div>{row.displayName}</div>
-                        {row.displayName !== row.lmsUserId ? (
-                          <div className="text-xs text-[var(--lti-subtle)]">LMS id {row.lmsUserId}</div>
-                        ) : null}
+                        <button
+                          type="button"
+                          className="text-left underline-offset-2 hover:underline"
+                          data-lti-open-learner={row.identity}
+                          onClick={() => onOpenLearner(row.identity)}
+                        >
+                          <div>{row.displayName}</div>
+                          {row.displayName !== row.lmsUserId ? (
+                            <div className="text-xs text-[var(--lti-subtle)]">LMS id {row.lmsUserId}</div>
+                          ) : null}
+                        </button>
                       </td>
                       <td className="py-2 pr-3">{row.sessionCount}</td>
                       <td className="py-2 pr-3">{formatDistance(row.latestDistance)}</td>
@@ -253,9 +270,231 @@ export function LtiActivityResultsView({ model }: { model: LtiActivityResultsMod
             )}
           </section>
         </div>
+    </div>
+  );
+}
+
+export function LtiActivityResultsView({
+  model,
+  initialTab,
+}: {
+  model: LtiActivityResultsModel;
+  initialTab?: LtiTeacherTabId;
+}) {
+  const details = model.cohort.details;
+  const tabs = LTI_TEACHER_TABS.filter((tab) => {
+    if (tab.id === "ai_use" && !details?.aiUseClusters?.length) return false;
+    return true;
+  });
+  const [tab, setTab] = useState<LtiTeacherTabId>(() =>
+    parseLtiTeacherTab(initialTab, tabs.map((row) => row.id)),
+  );
+  const [theme, setTheme] = useState<RegionDemoTheme>("dark");
+  const [selectedIdentity, setSelectedIdentity] = useState(model.learners[0]?.identity ?? "");
+  const [aiUseThreshold, setAiUseThreshold] = useState(0.35);
+  const summary = useMemo(
+    () => (details ? presentDemoOverviewSummary(details, aiUseThreshold) : null),
+    [aiUseThreshold, details],
+  );
+  const selectedLearner = model.learners.find((row) => row.identity === selectedIdentity) ?? null;
+  const pathKey = selectedLearner?.displayName || selectedIdentity;
+  const lowCopy = ltiCohortLowDataCopy(model.cohort.dataState);
+
+  function openLearner(identity: string) {
+    setSelectedIdentity(identity);
+    setTab("paths");
+  }
+
+  function goTab(next: LtiTeacherTabId | DemoTabId) {
+    const mapped = parseLtiTeacherTab(next, tabs.map((row) => row.id));
+    setTab(mapped);
+  }
+
+  return (
+    <main
+      className="min-h-screen"
+      data-lti-activity-results=""
+      data-lti-teacher-results=""
+      data-public-knowledge-region-shell=""
+      data-region-theme={theme}
+    >
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-6 sm:px-6">
+        <header className="flex flex-col gap-3 border-b border-[var(--kr-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
+              Uncertain Systems
+            </p>
+            <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">Class overview</h1>
+            <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="kr-seg-track inline-flex items-center p-0.5" role="group" aria-label="Appearance mode">
+              <button
+                type="button"
+                aria-pressed={theme === "light"}
+                className="kr-seg-btn px-2.5 py-1.5 text-xs"
+                onClick={() => setTheme("light")}
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === "dark"}
+                className="kr-seg-btn px-2.5 py-1.5 text-xs"
+                onClick={() => setTheme("dark")}
+              >
+                Black
+              </button>
+            </div>
+            <a
+              className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
+              href={model.previewHref}
+            >
+              Preview as a learner
+            </a>
+          </div>
+        </header>
+
+        <nav
+          className="-mb-px mt-2 flex items-center gap-1 overflow-x-auto sm:gap-5"
+          role="tablist"
+          aria-label="Class overview views"
+          data-lti-teacher-tabs=""
+        >
+          {tabs.map((row) => {
+            const selected = tab === row.id;
+            return (
+              <button
+                key={row.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className="kr-nav-tab shrink-0 px-2 py-2.5 text-[13px] font-medium max-md:min-h-11 sm:px-0.5"
+                data-lti-teacher-tab={row.id}
+                onClick={() => setTab(row.id)}
+              >
+                {row.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {model.cohort.classDriftSource === "demo-illustration" ? (
+          <p className="mt-3 text-xs text-[var(--kr-ink-secondary)]" data-lti-class-drift-illustration="">
+            The class-drift chart is an illustration for this Rookmere demo. It is not stored with the
+            course. Real learner rows are on the Learners tab.
+          </p>
+        ) : null}
+
+        <div className="mt-5 min-h-0 flex-1">
+          {tab === "overview" ? (
+            summary ? (
+              <DemoOverview summary={summary} theme={theme} onNavigate={goTab} />
+            ) : (
+              <p className="text-sm text-[var(--kr-ink-secondary)]" data-lti-cohort-empty="">
+                {lowCopy}
+              </p>
+            )
+          ) : null}
+
+          {tab === "learners" ? (
+            <LtiLearnersPanel model={model} onOpenLearner={openLearner} />
+          ) : null}
+
+          {tab === "drift" ? (
+            model.cohort.classDrift ? (
+              <div className="kr-card overflow-hidden">
+                <KnowledgeRegionClassDrift series={model.cohort.classDrift} theme={theme} />
+              </div>
+            ) : (
+              <p className="text-sm text-[var(--kr-ink-secondary)]" data-lti-class-drift-empty="">
+                {lowCopy}
+              </p>
+            )
+          ) : null}
+
+          {tab === "approaches" ? (
+            summary ? (
+              <DemoApproaches
+                approaches={summary.approaches}
+                driftView={summary.driftView}
+                onSelectLearner={(identity) => {
+                  const match = model.learners.find(
+                    (row) => row.displayName === identity || row.identity === identity,
+                  );
+                  openLearner(match?.identity || identity);
+                }}
+                onOpenMap={() => setTab("map")}
+              />
+            ) : (
+              <p className="text-sm text-[var(--kr-ink-secondary)]">{lowCopy}</p>
+            )
+          ) : null}
+
+          {tab === "ai_use" && summary ? (
+            <DemoAiUse
+              summary={summary.aiUse}
+              theme={theme}
+              onThresholdChange={setAiUseThreshold}
+              onSelectLearner={(identity) => {
+                const match = model.learners.find(
+                  (row) => row.displayName === identity || row.identity === identity,
+                );
+                openLearner(match?.identity || identity);
+              }}
+              onOpenPolarMap={() => setTab("map")}
+            />
+          ) : null}
+
+          {tab === "paths" ? (
+            <div>
+              {summary ? (
+                <DemoLearnerPaths
+                  paths={summary.learnerPaths}
+                  selectedIdentityKey={pathKey}
+                  theme={theme}
+                  onSelectIdentity={(key) => {
+                    const match = model.learners.find(
+                      (row) => row.displayName === key || row.identity === key,
+                    );
+                    setSelectedIdentity(match?.identity || key);
+                  }}
+                  onOpenOnMap={() => setTab("map")}
+                />
+              ) : (
+                <p className="text-sm text-[var(--kr-ink-secondary)]">{lowCopy}</p>
+              )}
+              {selectedLearner ? (
+                <LtiLearnerDrilldown
+                  displayName={selectedLearner.displayName}
+                  sessions={model.learnerSessions[selectedLearner.identity] ?? []}
+                  timeline={model.learnerTimelines[selectedLearner.identity] ?? []}
+                />
+              ) : null}
+            </div>
+          ) : null}
+
+          {tab === "map" ? (
+            details ? (
+              <KnowledgeRegionPage
+                key={pathKey}
+                regionId={details.id}
+                chrome="figure"
+                initialDetails={details}
+                initialTheme={theme}
+                initialView="map"
+                initialIdentity={pathKey || null}
+              />
+            ) : (
+              <p className="text-sm text-[var(--kr-ink-secondary)]" data-lti-region-map-empty="">
+                A region map appears after simulated clusters exist for this activity.
+              </p>
+            )
+          ) : null}
+        </div>
 
         {(model.commandInvocations?.length ?? 0) > 0 ? (
-          <section className={CARD} data-lti-command-review="">
+          <section className={`${CARD} mt-6`} data-lti-command-review="">
             <p className={LABEL}>Command submissions</p>
             <h2 className="mt-2 text-lg">What learners entered — not scored</h2>
             <p className="mt-1 text-sm text-[var(--lti-muted)]">

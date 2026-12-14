@@ -188,7 +188,7 @@ export function KnowledgeRegionPage({
   regionId: string;
   detailsUrl?: string;
   mode?: "view" | "edit";
-  chrome?: "app" | "standalone";
+  chrome?: "app" | "standalone" | "figure";
   initialDetails?: KnowledgeRegionDetails | null;
   initialTheme?: RegionDemoTheme | null;
   initialView?: DemoTabId | null;
@@ -199,7 +199,8 @@ export function KnowledgeRegionPage({
 }) {
   const router = useRouter();
   const productLabel = PROTOCOL_LABEL;
-  const standalone = chrome === "standalone";
+  const figureOnly = chrome === "figure";
+  const standalone = chrome === "standalone" || figureOnly;
   const [demoTheme, setDemoTheme] = useState<RegionDemoTheme>(initialTheme ?? "dark");
   const figurePalette = useMemo(
     () => (standalone ? regionFigurePalette(demoTheme) : null),
@@ -2754,7 +2755,7 @@ export function KnowledgeRegionPage({
       data-knowledge-region-mode={standalone ? "readonly" : mode}
       data-public-knowledge-region={standalone ? "" : undefined}
     >
-      {standalone && details && mode === "view" ? (
+      {standalone && details && mode === "view" && !figureOnly ? (
         <PublicRegionDemoDashboard
           details={details}
           activeTab={demoTab}
@@ -2776,6 +2777,8 @@ export function KnowledgeRegionPage({
           }}
           regionMapSlot={regionMapCard}
         />
+      ) : figureOnly ? (
+        regionMapCard
       ) : (
         <>
           {standalone ? (
@@ -2948,9 +2951,14 @@ export function KnowledgeRegionPage({
   if (standalone) {
     return (
       <div
-        className="flex max-w-full flex-col overflow-x-hidden bg-[var(--kr-bg)] text-[var(--kr-ink)] max-md:min-h-dvh md:h-dvh md:overflow-hidden"
+        className={
+          figureOnly
+            ? "flex min-h-[28rem] max-w-full flex-col overflow-hidden bg-[var(--kr-bg)] text-[var(--kr-ink)]"
+            : "flex max-w-full flex-col overflow-x-hidden bg-[var(--kr-bg)] text-[var(--kr-ink)] max-md:min-h-dvh md:h-dvh md:overflow-hidden"
+        }
         data-public-knowledge-region-shell=""
         data-region-theme={demoTheme}
+        data-knowledge-region-figure-embed={figureOnly ? "" : undefined}
       >
         <main className="flex min-h-0 min-w-0 w-full flex-1 flex-col md:overflow-hidden">
           {body}

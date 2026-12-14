@@ -37,7 +37,8 @@ export type ClassDriftStudentSeries = {
 export type ClassDriftSeries = {
   weekCount: number;
   students: ClassDriftStudentSeries[];
-  midterm?: { from: number; to: number; label: string };
+  /** Explicit null hides the midterm band (observed LTI series). */
+  midterm?: { from: number; to: number; label: string } | null;
 };
 
 export type ClassDriftStudentView = ClassDriftStudentSeries & {
@@ -176,6 +177,13 @@ export function presentClassDriftView(input: {
 
   const lastIndex = weekCount - 1;
   let flagColorIndex = 0;
+  let observedMax = 0;
+  for (const row of students) {
+    for (let i = 0; i < weekCount; i += 1) {
+      const value = row.distances[i] ?? 0;
+      if (value > observedMax) observedMax = value;
+    }
+  }
   const views: ClassDriftStudentView[] = students.map((row) => {
     const above = weeks.map(
       (_, weekIndex) => (row.distances[weekIndex] ?? 0) > (band.upper[weekIndex] ?? 0),
@@ -220,8 +228,8 @@ export function presentClassDriftView(input: {
     lowerPercentile: CLASS_DRIFT_LOWER_PERCENTILE,
     upperPercentile,
     consecutiveWeeks,
-    yMax: CLASS_DRIFT_Y_MAX,
-    midterm: input.series.midterm ?? { ...CLASS_DRIFT_MIDTERM },
+    yMax: observedMax > CLASS_DRIFT_Y_MAX ? Math.ceil(observedMax * 10) / 10 : CLASS_DRIFT_Y_MAX,
+    midterm: input.series.midterm === undefined ? { ...CLASS_DRIFT_MIDTERM } : input.series.midterm,
     band,
     students: ordered,
     caption: classDriftCaption({ consecutiveWeeks, upperPercentile }),

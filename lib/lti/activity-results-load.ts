@@ -2,7 +2,17 @@ import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
+  classDriftSeriesFromObservations,
+  groupLtiLearnerSessions,
+  groupLtiLearnerTimelines,
+  presentLtiTeacherRegionDetails,
+  shouldAttachRookmereClassIllustration,
+  type LtiClassDriftObservation,
+} from "@/lib/lti/activity-cohort";
+import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
+import {
   distanceHistogram,
+  emptyLtiActivityCohort,
   ltiIdentityMatchesIssuer,
   nearestClusterIdFromDistances,
   presentLtiActivityLearners,
@@ -15,7 +25,7 @@ import { ltiSubjectFromIdentity } from "@/lib/lti/identity";
 import { unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
-import { ltiLearnerPreviewPath, type LtiLaunchSession } from "@/lib/lti/session";
+import { ltiInstructorResultsPath, ltiLearnerPreviewPath, type LtiLaunchSession } from "@/lib/lti/session";
 import { listLtiLaunchesForFlow, organizationMemberIds } from "@/lib/lti/store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
@@ -23,8 +33,10 @@ import { presentKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-
 import {
   isRegionSimulationClusterRow,
   presentKnowledgeRegionClusters,
+  presentKnowledgeRegionDetails,
   type KnowledgeRegionDetailsRow,
 } from "@/lib/regions/knowledge-region-details";
+import type { DataStudioEmbeddingRow } from "@/lib/regions/knowledge-region-view";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
 import { commandCohortTable, commandReviewRows } from "@/lib/extended-commands/review";
@@ -207,6 +219,68 @@ export async function loadLtiActivityResults(input: {
     rosterEmails,
   });
 
+  const vectorById = new Map(
+    stored.map((row) => [text(row.id), Array.isArray(row.vector) ? row.vector : null] as const),
+  );
+  const driftObservations: LtiClassDriftObservation[] = observations.map((row) => ({
+    identity: row.identity,
+    createdAt: row.createdAt,
+    unsysDistance: row.unsysDistance,
+    vector: vectorById.get(row.id) ?? null,
+  }));
+  const drift = classDriftSeriesFromObservations({
+    learners,
+    observations: driftObservations,
+  });
+  let classDrift = drift.series;
+  let classDriftSource: "observed" | "demo-illustration" | null = classDrift ? "observed" : null;
+  if (
+    !classDrift &&
+    shouldAttachRookmereClassIllustration({
+      organizationId: session.organizationId,
+      flowToken: token,
+      learnerCount: learners.length,
+    })
+  ) {
+    classDrift = ROOKMERE_CLASS_DRIFT_SERIES;
+    classDriftSource = "demo-illustration";
+  }
+
+  let details = null;
+  if (parent) {
+    const embeddings: DataStudioEmbeddingRow[] = stored.map((item) => ({
+      id: item.id,
+      owner_user_id: item.owner_user_id,
+      flow_kind: item.flow_kind,
+      flow_id: item.flow_id,
+      run_id: item.run_id,
+      identity: item.identity,
+      vector: item.vector,
+      raw: item.raw,
+      embedding_model_id: item.embedding_model_id,
+      created_at: item.created_at,
+      source: item.source,
+      link_label: item.link_label,
+    }));
+    const presented = presentKnowledgeRegionDetails({
+      parent,
+      clusters: clusterRows,
+      embeddings,
+    });
+    if (presented) {
+      details = presentLtiTeacherRegionDetails({
+        details: presented,
+        regionPath: ltiInstructorResultsPath(token),
+        issuer: session.issuer,
+        organizationId: session.organizationId,
+        instructorIdentities,
+        learners,
+        classDrift,
+      });
+    }
+  }
+
+  const learnerIds = learners.map((row) => row.identity);
   const commandConfig = parseProblemCommandsConfig(flow.commands, { strict: false });
   const commandInvocations = commandReviewRows(
     listCommandTracesForSessions(sessionRows || []),
@@ -221,6 +295,16 @@ export async function loadLtiActivityResults(input: {
       learners,
       clusters,
       histogram: distanceHistogram(learners.map((row) => row.latestDistance)),
+      cohort: {
+        ...emptyLtiActivityCohort(),
+        learnerCount: learners.length,
+        dataState: drift.dataState,
+        classDrift,
+        classDriftSource,
+        details,
+      },
+      learnerSessions: groupLtiLearnerSessions(sessions, learnerIds),
+      learnerTimelines: groupLtiLearnerTimelines(observations, learnerIds),
       commandInvocations,
       commandCohort: commandCohortTable(commandInvocations),
     },

@@ -461,7 +461,7 @@ export function presentDemoOverviewSummary(
     ? driftView.students.filter((row) => row.role === "recovered").length
     : 0;
   const midtermUpperPeak =
-    driftView && driftView.band.upper.length
+    driftView?.midterm && driftView.band.upper.length
       ? Math.max(...driftView.band.upper)
       : null;
 

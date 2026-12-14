@@ -54,6 +54,9 @@ describe("lti surfaces", () => {
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
     expect(read("app/lti/launch/route.ts")).toContain("ltiInstructorResultsPath");
     expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);
+    expect(read("lib/lti/activity-results-load.ts")).toContain("presentLtiTeacherRegionDetails");
+    expect(read("components/lti/lti-activity-results.tsx")).toContain("data-lti-teacher-results");
+    expect(read("components/product-flow/knowledge-region-page.tsx")).toContain('chrome?: "app" | "standalone" | "figure"');
   });
 
   it("round-trips the launch cookie and memory platform store", async () => {

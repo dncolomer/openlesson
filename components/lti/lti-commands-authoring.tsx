@@ -82,7 +82,10 @@ export function LtiCommandsAuthoring({
   );
   const noneSelected = selection.presetIds.length === 0 && selection.extra.length === 0;
   const multipleChoiceOn = selection.presetIds.includes("multiple_choice");
-  const choiceIssues = multipleChoiceOn ? studentChoiceIssues(choiceOptions) : [];
+  const choiceIssues = useMemo(
+    () => (multipleChoiceOn ? studentChoiceIssues(choiceOptions) : []),
+    [multipleChoiceOn, choiceOptions],
+  );
 
   function writeTools(input: {
     presetIds: readonly StudentToolId[];

@@ -190,9 +190,9 @@ export function LtiDeepLinkIntro() {
               data-lti-deep-link-about=""
             >
               <p>
-                Uncertain Systems is for class activities on a canvas. Students work through a
-                problem on the board. You see how each attempt develops, and how the class is
-                doing as a whole.
+                Uncertain Systems is for class activities on a canvas. Each activity is a
+                verification flow: students work through a problem on the board, and you see how
+                each attempt develops and how the class is doing as a whole.
               </p>
               <p className="mt-2">
                 More at{" "}

@@ -1,4 +1,6 @@
 import { after } from "next/server";
+import { activityEditorPublishBody, canvasWorkIsReady } from "@/lib/activity-editor/draft";
+import { getActivityEditorDraftByRaw } from "@/lib/activity-editor/draft-store";
 import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
 import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map-persist";
 import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
@@ -79,30 +81,42 @@ async function attachActivityClassMap(input: {
   return { regionId: map.id || job.region_id };
 }
 
+async function bodyWithEditorDraft(body: Record<string, string>): Promise<Record<string, string>> {
+  const token = String(body.draftToken || "").trim();
+  if (!token) return body;
+  const record = await getActivityEditorDraftByRaw(token);
+  if (!record) return body;
+  const merged = activityEditorPublishBody(record.payload, body);
+  if (canvasWorkIsReady(record.payload.reference)) merged.createReference = "1";
+  return merged;
+}
+
 export async function resolveDeepLinkSelection(
   body: Record<string, string>,
   organizationId: string,
 ): Promise<DeepLinkSelectResult> {
-  let item = catalogItemFromFields(body);
-  if (!item && String(body.type || "").trim() === "create_protocol") {
+  const fields = await bodyWithEditorDraft(body);
+  let item = catalogItemFromFields(fields);
+  if (!item && String(fields.type || "").trim() === "create_protocol") {
     const ownerUserId = await organizationAdminUserId(organizationId);
     if (!ownerUserId) return { ok: false, status: 400, message: "Organization has no owner" };
-    const comparison = parseActivityComparisonFields(body);
+    const comparison = parseActivityComparisonFields(fields);
     const created = await createLtiAuthoredProtocol({
       ownerUserId,
       organizationId,
-      title: String(body.name || "").trim(),
-      problem: String(body.problem || "").trim(),
-      note: String(body.note || "").trim(),
-      commands: body.commands || undefined,
+      title: String(fields.name || "").trim(),
+      problem: String(fields.problem || "").trim(),
+      note: String(fields.note || "").trim(),
+      commands: fields.commands || undefined,
       durationMinutes: comparison.durationMinutes,
+      openingCanvasScene: fields.openingCanvasScene,
     });
     if (!created.ok) {
       const message =
         created.reason === "name_required"
           ? "Title is required"
           : created.reason === "challenge_required"
-            ? "Problem is required"
+            ? "Write what students solve, or prepare a starting board."
             : "Could not create the problem";
       return { ok: false, status: 400, message };
     }
@@ -123,7 +137,7 @@ export async function resolveDeepLinkSelection(
       const flow = await getVerificationFlowByToken(publicToken);
       if (!ownerUserId || !flow) return;
       await attachActivityClassMap({
-        body,
+        body: fields,
         ownerUserId,
         organizationId,
         flow,

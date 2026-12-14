@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { UnsysCanvas } from "unsys-canvas";
-import "unsys-canvas/styles.css";
+import { useEffect, useState } from "react";
+import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import {
-  LTI_BTN,
-  LTI_BTN_SECONDARY,
   LTI_FIELD,
   LTI_HINT,
   LTI_LABEL,
@@ -19,8 +16,10 @@ import {
   type ClassApproachId,
 } from "@/lib/lti/activity-comparison";
 import { FLOW_COUNTDOWN_MINUTES } from "@/lib/flow-countdown";
-
-const EMPTY_SCENE = { elements: [], appState: {}, files: {} };
+import {
+  emptyCanvasWorkState,
+  type ActivityCanvasWorkState,
+} from "@/lib/activity-editor/draft";
 
 function toggleApproach(
   current: readonly ClassApproachId[],
@@ -31,12 +30,24 @@ function toggleApproach(
 
 export function LtiActivityComparison({
   onContentsChange,
+  referenceWork = emptyCanvasWorkState(),
+  referenceHref = "#",
+  referenceBlocked = false,
+  onOpenReference,
+  onRedoReference,
+  onRemoveReference,
 }: {
   onContentsChange?: (contents: {
     simulatedClass: boolean;
     aiUse: boolean;
     referenceSolution: boolean;
   }) => void;
+  referenceWork?: ActivityCanvasWorkState;
+  referenceHref?: string;
+  referenceBlocked?: boolean;
+  onOpenReference?: () => void;
+  onRedoReference?: () => void;
+  onRemoveReference?: () => void;
 } = {}) {
   const [simulate, setSimulate] = useState(false);
   const [classSize, setClassSize] = useState(String(DEFAULT_SIMULATED_CLASS_SIZE));
@@ -44,22 +55,22 @@ export function LtiActivityComparison({
     CLASS_APPROACHES.map((row) => row.id),
   );
   const [includeAiUse, setIncludeAiUse] = useState(false);
-  const [recordReference, setRecordReference] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [recorded, setRecorded] = useState(false);
-  const [timeLimit, setTimeLimit] = useState("");
-  const remainingLabel = useMemo(() => {
-    if (!timeLimit) return "";
-    return `${timeLimit} min timer when you start`;
-  }, [timeLimit]);
+  const [recordReference, setRecordReference] = useState(referenceWork.status !== "idle");
+  const [timeLimit, setTimeLimit] = useState(
+    referenceWork.durationMinutes ? String(referenceWork.durationMinutes) : "",
+  );
 
   useEffect(() => {
     onContentsChange?.({
       simulatedClass: simulate,
       aiUse: simulate && includeAiUse,
-      referenceSolution: recordReference,
+      referenceSolution: recordReference || referenceWork.status === "saved",
     });
-  }, [simulate, includeAiUse, recordReference, onContentsChange]);
+  }, [simulate, includeAiUse, recordReference, referenceWork.status, onContentsChange]);
+
+  useEffect(() => {
+    if (referenceWork.status !== "idle") setRecordReference(true);
+  }, [referenceWork.status]);
 
   return (
     <section className="mt-2 space-y-4" data-lti-comparison="">
@@ -189,7 +200,7 @@ export function LtiActivityComparison({
         </button>
         <input type="hidden" name="createReference" value={recordReference ? "1" : ""} />
         {recordReference ? (
-          <div className="space-y-3 border border-[var(--lti-border)] p-3">
+          <div className="space-y-3">
             <label className="block">
               <span className={LTI_LABEL}>Time limit (optional)</span>
               <select
@@ -206,55 +217,20 @@ export function LtiActivityComparison({
                 ))}
               </select>
             </label>
-            {remainingLabel ? <p className={LTI_HINT}>{remainingLabel}</p> : null}
+            {timeLimit ? <p className={LTI_HINT}>{timeLimit} min timer when you start</p> : null}
             <p className={LTI_HINT}>
-              Draw your solution on the canvas. The time limit is saved on this activity. Completing
-              a run after you add it to the course stores the line used in Class drift.
+              Draw your solution on a full-page canvas in another tab. Completing a run after you add
+              it to the course stores the line used in Class drift.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className={LTI_BTN}
-                onClick={() => {
-                  setRecording(true);
-                  setRecorded(false);
-                }}
-              >
-                {recording ? "Recording…" : "Start on the canvas"}
-              </button>
-              {recording ? (
-                <button
-                  type="button"
-                  className={LTI_BTN_SECONDARY}
-                  onClick={() => {
-                    setRecording(false);
-                    setRecorded(true);
-                  }}
-                >
-                  Save this drawing
-                </button>
-              ) : null}
-            </div>
-            {recorded ? (
-              <p className="text-sm text-[var(--lti-muted)]">
-                Drawing saved in this editor. The activity time limit is included when you add it to
-                the course.
-              </p>
-            ) : null}
-            {recording ? (
-              <div
-                className="h-[22rem] border border-[var(--lti-subtle)]/40"
-                data-lti-reference-canvas=""
-              >
-                <UnsysCanvas
-                  boardId="reference-solution"
-                  initialScene={EMPTY_SCENE}
-                  onSceneChange={() => {}}
-                  onAsk={async () => ({ text: "" })}
-                  actor={{ id: "author", label: "Author" }}
-                />
-              </div>
-            ) : null}
+            <CanvasStatusCard
+              kind="reference"
+              work={referenceWork}
+              href={referenceHref}
+              blocked={referenceBlocked}
+              onOpen={() => onOpenReference?.()}
+              onRedo={() => onRedoReference?.()}
+              onRemove={() => onRemoveReference?.()}
+            />
           </div>
         ) : null}
       </div>

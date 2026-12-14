@@ -46,7 +46,10 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/activity-class-map-persist.ts")).toContain("ensureLtiActivityClassMap");
     expect(read("lib/lti/activity-class-map.ts")).not.toContain("@/lib/supabase/admin");
     expect(read("lib/lti/activity-results-load.ts")).toContain("pickLtiActivityClassMap");
-    expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
+    expect(read("components/activity-editor/activity-editor.tsx")).toContain(
+      "data-lti-deep-link-create-problem",
+    );
+    expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("ActivityEditor");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("https://www.uncertain.systems");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-deep-link-about");

@@ -3,6 +3,7 @@ import { acceptProtocolPublish, emptyProtocolDraft, normalizeFlowName } from "@/
 import { parseProblemCommandsConfig } from "@/lib/extended-commands";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { runVerificationCommand } from "@/lib/protocols/verification-flow-repository";
+import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 
 export function learnerProblemText(problem: string, note?: string): string {
   const statement = String(problem || "").trim();
@@ -19,6 +20,7 @@ export async function createLtiAuthoredProtocol(input: {
   note?: string;
   commands?: unknown;
   durationMinutes?: number | null;
+  openingCanvasScene?: unknown;
 }): Promise<{ ok: true; flow: VerificationFlow } | { ok: false; reason: string }> {
   const ownerUserId = String(input.ownerUserId || "").trim();
   const organizationId = String(input.organizationId || "").trim();
@@ -30,6 +32,7 @@ export async function createLtiAuthoredProtocol(input: {
     challenge: learnerProblemText(input.problem, input.note),
     commands: parseProblemCommandsConfig(input.commands, { strict: false }),
     enforcedChannels: { ...OPTIONAL_FLOW_ENFORCED_CHANNELS },
+    openingCanvasScene: parseFlowOpeningCanvasScene(input.openingCanvasScene),
     ...(input.durationMinutes != null ? { durationMinutes: input.durationMinutes } : {}),
   };
   const accepted = acceptProtocolPublish(draft);

@@ -33,6 +33,7 @@ import { LtiDeepLinkDone, LtiDeepLinkPicker } from "@/components/lti/lti-deep-li
 import { LtiDeepLinkIntro } from "@/components/lti/lti-deep-link-intro";
 import { OPTIONAL_FLOW_ENFORCED_CHANNELS } from "@/lib/flow-channels";
 import { resetVerificationFlowRepository } from "@/lib/protocols/verification-flow-repository";
+import { convertToExcalidrawElements } from "@/lib/work-canvas/work-canvas";
 
 describe("lti deep linking", () => {
   it("returns protocol, region, and create-region content items", () => {
@@ -191,6 +192,36 @@ describe("lti authored protocol", () => {
     if (!created.ok) return;
     expect(created.flow.durationMinutes).toBe(20);
   });
+
+  it("stores a prepared starting board on the protocol", async () => {
+    resetVerificationFlowRepository();
+    const [element] = convertToExcalidrawElements(
+      [
+        {
+          type: "text",
+          id: "open-1",
+          x: 12,
+          y: 24,
+          width: 240,
+          height: 48,
+          text: "Start from this note",
+        },
+      ],
+      { regenerateIds: false },
+    );
+    const created = await createLtiAuthoredProtocol({
+      ownerUserId: "org-admin",
+      organizationId: "org-1",
+      title: "Board first",
+      problem: "",
+      openingCanvasScene: { elements: [element], appState: {}, files: {} },
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.flow.openingCanvasScene?.elements.some((item) => item.id === "open-1")).toBe(
+      true,
+    );
+  });
 });
 
 describe("lti deep link picker", () => {
@@ -221,10 +252,14 @@ describe("lti deep link picker", () => {
     expect(html).toContain("Answer box");
     expect(html).toContain("Pick an existing task from a public catalog");
     expect(html).toContain("Coming soon");
+    expect(html).toContain("Prepare the canvas");
+    expect(html).toContain("data-activity-prepare-canvas");
     expect(html).toContain("Comparison data");
     expect(html).toContain("Give your class a starting point");
     expect(html).toContain("Add a simulated class");
     expect(html).toContain("Record your reference solution");
+    expect(html).not.toContain("Start on the canvas");
+    expect(html).not.toContain("data-lti-reference-canvas");
     expect(html).toContain("Class map");
     expect(html).toContain("Add to course");
     expect(html).not.toContain("data-lti-deep-link-protocols");

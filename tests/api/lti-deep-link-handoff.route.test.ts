@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { encodeLaunchCookie } from "@/lib/lti/cookie";
+import { resetActivityEditorDraftStore } from "@/lib/activity-editor/draft-store";
 import { resetDeepLinkHandoffs } from "@/lib/lti/handoff-store";
 import { signDeepLinkHandoffToken, verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
 import { readLtiInstructorSession } from "@/lib/lti/request-session";
@@ -51,6 +52,7 @@ describe("LTI deep-link handoff routes", () => {
   beforeEach(() => {
     cookieValue = "";
     resetDeepLinkHandoffs();
+    resetActivityEditorDraftStore("memory");
   });
 
   it("refuses to mint a handoff without an instructor deep-link launch cookie", async () => {
@@ -73,10 +75,13 @@ describe("LTI deep-link handoff routes", () => {
     const payload = (await created.json()) as {
       handoffId: string;
       token: string;
+      draftToken: string;
       url: string;
       channel: string;
     };
-    expect(payload.url).toContain("/lti/deep-link/editor?handoff=");
+    expect(payload.url).toContain("/editor/");
+    expect(payload.draftToken).toBeTruthy();
+    expect(payload.url).toContain(payload.draftToken);
     expect(payload.channel).toBe(`us-lti-dl:${payload.handoffId}`);
     const parsed = await verifyDeepLinkHandoffToken(payload.token);
     expect(parsed?.launchId).toBe("launch-1");

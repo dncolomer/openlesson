@@ -2,6 +2,7 @@ import { CompactSign, compactVerify } from "jose";
 import { ltiMacSecret } from "@/lib/lti/cookie";
 import type { LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
 import type { LtiLaunchSession } from "@/lib/lti/session";
+import { activityEditorUrl } from "@/lib/activity-editor/paths";
 import { LTI_DEEP_LINK_PATH } from "@/lib/lti/tool-urls";
 
 export {
@@ -40,6 +41,10 @@ export function deepLinkEditorUrl(origin: string, token: string): string {
   const base = String(origin || "").replace(/\/$/, "");
   const params = new URLSearchParams({ handoff: token });
   return `${base}${LTI_DEEP_LINK_EDITOR_PATH}?${params.toString()}`;
+}
+
+export function deepLinkActivityEditorUrl(origin: string, draftToken: string): string {
+  return activityEditorUrl(origin, draftToken);
 }
 
 export function isUsableDeepLinkLaunch(session: LtiLaunchSession | null): session is LtiLaunchSession {

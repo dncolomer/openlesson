@@ -5,6 +5,7 @@ import { deepLinkContentItem, deepLinkReturnForm, signDeepLinkingResponse } from
 import { resolveDeepLinkSelection } from "@/lib/lti/deep-link-select";
 import { importLtiPrivateKey } from "@/lib/lti/keys";
 import { readLtiFormBody } from "@/lib/lti/form-body";
+import { audienceFromSession } from "@/lib/audience/session";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { getOrCreateToolKeys } from "@/lib/lti/store";
 
@@ -18,7 +19,11 @@ export async function POST(req: NextRequest) {
       return jsonError(400, "Deep Linking return URL is missing");
     }
     const body = await readLtiFormBody(req);
-    const selected = await resolveDeepLinkSelection(body, session.organizationId);
+    const selected = await resolveDeepLinkSelection(
+      body,
+      session.organizationId,
+      audienceFromSession(session),
+    );
     if (!selected.ok) return jsonError(selected.status, selected.message);
     const keys = await getOrCreateToolKeys();
     const key = keys[0];

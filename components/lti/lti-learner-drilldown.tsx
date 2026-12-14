@@ -1,5 +1,6 @@
 "use client";
 
+import { useTerms } from "@/components/audience/audience-provider";
 import type { LtiLearnerSession, LtiLearnerTimelinePoint } from "@/lib/lti/activity-cohort";
 import { formatStudioHighDimDistance } from "@/lib/regions/knowledge-region-view";
 
@@ -42,11 +43,12 @@ export function LtiLearnerDrilldown({
   sessions: readonly LtiLearnerSession[];
   timeline: readonly LtiLearnerTimelinePoint[];
 }) {
+  const terms = useTerms();
   const path = sparkPath(timeline);
   return (
     <section className="kr-card mt-4 p-4" data-lti-learner-drilldown="">
       <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]">
-        Selected learner
+        {terms.selectedUser}
       </p>
       <h3 className="mt-1 text-base font-semibold text-[var(--kr-ink)]">{displayName}</h3>
       <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">

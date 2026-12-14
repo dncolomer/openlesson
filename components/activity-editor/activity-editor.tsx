@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useTerms } from "@/components/audience/audience-provider";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
@@ -109,6 +110,7 @@ export function ActivityEditor({
   initialReuseOpen?: boolean;
   initialCommandsJson?: string;
 } = {}) {
+  const terms = useTerms();
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -288,7 +290,7 @@ export function ActivityEditor({
     event.preventDefault();
     const body = formBody(event.currentTarget);
     if (!activityEditorHasChallenge({ ...draft, problem: body.problem || draft.problem })) {
-      setError("Write what students solve, or prepare a starting board.");
+      setError(terms.challengeRequired);
       return;
     }
     setBusy(true);
@@ -308,7 +310,7 @@ export function ActivityEditor({
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload?.error?.message || "Could not add this to the course");
+        throw new Error(payload?.error?.message || terms.addActivityError);
       }
       const item = payload.item as LtiDeepLinkCatalogItem | undefined;
       if (resolvedHandoffId && item) notifyHandoffComplete(resolvedHandoffId, item);
@@ -329,7 +331,7 @@ export function ActivityEditor({
         }
       }, 400);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add this to the course");
+      setError(err instanceof Error ? err.message : terms.addActivityError);
     } finally {
       setBusy(false);
     }
@@ -342,7 +344,7 @@ export function ActivityEditor({
           <p className={LTI_LABEL}>Uncertain Systems</p>
           <h1 className="mt-2 font-serif text-2xl">Done, you can close this tab</h1>
           <p className="mt-2 text-sm text-[var(--lti-muted)]">
-            The course window will finish adding the activity.
+            {terms.addActivityDone}
           </p>
         </div>
       </main>
@@ -365,8 +367,7 @@ export function ActivityEditor({
           <p className={LTI_LABEL}>Uncertain Systems</p>
           <h1 className="mt-2 font-serif text-2xl">Create an activity</h1>
           <p className="mt-1 text-sm text-[var(--lti-muted)]">
-            Pick a public catalog task (coming soon), reuse one of your existing activities, prepare
-            the canvas, or create a new one below. Students open it from this course item.
+            {terms.editorIntro}
           </p>
         </div>
         {error ? <p className="text-sm text-[var(--lti-danger)]">{error}</p> : null}
@@ -412,7 +413,7 @@ export function ActivityEditor({
               >
                 <span className="text-sm leading-5">Reuse one of your existing activities</span>
                 <span className="text-xs leading-5 text-[var(--lti-muted)]">
-                  Opens a compact list. Use Select on a row to add it to the course.
+                  {terms.reuseHint}
                 </span>
               </button>
               <button
@@ -429,8 +430,7 @@ export function ActivityEditor({
               >
                 <span className="text-sm leading-5">Prepare the canvas</span>
                 <span className="text-xs leading-5 text-[var(--lti-muted)]">
-                  Lay out a starting board. Students begin from this board. Title and instructions
-                  stay below.
+                  {terms.prepareCanvasHint}
                 </span>
               </button>
             </div>
@@ -476,7 +476,7 @@ export function ActivityEditor({
               />
             </label>
             <label className="mt-4 block">
-              <span className={LTI_LABEL}>What students solve</span>
+              <span className={LTI_LABEL}>{terms.whatUsersSolve}</span>
               <textarea
                 className={`${LTI_FIELD} min-h-32 resize-y`}
                 name="problem"
@@ -487,7 +487,7 @@ export function ActivityEditor({
               />
             </label>
             <label className="mt-4 block">
-              <span className={LTI_LABEL}>Instructions for students</span>
+              <span className={LTI_LABEL}>{terms.instructionsForUsers}</span>
               <textarea
                 className={`${LTI_FIELD} min-h-20 resize-y`}
                 name="note"
@@ -525,7 +525,7 @@ export function ActivityEditor({
               data-lti-deep-link-publish=""
             >
               <button type="submit" className={`${LTI_BTN} w-full sm:w-auto`} disabled={busy}>
-                {busy ? "Adding…" : "Add to course"}
+                {busy ? "Adding…" : terms.addActivity}
               </button>
             </div>
           </form>

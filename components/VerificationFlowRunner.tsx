@@ -26,6 +26,7 @@ import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
 import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
+import { parseProductAudience, termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import type { LtiColorScheme } from "@/lib/lti/theme";
 import { parseSessionSidebarStyle, type SessionSidebarStyle } from "@/lib/session-sidebar-style";
 import { SessionSidebarStyleOverride } from "@/lib/use-session-sidebar-style";
@@ -38,13 +39,17 @@ export function VerificationFlowRunner({
   lti = false,
   ltiTheme = null,
   returnUrl = null,
+  audience = "lti",
 }: {
   token: string;
   prepopulatedIdentity?: string;
   lti?: boolean;
   ltiTheme?: LtiColorScheme | null;
   returnUrl?: string | null;
+  audience?: ProductAudience | null;
 }) {
+  const copy = termsFor(parseProductAudience(audience));
+  const shellAudience = parseProductAudience(audience);
   const [phase, setPhase] = useState<Phase>(prepopulatedIdentity ? "claiming" : "identity");
   const [identity, setIdentity] = useState("");
   const [claimedIdentity, setClaimedIdentity] = useState("");
@@ -254,21 +259,33 @@ export function VerificationFlowRunner({
         </section>
       </main>
     );
-    return lti ? <LtiThemeShell theme={ltiTheme}>{empty}</LtiThemeShell> : empty;
+    return lti ? (
+      <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+        {empty}
+      </LtiThemeShell>
+    ) : (
+      empty
+    );
   }
 
   if (phase === "need-code") {
     const missing = (
       <main className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"} data-verification-public-entry>
         <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-6" data-verification-need-study-code>
-          <h1 className="font-serif text-2xl">Open this from your course link</h1>
+          <h1 className="font-serif text-2xl">{copy.canvasNeedCodeTitle}</h1>
           <p className={lti ? "text-sm text-[var(--lti-muted)]" : "text-sm text-neutral-400"}>
-            This protocol is started with a study code from the university. It does not ask you to type a name.
+            {copy.canvasNeedCodeBody}
           </p>
         </section>
       </main>
     );
-    return lti ? <LtiThemeShell theme={ltiTheme}>{missing}</LtiThemeShell> : missing;
+    return lti ? (
+      <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+        {missing}
+      </LtiThemeShell>
+    ) : (
+      missing
+    );
   }
 
   if (prepopulatedIdentity || phase === "claiming") {
@@ -299,7 +316,13 @@ export function VerificationFlowRunner({
         </section>
       </main>
     );
-    return lti ? <LtiThemeShell theme={ltiTheme}>{starting}</LtiThemeShell> : starting;
+    return lti ? (
+      <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+        {starting}
+      </LtiThemeShell>
+    ) : (
+      starting
+    );
   }
 
   const identityForm = (
@@ -312,5 +335,11 @@ export function VerificationFlowRunner({
       lti={lti}
     />
   );
-  return lti ? <LtiThemeShell theme={ltiTheme}>{identityForm}</LtiThemeShell> : identityForm;
+  return lti ? (
+    <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+      {identityForm}
+    </LtiThemeShell>
+  ) : (
+    identityForm
+  );
 }

@@ -37,6 +37,7 @@ describe("signed launch tokens", () => {
   it("parses roles and clamps ttl", () => {
     expect(parseSignedLaunchRole("author")).toBe("author");
     expect(parseSignedLaunchRole("CANDIDATE")).toBe("candidate");
+    expect(parseSignedLaunchRole("user")).toBe("candidate");
     expect(parseSignedLaunchRole("reviewer")).toBe("reviewer");
     expect(parseSignedLaunchRole("admin")).toBeNull();
     expect(signedLaunchTtlMs(undefined)).toBe(SIGNED_LAUNCH_DEFAULT_TTL_MS);

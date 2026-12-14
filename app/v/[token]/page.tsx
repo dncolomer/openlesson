@@ -1,4 +1,5 @@
 import { VerificationFlowRunner } from "@/components/VerificationFlowRunner";
+import { audienceFromSession } from "@/lib/audience/session";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { parseProtocolLaunchIdentity } from "@/lib/protocols/verification-flow";
 
@@ -22,6 +23,7 @@ export default async function VerificationFlowPublicPage({ params, searchParams 
       lti={lti}
       ltiTheme={session?.theme ?? null}
       returnUrl={session?.signedLaunch?.returnUrl || null}
+      audience={audienceFromSession(session)}
     />
   );
 }

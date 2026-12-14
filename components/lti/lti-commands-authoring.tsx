@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTerms } from "@/components/audience/audience-provider";
 import { UnsysCanvas } from "unsys-canvas";
 import "unsys-canvas/styles.css";
 import { LtiChoiceOptionsEditor } from "@/components/lti/lti-choice-options-editor";
@@ -64,6 +65,7 @@ export function LtiCommandsAuthoring({
   getProblem: () => string;
   initialJson?: string;
 }) {
+  const terms = useTerms();
   const [json, setJson] = useState(initialJson);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -171,16 +173,13 @@ export function LtiCommandsAuthoring({
       data-lti-student-tools=""
     >
       <div>
-        <p className={LTI_LABEL}>Student tools</p>
-        <h2 className="mt-2 text-lg">What can students use while they work?</h2>
+        <p className={LTI_LABEL}>{terms.userTools}</p>
+        <h2 className="mt-2 text-lg">{terms.userToolsHeading}</h2>
       </div>
 
       <section data-lti-student-input="">
-        <p className={LTI_LABEL}>Student input</p>
-        <p className="mt-2 text-sm text-[var(--lti-muted)]">
-          The default is None: students just work on the canvas. Switch on optional ways to hand
-          something in.
-        </p>
+        <p className={LTI_LABEL}>{terms.userInput}</p>
+        <p className="mt-2 text-sm text-[var(--lti-muted)]">{terms.userInputHint}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <button
             type="button"
@@ -193,7 +192,7 @@ export function LtiCommandsAuthoring({
             <span className="min-w-0">
               <span className="block text-sm">None</span>
               <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-                Students just work on the canvas.
+                {terms.userInputNone}
               </span>
             </span>
           </button>
@@ -263,7 +262,7 @@ export function LtiCommandsAuthoring({
       <section data-lti-power-tools="">
         <p className={LTI_LABEL}>Power tools</p>
         <p className={`${LTI_HINT} mt-2`}>
-          These tools use AI on the board, on the spot, to help the student break things down.
+          {terms.powerToolsHint}
         </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {CANVAS_POWER_TOOLS.map((tool) => {

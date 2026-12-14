@@ -35,7 +35,7 @@ export async function createSignedLaunch(
 ): Promise<CreateSignedLaunchResult> {
   const role = parseSignedLaunchRole(field(input.body, "role"));
   if (!role) {
-    return { ok: false, status: 400, message: "role must be author, candidate, or reviewer" };
+    return { ok: false, status: 400, message: "role must be author, candidate, reviewer, or user" };
   }
   const externalUserId = String(
     field(input.body, "external_user_id", "externalUserId") || "",

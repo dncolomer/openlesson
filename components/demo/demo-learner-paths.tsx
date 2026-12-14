@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTerms } from "@/components/audience/audience-provider";
 import { ArrowRight, Search } from "lucide-react";
 import type { DemoLearnerPath } from "@/lib/demo/region-analytics";
 import { classDriftPalette, type RegionDemoTheme } from "@/lib/demo/region-theme";
@@ -19,6 +20,7 @@ export function DemoLearnerPaths({
   onSelectIdentity: (key: string) => void;
   onOpenOnMap: (key: string) => void;
 }) {
+  const terms = useTerms();
   const [query, setQuery] = useState("");
   const driftPal = classDriftPalette(theme);
 
@@ -51,11 +53,10 @@ export function DemoLearnerPaths({
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-[var(--kr-ink)] sm:text-lg">
-            Individual learner paths over time
+            {terms.individualPaths}
           </h2>
           <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
-            Track how an individual learner&apos;s nearest approach and proximity to AI-only runs
-            evolve across observations.
+            {terms.individualPathsHint}
           </p>
         </div>
         {active ? (
@@ -83,7 +84,7 @@ export function DemoLearnerPaths({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Filter learners…"
+                placeholder={terms.filterUsers}
                 className="kr-select h-8 w-full pl-8 pr-2.5 text-xs outline-none placeholder:text-[var(--kr-ink-muted)]"
               />
             </div>
@@ -127,7 +128,7 @@ export function DemoLearnerPaths({
             })}
             {filtered.length === 0 ? (
               <li className="px-4 py-6 text-center text-xs text-[var(--kr-ink-muted)]">
-                No matching learners.
+                {terms.noMatchingUsers}
               </li>
             ) : null}
           </ul>
@@ -140,7 +141,7 @@ export function DemoLearnerPaths({
               {/* Learner summary strip */}
               <div className="kr-card grid shrink-0 grid-cols-2 gap-3 p-4 sm:grid-cols-4">
                 <div>
-                  <p className="text-[11px] text-[var(--kr-ink-muted)]">Selected learner</p>
+                  <p className="text-[11px] text-[var(--kr-ink-muted)]">{terms.selectedUserLabel}</p>
                   <p className="mt-1 truncate font-mono text-sm font-semibold text-[var(--kr-ink)]">
                     {active.identity}
                   </p>
@@ -183,8 +184,7 @@ export function DemoLearnerPaths({
                       Distance trajectory across observations
                     </h3>
                     <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
-                      L2 distance from the learner&apos;s nearest approach centroid and nearest
-                      AI-only model at each observation
+                      {terms.pathDistanceHint}
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-[11px] text-[var(--kr-ink-secondary)]">
@@ -415,7 +415,7 @@ export function DemoLearnerPaths({
             </>
           ) : (
             <div className="kr-card p-6 text-sm text-[var(--kr-ink-muted)]">
-              No learner observations are available in this region.
+              {terms.noUserObservations}
             </div>
           )}
         </div>

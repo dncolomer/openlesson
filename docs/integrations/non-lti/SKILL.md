@@ -5,7 +5,7 @@ description: Integrate Uncertain Systems screens into a homegrown product with o
 
 # Uncertain Systems signed-link integration
 
-Use this guide when a product that is **not** an LTI 1.3 platform (for example a recruitment or assessment system) needs the same Uncertain Systems author, candidate, and reviewer screens that course platforms already open through LTI.
+Use this guide when a product that is **not** an LTI 1.3 platform (for example a recruitment or assessment system) needs the same Uncertain Systems author, user, and reviewer screens that course platforms already open through LTI.
 
 Uncertain Systems hosts the screens. Your system creates a short-lived launch URL with an organization API key, sends the person there (full page or iframe), and receives the activity id and result on `return_url` and/or a signed webhook.
 
@@ -22,8 +22,10 @@ This is the same product surface as LTI 1.3. Do not build a parallel editor or c
 ## What Uncertain Systems provides
 
 - An **activity editor** where an author defines work, reuses an existing activity, prepares a starting board, and can record a reference attempt. Board preparation and reference recording open in separate tabs; the editor shows status for those tabs.
-- A **canvas** where a candidate does the work.
-- A **class overview** (and a per-person drill-down on that page) where a reviewer sees how close each attempt is to the typical path, plus the same plain-language feedback text sent on completion.
+- A **canvas** where a user does the work.
+- A **group overview** (and a per-person drill-down on that page) where a reviewer sees how close each attempt is to the typical path, plus the same plain-language feedback text sent on completion.
+
+On signed launches the screens use this **neutral wording** (author, user, reviewer; Overview / Group overview instead of Class overview). LTI launches and the ordinary web app keep university wording.
 
 Results are **path alignment** (how close the work is to the typical path, 0–100, higher is closer) and **feedback text**. They are not a gradebook column unless you map them that way.
 
@@ -36,9 +38,9 @@ Results are **path alignment** (how close the work is to the typical path, 0–1
 | Create an activity pop-up | `/lti/deep-link` | LMS iframe intro; open the editor | Author (instructor / admin) | Platform, Deep Linking settings, instructor roles | Signed author launch skips this LMS chrome and opens the editor directly |
 | Activity editor | `/editor/{draft}` | Define, reuse, prepare a board, record a reference (tabs), tools, preview | Author | Draft token; LTI stores a Deep Linking handoff on that draft | Yes — signed `author` launch mounts this page |
 | LTI editor bounce | `/lti/deep-link/editor` | Redirects into `/editor/{draft}` | Author | `handoff` query from the LMS iframe | Same editor; not used by signed launch |
-| Candidate canvas | `/v/{public_token}?lti=1` | Do the activity | Candidate / student | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Yes — signed `candidate` launch |
-| Class overview | `/lti/results/{public_token}` | Cohort view of path alignment | Reviewer / instructor | Instructor launch or Submission Review; organization; optional Names and Roles | Yes — signed `reviewer` launch |
-| Per-person view | `/lti/results/{public_token}` (drill-down on the same page) | One person's attempts | Reviewer / instructor | Same as class overview | Yes |
+| User canvas | `/v/{public_token}?lti=1` | Do the activity | User (API role `candidate` or alias `user`) | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Yes — signed `candidate` / `user` launch |
+| Group overview | `/lti/results/{public_token}` | Group view of path alignment | Reviewer | Instructor launch or Submission Review; organization; optional Names and Roles | Yes — signed `reviewer` launch |
+| Per-person view | `/lti/results/{public_token}` (drill-down on the same page) | One person's attempts | Reviewer | Same as group overview | Yes |
 | Submission Review landing | `/lti/launch` → class overview | LMS Grade / submission-review entry | Reviewer | `LtiSubmissionReviewRequest` | Reviewer role is the non-LTI equivalent |
 | Knowledge region (LTI) | `/lti/regions/{id}`, `/lti/regions/new` | Region details or create | Author | Custom resource claims (`region_id` / `create_region`) | Not on signed launch yet |
 | LTI login | `/lti/login` | OIDC login initiation | LMS | LTI 1.3 platform registration | LTI only |
@@ -78,12 +80,12 @@ Creates a **single-use, short-lived** URL. The URL contains only the one-time to
 | Field | Required | Notes |
 | --- | --- | --- |
 | `organization_id` | Yes (or query / `X-Organization-Id`) | Target org |
-| `role` | Yes | `author` \| `candidate` \| `reviewer` |
+| `role` | Yes | `author` \| `candidate` \| `reviewer`. `user` is accepted as an alias of `candidate`. The minted launch still reports `candidate`. |
 | `external_user_id` | Yes | Stable id in **your** system |
 | `display_name` | No | Shown on reviewer surfaces |
 | `external_context_id` | Yes | Job, assessment, or course-section id in **your** system (stands in for the LTI context) |
-| `activity_id` | Candidate and reviewer: yes. Author: optional | Existing Uncertain Systems activity (protocol) id |
-| `return_url` | Author and candidate: yes. Reviewer: optional | `https` URL in your product |
+| `activity_id` | User and reviewer: yes. Author: optional | Existing Uncertain Systems activity (protocol) id |
+| `return_url` | Author and user: yes. Reviewer: optional | `https` URL in your product |
 | `webhook_url` | No | Public `https` URL; private/link-local hosts are rejected |
 | `expires_in` | No | Seconds; default `900`, max `3600` |
 
@@ -124,6 +126,7 @@ curl -sS -X POST https://uncertain.systems/api/v3/launches \
 
 ```ts
 type LaunchRole = "author" | "candidate" | "reviewer";
+// `user` is also accepted and stored as candidate.
 
 async function createLaunch(input: {
   apiKey: string;
@@ -185,15 +188,15 @@ On save, Uncertain Systems redirects to `return_url` with:
 
 If you set `webhook_url`, you also receive `activity.saved`.
 
-Store `activity_id`. Candidate and reviewer launches need it.
+Store `activity_id`. User and reviewer launches need it.
 
-### Candidate
+### User
 
-Opens the **same canvas**. Identity is your `external_user_id` (no extra identify step). On completion, the browser goes to `return_url`, and Uncertain Systems posts `activity.completed` when `webhook_url` was set.
+Opens the **same canvas**. Identity is your `external_user_id` (no extra identify step). On completion, the browser goes to `return_url`, and Uncertain Systems posts `activity.completed` when `webhook_url` was set. Send API `role` as `candidate` or `user`.
 
 ### Reviewer
 
-Opens the **same class overview** for that activity. Optional `return_url` is not required. People are grouped by your `external_context_id` the same way LTI groups by context, via the bound identity.
+Opens the **same overview** for that activity (labelled Group overview on signed launches). Optional `return_url` is not required. People are grouped by your `external_context_id` the same way LTI groups by context, via the bound identity.
 
 ---
 
@@ -313,7 +316,7 @@ Third-party cookie blocking can still break framed sessions in some browsers. Pr
 | `401` | Missing or invalid API key |
 | `403` | Key is for a different organization, or `organization_id` is not allowed |
 | `400` `organization_id_required` | No org on the request |
-| `400` | Bad `role`, missing `external_user_id` / `external_context_id`, missing `activity_id` for candidate/reviewer, missing `return_url` for author/candidate, or blocked `webhook_url` |
+| `400` | Bad `role`, missing `external_user_id` / `external_context_id`, missing `activity_id` for user/reviewer, missing `return_url` for author/user, or blocked `webhook_url` |
 | `404` | `activity_id` is not in the organization, or pull has no completion yet |
 | `410` | Launch URL expired or already used |
 | `429` | API key rate limit |
@@ -328,8 +331,8 @@ Tokens are bound to the organization that minted them. Do not put the API key in
 2. Your backend, with `sk_test_your_org_key_here`, `POST /api/v3/launches` as `author` with `external_context_id=job_88` and `return_url` to that job.
 3. Redirect (or iframe) to `launch_url`. The author opens the editor, defines or reuses an activity, can prepare a board and record a reference in other tabs, then saves.
 4. Uncertain Systems returns to `return_url` with `activity_id`. You store it on the job.
-5. For each applicant, `POST /api/v3/launches` as `candidate` with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `path_alignment` and `feedback_text`.
-6. Hiring manager opens a `reviewer` launch for the same `activity_id` and sees the class overview.
+5. For each applicant, `POST /api/v3/launches` as `candidate` (or `user`) with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `path_alignment` and `feedback_text`.
+6. Hiring manager opens a `reviewer` launch for the same `activity_id` and sees the group overview.
 
 LTI 1.3 is unchanged. Course platforms keep using `/lti/login` and `/lti/launch`.
 

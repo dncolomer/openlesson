@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTerms } from "@/components/audience/audience-provider";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import {
   LTI_FIELD,
@@ -49,6 +50,7 @@ export function LtiActivityComparison({
   onRedoReference?: () => void;
   onRemoveReference?: () => void;
 } = {}) {
+  const terms = useTerms();
   const [simulate, setSimulate] = useState(false);
   const [classSize, setClassSize] = useState(String(DEFAULT_SIMULATED_CLASS_SIZE));
   const [approaches, setApproaches] = useState<ClassApproachId[]>(
@@ -76,12 +78,8 @@ export function LtiActivityComparison({
     <section className="mt-2 space-y-4" data-lti-comparison="">
       <div>
         <p className={LTI_LABEL}>Comparison data</p>
-        <h2 className="mt-2 text-lg">Give your class a starting point</h2>
-        <p className={`${LTI_HINT} mt-2`}>
-          Add a simulated class first so you have labelled paths to compare with. Recording a
-          reference solution is optional after that. Both write to this activity&apos;s one class
-          map.
-        </p>
+        <h2 className="mt-2 text-lg">{terms.giveStartingPoint}</h2>
+        <p className={`${LTI_HINT} mt-2`}>{terms.comparisonHint}</p>
       </div>
 
       <div className="space-y-3" data-lti-simulated-class="">
@@ -99,11 +97,9 @@ export function LtiActivityComparison({
             aria-hidden="true"
           />
           <span className="min-w-0">
-            <span className="block text-sm">Add a simulated class</span>
+            <span className="block text-sm">{terms.addSimulatedGroup}</span>
             <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-              This helps you when assessing the group or individual students: you can compare them
-              with simulated students. Simulated students are always labelled and never mixed into
-              real results.
+              {terms.simulatedGroupHint}
             </span>
           </span>
         </button>
@@ -111,7 +107,7 @@ export function LtiActivityComparison({
         {simulate ? (
           <div className="space-y-3 border border-[var(--lti-border)] p-3">
             <label className="block">
-              <span className={LTI_LABEL}>Class size</span>
+              <span className={LTI_LABEL}>{terms.groupSize}</span>
               <input
                 className={LTI_FIELD}
                 name="classSize"
@@ -194,7 +190,7 @@ export function LtiActivityComparison({
           <span className="min-w-0">
             <span className="block text-sm">Record your reference solution</span>
             <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-              Your path becomes the reference line in Class drift and learner paths.
+              {terms.referenceHint}
             </span>
           </span>
         </button>
@@ -219,8 +215,7 @@ export function LtiActivityComparison({
             </label>
             {timeLimit ? <p className={LTI_HINT}>{timeLimit} min timer when you start</p> : null}
             <p className={LTI_HINT}>
-              Draw your solution on a full-page canvas in another tab. Completing a run after you add
-              it to the course stores the line used in Class drift.
+              {terms.referenceAfterAdd}
             </p>
             <CanvasStatusCard
               kind="reference"

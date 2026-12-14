@@ -21,6 +21,7 @@ function text(value: unknown): string {
 
 export function parseSignedLaunchRole(value: unknown): SignedLaunchRole | null {
   const role = text(value).toLowerCase();
+  if (role === "user") return "candidate";
   return SIGNED_LAUNCH_ROLES.includes(role as SignedLaunchRole)
     ? (role as SignedLaunchRole)
     : null;

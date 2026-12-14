@@ -4,6 +4,7 @@ import { resolveDeepLinkSelection } from "@/lib/lti/deep-link-select";
 import { readLtiFormBody } from "@/lib/lti/form-body";
 import { completeDeepLinkHandoff, publicHandoffState } from "@/lib/lti/handoff-store";
 import { handoffTokenFromRequest, verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
+import { audienceFromSession } from "@/lib/audience/session";
 import { signedLaunchAuthorReturnUrl } from "@/lib/signed-launch/result";
 import { postSignedLaunchWebhook } from "@/lib/signed-launch/webhook";
 
@@ -14,7 +15,11 @@ export async function POST(req: NextRequest) {
     const parsed = await verifyDeepLinkHandoffToken(handoffTokenFromRequest(req));
     if (!parsed?.session.instructor) return jsonError(403, "Instructor launch required");
     const body = await readLtiFormBody(req);
-    const selected = await resolveDeepLinkSelection(body, parsed.session.organizationId);
+    const selected = await resolveDeepLinkSelection(
+      body,
+      parsed.session.organizationId,
+      audienceFromSession(parsed.session),
+    );
     if (!selected.ok) return jsonError(selected.status, selected.message);
     const cached = await completeDeepLinkHandoff({
       handoffId: parsed.handoffId,

@@ -29,7 +29,7 @@ export function signedLaunchResultPayload(input: {
     display_name: input.session.displayName || null,
     identity: input.session.identity,
     path_alignment: pathAlignment,
-    feedback_text: ltiAgsComment(scores),
+    feedback_text: ltiAgsComment(scores, "signed"),
   };
 }
 

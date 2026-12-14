@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { audienceFromSession } from "@/lib/audience/session";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 
 export const runtime = "nodejs";
@@ -20,5 +21,6 @@ export async function GET() {
     theme: session.theme || null,
     returnUrl: session.signedLaunch?.returnUrl || null,
     launchRole: session.signedLaunch?.role || null,
+    audience: audienceFromSession(session),
   });
 }

@@ -4,7 +4,9 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import {
+  LTI_BADGE,
   LTI_BTN,
+  LTI_BTN_DISABLED,
   LTI_CARD,
   LTI_FIELD,
   LTI_HINT,
@@ -190,6 +192,17 @@ export function LtiDeepLinkPicker({
             <p className={LTI_LABEL}>Create a new activity</p>
             <h2 className="mt-2 text-lg">The task</h2>
             <p className={LTI_HINT}>Text only; voice, camera and file uploads stay off.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={LTI_BTN_DISABLED}
+                disabled
+                data-lti-public-catalog=""
+              >
+                Pick an existing task from a public catalog
+              </button>
+              <span className={LTI_BADGE}>Coming soon</span>
+            </div>
             <label className="mt-4 block">
               <span className={LTI_LABEL}>Activity title</span>
               <input
@@ -290,8 +303,9 @@ export function LtiDeepLinkPicker({
               <ul className="mt-4 space-y-2">
                 {regions.length === 0 ? (
                   <li className="text-sm text-[var(--lti-subtle)]">
-                    None yet. Add a simulated class on the left; it stays labelled and separate from
-                    real results.
+                    You&apos;ll see data here as students start working through the activity. You can
+                    also add a simulated class and your reference solution to see them here alongside
+                    your students.
                   </li>
                 ) : (
                   regions.map((region) => (

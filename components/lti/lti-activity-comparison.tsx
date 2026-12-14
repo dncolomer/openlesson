@@ -69,9 +69,9 @@ export function LtiActivityComparison() {
           <span className="min-w-0">
             <span className="block text-sm">Add a simulated class</span>
             <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-              You can see the class views before real students start, and early students have
-              something to compare against. Simulated students are always labelled and never mixed
-              into real results.
+              This helps you when assessing the group or individual students: you can compare them
+              with simulated students. Simulated students are always labelled and never mixed into
+              real results.
             </span>
           </span>
         </button>

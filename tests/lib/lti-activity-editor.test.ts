@@ -10,7 +10,10 @@ import {
   samplesPerStrategyForClassSize,
   strategiesFromClassApproaches,
 } from "@/lib/lti/activity-comparison";
+import { UNSYS_CANVAS_COMMANDS } from "unsys-canvas";
 import {
+  CANVAS_POWER_TOOLS,
+  commandFromPowerTool,
   commandFromStudentToolPreset,
   commandsJsonFromStudentTools,
   STUDENT_TOOL_PRESETS,
@@ -29,7 +32,35 @@ describe("lti student tools", () => {
     expect(config?.commands.map((row) => row.name)).toEqual(["submit_answer", "submit_number"]);
     const selection = studentToolsFromCommandsJson(json);
     expect(selection.presetIds).toEqual(["answer_box", "number_input"]);
+    expect(selection.powerToolIds).toEqual([]);
     expect(selection.extra).toEqual([]);
+  });
+
+  it("defaults student input to none and writes canvas power tools as builtin commands", () => {
+    expect(studentToolsFromCommandsJson("").presetIds).toEqual([]);
+    expect(studentToolsFromCommandsJson("").powerToolIds).toEqual([]);
+    const ids = CANVAS_POWER_TOOLS.map((row) => row.id);
+    expect(ids).toContain("simplify");
+    expect(ids).toContain("breakdown");
+    expect(ids).toContain("concepts");
+    expect(ids).toContain("suggest-insight");
+    expect(ids).toEqual([
+      ...UNSYS_CANVAS_COMMANDS.filter((row) => !row.boardOnly).map((row) => row.id),
+      "suggest-insight",
+    ]);
+    const json = commandsJsonFromStudentTools({
+      presetIds: [],
+      powerToolIds: ["breakdown", "suggest-insight"],
+    });
+    const config = parseProblemCommandsConfig(json, { strict: true });
+    expect(config?.commands.map((row) => row.handler)).toEqual([
+      { kind: "builtin", id: "breakdown" },
+      { kind: "builtin", id: "suggest-insight" },
+    ]);
+    expect(studentToolsFromCommandsJson(json).powerToolIds).toEqual(["breakdown", "suggest-insight"]);
+    expect(commandFromPowerTool(CANVAS_POWER_TOOLS.find((row) => row.id === "simplify")!).name).toBe(
+      "simplify",
+    );
   });
 
   it("keeps extra drafted commands as extra tools", () => {
@@ -123,5 +154,14 @@ describe("lti activity editor copy", () => {
     expect(html).not.toMatch(/full privacy/i);
     expect(html).toContain("Advanced");
     expect(html).toContain("data-lti-commands-advanced");
+    expect(html).toContain("Student input");
+    expect(html).toContain("Power tools");
+    expect(html).toContain("These tools use AI on the board, on the spot, to help the student break things down.");
+    expect(html).toContain("Pick an existing task from a public catalog");
+    expect(html).toContain("Coming soon");
+    expect(html).toContain("This helps you when assessing the group or individual students");
+    expect(html).toContain("see data here as students start working through the activity.");
+    expect(html).not.toMatch(/\bon the left\b/i);
+    expect(html).not.toMatch(/\bon the right\b/i);
   });
 });

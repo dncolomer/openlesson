@@ -3,11 +3,12 @@
  * Internal command names stay; only the LTI editor labels change.
  */
 
+import { UNSYS_CANVAS_COMMANDS } from "unsys-canvas";
 import {
   parseProblemCommandsConfig,
   serializeProblemCommandsConfig,
 } from "@/lib/extended-commands/parse";
-import type { CommandDef, FieldSpec, ProblemCommandsConfig } from "@/lib/extended-commands/types";
+import type { CommandDef, CommandHandler, FieldSpec, ProblemCommandsConfig } from "@/lib/extended-commands/types";
 
 export type StudentToolId =
   | "answer_box"
@@ -76,13 +77,65 @@ export type ExtraStudentTool = {
   description: string;
 };
 
+export type CanvasPowerTool = {
+  id: string;
+  name: string;
+  description: string;
+};
+
+function firstSentence(text: string): string {
+  const trimmed = String(text || "").trim();
+  const cut = trimmed.split(/(?<=\.)\s/)[0] || trimmed;
+  return cut.endsWith(".") ? cut : `${cut}.`;
+}
+
+const POWER_TOOL_DESCRIPTION: Record<string, string> = {
+  simplify: "Place a shorter, plainer rewrite next to the original marks.",
+  breakdown: "Fan a mark into smaller linked parts.",
+  concepts: "Fan named concepts out into linked nodes.",
+  draw: "Carry out the highlighted problem and show the result.",
+  refactor: "Replace the selected marks with a clearer rewrite.",
+  pretty: "Place a tidied, well-formatted note next to the original marks.",
+  connect: "Say how two pieces on the board relate.",
+  "suggest-insight": "Place one suggested next sentence on the board.",
+};
+
+/** AI board tools from Unsys Canvas, plus Suggest from the app ask kinds. */
+export const CANVAS_POWER_TOOLS: readonly CanvasPowerTool[] = [
+  ...UNSYS_CANVAS_COMMANDS.filter((command) => !command.boardOnly).map((command) => ({
+    id: command.id,
+    name: command.label,
+    description: POWER_TOOL_DESCRIPTION[command.id] || firstSentence(command.tooltip),
+  })),
+  {
+    id: "suggest-insight",
+    name: "Suggest",
+    description: POWER_TOOL_DESCRIPTION["suggest-insight"]!,
+  },
+];
+
 export type StudentToolSelection = {
   presetIds: StudentToolId[];
+  powerToolIds: string[];
   extra: ExtraStudentTool[];
 };
 
 const PRESET_BY_ID = new Map(STUDENT_TOOL_PRESETS.map((row) => [row.id, row]));
 const PRESET_BY_COMMAND = new Map(STUDENT_TOOL_PRESETS.map((row) => [row.commandName, row]));
+const POWER_BY_ID = new Map(CANVAS_POWER_TOOLS.map((row) => [row.id, row]));
+const POWER_BY_COMMAND_NAME = new Map(
+  CANVAS_POWER_TOOLS.map((row) => [powerToolCommandName(row.id), row]),
+);
+
+export function powerToolCommandName(id: string): string {
+  return String(id || "")
+    .trim()
+    .replace(/-/g, "_");
+}
+
+function builtinId(handler: CommandHandler | undefined): string | null {
+  return handler && handler.kind === "builtin" ? handler.id : null;
+}
 
 function fieldForPreset(preset: StudentToolPreset): FieldSpec[] {
   if (preset.fieldType === "number") {
@@ -153,7 +206,18 @@ function primaryFieldType(command: CommandDef): FieldSpec["type"] | null {
   return command.inputs[0]?.type ?? null;
 }
 
+function matchPowerTool(command: CommandDef, used: Set<string>): CanvasPowerTool | null {
+  const fromHandler = builtinId(command.handler);
+  if (fromHandler && POWER_BY_ID.has(fromHandler) && !used.has(fromHandler)) {
+    return POWER_BY_ID.get(fromHandler) ?? null;
+  }
+  const fromName = POWER_BY_COMMAND_NAME.get(command.name);
+  if (fromName && !used.has(fromName.id)) return fromName;
+  return null;
+}
+
 function matchPreset(command: CommandDef, used: Set<StudentToolId>): StudentToolPreset | null {
+  if (matchPowerTool(command, new Set())) return null;
   const byName = PRESET_BY_COMMAND.get(command.name);
   if (byName && !used.has(byName.id)) return byName;
   const label = command.label.trim().toLowerCase();
@@ -166,13 +230,30 @@ function matchPreset(command: CommandDef, used: Set<StudentToolId>): StudentTool
   return STUDENT_TOOL_PRESETS.find((row) => !used.has(row.id) && row.fieldType === fieldType) ?? null;
 }
 
+export function commandFromPowerTool(tool: CanvasPowerTool): CommandDef {
+  return {
+    name: powerToolCommandName(tool.id),
+    label: tool.name,
+    description: tool.description,
+    tab: "commands",
+    handler: { kind: "builtin", id: tool.id },
+    inputs: [],
+  };
+}
+
 export function studentToolSelectionFromConfig(
   config: ProblemCommandsConfig | null,
 ): StudentToolSelection {
-  if (!config?.commands.length) return { presetIds: [], extra: [] };
+  if (!config?.commands.length) return { presetIds: [], powerToolIds: [], extra: [] };
   const used = new Set<StudentToolId>();
+  const usedPower = new Set<string>();
   const extra: ExtraStudentTool[] = [];
   for (const command of config.commands) {
+    const power = matchPowerTool(command, usedPower);
+    if (power) {
+      usedPower.add(power.id);
+      continue;
+    }
     const preset = matchPreset(command, used);
     if (preset) {
       used.add(preset.id);
@@ -184,7 +265,11 @@ export function studentToolSelectionFromConfig(
       description: command.description || "A tool from the suggested set.",
     });
   }
-  return { presetIds: STUDENT_TOOL_PRESETS.filter((row) => used.has(row.id)).map((row) => row.id), extra };
+  return {
+    presetIds: STUDENT_TOOL_PRESETS.filter((row) => used.has(row.id)).map((row) => row.id),
+    powerToolIds: CANVAS_POWER_TOOLS.filter((row) => usedPower.has(row.id)).map((row) => row.id),
+    extra,
+  };
 }
 
 export function studentToolsFromCommandsJson(json: string): StudentToolSelection {
@@ -192,7 +277,7 @@ export function studentToolsFromCommandsJson(json: string): StudentToolSelection
     const raw = json.trim() ? JSON.parse(json) : null;
     return studentToolSelectionFromConfig(parseProblemCommandsConfig(raw, { strict: false }));
   } catch {
-    return { presetIds: [], extra: [] };
+    return { presetIds: [], powerToolIds: [], extra: [] };
   }
 }
 
@@ -205,6 +290,7 @@ function commandByName(
 
 export function commandsConfigFromStudentTools(input: {
   presetIds: readonly string[];
+  powerToolIds?: readonly string[];
   extraNames?: readonly string[];
   previousJson?: string;
 }): ProblemCommandsConfig | null {
@@ -219,6 +305,7 @@ export function commandsConfigFromStudentTools(input: {
   const extraKeep = new Set(
     (input.extraNames ?? previousSelection.extra.map((row) => row.name)).filter(Boolean),
   );
+  const powerIds = input.powerToolIds ?? previousSelection.powerToolIds;
   const commands: CommandDef[] = [];
   const seen = new Set<string>();
   for (const id of input.presetIds) {
@@ -232,21 +319,39 @@ export function commandsConfigFromStudentTools(input: {
     seen.add(next.name);
     commands.push(next);
   }
+  for (const id of powerIds) {
+    const tool = POWER_BY_ID.get(id);
+    if (!tool) continue;
+    const existing =
+      commandByName(previous, powerToolCommandName(tool.id)) ??
+      previous?.commands.find((row) => matchPowerTool(row, new Set())?.id === tool.id);
+    const next = existing ?? commandFromPowerTool(tool);
+    if (seen.has(next.name)) continue;
+    seen.add(next.name);
+    commands.push(next);
+  }
   for (const command of previous?.commands ?? []) {
     if (seen.has(command.name) || !extraKeep.has(command.name)) continue;
     seen.add(command.name);
     commands.push(command);
   }
   if (!commands.length) return null;
+  const tabs = [
+    ...(input.presetIds.length || extraKeep.size ? [{ id: "submit", label: "Submit" }] : []),
+    ...(powerIds.length ? [{ id: "commands", label: "Tools" }] : []),
+  ];
   return {
     version: previous?.version ?? 1,
-    sidePanel: previous?.sidePanel ?? { tabs: [{ id: "submit", label: "Submit" }] },
+    sidePanel: {
+      tabs: tabs.length ? tabs : previous?.sidePanel?.tabs ?? [{ id: "submit", label: "Submit" }],
+    },
     commands,
   };
 }
 
 export function commandsJsonFromStudentTools(input: {
   presetIds: readonly string[];
+  powerToolIds?: readonly string[];
   extraNames?: readonly string[];
   previousJson?: string;
 }): string {

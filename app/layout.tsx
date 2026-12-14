@@ -99,7 +99,6 @@ const organizationSchema = {
   },
   sameAs: [
     "https://x.com/uncertainsys",
-    "https://github.com/dncolomer/openlesson",
   ],
 };
 

@@ -72,6 +72,27 @@ async function jsonFetch(url, opts = {}) {
   return { status: res.status, headers: res.headers, json, text };
 }
 
+const LTI_BANNED_COPY = [
+  ["openlesson", /openlesson/i],
+  ["skill", /\bskill\b/i],
+  ["scoring", /\bscoring\b/i],
+  ["profiling", /\bprofiling\b/i],
+  ["landed", /\blanded\b/i],
+  ["full privacy", /full privacy/i],
+  ["anonymous", /\banonymous\b/i],
+  ["cheating", /\bcheating\b/i],
+  ["proctoring", /\bproctoring\b/i],
+];
+
+function ltiResultsHtmlIssues(html) {
+  const issues = [];
+  if (!html.includes("Class map")) issues.push("missing 'Class map'");
+  for (const [term, pattern] of LTI_BANNED_COPY) {
+    if (pattern.test(html)) issues.push(`banned term matched: ${term}`);
+  }
+  return issues;
+}
+
 async function waitForUrl(url, timeoutMs = 20_000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
@@ -688,8 +709,11 @@ async function main() {
           throw new Error(`GET results -> ${page.status}`);
         }
         const html = await page.text();
-        if (!html.includes("Class map") || html.includes("openlesson")) {
-          throw new Error("Results page missing Class map or used banned copy");
+        const copyIssues = ltiResultsHtmlIssues(html);
+        if (copyIssues.length) {
+          throw new Error(
+            `Results page copy: ${copyIssues.join("; ")} status=${page.status} snippet=${html.slice(0, 280).replace(/\s+/g, " ")}`,
+          );
         }
         return `flow=${String(flow.id).slice(0, 8)} classMap=${String(parents[0].id).slice(0, 8)} results=200`;
       } finally {

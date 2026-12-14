@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTerms } from "@/components/audience/audience-provider";
 import {
   CLASS_DRIFT_CONSECUTIVE_WEEK_OPTIONS,
   CLASS_DRIFT_DEFAULT_CONSECUTIVE_WEEKS,
@@ -69,6 +70,7 @@ export function KnowledgeRegionClassDrift({
   series: ClassDriftSeries;
   theme?: RegionDemoTheme;
 }) {
+  const terms = useTerms();
   const [upperPercentile, setUpperPercentile] = useState(CLASS_DRIFT_DEFAULT_UPPER_PERCENTILE);
   const [consecutiveWeeks, setConsecutiveWeeks] = useState(CLASS_DRIFT_DEFAULT_CONSECUTIVE_WEEKS);
   const view = useMemo(
@@ -116,11 +118,16 @@ export function KnowledgeRegionClassDrift({
       <div className="flex shrink-0 min-w-0 flex-col gap-2.5 border-b border-[var(--kr-border)] pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h2 className="min-w-0 text-base font-medium leading-snug tracking-[-0.015em] text-[var(--kr-ink)] sm:text-lg">
-            Who is drifting away from the class, and since when
+            {terms.driftWhoHeading}
           </h2>
           <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--kr-ink-muted)]">
-            {view.students.length} learners · {view.weekCount} weeks · {flaggedCount} sustained above{" "}
-            {upperPercentile}th · {recoveredCount} recovered
+            {terms.driftCountLine(
+              view.students.length,
+              view.weekCount,
+              flaggedCount,
+              upperPercentile,
+              recoveredCount,
+            )}
           </p>
         </div>
         <div
@@ -170,7 +177,7 @@ export function KnowledgeRegionClassDrift({
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label="Class drift: weekly distance from the class trajectory"
+          aria-label={terms.driftAria}
           data-knowledge-region-class-drift-chart=""
         >
           <rect x={0} y={0} width={WIDTH} height={HEIGHT} fill={palette.background} />
@@ -243,7 +250,7 @@ export function KnowledgeRegionClassDrift({
             fontWeight={500}
             fontFamily="var(--font-arch-sans), system-ui, sans-serif"
           >
-            Distance from the class trajectory
+            {terms.distanceFromTrajectory}
           </text>
 
           <path
@@ -361,7 +368,7 @@ export function KnowledgeRegionClassDrift({
             fontWeight={500}
             fontFamily="var(--font-arch-sans), system-ui, sans-serif"
           >
-            Course week
+            {terms.courseWeek}
           </text>
 
           <g
@@ -410,7 +417,7 @@ export function KnowledgeRegionClassDrift({
               fontSize={11.5}
               fontFamily="var(--font-arch-sans), system-ui, sans-serif"
             >
-              Class median trajectory
+              {terms.classMedian}
             </text>
           </g>
         </svg>

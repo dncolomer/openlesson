@@ -50,8 +50,8 @@ describe("flow link labels", () => {
         linkLabel: "ai-use",
       }),
     ).toBe("ai_use");
-    expect(flowLinkPublicPath("verification", "abc")).toBe("/v/abc");
-    expect(flowLinkPublicPath("solve", "abc")).toBe("/v/abc");
+    expect(flowLinkPublicPath("verification", "abc")).toBe("/a/abc");
+    expect(flowLinkPublicPath("solve", "abc")).toBe("/a/abc");
     expect(
       knowledgeRegionPointKind({ origin: "human", identity: "K4M9Q2" }),
     ).toBe("analysis");

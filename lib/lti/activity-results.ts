@@ -38,6 +38,7 @@ export type LtiActivityLearnerRow = {
   nearestClusterId: string | null;
   nearestClusterName: string | null;
   lastActivityAt: string | null;
+  deliveryNote?: string | null;
 };
 
 export type LtiActivityHistogramBin = {

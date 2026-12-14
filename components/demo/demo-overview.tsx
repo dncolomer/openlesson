@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { useTerms } from "@/components/audience/audience-provider";
 import type { DemoOverviewSummary, DemoTabId } from "@/lib/demo/region-analytics";
 import {
   classDriftPalette,
@@ -70,6 +71,7 @@ export function DemoOverview({
   theme: RegionDemoTheme;
   onNavigate: (tab: DemoTabId) => void;
 }) {
+  const terms = useTerms();
   const driftPal = classDriftPalette(theme);
   const figPal = regionFigurePalette(theme);
   const { driftView, approaches, aiUse, learnerPaths } = summary;
@@ -83,13 +85,13 @@ export function DemoOverview({
       {/* Headline KPI strip */}
       <div className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="kr-card px-4 py-2.5">
-          <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Class cohort</p>
+          <p className="text-xs font-medium text-[var(--kr-ink-muted)]">{terms.cohortKpi}</p>
           <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--kr-ink)]">
             {summary.cohortCount}
           </p>
           <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
             {summary.weekCount > 0
-              ? `${summary.weekCount} course weeks · ${approaches.totalLearnerRuns} traced runs`
+              ? terms.weekCountLine(summary.weekCount, approaches.totalLearnerRuns)
               : `${approaches.totalLearnerRuns} traced runs`}
           </p>
         </div>
@@ -122,7 +124,7 @@ export function DemoOverview({
         >
           <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Primary approach group</p>
           <p className="mt-1.5 truncate text-xl font-semibold text-[var(--kr-ink)]">
-            {approaches.primaryApproach?.name || "—"}
+            {approaches.primaryApproach?.name || "Not yet"}
           </p>
           <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">
             {approaches.rows.length} modeled approaches
@@ -159,10 +161,10 @@ export function DemoOverview({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-[var(--kr-ink)]">
-                    Class drift over the term
+                    {terms.driftOverTerm}
                   </h2>
                   <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
-                    Weekly distance from the class trajectory (10th–90th percentile band)
+                    {terms.driftBandCaption}
                   </p>
                 </div>
                 <button
@@ -170,7 +172,7 @@ export function DemoOverview({
                   onClick={() => onNavigate("drift")}
                   className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--kr-accent-primary)] hover:underline"
                 >
-                  Explore Class drift
+                  {terms.exploreDrift}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </div>
@@ -181,7 +183,7 @@ export function DemoOverview({
                   className="h-full max-h-[260px] w-full"
                   preserveAspectRatio="xMidYMid meet"
                   role="img"
-                  aria-label="Class drift overview chart"
+                  aria-label={terms.driftAria}
                 >
                   {(() => {
                     const x0 = 48;
@@ -378,7 +380,7 @@ export function DemoOverview({
                           fill={driftPal.axisLabelText}
                           fontSize={11}
                         >
-                          Course week
+                          {terms.courseWeek}
                         </text>
                       </>
                     );
@@ -396,15 +398,13 @@ export function DemoOverview({
           <div className="kr-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-[var(--kr-ink)]">
-                Where the class diverges &amp; individual paths
+                {terms.whereGroupDiverges}
               </h2>
               <p className="mt-0.5 text-xs leading-relaxed text-[var(--kr-ink-secondary)]">
                 {summary.midtermUpperPeak != null
                   ? `The 90th-percentile band widens to ${summary.midtermUpperPeak.toFixed(2)} at Midterm. `
                   : ""}
-                Inspect {learnerPaths.length} tracked learner{" "}
-                {learnerPaths.length === 1 ? "path" : "paths"} over time or open the interactive
-                region map.
+                {terms.trackedPaths(learnerPaths.length)}
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -413,7 +413,7 @@ export function DemoOverview({
                 onClick={() => onNavigate("paths")}
                 className="kr-control-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
               >
-                Learner paths
+                {terms.pathsButton}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </button>
               <button
@@ -438,7 +438,7 @@ export function DemoOverview({
                   Groups of approaches
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
-                  Learner runs grouped by nearest modeled approach
+                  {terms.approachesGrouped}
                 </p>
               </div>
               <button

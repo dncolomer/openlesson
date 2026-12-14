@@ -8,6 +8,7 @@ import {
 } from "@/lib/pow-api/agent-flow-management";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 import { rejectedProtocolKind } from "@/lib/product-flow";
+import { paginateCollection } from "@/lib/api/cursor-page";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -32,7 +33,13 @@ export async function GET(req: NextRequest) {
     ownerUserId,
     organizationId: org.organizationId,
   });
-  return NextResponse.json({ protocols });
+  const page = paginateCollection(protocols, url.searchParams);
+  return NextResponse.json({
+    protocols: page.page,
+    activities: page.page,
+    next_cursor: page.next_cursor,
+    limit: page.limit,
+  });
 }
 
 export async function POST(req: NextRequest) {

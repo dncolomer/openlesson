@@ -9,6 +9,7 @@ import {
 } from "@/lib/pow-api/agent-knowledge-region-management";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 import { tickRegionSimulationJob } from "@/lib/regions/region-simulation-jobs";
+import { paginateCollection } from "@/lib/api/cursor-page";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -30,7 +31,13 @@ export async function GET(req: NextRequest) {
     ownerUserId,
     org.organizationId,
   );
-  return NextResponse.json({ knowledge_regions });
+  const page = paginateCollection(knowledge_regions, req.nextUrl.searchParams);
+  return NextResponse.json({
+    knowledge_regions: page.page,
+    regions: page.page,
+    next_cursor: page.next_cursor,
+    limit: page.limit,
+  });
 }
 
 export async function POST(req: NextRequest) {

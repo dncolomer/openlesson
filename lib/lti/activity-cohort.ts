@@ -352,3 +352,12 @@ export function parseLtiTeacherTab(value: unknown, allowed: readonly LtiTeacherT
   if (allowed.includes(raw as LtiTeacherTabId)) return raw as LtiTeacherTabId;
   return allowed[0] ?? "learners";
 }
+
+export function initialTeacherTab(input: {
+  initialTab?: unknown;
+  externalUserId?: string | null;
+  allowed: readonly LtiTeacherTabId[];
+}): LtiTeacherTabId {
+  if (String(input.externalUserId || "").trim()) return "paths";
+  return parseLtiTeacherTab(input.initialTab, input.allowed);
+}

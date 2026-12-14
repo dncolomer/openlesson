@@ -4,14 +4,14 @@
  * resolve a single parent for the protocol.
  */
 
+import { termsFor } from "@/lib/audience/terminology";
 import { FLOW_EMBEDDING_DIM, FLOW_EMBEDDING_MODEL_ID, FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import type { CustomVerificationModelSpec } from "@/lib/knowledge-config";
 
 export const LTI_CLASS_MAP_MARKER = "lti-activity-class-map";
 export const LTI_CLASS_MAP_UNLINKED_MARKER = "lti-activity-class-map:unlinked";
 
-export const CLASS_MAP_EMPTY_COPY =
-  "You'll see data here as students start working through the activity. You can also add a simulated class and your reference solution to see them here alongside your students.";
+export const CLASS_MAP_EMPTY_COPY = termsFor("lti").classMapEmpty;
 
 export type LtiClassMapContents = {
   simulatedClass: boolean;

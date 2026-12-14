@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import { activityEditorPublishBody, canvasWorkIsReady } from "@/lib/activity-editor/draft";
 import { getActivityEditorDraftByRaw } from "@/lib/activity-editor/draft-store";
 import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
@@ -94,6 +95,7 @@ async function bodyWithEditorDraft(body: Record<string, string>): Promise<Record
 export async function resolveDeepLinkSelection(
   body: Record<string, string>,
   organizationId: string,
+  audience?: ProductAudience | null,
 ): Promise<DeepLinkSelectResult> {
   const fields = await bodyWithEditorDraft(body);
   let item = catalogItemFromFields(fields);
@@ -116,7 +118,7 @@ export async function resolveDeepLinkSelection(
         created.reason === "name_required"
           ? "Title is required"
           : created.reason === "challenge_required"
-            ? "Write what students solve, or prepare a starting board."
+            ? termsFor(audience).challengeRequired
             : "Could not create the problem";
       return { ok: false, status: 400, message };
     }

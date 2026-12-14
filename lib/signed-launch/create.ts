@@ -1,6 +1,11 @@
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
-import { normalizeRedirectUrl, normalizeWebhookUrl } from "@/lib/pow-api/tap-link-config";
-import { parseSignedLaunchRole, signedLaunchTtlMs, signSignedLaunchToken } from "@/lib/signed-launch/token";
+import { normalizePartnerReturnUrl, normalizeWebhookUrl } from "@/lib/pow-api/tap-link-config";
+import {
+  parseSignedLaunchRole,
+  signedLaunchExpiresInError,
+  signedLaunchTtlMs,
+  signSignedLaunchToken,
+} from "@/lib/signed-launch/token";
 import { signedLaunchUrl } from "@/lib/signed-launch/urls";
 import type { SignedLaunchRole } from "@/lib/signed-launch/types";
 
@@ -35,7 +40,7 @@ export async function createSignedLaunch(
 ): Promise<CreateSignedLaunchResult> {
   const role = parseSignedLaunchRole(field(input.body, "role"));
   if (!role) {
-    return { ok: false, status: 400, message: "role must be author, candidate, or reviewer" };
+    return { ok: false, status: 400, message: "role must be author, user, or reviewer" };
   }
   const externalUserId = String(
     field(input.body, "external_user_id", "externalUserId") || "",
@@ -55,15 +60,22 @@ export async function createSignedLaunch(
   const activityId = String(
     field(input.body, "activity_id", "activityId", "protocol_id", "protocolId") || "",
   ).trim();
-  if ((role === "candidate" || role === "reviewer") && !activityId) {
+  if ((role === "user" || role === "reviewer") && !activityId) {
     return { ok: false, status: 400, message: "activity_id is required for this role" };
   }
   const returnUrlRaw = field(input.body, "return_url", "returnUrl");
-  const returnUrl = returnUrlRaw == null || returnUrlRaw === "" ? null : normalizeRedirectUrl(returnUrlRaw);
+  const returnUrl = returnUrlRaw == null || returnUrlRaw === "" ? null : normalizePartnerReturnUrl(returnUrlRaw);
   if (returnUrlRaw && !returnUrl) {
-    return { ok: false, status: 400, message: "return_url must be a public http(s) URL" };
+    return {
+      ok: false,
+      status: 400,
+      message:
+        process.env.NODE_ENV === "production"
+          ? "return_url must be a public https URL"
+          : "return_url must be a public http(s) URL",
+    };
   }
-  if ((role === "author" || role === "candidate") && !returnUrl) {
+  if ((role === "author" || role === "user") && !returnUrl) {
     return { ok: false, status: 400, message: "return_url is required for this role" };
   }
   const webhookRaw = field(input.body, "webhook_url", "webhookUrl");
@@ -84,9 +96,10 @@ export async function createSignedLaunch(
     }
   }
 
-  const ttlMs = signedLaunchTtlMs(
-    field(input.body, "expires_in", "expiresIn", "expires_in_seconds", "expiresInSeconds"),
-  );
+  const expiresIn = field(input.body, "expires_in", "expiresIn", "expires_in_seconds", "expiresInSeconds");
+  const expiresError = signedLaunchExpiresInError(expiresIn);
+  if (expiresError) return { ok: false, status: 400, message: expiresError };
+  const ttlMs = signedLaunchTtlMs(expiresIn);
   const minted = await signSignedLaunchToken({
     organizationId: input.organizationId,
     role,

@@ -342,6 +342,76 @@ export const AGENT_TOOL_SURFACE = [
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`,
     },
   },
+  {
+    name: "list_activity_commands",
+    family: "protocol",
+    scope: "activities:read",
+    summary: "List command invocations for one activity, one page at a time.",
+    rest: {
+      method: "GET",
+      path: `${PROTOCOL_API_BASE}/{protocol_id}/commands`,
+    },
+  },
+  {
+    name: "create_launch",
+    family: "protocol",
+    scope: "launches:write",
+    summary: "Mint a one-time signed launch URL for an author, user, or reviewer.",
+    rest: {
+      method: "POST",
+      path: "/api/v3/launches",
+    },
+  },
+  {
+    name: "get_launch_result",
+    family: "protocol",
+    scope: "launches:read",
+    summary: "Read the latest completion for an activity and external user.",
+    rest: {
+      method: "GET",
+      path: "/api/v3/launches/results",
+    },
+  },
+  {
+    name: "list_api_keys",
+    family: "protocol",
+    scope: "org:write",
+    summary: "List organization API keys. The secret is not returned again.",
+    rest: {
+      method: "GET",
+      path: "/api/v3/pow/keys",
+    },
+  },
+  {
+    name: "create_api_key",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Create an organization API key. The secret is returned once.",
+    rest: {
+      method: "POST",
+      path: "/api/v3/pow/keys",
+    },
+  },
+  {
+    name: "revoke_api_key",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Revoke an organization API key.",
+    rest: {
+      method: "DELETE",
+      path: "/api/v3/pow/keys/{id}",
+    },
+  },
+  {
+    name: "update_api_key_scopes",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Replace the scopes on an organization API key.",
+    rest: {
+      method: "PATCH",
+      path: "/api/v3/pow/keys/{id}/scopes",
+    },
+  },
 ] as const satisfies readonly AgentToolSurfaceEntry[];
 
 export type AgentToolName = (typeof AGENT_TOOL_SURFACE)[number]["name"];

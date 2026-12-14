@@ -31,6 +31,7 @@ import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
 import { entryQueryParamsFromBody, stampSourceLinkMetadata } from "@/lib/guest-link-access";
 import { stampPowModelMetadata } from "@/lib/pow-models/registry";
+import { enforcePublicChatLimit } from "@/lib/api/public-rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -41,6 +42,8 @@ export async function POST(
 ) {
   try {
     const { token } = await context.params;
+    const limited = await enforcePublicChatLimit(req, token);
+    if (limited) return limited;
     const flow = await getVerificationFlowByToken(token);
     if (!flow) return jsonError(404, "Verification flow not found");
 

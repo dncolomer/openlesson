@@ -13,14 +13,20 @@ import type { RegionSimulationJobRow } from "@/lib/regions/region-simulation-job
 
 describe("organization request targeting", () => {
   it("parses organization_id aliases", () => {
-    expect(parseOrganizationIdValue(" org-1 ")).toBe("org-1");
+    expect(parseOrganizationIdValue(" 11111111-1111-4111-8111-111111111111 ")).toBe(
+      "11111111-1111-4111-8111-111111111111",
+    );
+    expect(parseOrganizationIdValue("org-1")).toBeNull();
     expect(parseOrganizationIdValue("")).toBeNull();
+    const orgA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const orgB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     expect(
-      parseOrganizationIdFromRecord({ organizationId: "org-a", organization_id: "org-b" }),
-    ).toBe("org-b");
-    expect(parseOrganizationIdFromRecord({ organizationId: "org-a" })).toBe("org-a");
-    const params = new URLSearchParams("organizationId=org-q");
-    expect(parseOrganizationIdFromSearchParams(params)).toBe("org-q");
+      parseOrganizationIdFromRecord({ organizationId: orgA, organization_id: orgB }),
+    ).toBe(orgB);
+    expect(parseOrganizationIdFromRecord({ organizationId: orgA })).toBe(orgA);
+    expect(parseOrganizationIdFromRecord({ organizationId: "org-a" })).toBeNull();
+    const params = new URLSearchParams(`organizationId=${orgA}`);
+    expect(parseOrganizationIdFromSearchParams(params)).toBe(orgA);
     expect(ORGANIZATION_ID_HEADER).toBe("x-organization-id");
     expect(ORGANIZATION_ID_REQUIRED_MESSAGE).toBe("organization_id is required");
   });

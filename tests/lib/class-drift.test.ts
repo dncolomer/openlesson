@@ -114,10 +114,10 @@ describe("class drift copy and wiring", () => {
     expect(page).toContain("Class drift");
     expect(page).toContain('regionView === "map"');
     const chart = read("components/product-flow/knowledge-region-class-drift.tsx");
-    expect(chart).toContain("Who is drifting away from the class, and since when");
-    expect(chart).toContain("Distance from the class trajectory");
-    expect(chart).toContain("Class median trajectory");
-    expect(chart).toContain("Course week");
+    expect(chart).toContain("terms.driftWhoHeading");
+    expect(chart).toContain("terms.distanceFromTrajectory");
+    expect(chart).toContain("terms.classMedian");
+    expect(chart).toContain("terms.courseWeek");
     expect(chart).not.toMatch(/openlesson/i);
     expect(chart).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctor)/i);
     expect(page).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);

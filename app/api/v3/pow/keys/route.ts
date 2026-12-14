@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/pow-api/auth";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 import { createOrgApiKey, listOrgApiKeys } from "@/lib/pow-api/agent-api-keys";
+import { paginateCollection } from "@/lib/api/cursor-page";
 
 export const runtime = "nodejs";
 
@@ -13,7 +14,12 @@ export async function GET(req: NextRequest) {
   if (!org.ok) return org.response;
   const listed = await listOrgApiKeys(org.organizationId);
   if (listed instanceof NextResponse) return listed;
-  return NextResponse.json(listed);
+  const page = paginateCollection(listed.keys, req.nextUrl.searchParams);
+  return NextResponse.json({
+    keys: page.page,
+    next_cursor: page.next_cursor,
+    limit: page.limit,
+  });
 }
 
 export async function POST(req: NextRequest) {

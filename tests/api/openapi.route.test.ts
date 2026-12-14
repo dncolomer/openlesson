@@ -10,12 +10,10 @@ describe("GET /api/v3/openapi.json", () => {
     expect(res.status).toBe(200);
     const spec = await res.json();
     expect(spec.openapi).toBe("3.1.0");
-    expect(spec.components.securitySchemes.oauth2.flows.authorizationCode.scopes).toHaveProperty(
-      "protocols:read",
-    );
-    expect(spec.components.securitySchemes.oauth2.flows.authorizationCode.scopes).not.toHaveProperty(
-      "workspaces:read",
-    );
+    expect(spec.components.securitySchemes.bearerAuth.scheme).toBe("bearer");
+    expect(spec.components.securitySchemes).not.toHaveProperty("oauth2");
+    expect(JSON.stringify(spec)).not.toContain("authorizationCode");
+    expect(JSON.stringify(spec)).not.toContain("workspaces:read");
 
     for (const entry of AGENT_TOOL_SURFACE) {
       const op = spec.paths[entry.rest.path]?.[entry.rest.method.toLowerCase()];

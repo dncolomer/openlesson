@@ -23,6 +23,7 @@ import { getFlowLinkByToken } from "@/lib/protocols/flow-links";
 import { listProofOfWorkForRun } from "@/lib/regions/region-simulation-persist";
 import { policyScoreFromUnknown } from "@/lib/session-policy-score";
 import { normalizeStudyCode, withStudyCodeMetadata } from "@/lib/study-code";
+import { enforcePublicResultsLimit } from "@/lib/api/public-rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,6 +36,8 @@ export async function POST(
   context: { params: Promise<{ token: string }> },
 ) {
   const { token } = await context.params;
+  const limited = await enforcePublicResultsLimit(req, token);
+  if (limited) return limited;
   const parsed = await parseJsonBody(req, publicFlowResultsBodySchema, { allowEmpty: true });
   if (!parsed.ok) return parsed.response;
   const body = parsed.data as Record<string, unknown>;

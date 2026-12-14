@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { useAudience, useTerms } from "@/components/audience/audience-provider";
 import { DemoAiUse } from "@/components/demo/demo-ai-use";
 import { DemoApproaches } from "@/components/demo/demo-approaches";
 import { DemoLearnerPaths } from "@/components/demo/demo-learner-paths";
@@ -11,9 +12,11 @@ import { KnowledgeRegionPage } from "@/components/product-flow/knowledge-region-
 import type { DemoTabId } from "@/lib/demo/region-analytics";
 import { presentDemoOverviewSummary } from "@/lib/demo/region-analytics";
 import type { RegionDemoTheme } from "@/lib/demo/region-theme";
+import { teacherTabLabel } from "@/lib/audience/terminology";
 import {
   ltiCohortLowDataCopy,
   LTI_TEACHER_TABS,
+  initialTeacherTab,
   parseLtiTeacherTab,
   type LtiTeacherTabId,
 } from "@/lib/lti/activity-cohort";
@@ -25,26 +28,25 @@ const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-su
 const CARD = "console-copy rounded-none p-5 sm:p-6";
 
 function formatWhen(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "Not yet";
   const ms = Date.parse(value);
-  if (!Number.isFinite(ms)) return "—";
+  if (!Number.isFinite(ms)) return "Not yet";
   return new Date(ms).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
 }
 
 function formatDistance(value: number | null): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+  if (value == null || !Number.isFinite(value)) return "Not yet";
   return formatStudioHighDimDistance(value);
 }
 
 export function LtiActivityResultsForbidden() {
+  const terms = useTerms();
   return (
     <main className="min-h-screen px-6 py-10" data-lti-activity-results-forbidden="">
       <div className="mx-auto max-w-2xl">
         <p className={LABEL}>Uncertain Systems</p>
-        <h1 className="mt-2 font-serif text-2xl">Course staff only</h1>
-        <p className="mt-2 text-sm text-[var(--lti-muted)]">
-          Results for this activity are available to instructors and administrators.
-        </p>
+        <h1 className="mt-2 font-serif text-2xl">{terms.resultsForbiddenTitle}</h1>
+        <p className="mt-2 text-sm text-[var(--lti-muted)]">{terms.resultsForbiddenBody}</p>
       </div>
     </main>
   );
@@ -69,6 +71,7 @@ function LtiLearnersPanel({
   model: LtiActivityResultsModel;
   onOpenLearner: (identity: string) => void;
 }) {
+  const terms = useTerms();
   const layout = placeLtiClusterWheel({ clusters: model.clusters, learners: model.learners });
   const titleId = useId();
   const descId = useId();
@@ -80,19 +83,19 @@ function LtiLearnersPanel({
   return (
     <div className="flex flex-col gap-6" data-lti-learners-panel="">
         <section className={CARD} aria-labelledby={`${titleId}-table`}>
-          <p className={LABEL}>Learners</p>
+          <p className={LABEL}>{terms.learnersEyebrow}</p>
           <h2 id={`${titleId}-table`} className="mt-2 text-lg">
             Latest distance to the Uncertain Systems reference
           </h2>
           {model.learners.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--lti-muted)]">No learners from this LMS have opened the activity yet.</p>
+            <p className="mt-3 text-sm text-[var(--lti-muted)]">{terms.noUsersYet}</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[var(--lti-border)] text-[var(--lti-subtle)]">
                     <th className="py-2 pr-3 font-medium">Mark</th>
-                    <th className="py-2 pr-3 font-medium">Learner</th>
+                    <th className="py-2 pr-3 font-medium">{terms.userColumn}</th>
                     <th className="py-2 pr-3 font-medium">Sessions</th>
                     <th className="py-2 pr-3 font-medium">Latest distance</th>
                     <th className="py-2 pr-3 font-medium">Average distance</th>
@@ -103,7 +106,7 @@ function LtiLearnersPanel({
                 <tbody>
                   {model.learners.map((row) => (
                     <tr key={row.identity} className="border-b border-[var(--lti-border)]">
-                      <td className="py-2 pr-3">{letterByIdentity.get(row.identity) || "—"}</td>
+                      <td className="py-2 pr-3">{letterByIdentity.get(row.identity) || "Not yet"}</td>
                       <td className="py-2 pr-3">
                         <button
                           type="button"
@@ -113,14 +116,16 @@ function LtiLearnersPanel({
                         >
                           <div>{row.displayName}</div>
                           {row.displayName !== row.lmsUserId ? (
-                            <div className="text-xs text-[var(--lti-subtle)]">LMS id {row.lmsUserId}</div>
+                            <div className="text-xs text-[var(--lti-subtle)]">
+                              {terms.userIdLabel} {row.lmsUserId}
+                            </div>
                           ) : null}
                         </button>
                       </td>
                       <td className="py-2 pr-3">{row.sessionCount}</td>
                       <td className="py-2 pr-3">{formatDistance(row.latestDistance)}</td>
                       <td className="py-2 pr-3">{formatDistance(row.averageDistance)}</td>
-                      <td className="py-2 pr-3">{row.nearestClusterName || "—"}</td>
+                      <td className="py-2 pr-3">{row.nearestClusterName || "Not yet"}</td>
                       <td className="py-2">{formatWhen(row.lastActivityAt)}</td>
                     </tr>
                   ))}
@@ -143,7 +148,7 @@ function LtiLearnersPanel({
             {!hasClusters ? (
               <p className="mt-4 text-sm text-[var(--lti-muted)]" data-lti-cluster-wheel-empty="">
                 Simulated clusters are not available for this protocol yet, so there is nothing to plot
-                on the wheel. The table and distance distribution still show learner results.
+                on the wheel. {terms.wheelShowsUsers}
               </p>
             ) : (
               <>
@@ -189,13 +194,13 @@ function LtiLearnersPanel({
                       key={mark.identity}
                       onMouseEnter={() =>
                         setTip(
-                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "—"}`,
+                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "Not yet"}`,
                         )
                       }
                       onMouseLeave={() => setTip(null)}
                       onFocus={() =>
                         setTip(
-                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "—"}`,
+                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "Not yet"}`,
                         )
                       }
                       onBlur={() => setTip(null)}
@@ -277,20 +282,36 @@ function LtiLearnersPanel({
 export function LtiActivityResultsView({
   model,
   initialTab,
+  initialExternalUserId,
 }: {
   model: LtiActivityResultsModel;
   initialTab?: LtiTeacherTabId;
+  initialExternalUserId?: string;
 }) {
+  const terms = useTerms();
+  const audience = useAudience();
   const details = model.cohort.details;
   const tabs = LTI_TEACHER_TABS.filter((tab) => {
     if (tab.id === "ai_use" && !details?.aiUseClusters?.length) return false;
     return true;
   });
+  const focusedPerson = String(initialExternalUserId || "").trim();
   const [tab, setTab] = useState<LtiTeacherTabId>(() =>
-    parseLtiTeacherTab(initialTab, tabs.map((row) => row.id)),
+    initialTeacherTab({
+      initialTab,
+      externalUserId: focusedPerson,
+      allowed: tabs.map((row) => row.id),
+    }),
   );
   const [theme, setTheme] = useState<RegionDemoTheme>("dark");
-  const [selectedIdentity, setSelectedIdentity] = useState(model.learners[0]?.identity ?? "");
+  const [selectedIdentity, setSelectedIdentity] = useState(() => {
+    const wanted = String(initialExternalUserId || "").trim();
+    if (!wanted) return model.learners[0]?.identity ?? "";
+    const match = model.learners.find(
+      (row) => row.identity === wanted || row.lmsUserId === wanted || row.identity.endsWith(`:${wanted}`),
+    );
+    return match?.identity ?? wanted;
+  });
   const [aiUseThreshold, setAiUseThreshold] = useState(0.35);
   const summary = useMemo(
     () => (details ? presentDemoOverviewSummary(details, aiUseThreshold) : null),
@@ -298,7 +319,12 @@ export function LtiActivityResultsView({
   );
   const selectedLearner = model.learners.find((row) => row.identity === selectedIdentity) ?? null;
   const pathKey = selectedLearner?.displayName || selectedIdentity;
-  const lowCopy = ltiCohortLowDataCopy(model.cohort.dataState);
+  const lowCopy =
+    model.cohort.dataState === "empty"
+      ? terms.overviewEmpty
+      : model.cohort.dataState === "low"
+        ? terms.overviewLow
+        : ltiCohortLowDataCopy(model.cohort.dataState);
 
   function openLearner(identity: string) {
     setSelectedIdentity(identity);
@@ -314,6 +340,7 @@ export function LtiActivityResultsView({
     <main
       className="min-h-screen"
       data-lti-activity-results=""
+      data-lti-focused-person={focusedPerson || undefined}
       data-lti-teacher-results=""
       data-public-knowledge-region-shell=""
       data-region-theme={theme}
@@ -324,7 +351,7 @@ export function LtiActivityResultsView({
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
               Uncertain Systems
             </p>
-            <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">Class overview</h1>
+            <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">{terms.overviewTitle}</h1>
             <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -350,7 +377,7 @@ export function LtiActivityResultsView({
               className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
               href={model.previewHref}
             >
-              Preview as a learner
+              {terms.previewAsUser}
             </a>
           </div>
         </header>
@@ -358,7 +385,7 @@ export function LtiActivityResultsView({
         <nav
           className="-mb-px mt-2 flex items-center gap-1 overflow-x-auto sm:gap-5"
           role="tablist"
-          aria-label="Class overview views"
+          aria-label={terms.overviewNavLabel}
           data-lti-teacher-tabs=""
         >
           {tabs.map((row) => {
@@ -373,7 +400,7 @@ export function LtiActivityResultsView({
                 data-lti-teacher-tab={row.id}
                 onClick={() => setTab(row.id)}
               >
-                {row.label}
+                {teacherTabLabel(audience, row.id)}
               </button>
             );
           })}
@@ -381,8 +408,7 @@ export function LtiActivityResultsView({
 
         {model.cohort.classDriftSource === "demo-illustration" ? (
           <p className="mt-3 text-xs text-[var(--kr-ink-secondary)]" data-lti-class-drift-illustration="">
-            The class-drift chart is an illustration for this Rookmere demo. It is not stored with the
-            course. Real learner rows are on the Learners tab.
+            {terms.driftIllustration}
           </p>
         ) : null}
 
@@ -464,11 +490,12 @@ export function LtiActivityResultsView({
               ) : (
                 <p className="text-sm text-[var(--kr-ink-secondary)]">{lowCopy}</p>
               )}
-              {selectedLearner ? (
+              {selectedLearner || focusedPerson ? (
                 <LtiLearnerDrilldown
-                  displayName={selectedLearner.displayName}
-                  sessions={model.learnerSessions[selectedLearner.identity] ?? []}
-                  timeline={model.learnerTimelines[selectedLearner.identity] ?? []}
+                  displayName={selectedLearner?.displayName || focusedPerson}
+                  sessions={model.learnerSessions[selectedLearner?.identity || selectedIdentity] ?? []}
+                  timeline={model.learnerTimelines[selectedLearner?.identity || selectedIdentity] ?? []}
+                  deliveryNote={selectedLearner?.deliveryNote ?? null}
                 />
               ) : null}
             </div>
@@ -496,7 +523,7 @@ export function LtiActivityResultsView({
         {(model.commandInvocations?.length ?? 0) > 0 ? (
           <section className={`${CARD} mt-6`} data-lti-command-review="">
             <p className={LABEL}>Command submissions</p>
-            <h2 className="mt-2 text-lg">What learners entered — not scored</h2>
+            <h2 className="mt-2 text-lg">{terms.commandReviewHeading}</h2>
             <p className="mt-1 text-sm text-[var(--lti-muted)]">
               These values are a private session record. They are not part of the embeddings path.
             </p>
@@ -505,7 +532,7 @@ export function LtiActivityResultsView({
                 <thead>
                   <tr className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
                     <th className="py-2 pr-3">When</th>
-                    <th className="py-2 pr-3">Learner</th>
+                    <th className="py-2 pr-3">{terms.userColumn}</th>
                     <th className="py-2 pr-3">Command</th>
                     <th className="py-2 pr-3">Inputs</th>
                     <th className="py-2">Status</th>

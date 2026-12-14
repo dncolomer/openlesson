@@ -143,9 +143,9 @@ describe("activity editor board save/load", () => {
   });
 
   it("exposes dedicated board and reference routes for a draft token", () => {
-    expect(activityEditorPath("tok")).toBe("/editor/tok");
-    expect(activityEditorBoardPath("tok")).toBe("/editor/tok/board");
-    expect(activityEditorReferencePath("tok")).toBe("/editor/tok/reference");
+    expect(activityEditorPath("tok")).toBe("/author/tok");
+    expect(activityEditorBoardPath("tok")).toBe("/author/tok/board");
+    expect(activityEditorReferencePath("tok")).toBe("/author/tok/reference");
   });
 });
 

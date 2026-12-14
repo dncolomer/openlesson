@@ -38,6 +38,7 @@ import {
 } from "../agent-knowledge-region-management";
 import { presentPublicFlowArtifact } from "@/lib/protocols/flow-artifacts";
 import { rejectedProtocolKind } from "@/lib/product-flow";
+import { NextResponse } from "next/server";
 import { requireToolOrganizationId } from "@/lib/organization/request-organization";
 import {
   McpProofOfWorkToolContext,
@@ -45,6 +46,14 @@ import {
   requireScope,
   stringArg,
 } from "./helpers";
+import { createSignedLaunch } from "@/lib/signed-launch/create";
+import { pullSignedLaunchResult } from "@/lib/signed-launch/pull";
+import {
+  createOrgApiKey,
+  listOrgApiKeys,
+  revokeOrgApiKey,
+  updateOrgApiKeyScopes,
+} from "../agent-api-keys";
 
 function assertNoRetiredKind(args: Record<string, unknown>) {
   const kind = args.kind ?? args.type ?? args.product;
@@ -424,6 +433,73 @@ export async function callMcpProofOfWorkTool(
     return await evidenceToolResult(loaded.payload, {
       endpoint: "get_knowledge_region_uncertainty_model",
     });
+  }
+
+  if (name === "list_activity_commands") {
+    requireScope(auth.scopes, "activities:read");
+    const protocolId = stringArg(args, "protocol_id") || stringArg(args, "activity_id");
+    if (!protocolId) throw new Error("protocol_id is required");
+    const ownerUserId = String(auth.user_id || "").trim();
+    const protocol = await getAgentProtocol(undefined, protocolId, ownerUserId, organizationId);
+    if (!protocol) throw new Error("Activity not found");
+    return await evidenceToolResult(
+      {
+        activity_id: protocol.id,
+        protocol_id: protocol.id,
+        commands: protocol.commands,
+      },
+      { endpoint: "list_activity_commands" },
+    );
+  }
+
+  if (name === "create_launch") {
+    requireScope(auth.scopes, "launches:write");
+    const created = await createSignedLaunch({
+      organizationId,
+      origin: ctx.origin,
+      body: args,
+    });
+    if (!created.ok) throw new Error(created.message);
+    return await evidenceToolResult({ launch: created.launch }, { endpoint: "create_launch" });
+  }
+
+  if (name === "get_launch_result") {
+    requireScope(auth.scopes, "launches:read");
+    const pulled = await pullSignedLaunchResult({ organizationId, query: args });
+    if (!pulled.ok) throw new Error(pulled.message);
+    return await evidenceToolResult({ result: pulled.result }, { endpoint: "get_launch_result" });
+  }
+
+  if (name === "list_api_keys") {
+    requireScope(auth.scopes, "org:write");
+    const listed = await listOrgApiKeys(organizationId);
+    if (listed instanceof NextResponse) throw new Error("Could not list API keys");
+    return await evidenceToolResult(listed, { endpoint: "list_api_keys" });
+  }
+
+  if (name === "create_api_key") {
+    requireScope(auth.scopes, "org:write");
+    const created = await createOrgApiKey({ auth, organizationId, body: args });
+    if (created instanceof NextResponse) throw new Error("Could not create API key");
+    return await evidenceToolResult(created, { endpoint: "create_api_key" });
+  }
+
+  if (name === "revoke_api_key") {
+    requireScope(auth.scopes, "org:write");
+    const keyId = stringArg(args, "id");
+    if (!keyId) throw new Error("id is required");
+    const revoked = await revokeOrgApiKey({ organizationId, keyId });
+    if (revoked instanceof NextResponse) throw new Error("Could not revoke API key");
+    return await evidenceToolResult(revoked, { endpoint: "revoke_api_key" });
+  }
+
+  if (name === "update_api_key_scopes") {
+    requireScope(auth.scopes, "org:write");
+    const keyId = stringArg(args, "id");
+    if (!keyId) throw new Error("id is required");
+    const updated = await updateOrgApiKeyScopes({ organizationId, keyId, body: args });
+    if (updated instanceof NextResponse) throw new Error("Could not update API key scopes");
+    return await evidenceToolResult(updated, { endpoint: "update_api_key_scopes" });
   }
 
   throw new Error(`Unknown tool: ${name}`);

@@ -39,7 +39,10 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     const entries = readdirSync(join(ROOT, "supabase/migrations")).filter((f) =>
       f.endsWith(".sql"),
     );
-    expect(entries).toEqual(["20261128120000_baseline.sql"]);
+    expect(entries).toEqual([
+      "20261128120000_baseline.sql",
+      "20261214120000_integration_interfaces.sql",
+    ]);
   });
 
   it("baseline defines all 26 active tables, privilege trigger, 2 storage buckets, and no dropped legacy tables/columns", () => {

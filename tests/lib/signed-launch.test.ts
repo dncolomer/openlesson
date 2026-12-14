@@ -36,7 +36,8 @@ describe("signed launch tokens", () => {
 
   it("parses roles and clamps ttl", () => {
     expect(parseSignedLaunchRole("author")).toBe("author");
-    expect(parseSignedLaunchRole("CANDIDATE")).toBe("candidate");
+    expect(parseSignedLaunchRole("CANDIDATE")).toBe("user");
+    expect(parseSignedLaunchRole("user")).toBe("user");
     expect(parseSignedLaunchRole("reviewer")).toBe("reviewer");
     expect(parseSignedLaunchRole("admin")).toBeNull();
     expect(signedLaunchTtlMs(undefined)).toBe(SIGNED_LAUNCH_DEFAULT_TTL_MS);
@@ -60,7 +61,7 @@ describe("signed launch tokens", () => {
     expect(minted.webhookSecret.startsWith("whsec_")).toBe(true);
     const claims = await verifySignedLaunchToken(minted.token);
     expect(claims?.organizationId).toBe("org-1");
-    expect(claims?.role).toBe("candidate");
+    expect(claims?.role).toBe("user");
     expect(claims?.externalUserId).toBe("cand-9");
     expect(signedLaunchUrl("https://uncertain.systems", minted.token)).toContain("/launch/");
   });

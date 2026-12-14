@@ -103,7 +103,7 @@ Durable `region_simulation_jobs`. Each job starts one job on the simulation host
 
 ### Agent API
 
-REST `/api/v3/protocols` and `/api/v3/knowledge-regions` with MCP parity at `POST /api/mcp`. Scopes: `protocols:*`, `knowledge-regions:*`, `sessions:*`, `org:*`, `*`. Skill: `/skill.md`.
+REST `/api/v3` (activities at `/api/v3/protocols`, regions, launches, keys) with MCP parity at `POST /api/mcp`. Scopes: `activities:*` (alias `protocols:*`), `regions:*` (alias `knowledge-regions:*`), `launches:*`, `org:*`, `*`. Catalog: `/skill.md`. Signed launch and LTI both open the hosted editor, canvas, and overview.
 
 ### LTI 1.3
 

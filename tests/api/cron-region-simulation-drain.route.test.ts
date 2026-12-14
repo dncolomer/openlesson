@@ -52,7 +52,7 @@ describe("/api/cron/region-simulation-drain", () => {
     const res = await GET(req);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ ok: true, ticked: 2, jobIds: ["job-1", "job-2"] });
+    expect(body).toEqual({ ok: true, ticked: 2, jobIds: ["job-1", "job-2"], webhooks: 0 });
     expect(mockDrain).toHaveBeenCalledTimes(1);
   });
 });

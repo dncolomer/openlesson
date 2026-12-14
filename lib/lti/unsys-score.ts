@@ -1,3 +1,4 @@
+import { termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import { knowledgeRegionUnsysDistance } from "@/lib/regions/knowledge-region-figure";
 
 /** Shared fallback line items (no resource lineitem). Alignment is scaled to this max. */
@@ -8,6 +9,7 @@ export const LTI_ACTIVITY_SCORE_MAXIMUM = 100;
 
 export const LTI_AGS_TAG_LATEST = "unsys_distance";
 export const LTI_AGS_TAG_AVERAGE = "unsys_average";
+export const LTI_AGS_TAG_PATH = "path_alignment";
 
 /** Distance at or below this (after 0–100 clamp) reads as on the class path. */
 export const LTI_PATH_ON_TRACK_MAX = 15;
@@ -82,14 +84,11 @@ export function ltiPathStatus(distance: number | null): LtiPathStatus | null {
   return "far_off";
 }
 
-function pathStatusLine(status: LtiPathStatus): string {
-  if (status === "on_track") {
-    return "On track. This work sits on the class's typical path.";
-  }
-  if (status === "drifting") {
-    return "Drifting. This work sits a little off the class's typical path.";
-  }
-  return "Well off the class path. This work sits far from the class's typical path.";
+function pathStatusLine(status: LtiPathStatus, audience?: ProductAudience | null): string {
+  const t = termsFor(audience);
+  if (status === "on_track") return t.pathOnTrack;
+  if (status === "drifting") return t.pathDrifting;
+  return t.pathFarOff;
 }
 
 /** Ten-character bar: filled toward on track. Plain text for Moodle FORMAT_PLAIN. */
@@ -104,27 +103,24 @@ export function ltiAlignmentBar(alignment: number): string {
  * AGS comment shown in Moodle to teachers and students. FORMAT_PLAIN only.
  * No class-overview URL: students see this text, and /lti/results is staff-only.
  */
-export function ltiAgsComment(scores: LtiUnsysScoreSet): string {
+export function ltiAgsComment(
+  scores: LtiUnsysScoreSet,
+  audience?: ProductAudience | null,
+): string {
   const lines: string[] = [];
   const status = ltiPathStatus(scores.latest);
   const alignment = ltiActivityScoreGiven(scores.latest);
   if (status && alignment != null) {
-    lines.push(pathStatusLine(status));
+    lines.push(pathStatusLine(status, audience));
     lines.push(`On track ${ltiAlignmentBar(alignment)} far off`);
   } else {
     lines.push("No Uncertain Systems reading yet for this attempt.");
   }
 
   lines.push("");
-  lines.push("Latest is this attempt. Average is across attempts.");
+  lines.push("This is one path alignment score for this attempt, from 0 to 100.");
   const attempts = Math.max(0, Math.floor(scores.observationCount) || 0);
-  if (attempts <= 1) {
-    lines.push(
-      "Based on 1 attempt. With only one attempt, latest and average are the same.",
-    );
-  } else {
-    lines.push(`Based on ${attempts} attempts.`);
-  }
+  lines.push(attempts <= 1 ? "Based on 1 attempt." : `Based on ${attempts} attempts.`);
   lines.push("");
   lines.push("This summary is from Uncertain Systems.");
   return lines.join("\n");

@@ -25,6 +25,7 @@ describe("LTI 1.3 route resilience", () => {
     expect(launch.status).toBeLessThan(500);
 
     const me = await GET_LTI_ME();
-    expect(me.status).toBe(401);
+    expect(me.status).toBe(200);
+    expect(await me.json()).toMatchObject({ identity: null, flowToken: null });
   });
 });

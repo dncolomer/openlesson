@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { drainRegionSimulationJobs } from "@/lib/regions/region-simulation-jobs";
+import { drainOutboundWebhooks } from "@/lib/signed-launch/webhook";
 import { regionSimulationCronSecret } from "@/lib/regions/region-simulation-flags";
 
 export const runtime = "nodejs";
@@ -23,7 +24,8 @@ function authorized(req: NextRequest): boolean {
 async function drain(req: NextRequest) {
   if (!authorized(req)) return jsonError(401, "Unauthorized");
   const ids = await drainRegionSimulationJobs();
-  return NextResponse.json({ ok: true, ticked: ids.length, jobIds: ids });
+  const webhooks = await drainOutboundWebhooks();
+  return NextResponse.json({ ok: true, ticked: ids.length, jobIds: ids, webhooks });
 }
 
 export async function GET(req: NextRequest) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTerms } from "@/components/audience/audience-provider";
 import { UnsysCanvas } from "unsys-canvas";
 import "unsys-canvas/styles.css";
 import {
@@ -168,11 +169,9 @@ export function ActivityCanvasWorkPage({
     [draftToken, initialDraft.board.itemCount, initialDraft.board.scene, initialDraft.reference.itemCount, initialDraft.reference.scene, kind, limitMinutes],
   );
 
+  const terms = useTerms();
   const heading = kind === "board" ? "Prepare the starting board" : "Record your reference solution";
-  const kicker =
-    kind === "board"
-      ? "Students start from this board. Use the existing canvas tools."
-      : "Your path becomes the reference line in Class drift and learner paths.";
+  const kicker = kind === "board" ? terms.boardKicker : terms.referenceKicker;
 
   if (done) {
     return (

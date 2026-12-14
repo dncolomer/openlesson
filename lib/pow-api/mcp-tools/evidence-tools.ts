@@ -694,6 +694,89 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
     annotations: { readOnlyHint: true },
   },
+  list_activity_commands: {
+    description: "List command invocations for one activity. REST: GET /api/v3/protocols/{protocol_id}/commands.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        limit: { type: "number" },
+        cursor: { type: "string" },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  create_launch: {
+    description: "Mint a one-time signed launch URL. REST: POST /api/v3/launches.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        role: { type: "string", enum: ["author", "user", "reviewer"] },
+        external_user_id: { type: "string" },
+        external_context_id: { type: "string" },
+        display_name: { type: "string" },
+        activity_id: { type: "string" },
+        protocol_id: { type: "string" },
+        return_url: { type: "string" },
+        webhook_url: { type: "string" },
+        expires_in: { type: "number" },
+      },
+      required: ["role", "external_user_id", "external_context_id"],
+      additionalProperties: false,
+    },
+  },
+  get_launch_result: {
+    description: "Read the latest completion. REST: GET /api/v3/launches/results.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        activity_id: { type: "string" },
+        external_user_id: { type: "string" },
+      },
+      required: ["activity_id", "external_user_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  list_api_keys: {
+    description: "List organization API keys. REST: GET /api/v3/pow/keys.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+  },
+  create_api_key: {
+    description: "Create an organization API key. REST: POST /api/v3/pow/keys.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        label: { type: "string" },
+        scopes: { type: "array", items: { type: "string" } },
+      },
+      additionalProperties: false,
+    },
+  },
+  revoke_api_key: {
+    description: "Revoke an organization API key. REST: DELETE /api/v3/pow/keys/{id}.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
+  update_api_key_scopes: {
+    description: "Replace scopes on an organization API key. REST: PATCH /api/v3/pow/keys/{id}/scopes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        scopes: { type: "array", items: { type: "string" } },
+      },
+      required: ["id", "scopes"],
+      additionalProperties: false,
+    },
+  },
 };
 
 export const MCP_EVIDENCE_TOOLS = AGENT_TOOL_SURFACE.map((tool) => {

@@ -660,7 +660,14 @@ function schemaExample(id: string): unknown {
 }
 
 function successStatus(name: string): number {
-  if (name === "create_protocol" || name === "upload_protocol_file") return 201;
+  if (
+    name === "create_protocol" ||
+    name === "upload_protocol_file" ||
+    name === "create_launch" ||
+    name === "create_api_key"
+  ) {
+    return 201;
+  }
   if (name === "create_knowledge_region" || name === "simulate_knowledge_region") return 202;
   return 200;
 }

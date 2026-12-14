@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { encodeLaunchCookie } from "@/lib/lti/cookie";
 import { resetDeepLinkHandoffs } from "@/lib/lti/handoff-store";
-import { verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
+import { signDeepLinkHandoffToken, verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
+import { readLtiInstructorSession } from "@/lib/lti/request-session";
 import type { LtiLaunchSession } from "@/lib/lti/session";
 
 let cookieValue = "";
@@ -111,23 +112,94 @@ describe("LTI deep-link handoff routes", () => {
     expect(pollBody.item.name).toBe("Ohm");
   });
 
-  it("does not let another launch poll or cancel the handoff", async () => {
+  it("does not leak another launch's selection, and does not 404 when the cache is cold", async () => {
     await setSession(instructorSession());
     const created = await POST_HANDOFF(
       new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
     );
-    const payload = (await created.json()) as { handoffId: string };
+    const payload = (await created.json()) as { handoffId: string; token: string };
+    cookieValue = "";
+    await POST_COMPLETE(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff/complete", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${payload.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "protocol",
+          id: "flow-1",
+          name: "Ohm",
+          publicToken: "pub-1",
+        }),
+      }),
+    );
     await setSession(instructorSession({ launchId: "launch-2" }));
     const polled = await GET_HANDOFF(
       new NextRequest(`http://localhost/api/lti/deep-link/handoff?id=${payload.handoffId}`),
     );
-    expect(polled.status).toBe(404);
+    expect(polled.status).toBe(200);
+    const pollBody = (await polled.json()) as { status: string; item: unknown };
+    expect(pollBody.status).toBe("open");
+    expect(pollBody.item).toBeNull();
+
+    resetDeepLinkHandoffs();
+    await setSession(instructorSession());
+    const cold = await GET_HANDOFF(
+      new NextRequest(`http://localhost/api/lti/deep-link/handoff?id=${payload.handoffId}`),
+    );
+    expect(cold.status).toBe(200);
+    expect(await cold.json()).toMatchObject({ status: "open", item: null });
     const cancelled = await DELETE_HANDOFF(
       new NextRequest(`http://localhost/api/lti/deep-link/handoff?id=${payload.handoffId}`, {
         method: "DELETE",
       }),
     );
-    expect(cancelled.status).toBe(404);
+    expect(cancelled.status).toBe(200);
+    expect(await cancelled.json()).toMatchObject({ status: "cancelled" });
+  });
+
+  it("completes from the signed token even when the in-memory handoff row is gone", async () => {
+    const token = await signDeepLinkHandoffToken({
+      session: instructorSession(),
+      handoffId: "h-stateless",
+    });
+    const complete = await POST_COMPLETE(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff/complete", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "protocol",
+          id: "flow-9",
+          name: "Bayes",
+          publicToken: "pub-9",
+        }),
+      }),
+    );
+    expect(complete.status).toBe(200);
+    expect(await complete.json()).toMatchObject({
+      status: "complete",
+      done: true,
+      item: { publicToken: "pub-9" },
+    });
+  });
+
+  it("prefers the handoff token org over a first-party launch cookie", async () => {
+    await setSession(instructorSession({ organizationId: "org-cookie", launchId: "launch-cookie" }));
+    const token = await signDeepLinkHandoffToken({
+      session: instructorSession({ organizationId: "org-handoff" }),
+      handoffId: "h-org",
+    });
+    const session = await readLtiInstructorSession(
+      new NextRequest("http://localhost/api/lti/catalog", {
+        headers: { authorization: `Bearer ${token}` },
+      }),
+    );
+    expect(session?.organizationId).toBe("org-handoff");
+    expect(session?.launchId).toBe("launch-1");
   });
 
   it("cancels from the modal cookie session", async () => {

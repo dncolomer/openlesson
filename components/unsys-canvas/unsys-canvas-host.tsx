@@ -20,7 +20,9 @@ import {
 } from "@/lib/unsys-canvas/extended-commands-from-canvas";
 import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import "unsys-canvas/styles.css";
+import { SelectedToolsCanvasFrame } from "@/components/unsys-canvas/selected-tools-canvas-frame";
 import { SessionPowLogOverlay } from "@/components/session-view/session-pow-log-overlay";
+import { configHasSelectedPowerTools } from "@/lib/lti/student-tools";
 import {
   usePublishSessionProof,
   useSessionBranchSlot,
@@ -129,6 +131,7 @@ export function UnsysCanvasHost({
   commandSessionId = null,
   commandPrivateToken = null,
   commandPreview = false,
+  restrictBuiltinCatalog = false,
   spawnRegion = null,
   teamId = null,
   boardEditPolicy = null,
@@ -175,6 +178,7 @@ export function UnsysCanvasHost({
   commandSessionId?: string | null;
   commandPrivateToken?: string | null;
   commandPreview?: boolean;
+  restrictBuiltinCatalog?: boolean;
   spawnRegion?: UnsysCanvasSpawnRegion | null;
   teamId?: string | null;
   boardEditPolicy?: UnsysCanvasBoardEditPolicy | null;
@@ -281,9 +285,10 @@ export function UnsysCanvasHost({
 
   const mergedCommands = useMemo(() => {
     const extra = commands ?? [];
+    if (restrictBuiltinCatalog) return extra;
     const seen = new Set(extra.map((command) => command.id));
     return [...extra, ...learnOnlyCommands.filter((command) => !seen.has(command.id))];
-  }, [commands, learnOnlyCommands]);
+  }, [commands, learnOnlyCommands, restrictBuiltinCatalog]);
 
   const resolvedBridge = useMemo(() => {
     if (commandBridge) return commandBridge;
@@ -324,13 +329,7 @@ export function UnsysCanvasHost({
     );
   }, [applyElements, rookmereCanvas]);
 
-  return (
-    <div
-      ref={hostRef}
-      data-unsys-canvas-host=""
-      {...(rookmereCanvas ? { "data-rookmere-canvas": "" } : {})}
-      className="relative h-full min-h-0 w-full overflow-hidden"
-    >
+  const canvas = (
       <UnsysCanvas
         boardId={boardId}
         className={className}
@@ -377,6 +376,22 @@ export function UnsysCanvasHost({
         replaceScene={replaceScene as UnsysCanvasScene | null}
         replaceSceneNonce={replaceSceneNonce}
       />
+  );
+
+  return (
+    <div
+      ref={hostRef}
+      data-unsys-canvas-host=""
+      {...(rookmereCanvas ? { "data-rookmere-canvas": "" } : {})}
+      className="relative h-full min-h-0 w-full overflow-hidden"
+    >
+      {restrictBuiltinCatalog ? (
+        <SelectedToolsCanvasFrame hideCommandsTab={!configHasSelectedPowerTools(commandsConfig)}>
+          {canvas}
+        </SelectedToolsCanvasFrame>
+      ) : (
+        canvas
+      )}
       <SessionPowLogOverlay />
     </div>
   );

@@ -342,6 +342,8 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("SessionPowLogOverlay");
     expect(host).toContain("UnsysCanvasDataSlot");
     expect(host).toContain("commandsConfig");
+    expect(host).toContain("restrictBuiltinCatalog");
+    expect(host).toContain("SelectedToolsCanvasFrame");
     expect(host).toContain("commandBridge");
     expect(host).toContain("createHostCommandBridge");
     expect(host).toContain("canvasRef");

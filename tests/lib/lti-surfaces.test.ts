@@ -58,6 +58,7 @@ describe("lti surfaces", () => {
     expect(read("app/lti-theme.css")).toContain("[data-lti-start]");
     expect(read("app/lti-theme.css")).toContain("html:has([data-lti-shell]) body");
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
+    expect(read("components/VerificationFlowRunner.tsx")).toContain("restrictBuiltinCatalog={lti}");
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
     expect(read("app/api/lti/catalog/route.ts")).toContain('eq("organization_id", session.organizationId)');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogRegionsForOrganization");

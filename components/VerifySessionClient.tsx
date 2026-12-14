@@ -127,6 +127,7 @@ interface TapScoreClientProps {
   openingCanvasScene?: IleWorkCanvasScene | null;
   canvasProblem?: string | null;
   commandsConfig?: ProblemCommandsConfig | null;
+  restrictBuiltinCatalog?: boolean;
   flowName?: string | null;
   enforcedChannels?: FlowEnforcedChannels | null;
   canvasCapture?: FlowCanvasCapture | null;
@@ -162,6 +163,7 @@ export function TapScoreClient({
   openingCanvasScene = null,
   canvasProblem = null,
   commandsConfig = null,
+  restrictBuiltinCatalog = false,
   flowName = null,
   enforcedChannels: enforcedChannelsProp = null,
   canvasCapture: canvasCaptureProp = null,
@@ -956,6 +958,7 @@ export function TapScoreClient({
       openingCanvasScene={openingCanvasScene}
       canvasProblem={canvasProblem}
       commandsConfig={commandsConfig}
+      restrictBuiltinCatalog={restrictBuiltinCatalog}
       audioEnforced={enforcedChannels.audio}
       enforcedChannels={enforcedChannels}
       canvasCapture={canvasCapture}

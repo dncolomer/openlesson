@@ -181,8 +181,8 @@ export function LtiDeepLinkIntro() {
               solution.
             </p>
             <p className="mt-3 text-sm leading-6 text-[var(--lti-muted)]">
-              The editor can suggest tools for this problem. You can also reuse one of your
-              activities.
+              The editor can suggest tools for this problem. At the top you can pick a public
+              catalog task (coming soon) or reuse one of your existing activities.
             </p>
             {error ? <p className="mt-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
             <button

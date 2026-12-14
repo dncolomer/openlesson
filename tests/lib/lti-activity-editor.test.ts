@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -17,6 +18,7 @@ import {
   commandFromStudentToolPreset,
   commandsJsonFromStudentTools,
   STUDENT_TOOL_PRESETS,
+  studentChoiceIssues,
   studentToolsFromCommandsJson,
 } from "@/lib/lti/student-tools";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
@@ -98,6 +100,46 @@ describe("lti student tools", () => {
       ["choice", "number", "rows", "text", "text", "toggle"].sort(),
     );
   });
+
+  it("persists multiple-choice labels, order, and an optional intended answer", () => {
+    const json = commandsJsonFromStudentTools({
+      presetIds: ["multiple_choice"],
+      choiceOptions: [
+        { id: "a", label: "  Bayes  " },
+        { id: "b", label: "Frequentist", correct: true },
+        { id: "c", label: "Neither" },
+      ],
+    });
+    const config = parseProblemCommandsConfig(json, { strict: true });
+    const field = config?.commands[0]?.inputs[0];
+    expect(field?.type).toBe("choice");
+    expect(field && "options" in field ? field.options : []).toEqual([
+      { value: "bayes", label: "Bayes" },
+      { value: "frequentist", label: "Frequentist" },
+      { value: "neither", label: "Neither" },
+    ]);
+    expect(field && "default" in field ? field.default : null).toBe("frequentist");
+    expect(studentToolsFromCommandsJson(json).presetIds).toEqual(["multiple_choice"]);
+  });
+
+  it("rejects empty or duplicate choice labels in the editor", () => {
+    expect(studentChoiceIssues([{ id: "a", label: "" }, { id: "b", label: "One" }])).toContain(
+      "Every option needs a label.",
+    );
+    expect(
+      studentChoiceIssues([
+        { id: "a", label: "Same" },
+        { id: "b", label: "same" },
+      ]),
+    ).toContain("Options cannot repeat.");
+    expect(studentChoiceIssues([{ id: "a", label: "Only" }])).toContain("Add at least two options.");
+    expect(
+      studentChoiceIssues([
+        { id: "a", label: "Yes" },
+        { id: "b", label: "No" },
+      ]),
+    ).toEqual([]);
+  });
 });
 
 describe("lti simulated class mix", () => {
@@ -159,11 +201,65 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("These tools use AI on the board, on the spot, to help the student break things down.");
     expect(html).toContain("Pick an existing task from a public catalog");
     expect(html).toContain("Coming soon");
+    expect(html).toContain("Reuse one of your existing activities");
+    expect(html).toContain("data-lti-start-options");
+    expect(html).toContain("data-lti-reuse-toggle");
+    expect(html).not.toContain("data-lti-deep-link-protocols");
+    const authoring = readFileSync("components/lti/lti-commands-authoring.tsx", "utf8");
+    expect(authoring).toContain("LtiChoiceOptionsEditor");
+    expect(authoring).toContain("SelectedToolsCanvasFrame");
+    expect(readFileSync("components/lti/lti-choice-options-editor.tsx", "utf8")).toContain(
+      "data-lti-choice-options",
+    );
+    expect(readFileSync("components/unsys-canvas/selected-tools-canvas-frame.tsx", "utf8")).toContain(
+      "data-unsys-canvas-selected-tools-only",
+    );
     expect(html).toContain("This helps you when assessing the group or individual students");
     expect(html).toContain("see data here as students start working through the activity.");
     expect(html).toContain("This activity has one class map");
     expect(html).toContain("Add a simulated class first");
     expect(html).not.toMatch(/\bon the left\b/i);
     expect(html).not.toMatch(/\bon the right\b/i);
+    expect(html).toContain("sm:grid-cols-2");
+  });
+
+  it("renders the multiple-choice editor when that input is on", () => {
+    const json = commandsJsonFromStudentTools({
+      presetIds: ["multiple_choice"],
+      choiceOptions: [
+        { id: "a", label: "Bayes", correct: true },
+        { id: "b", label: "Frequentist" },
+      ],
+    });
+    const html = renderToStaticMarkup(
+      createElement(LtiCommandsAuthoring, {
+        getTitle: () => "T",
+        getProblem: () => "P",
+        initialJson: json,
+      }),
+    );
+    expect(html).toContain("data-lti-choice-options");
+    expect(html).toContain("Bayes");
+    expect(html).toContain("Frequentist");
+    expect(html).toContain("data-lti-commands-preview");
+    expect(html).toContain("data-unsys-canvas-selected-tools-only");
+    expect(html).toContain("data-unsys-canvas-hide-commands-tab");
+    const withTools = renderToStaticMarkup(
+      createElement(LtiCommandsAuthoring, {
+        getTitle: () => "T",
+        getProblem: () => "P",
+        initialJson: commandsJsonFromStudentTools({
+          presetIds: ["multiple_choice"],
+          powerToolIds: ["simplify"],
+          choiceOptions: [
+            { id: "a", label: "Bayes" },
+            { id: "b", label: "Frequentist" },
+          ],
+        }),
+      }),
+    );
+    expect(withTools).toContain("data-unsys-canvas-extended-command");
+    expect(withTools).toContain("simplify");
+    expect(withTools).toContain("data-unsys-canvas-selected-tools-only");
   });
 });

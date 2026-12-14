@@ -229,6 +229,7 @@ describe("Extended Commands host (canvas schema, OpenLesson persist/invoke)", ()
     expect(host).toContain("commandBridge");
     expect(host).toContain("hostCanvasPresence");
     expect(host).toContain("commands={mergedCommands}");
+    expect(host).toContain("restrictBuiltinCatalog");
     const types = readFileSync(join(ROOT, "lib/extended-commands/types.ts"), "utf8");
     expect(types).toContain('from "unsys-canvas"');
     expect(types).toContain('from "unsys-canvas/core"');

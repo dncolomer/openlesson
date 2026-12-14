@@ -198,7 +198,9 @@ describe("lti deep link picker", () => {
     expect(html).toContain("Uncertain Systems");
     expect(html).toContain("Create an activity");
     expect(html).toContain("Create a new activity");
-    expect(html).toContain("Reuse one of your activities");
+    expect(html).toContain("Reuse one of your existing activities");
+    expect(html).toContain("data-lti-start-options");
+    expect(html).toContain("data-lti-reuse-toggle");
     expect(html).toContain("data-lti-deep-link-create-problem");
     expect(html).toContain("value=\"create_protocol\"");
     expect(html).toContain("name=\"problem\"");
@@ -224,8 +226,8 @@ describe("lti deep link picker", () => {
     expect(html).toContain("Record your reference solution");
     expect(html).toContain("Class map");
     expect(html).toContain("Add to course");
-    expect(html).toContain("data-lti-deep-link-protocols");
-    expect(html).toContain("Loading your activities…");
+    expect(html).not.toContain("data-lti-deep-link-protocols");
+    expect(html).not.toContain("Loading your activities…");
     expect(html).not.toContain("No activities in this organization yet.");
     expect(html).not.toMatch(/>\s*Add\s*</);
     expect(html).toContain("data-lti-class-map");
@@ -253,7 +255,7 @@ describe("lti deep link intro", () => {
     expect(html).toContain("Open the editor in a new page");
     expect(html).toContain("data-lti-deep-link-intro");
     expect(html).toContain("suggest tools for this problem");
-    expect(html).toContain("reuse one of your activities");
+    expect(html).toContain("reuse one of your existing activities");
     expect(html).toContain("max-w-full");
     expect(html).not.toContain("max-w-lg");
     expect(html).not.toContain("data-lti-deep-link-create-problem");

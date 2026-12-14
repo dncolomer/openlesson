@@ -137,24 +137,101 @@ function builtinId(handler: CommandHandler | undefined): string | null {
   return handler && handler.kind === "builtin" ? handler.id : null;
 }
 
-function fieldForPreset(preset: StudentToolPreset): FieldSpec[] {
+export type StudentChoiceOption = {
+  id: string;
+  label: string;
+  correct?: boolean;
+};
+
+const CHOICE_COMMAND = "submit_choice";
+
+export function emptyStudentChoiceOptions(): StudentChoiceOption[] {
+  return [
+    { id: "a", label: "" },
+    { id: "b", label: "" },
+  ];
+}
+
+export function studentChoiceIssues(options: readonly StudentChoiceOption[]): string[] {
+  const labels = options.map((row) => String(row.label || "").trim());
+  const filled = labels.filter(Boolean);
+  const issues: string[] = [];
+  if (labels.some((label) => !label)) issues.push("Every option needs a label.");
+  if (filled.length < 2) issues.push("Add at least two options.");
+  const seen = new Set<string>();
+  for (const label of filled) {
+    const key = label.toLowerCase();
+    if (seen.has(key)) {
+      issues.push("Options cannot repeat.");
+      break;
+    }
+    seen.add(key);
+  }
+  return issues;
+}
+
+function slugChoiceValue(label: string, index: number, used: Set<string>): string {
+  const base =
+    String(label || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 32) || String.fromCharCode(97 + (index % 26));
+  let value = base;
+  let n = 2;
+  while (used.has(value)) {
+    value = `${base}_${n}`;
+    n += 1;
+  }
+  used.add(value);
+  return value;
+}
+
+export function choiceFieldFromOptions(options: readonly StudentChoiceOption[]): FieldSpec {
+  const used = new Set<string>();
+  const parsed = options.map((row, index) => ({
+    value: slugChoiceValue(row.label || row.id, index, used),
+    label: String(row.label || "").trim() || `Option ${index + 1}`,
+    correct: Boolean(row.correct),
+  }));
+  const correct = parsed.find((row) => row.correct);
+  return {
+    type: "choice",
+    name: "choice",
+    label: "Choice",
+    required: true,
+    options: parsed.map((row) => ({ value: row.value, label: row.label })),
+    ...(correct ? { default: correct.value } : {}),
+  };
+}
+
+export function studentChoiceOptionsFromConfig(
+  config: ProblemCommandsConfig | null,
+): StudentChoiceOption[] {
+  const field = config?.commands.find((row) => row.name === CHOICE_COMMAND)?.inputs.find(
+    (item) => item.type === "choice",
+  );
+  const options = field?.options ?? [];
+  if (options.length < 2) return emptyStudentChoiceOptions();
+  const correctValue = field && "default" in field ? String(field.default ?? "") : "";
+  return options.map((row, index) => ({
+    id: row.value || String.fromCharCode(97 + index),
+    label: row.label || row.value,
+    correct: Boolean(correctValue) && row.value === correctValue,
+  }));
+}
+
+function fieldForPreset(
+  preset: StudentToolPreset,
+  choiceOptions?: readonly StudentChoiceOption[],
+): FieldSpec[] {
   if (preset.fieldType === "number") {
     return [{ type: "number", name: "value", label: "Number", required: true }];
   }
   if (preset.fieldType === "choice") {
-    return [
-      {
-        type: "choice",
-        name: "choice",
-        label: "Choice",
-        required: true,
-        options: [
-          { value: "a", label: "A" },
-          { value: "b", label: "B" },
-          { value: "c", label: "C" },
-        ],
-      },
-    ];
+    const options = choiceOptions?.length ? choiceOptions : emptyStudentChoiceOptions();
+    return [choiceFieldFromOptions(options)];
   }
   if (preset.fieldType === "rows") {
     return [
@@ -187,7 +264,10 @@ function fieldForPreset(preset: StudentToolPreset): FieldSpec[] {
   ];
 }
 
-export function commandFromStudentToolPreset(preset: StudentToolPreset): CommandDef {
+export function commandFromStudentToolPreset(
+  preset: StudentToolPreset,
+  choiceOptions?: readonly StudentChoiceOption[],
+): CommandDef {
   return {
     name: preset.commandName,
     label: preset.name,
@@ -198,7 +278,7 @@ export function commandFromStudentToolPreset(preset: StudentToolPreset): Command
       renderer: preset.fieldType === "text" ? "text" : "key_values",
       keepHistory: true,
     },
-    inputs: fieldForPreset(preset),
+    inputs: fieldForPreset(preset, choiceOptions),
   };
 }
 
@@ -293,6 +373,7 @@ export function commandsConfigFromStudentTools(input: {
   powerToolIds?: readonly string[];
   extraNames?: readonly string[];
   previousJson?: string;
+  choiceOptions?: readonly StudentChoiceOption[];
 }): ProblemCommandsConfig | null {
   let previous: ProblemCommandsConfig | null = null;
   try {
@@ -314,7 +395,11 @@ export function commandsConfigFromStudentTools(input: {
     const existing =
       commandByName(previous, preset.commandName) ??
       previous?.commands.find((row) => matchPreset(row, new Set())?.id === preset.id);
-    const next = existing ?? commandFromStudentToolPreset(preset);
+    let next = existing ?? commandFromStudentToolPreset(preset, input.choiceOptions);
+    if (preset.id === "multiple_choice") {
+      const options = input.choiceOptions ?? studentChoiceOptionsFromConfig(previous);
+      next = { ...next, inputs: fieldForPreset(preset, options) };
+    }
     if (seen.has(next.name)) continue;
     seen.add(next.name);
     commands.push(next);
@@ -354,8 +439,19 @@ export function commandsJsonFromStudentTools(input: {
   powerToolIds?: readonly string[];
   extraNames?: readonly string[];
   previousJson?: string;
+  choiceOptions?: readonly StudentChoiceOption[];
 }): string {
   return serializedCommandsJson(commandsConfigFromStudentTools(input));
+}
+
+export function configHasSelectedPowerTools(config: ProblemCommandsConfig | null): boolean {
+  return Boolean(
+    config?.commands.some(
+      (row) =>
+        row.tab === "commands" ||
+        (row.handler && row.handler.kind === "builtin"),
+    ),
+  );
 }
 
 export function parsedCommandsFromJson(json: string): ProblemCommandsConfig | null {

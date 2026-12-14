@@ -23,6 +23,7 @@ export type LtiActivityReuseListProps = {
   onSelect: (id: string) => void;
   busy?: boolean;
   editor?: boolean;
+  embedded?: boolean;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
 };
 
@@ -38,6 +39,7 @@ export function LtiActivityReuseList({
   onSelect,
   busy = false,
   editor = false,
+  embedded = false,
   onSubmit,
 }: LtiActivityReuseListProps) {
   const labelId = useId();
@@ -92,7 +94,7 @@ export function LtiActivityReuseList({
   }
 
   return (
-    <section className={LTI_CARD} data-lti-deep-link-protocols="">
+    <section className={embedded ? "min-w-0" : LTI_CARD} data-lti-deep-link-protocols="">
       <p className={LTI_LABEL} id={labelId}>
         Reuse one of your activities
       </p>

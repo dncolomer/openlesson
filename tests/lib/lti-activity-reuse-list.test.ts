@@ -33,12 +33,11 @@ describe("lti activity reuse list", () => {
     expect(loading).toContain("data-lti-activity-reuse-loading");
     expect(loading).not.toContain("No activities in this organization yet.");
     expect(loading).not.toContain("Add");
-    expect(renderToStaticMarkup(createElement(LtiDeepLinkPicker))).toContain(
-      "Loading your activities…",
-    );
-    expect(renderToStaticMarkup(createElement(LtiDeepLinkPicker))).not.toContain(
-      "No activities in this organization yet.",
-    );
+    const picker = renderToStaticMarkup(createElement(LtiDeepLinkPicker));
+    expect(picker).toContain("Reuse one of your existing activities");
+    expect(picker).toContain("data-lti-reuse-toggle");
+    expect(picker).not.toContain("Loading your activities…");
+    expect(picker).not.toContain("No activities in this organization yet.");
   });
 
   it("renders a compact single-select table with Select on the row", () => {

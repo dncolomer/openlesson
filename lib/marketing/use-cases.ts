@@ -15,7 +15,7 @@ export type UseCaseDetail = {
   readonly body: string;
 };
 
-export const ASSESSMENT_DECK_VIDEO_ID = "zYCX2gVaAG4" as const;
+export const ASSESSMENT_DECK_VIDEO_ID = "9UbIRAD97dc" as const;
 export const ASSESSMENT_DECK_VIDEO_HREF = `https://youtu.be/${ASSESSMENT_DECK_VIDEO_ID}` as const;
 export const ASSESSMENT_DECK_VIDEO_EMBED_URL =
   `https://www.youtube-nocookie.com/embed/${ASSESSMENT_DECK_VIDEO_ID}` as const;
@@ -80,12 +80,12 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "university-education",
     eyebrow: "UNIVERSITY AND EDUCATION",
     directoryLabel: "University & education",
-    hint: "5 min demo",
+    hint: "4 min demo",
     title: "University courses and large cohorts",
     summary: "For lecturers, teaching assistants, and course teams running problem-based courses.",
-    videoId: "GbkkbBN7wUU",
-    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/GbkkbBN7wUU",
-    videoWatchUrl: "https://youtu.be/GbkkbBN7wUU",
+    videoId: "K0u3D-5JLM0",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/K0u3D-5JLM0",
+    videoWatchUrl: "https://youtu.be/K0u3D-5JLM0",
     videoTitle: "Uncertain Systems university and education demo",
     ...pdfsForUseCase("university-education"),
     details: [
@@ -111,15 +111,16 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "university-class-as-a-whole",
     eyebrow: "UNIVERSITY AND EDUCATION",
     directoryLabel: "Class as a whole",
-    hint: "4 min demo",
+    hint: "3 min demo",
     title: "The class as a whole: a Rookmere University demo",
     summary:
       "How a university sees the class as a whole: class drift, groups of approaches, where the class gets stuck, closeness to AI-only runs, and what past cohorts say. All data is fictional.",
-    videoId: "7BUqc_q2QgE",
-    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/7BUqc_q2QgE",
-    videoWatchUrl: "https://youtu.be/7BUqc_q2QgE",
+    videoId: "7p2DiwUSD4o",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/7p2DiwUSD4o",
+    videoWatchUrl: "https://youtu.be/7p2DiwUSD4o",
     videoTitle: "The class as a whole: a Rookmere University demo",
-    ...pdfsForUseCase("university-education"),
+    caseStudyPdf: pdfsForUseCase("university-education").caseStudyPdf,
+    deckPdf: "/use-cases/class-view-deck.pdf",
     details: [
       {
         label: "The problem",
@@ -143,14 +144,15 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "schools-k12",
     eyebrow: "SCHOOLS AND K-12",
     directoryLabel: "Schools & K-12",
-    hint: "3 min demo",
+    hint: "2 min demo",
     title: "Uncertain Systems for younger students: a K-12 demo",
     summary:
       "How Uncertain Systems works with younger students, in a maths lesson at Fernhollow Primary: the teacher lays out an open canvas, the student shares 12 counters among 3 friends, and the teacher sees where the class is. Fernhollow Primary is a made-up school.",
-    videoId: "Ft4lU2HI70U",
-    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/Ft4lU2HI70U",
-    videoWatchUrl: "https://youtu.be/Ft4lU2HI70U",
+    videoId: "3Bum7uguuog",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/3Bum7uguuog",
+    videoWatchUrl: "https://youtu.be/3Bum7uguuog",
     videoTitle: "Uncertain Systems for younger students: a K-12 demo",
+    deckPdf: "/use-cases/k12-deck.pdf",
     details: [
       {
         label: "The problem",
@@ -174,7 +176,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "lms-academy",
     eyebrow: "LMS AND PRIVATE ACADEMIES",
     directoryLabel: "Online academies & LMS",
-    hint: "2 min walkthrough",
+    hint: "4 min walkthrough",
     title: "Online academies and LMS courses",
     summary: "For course teams running programmes in an LMS or a private academy.",
     videoId: ASSESSMENT_DECK_VIDEO_ID,
@@ -205,13 +207,13 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "technical-hiring",
     eyebrow: "HIRING AND TECHNICAL INTERVIEWS",
     directoryLabel: "Hiring & interviews",
-    hint: "5 min demo",
+    hint: "4 min demo",
     title: "Technical interviews and take-home problems",
     summary:
       "For engineering managers, hiring teams, and technical interviewers reviewing real problem-solving work.",
-    videoId: "sO3iM_2-FD8",
-    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/sO3iM_2-FD8",
-    videoWatchUrl: "https://youtu.be/sO3iM_2-FD8",
+    videoId: "SiEykHk8uY0",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/SiEykHk8uY0",
+    videoWatchUrl: "https://youtu.be/SiEykHk8uY0",
     videoTitle: "Uncertain Systems hiring and technical interview demo",
     ...pdfsForUseCase("technical-hiring"),
     details: [
@@ -237,13 +239,13 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "ai-tutors",
     eyebrow: "AI TUTORS",
     directoryLabel: "AI tutors",
-    hint: "5 min demo",
+    hint: "3 min demo",
     title: "AI tutors and learning apps",
     summary:
       "For teams building AI tutors who want to see whether learners actually understand, not just that they got an answer.",
-    videoId: "H5OZBeE8EE4",
-    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/H5OZBeE8EE4",
-    videoWatchUrl: "https://youtu.be/H5OZBeE8EE4",
+    videoId: "wxyL6_MM2tM",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/wxyL6_MM2tM",
+    videoWatchUrl: "https://youtu.be/wxyL6_MM2tM",
     videoTitle: "Uncertain Systems for AI Tutors | Demo",
     ...pdfsForUseCase("ai-tutors"),
     details: [
@@ -269,13 +271,13 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     id: "ai-use",
     eyebrow: "AI USE",
     directoryLabel: "AI use",
-    hint: "5 min demo",
+    hint: "3 min demo",
     title: "How Close Is This Process to a Pure AI Run?",
     summary:
       "For institutions that want context on how someone worked, not just a yes-or-no AI detection result.",
-    videoId: "PW8Rf_essC8",
-    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/PW8Rf_essC8",
-    videoWatchUrl: "https://youtu.be/PW8Rf_essC8",
+    videoId: "bq48wXS7Xj8",
+    videoEmbedUrl: "https://www.youtube-nocookie.com/embed/bq48wXS7Xj8",
+    videoWatchUrl: "https://youtu.be/bq48wXS7Xj8",
     videoTitle: "Uncertain Systems AI use demo",
     ...pdfsForUseCase("ai-use"),
     details: [

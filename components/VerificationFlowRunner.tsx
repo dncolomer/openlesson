@@ -37,11 +37,13 @@ export function VerificationFlowRunner({
   prepopulatedIdentity = "",
   lti = false,
   ltiTheme = null,
+  returnUrl = null,
 }: {
   token: string;
   prepopulatedIdentity?: string;
   lti?: boolean;
   ltiTheme?: LtiColorScheme | null;
+  returnUrl?: string | null;
 }) {
   const [phase, setPhase] = useState<Phase>(prepopulatedIdentity ? "claiming" : "identity");
   const [identity, setIdentity] = useState("");
@@ -231,7 +233,8 @@ export function VerificationFlowRunner({
           initialSession={{
             id: claimedSessionId || undefined,
             workspaceTitle: topic || "Verification flow",
-            post_session: "show_results",
+            post_session: returnUrl ? "redirect_url" : "show_results",
+            redirect_url: returnUrl || undefined,
           }}
           showEndSession
         />

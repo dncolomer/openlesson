@@ -101,6 +101,8 @@ export async function POST(
   if (stored) {
     const { maybePostLtiUnsysGrades } = await import("@/lib/lti/maybe-post-grades");
     await maybePostLtiUnsysGrades({ stored });
+    const { maybeDeliverSignedLaunchResult } = await import("@/lib/signed-launch/result");
+    await maybeDeliverSignedLaunchResult({ stored });
   }
   const saved = await addPublicFlowResult({
     token,

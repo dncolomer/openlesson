@@ -8,6 +8,7 @@ import {
 import type { LtiColorScheme } from "@/lib/lti/theme";
 import type { LtiResourceTarget } from "@/lib/lti/resource-link";
 import type { ProductFlowKind } from "@/lib/product-flow";
+import type { SignedLaunchSessionExtras } from "@/lib/signed-launch/types";
 
 export const LTI_LAUNCH_COOKIE = "us_lti_launch";
 
@@ -35,6 +36,8 @@ export type LtiLaunchSession = {
   deepLinking?: LtiDeepLinkingSettings | null;
   theme?: LtiColorScheme;
   messageType?: LtiMessageType;
+  /** Present when this cookie was minted from a signed (non-LTI) launch. */
+  signedLaunch?: SignedLaunchSessionExtras;
 };
 
 export function launchSessionFromTarget(

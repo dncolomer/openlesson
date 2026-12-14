@@ -11,6 +11,7 @@ import {
   POW_API_BASE,
   PROTOCOL_API_BASE,
   PUBLIC_AGENT_API_FAMILIES,
+  SIGNED_LAUNCH_API_BASE,
 } from "@/lib/api/agent-api-paths";
 import { buildIntegrationSurfaces } from "@/lib/pow-api/integration-discovery";
 
@@ -31,6 +32,7 @@ describe("Proof-of-Work API v3 path contract", () => {
     expect(PROTOCOL_API_BASE).toBe("/api/v3/protocols");
     expect(ACCOUNT_API_BASE).toBe("/api/v3/account");
     expect(POW_API_BASE).toBe("/api/v3/pow");
+    expect(SIGNED_LAUNCH_API_BASE).toBe("/api/v3/launches");
     expect(KNOWLEDGE_REGION_API_BASE).toBe("/api/v3/knowledge-regions");
     expect(KNOWLEDGE_REGION_OPTIONS_API_PATH).toBe("/api/v3/knowledge-regions/options");
     expect(KNOWLEDGE_REGION_JOBS_API_PATH).toBe("/api/v3/knowledge-regions/jobs");

@@ -269,4 +269,22 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     );
     expect(baseline).toContain("pow_catalog_version text DEFAULT 'pow-v1'");
   });
+
+  it("ships an additive upgrade for verify_flows.commands", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261213120000_protocol_commands.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS commands jsonb");
+    expect(sql).not.toMatch(/\b(DROP|TRUNCATE)\b|^\s*(DELETE|UPDATE)\b/m);
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("commands jsonb");
+  });
 });

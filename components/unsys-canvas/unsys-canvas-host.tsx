@@ -8,6 +8,17 @@ import type {
   UnsysCanvasHostCommand,
   UnsysCanvasScene,
 } from "unsys-canvas";
+import type {
+  UnsysCanvasBoardEditPolicy,
+  UnsysCanvasCommandBridge,
+  UnsysCanvasHandle,
+  UnsysCanvasSpawnRegion,
+} from "unsys-canvas/core";
+import {
+  createHostCommandBridge,
+  hostCanvasPresence,
+} from "@/lib/unsys-canvas/extended-commands-from-canvas";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import "unsys-canvas/styles.css";
 import { SessionPowLogOverlay } from "@/components/session-view/session-pow-log-overlay";
 import {
@@ -112,6 +123,15 @@ export function UnsysCanvasHost({
   liveCanvasChrome = false,
   inertCommands = false,
   className,
+  commandsConfig = null,
+  commandBridge = null,
+  commandActor = null,
+  commandSessionId = null,
+  commandPrivateToken = null,
+  commandPreview = false,
+  spawnRegion = null,
+  teamId = null,
+  boardEditPolicy = null,
 }: {
   boardId: string;
   initialScene?: IleWorkCanvasScene | null;
@@ -149,10 +169,20 @@ export function UnsysCanvasHost({
   liveCanvasChrome?: boolean;
   inertCommands?: boolean;
   className?: string;
+  commandsConfig?: ProblemCommandsConfig | null;
+  commandBridge?: UnsysCanvasCommandBridge | null;
+  commandActor?: { id: string; label?: string } | null;
+  commandSessionId?: string | null;
+  commandPrivateToken?: string | null;
+  commandPreview?: boolean;
+  spawnRegion?: UnsysCanvasSpawnRegion | null;
+  teamId?: string | null;
+  boardEditPolicy?: UnsysCanvasBoardEditPolicy | null;
 }) {
   const publishSessionProof = usePublishSessionProof();
   const branchSlot = useSessionBranchSlot();
   const adapterRef = useRef(new UnsysCanvasPowAdapter());
+  const canvasRef = useRef<UnsysCanvasHandle | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<IleWorkCanvasScene>(initialScene ?? { elements: [], appState: {}, files: {} });
   const onCanvasPowActionsRef = useRef(onCanvasPowActions);
@@ -255,6 +285,27 @@ export function UnsysCanvasHost({
     return [...extra, ...learnOnlyCommands.filter((command) => !seen.has(command.id))];
   }, [commands, learnOnlyCommands]);
 
+  const resolvedBridge = useMemo(() => {
+    if (commandBridge) return commandBridge;
+    if (!commandsConfig?.commands.length) return null;
+    return createHostCommandBridge({
+      commandsConfig,
+      sessionId: commandSessionId,
+      privateToken: commandPrivateToken,
+      preview: commandPreview,
+    });
+  }, [commandBridge, commandsConfig, commandSessionId, commandPrivateToken, commandPreview]);
+  useEffect(() => {
+    const presence = hostCanvasPresence(canvasRef.current);
+    if (!presence.upsert || !commandActor?.id) return;
+    presence.upsert({
+      actorId: commandActor.id,
+      label: commandActor.label || commandActor.id,
+      kind: "learner",
+      x: 0,
+      y: 0,
+    });
+  }, [commandActor]);
   const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
   const openedScene = useMemo(() => {
     const opened = openCanvasScene(
@@ -288,6 +339,13 @@ export function UnsysCanvasHost({
         onEvent={handleEvents}
         onAsk={handleAsk}
         style={packageStyle}
+        commandsConfig={commandsConfig}
+        commandBridge={resolvedBridge}
+        actor={commandActor ?? { id: "learner" }}
+        canvasRef={canvasRef}
+        spawnRegion={spawnRegion}
+        teamId={teamId}
+        boardEditPolicy={boardEditPolicy}
         slots={{
           ...slots,
           footer: slots?.footer ? (

@@ -123,6 +123,19 @@ const PROTOCOL_WRITE_PROPERTIES = {
     description:
       "Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted.",
   },
+  commands: {
+    type: "object",
+    description:
+      "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.",
+  },
+  side_panel: {
+    type: "object",
+    description: "Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.",
+  },
+  sidePanel: {
+    type: "object",
+    description: "Alias of side_panel.",
+  },
   unsys_guidance: {
     type: "string",
     description: "Optional prompt used when generate_unsys is true.",

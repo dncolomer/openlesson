@@ -47,6 +47,20 @@ export type LtiActivityHistogramBin = {
   label: string;
 };
 
+export type LtiCommandReviewRow = {
+  seq: number;
+  invocation_id: string;
+  participant_id: string;
+  actor_label: string;
+  command: string;
+  command_label: string;
+  status: string;
+  server_time: string;
+  duration_ms: number;
+  inputs: { id: string; label: string; unit?: string; value: unknown }[];
+  output: unknown;
+};
+
 export type LtiActivityResultsModel = {
   protocolName: string;
   previewHref: string;
@@ -56,6 +70,8 @@ export type LtiActivityResultsModel = {
   cohort: LtiActivityCohort;
   learnerSessions: Record<string, LtiLearnerSession[]>;
   learnerTimelines: Record<string, LtiLearnerTimelinePoint[]>;
+  commandInvocations?: LtiCommandReviewRow[];
+  commandCohort?: { participant_id: string; runs: number; last_command: string; last_time: string }[];
 };
 
 export function emptyLtiActivityCohort(): LtiActivityCohort {

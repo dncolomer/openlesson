@@ -38,6 +38,9 @@ import {
 } from "@/lib/regions/knowledge-region-details";
 import type { DataStudioEmbeddingRow } from "@/lib/regions/knowledge-region-view";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
+import { commandCohortTable, commandReviewRows } from "@/lib/extended-commands/review";
+import { listCommandTracesForSessions } from "@/lib/extended-commands/trace";
 
 const REGION_SELECT =
   "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
@@ -77,7 +80,7 @@ export async function loadLtiActivityResults(input: {
   const { data: sessionRows } = admin
     ? await admin
         .from("sessions")
-        .select("id, identity, organization_id, created_at, session_started_at, ended_at")
+        .select("id, identity, organization_id, created_at, session_started_at, ended_at, metadata")
         .eq("kind", "verify")
         .eq("verify_flow_id", flow.id)
     : { data: [] as Array<Record<string, unknown>> };
@@ -278,6 +281,12 @@ export async function loadLtiActivityResults(input: {
   }
 
   const learnerIds = learners.map((row) => row.identity);
+  const commandConfig = parseProblemCommandsConfig(flow.commands, { strict: false });
+  const commandInvocations = commandReviewRows(
+    listCommandTracesForSessions(sessionRows || []),
+    commandConfig,
+  );
+
   return {
     ok: true,
     model: {
@@ -296,6 +305,8 @@ export async function loadLtiActivityResults(input: {
       },
       learnerSessions: groupLtiLearnerSessions(sessions, learnerIds),
       learnerTimelines: groupLtiLearnerTimelines(observations, learnerIds),
+      commandInvocations,
+      commandCohort: commandCohortTable(commandInvocations),
     },
   };
 }

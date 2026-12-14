@@ -492,6 +492,44 @@ export function LtiActivityResultsView({
             )
           ) : null}
         </div>
+
+        {(model.commandInvocations?.length ?? 0) > 0 ? (
+          <section className={`${CARD} mt-6`} data-lti-command-review="">
+            <p className={LABEL}>Command submissions</p>
+            <h2 className="mt-2 text-lg">What learners entered — not scored</h2>
+            <p className="mt-1 text-sm text-[var(--lti-muted)]">
+              These values are a private session record. They are not part of the embeddings path.
+            </p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[40rem] text-left text-sm">
+                <thead>
+                  <tr className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
+                    <th className="py-2 pr-3">When</th>
+                    <th className="py-2 pr-3">Learner</th>
+                    <th className="py-2 pr-3">Command</th>
+                    <th className="py-2 pr-3">Inputs</th>
+                    <th className="py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {model.commandInvocations!.map((row) => (
+                    <tr key={row.invocation_id} className="border-t border-[var(--lti-subtle)]/30">
+                      <td className="py-2 pr-3 align-top">{formatWhen(row.server_time)}</td>
+                      <td className="py-2 pr-3 align-top">{row.actor_label}</td>
+                      <td className="py-2 pr-3 align-top">{row.command_label}</td>
+                      <td className="py-2 pr-3 align-top">
+                        {row.inputs
+                          .map((field) => `${field.label}: ${JSON.stringify(field.value)}`)
+                          .join("; ")}
+                      </td>
+                      <td className="py-2 align-top">{row.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
       </div>
     </main>
   );

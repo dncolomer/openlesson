@@ -341,6 +341,17 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("adaptRookmereLightBoardScene(opened, { gridSize: 40 })");
     expect(host).toContain("SessionPowLogOverlay");
     expect(host).toContain("UnsysCanvasDataSlot");
+    expect(host).toContain("commandsConfig");
+    expect(host).toContain("commandBridge");
+    expect(host).toContain("createHostCommandBridge");
+    expect(host).toContain("canvasRef");
+    expect(host).toContain("hostCanvasPresence");
+    expect(read("lib/unsys-canvas/extended-commands-from-canvas.ts")).toContain("travelTo");
+    expect(host).toContain("presence.upsert");
+    expect(host).toContain("spawnRegion");
+    expect(host).toContain("boardEditPolicy");
+    expect(host).not.toContain("components/extended-commands");
+    expect(host).not.toContain("CanvasExtendedCommandsPanel");
     expect(host).toContain("SESSION_DATA_CARD_REM");
     expect(host).toContain('data-unsys-canvas-data-frame=""');
     const globals = read("app/globals.css");
@@ -351,7 +362,7 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.5.1"');
+    expect(read("package.json")).toContain("unsys-canvas-0.6.0");
     // Live collaboration (Invite) stays off in the app until it is designed as a feature.
     expect(host).not.toMatch(/\bcollaboration=|\binvite\b|inviteHint/);
     // Do not intercept right-click; unsys-canvas injects Commands into Excalidraw's menu.

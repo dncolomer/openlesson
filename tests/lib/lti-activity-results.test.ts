@@ -307,4 +307,33 @@ describe("LTI activity results copy", () => {
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
   });
+
+  it("shows command submissions below the class overview when traces exist", () => {
+    const html = renderToStaticMarkup(
+      createElement(LtiActivityResultsView, {
+        model: {
+          ...sampleLtiActivityResults(),
+          commandInvocations: [
+            {
+              seq: 1,
+              invocation_id: "inv-1",
+              participant_id: "lti:https://school.example:ada",
+              actor_label: "Ada Lovelace",
+              command: "submit_estimate",
+              command_label: "Submit estimate",
+              status: "ok",
+              server_time: "2026-12-01T14:00:00.000Z",
+              duration_ms: 12,
+              inputs: [{ id: "p", label: "p", value: 0.5 }],
+              output: null,
+            },
+          ],
+        },
+      }),
+    );
+    expect(html).toContain("data-lti-command-review");
+    expect(html).toContain("Command submissions");
+    expect(html).toContain("Ada Lovelace");
+    expect(html).toContain("Submit estimate");
+  });
 });

@@ -22,6 +22,8 @@ import {
 } from "@/lib/work-canvas/flow-canvas-capture";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
+import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
 import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import type { LtiColorScheme } from "@/lib/lti/theme";
@@ -52,6 +54,7 @@ export function VerificationFlowRunner({
   const [presetTopics, setPresetTopics] = useState<TapStartingTopic[]>([]);
   const [exactProblemOnCanvas, setExactProblemOnCanvas] = useState(false);
   const [openingCanvasScene, setOpeningCanvasScene] = useState<IleWorkCanvasScene | null>(null);
+  const [commandsConfig, setCommandsConfig] = useState<ProblemCommandsConfig | null>(null);
   const [durationMinutes, setDurationMinutes] = useState(15);
   const [enforcedChannels, setEnforcedChannels] = useState<FlowEnforcedChannels>(
     DEFAULT_FLOW_ENFORCED_CHANNELS,
@@ -115,6 +118,7 @@ export function VerificationFlowRunner({
       setFlowName(String(payload.name || ""));
       setExactProblemOnCanvas(payload.exactProblemOnCanvas === true);
       setOpeningCanvasScene(parseFlowOpeningCanvasScene(payload.openingCanvasScene));
+      setCommandsConfig(parseProblemCommandsConfig(payload.commands, { strict: false }));
       setDurationMinutes(flowCountdownMinutes(payload.durationMinutes));
       setEnforcedChannels(parseFlowEnforcedChannels(payload.enforcedChannels));
       setCanvasCapture(parseFlowCanvasCapture(payload.canvasCapture));
@@ -213,6 +217,7 @@ export function VerificationFlowRunner({
           verificationToken={token}
           exactProblemOnCanvas={exactProblemOnCanvas}
           openingCanvasScene={openingCanvasScene}
+          commandsConfig={commandsConfig}
           flowName={flowName}
           canvasProblem={topic}
           enforcedChannels={enforcedChannels}

@@ -11,6 +11,10 @@ import {
   ASSESSMENT_DECK_VIDEO_EMBED_URL,
   ASSESSMENT_DECK_VIDEO_HREF,
   ASSESSMENT_DECK_VIDEO_ID,
+  EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL,
+  EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF,
+  EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID,
+  FEATURED_USE_CASE,
   LEARNER_SIMULATION_HREF,
   USE_CASES,
   USE_CASES_COPY,
@@ -57,6 +61,7 @@ describe("use cases page", () => {
     expect(page).toContain("data-use-cases-page");
     expect(page).toContain("USE_CASES_COPY.closeHref");
     expect(gallery).toContain("data-use-cases-list");
+    expect(gallery).toContain("data-use-case-featured");
     expect(gallery).toContain("data-use-case-video");
     expect(gallery).toContain("data-use-case-pdfs");
     expect(gallery).toContain("data-console-media");
@@ -95,6 +100,7 @@ describe("use cases page", () => {
       "https://www.youtube-nocookie.com/embed/bq48wXS7Xj8",
     ]);
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
+      "#embeddings-proof-of-work",
       "#university-education",
       "#university-class-as-a-whole",
       "#schools-k12",
@@ -234,5 +240,37 @@ describe("use cases page", () => {
     const ids = USE_CASES.map((item) => item.id);
     expect(ids.indexOf("schools-k12")).toBe(ids.indexOf("university-class-as-a-whole") + 1);
     expect(ids.indexOf("schools-k12")).toBe(ids.indexOf("lms-academy") - 1);
+  });
+
+  it("places a featured embeddings-for-proof-of-work card above the gallery", () => {
+    const page = read("app/use-cases/page.tsx");
+    const gallery = read("components/marketing/UseCasesGallery.tsx");
+    expect(page).toContain("FEATURED_USE_CASE");
+    expect(page).toContain("featured={FEATURED_USE_CASE}");
+    expect(gallery).toContain("data-use-case-featured");
+    expect(gallery).toContain("USE_CASES_COPY.featuredLabel");
+    expect(gallery).toContain("item.thumbnailSrc");
+    expect(USE_CASES_COPY.featuredLabel).toBe("Featured");
+    expect(FEATURED_USE_CASE.id).toBe("embeddings-proof-of-work");
+    expect(FEATURED_USE_CASE.title).toBe("What are embeddings for proof of work?");
+    expect(FEATURED_USE_CASE.summary).toBe(
+      "The idea at the heart of the Uncertain Systems map, explained with dots. Words, films and a student's proof of work on the canvas all become points on one map.",
+    );
+    expect(FEATURED_USE_CASE.hint).toBe("3 min demo");
+    expect(FEATURED_USE_CASE.videoId).toBe(EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID);
+    expect(EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID).toBe("FzsLAtAT7N8");
+    expect(FEATURED_USE_CASE.videoEmbedUrl).toBe(EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL);
+    expect(FEATURED_USE_CASE.videoWatchUrl).toBe(EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF);
+    expect(FEATURED_USE_CASE.videoEmbedUrl).toBe(
+      "https://www.youtube-nocookie.com/embed/FzsLAtAT7N8",
+    );
+    expect(FEATURED_USE_CASE.caseStudyPdf).toBeUndefined();
+    expect(FEATURED_USE_CASE.deckPdf).toBe("/use-cases/embeddings-proof-of-work-deck.pdf");
+    expect(FEATURED_USE_CASE.thumbnailSrc).toBe("/use-cases/embeddings-proof-of-work-thumb.png");
+    expect(FEATURED_USE_CASE.details).toEqual([]);
+    expect(existsSync(join(ROOT, "public/use-cases/embeddings-proof-of-work-deck.pdf"))).toBe(true);
+    expect(existsSync(join(ROOT, "public/use-cases/embeddings-proof-of-work-thumb.png"))).toBe(true);
+    expect(USE_CASES.map((item) => item.id)).not.toContain("embeddings-proof-of-work");
+    expect(USE_CASES_DIRECTORY[0]?.href).toBe("#embeddings-proof-of-work");
   });
 });

@@ -33,9 +33,33 @@ export type UseCaseVideoItem = {
   readonly videoEmbedUrl: string;
   readonly videoWatchUrl: string;
   readonly videoTitle: string;
+  readonly thumbnailSrc?: string;
   readonly caseStudyPdf?: string;
   readonly deckPdf?: string;
   readonly details: readonly UseCaseDetail[];
+};
+
+export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID = "FzsLAtAT7N8" as const;
+export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF =
+  `https://youtu.be/${EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID}` as const;
+export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL =
+  `https://www.youtube-nocookie.com/embed/${EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID}` as const;
+
+export const FEATURED_USE_CASE: UseCaseVideoItem = {
+  id: "embeddings-proof-of-work",
+  eyebrow: "THE MAP",
+  directoryLabel: "Embeddings for proof of work",
+  hint: "3 min demo",
+  title: "What are embeddings for proof of work?",
+  summary:
+    "The idea at the heart of the Uncertain Systems map, explained with dots. Words, films and a student's proof of work on the canvas all become points on one map.",
+  videoId: EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID,
+  videoEmbedUrl: EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL,
+  videoWatchUrl: EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF,
+  videoTitle: "What are embeddings for proof of work?",
+  thumbnailSrc: "/use-cases/embeddings-proof-of-work-thumb.png",
+  deckPdf: "/use-cases/embeddings-proof-of-work-deck.pdf",
+  details: [],
 };
 
 function pdfsForUseCase(id: string): { readonly caseStudyPdf: string; readonly deckPdf: string } {
@@ -61,6 +85,7 @@ export const USE_CASES_COPY = {
     "Uncertain Systems is open source and can run on your own stack. Bring one real problem and we can walk through how it fits alongside what you already use.",
   closeCta: DISCOVERY_CTA_LABEL,
   closeHref: ENTERPRISE_SETUP_MAILTO,
+  featuredLabel: "Featured",
   caseStudyPdfLabel: "Sample case study (PDF)",
   deckPdfLabel: "Slide deck (PDF)",
   links: [
@@ -302,6 +327,11 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
 ] as const;
 
 export const USE_CASES_DIRECTORY: readonly ThesisDeepLink[] = [
+  {
+    href: `#${FEATURED_USE_CASE.id}`,
+    label: FEATURED_USE_CASE.directoryLabel,
+    hint: FEATURED_USE_CASE.hint,
+  },
   ...USE_CASES.map((item) => ({
     href: `#${item.id}`,
     label: item.directoryLabel,
@@ -315,6 +345,12 @@ export function getUseCasesCopyText(): string {
     USE_CASES_COPY.eyebrow,
     USE_CASES_COPY.title,
     ...USE_CASES_COPY.lead,
+    FEATURED_USE_CASE.eyebrow,
+    FEATURED_USE_CASE.directoryLabel,
+    FEATURED_USE_CASE.title,
+    FEATURED_USE_CASE.summary,
+    FEATURED_USE_CASE.videoTitle,
+    USE_CASES_COPY.featuredLabel,
     ...USE_CASES.flatMap((item) => [
       item.eyebrow,
       item.directoryLabel,

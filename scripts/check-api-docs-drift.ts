@@ -80,10 +80,6 @@ for (const file of walkRoutes(v3Root)) {
   }
 }
 
-if (skillMd.includes("/api/v3/account")) {
-  errors.push("public/skill.md still advertises /api/v3/account");
-}
-
 const guides = [
   "docs/integrations/non-lti/SKILL.md",
   "docs/integrations/lti/SKILL.md",

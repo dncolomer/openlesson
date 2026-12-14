@@ -447,8 +447,8 @@ async function main() {
           throw new Error(`LTI launch -> ${launch.status} ${text.slice(0, 300)}`);
         }
         const location = launch.headers.get("location") || "";
-        if (!location.includes(`/v/${publicToken}`) || !location.includes("lti=1")) {
-          throw new Error(`Expected redirect to /v/{token}?lti=1, got ${location}`);
+        if (!location.includes(`/a/${publicToken}`) || !location.includes("lti=1")) {
+          throw new Error(`Expected redirect to /a/{token}?lti=1, got ${location}`);
         }
         const setCookies = typeof launch.headers.getSetCookie === "function"
           ? launch.headers.getSetCookie()
@@ -457,6 +457,12 @@ async function main() {
           .map((line) => String(line).split(";")[0])
           .find((part) => part.startsWith("us_lti_launch="));
         if (!cookie) throw new Error("LTI launch did not set us_lti_launch");
+        const alias = await fetch(`${BASE}/v/${publicToken}?lti=1`, {
+          headers: { Cookie: cookie },
+        });
+        if (alias.status !== 200) {
+          throw new Error(`GET /v alias -> ${alias.status}`);
+        }
 
         const me = await jsonFetch(`${BASE}/api/lti/me`, { headers: { Cookie: cookie } });
         if (me.status !== 200 || me.json?.studyCode !== "UNI-LTI-E2E") {
@@ -743,7 +749,7 @@ async function main() {
           throw new Error(`results launch -> ${resultsLaunch.status}`);
         }
         const resultsLocation = resultsLaunch.headers.get("location") || "";
-        if (!resultsLocation.includes(`/lti/results/${flow.public_token}`)) {
+        if (!resultsLocation.includes(`/results/${flow.public_token}`)) {
           throw new Error(`Expected instructor results redirect, got ${resultsLocation}`);
         }
         const resultsCookie = cookieFrom(resultsLaunch);

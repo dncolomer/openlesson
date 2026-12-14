@@ -1,4 +1,4 @@
-export const ACTIVITY_EDITOR_ROOT = "/editor";
+export const ACTIVITY_EDITOR_ROOT = "/author";
 
 export function activityEditorPath(draftToken: string): string {
   return `${ACTIVITY_EDITOR_ROOT}/${encodeURIComponent(String(draftToken || "").trim())}`;

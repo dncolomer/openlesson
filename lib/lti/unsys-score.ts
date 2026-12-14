@@ -9,6 +9,7 @@ export const LTI_ACTIVITY_SCORE_MAXIMUM = 100;
 
 export const LTI_AGS_TAG_LATEST = "unsys_distance";
 export const LTI_AGS_TAG_AVERAGE = "unsys_average";
+export const LTI_AGS_TAG_PATH = "path_alignment";
 
 /** Distance at or below this (after 0–100 clamp) reads as on the class path. */
 export const LTI_PATH_ON_TRACK_MAX = 15;

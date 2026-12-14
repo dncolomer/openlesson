@@ -40,7 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/protocols", destination: "/", permanent: true },
       { source: "/protocols/:path*", destination: "/", permanent: true },
       { source: "/regions", destination: "/", permanent: true },
-      { source: "/regions/:path*", destination: "/", permanent: true },
+      { source: "/editor/:path*", destination: "/author/:path*", permanent: false },
+      { source: "/lti/results/:path*", destination: "/results/:path*", permanent: false },
+      { source: "/lti/regions/:path*", destination: "/regions/:path*", permanent: false },
       { source: "/pricing/success", destination: "/pricing", permanent: true },
       { source: "/science/learning-model", destination: "/science", permanent: true },
     ];

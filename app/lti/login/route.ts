@@ -8,11 +8,14 @@ import {
   newOidcState,
   parseLoginInitiation,
 } from "@/lib/lti/oidc";
+import { enforceLtiLoginLimit } from "@/lib/api/public-rate-limit";
 import { findLtiPlatform, saveOidcState } from "@/lib/lti/store";
 
 export const runtime = "nodejs";
 
 async function initiate(req: NextRequest, body: Record<string, string>) {
+  const limited = await enforceLtiLoginLimit(req);
+  if (limited) return limited;
   const parsed = parseLoginInitiation(loginInitiationFromRequest(req, body));
   if ("error" in parsed) return jsonError(400, parsed.error);
   const platform = await findLtiPlatform({

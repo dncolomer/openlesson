@@ -281,9 +281,11 @@ function LtiLearnersPanel({
 export function LtiActivityResultsView({
   model,
   initialTab,
+  initialExternalUserId,
 }: {
   model: LtiActivityResultsModel;
   initialTab?: LtiTeacherTabId;
+  initialExternalUserId?: string;
 }) {
   const terms = useTerms();
   const audience = useAudience();
@@ -296,7 +298,14 @@ export function LtiActivityResultsView({
     parseLtiTeacherTab(initialTab, tabs.map((row) => row.id)),
   );
   const [theme, setTheme] = useState<RegionDemoTheme>("dark");
-  const [selectedIdentity, setSelectedIdentity] = useState(model.learners[0]?.identity ?? "");
+  const [selectedIdentity, setSelectedIdentity] = useState(() => {
+    const wanted = String(initialExternalUserId || "").trim();
+    if (!wanted) return model.learners[0]?.identity ?? "";
+    const match = model.learners.find(
+      (row) => row.identity === wanted || row.lmsUserId === wanted || row.identity.endsWith(`:${wanted}`),
+    );
+    return match?.identity ?? model.learners[0]?.identity ?? "";
+  });
   const [aiUseThreshold, setAiUseThreshold] = useState(0.35);
   const summary = useMemo(
     () => (details ? presentDemoOverviewSummary(details, aiUseThreshold) : null),
@@ -479,6 +488,7 @@ export function LtiActivityResultsView({
                   displayName={selectedLearner.displayName}
                   sessions={model.learnerSessions[selectedLearner.identity] ?? []}
                   timeline={model.learnerTimelines[selectedLearner.identity] ?? []}
+                  deliveryNote={selectedLearner.deliveryNote}
                 />
               ) : null}
             </div>

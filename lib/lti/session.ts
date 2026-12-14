@@ -36,6 +36,8 @@ export type LtiLaunchSession = {
   deepLinking?: LtiDeepLinkingSettings | null;
   theme?: LtiColorScheme;
   messageType?: LtiMessageType;
+  /** Which issuer minted this cookie. */
+  source?: "lti" | "signed";
   /** Present when this cookie was minted from a signed (non-LTI) launch. */
   signedLaunch?: SignedLaunchSessionExtras;
 };
@@ -57,17 +59,23 @@ export function launchSessionFromTarget(
 export function protocolPublicPathForSession(session: LtiLaunchSession): string | null {
   const token = String(session.flowToken || "").trim();
   if (!token) return null;
-  return `/v/${encodeURIComponent(token)}`;
+  return `/a/${encodeURIComponent(token)}`;
 }
 
 export function ltiLearnerPreviewPath(token: string): string {
   const value = String(token || "").trim();
-  return `/v/${encodeURIComponent(value)}?lti=1`;
+  return `/a/${encodeURIComponent(value)}?lti=1`;
 }
 
 export function ltiInstructorResultsPath(token: string): string {
   const value = String(token || "").trim();
-  return `/lti/results/${encodeURIComponent(value)}`;
+  return `/results/${encodeURIComponent(value)}`;
+}
+
+export function personResultsPath(token: string, externalUserId: string): string {
+  const value = String(token || "").trim();
+  const person = String(externalUserId || "").trim();
+  return `/results/${encodeURIComponent(value)}/people/${encodeURIComponent(person)}`;
 }
 
 /** Course staff (or Moodle Grade / submission review) open the class overview, never the learner canvas. */
@@ -84,8 +92,8 @@ export function ltiResourceLinkRedirectPath(session: LtiLaunchSession): string |
 }
 
 export function regionPathForSession(session: LtiLaunchSession): string | null {
-  if (session.action === "create_region") return "/lti/regions/new";
+  if (session.action === "create_region") return "/regions/new";
   const id = String(session.regionId || "").trim();
   if (!id) return null;
-  return `/lti/regions/${encodeURIComponent(id)}`;
+  return `/regions/${encodeURIComponent(id)}`;
 }

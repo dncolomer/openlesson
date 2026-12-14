@@ -38,10 +38,12 @@ export function LtiLearnerDrilldown({
   displayName,
   sessions,
   timeline,
+  deliveryNote,
 }: {
   displayName: string;
   sessions: readonly LtiLearnerSession[];
   timeline: readonly LtiLearnerTimelinePoint[];
+  deliveryNote?: string | null;
 }) {
   const terms = useTerms();
   const path = sparkPath(timeline);
@@ -51,6 +53,11 @@ export function LtiLearnerDrilldown({
         {terms.selectedUser}
       </p>
       <h3 className="mt-1 text-base font-semibold text-[var(--kr-ink)]">{displayName}</h3>
+      {deliveryNote ? (
+        <p className="mt-2 text-sm text-[var(--kr-ink)]" data-delivery-note="">
+          {deliveryNote}
+        </p>
+      ) : null}
       <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">
         Sessions and distance to the Uncertain Systems reference over time.
       </p>

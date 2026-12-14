@@ -1,5 +1,41 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { frameAncestorsDirective, frameAncestorsFromEnv } from "@/lib/security/frame-ancestors";
+
+let cachedAncestors: { at: number; origins: string[] } | null = null;
+
+async function frameAncestorOrigins(supabaseUrl: string | undefined): Promise<string[]> {
+  const fromEnv = frameAncestorsFromEnv();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!supabaseUrl || !serviceKey) return fromEnv;
+  if (cachedAncestors && Date.now() - cachedAncestors.at < 60_000) {
+    return [...fromEnv, ...cachedAncestors.origins];
+  }
+  const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
+  try {
+    const [platforms, allowlist] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/lti_platforms?select=issuer`, { headers }).then((res) =>
+        res.ok ? res.json() : [],
+      ),
+      fetch(`${supabaseUrl}/rest/v1/organization_frame_ancestors?select=origin`, { headers }).then(
+        (res) => (res.ok ? res.json() : []),
+      ),
+    ]);
+    const origins = [
+      ...(Array.isArray(platforms) ? platforms : []).map((row: { issuer?: string }) => row.issuer || ""),
+      ...(Array.isArray(allowlist) ? allowlist : []).map((row: { origin?: string }) => row.origin || ""),
+    ];
+    cachedAncestors = { at: Date.now(), origins };
+    return [...fromEnv, ...origins];
+  } catch {
+    return fromEnv;
+  }
+}
+
+function withFrameAncestors(response: NextResponse, origins: string[]): NextResponse {
+  response.headers.set("Content-Security-Policy", frameAncestorsDirective(origins));
+  return response;
+}
 
 export async function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id")?.trim() || crypto.randomUUID();
@@ -10,10 +46,11 @@ export async function proxy(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   // Skip middleware if Supabase is not configured
+  const ancestors = await frameAncestorOrigins(supabaseUrl);
   if (!supabaseUrl || !supabaseAnonKey) {
     const res = NextResponse.next({ request: { headers: requestHeaders } });
     res.headers.set("x-request-id", requestId);
-    return res;
+    return withFrameAncestors(res, ancestors);
   }
 
   let supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } });
@@ -52,6 +89,12 @@ export async function proxy(request: NextRequest) {
     "/pricing",
     "/proof-of-work",
     "/v/",
+    "/a/",
+    "/author/",
+    "/results/",
+    "/launch/",
+    "/regions/",
+    "/lti/",
     "/prepare/",
     "/preview/",
     "/demo/",
@@ -59,12 +102,12 @@ export async function proxy(request: NextRequest) {
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 
   if (isPublicRoute) {
-    return supabaseResponse;
+    return withFrameAncestors(supabaseResponse, ancestors);
   }
 
   void user;
 
-  return supabaseResponse;
+  return withFrameAncestors(supabaseResponse, ancestors);
 }
 
 export const config = {

@@ -79,7 +79,7 @@ function text(value: unknown): string {
 export function flowLinkPublicPath(_kindOrToken: string, token?: string): string {
   const value = encodeURIComponent(String(token || _kindOrToken || "").trim());
   if (!value) return "";
-  return `/v/${value}`;
+  return `/a/${value}`;
 }
 
 export function flowLinkLabelFromMetadata(metadata: unknown): string | null {

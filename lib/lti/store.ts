@@ -285,6 +285,10 @@ export async function listLtiLaunchesForFlow(input: {
         sub: row.sub,
       }));
   }
+  // Signed launches use platform id "signed", which is not an lti_launches uuid.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(platformId)) {
+    return [];
+  }
   const { data, error } = await createAdminClient()
     .from("lti_launches")
     .select("identity, instructor, sub")
@@ -311,6 +315,9 @@ export async function bindContextRegion(bind: LtiContextRegionBind): Promise<Lti
           ),
       ),
     ];
+    return bind;
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(bind.platformId)) {
     return bind;
   }
   const { error } = await createAdminClient().from("lti_context_regions").upsert({
@@ -351,6 +358,9 @@ export async function findContextRegion(input: {
           row.contextId === input.contextId,
       ) || null
     );
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.platformId)) {
+    return null;
   }
   const { data, error } = await createAdminClient()
     .from("lti_context_regions")

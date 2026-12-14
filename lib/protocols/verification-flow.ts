@@ -237,7 +237,7 @@ export function acceptParticipantIdentity(
 }
 
 export function verificationFlowPublicPath(token: string): string {
-  return `/v/${encodeURIComponent(token)}`;
+  return `/a/${encodeURIComponent(token)}`;
 }
 
 /** Query keys that pre-fill the public protocol identity. */

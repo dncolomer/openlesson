@@ -107,7 +107,7 @@ export function LtiDeepLinkPicker({
   useEffect(() => {
     const headers: HeadersInit = {};
     if (handoffToken) headers.Authorization = `Bearer ${handoffToken}`;
-    void fetch("/api/lti/catalog", { headers })
+    void fetch("/api/lti/catalog", { headers, credentials: handoffToken ? "omit" : "same-origin" })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -128,6 +128,7 @@ export function LtiDeepLinkPicker({
     try {
       const response = await fetch("/api/lti/deep-link/handoff/complete", {
         method: "POST",
+        credentials: "omit",
         headers: {
           Authorization: `Bearer ${handoffToken}`,
           "content-type": "application/json",

@@ -13,13 +13,22 @@ export function isInstructorLaunch(session: LtiLaunchSession | null): boolean {
   return Boolean(session?.instructor);
 }
 
-/** Cookie launch, or a short-lived deep-link editor handoff token (new tab). */
+/**
+ * Instructor session for LTI APIs.
+ * A deep-link editor handoff token always wins over the launch cookie: the new
+ * tab is first-party and may carry a different (or empty) `us_lti_launch` cookie
+ * than the Moodle iframe that minted the token.
+ */
 export async function readLtiInstructorSession(
   req?: NextRequest,
 ): Promise<LtiLaunchSession | null> {
+  if (req) {
+    const token = handoffTokenFromRequest(req);
+    if (token) {
+      const parsed = await verifyDeepLinkHandoffToken(token);
+      return parsed?.session.instructor ? parsed.session : null;
+    }
+  }
   const fromCookie = await readLtiLaunchSession();
-  if (fromCookie?.instructor) return fromCookie;
-  if (!req) return null;
-  const parsed = await verifyDeepLinkHandoffToken(handoffTokenFromRequest(req));
-  return parsed?.session.instructor ? parsed.session : null;
+  return fromCookie?.instructor ? fromCookie : null;
 }

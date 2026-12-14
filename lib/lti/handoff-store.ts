@@ -1,7 +1,7 @@
 /**
- * Short-lived deep-link editor handoff state in process memory.
- * BroadcastChannel / postMessage is the primary return path; poll is same-instance fallback.
- * No database writes — keeps this off production tables.
+ * Optional same-instance cache of deep-link editor handoff state.
+ * Auth and complete use the signed token; BroadcastChannel / postMessage return
+ * the result. Poll may see this cache on one isolate and "open" on another.
  */
 
 import type { LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
@@ -70,20 +70,38 @@ export async function completeDeepLinkHandoff(input: {
   launchId: string;
   organizationId: string;
   item: LtiDeepLinkCatalogItem;
+  session?: LtiLaunchSession;
   now?: number;
 }): Promise<LtiDeepLinkHandoffRecord | null> {
   const row = await getDeepLinkHandoff(input.handoffId, input.now);
-  if (!row) return null;
-  if (row.launchId !== input.launchId) return null;
-  if (row.organizationId !== input.organizationId) return null;
-  if (row.status === "cancelled") return null;
-  const next: LtiDeepLinkHandoffRecord = {
-    ...row,
+  if (row) {
+    if (row.launchId !== input.launchId) return null;
+    if (row.organizationId !== input.organizationId) return null;
+    if (row.status === "cancelled") return null;
+    const next: LtiDeepLinkHandoffRecord = {
+      ...row,
+      status: "complete",
+      item: input.item,
+    };
+    memory().rows.set(row.handoffId, next);
+    return next;
+  }
+  const session = input.session;
+  if (!session || session.launchId !== input.launchId) return null;
+  if (session.organizationId !== input.organizationId) return null;
+  const created: LtiDeepLinkHandoffRecord = {
+    handoffId: input.handoffId,
+    launchId: session.launchId,
+    organizationId: session.organizationId,
+    platformId: session.platformId,
+    issuer: session.issuer,
+    clientId: session.clientId,
     status: "complete",
     item: input.item,
+    expiresAt: new Date((input.now ?? Date.now()) + LTI_DEEP_LINK_HANDOFF_TTL_MS).toISOString(),
   };
-  memory().rows.set(row.handoffId, next);
-  return next;
+  memory().rows.set(created.handoffId, created);
+  return created;
 }
 
 export async function cancelDeepLinkHandoff(input: {

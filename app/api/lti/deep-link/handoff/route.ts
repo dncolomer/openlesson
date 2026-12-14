@@ -48,8 +48,10 @@ export async function GET(req: NextRequest) {
     const handoffId = String(req.nextUrl.searchParams.get("id") || "").trim();
     if (!handoffId) return jsonError(400, "Handoff id is required");
     const row = await getDeepLinkHandoff(handoffId);
-    if (!row || !handoffMatchesLaunch(row, session)) return jsonError(404, "Handoff not found");
-    return NextResponse.json(publicHandoffState(row));
+    if (row && handoffMatchesLaunch(row, session)) {
+      return NextResponse.json(publicHandoffState(row));
+    }
+    return NextResponse.json({ handoffId, status: "open", item: null });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not read handoff";
     return jsonError(500, message);
@@ -63,9 +65,15 @@ export async function DELETE(req: NextRequest) {
     const body = await readLtiFormBody(req);
     const handoffId = String(body.id || req.nextUrl.searchParams.get("id") || "").trim();
     if (!handoffId) return jsonError(400, "Handoff id is required");
-    const row = await cancelDeepLinkHandoff({ handoffId, launchId: session.launchId });
-    if (!row || !handoffMatchesLaunch(row, session)) return jsonError(404, "Handoff not found");
-    return NextResponse.json(publicHandoffState(row));
+    const row = await getDeepLinkHandoff(handoffId);
+    if (row && handoffMatchesLaunch(row, session)) {
+      const cancelled = await cancelDeepLinkHandoff({
+        handoffId,
+        launchId: session.launchId,
+      });
+      if (cancelled) return NextResponse.json(publicHandoffState(cancelled));
+    }
+    return NextResponse.json({ handoffId, status: "cancelled", item: null });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not cancel handoff";
     return jsonError(500, message);

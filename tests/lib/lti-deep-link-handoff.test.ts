@@ -142,6 +142,19 @@ describe("lti deep-link handoff store", () => {
     expect(await getDeepLinkHandoff(row.handoffId)).toMatchObject({ status: "complete" });
   });
 
+  it("records a completion from the signed session when no cache row exists", async () => {
+    const session = instructorSession();
+    const done = await completeDeepLinkHandoff({
+      handoffId: "h-new",
+      launchId: session.launchId,
+      organizationId: session.organizationId,
+      item: { type: "create_region" },
+      session,
+    });
+    expect(done?.status).toBe("complete");
+    expect(await getDeepLinkHandoff("h-new")).toMatchObject({ status: "complete" });
+  });
+
   it("cancels an open handoff", async () => {
     const row = await createDeepLinkHandoff(instructorSession());
     const cancelled = await cancelDeepLinkHandoff({

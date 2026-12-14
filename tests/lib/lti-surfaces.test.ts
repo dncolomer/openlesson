@@ -44,6 +44,8 @@ describe("lti surfaces", () => {
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
     expect(read("app/api/lti/deep-link/handoff/route.ts")).toContain("signDeepLinkHandoffToken");
     expect(read("app/api/lti/catalog/route.ts")).toContain("readLtiInstructorSession");
+    expect(read("lib/lti/request-session.ts")).toContain("handoffTokenFromRequest");
+    expect(read("lib/lti/request-session.ts")).toContain("verifyDeepLinkHandoffToken");
     expect(read("app/lti/layout.tsx")).toContain("LtiThemeShell");
     expect(read("app/lti-theme.css")).toContain("prefers-color-scheme");
     expect(read("app/lti-theme.css")).toContain("[data-knowledge-region-details] h1");

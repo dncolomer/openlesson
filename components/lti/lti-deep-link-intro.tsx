@@ -51,8 +51,8 @@ export function LtiDeepLinkIntro() {
   const poll = useCallback(
     async (handoffId: string) => {
       const response = await fetch(`/api/lti/deep-link/handoff?id=${encodeURIComponent(handoffId)}`);
-      const payload = await response.json().catch(() => ({}));
       if (!response.ok) return;
+      const payload = await response.json().catch(() => ({}));
       if (payload.status === "complete" && payload.item) finish(payload.item);
       if (payload.status === "cancelled") setWaiting(null);
     },

@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { readLtiLaunchSession } from "@/lib/lti/request-session";
+import { readLtiInstructorSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId } from "@/lib/lti/store";
 import { contentInLaunchOrganization } from "@/lib/lti/catalog";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
@@ -38,8 +38,8 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-async function requireInstructorOwner() {
-  const session = await readLtiLaunchSession();
+async function requireInstructorOwner(req?: NextRequest) {
+  const session = await readLtiInstructorSession(req);
   if (!session?.instructor) return { error: jsonError(403, "Instructor launch required") as NextResponse };
   const ownerUserId = await organizationAdminUserId(session.organizationId);
   if (!ownerUserId) return { error: jsonError(400, "Organization has no owner") as NextResponse };
@@ -58,9 +58,9 @@ async function realSessionCountForFlow(input: {
   return results.filter((row) => row.source !== "skill" || Boolean(row.identity)).length;
 }
 
-export async function GET(_req: NextRequest) {
+export async function GET(req: NextRequest) {
   try {
-    const auth = await requireInstructorOwner();
+    const auth = await requireInstructorOwner(req);
     if ("error" in auth) return auth.error;
     let embeddings: Awaited<ReturnType<typeof listFlowEmbeddingsForOwner>> = [];
     try {
@@ -110,7 +110,7 @@ export async function GET(_req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await requireInstructorOwner();
+    const auth = await requireInstructorOwner(req);
     if ("error" in auth) return auth.error;
     const body = (await req.json()) as Record<string, unknown>;
     const name = String(body.name || "").trim();

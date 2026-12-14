@@ -174,3 +174,38 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
   [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-ile-confirm-settings]:disabled { background: #d4d4d8; color: #71717a; }
   [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-session-back-to-workspace] { background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #18181b; }
 }
+
+/* Deep-link editor: fluid wrap in the Moodle modal; sticky publish stays above content. */
+[data-lti-shell] [data-lti-deep-link],
+[data-lti-shell] [data-lti-deep-link-intro],
+[data-lti-shell] [data-lti-deep-link-waiting] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  scroll-padding-bottom: 5.5rem;
+}
+
+[data-lti-shell] [data-lti-deep-link] button,
+[data-lti-shell] [data-lti-deep-link-intro] button,
+[data-lti-shell] [data-lti-deep-link-waiting] button {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 2.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+[data-lti-shell] [data-lti-deep-link-create-problem] {
+  padding-bottom: 0.25rem;
+}
+
+[data-lti-shell] [data-lti-deep-link-publish] {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: var(--lti-panel);
+  box-shadow: 0 -1.25rem 1.25rem -1rem var(--lti-panel);
+}

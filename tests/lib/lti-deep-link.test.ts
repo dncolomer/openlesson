@@ -176,19 +176,52 @@ describe("lti authored protocol", () => {
     expect(created.flow.artifacts).toEqual([]);
     expect(created.flow.answersModelSeed).toBeNull();
   });
+
+  it("applies an optional time limit from the editor", async () => {
+    resetVerificationFlowRepository();
+    const created = await createLtiAuthoredProtocol({
+      ownerUserId: "org-admin",
+      organizationId: "org-1",
+      title: "Timed Bayes",
+      problem: "Compute PPV.",
+      durationMinutes: 20,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.flow.durationMinutes).toBe(20);
+  });
 });
 
 describe("lti deep link picker", () => {
-  it("renders a create-problem form and existing protocol list", () => {
+  it("renders a create-activity form and reuse list", () => {
     const html = renderToStaticMarkup(createElement(LtiDeepLinkPicker));
     expect(html).toContain("Uncertain Systems");
+    expect(html).toContain("Create an activity");
+    expect(html).toContain("Create a new activity");
+    expect(html).toContain("Reuse one of your activities");
     expect(html).toContain("data-lti-deep-link-create-problem");
     expect(html).toContain("value=\"create_protocol\"");
     expect(html).toContain("name=\"problem\"");
-    expect(html).toContain("Note for learners");
+    expect(html).toContain("Activity title");
+    expect(html).toContain("What students solve");
+    expect(html).toContain("Instructions for students");
+    expect(html).toContain("Text only; voice, camera and file uploads stay off.");
     expect(html).toContain("data-lti-commands-authoring");
-    expect(html).toContain("Extended Commands JSON");
+    expect(html).toContain("Suggest tools for this problem");
+    expect(html).toContain("Answer box");
+    expect(html).toContain("Comparison data");
+    expect(html).toContain("Give your class a starting point");
+    expect(html).toContain("Add a simulated class");
+    expect(html).toContain("Record your reference solution");
+    expect(html).toContain("Class map");
+    expect(html).toContain("Add to course");
     expect(html).toContain("data-lti-deep-link-protocols");
+    expect(html).toContain("data-lti-class-map");
+    expect(html).not.toContain("Create knowledge region");
+    expect(html).not.toContain("Existing protocols");
+    expect(html).not.toContain("Extended Commands JSON");
+    expect(html).not.toContain("lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)]");
+    expect(html).toContain("xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
   });
@@ -198,10 +231,13 @@ describe("lti deep link intro", () => {
   it("explains the editor and opens a new page, without the cramped form", () => {
     const html = renderToStaticMarkup(createElement(LtiDeepLinkIntro));
     expect(html).toContain("Uncertain Systems");
+    expect(html).toContain("Create an activity");
     expect(html).toContain("Open the editor in a new page");
     expect(html).toContain("data-lti-deep-link-intro");
-    expect(html).toContain("answer setup (commands)");
-    expect(html).toContain("knowledge region");
+    expect(html).toContain("suggest tools for this problem");
+    expect(html).toContain("reuse one of your activities");
+    expect(html).toContain("max-w-full");
+    expect(html).not.toContain("max-w-lg");
     expect(html).not.toContain("data-lti-deep-link-create-problem");
     expect(html).not.toContain("Extended Commands JSON");
     expect(html).not.toMatch(/openlesson/i);

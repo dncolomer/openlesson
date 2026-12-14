@@ -141,44 +141,53 @@ export function LtiDeepLinkIntro() {
   }
 
   return (
-    <main className="min-h-full bg-[var(--lti-bg)] px-4 py-5 sm:px-6 sm:py-8" data-lti-deep-link="">
-      <div className="mx-auto flex max-w-lg flex-col gap-5">
+    <main
+      className="min-h-full w-full bg-[var(--lti-bg)] px-4 py-5 sm:px-6 sm:py-8"
+      data-lti-deep-link=""
+    >
+      <div className="mx-auto flex w-full max-w-full flex-col gap-5">
         <div>
           <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Add to the course</h1>
+          <h1 className="mt-2 font-serif text-2xl">Create an activity</h1>
         </div>
 
         {waiting ? (
-          <section className={LTI_CARD} data-lti-deep-link-waiting="">
+          <section className={`${LTI_CARD} w-full`} data-lti-deep-link-waiting="">
             <p className={LTI_LABEL}>Editor open</p>
             <h2 className="mt-2 text-lg">Finish in the other tab</h2>
-            <p className="mt-2 text-sm text-[var(--lti-muted)]">
-              Publish or pick content there. This window will send it back to the course.
+            <p className="mt-2 text-sm leading-6 text-[var(--lti-muted)]">
+              Add to course or pick an activity there. This window will send it back to the course.
             </p>
             {error ? <p className="mt-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <button type="button" className={LTI_BTN} onClick={reopen} disabled={busy}>
+            <div className="mt-4 flex flex-col flex-wrap gap-2 sm:flex-row">
+              <button type="button" className={`${LTI_BTN} w-full sm:w-auto`} onClick={reopen} disabled={busy}>
                 Reopen the editor
               </button>
-              <button type="button" className={LTI_BTN_SECONDARY} onClick={() => void cancel()} disabled={busy}>
+              <button
+                type="button"
+                className={`${LTI_BTN_SECONDARY} w-full sm:w-auto`}
+                onClick={() => void cancel()}
+                disabled={busy}
+              >
                 Cancel
               </button>
             </div>
           </section>
         ) : (
-          <section className={LTI_CARD} data-lti-deep-link-intro="">
-            <p className="text-sm text-[var(--lti-muted)]">
-              Open a new page to set this activity up. You will write the problem or question
-              learners work on, and you can add a short note for them.
+          <section className={`${LTI_CARD} w-full`} data-lti-deep-link-intro="">
+            <p className="text-sm leading-6 text-[var(--lti-muted)]">
+              Open a new page to create this activity. You will write what students solve, choose
+              the tools they can use, and you can add a simulated class or record your own
+              solution.
             </p>
-            <p className="mt-3 text-sm text-[var(--lti-muted)]">
-              The editor can draft the answer setup (commands) from that problem. You can also pick
-              an existing protocol or knowledge region.
+            <p className="mt-3 text-sm leading-6 text-[var(--lti-muted)]">
+              The editor can suggest tools for this problem. You can also reuse one of your
+              activities.
             </p>
             {error ? <p className="mt-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
             <button
               type="button"
-              className={`${LTI_BTN} mt-5 w-full sm:w-auto`}
+              className={`${LTI_BTN} mt-5 w-full whitespace-normal sm:w-auto`}
               onClick={() => void openEditor()}
               disabled={busy}
               data-lti-deep-link-open-editor=""

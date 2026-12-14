@@ -18,6 +18,7 @@ export async function createLtiAuthoredProtocol(input: {
   problem: string;
   note?: string;
   commands?: unknown;
+  durationMinutes?: number | null;
 }): Promise<{ ok: true; flow: VerificationFlow } | { ok: false; reason: string }> {
   const ownerUserId = String(input.ownerUserId || "").trim();
   const organizationId = String(input.organizationId || "").trim();
@@ -29,6 +30,7 @@ export async function createLtiAuthoredProtocol(input: {
     challenge: learnerProblemText(input.problem, input.note),
     commands: parseProblemCommandsConfig(input.commands, { strict: false }),
     enforcedChannels: { ...OPTIONAL_FLOW_ENFORCED_CHANNELS },
+    ...(input.durationMinutes != null ? { durationMinutes: input.durationMinutes } : {}),
   };
   const accepted = acceptProtocolPublish(draft);
   if (!accepted.ok) return { ok: false, reason: accepted.reason };

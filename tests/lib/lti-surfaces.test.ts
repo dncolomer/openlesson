@@ -40,6 +40,8 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/deep-link-select.ts")).toContain("create_protocol");
     expect(read("lib/lti/deep-link-select.ts")).toContain("createLtiAuthoredProtocol");
     expect(read("lib/lti/deep-link-select.ts")).toContain("ensureProtocolAnswersModelSeed");
+    expect(read("lib/lti/deep-link-select.ts")).toContain("enqueueRegionSimulation");
+    expect(read("lib/lti/deep-link-select.ts")).toContain("createFlowLink");
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
     expect(read("app/api/lti/deep-link/handoff/route.ts")).toContain("signDeepLinkHandoffToken");

@@ -349,7 +349,7 @@ describe("region simulation", () => {
     expect(route).toContain("after(() => tickRegionSimulationJob(job.id))");
     expect(route).not.toContain("await tickRegionSimulationJob(job.id)");
     expect(route).toContain("defaultChecked: AI_USE_DEFAULT_CHECKED");
-    expect(route).toContain("readLtiLaunchSession");
+    expect(route).toContain("readLtiInstructorSession");
     expect(route).toContain("listVerificationFlowsForOwnerUserId");
     expect(route).not.toContain("listSolveFlowsForOwnerUserId");
     expect(route).not.toContain("listCalibrationFlowsForOwnerUserId");

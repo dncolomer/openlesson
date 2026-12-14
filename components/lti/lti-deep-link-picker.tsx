@@ -1,11 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import {
   LTI_BTN,
   LTI_CARD,
   LTI_FIELD,
+  LTI_HINT,
   LTI_LABEL,
 } from "@/components/lti/lti-deep-link-chrome";
 import type { LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
@@ -64,7 +66,7 @@ function notifyHandoffComplete(handoffId: string, item: LtiDeepLinkCatalogItem) 
 export function LtiDeepLinkForbidden() {
   return (
     <main className="min-h-full bg-[var(--lti-bg)] px-4 py-6 sm:px-6 sm:py-10" data-lti-deep-link-forbidden="">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto w-full max-w-2xl">
         <p className={LTI_LABEL}>Uncertain Systems</p>
         <h1 className="mt-2 font-serif text-2xl">Course staff only</h1>
         <p className="mt-2 text-sm text-[var(--lti-muted)]">
@@ -78,7 +80,7 @@ export function LtiDeepLinkForbidden() {
 export function LtiDeepLinkDone() {
   return (
     <main className="min-h-full bg-[var(--lti-bg)] px-4 py-6 sm:px-6 sm:py-10" data-lti-deep-link-done="">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto w-full max-w-2xl">
         <p className={LTI_LABEL}>Uncertain Systems</p>
         <h1 className="mt-2 font-serif text-2xl">Done, you can close this tab</h1>
         <p className="mt-2 text-sm text-[var(--lti-muted)]">
@@ -164,35 +166,32 @@ export function LtiDeepLinkPicker({
       data-lti-deep-link=""
       data-lti-deep-link-editor={editor ? "" : undefined}
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-5">
-        <div>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+        <div className="max-w-3xl">
           <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Add to the course</h1>
+          <h1 className="mt-2 font-serif text-2xl">Create an activity</h1>
           <p className="mt-1 text-sm text-[var(--lti-muted)]">
-            Create a new problem, or pick a published protocol. Learners will open it from this
-            activity.
+            Create a new activity, or reuse one of your activities. Students open it from this
+            course item.
           </p>
         </div>
         {error ? <p className="text-sm text-[var(--lti-danger)]">{error}</p> : null}
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)]">
+        <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)] xl:items-start">
           <form
             ref={createFormRef}
             method="post"
             action="/api/lti/deep-link"
-            className={`${LTI_CARD} flex flex-col`}
+            className={`${LTI_CARD} flex min-w-0 flex-col`}
             data-lti-deep-link-create-problem=""
             onSubmit={editor ? submitViaHandoff : undefined}
           >
             <input type="hidden" name="type" value="create_protocol" />
-            <p className={LTI_LABEL}>New problem</p>
-            <h2 className="mt-2 text-lg">Create and publish</h2>
-            <p className="mt-1 text-sm text-[var(--lti-muted)]">
-              Text only. Voice, camera, and file uploads stay off. The activity title matches the
-              problem title.
-            </p>
+            <p className={LTI_LABEL}>Create a new activity</p>
+            <h2 className="mt-2 text-lg">The task</h2>
+            <p className={LTI_HINT}>Text only; voice, camera and file uploads stay off.</p>
             <label className="mt-4 block">
-              <span className={LTI_LABEL}>Title</span>
+              <span className={LTI_LABEL}>Activity title</span>
               <input
                 className={LTI_FIELD}
                 name="name"
@@ -202,7 +201,7 @@ export function LtiDeepLinkPicker({
               />
             </label>
             <label className="mt-4 block">
-              <span className={LTI_LABEL}>Problem</span>
+              <span className={LTI_LABEL}>What students solve</span>
               <textarea
                 className={`${LTI_FIELD} min-h-32 resize-y`}
                 name="problem"
@@ -212,7 +211,7 @@ export function LtiDeepLinkPicker({
               />
             </label>
             <label className="mt-4 block">
-              <span className={LTI_LABEL}>Note for learners (optional)</span>
+              <span className={LTI_LABEL}>Instructions for students</span>
               <textarea
                 className={`${LTI_FIELD} min-h-20 resize-y`}
                 name="note"
@@ -220,7 +219,7 @@ export function LtiDeepLinkPicker({
                 placeholder="Work on the canvas. Write the steps you take."
               />
             </label>
-            <div className="pb-20">
+            <div className="mt-6">
               <LtiCommandsAuthoring
                 getTitle={() => {
                   const field = createFormRef.current?.elements.namedItem("name");
@@ -232,20 +231,26 @@ export function LtiDeepLinkPicker({
                 }}
               />
             </div>
-            <div className="sticky bottom-0 z-10 mt-2 border-t border-[var(--lti-border)] bg-[var(--lti-panel)] py-3">
+            <div className="mt-6 pb-24">
+              <LtiActivityComparison />
+            </div>
+            <div
+              className="sticky bottom-0 z-10 -mb-2 border-t border-[var(--lti-border)] bg-[var(--lti-panel)] py-3"
+              data-lti-deep-link-publish=""
+            >
               <button type="submit" className={`${LTI_BTN} w-full sm:w-auto`} disabled={busy}>
-                {busy ? "Publishing…" : "Publish"}
+                {busy ? "Adding…" : "Add to course"}
               </button>
             </div>
           </form>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
             <section className={LTI_CARD} data-lti-deep-link-protocols="">
-              <p className={LTI_LABEL}>Existing protocols</p>
+              <p className={LTI_LABEL}>Reuse one of your activities</p>
               <ul className="mt-4 space-y-2">
                 {protocols.length === 0 ? (
                   <li className="text-sm text-[var(--lti-subtle)]">
-                    No published protocols in this organization.
+                    No activities in this organization yet.
                   </li>
                 ) : (
                   protocols.map((protocol) => (
@@ -263,7 +268,7 @@ export function LtiDeepLinkPicker({
                         <div className="min-w-0">
                           <p className="text-sm">{protocol.name}</p>
                           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
-                            {protocol.challenge || "Protocol"}
+                            {protocol.challenge || "Activity"}
                           </p>
                         </div>
                         <button type="submit" className={LTI_BTN} disabled={busy}>
@@ -276,11 +281,18 @@ export function LtiDeepLinkPicker({
               </ul>
             </section>
 
-            <section className={LTI_CARD} data-lti-deep-link-regions="">
-              <p className={LTI_LABEL}>Knowledge regions</p>
+            <section className={LTI_CARD} data-lti-deep-link-regions="" data-lti-class-map="">
+              <p className={LTI_LABEL}>Class map</p>
+              <p className="mt-2 text-sm text-[var(--lti-muted)]">
+                Where your students&apos; approaches group together, built from the simulated class
+                and your reference solution.
+              </p>
               <ul className="mt-4 space-y-2">
                 {regions.length === 0 ? (
-                  <li className="text-sm text-[var(--lti-subtle)]">No knowledge regions yet.</li>
+                  <li className="text-sm text-[var(--lti-subtle)]">
+                    None yet. Add a simulated class on the left; it stays labelled and separate from
+                    real results.
+                  </li>
                 ) : (
                   regions.map((region) => (
                     <li key={region.id}>
@@ -296,9 +308,6 @@ export function LtiDeepLinkPicker({
                         <input type="hidden" name="kind" value={region.kind} />
                         <div className="min-w-0">
                           <p className="text-sm">{region.name}</p>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
-                            {region.kind}
-                          </p>
                         </div>
                         <button type="submit" className={LTI_BTN} disabled={busy}>
                           Add
@@ -309,23 +318,6 @@ export function LtiDeepLinkPicker({
                 )}
               </ul>
             </section>
-
-            <form
-              method="post"
-              action="/api/lti/deep-link"
-              className={LTI_CARD}
-              data-lti-deep-link-create=""
-              onSubmit={editor ? submitViaHandoff : undefined}
-            >
-              <input type="hidden" name="type" value="create_region" />
-              <p className={LTI_LABEL}>Knowledge region</p>
-              <p className="mt-2 text-sm text-[var(--lti-muted)]">
-                Run a simulation to create a knowledge region for this course.
-              </p>
-              <button type="submit" className={`${LTI_BTN} mt-4`} disabled={busy}>
-                Create knowledge region
-              </button>
-            </form>
           </div>
         </div>
       </div>

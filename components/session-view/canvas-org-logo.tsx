@@ -52,7 +52,7 @@ export function CanvasOrgLogoBar({
         />
       ) : null}
       <div className="flex min-h-7 w-full min-w-0 items-center justify-between gap-1">
-        <div className="min-w-0 truncate">{timer}</div>
+        <div className="min-w-0 flex-1 overflow-hidden">{timer}</div>
         <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" />
       </div>
     </div>

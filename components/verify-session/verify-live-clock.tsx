@@ -25,22 +25,24 @@ export function TapLiveClock({
   const onCard = placement === "card";
   return (
     <div
-      className="flex shrink-0 items-center gap-2"
+      className="flex min-w-0 items-center gap-2 overflow-hidden"
       data-tap-live-clock
       data-tap-clock-placement={onCard ? "card" : "row"}
       data-tap-clock-waiting={waiting ? "true" : "false"}
       data-tap-clock-listening={showListening ? "true" : "false"}
     >
       <div
-        className={`font-mono text-[10px] uppercase leading-none tracking-[2px] ${
-          onCard ? "text-white/80" : "text-neutral-600"
+        className={`shrink-0 font-mono text-[10px] uppercase leading-none tracking-[0.12em] ${
+          onCard ? "text-[var(--session-sidebar-muted,#a1a1aa)]" : "text-neutral-600"
         }`}
       >
         {label}
       </div>
       <div
-        className={`flex items-center gap-1.5 font-mono text-lg leading-none tabular-nums tracking-tight ${
-          remainingSeconds <= 60 ? (onCard ? "text-amber-200" : "text-neutral-300") : "text-white"
+        className={`flex min-w-0 items-center gap-1.5 font-mono text-sm leading-none tabular-nums tracking-tight ${
+          remainingSeconds <= 60 && !onCard
+            ? "text-neutral-300"
+            : "text-[var(--session-sidebar-text,#e4e4e7)]"
         }`}
       >
         {waiting ? (

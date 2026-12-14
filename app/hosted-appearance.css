@@ -124,8 +124,12 @@ html:has([data-lti-shell]) body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   min-height: 28px;
-  padding: 0.35rem 0.65rem;
+  padding: 0.35rem 0.45rem;
   cursor: pointer;
+}
+
+[data-canvas-org-logo-bar] .hosted-appearance-toggle button {
+  padding-inline: 0.4rem;
 }
 
 .hosted-appearance-toggle button[aria-pressed="true"] {
@@ -260,9 +264,9 @@ html:has([data-lti-shell]) body {
   --color-on-primary-container: #18181b !important;
   --icon-fill-color: #18181b;
   --color-border-outline: rgba(24, 24, 27, 0.28);
-  --color-gray-10: rgba(24, 24, 27, 0.05);
-  --color-gray-20: rgba(24, 24, 27, 0.08);
-  --color-gray-30: rgba(24, 24, 27, 0.12);
+  --color-gray-10: rgba(24, 24, 27, 0.03);
+  --color-gray-20: rgba(24, 24, 27, 0.045);
+  --color-gray-30: rgba(24, 24, 27, 0.06);
 }
 
 [data-hosted-appearance="light"] [data-unsys-canvas-host] .minimap {
@@ -293,6 +297,13 @@ html:has([data-lti-shell]) body {
 
 [data-hosted-appearance="light"] [data-unsys-canvas-prompt-input]::placeholder {
   color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] label,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .text-white\/70,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .text-white\/80,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .text-neutral-400 {
+  color: #3f3f46 !important;
 }
 
 [data-hosted-appearance="light"] [data-unsys-canvas-host] .App-toolbar,

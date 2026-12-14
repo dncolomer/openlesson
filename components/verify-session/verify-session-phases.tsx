@@ -852,7 +852,7 @@ export function TapScorePhases(props: {
                     <SessionTopicCardTimerProvider
                       timer={
                         <div
-                          className="flex w-full min-w-0 flex-col gap-2 px-1 py-1"
+                          className="flex w-full min-w-0 items-center overflow-hidden"
                           data-tap-live-control-strip
                         >
                           <TapLiveClock

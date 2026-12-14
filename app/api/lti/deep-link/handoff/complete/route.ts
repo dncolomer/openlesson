@@ -4,6 +4,8 @@ import { resolveDeepLinkSelection } from "@/lib/lti/deep-link-select";
 import { readLtiFormBody } from "@/lib/lti/form-body";
 import { completeDeepLinkHandoff, publicHandoffState } from "@/lib/lti/handoff-store";
 import { handoffTokenFromRequest, verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
+import { signedLaunchAuthorReturnUrl } from "@/lib/signed-launch/result";
+import { postSignedLaunchWebhook } from "@/lib/signed-launch/webhook";
 
 export const runtime = "nodejs";
 
@@ -24,7 +26,22 @@ export async function POST(req: NextRequest) {
     const state = cached
       ? publicHandoffState(cached)
       : { handoffId: parsed.handoffId, status: "complete" as const, item: selected.item };
-    return NextResponse.json({ ...state, done: true });
+    const extras = parsed.session.signedLaunch;
+    const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, selected.item);
+    if (extras?.role === "author") {
+      void postSignedLaunchWebhook({
+        url: extras.webhookUrl,
+        secret: extras.webhookSecret,
+        event: "activity.saved",
+        payload: {
+          activity_id: selected.item.type === "protocol" ? selected.item.id : extras.activityId,
+          public_token: selected.item.type === "protocol" ? selected.item.publicToken : null,
+          external_context_id: extras.externalContextId,
+          external_user_id: extras.externalUserId,
+        },
+      });
+    }
+    return NextResponse.json({ ...state, done: true, return_url: returnUrl });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not finish in this tab";
     return jsonError(500, message);

@@ -18,5 +18,7 @@ export async function GET() {
     action: session.action || null,
     contextId: session.contextId,
     theme: session.theme || null,
+    returnUrl: session.signedLaunch?.returnUrl || null,
+    launchRole: session.signedLaunch?.role || null,
   });
 }

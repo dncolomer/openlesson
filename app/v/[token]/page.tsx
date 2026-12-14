@@ -21,6 +21,7 @@ export default async function VerificationFlowPublicPage({ params, searchParams 
       prepopulatedIdentity={prepopulatedIdentity}
       lti={lti}
       ltiTheme={session?.theme ?? null}
+      returnUrl={session?.signedLaunch?.returnUrl || null}
     />
   );
 }

@@ -312,6 +312,14 @@ export function ActivityEditor({
       }
       const item = payload.item as LtiDeepLinkCatalogItem | undefined;
       if (resolvedHandoffId && item) notifyHandoffComplete(resolvedHandoffId, item);
+      const returnUrl =
+        typeof (payload as { return_url?: unknown }).return_url === "string"
+          ? String((payload as { return_url?: string }).return_url).trim()
+          : "";
+      if (returnUrl) {
+        window.location.assign(returnUrl);
+        return;
+      }
       setDone(true);
       window.setTimeout(() => {
         try {

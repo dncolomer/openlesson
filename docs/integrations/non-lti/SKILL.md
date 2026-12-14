@@ -1,0 +1,343 @@
+---
+name: non-lti-integration
+description: Integrate Uncertain Systems screens into a homegrown product with org API keys, one-time signed launch URLs, return redirects, and signed webhooks. No LTI 1.3 required.
+---
+
+# Uncertain Systems signed-link integration
+
+Use this guide when a product that is **not** an LTI 1.3 platform (for example a recruitment or assessment system) needs the same Uncertain Systems author, candidate, and reviewer screens that course platforms already open through LTI.
+
+Uncertain Systems hosts the screens. Your system creates a short-lived launch URL with an organization API key, sends the person there (full page or iframe), and receives the activity id and result on `return_url` and/or a signed webhook.
+
+This is the same product surface as LTI 1.3. Do not build a parallel editor or canvas.
+
+**Base URL:** `https://uncertain.systems` (or your Uncertain Systems origin)  
+**Auth:** `Authorization: Bearer <api_key>`  
+**Placeholder key only:** `sk_test_your_org_key_here`
+
+`organization_id` is required on every call (body, query, or header `X-Organization-Id`).
+
+---
+
+## What Uncertain Systems provides
+
+- An **activity editor** where an author defines work, reuses an existing activity, prepares a starting board, and can record a reference attempt. Board preparation and reference recording open in separate tabs; the editor shows status for those tabs.
+- A **canvas** where a candidate does the work.
+- A **class overview** (and a per-person drill-down on that page) where a reviewer sees how close each attempt is to the typical path, plus the same plain-language feedback text sent on completion.
+
+Results are **path alignment** (how close the work is to the typical path, 0–100, higher is closer) and **feedback text**. They are not a gradebook column unless you map them that way.
+
+---
+
+## Screens (LTI today, signed launch reuse)
+
+| Screen | Route | Purpose | Who sees it | LTI context it depends on | Reuse outside LTI |
+| --- | --- | --- | --- | --- | --- |
+| Create an activity pop-up | `/lti/deep-link` | LMS iframe intro; open the editor | Author (instructor / admin) | Platform, Deep Linking settings, instructor roles | Signed author launch skips this LMS chrome and opens the editor directly |
+| Activity editor | `/editor/{draft}` | Define, reuse, prepare a board, record a reference (tabs), tools, preview | Author | Draft token; LTI stores a Deep Linking handoff on that draft | Yes — signed `author` launch mounts this page |
+| LTI editor bounce | `/lti/deep-link/editor` | Redirects into `/editor/{draft}` | Author | `handoff` query from the LMS iframe | Same editor; not used by signed launch |
+| Candidate canvas | `/v/{public_token}?lti=1` | Do the activity | Candidate / student | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Yes — signed `candidate` launch |
+| Class overview | `/lti/results/{public_token}` | Cohort view of path alignment | Reviewer / instructor | Instructor launch or Submission Review; organization; optional Names and Roles | Yes — signed `reviewer` launch |
+| Per-person view | `/lti/results/{public_token}` (drill-down on the same page) | One person's attempts | Reviewer / instructor | Same as class overview | Yes |
+| Submission Review landing | `/lti/launch` → class overview | LMS Grade / submission-review entry | Reviewer | `LtiSubmissionReviewRequest` | Reviewer role is the non-LTI equivalent |
+| Knowledge region (LTI) | `/lti/regions/{id}`, `/lti/regions/new` | Region details or create | Author | Custom resource claims (`region_id` / `create_region`) | Not on signed launch yet |
+| LTI login | `/lti/login` | OIDC login initiation | LMS | LTI 1.3 platform registration | LTI only |
+| LTI launch | `/lti/launch` | Verify the LMS `id_token`, set session cookie | All LTI roles | Platform, context, resource link, roles, AGS, NRPS | LTI only; non-LTI uses `GET /launch/{token}` |
+| Tool JWKS | `/lti/jwks` | Public signing keys | LMS | LTI 1.3 | LTI only |
+
+Public protocol tokens (`/v/{token}` without a launch cookie) still work for unauthenticated preview. Signed launch binds **your** user id and context.
+
+---
+
+## Auth (API keys)
+
+Organization API keys (`sk_…`) are the same keys used for `/api/v3/protocols`.
+
+```http
+Authorization: Bearer sk_test_your_org_key_here
+Content-Type: application/json
+X-Organization-Id: org_test_your_org_id_here
+```
+
+| Key type | Prefix | Created via |
+| --- | --- | --- |
+| Organization member | `sk_` | Operator provision, or `POST /api/v3/pow/keys` |
+
+A key bound to one organization cannot mint launches for another. Creating a launch needs `protocols:write`. Pulling a result needs `protocols:read`.
+
+---
+
+## Launch API
+
+`POST /api/v3/launches`
+
+Creates a **single-use, short-lived** URL. The URL contains only the one-time token (no API key, no webhook secret).
+
+### Body
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `organization_id` | Yes (or query / `X-Organization-Id`) | Target org |
+| `role` | Yes | `author` \| `candidate` \| `reviewer` |
+| `external_user_id` | Yes | Stable id in **your** system |
+| `display_name` | No | Shown on reviewer surfaces |
+| `external_context_id` | Yes | Job, assessment, or course-section id in **your** system (stands in for the LTI context) |
+| `activity_id` | Candidate and reviewer: yes. Author: optional | Existing Uncertain Systems activity (protocol) id |
+| `return_url` | Author and candidate: yes. Reviewer: optional | `https` URL in your product |
+| `webhook_url` | No | Public `https` URL; private/link-local hosts are rejected |
+| `expires_in` | No | Seconds; default `900`, max `3600` |
+
+### Response `201`
+
+```json
+{
+  "launch": {
+    "launch_url": "https://uncertain.systems/launch/…",
+    "expires_at": "2026-12-14T18:15:00.000Z",
+    "role": "author",
+    "activity_id": null,
+    "webhook_secret": null
+  }
+}
+```
+
+`webhook_secret` is present only when you sent `webhook_url`. Store it. It is not in the launch URL.
+
+### curl
+
+```bash
+curl -sS -X POST https://uncertain.systems/api/v3/launches \
+  -H "Authorization: Bearer sk_test_your_org_key_here" \
+  -H "Content-Type: application/json" \
+  -H "X-Organization-Id: org_test_your_org_id_here" \
+  -d '{
+    "role": "author",
+    "external_user_id": "recruiter_21",
+    "display_name": "Alex Recruiter",
+    "external_context_id": "job_88",
+    "return_url": "https://app.example.com/jobs/88/activities",
+    "webhook_url": "https://app.example.com/hooks/uncertain-systems"
+  }'
+```
+
+### TypeScript
+
+```ts
+type LaunchRole = "author" | "candidate" | "reviewer";
+
+async function createLaunch(input: {
+  apiKey: string;
+  organizationId: string;
+  role: LaunchRole;
+  externalUserId: string;
+  displayName?: string;
+  externalContextId: string;
+  activityId?: string;
+  returnUrl?: string;
+  webhookUrl?: string;
+}) {
+  const response = await fetch("https://uncertain.systems/api/v3/launches", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${input.apiKey}`,
+      "content-type": "application/json",
+      "x-organization-id": input.organizationId,
+    },
+    body: JSON.stringify({
+      role: input.role,
+      external_user_id: input.externalUserId,
+      display_name: input.displayName,
+      external_context_id: input.externalContextId,
+      activity_id: input.activityId,
+      return_url: input.returnUrl,
+      webhook_url: input.webhookUrl,
+    }),
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return (await response.json()) as {
+    launch: {
+      launch_url: string;
+      expires_at: string;
+      role: LaunchRole;
+      activity_id: string | null;
+      webhook_secret: string | null;
+    };
+  };
+}
+```
+
+Send the person to `launch.launch_url` (redirect or iframe `src`). Opening the URL **consumes** the token and sets a first-party session cookie (`SameSite=None; Secure`) so the existing LTI screens can run inside an iframe.
+
+---
+
+## Roles
+
+### Author
+
+Opens the **same activity editor** as LTI. The author can define a new activity, reuse one, prepare a starting board, and record a reference in separate tabs.
+
+On save, Uncertain Systems redirects to `return_url` with:
+
+- `activity_id`
+- `public_token` (canvas token)
+- `external_context_id`
+- `external_user_id`
+
+If you set `webhook_url`, you also receive `activity.saved`.
+
+Store `activity_id`. Candidate and reviewer launches need it.
+
+### Candidate
+
+Opens the **same canvas**. Identity is your `external_user_id` (no extra identify step). On completion, the browser goes to `return_url`, and Uncertain Systems posts `activity.completed` when `webhook_url` was set.
+
+### Reviewer
+
+Opens the **same class overview** for that activity. Optional `return_url` is not required. People are grouped by your `external_context_id` the same way LTI groups by context, via the bound identity.
+
+---
+
+## return_url and webhooks
+
+### Author redirect query
+
+```
+https://app.example.com/jobs/88/activities?activity_id=…&public_token=…&external_context_id=job_88&external_user_id=recruiter_21
+```
+
+### Webhook headers
+
+```
+Content-Type: application/json
+X-Uncertain-Systems-Signature: t={unix_seconds},v1={hex_hmac_sha256}
+```
+
+Sign the string `{t}.{raw_json_body}` with HMAC-SHA256 and the `webhook_secret` from create. Reject timestamps older than five minutes.
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verifyUncertainSystemsWebhook(input: {
+  secret: string;
+  rawBody: string;
+  header: string;
+  nowMs?: number;
+}): boolean {
+  const parts = Object.fromEntries(
+    input.header.split(",").map((piece) => {
+      const [key, value] = piece.split("=");
+      return [String(key).trim(), String(value || "").trim()];
+    }),
+  );
+  const t = Number(parts.t);
+  const v1 = parts.v1 || "";
+  if (!Number.isFinite(t) || !v1) return false;
+  const now = Math.floor((input.nowMs ?? Date.now()) / 1000);
+  if (Math.abs(now - t) > 300) return false;
+  const expected = createHmac("sha256", input.secret)
+    .update(`${t}.${input.rawBody}`)
+    .digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(v1);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+```
+
+### `activity.saved`
+
+```json
+{
+  "event": "activity.saved",
+  "activity_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+  "public_token": "…",
+  "external_context_id": "job_88",
+  "external_user_id": "recruiter_21"
+}
+```
+
+### `activity.completed`
+
+```json
+{
+  "event": "activity.completed",
+  "activity_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+  "public_token": "…",
+  "external_context_id": "job_88",
+  "external_user_id": "cand_9",
+  "display_name": "Jordan Candidate",
+  "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9",
+  "path_alignment": 82.5,
+  "feedback_text": "On track. This work sits on the class's typical path.\n…"
+}
+```
+
+`path_alignment` is 0–100: **100** is on the typical path. `feedback_text` is the same plain-language summary LTI Assignment and Grade Services would post.
+
+### Pull API
+
+`GET /api/v3/launches/results?organization_id=…&activity_id=…&external_user_id=…`
+
+Returns the latest completion for that person on that activity, or `404` if none yet.
+
+```json
+{
+  "result": {
+    "activity_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    "public_token": "…",
+    "external_user_id": "cand_9",
+    "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9",
+    "path_alignment": 82.5,
+    "feedback_text": "On track. This work sits on the class's typical path.\n…",
+    "created_at": "2026-12-14T18:22:01.000Z"
+  }
+}
+```
+
+---
+
+## iframe vs redirect
+
+- **Full-page redirect:** send the browser to `launch_url`.
+- **iframe:** set `src` to `launch_url`. The session cookie is `SameSite=None; Secure` (same as LTI) so the editor, canvas, and overview work in a framed LMS-style window.
+
+Uncertain Systems does not send `X-Frame-Options` and does not set a global `frame-ancestors` policy in this integration. If **your** Content-Security-Policy locks framing, allow `https://uncertain.systems` (or your origin) as a frame ancestor on the page that embeds the launch. Per-organization `frame-ancestors` allowlists are not a self-serve API yet; ask Uncertain Systems if you need a lock-down on our side.
+
+Third-party cookie blocking can still break framed sessions in some browsers. Prefer a top-level redirect when you can.
+
+---
+
+## Errors
+
+| Status | When |
+| --- | --- |
+| `401` | Missing or invalid API key |
+| `403` | Key is for a different organization, or `organization_id` is not allowed |
+| `400` `organization_id_required` | No org on the request |
+| `400` | Bad `role`, missing `external_user_id` / `external_context_id`, missing `activity_id` for candidate/reviewer, missing `return_url` for author/candidate, or blocked `webhook_url` |
+| `404` | `activity_id` is not in the organization, or pull has no completion yet |
+| `410` | Launch URL expired or already used |
+| `429` | API key rate limit |
+
+Tokens are bound to the organization that minted them. Do not put the API key in the browser.
+
+---
+
+## Minimal recruitment example
+
+1. Recruiter clicks **Add work sample** on job `job_88`.
+2. Your backend, with `sk_test_your_org_key_here`, `POST /api/v3/launches` as `author` with `external_context_id=job_88` and `return_url` to that job.
+3. Redirect (or iframe) to `launch_url`. The author opens the editor, defines or reuses an activity, can prepare a board and record a reference in other tabs, then saves.
+4. Uncertain Systems returns to `return_url` with `activity_id`. You store it on the job.
+5. For each applicant, `POST /api/v3/launches` as `candidate` with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `path_alignment` and `feedback_text`.
+6. Hiring manager opens a `reviewer` launch for the same `activity_id` and sees the class overview.
+
+LTI 1.3 is unchanged. Course platforms keep using `/lti/login` and `/lti/launch`.
+
+---
+
+## Left for a later revision
+
+- Durable consume tracking across every server instance (tokens are already short-lived and consumed on the instance that first opens them).
+- Signed launch into knowledge-region create/view (`/lti/regions/…`).
+- Self-serve per-organization `frame-ancestors`.
+- Listing this family on the Protocol API OpenAPI and MCP surfaces.

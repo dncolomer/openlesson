@@ -199,6 +199,10 @@ export function ActivityEditor({
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
+          if (response.status === 403 && !resolvedHandoff) {
+            setProtocols([]);
+            return;
+          }
           throw new Error(payload?.error?.message || "Could not load catalog");
         }
         setProtocols(Array.isArray(payload.protocols) ? payload.protocols : []);

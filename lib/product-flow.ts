@@ -18,6 +18,11 @@ import {
 import { parseFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import {
+  parseProblemCommandsConfig,
+  serializeProblemCommandsConfig,
+} from "@/lib/extended-commands/parse";
+import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
+import {
   parseFlowEnforcedChannels,
   serializeFlowEnforcedChannels,
   type FlowEnforcedChannels,
@@ -60,6 +65,8 @@ export type ProtocolDraft = {
   openingCanvasScene: IleWorkCanvasScene | null;
   generateProblemOnOpen: boolean;
   answersModelSeed: AuthorUnsysModelSeed | null;
+  /** Optional Extended Commands. Missing or empty behaves as today. */
+  commands: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
   canvasCapture: FlowCanvasCapture;
   /** Null follows the organization default at run time. */
@@ -267,6 +274,7 @@ export function emptyProtocolDraft(): ProtocolDraft {
     openingCanvasScene: null,
     generateProblemOnOpen: false,
     answersModelSeed: null,
+    commands: null,
     enforcedChannels: parseFlowEnforcedChannels(null),
     canvasCapture: { ...DEFAULT_FLOW_CANVAS_CAPTURE },
     protocolSettingId: null,
@@ -373,6 +381,7 @@ export type AcceptedProtocolPublish =
       openingCanvasScene: IleWorkCanvasScene | null;
       generateProblemOnOpen: boolean;
       answersModelSeed: AuthorUnsysModelSeed | null;
+      commands: ProblemCommandsConfig | null;
       enforcedChannels: FlowEnforcedChannels;
       canvasCapture: FlowCanvasCapture;
       protocolSettingId: string | null;
@@ -431,6 +440,10 @@ export function acceptProtocolPublish(
     }) &&
     parseExactProblemOnCanvas(draft.exactProblemOnCanvas);
   const answersModelSeed = parseFlowUnsysSeed(draft.answersModelSeed);
+  const commands = parseProblemCommandsConfig(
+    (draft as ProtocolDraft).commands,
+    { strict: false },
+  );
   const enforcedChannels = serializeFlowEnforcedChannels(draft.enforcedChannels);
   const canvasCapture = serializeFlowCanvasCapture(draft.canvasCapture);
   return {
@@ -445,6 +458,9 @@ export function acceptProtocolPublish(
     openingCanvasScene: persistScene,
     generateProblemOnOpen: persistGenerate,
     answersModelSeed,
+    commands: serializeProblemCommandsConfig(commands)
+      ? commands
+      : null,
     enforcedChannels,
     canvasCapture,
     protocolSettingId: parseProtocolSettingId(

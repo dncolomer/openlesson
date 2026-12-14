@@ -47,6 +47,12 @@ import {
   generateFlowUnsysSeedFromBody,
   runProductFlowUnsysGenerate,
 } from "@/lib/protocols/flow-unsys-generate";
+import {
+  CommandConfigError,
+  parseProblemCommandsConfig,
+  serializeProblemCommandsConfig,
+  type ProblemCommandsConfig,
+} from "@/lib/extended-commands";
 import { requestHasUnsysSeed } from "@/lib/unsys-tree-spec";
 import {
   parseProtocolLaunchIdentity,
@@ -74,6 +80,7 @@ export type PresentedAgentProtocol = {
   generate_problem_on_open: boolean;
   opening_canvas_scene: IleWorkCanvasScene | null;
   answers_model_seed: Record<string, unknown> | null;
+  commands: Record<string, unknown> | null;
   enforced_channels: FlowEnforcedChannels;
   canvas_capture: FlowCanvasCapture;
   public_token: string;
@@ -125,6 +132,7 @@ function presentWizardFields(flow: {
   generateProblemOnOpen?: boolean;
   openingCanvasScene?: unknown;
   answersModelSeed?: unknown;
+  commands?: unknown;
   enforcedChannels?: unknown;
   canvasCapture?: unknown;
 }): Pick<
@@ -134,6 +142,7 @@ function presentWizardFields(flow: {
   | "generate_problem_on_open"
   | "opening_canvas_scene"
   | "answers_model_seed"
+  | "commands"
   | "enforced_channels"
   | "canvas_capture"
 > {
@@ -153,6 +162,9 @@ function presentWizardFields(flow: {
     generate_problem_on_open: generateProblemOnOpen,
     opening_canvas_scene: openingCanvasScene,
     answers_model_seed: serializeFlowUnsysSeed(flow.answersModelSeed),
+    commands: serializeProblemCommandsConfig(
+      parseProblemCommandsConfig(flow.commands, { strict: false }),
+    ),
     enforced_channels: parseFlowEnforcedChannels(flow.enforcedChannels),
     canvas_capture: parseFlowCanvasCapture(flow.canvasCapture),
   };
@@ -169,6 +181,7 @@ export function presentAgentProtocol(flow: {
   exactProblemOnCanvas?: boolean;
   generateProblemOnOpen?: boolean;
   answersModelSeed?: unknown;
+  commands?: unknown;
   enforcedChannels?: unknown;
   canvasCapture?: unknown;
   openingCanvasScene?: unknown;
@@ -217,6 +230,39 @@ function optionalNumber(primary: unknown, fallback: unknown): number | undefined
 function optionalBoolean(primary: unknown, fallback: unknown): boolean | undefined {
   if (primary === undefined && fallback === undefined) return undefined;
   return parseExactProblemOnCanvas(primary ?? fallback);
+}
+
+function commandsFromBody(
+  body: Record<string, unknown>,
+): ProblemCommandsConfig | null | undefined {
+  if (
+    body.commands === undefined &&
+    body.sidePanel === undefined &&
+    body.side_panel === undefined
+  ) {
+    return undefined;
+  }
+  const raw = body.commands;
+  const wrapped =
+    raw && typeof raw === "object" && !Array.isArray(raw) && "commands" in (raw as object)
+      ? {
+          ...(raw as Record<string, unknown>),
+          sidePanel:
+            (raw as { sidePanel?: unknown; side_panel?: unknown }).sidePanel ??
+            (raw as { side_panel?: unknown }).side_panel ??
+            body.sidePanel ??
+            body.side_panel,
+        }
+      : {
+          commands: raw ?? [],
+          sidePanel: body.sidePanel ?? body.side_panel,
+        };
+  try {
+    return parseProblemCommandsConfig(wrapped, { strict: true });
+  } catch (error) {
+    if (error instanceof CommandConfigError) throw new Error(error.message);
+    throw error;
+  }
 }
 
 function wantsGenerateUnsys(body: Record<string, unknown>): boolean {
@@ -400,6 +446,7 @@ export async function createAgentProtocol(
       body.generate_problem_on_open ?? body.generateProblemOnOpen,
     ),
     answersModelSeed,
+    commands: commandsFromBody(body) ?? null,
     enforcedChannels: parseFlowEnforcedChannels(
       body.enforced_channels ?? body.enforcedChannels,
     ),
@@ -438,6 +485,7 @@ export async function createAgentProtocol(
     durationMinutes: accepted.durationMinutes,
     actionCatalog: accepted.actionCatalog,
     answersModelSeed: accepted.answersModelSeed,
+    commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
     canvasCapture: accepted.canvasCapture,
     protocolSettingId,
@@ -551,6 +599,7 @@ export async function updateAgentProtocol(
     durationMinutes,
     actionCatalog,
     answersModelSeed,
+    commands: commandsFromBody(body),
     enforcedChannels,
     canvasCapture,
     protocolSettingId,

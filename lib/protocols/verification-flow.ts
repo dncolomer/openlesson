@@ -15,6 +15,11 @@ import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { nextFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import type { AuthorUnsysModelSeed } from "@/lib/author-unsys-model";
 import {
+  CommandConfigError,
+  nextProblemCommands,
+  type ProblemCommandsConfig,
+} from "@/lib/extended-commands";
+import {
   parseFlowArtifacts,
   flowProblemFromUnknown,
   flowProblemQuestionPool,
@@ -71,6 +76,7 @@ export type VerificationFlow = {
   /** 4, 8, or 16 actions on the unsys model. */
   actionCatalog: LearningModelSize;
   answersModelSeed?: AuthorUnsysModelSeed | null;
+  commands?: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
   canvasCapture: FlowCanvasCapture;
   /** Named protocol setting. Null uses the organization default at run time. */
@@ -566,6 +572,7 @@ export type VerificationCommand =
       durationMinutes?: number;
       actionCatalog?: number;
       answersModelSeed?: unknown;
+      commands?: unknown;
       enforcedChannels?: unknown;
       canvasCapture?: unknown;
       protocolSettingId?: string | null;
@@ -588,6 +595,7 @@ export type VerificationCommand =
       durationMinutes?: number;
       actionCatalog?: number;
       answersModelSeed?: unknown;
+      commands?: unknown;
       enforcedChannels?: unknown;
       canvasCapture?: unknown;
       protocolSettingId?: string | null;
@@ -625,6 +633,18 @@ export type VerificationCommandResult =
     }
   | { ok: false; reason: string; state: VerificationState };
 
+function commandsForWrite(
+  current: unknown,
+  incoming: unknown,
+): { ok: true; commands: ProblemCommandsConfig | null } | { ok: false } {
+  try {
+    return { ok: true, commands: nextProblemCommands(current, incoming) };
+  } catch (error) {
+    if (error instanceof CommandConfigError) return { ok: false };
+    throw error;
+  }
+}
+
 export function applyVerificationCommand(
   state: VerificationState,
   command: VerificationCommand,
@@ -641,6 +661,8 @@ export function applyVerificationCommand(
       return { ok: false, reason: "token_taken", state };
     }
     const stamp = nowIso();
+    const commands = commandsForWrite(null, command.commands);
+    if (!commands.ok) return { ok: false, reason: "invalid_commands", state };
     const flow: VerificationFlow = {
       id: command.id || makeId("vf"),
       ownerUserId: String(command.ownerUserId || "").trim(),
@@ -658,6 +680,7 @@ export function applyVerificationCommand(
       durationMinutes: flowCountdownMinutes(command.durationMinutes),
       actionCatalog: parseLearningModelSize(command.actionCatalog),
       answersModelSeed: nextFlowUnsysSeed(null, command.answersModelSeed),
+      commands: commands.commands,
       enforcedChannels: parseFlowEnforcedChannels(command.enforcedChannels),
       canvasCapture: parseFlowCanvasCapture(command.canvasCapture),
       protocolSettingId: parseProtocolSettingId(command.protocolSettingId),
@@ -680,6 +703,8 @@ export function applyVerificationCommand(
         ? current.topic
         : flowProblemFromUnknown({ problem: command.problem, topic: command.topic });
     if (!topic) return { ok: false, reason: "topic_required", state };
+    const commands = commandsForWrite(current.commands, command.commands);
+    if (!commands.ok) return { ok: false, reason: "invalid_commands", state };
     const flow: VerificationFlow = {
       ...current,
       name:
@@ -713,6 +738,7 @@ export function applyVerificationCommand(
           ? parseLearningModelSize(current.actionCatalog)
           : parseLearningModelSize(command.actionCatalog),
       answersModelSeed: nextFlowUnsysSeed(current.answersModelSeed, command.answersModelSeed),
+      commands: commands.commands,
       enforcedChannels: nextFlowEnforcedChannels(
         current.enforcedChannels,
         command.enforcedChannels,

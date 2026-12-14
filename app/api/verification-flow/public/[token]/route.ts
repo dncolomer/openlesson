@@ -69,6 +69,7 @@ export async function GET(
       questionCount: flow.questions.length,
       durationMinutes: flow.durationMinutes,
       actionCatalog: flow.actionCatalog,
+      commands: flow.commands ?? null,
       flowId: flow.id,
     }),
   );
@@ -129,6 +130,7 @@ export async function POST(
       aestheticUrls: aesthetics.aestheticUrls,
       protocolSettingId: claimed.flow.protocolSettingId ?? null,
       requireStudyCode: claimed.flow.requireStudyCode === true,
+      commands: claimed.flow.commands ?? null,
     }),
   );
   } catch (error) {

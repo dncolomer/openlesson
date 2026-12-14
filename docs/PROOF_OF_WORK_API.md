@@ -30,13 +30,19 @@ Each key is a single full-access token.
 | Method | Path | MCP tool | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_protocols` | List knowledge verification protocols in the requested organization. Query `organization_id`. Do not send `kind`. |
-| `POST` | `/` | `create_protocol` | Create an independent protocol. Choose one Author source: `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), `artifacts` / `files` (challenge generated when a learner opens), or `opening_canvas_scene`. Also `answers_model_seed` or `generate_unsys`, `enforced_channels`, `duration_minutes`. Do not send `kind`. |
+| `POST` | `/` | `create_protocol` | Create an independent protocol. Choose one Author source: `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), `artifacts` / `files` (challenge generated when a learner opens), or `opening_canvas_scene`. Also `answers_model_seed` or `generate_unsys`, optional `commands` / `side_panel` (Extended Commands; recorded, never graded), `enforced_channels`, `duration_minutes`. Do not send `kind`. |
 | `POST` | `/files` | `upload_protocol_file` | Upload a Protocol Challenge context file. Pass `file_id` in `artifacts`. |
 | `POST` | `/unsys-seed` | `generate_protocol_unsys_seed` | Generate the Unsys model from The Protocol Challenge and artifacts. |
 | `GET` | `/{protocol_id}` | `get_protocol` | Read one protocol. |
 | `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to prepopulate the participant ID so Identify yourself is skipped. LTI custom `study_code` is also accepted. Omit identity for a URL that asks for it, unless the protocol sets `require_study_code`. |
 | `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same wizard fields as create). |
 | `DELETE` | `/{protocol_id}` | `delete_protocol` | Delete one protocol. |
+
+## Extended Commands (host, not MCP)
+
+Learner run: `POST /api/v3/commands/invoke` (alias `POST /api/commands/invoke`). The host validates, runs `record` / `http` / `builtin`, and writes `command_invocation` on the private session trace. It does not send that kind to embeddings under `pow-v1`. Unsys Canvas owns the side-panel UI (`commandsConfig` + `commandBridge`).
+
+Professor review: `GET /api/v3/protocols/{protocol_id}/commands` (JSON, or `?format=csv`). Optional `commands` / `side_panel` JSON is stored on the protocol next to the Unsys seed.
 
 ## Knowledge regions (base `/api/v3/knowledge-regions`)
 

@@ -6,7 +6,7 @@ It is the product host for **Embeddable Knowledge Verification Protocols** (`cre
 
 ## Role and dependencies
 
-The app mounts **Unsys Canvas** (`unsys-canvas` on npm) as the session board. The board emits raw changes; this app maps them into proof-of-work events in the `pow-v1` catalog, runs policy inference against the uncertainty model on the server, and sends tagged payloads to the embeddings service (`FLOWCFG_EMBEDDINGS_BASE_URL`, field `pow_catalog_version`). See [`docs/POW_CATALOG.md`](./docs/POW_CATALOG.md).
+The app mounts **Unsys Canvas 0.6.0** as the session board (`file:vendor/unsys-canvas-0.6.0.tgz`, packed from `dncolomer/unsys-canvas` main after Extended Commands landed). Switch `package.json` to `unsys-canvas@0.6.0` on npm once that release is published. The board emits raw changes; this app maps them into proof-of-work events in the `pow-v1` catalog, runs policy inference against the uncertainty model on the server, and sends tagged payloads to the embeddings service (`FLOWCFG_EMBEDDINGS_BASE_URL`, field `pow_catalog_version`). See [`docs/POW_CATALOG.md`](./docs/POW_CATALOG.md).
 
 The canvas package does not know about sessions, proof of work, or embeddings. The embeddings service does not know about this app or the board. LMS sandboxes used for LTI demos live in `unsys-moodle` and `canvas-lms-sandbox`.
 

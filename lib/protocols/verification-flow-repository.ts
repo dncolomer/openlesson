@@ -42,7 +42,12 @@ import {
 } from "@/lib/work-canvas/flow-canvas-capture";
 import { parseFlowArtifacts, serializeFlowArtifacts } from "@/lib/protocols/flow-artifacts";
 import { parseFlowUnsysSeed, serializeFlowUnsysSeed } from "@/lib/flow-unsys-seed";
+import {
+  parseProblemCommandsConfig,
+  serializeProblemCommandsConfig,
+} from "@/lib/extended-commands";
 import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
+import { rememberInvokeSession } from "@/lib/extended-commands/invoke";
 import { writeFlowRowWithOptionalColumns } from "@/lib/protocols/flow-row-write";
 import {
   normalizeStudyCode,
@@ -136,6 +141,7 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
     durationMinutes: flowCountdownMinutes(row.duration_minutes),
     actionCatalog: parseLearningModelSize(row.action_catalog),
     answersModelSeed: parseFlowUnsysSeed(row.answers_model_seed),
+    commands: parseProblemCommandsConfig(row.commands, { strict: false }),
     enforcedChannels: parseFlowEnforcedChannels(row.enforced_channels),
     canvasCapture: parseFlowCanvasCapture(row.canvas_capture),
     protocolSettingId: parseProtocolSettingId(row.protocol_setting_id),
@@ -233,6 +239,7 @@ async function persistCommand(
       duration_minutes: value.flow.durationMinutes,
       action_catalog: value.flow.actionCatalog,
       answers_model_seed: serializeFlowUnsysSeed(value.flow.answersModelSeed),
+      commands: serializeProblemCommandsConfig(value.flow.commands),
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       canvas_capture: serializeFlowCanvasCapture(value.flow.canvasCapture),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
@@ -256,6 +263,7 @@ async function persistCommand(
       duration_minutes: value.flow.durationMinutes,
       action_catalog: value.flow.actionCatalog,
       answers_model_seed: serializeFlowUnsysSeed(value.flow.answersModelSeed),
+      commands: serializeProblemCommandsConfig(value.flow.commands),
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       canvas_capture: serializeFlowCanvasCapture(value.flow.canvasCapture),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
@@ -332,8 +340,17 @@ async function persistCommand(
     if (error) {
       throw new Error(error.message);
     }
+    const sessionId = inserted?.id ? String(inserted.id) : undefined;
+    if (sessionId) {
+      rememberInvokeSession({
+        id: sessionId,
+        identity: value.identity,
+        verifyFlowId: command.flowId,
+        privateToken,
+      });
+    }
     return {
-      sessionId: inserted?.id ? String(inserted.id) : undefined,
+      sessionId,
       privateToken,
     };
   }
@@ -429,10 +446,18 @@ export async function runVerificationCommand(
   if ((await resolveBackend()) === "memory") {
     verificationRepositoryGlobal().memory = next.state;
     if (command.type === "claim") {
+      const sessionId = randomUUID();
+      const privateToken = randomBytes(32).toString("hex");
+      rememberInvokeSession({
+        id: sessionId,
+        identity: command.identity,
+        verifyFlowId: command.flowId,
+        privateToken,
+      });
       return {
         ...next,
-        sessionId: randomUUID(),
-        privateToken: randomBytes(32).toString("hex"),
+        sessionId,
+        privateToken,
       };
     }
     return next;
@@ -473,6 +498,7 @@ async function writeVerificationFlow(
       "opening_canvas_scene",
       "generate_problem_on_open",
       "answers_model_seed",
+      "commands",
       "enforced_channels",
       "canvas_capture",
       "protocol_setting_id",

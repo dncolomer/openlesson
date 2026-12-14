@@ -185,6 +185,8 @@ describe("lti deep link picker", () => {
     expect(html).toContain("value=\"create_protocol\"");
     expect(html).toContain("name=\"problem\"");
     expect(html).toContain("Note for learners");
+    expect(html).toContain("data-lti-commands-authoring");
+    expect(html).toContain("Extended Commands JSON");
     expect(html).toContain("data-lti-deep-link-protocols");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);

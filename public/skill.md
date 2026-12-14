@@ -1501,6 +1501,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `uncertainty_model` (optional, object | string · Alias of answers_model_seed. Generic tree with weights (nodes/edges or nested children) or serialized JSON.)
 - `unsys_model` (optional, object | string · Alias of answers_model_seed.)
 - `generate_unsys` (optional, boolean · Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted.)
+- `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
+- `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
 - `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
 - `enforced_channels` (optional, object · Channels the run requires (audio, muse, video, screenshots).)
 - `enforced_channels.audio` (optional, boolean)
@@ -1643,6 +1645,14 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     "generate_unsys": {
       "type": "boolean",
       "description": "Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted."
+    },
+    "commands": {
+      "type": "object",
+      "description": "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol."
+    },
+    "side_panel": {
+      "type": "object",
+      "description": "Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel."
     },
     "unsys_guidance": {
       "type": "string",
@@ -2762,6 +2772,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `uncertainty_model` (optional, object | string · Alias of answers_model_seed. Generic tree with weights (nodes/edges or nested children) or serialized JSON.)
 - `unsys_model` (optional, object | string · Alias of answers_model_seed.)
 - `generate_unsys` (optional, boolean · Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted.)
+- `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
+- `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
 - `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
 - `enforced_channels` (optional, object · Channels the run requires (audio, muse, video, screenshots).)
 - `enforced_channels.audio` (optional, boolean)
@@ -2907,6 +2919,14 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     "generate_unsys": {
       "type": "boolean",
       "description": "Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted."
+    },
+    "commands": {
+      "type": "object",
+      "description": "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol."
+    },
+    "side_panel": {
+      "type": "object",
+      "description": "Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel."
     },
     "unsys_guidance": {
       "type": "string",

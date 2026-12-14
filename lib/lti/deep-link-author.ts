@@ -1,5 +1,6 @@
 import { OPTIONAL_FLOW_ENFORCED_CHANNELS } from "@/lib/flow-channels";
 import { acceptProtocolPublish, emptyProtocolDraft, normalizeFlowName } from "@/lib/product-flow";
+import { parseProblemCommandsConfig } from "@/lib/extended-commands";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { runVerificationCommand } from "@/lib/protocols/verification-flow-repository";
 
@@ -16,6 +17,7 @@ export async function createLtiAuthoredProtocol(input: {
   title: string;
   problem: string;
   note?: string;
+  commands?: unknown;
 }): Promise<{ ok: true; flow: VerificationFlow } | { ok: false; reason: string }> {
   const ownerUserId = String(input.ownerUserId || "").trim();
   const organizationId = String(input.organizationId || "").trim();
@@ -25,6 +27,7 @@ export async function createLtiAuthoredProtocol(input: {
     ...emptyProtocolDraft(),
     name: normalizeFlowName(input.title),
     challenge: learnerProblemText(input.problem, input.note),
+    commands: parseProblemCommandsConfig(input.commands, { strict: false }),
     enforcedChannels: { ...OPTIONAL_FLOW_ENFORCED_CHANNELS },
   };
   const accepted = acceptProtocolPublish(draft);
@@ -42,6 +45,7 @@ export async function createLtiAuthoredProtocol(input: {
     durationMinutes: accepted.durationMinutes,
     actionCatalog: accepted.actionCatalog,
     answersModelSeed: accepted.answersModelSeed,
+    commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
     canvasCapture: accepted.canvasCapture,
     protocolSettingId: accepted.protocolSettingId,

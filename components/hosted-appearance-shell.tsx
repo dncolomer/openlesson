@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -14,7 +15,6 @@ import {
   applyHostedAppearanceToDocument,
   hostedAppearanceSidebarStyle,
   parseHostedAppearance,
-  readDocumentHostedAppearance,
   readStoredHostedAppearance,
   resolveHostedAppearance,
   systemPrefersDark,
@@ -32,14 +32,6 @@ type HostedAppearanceContextValue = {
 
 const HostedAppearanceContext = createContext<HostedAppearanceContextValue | null>(null);
 
-function readBootAppearance(): HostedAppearance | null {
-  return (
-    readDocumentHostedAppearance() ||
-    parseHostedAppearance(readStoredHostedAppearance()) ||
-    null
-  );
-}
-
 export function HostedAppearanceShell({
   children,
   className,
@@ -50,15 +42,18 @@ export function HostedAppearanceShell({
   audience?: ProductAudience | null;
 }) {
   const nested = useContext(HostedAppearanceContext);
-  const [appearance, setAppearanceState] = useState<HostedAppearance | null>(readBootAppearance);
+  const [appearance, setAppearanceState] = useState<HostedAppearance | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const resolved = resolveHostedAppearance({
       stored: readStoredHostedAppearance(),
       prefersDark: systemPrefersDark(),
     });
     setAppearanceState(resolved);
     applyHostedAppearanceToDocument(resolved);
+  }, []);
+
+  useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
       if (parseHostedAppearance(readStoredHostedAppearance())) return;
@@ -89,7 +84,7 @@ export function HostedAppearanceShell({
     setAppearanceState(next);
   }, []);
 
-  const resolved = appearance ?? readBootAppearance() ?? "dark";
+  const resolved = appearance ?? "dark";
   const style = useMemo(() => hostedAppearanceSidebarStyle(resolved), [resolved]);
   const value = useMemo(
     () => ({ appearance: resolved, setAppearance, style }),
@@ -101,6 +96,7 @@ export function HostedAppearanceShell({
   return (
     <HostedAppearanceContext.Provider value={value}>
       <div
+        suppressHydrationWarning
         data-lti-shell=""
         data-audience={audience ?? undefined}
         data-hosted-appearance={resolved}

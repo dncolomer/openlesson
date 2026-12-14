@@ -77,6 +77,8 @@ describe("hosted appearance and org logo branding", () => {
   });
 
   it("seeds appearance before first paint and uses generic light canvas chrome", () => {
+    expect(read("components/hosted-appearance-shell.tsx")).toContain("useLayoutEffect");
+    expect(read("components/hosted-appearance-shell.tsx")).toContain("suppressHydrationWarning");
     expect(read("app/layout.tsx")).toContain("HOSTED_APPEARANCE_BOOT_SCRIPT");
     expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain(HOSTED_APPEARANCE_STORAGE_KEY);
     expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain("data-hosted-appearance");

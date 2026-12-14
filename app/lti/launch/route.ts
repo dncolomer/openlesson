@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { LTI_MESSAGE_DEEP_LINKING } from "@/lib/lti/claims";
+import { LTI_MESSAGE_DEEP_LINKING, LTI_MESSAGE_SUBMISSION_REVIEW } from "@/lib/lti/claims";
 import { encodeLaunchCookie, launchCookieOptions } from "@/lib/lti/cookie";
 import { readLtiFormBody } from "@/lib/lti/form-body";
 import { verifyLtiIdToken } from "@/lib/lti/launch";
 import { fetchPlatformJwks } from "@/lib/lti/platform-jwks";
 import {
-  ltiInstructorResultsPath,
-  protocolPublicPathForSession,
+  ltiResourceLinkRedirectPath,
   launchSessionFromTarget,
   regionPathForSession,
   type LtiLaunchSession,
@@ -68,6 +67,7 @@ export async function POST(req: NextRequest) {
       ags: launch.ags,
       nrps: launch.nrps,
       deepLinking: launch.deepLinking,
+      messageType: launch.messageType,
       ...(launch.theme ? { theme: launch.theme } : {}),
     };
     session = launchSessionFromTarget(session, launch.target);
@@ -104,17 +104,14 @@ export async function POST(req: NextRequest) {
       return response;
     }
 
-    const protocolPath = protocolPublicPathForSession(session);
-    if (protocolPath) {
-      const href = session.instructor
-        ? ltiInstructorResultsPath(String(session.flowToken || "").trim())
-        : `${protocolPath}?lti=1`;
-      const response = NextResponse.redirect(new URL(href, req.url), 302);
+    const protocolHref = ltiResourceLinkRedirectPath(session);
+    if (protocolHref) {
+      const response = NextResponse.redirect(new URL(protocolHref, req.url), 302);
       response.cookies.set(cookie.name, token, cookie);
       return response;
     }
 
-    if (launch.instructor) {
+    if (launch.instructor || launch.messageType === LTI_MESSAGE_SUBMISSION_REVIEW) {
       const response = NextResponse.redirect(new URL(LTI_DEEP_LINK_PATH, req.url), 302);
       response.cookies.set(cookie.name, token, cookie);
       return response;

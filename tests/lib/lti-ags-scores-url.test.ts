@@ -80,8 +80,12 @@ describe("postLtiUnsysGrades", () => {
     const body = JSON.parse(String((init as RequestInit).body)) as {
       scoreGiven: number;
       scoreMaximum: number;
+      comment?: string;
     };
     expect(body.scoreGiven).toBe(90);
     expect(body.scoreMaximum).toBe(LTI_ACTIVITY_SCORE_MAXIMUM);
+    expect(String(body.comment)).toContain("On track");
+    expect(String(body.comment)).toContain("https://uncertain.systems/lti/results/tok");
+    expect(String(body.comment)).not.toContain("unsys_distance=");
   });
 });

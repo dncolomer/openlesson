@@ -13,8 +13,13 @@ import {
   ltiActivityScoreGiven,
   ltiAgsComment,
   ltiAgsGradingProgress,
+  ltiScaledAlignment,
+  type LtiAgsCommentOptions,
   type LtiUnsysScoreSet,
 } from "@/lib/lti/unsys-score";
+
+/** Moodle Grade uses Submission Review when a line item declares this (same launch URL if url is omitted). */
+export const LTI_AGS_SUBMISSION_REVIEW = { label: "Class overview" } as const;
 
 export type LtiAgsLineItem = {
   id?: string;
@@ -23,6 +28,7 @@ export type LtiAgsLineItem = {
   tag: string;
   resourceId?: string;
   resourceLinkId?: string;
+  submissionReview?: { url?: string; label?: string };
 };
 
 export function buildUnsysLineItems(input: {
@@ -39,12 +45,14 @@ export function buildUnsysLineItems(input: {
       scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
       label: `${input.flowName} · Uncertain Systems (latest)`,
       tag: LTI_AGS_TAG_LATEST,
+      submissionReview: { ...LTI_AGS_SUBMISSION_REVIEW },
       ...resource,
     },
     {
       scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
       label: `${input.flowName} · Uncertain Systems (average)`,
       tag: LTI_AGS_TAG_AVERAGE,
+      submissionReview: { ...LTI_AGS_SUBMISSION_REVIEW },
       ...resource,
     },
   ];
@@ -78,26 +86,29 @@ export function buildAgsScore(input: {
 export function buildAgsActivityScore(input: {
   userId: string;
   scores: LtiUnsysScoreSet;
+  commentOptions?: LtiAgsCommentOptions;
 }): Record<string, unknown> {
   return buildAgsScore({
     userId: input.userId,
     scoreGiven: ltiActivityScoreGiven(input.scores.latest),
     scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
-    comment: ltiAgsComment(input.scores),
+    comment: ltiAgsComment(input.scores, input.commentOptions),
   });
 }
 
 export function agsScoresForUnsys(input: {
   userId: string;
   scores: LtiUnsysScoreSet;
+  commentOptions?: LtiAgsCommentOptions;
 }): { tag: string; body: Record<string, unknown> }[] {
-  const comment = ltiAgsComment(input.scores);
+  const comment = ltiAgsComment(input.scores, input.commentOptions);
   return [
     {
       tag: LTI_AGS_TAG_LATEST,
       body: buildAgsScore({
         userId: input.userId,
-        scoreGiven: input.scores.latest,
+        scoreGiven: ltiScaledAlignment(input.scores.latest, LTI_UNSYS_SCORE_MAXIMUM),
+        scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
         comment,
       }),
     },
@@ -105,7 +116,8 @@ export function agsScoresForUnsys(input: {
       tag: LTI_AGS_TAG_AVERAGE,
       body: buildAgsScore({
         userId: input.userId,
-        scoreGiven: input.scores.average,
+        scoreGiven: ltiScaledAlignment(input.scores.average, LTI_UNSYS_SCORE_MAXIMUM),
+        scoreMaximum: LTI_UNSYS_SCORE_MAXIMUM,
         comment,
       }),
     },

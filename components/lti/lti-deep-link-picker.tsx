@@ -220,17 +220,19 @@ export function LtiDeepLinkPicker({
                 placeholder="Work on the canvas. Write the steps you take."
               />
             </label>
-            <LtiCommandsAuthoring
-              getTitle={() => {
-                const field = createFormRef.current?.elements.namedItem("name");
-                return field && "value" in field ? String(field.value) : "";
-              }}
-              getProblem={() => {
-                const field = createFormRef.current?.elements.namedItem("problem");
-                return field && "value" in field ? String(field.value) : "";
-              }}
-            />
-            <div className="sticky bottom-0 z-10 mt-4 border-t border-[var(--lti-border)] bg-[var(--lti-panel)] py-3">
+            <div className="pb-20">
+              <LtiCommandsAuthoring
+                getTitle={() => {
+                  const field = createFormRef.current?.elements.namedItem("name");
+                  return field && "value" in field ? String(field.value) : "";
+                }}
+                getProblem={() => {
+                  const field = createFormRef.current?.elements.namedItem("problem");
+                  return field && "value" in field ? String(field.value) : "";
+                }}
+              />
+            </div>
+            <div className="sticky bottom-0 z-10 mt-2 border-t border-[var(--lti-border)] bg-[var(--lti-panel)] py-3">
               <button type="submit" className={`${LTI_BTN} w-full sm:w-auto`} disabled={busy}>
                 {busy ? "Publishing…" : "Publish"}
               </button>

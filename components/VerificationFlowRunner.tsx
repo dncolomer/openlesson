@@ -218,6 +218,7 @@ export function VerificationFlowRunner({
           exactProblemOnCanvas={exactProblemOnCanvas}
           openingCanvasScene={openingCanvasScene}
           commandsConfig={commandsConfig}
+          restrictBuiltinCatalog={lti}
           flowName={flowName}
           canvasProblem={topic}
           enforcedChannels={enforcedChannels}

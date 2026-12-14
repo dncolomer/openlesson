@@ -48,6 +48,8 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/activity-results-load.ts")).toContain("pickLtiActivityClassMap");
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("https://www.uncertain.systems");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-deep-link-about");
     expect(read("app/api/lti/deep-link/handoff/route.ts")).toContain("signDeepLinkHandoffToken");
     expect(read("app/api/lti/catalog/route.ts")).toContain("readLtiInstructorSession");
     expect(read("lib/lti/request-session.ts")).toContain("handoffTokenFromRequest");
@@ -58,6 +60,7 @@ describe("lti surfaces", () => {
     expect(read("app/lti-theme.css")).toContain("[data-lti-start]");
     expect(read("app/lti-theme.css")).toContain("html:has([data-lti-shell]) body");
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
+    expect(read("components/VerificationFlowRunner.tsx")).toContain("restrictBuiltinCatalog={lti}");
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
     expect(read("app/api/lti/catalog/route.ts")).toContain('eq("organization_id", session.organizationId)');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogRegionsForOrganization");

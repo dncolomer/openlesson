@@ -5,9 +5,10 @@
  * UnsysCanvas (`commandsConfig` + `commandBridge`).
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { UnsysCanvas } from "unsys-canvas";
 import "unsys-canvas/styles.css";
+import { LtiChoiceOptionsEditor } from "@/components/lti/lti-choice-options-editor";
 import {
   LTI_BTN,
   LTI_FIELD,
@@ -15,14 +16,20 @@ import {
   LTI_LABEL,
   LTI_TOGGLE_CARD,
 } from "@/components/lti/lti-deep-link-chrome";
+import { SelectedToolsCanvasFrame } from "@/components/unsys-canvas/selected-tools-canvas-frame";
 import { COMMAND_AUTHORING_DRAFT_PATH } from "@/lib/extended-commands/types";
 import {
   CANVAS_POWER_TOOLS,
   commandsJsonFromStudentTools,
+  configHasSelectedPowerTools,
+  emptyStudentChoiceOptions,
   parsedCommandsFromJson,
   STUDENT_TOOL_PRESETS,
+  studentChoiceIssues,
+  studentChoiceOptionsFromConfig,
   studentToolsFromCommandsJson,
   type ExtraStudentTool,
+  type StudentChoiceOption,
   type StudentToolId,
 } from "@/lib/lti/student-tools";
 import { createHostCommandBridge } from "@/lib/unsys-canvas/extended-commands-from-canvas";
@@ -51,14 +58,22 @@ function ToolMark({ on }: { on: boolean }) {
 export function LtiCommandsAuthoring({
   getTitle,
   getProblem,
+  initialJson = "",
 }: {
   getTitle: () => string;
   getProblem: () => string;
+  initialJson?: string;
 }) {
-  const [json, setJson] = useState("");
+  const [json, setJson] = useState(initialJson);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [choiceOptions, setChoiceOptions] = useState<StudentChoiceOption[]>(() =>
+    studentToolsFromCommandsJson(initialJson).presetIds.includes("multiple_choice")
+      ? studentChoiceOptionsFromConfig(parsedCommandsFromJson(initialJson))
+      : emptyStudentChoiceOptions(),
+  );
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const selection = useMemo(() => studentToolsFromCommandsJson(json), [json]);
   const config = useMemo(() => parsedCommandsFromJson(json), [json]);
   const commandBridge = useMemo(
@@ -66,21 +81,42 @@ export function LtiCommandsAuthoring({
     [config],
   );
   const noneSelected = selection.presetIds.length === 0 && selection.extra.length === 0;
+  const multipleChoiceOn = selection.presetIds.includes("multiple_choice");
+  const choiceIssues = useMemo(
+    () => (multipleChoiceOn ? studentChoiceIssues(choiceOptions) : []),
+    [multipleChoiceOn, choiceOptions],
+  );
 
   function writeTools(input: {
     presetIds: readonly StudentToolId[];
     powerToolIds?: readonly string[];
     extra?: ExtraStudentTool[];
+    choiceOptions?: readonly StudentChoiceOption[];
   }) {
+    const nextChoices = input.choiceOptions ?? choiceOptions;
+    setChoiceOptions([...nextChoices]);
     setJson(
       commandsJsonFromStudentTools({
         presetIds: input.presetIds,
         powerToolIds: input.powerToolIds ?? selection.powerToolIds,
         extraNames: (input.extra ?? selection.extra).map((row) => row.name),
         previousJson: json,
+        choiceOptions: nextChoices,
       }),
     );
   }
+
+  useEffect(() => {
+    const form = rootRef.current?.closest("form");
+    if (!form) return;
+    const onSubmit = (event: Event) => {
+      if (!choiceIssues.length) return;
+      event.preventDefault();
+      setMessage(choiceIssues[0] || "Fix the multiple-choice options.");
+    };
+    form.addEventListener("submit", onSubmit);
+    return () => form.removeEventListener("submit", onSubmit);
+  }, [choiceIssues]);
 
   async function draft() {
     setBusy(true);
@@ -103,12 +139,18 @@ export function LtiCommandsAuthoring({
             ? JSON.stringify(payload.commands, null, 2)
             : "";
       const drafted = studentToolsFromCommandsJson(next);
+      const draftedConfig = parsedCommandsFromJson(next);
+      const nextChoices = drafted.presetIds.includes("multiple_choice")
+        ? studentChoiceOptionsFromConfig(draftedConfig)
+        : choiceOptions;
+      setChoiceOptions(nextChoices);
       setJson(
         commandsJsonFromStudentTools({
           presetIds: drafted.presetIds,
           powerToolIds: selection.powerToolIds,
           extraNames: drafted.extra.map((row) => row.name),
           previousJson: next,
+          choiceOptions: nextChoices,
         }),
       );
       setMessage(
@@ -122,7 +164,12 @@ export function LtiCommandsAuthoring({
   }
 
   return (
-    <div className="mt-2 space-y-5" data-lti-commands-authoring="" data-lti-student-tools="">
+    <div
+      ref={rootRef}
+      className="mt-2 space-y-5"
+      data-lti-commands-authoring=""
+      data-lti-student-tools=""
+    >
       <div>
         <p className={LTI_LABEL}>Student tools</p>
         <h2 className="mt-2 text-lg">What can students use while they work?</h2>
@@ -196,6 +243,17 @@ export function LtiCommandsAuthoring({
             </button>
           ))}
         </div>
+        {multipleChoiceOn ? (
+          <LtiChoiceOptionsEditor
+            options={choiceOptions}
+            onChange={(next) =>
+              writeTools({
+                presetIds: selection.presetIds,
+                choiceOptions: next,
+              })
+            }
+          />
+        ) : null}
         <button type="button" className={`${LTI_BTN} mt-3`} disabled={busy} onClick={() => void draft()}>
           {busy ? "Suggesting…" : "Suggest tools for this problem"}
         </button>
@@ -264,16 +322,18 @@ export function LtiCommandsAuthoring({
       {config?.commands.length ? (
         <div className="h-[28rem] border border-[var(--lti-subtle)]/40" data-lti-commands-preview="">
           <p className={`${LTI_LABEL} px-3 pt-3`}>Live preview</p>
-          <UnsysCanvas
-            boardId="authoring-preview"
-            initialScene={EMPTY_SCENE}
-            onSceneChange={() => {}}
-            onAsk={async () => ({ text: "" })}
-            commandsConfig={config}
-            commandBridge={commandBridge}
-            actor={{ id: "author", label: "Author" }}
-            viewModeEnabled
-          />
+          <SelectedToolsCanvasFrame hideCommandsTab={!configHasSelectedPowerTools(config)}>
+            <UnsysCanvas
+              boardId="authoring-preview"
+              initialScene={EMPTY_SCENE}
+              onSceneChange={() => {}}
+              onAsk={async () => ({ text: "" })}
+              commandsConfig={config}
+              commandBridge={commandBridge}
+              actor={{ id: "author", label: "Author" }}
+              viewModeEnabled
+            />
+          </SelectedToolsCanvasFrame>
         </div>
       ) : null}
     </div>

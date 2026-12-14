@@ -2,12 +2,12 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
+import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiClassMapPanel } from "@/components/lti/lti-class-map-panel";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import {
   LTI_BADGE,
   LTI_BTN,
-  LTI_BTN_DISABLED,
   LTI_CARD,
   LTI_FIELD,
   LTI_HINT,
@@ -90,14 +90,21 @@ export function LtiDeepLinkDone() {
 export function LtiDeepLinkPicker({
   handoffToken,
   handoffId,
+  initialReuseOpen = false,
+  initialCommandsJson = "",
 }: {
   handoffToken?: string;
   handoffId?: string;
+  initialReuseOpen?: boolean;
+  initialCommandsJson?: string;
 } = {}) {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [protocols, setProtocols] = useState<CatalogProtocol[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [reuseOpen, setReuseOpen] = useState(initialReuseOpen);
   const [classMapContents, setClassMapContents] = useState({
     simulatedClass: false,
     aiUse: false,
@@ -121,7 +128,8 @@ export function LtiDeepLinkPicker({
         }
         setProtocols(Array.isArray(payload.protocols) ? payload.protocols : []);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Could not load catalog"));
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load catalog"))
+      .finally(() => setCatalogLoading(false));
   }, [handoffToken]);
 
   async function submitViaHandoff(event: FormEvent<HTMLFormElement>) {
@@ -174,8 +182,8 @@ export function LtiDeepLinkPicker({
           <p className={LTI_LABEL}>Uncertain Systems</p>
           <h1 className="mt-2 font-serif text-2xl">Create an activity</h1>
           <p className="mt-1 text-sm text-[var(--lti-muted)]">
-            Create a new activity, or reuse one of your activities. Students open it from this
-            course item.
+            Pick a public catalog task (coming soon), reuse one of your existing activities, or
+            create a new one below. Students open it from this course item.
           </p>
         </div>
         {error ? <p className="text-sm text-[var(--lti-danger)]">{error}</p> : null}
@@ -190,20 +198,53 @@ export function LtiDeepLinkPicker({
             onSubmit={editor ? submitViaHandoff : undefined}
           >
             <input type="hidden" name="type" value="create_protocol" />
-            <p className={LTI_LABEL}>Create a new activity</p>
-            <h2 className="mt-2 text-lg">The task</h2>
-            <p className={LTI_HINT}>Text only; voice, camera and file uploads stay off.</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                className={LTI_BTN_DISABLED}
-                disabled
+            <p className={LTI_LABEL}>Start from an existing activity</p>
+            <div
+              className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
+              data-lti-start-options=""
+            >
+              <div
+                className="flex min-h-24 flex-col justify-between gap-2 border border-[var(--lti-border)] bg-[var(--lti-input-bg)] px-3 py-3 opacity-60"
                 data-lti-public-catalog=""
               >
-                Pick an existing task from a public catalog
+                <p className="text-sm leading-5">Pick an existing task from a public catalog</p>
+                <span className={`${LTI_BADGE} w-fit`}>Coming soon</span>
+              </div>
+              <button
+                type="button"
+                className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
+                  reuseOpen
+                    ? "border-[var(--lti-fg)] bg-[var(--lti-input-bg)]"
+                    : "border-[var(--lti-border)] bg-[var(--lti-input-bg)]"
+                }`}
+                aria-pressed={reuseOpen}
+                aria-expanded={reuseOpen}
+                data-lti-reuse-toggle=""
+                onClick={() => setReuseOpen((open) => !open)}
+              >
+                <span className="text-sm leading-5">Reuse one of your existing activities</span>
+                <span className="text-xs leading-5 text-[var(--lti-muted)]">
+                  Opens a compact list. Use Select on a row to add it to the course.
+                </span>
               </button>
-              <span className={LTI_BADGE}>Coming soon</span>
             </div>
+            {reuseOpen ? (
+              <div className="mt-4" data-lti-reuse-panel="">
+                <LtiActivityReuseList
+                  activities={protocols}
+                  loading={catalogLoading}
+                  selectedId={selectedActivityId}
+                  onSelect={setSelectedActivityId}
+                  busy={busy}
+                  editor={editor}
+                  embedded
+                  onSubmit={editor ? submitViaHandoff : undefined}
+                />
+              </div>
+            ) : null}
+            <p className={`${LTI_LABEL} mt-6`}>Create a new activity</p>
+            <h2 className="mt-2 text-lg">The task</h2>
+            <p className={LTI_HINT}>Text only; voice, camera and file uploads stay off.</p>
             <label className="mt-4 block">
               <span className={LTI_LABEL}>Activity title</span>
               <input
@@ -243,6 +284,7 @@ export function LtiDeepLinkPicker({
                   const field = createFormRef.current?.elements.namedItem("problem");
                   return field && "value" in field ? String(field.value) : "";
                 }}
+                initialJson={initialCommandsJson}
               />
             </div>
             <div className="mt-6 pb-24">
@@ -259,42 +301,6 @@ export function LtiDeepLinkPicker({
           </form>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <section className={LTI_CARD} data-lti-deep-link-protocols="">
-              <p className={LTI_LABEL}>Reuse one of your activities</p>
-              <ul className="mt-4 space-y-2">
-                {protocols.length === 0 ? (
-                  <li className="text-sm text-[var(--lti-subtle)]">
-                    No activities in this organization yet.
-                  </li>
-                ) : (
-                  protocols.map((protocol) => (
-                    <li key={protocol.id}>
-                      <form
-                        method="post"
-                        action="/api/lti/deep-link"
-                        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-                        onSubmit={editor ? submitViaHandoff : undefined}
-                      >
-                        <input type="hidden" name="type" value="protocol" />
-                        <input type="hidden" name="id" value={protocol.id} />
-                        <input type="hidden" name="name" value={protocol.name} />
-                        <input type="hidden" name="publicToken" value={protocol.publicToken} />
-                        <div className="min-w-0">
-                          <p className="text-sm">{protocol.name}</p>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
-                            {protocol.challenge || "Activity"}
-                          </p>
-                        </div>
-                        <button type="submit" className={LTI_BTN} disabled={busy}>
-                          Add
-                        </button>
-                      </form>
-                    </li>
-                  ))
-                )}
-              </ul>
-            </section>
-
             <LtiClassMapPanel
               contents={{ ...classMapContents, realStudents: false }}
             />

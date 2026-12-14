@@ -121,6 +121,7 @@ export function TapScorePhases(props: {
   openingCanvasScene?: IleWorkCanvasScene | null;
   canvasProblem?: string | null;
   commandsConfig?: ProblemCommandsConfig | null;
+  restrictBuiltinCatalog?: boolean;
   audioEnforced?: boolean;
   enforcedChannels?: FlowEnforcedChannels;
   canvasCapture?: FlowCanvasCapture;
@@ -224,6 +225,7 @@ export function TapScorePhases(props: {
     openingCanvasScene = null,
     canvasProblem = null,
     commandsConfig = null,
+    restrictBuiltinCatalog = false,
     durationLocked,
     aestheticPackages,
     aestheticsLoading,
@@ -831,6 +833,7 @@ export function TapScorePhases(props: {
                 sidebarStyle={sessionSidebarStyle}
                 liveCanvasChrome
                 commandsConfig={commandsConfig}
+                restrictBuiltinCatalog={restrictBuiltinCatalog}
                 commandSessionId={tapSessionId || sessionId || null}
                 commandPrivateToken={privateToken || null}
                 commandActor={

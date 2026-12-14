@@ -623,6 +623,40 @@ async function main() {
             approaches: "methodical,trial_and_error",
             includeAiUse: "1",
             createReference: "1",
+            commands: JSON.stringify({
+              version: 1,
+              sidePanel: { tabs: [{ id: "submit", label: "Submit" }, { id: "commands", label: "Tools" }] },
+              commands: [
+                {
+                  name: "submit_choice",
+                  label: "Multiple choice",
+                  description: "Pick one option.",
+                  tab: "submit",
+                  handler: { kind: "record" },
+                  inputs: [
+                    {
+                      type: "choice",
+                      name: "choice",
+                      label: "Choice",
+                      required: true,
+                      options: [
+                        { value: "bayes", label: "Bayes" },
+                        { value: "frequentist", label: "Frequentist" },
+                      ],
+                      default: "bayes",
+                    },
+                  ],
+                },
+                {
+                  name: "simplify",
+                  label: "Simplify",
+                  description: "Place a shorter, plainer rewrite next to the original marks.",
+                  tab: "commands",
+                  handler: { kind: "builtin", id: "simplify" },
+                  inputs: [],
+                },
+              ],
+            }),
           }).toString(),
         });
         if (![200, 302, 303].includes(created.status)) {
@@ -643,6 +677,17 @@ async function main() {
         }
         if (!flow?.id || !flow.public_token) {
           throw new Error("Created LTI activity was not stored");
+        }
+        const storedCommands = await pool.query(
+          `SELECT commands FROM public.verify_flows WHERE id = $1`,
+          [flow.id],
+        );
+        const commandsJson = JSON.stringify(storedCommands.rows[0]?.commands || {});
+        if (!commandsJson.includes("submit_choice") || !commandsJson.includes("Bayes")) {
+          throw new Error(`Expected stored choice options, got ${commandsJson.slice(0, 400)}`);
+        }
+        if (!commandsJson.includes('"id":"simplify"')) {
+          throw new Error(`Expected stored simplify tool, got ${commandsJson.slice(0, 400)}`);
         }
 
         let parents = [];

@@ -175,25 +175,48 @@ export function LtiDeepLinkIntro() {
           </section>
         ) : (
           <section className={`${LTI_CARD} w-full`} data-lti-deep-link-intro="">
-            <p className="text-sm leading-6 text-[var(--lti-muted)]">
-              Open a new page to create this activity. You will write what students solve, choose
-              the tools they can use, and you can add a simulated class or record your own
-              solution.
-            </p>
-            <p className="mt-3 text-sm leading-6 text-[var(--lti-muted)]">
-              The editor can suggest tools for this problem. You can also reuse one of your
-              activities.
-            </p>
-            {error ? <p className="mt-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
+            {error ? <p className="mb-4 text-sm text-[var(--lti-danger)]">{error}</p> : null}
             <button
               type="button"
-              className={`${LTI_BTN} mt-5 w-full whitespace-normal sm:w-auto`}
+              className={`${LTI_BTN} w-full whitespace-normal sm:min-h-12 sm:w-auto sm:px-6`}
               onClick={() => void openEditor()}
               disabled={busy}
               data-lti-deep-link-open-editor=""
             >
               {busy ? "Opening…" : "Open the editor in a new page"}
             </button>
+            <div
+              className="mt-6 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]"
+              data-lti-deep-link-about=""
+            >
+              <p>
+                Uncertain Systems is for class activities on a canvas. Each activity is a
+                verification flow: students work through a problem on the board, and you see how
+                each attempt develops and how the class is doing as a whole.
+              </p>
+              <p className="mt-2">
+                More at{" "}
+                <a
+                  className="underline underline-offset-2"
+                  href="https://www.uncertain.systems"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lti-uncertain-systems-site=""
+                >
+                  uncertain.systems
+                </a>
+                .
+              </p>
+            </div>
+            <p className="mt-5 text-sm leading-6 text-[var(--lti-muted)]">
+              Open a new page to create this activity. You will write what students solve, choose
+              the tools they can use, and you can add a simulated class or record your own
+              solution.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-[var(--lti-muted)]">
+              The editor can suggest tools for this problem. At the top you can pick a public
+              catalog task (coming soon) or reuse one of your existing activities.
+            </p>
           </section>
         )}
       </div>

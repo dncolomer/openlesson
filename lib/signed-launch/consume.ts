@@ -4,7 +4,8 @@ import { createDeepLinkHandoff } from "@/lib/lti/handoff-store";
 import { signDeepLinkHandoffToken } from "@/lib/lti/handoff";
 import { ltiInstructorResultsPath, ltiLearnerPreviewPath } from "@/lib/lti/session";
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
-import { consumeSignedLaunchToken } from "@/lib/signed-launch/token";
+import { readSignedLaunchRecord } from "@/lib/signed-launch/durable-store";
+import { consumeSignedLaunchToken, isSignedUserRole } from "@/lib/signed-launch/token";
 import { signedLaunchSessionFromClaims } from "@/lib/signed-launch/session";
 import type { LtiLaunchSession } from "@/lib/lti/session";
 
@@ -30,10 +31,14 @@ export async function consumeSignedLaunch(input: {
     return { ok: false, status: 410, message: "Launch link is invalid, expired, or already used" };
   }
   const flowToken = await publicTokenForActivity(claims.organizationId, claims.activityId);
-  if ((claims.role === "candidate" || claims.role === "reviewer") && !flowToken) {
+  if ((isSignedUserRole(claims.role) || claims.role === "reviewer") && !flowToken) {
     return { ok: false, status: 404, message: "Activity not found in this organization" };
   }
-  const session = signedLaunchSessionFromClaims(claims, { flowToken });
+  const stored = await readSignedLaunchRecord(claims.jti);
+  const session = signedLaunchSessionFromClaims(claims, {
+    flowToken,
+    webhookSecret: stored?.webhookSecret,
+  });
 
   if (claims.role === "author") {
     if (!session.deepLinking?.deep_link_return_url) {

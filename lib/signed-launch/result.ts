@@ -7,7 +7,9 @@ import {
 } from "@/lib/lti/unsys-score";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import type { StoredFlowEmbedding } from "@/lib/flow-embedding-store";
+import { isSignedUserRole } from "@/lib/signed-launch/token";
 import { postSignedLaunchWebhook } from "@/lib/signed-launch/webhook";
+import { recordSessionDelivery } from "@/lib/sessions/delivery-status";
 import { appendReturnQuery } from "@/lib/signed-launch/urls";
 
 export function signedLaunchResultPayload(input: {
@@ -40,7 +42,7 @@ export async function maybeDeliverSignedLaunchResult(input: {
     const { readLtiLaunchSession } = await import("@/lib/lti/request-session");
     const session = await readLtiLaunchSession();
     const extras = session?.signedLaunch;
-    if (!session || !extras || extras.role !== "candidate") return;
+    if (!session || !extras || !isSignedUserRole(extras.role)) return;
     const identity = String(input.stored.identity || "").trim();
     if (!identity || identity !== session.identity) return;
     const owner = String(input.stored.owner_user_id || "").trim();
@@ -61,11 +63,19 @@ export async function maybeDeliverSignedLaunchResult(input: {
       distances,
       session,
     });
-    await postSignedLaunchWebhook({
+    const delivery = await postSignedLaunchWebhook({
       url: extras.webhookUrl,
       secret: extras.webhookSecret,
       event: "activity.completed",
       payload,
+      idempotencyKey: input.stored.id,
+      organizationId: session.organizationId,
+    });
+    await recordSessionDelivery({
+      identity: identity,
+      flowId: input.stored.flow_id,
+      channel: "webhook",
+      status: delivery === "delivered" ? "posted" : delivery === "skipped" ? "skipped" : "failed",
     });
   } catch (error) {
     console.error(

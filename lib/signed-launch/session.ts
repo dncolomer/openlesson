@@ -11,7 +11,7 @@ import {
   type SignedLaunchClaims,
   type SignedLaunchSessionExtras,
 } from "@/lib/signed-launch/types";
-import { webhookSecretForJti } from "@/lib/signed-launch/token";
+import { isSignedUserRole } from "@/lib/signed-launch/token";
 import { signedIssuer } from "@/lib/signed-launch/urls";
 
 export function signedLaunchSessionFromClaims(
@@ -19,7 +19,7 @@ export function signedLaunchSessionFromClaims(
   extras?: { flowToken?: string | null; webhookSecret?: string },
 ): LtiLaunchSession {
   const issuer = signedIssuer(claims.organizationId);
-  const instructor = claims.role !== "candidate";
+  const instructor = !isSignedUserRole(claims.role);
   const flowToken = String(extras?.flowToken || "").trim() || undefined;
   const messageType =
     claims.role === "author"
@@ -33,7 +33,7 @@ export function signedLaunchSessionFromClaims(
     externalContextId: claims.externalContextId,
     returnUrl: claims.returnUrl,
     webhookUrl: claims.webhookUrl,
-    webhookSecret: extras?.webhookSecret || webhookSecretForJti(claims.jti),
+    webhookSecret: extras?.webhookSecret || "",
     activityId: claims.activityId,
   };
   return {
@@ -56,6 +56,7 @@ export function signedLaunchSessionFromClaims(
       ? { deep_link_return_url: claims.returnUrl }
       : null,
     messageType,
+    source: "signed",
     signedLaunch,
   };
 }

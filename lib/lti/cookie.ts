@@ -3,26 +3,29 @@ import { LTI_LAUNCH_COOKIE, type LtiLaunchSession } from "@/lib/lti/session";
 
 const COOKIE_MAX_AGE = 60 * 60 * 12;
 
-let warnedLtiFallback = false;
+let warnedOrgKeyFallback = false;
 
+/**
+ * Launch cookies and signed-launch tokens. Never uses the database admin key.
+ * Prefer LTI_COOKIE_SECRET. ORG_SECRETS_ENCRYPTION_KEY is a production fallback
+ * so a missing dedicated secret does not take launches offline.
+ */
 export function ltiMacSecret(): Uint8Array {
-  const dedicated =
-    process.env.LTI_COOKIE_SECRET || process.env.ORG_SECRETS_ENCRYPTION_KEY;
-  if (dedicated) {
-    return new TextEncoder().encode(dedicated);
-  }
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    if (process.env.NODE_ENV === "production" && !warnedLtiFallback) {
-      warnedLtiFallback = true;
+  const dedicated = String(process.env.LTI_COOKIE_SECRET || "").trim();
+  if (dedicated) return new TextEncoder().encode(dedicated);
+  const orgKey = String(process.env.ORG_SECRETS_ENCRYPTION_KEY || "").trim();
+  if (orgKey) {
+    if (!warnedOrgKeyFallback) {
+      warnedOrgKeyFallback = true;
       console.warn(
-        "[lti-cookie] LTI_COOKIE_SECRET is not set; falling back to SUPABASE_SERVICE_ROLE_KEY. Set a dedicated LTI_COOKIE_SECRET in production.",
+        "[lti-cookie] LTI_COOKIE_SECRET is not set; using ORG_SECRETS_ENCRYPTION_KEY. Set a dedicated LTI_COOKIE_SECRET.",
       );
     }
-    return new TextEncoder().encode(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    return new TextEncoder().encode(orgKey);
   }
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "LTI_COOKIE_SECRET must be set in production (refusing to use dev fallback secret).",
+      "LTI_COOKIE_SECRET must be set in production (refusing to use the service role key).",
     );
   }
   return new TextEncoder().encode("lti-dev-cookie-secret");

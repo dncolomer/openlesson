@@ -1,4 +1,5 @@
 import { postLtiUnsysGrades } from "@/lib/lti/ags-post";
+import { recordSessionDelivery } from "@/lib/sessions/delivery-status";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
 import { ltiUnsysScores, unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
@@ -10,7 +11,15 @@ export async function maybePostLtiUnsysGrades(input: {
 }): Promise<void> {
   try {
     const session = await readLtiLaunchSession();
-    if (!session?.ags) return;
+    if (!session?.ags) {
+      await recordSessionDelivery({
+        identity: String(input.stored.identity || ""),
+        flowId: input.stored.flow_id,
+        channel: "grade",
+        status: "skipped",
+      });
+      return;
+    }
     const identity = String(input.stored.identity || "").trim();
     if (!identity || identity !== session.identity) return;
     const owner = String(input.stored.owner_user_id || "").trim();
@@ -35,7 +44,19 @@ export async function maybePostLtiUnsysGrades(input: {
       flowName: input.flowName || "Uncertain Systems",
       scores,
     });
+    await recordSessionDelivery({
+      identity,
+      flowId: input.stored.flow_id,
+      channel: "grade",
+      status: "posted",
+    });
   } catch (error) {
     console.error("[lti-ags] grade passback failed", error instanceof Error ? error.message : error);
+    await recordSessionDelivery({
+      identity: String(input.stored.identity || ""),
+      flowId: input.stored.flow_id,
+      channel: "grade",
+      status: "failed",
+    });
   }
 }

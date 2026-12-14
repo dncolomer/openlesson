@@ -35,7 +35,7 @@ export async function createSignedLaunch(
 ): Promise<CreateSignedLaunchResult> {
   const role = parseSignedLaunchRole(field(input.body, "role"));
   if (!role) {
-    return { ok: false, status: 400, message: "role must be author, candidate, reviewer, or user" };
+    return { ok: false, status: 400, message: "role must be author, user, or reviewer" };
   }
   const externalUserId = String(
     field(input.body, "external_user_id", "externalUserId") || "",
@@ -55,7 +55,7 @@ export async function createSignedLaunch(
   const activityId = String(
     field(input.body, "activity_id", "activityId", "protocol_id", "protocolId") || "",
   ).trim();
-  if ((role === "candidate" || role === "reviewer") && !activityId) {
+  if ((role === "user" || role === "reviewer") && !activityId) {
     return { ok: false, status: 400, message: "activity_id is required for this role" };
   }
   const returnUrlRaw = field(input.body, "return_url", "returnUrl");
@@ -63,7 +63,7 @@ export async function createSignedLaunch(
   if (returnUrlRaw && !returnUrl) {
     return { ok: false, status: 400, message: "return_url must be a public http(s) URL" };
   }
-  if ((role === "author" || role === "candidate") && !returnUrl) {
+  if ((role === "author" || role === "user") && !returnUrl) {
     return { ok: false, status: 400, message: "return_url is required for this role" };
   }
   const webhookRaw = field(input.body, "webhook_url", "webhookUrl");

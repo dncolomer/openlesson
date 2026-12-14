@@ -254,6 +254,15 @@ describe("lti deep link intro", () => {
     expect(html).toContain("Create an activity");
     expect(html).toContain("Open the editor in a new page");
     expect(html).toContain("data-lti-deep-link-intro");
+    expect(html).toContain("data-lti-deep-link-about");
+    expect(html).toContain("Uncertain Systems is for class activities on a canvas");
+    expect(html).toContain("how the class is doing as a whole");
+    expect(html).toContain('href="https://www.uncertain.systems"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain("data-lti-uncertain-systems-site");
+    expect(html.indexOf("Open the editor in a new page")).toBeLessThan(
+      html.indexOf("Uncertain Systems is for class activities on a canvas"),
+    );
     expect(html).toContain("suggest tools for this problem");
     expect(html).toContain("reuse one of your existing activities");
     expect(html).toContain("max-w-full");

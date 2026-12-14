@@ -48,6 +48,8 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/activity-results-load.ts")).toContain("pickLtiActivityClassMap");
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("data-lti-deep-link-create-problem");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("https://www.uncertain.systems");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-deep-link-about");
     expect(read("app/api/lti/deep-link/handoff/route.ts")).toContain("signDeepLinkHandoffToken");
     expect(read("app/api/lti/catalog/route.ts")).toContain("readLtiInstructorSession");
     expect(read("lib/lti/request-session.ts")).toContain("handoffTokenFromRequest");

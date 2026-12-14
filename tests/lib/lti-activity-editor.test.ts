@@ -202,6 +202,8 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("Pick an existing task from a public catalog");
     expect(html).toContain("Coming soon");
     expect(html).toContain("Reuse one of your existing activities");
+    expect(html).toContain("https://www.uncertain.systems");
+    expect(html).toContain("Uncertain Systems is for class activities on a canvas");
     expect(html).toContain("data-lti-start-options");
     expect(html).toContain("data-lti-reuse-toggle");
     expect(html).not.toContain("data-lti-deep-link-protocols");

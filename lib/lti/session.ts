@@ -1,4 +1,10 @@
-import type { LtiAgsEndpoint, LtiDeepLinkingSettings, LtiNrpsEndpoint } from "@/lib/lti/claims";
+import {
+  LTI_MESSAGE_SUBMISSION_REVIEW,
+  type LtiAgsEndpoint,
+  type LtiDeepLinkingSettings,
+  type LtiMessageType,
+  type LtiNrpsEndpoint,
+} from "@/lib/lti/claims";
 import type { LtiColorScheme } from "@/lib/lti/theme";
 import type { LtiResourceTarget } from "@/lib/lti/resource-link";
 import type { ProductFlowKind } from "@/lib/product-flow";
@@ -28,6 +34,7 @@ export type LtiLaunchSession = {
   nrps?: LtiNrpsEndpoint | null;
   deepLinking?: LtiDeepLinkingSettings | null;
   theme?: LtiColorScheme;
+  messageType?: LtiMessageType;
 };
 
 export function launchSessionFromTarget(
@@ -60,11 +67,16 @@ export function ltiInstructorResultsPath(token: string): string {
   return `/lti/results/${encodeURIComponent(value)}`;
 }
 
-/** Resource-link landings: course staff see results; learners keep the protocol session. */
+/** Course staff (or Moodle Grade / submission review) open the class overview, never the learner canvas. */
+export function ltiLaunchOpensClassOverview(session: LtiLaunchSession): boolean {
+  return session.instructor === true || session.messageType === LTI_MESSAGE_SUBMISSION_REVIEW;
+}
+
+/** Resource-link and submission-review landings: staff see class results; learners keep the protocol. */
 export function ltiResourceLinkRedirectPath(session: LtiLaunchSession): string | null {
   const token = String(session.flowToken || "").trim();
   if (!token) return null;
-  if (session.instructor) return ltiInstructorResultsPath(token);
+  if (ltiLaunchOpensClassOverview(session)) return ltiInstructorResultsPath(token);
   return `${protocolPublicPathForSession(session)}?lti=1`;
 }
 

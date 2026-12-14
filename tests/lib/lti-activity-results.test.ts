@@ -27,6 +27,7 @@ import {
   protocolPublicPathForSession,
   type LtiLaunchSession,
 } from "@/lib/lti/session";
+import { LTI_MESSAGE_SUBMISSION_REVIEW } from "@/lib/lti/claims";
 
 const ISSUER = "https://school.brightspace.com";
 const ORG = "org-1";
@@ -70,6 +71,17 @@ describe("LTI activity results routing", () => {
     expect(ltiResourceLinkRedirectPath(session({ instructor: true, sub: "admin-1" }))).toContain(
       "/lti/results/",
     );
+  });
+
+  it("sends Moodle Grade / submission review to the class overview, not the learner canvas", () => {
+    expect(
+      ltiResourceLinkRedirectPath(
+        session({ instructor: false, messageType: LTI_MESSAGE_SUBMISSION_REVIEW }),
+      ),
+    ).toBe("/lti/results/flow-tok");
+    expect(
+      ltiResourceLinkRedirectPath(session({ instructor: true, messageType: LTI_MESSAGE_SUBMISSION_REVIEW })),
+    ).toBe("/lti/results/flow-tok");
   });
 });
 

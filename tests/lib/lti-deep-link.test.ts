@@ -55,6 +55,7 @@ describe("lti deep linking", () => {
       label: "Ohm",
       resourceId: "tok",
       tag: LTI_AGS_TAG_LATEST,
+      submissionReview: { label: "Class overview" },
     });
     expect(
       deepLinkContentItem("https://uncertain.systems", {

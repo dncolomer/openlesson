@@ -7,6 +7,7 @@ import {
   LTI_DEPLOYMENT_ID_CLAIM,
   LTI_LAUNCH_PRESENTATION_CLAIM,
   LTI_MESSAGE_RESOURCE_LINK,
+  LTI_MESSAGE_SUBMISSION_REVIEW,
   LTI_MESSAGE_TYPE_CLAIM,
   LTI_RESOURCE_LINK_CLAIM,
   LTI_ROLE_ADMINISTRATOR,
@@ -95,6 +96,27 @@ describe("verifyLtiIdToken", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.launch.theme).toBe("light");
+  });
+
+  it("accepts a submission review launch", async () => {
+    const { jwt, jwks } = await platformJwt({
+      claims: {
+        [LTI_MESSAGE_TYPE_CLAIM]: LTI_MESSAGE_SUBMISSION_REVIEW,
+        [LTI_ROLES_CLAIM]: ["http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor"],
+      },
+    });
+    const result = await verifyLtiIdToken({
+      idToken: jwt,
+      jwks,
+      issuer: "https://school.brightspace.com",
+      clientId: "cid",
+      nonce: "nonce-1",
+      deploymentIds: ["dep-1"],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.launch.messageType).toBe(LTI_MESSAGE_SUBMISSION_REVIEW);
+    expect(result.launch.instructor).toBe(true);
   });
 
   it("treats administrator roles as course staff", async () => {

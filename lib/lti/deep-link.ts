@@ -1,6 +1,7 @@
 import { SignJWT } from "jose";
 import type { LtiSigningKey } from "@/lib/lti/keys";
 import { LTI_VERSION, type LtiDeepLinkingSettings } from "@/lib/lti/claims";
+import { LTI_AGS_SUBMISSION_REVIEW } from "@/lib/lti/ags";
 import { LTI_ACTIVITY_SCORE_MAXIMUM, LTI_AGS_TAG_LATEST } from "@/lib/lti/unsys-score";
 import { LTI_LAUNCH_PATH } from "@/lib/lti/tool-urls";
 
@@ -58,6 +59,7 @@ export function protocolDeepLinkLineItem(title: string, resourceId: string): Rec
     label: title,
     resourceId,
     tag: LTI_AGS_TAG_LATEST,
+    submissionReview: { ...LTI_AGS_SUBMISSION_REVIEW },
   };
 }
 

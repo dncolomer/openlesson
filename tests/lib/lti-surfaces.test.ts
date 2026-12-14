@@ -71,7 +71,9 @@ describe("lti surfaces", () => {
     expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain("regionInLaunchOrganization");
     expect(read("lib/lti/activity-results-load.ts")).toContain("protocolInLaunchOrganization");
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
-    expect(read("app/lti/launch/route.ts")).toContain("ltiInstructorResultsPath");
+    expect(read("app/lti/launch/route.ts")).toContain("ltiResourceLinkRedirectPath");
+    expect(read("app/lti/launch/route.ts")).toContain("protocolPublicPathForSession");
+    expect(read("app/lti/launch/route.ts")).toContain("LTI_MESSAGE_SUBMISSION_REVIEW");
     expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);
     expect(read("lib/lti/activity-results-load.ts")).toContain("presentLtiTeacherRegionDetails");
     expect(read("components/lti/lti-activity-results.tsx")).toContain("data-lti-teacher-results");

@@ -24,6 +24,7 @@ export const LTI_VERSION = "1.3.0";
 
 export const LTI_MESSAGE_RESOURCE_LINK = "LtiResourceLinkRequest";
 export const LTI_MESSAGE_DEEP_LINKING = "LtiDeepLinkingRequest";
+export const LTI_MESSAGE_SUBMISSION_REVIEW = "LtiSubmissionReviewRequest";
 
 export const LTI_ROLE_INSTRUCTOR =
   "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor";
@@ -48,7 +49,8 @@ export const LTI_NRPS_SCOPE =
 
 export type LtiMessageType =
   | typeof LTI_MESSAGE_RESOURCE_LINK
-  | typeof LTI_MESSAGE_DEEP_LINKING;
+  | typeof LTI_MESSAGE_DEEP_LINKING
+  | typeof LTI_MESSAGE_SUBMISSION_REVIEW;
 
 export type LtiAgsEndpoint = {
   scope: string[];
@@ -81,7 +83,13 @@ export function stringArrayClaim(value: unknown): string[] {
 
 export function parseMessageType(value: unknown): LtiMessageType | null {
   const raw = textClaim(value);
-  if (raw === LTI_MESSAGE_RESOURCE_LINK || raw === LTI_MESSAGE_DEEP_LINKING) return raw;
+  if (
+    raw === LTI_MESSAGE_RESOURCE_LINK ||
+    raw === LTI_MESSAGE_DEEP_LINKING ||
+    raw === LTI_MESSAGE_SUBMISSION_REVIEW
+  ) {
+    return raw;
+  }
   return null;
 }
 

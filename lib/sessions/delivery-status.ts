@@ -85,6 +85,8 @@ export function deliveryNoteFromMetadata(metadata: unknown): string | null {
   const delivery = (metadata as { delivery?: { grade?: unknown; webhook?: unknown } }).delivery;
   if (!delivery) return null;
   if (delivery.grade === "failed") return "Grade not posted";
+  if (delivery.webhook === "pending") return "Result waiting to be delivered";
+  if (delivery.webhook === "posted") return "Result delivered";
   if (delivery.webhook === "failed") return "Result not delivered";
   return null;
 }

@@ -17,7 +17,7 @@ export async function GET(
     const consumed = await consumeSignedLaunch({
       token: decodeURIComponent(token || ""),
     });
-    if (!consumed.ok) return jsonError(consumed.status, consumed.message);
+    if (!consumed.ok) return jsonError(consumed.status, consumed.message, consumed.code);
     const cookie = launchCookieOptions();
     const value = await encodeLaunchCookie(consumed.session);
     const response = NextResponse.redirect(new URL(consumed.redirectPath, req.url), 302);

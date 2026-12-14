@@ -11,6 +11,8 @@ export const KNOWN_ERROR_CODES = [
   "rate_limit_exceeded",
   "internal_error",
   "validation_error",
+  "launch_consumed",
+  "launch_expired",
   "session_expired",
   "session_ended",
   "session_not_found",
@@ -68,6 +70,7 @@ export function statusToErrorCode(status: number): ErrorCode {
   if (status === 401) return "unauthorized";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
+  if (status === 410) return "launch_consumed";
   if (status === 429) return "rate_limit_exceeded";
   if (status >= 500) return "internal_error";
   return "validation_error";

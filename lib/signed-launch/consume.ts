@@ -5,13 +5,13 @@ import { signDeepLinkHandoffToken } from "@/lib/lti/handoff";
 import { ltiInstructorResultsPath, ltiLearnerPreviewPath } from "@/lib/lti/session";
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
 import { readSignedLaunchRecord } from "@/lib/signed-launch/durable-store";
-import { consumeSignedLaunchToken, isSignedUserRole } from "@/lib/signed-launch/token";
+import { classifySignedLaunchConsume, isSignedUserRole } from "@/lib/signed-launch/token";
 import { signedLaunchSessionFromClaims } from "@/lib/signed-launch/session";
 import type { LtiLaunchSession } from "@/lib/lti/session";
 
 export type ConsumeSignedLaunchResult =
   | { ok: true; session: LtiLaunchSession; redirectPath: string }
-  | { ok: false; status: number; message: string };
+  | { ok: false; status: number; code?: string; message: string };
 
 async function publicTokenForActivity(
   organizationId: string,
@@ -25,11 +25,19 @@ async function publicTokenForActivity(
 
 export async function consumeSignedLaunch(input: {
   token: string;
+  now?: number;
 }): Promise<ConsumeSignedLaunchResult> {
-  const claims = await consumeSignedLaunchToken(input.token);
-  if (!claims) {
-    return { ok: false, status: 410, message: "Launch link is invalid, expired, or already used" };
+  const classified = await classifySignedLaunchConsume(input.token, input.now ?? Date.now());
+  if (!classified.ok) {
+    const expired = classified.reason === "expired";
+    return {
+      ok: false,
+      status: 410,
+      code: expired ? "launch_expired" : "launch_consumed",
+      message: expired ? "Launch link has expired" : "Launch link was already used",
+    };
   }
+  const claims = classified.claims;
   const flowToken = await publicTokenForActivity(claims.organizationId, claims.activityId);
   if ((isSignedUserRole(claims.role) || claims.role === "reviewer") && !flowToken) {
     return { ok: false, status: 404, message: "Activity not found in this organization" };

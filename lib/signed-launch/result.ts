@@ -8,7 +8,7 @@ import {
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import type { StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import { isSignedUserRole } from "@/lib/signed-launch/token";
-import { postSignedLaunchWebhook } from "@/lib/signed-launch/webhook";
+import { postSignedLaunchWebhook, sessionStateForWebhook } from "@/lib/signed-launch/webhook";
 import { recordSessionDelivery } from "@/lib/sessions/delivery-status";
 import { appendReturnQuery } from "@/lib/signed-launch/urls";
 
@@ -75,7 +75,7 @@ export async function maybeDeliverSignedLaunchResult(input: {
       identity: identity,
       flowId: input.stored.flow_id,
       channel: "webhook",
-      status: delivery === "delivered" ? "posted" : delivery === "skipped" ? "skipped" : "failed",
+      status: sessionStateForWebhook(delivery),
     });
   } catch (error) {
     console.error(

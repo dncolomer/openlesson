@@ -1,4 +1,5 @@
-import { normalizeWebhookUrl } from "@/lib/pow-api/tap-link-config";
+import { normalizeWebhookUrl, webhookDestinationAllowed } from "@/lib/pow-api/tap-link-config";
+import { recordSessionDelivery, type DeliveryState } from "@/lib/sessions/delivery-status";
 import {
   insertWebhookEvent,
   listDueWebhookEvents,
@@ -18,7 +19,40 @@ export type SignedLaunchWebhookEvent = "activity.saved" | "activity.completed";
 
 export type WebhookDeliveryStatus = "delivered" | "pending" | "failed" | "skipped";
 
+export function sessionStateForWebhook(status: WebhookDeliveryStatus): DeliveryState {
+  if (status === "delivered") return "posted";
+  if (status === "pending") return "pending";
+  if (status === "skipped") return "skipped";
+  return "failed";
+}
+
+async function noteWebhookDelivery(row: WebhookEventRow): Promise<void> {
+  if (row.event !== "activity.completed") return;
+  let payload: { identity?: unknown; activity_id?: unknown } = {};
+  try {
+    payload = JSON.parse(row.body) as { identity?: unknown; activity_id?: unknown };
+  } catch {
+    return;
+  }
+  await recordSessionDelivery({
+    identity: String(payload.identity || ""),
+    flowId: String(payload.activity_id || ""),
+    channel: "webhook",
+    status: sessionStateForWebhook(row.status === "delivered" ? "delivered" : row.status),
+  });
+}
+
 async function deliver(row: WebhookEventRow): Promise<WebhookEventRow> {
+  const allowed = await webhookDestinationAllowed(row.url);
+  if (!allowed) {
+    return {
+      ...row,
+      status: "failed",
+      attempts: row.attempts + 1,
+      lastError: "webhook host is not public",
+      nextAttemptAtMs: Date.now(),
+    };
+  }
   const signature = signedLaunchSignatureHeader(row.secret, row.body);
   let statusCode: number | null = null;
   let error: string | null = null;
@@ -107,6 +141,7 @@ export async function postSignedLaunchWebhook(input: {
   }
   const next = await deliver(row);
   await updateWebhookEvent(next);
+  await noteWebhookDelivery(next);
   if (next.status === "delivered") return "delivered";
   if (next.status === "failed") return "failed";
   return "pending";
@@ -116,9 +151,9 @@ export async function drainOutboundWebhooks(now = Date.now(), limit = 20): Promi
   const due = await listDueWebhookEvents(now, limit);
   let sent = 0;
   for (const row of due) {
-    if (row.attempts === 0) continue;
     const next = await deliver(row);
     await updateWebhookEvent(next);
+    await noteWebhookDelivery(next);
     sent += 1;
   }
   return sent;

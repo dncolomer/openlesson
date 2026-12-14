@@ -20,7 +20,7 @@ import {
   protocolDeepLinkLineItem,
   signDeepLinkingResponse,
 } from "@/lib/lti/deep-link";
-import { LTI_ACTIVITY_SCORE_MAXIMUM, LTI_AGS_TAG_LATEST } from "@/lib/lti/unsys-score";
+import { LTI_ACTIVITY_SCORE_MAXIMUM, LTI_AGS_TAG_PATH } from "@/lib/lti/unsys-score";
 import { generateLtiToolKey, importLtiPrivateKey } from "@/lib/lti/keys";
 import {
   parseNrpsMembers,
@@ -55,7 +55,7 @@ describe("lti deep linking", () => {
       scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
       label: "Ohm",
       resourceId: "tok",
-      tag: LTI_AGS_TAG_LATEST,
+      tag: LTI_AGS_TAG_PATH,
       submissionReview: { label: "Class overview" },
     });
     expect(
@@ -126,7 +126,7 @@ describe("lti deep linking", () => {
       custom: { flow_token: "bayes-tok" },
       lineItem: {
         scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
-        tag: LTI_AGS_TAG_LATEST,
+        tag: LTI_AGS_TAG_PATH,
       },
     });
   });

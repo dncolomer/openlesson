@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, selected.item);
     if (extras?.role === "author") {
       const activityId = selected.item.type === "protocol" ? selected.item.id : extras.activityId;
-      void postSignedLaunchWebhook({
+      await postSignedLaunchWebhook({
         url: extras.webhookUrl,
         secret: extras.webhookSecret,
         event: "activity.saved",

@@ -16,6 +16,7 @@ import { teacherTabLabel } from "@/lib/audience/terminology";
 import {
   ltiCohortLowDataCopy,
   LTI_TEACHER_TABS,
+  initialTeacherTab,
   parseLtiTeacherTab,
   type LtiTeacherTabId,
 } from "@/lib/lti/activity-cohort";
@@ -27,14 +28,14 @@ const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-su
 const CARD = "console-copy rounded-none p-5 sm:p-6";
 
 function formatWhen(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "Not yet";
   const ms = Date.parse(value);
-  if (!Number.isFinite(ms)) return "—";
+  if (!Number.isFinite(ms)) return "Not yet";
   return new Date(ms).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
 }
 
 function formatDistance(value: number | null): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+  if (value == null || !Number.isFinite(value)) return "Not yet";
   return formatStudioHighDimDistance(value);
 }
 
@@ -105,7 +106,7 @@ function LtiLearnersPanel({
                 <tbody>
                   {model.learners.map((row) => (
                     <tr key={row.identity} className="border-b border-[var(--lti-border)]">
-                      <td className="py-2 pr-3">{letterByIdentity.get(row.identity) || "—"}</td>
+                      <td className="py-2 pr-3">{letterByIdentity.get(row.identity) || "Not yet"}</td>
                       <td className="py-2 pr-3">
                         <button
                           type="button"
@@ -124,7 +125,7 @@ function LtiLearnersPanel({
                       <td className="py-2 pr-3">{row.sessionCount}</td>
                       <td className="py-2 pr-3">{formatDistance(row.latestDistance)}</td>
                       <td className="py-2 pr-3">{formatDistance(row.averageDistance)}</td>
-                      <td className="py-2 pr-3">{row.nearestClusterName || "—"}</td>
+                      <td className="py-2 pr-3">{row.nearestClusterName || "Not yet"}</td>
                       <td className="py-2">{formatWhen(row.lastActivityAt)}</td>
                     </tr>
                   ))}
@@ -193,13 +194,13 @@ function LtiLearnersPanel({
                       key={mark.identity}
                       onMouseEnter={() =>
                         setTip(
-                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "—"}`,
+                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "Not yet"}`,
                         )
                       }
                       onMouseLeave={() => setTip(null)}
                       onFocus={() =>
                         setTip(
-                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "—"}`,
+                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "Not yet"}`,
                         )
                       }
                       onBlur={() => setTip(null)}
@@ -294,8 +295,13 @@ export function LtiActivityResultsView({
     if (tab.id === "ai_use" && !details?.aiUseClusters?.length) return false;
     return true;
   });
+  const focusedPerson = String(initialExternalUserId || "").trim();
   const [tab, setTab] = useState<LtiTeacherTabId>(() =>
-    parseLtiTeacherTab(initialTab, tabs.map((row) => row.id)),
+    initialTeacherTab({
+      initialTab,
+      externalUserId: focusedPerson,
+      allowed: tabs.map((row) => row.id),
+    }),
   );
   const [theme, setTheme] = useState<RegionDemoTheme>("dark");
   const [selectedIdentity, setSelectedIdentity] = useState(() => {
@@ -304,7 +310,7 @@ export function LtiActivityResultsView({
     const match = model.learners.find(
       (row) => row.identity === wanted || row.lmsUserId === wanted || row.identity.endsWith(`:${wanted}`),
     );
-    return match?.identity ?? model.learners[0]?.identity ?? "";
+    return match?.identity ?? wanted;
   });
   const [aiUseThreshold, setAiUseThreshold] = useState(0.35);
   const summary = useMemo(
@@ -334,6 +340,7 @@ export function LtiActivityResultsView({
     <main
       className="min-h-screen"
       data-lti-activity-results=""
+      data-lti-focused-person={focusedPerson || undefined}
       data-lti-teacher-results=""
       data-public-knowledge-region-shell=""
       data-region-theme={theme}
@@ -483,12 +490,12 @@ export function LtiActivityResultsView({
               ) : (
                 <p className="text-sm text-[var(--kr-ink-secondary)]">{lowCopy}</p>
               )}
-              {selectedLearner ? (
+              {selectedLearner || focusedPerson ? (
                 <LtiLearnerDrilldown
-                  displayName={selectedLearner.displayName}
-                  sessions={model.learnerSessions[selectedLearner.identity] ?? []}
-                  timeline={model.learnerTimelines[selectedLearner.identity] ?? []}
-                  deliveryNote={selectedLearner.deliveryNote}
+                  displayName={selectedLearner?.displayName || focusedPerson}
+                  sessions={model.learnerSessions[selectedLearner?.identity || selectedIdentity] ?? []}
+                  timeline={model.learnerTimelines[selectedLearner?.identity || selectedIdentity] ?? []}
+                  deliveryNote={selectedLearner?.deliveryNote ?? null}
                 />
               ) : null}
             </div>

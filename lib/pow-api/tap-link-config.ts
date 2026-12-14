@@ -96,6 +96,13 @@ export function normalizeTapParticipantType(value: unknown): TapParticipantType 
   return null;
 }
 
+export function normalizePartnerReturnUrl(value: unknown): string | null {
+  const normalized = normalizeRedirectUrl(value);
+  if (!normalized) return null;
+  if (process.env.NODE_ENV === "production" && new URL(normalized).protocol !== "https:") return null;
+  return normalized;
+}
+
 export function normalizeRedirectUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
@@ -152,6 +159,41 @@ export function isBlockedWebhookHost(hostname: string): boolean {
 /**
  * Normalize completion webhook URLs. Rejects non-http(s) and private/link-local targets (SSRF).
  */
+export async function webhookDestinationAllowed(
+  value: string,
+  resolve: (hostname: string) => Promise<string[]> = defaultWebhookResolve,
+): Promise<boolean> {
+  let hostname = "";
+  try {
+    hostname = new URL(value).hostname;
+  } catch {
+    return false;
+  }
+  if (isBlockedWebhookHost(hostname)) return false;
+  if (netIsIp(hostname)) return true;
+  try {
+    const addresses = await resolve(hostname);
+    if (addresses.length === 0) return false;
+    return addresses.every((address) => !isBlockedWebhookHost(address));
+  } catch {
+    return false;
+  }
+}
+
+function netIsIp(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  return /^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(":");
+}
+
+async function defaultWebhookResolve(hostname: string): Promise<string[]> {
+  if (process.env.NODE_ENV === "test" && process.env.WEBHOOK_RESOLVE_DNS !== "1") {
+    return ["93.184.216.34"];
+  }
+  const { lookup } = await import("node:dns/promises");
+  const records = await lookup(hostname, { all: true, verbatim: true });
+  return records.map((row) => row.address);
+}
+
 export function normalizeWebhookUrl(value: unknown): string | null {
   const normalized = normalizeRedirectUrl(value);
   if (!normalized) return null;

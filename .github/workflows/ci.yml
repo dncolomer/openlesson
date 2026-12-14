@@ -92,7 +92,9 @@ jobs:
           PGPASSWORD: e2e_pass
         run: |
           psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f scripts/local-dev/supabase-stubs.sql
-          psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f supabase/migrations/20261128120000_baseline.sql
+          for migration in supabase/migrations/*.sql; do
+            psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f "$migration"
+          done
 
       - name: Verify PG16 baseline vs upgrade schema parity
         env:

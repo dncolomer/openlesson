@@ -124,7 +124,7 @@ export function DemoOverview({
         >
           <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Primary approach group</p>
           <p className="mt-1.5 truncate text-xl font-semibold text-[var(--kr-ink)]">
-            {approaches.primaryApproach?.name || "—"}
+            {approaches.primaryApproach?.name || "Not yet"}
           </p>
           <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">
             {approaches.rows.length} modeled approaches

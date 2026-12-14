@@ -129,6 +129,34 @@ export function buildV3OpenApiSpec(origin = "https://uncertain.systems") {
       },
     },
   };
+  for (const [route, methods] of Object.entries(paths)) {
+    if (!route.startsWith("/api/v3/protocols")) continue;
+    const alias = route
+      .replace("/api/v3/protocols", "/api/v3/activities")
+      .replaceAll("{protocolId}", "{activityId}");
+    paths[alias] = {};
+    for (const [method, op] of Object.entries(methods)) {
+      paths[alias][method] = {
+        ...op,
+        operationId: `${op.operationId}_as_activity`,
+        summary: `${op.summary} Alias of ${method.toUpperCase()} ${route}.`,
+      };
+    }
+  }
+  const missing: OpenApiOperation = {
+    operationId: "unknown_v3_route",
+    summary: "Unknown /api/v3 path. Returns the JSON error envelope.",
+    tags: ["Meta"],
+    security: [],
+    responses: { "404": { $ref: "#/components/responses/ErrorResponse" } },
+  };
+  paths["/api/v3/{slug}"] = {
+    get: { ...missing, operationId: "unknown_v3_get" },
+    post: { ...missing, operationId: "unknown_v3_post" },
+    patch: { ...missing, operationId: "unknown_v3_patch" },
+    put: { ...missing, operationId: "unknown_v3_put" },
+    delete: { ...missing, operationId: "unknown_v3_delete" },
+  };
   paths["/api/v3/openapi.json"] = {
     get: {
       operationId: "get_openapi",

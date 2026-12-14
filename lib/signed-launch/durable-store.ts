@@ -151,7 +151,7 @@ export async function readSignedLaunchRecord(jti: string): Promise<SignedLaunchR
 export async function consumeSignedLaunchRecord(
   jti: string,
   now = Date.now(),
-): Promise<"ok" | "replay" | "missing"> {
+): Promise<"ok" | "replay" | "expired" | "missing"> {
   const id = String(jti || "").trim();
   if (!id) return "missing";
   const db = await table("signed_launch_tokens");
@@ -168,13 +168,15 @@ export async function consumeSignedLaunchRecord(
   if (updated.data?.jti) return "ok";
   const existing = await readSignedLaunchRecord(id);
   if (!existing) return "missing";
+  if (existing.consumedAtMs == null && existing.expiresAtMs <= now) return "expired";
   return "replay";
 }
 
-function consumeMemory(id: string, now: number): "ok" | "replay" | "missing" {
+function consumeMemory(id: string, now: number): "ok" | "replay" | "expired" | "missing" {
   const row = records.get(id);
   if (!row) return "missing";
-  if (row.consumedAtMs != null || row.expiresAtMs <= now) return "replay";
+  if (row.consumedAtMs != null) return "replay";
+  if (row.expiresAtMs <= now) return "expired";
   row.consumedAtMs = now;
   records.set(id, row);
   return "ok";

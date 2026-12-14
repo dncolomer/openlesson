@@ -17,6 +17,7 @@ vi.mock("next/headers", () => ({
 }));
 
 import { GET as GET_CATALOG } from "@/app/api/lti/catalog/route";
+import { readWebhookEvent, resetDurableIntegrationStore } from "@/lib/signed-launch/durable-store";
 import {
   DELETE as DELETE_HANDOFF,
   GET as GET_HANDOFF,
@@ -242,5 +243,53 @@ describe("LTI deep-link handoff routes", () => {
       const body = (await catalog.json()) as { error?: { message?: string } };
       expect(body.error?.message || "").not.toMatch(/Instructor launch required/i);
     }
+  });
+
+  it("sends the author back with the activity query and posts activity.saved", async () => {
+    const previousFetch = global.fetch;
+    global.fetch = vi.fn(async () => new Response("ok", { status: 200 })) as typeof fetch;
+    resetDurableIntegrationStore();
+    await setSession({
+      ...instructorSession(),
+      signedLaunch: {
+        role: "author",
+        returnUrl: "https://partner.example/done",
+        webhookUrl: "https://partner.example/hooks",
+        webhookSecret: "whsec_author",
+        externalContextId: "job_1",
+        externalUserId: "author_1",
+        activityId: null,
+      },
+    });
+    const created = await POST_HANDOFF(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
+    );
+    const payload = (await created.json()) as { handoffId: string; token: string };
+    cookieValue = "";
+    const completed = await POST_COMPLETE(
+      new NextRequest("http://localhost/api/lti/deep-link/handoff/complete", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${payload.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "protocol",
+          id: "flow-1",
+          name: "Ohm",
+          publicToken: "pub-1",
+        }),
+      }),
+    );
+    global.fetch = previousFetch;
+    expect(completed.status).toBe(200);
+    const body = (await completed.json()) as { return_url: string };
+    const back = new URL(body.return_url);
+    expect(back.origin).toBe("https://partner.example");
+    expect(back.searchParams.get("activity_id")).toBe("flow-1");
+    expect(back.searchParams.get("public_token")).toBe("pub-1");
+    const saved = await readWebhookEvent(`activity.saved:${payload.handoffId}:flow-1`);
+    expect(saved?.status).toBe("delivered");
+    expect(JSON.parse(saved?.body || "{}").event).toBe("activity.saved");
   });
 });

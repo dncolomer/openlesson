@@ -7,6 +7,7 @@ import { verifyLtiIdToken } from "@/lib/lti/launch";
 import { fetchPlatformJwks } from "@/lib/lti/platform-jwks";
 import {
   ltiResourceLinkRedirectPath,
+  protocolPublicPathForSession,
   launchSessionFromTarget,
   regionPathForSession,
   type LtiLaunchSession,
@@ -104,9 +105,10 @@ export async function POST(req: NextRequest) {
       return response;
     }
 
-    const protocolHref = ltiResourceLinkRedirectPath(session);
-    if (protocolHref) {
-      const response = NextResponse.redirect(new URL(protocolHref, req.url), 302);
+    const protocolPath = protocolPublicPathForSession(session);
+    if (protocolPath) {
+      const href = ltiResourceLinkRedirectPath(session) || `${protocolPath}?lti=1`;
+      const response = NextResponse.redirect(new URL(href, req.url), 302);
       response.cookies.set(cookie.name, token, cookie);
       return response;
     }

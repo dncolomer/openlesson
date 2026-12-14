@@ -4,7 +4,6 @@ import {
   LTI_AGS_TAG_AVERAGE,
   LTI_AGS_TAG_LATEST,
   LTI_UNSYS_SCORE_MAXIMUM,
-  ltiActivityResultsUrl,
   ltiActivityScoreGiven,
   ltiAgsComment,
   ltiAlignmentBar,
@@ -81,13 +80,8 @@ describe("lti alignment mapping", () => {
 });
 
 describe("lti AGS feedback formatter", () => {
-  const resultsUrl = "https://uncertain.systems/lti/results/flow-tok";
-
   it("explains on track with one attempt in plain language", () => {
-    const text = ltiAgsComment(
-      { latest: 0, average: 0, observationCount: 1, scoredCount: 1 },
-      { resultsUrl },
-    );
+    const text = ltiAgsComment({ latest: 0, average: 0, observationCount: 1, scoredCount: 1 });
     expect(text).toContain("On track. This work sits on the class's typical path.");
     expect(text).toContain(`On track ${ltiAlignmentBar(100)} far off`);
     expect(text).toContain("[##########]");
@@ -95,14 +89,15 @@ describe("lti AGS feedback formatter", () => {
     expect(text).toContain(
       "Based on 1 attempt. With only one attempt, latest and average are the same.",
     );
-    expect(text).toContain(resultsUrl);
-    expect(text).toContain("Moodle Grade on this activity opens that class overview.");
     expect(text).toContain("Uncertain Systems");
     expect(text).not.toMatch(/openlesson/i);
     expect(text).not.toMatch(/\bskill\b/i);
     expect(text).not.toMatch(/scoring|profiling|landed|anonymous|cheating|proctoring/i);
     expect(text).not.toContain("<");
     expect(text).not.toContain("unsys_distance=");
+    expect(text).not.toContain("/lti/results");
+    expect(text).not.toMatch(/class overview/i);
+    expect(text).not.toMatch(/Moodle Grade/i);
   });
 
   it("explains drifting across attempts", () => {
@@ -128,13 +123,6 @@ describe("lti AGS feedback formatter", () => {
     expect(text).toContain("Well off the class path. This work sits far from the class's typical path.");
     expect(text).toContain(ltiAlignmentBar(20));
     expect(text).toContain("[##--------]");
-  });
-
-  it("builds a results URL without extra env", () => {
-    expect(ltiActivityResultsUrl("https://uncertain.systems/", "flow tok")).toBe(
-      "https://uncertain.systems/lti/results/flow%20tok",
-    );
-    expect(ltiActivityResultsUrl("", "tok")).toBeUndefined();
   });
 
   it("declares submission review on the deep-link line item", () => {

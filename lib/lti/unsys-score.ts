@@ -100,18 +100,11 @@ export function ltiAlignmentBar(alignment: number): string {
   return `[${"#".repeat(n)}${"-".repeat(10 - n)}]`;
 }
 
-export type LtiAgsCommentOptions = {
-  resultsUrl?: string;
-};
-
 /**
- * Teacher-facing AGS comment. Moodle stores this as FORMAT_PLAIN (HTML is not
- * rendered), so this is newline-separated plain text.
+ * AGS comment shown in Moodle to teachers and students. FORMAT_PLAIN only.
+ * No class-overview URL: students see this text, and /lti/results is staff-only.
  */
-export function ltiAgsComment(
-  scores: LtiUnsysScoreSet,
-  options?: LtiAgsCommentOptions,
-): string {
+export function ltiAgsComment(scores: LtiUnsysScoreSet): string {
   const lines: string[] = [];
   const status = ltiPathStatus(scores.latest);
   const alignment = ltiActivityScoreGiven(scores.latest);
@@ -132,24 +125,11 @@ export function ltiAgsComment(
   } else {
     lines.push(`Based on ${attempts} attempts.`);
   }
-
-  const resultsUrl = String(options?.resultsUrl || "").trim();
-  if (resultsUrl) {
-    lines.push("");
-    lines.push("Full class view in Uncertain Systems:");
-    lines.push(resultsUrl);
-  }
-  lines.push("Moodle Grade on this activity opens that class overview.");
+  lines.push("");
+  lines.push("This summary is from Uncertain Systems.");
   return lines.join("\n");
 }
 
 export function ltiAgsGradingProgress(score: number | null): "FullyGraded" | "Pending" {
   return score != null && Number.isFinite(score) ? "FullyGraded" : "Pending";
-}
-
-export function ltiActivityResultsUrl(origin: string, flowToken: string): string | undefined {
-  const base = String(origin || "").trim().replace(/\/$/, "");
-  const token = String(flowToken || "").trim();
-  if (!base || !token) return undefined;
-  return `${base}/lti/results/${encodeURIComponent(token)}`;
 }

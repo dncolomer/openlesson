@@ -13,8 +13,7 @@ import {
 } from "@/lib/lti/claims";
 import { requestLtiPlatformToken } from "@/lib/lti/platform-token";
 import type { LtiLaunchSession } from "@/lib/lti/session";
-import { ltiActivityResultsUrl, type LtiAgsCommentOptions, type LtiUnsysScoreSet } from "@/lib/lti/unsys-score";
-import { DEFAULT_APP_ORIGIN } from "@/lib/app-url";
+import type { LtiUnsysScoreSet } from "@/lib/lti/unsys-score";
 
 async function jsonFetch(url: string, init: RequestInit) {
   const response = await fetch(url, init);
@@ -29,11 +28,7 @@ export async function postLtiUnsysGrades(input: {
   session: LtiLaunchSession;
   flowName: string;
   scores: LtiUnsysScoreSet;
-  commentOptions?: LtiAgsCommentOptions;
 }): Promise<void> {
-  const commentOptions = input.commentOptions ?? {
-    resultsUrl: ltiActivityResultsUrl(DEFAULT_APP_ORIGIN, String(input.session.flowToken || "")),
-  };
   const resourceLineItem = agsResourceLineItemUrl(input.session.ags);
   const lineitems = agsLineItemsUrl(input.session.ags);
   if (!resourceLineItem && !lineitems) return;
@@ -57,7 +52,6 @@ export async function postLtiUnsysGrades(input: {
         buildAgsActivityScore({
           userId: input.session.sub,
           scores: input.scores,
-          commentOptions,
         }),
       ),
     }).catch(() => undefined);
@@ -102,7 +96,6 @@ export async function postLtiUnsysGrades(input: {
   const scores = agsScoresForUnsys({
     userId: input.session.sub,
     scores: input.scores,
-    commentOptions,
   });
   for (const score of scores) {
     const line = resolved.find((item) => item.tag === score.tag);

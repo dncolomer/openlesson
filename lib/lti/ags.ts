@@ -14,7 +14,6 @@ import {
   ltiAgsComment,
   ltiAgsGradingProgress,
   ltiScaledAlignment,
-  type LtiAgsCommentOptions,
   type LtiUnsysScoreSet,
 } from "@/lib/lti/unsys-score";
 
@@ -86,22 +85,20 @@ export function buildAgsScore(input: {
 export function buildAgsActivityScore(input: {
   userId: string;
   scores: LtiUnsysScoreSet;
-  commentOptions?: LtiAgsCommentOptions;
 }): Record<string, unknown> {
   return buildAgsScore({
     userId: input.userId,
     scoreGiven: ltiActivityScoreGiven(input.scores.latest),
     scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
-    comment: ltiAgsComment(input.scores, input.commentOptions),
+    comment: ltiAgsComment(input.scores),
   });
 }
 
 export function agsScoresForUnsys(input: {
   userId: string;
   scores: LtiUnsysScoreSet;
-  commentOptions?: LtiAgsCommentOptions;
 }): { tag: string; body: Record<string, unknown> }[] {
-  const comment = ltiAgsComment(input.scores, input.commentOptions);
+  const comment = ltiAgsComment(input.scores);
   return [
     {
       tag: LTI_AGS_TAG_LATEST,

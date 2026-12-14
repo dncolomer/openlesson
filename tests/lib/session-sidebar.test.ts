@@ -29,7 +29,6 @@ const ROOT = join(__dirname, "../..");
 const ILE_SECTIONS: SessionSidebarSection[] = ["focus", "chapters", "signals", "save"];
 const TAP_SECTIONS: SessionSidebarSection[] = ["focus", "chapters", "signals", "clock", "save"];
 const TOPIC_TITLE = "Just war";
-const TOPIC_STILL = "/aesthetics/lunar/HE2xzURWUAAd6N2.jpeg";
 
 describe("session sidebar mode configuration", () => {
   it("keeps TAP Learning, TAP, and verification TAP section sets", () => {
@@ -107,7 +106,7 @@ describe("session sidebar mode configuration", () => {
       "./unsys-canvas-sidebar.css",
     );
     expect(readFileSync(join(ROOT, "app/globals.css"), "utf8")).toContain(
-      "./rookmere-session.css",
+      "./hosted-appearance.css",
     );
   });
 
@@ -116,8 +115,6 @@ describe("session sidebar mode configuration", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: TOPIC_TITLE,
-        systemImages: [TOPIC_STILL],
-        customUrls: [],
       }),
     );
     expect(SESSION_TOPIC_CARD_REM).toBeGreaterThan(SESSION_TOPIC_DOCK_CHIP_REM);

@@ -335,10 +335,10 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("publishRef.current(events)");
     expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle");
     expect(host).toContain("unsysCanvasLearnOnlyHostCommands");
-    expect(host).toContain("rookmereLightBoardSceneNeedsAdapt");
-    expect(host).toContain("adaptRookmereLightBoardScene(incoming)");
-    expect(host).toContain("adaptRookmereLightBoardScene(scene)");
-    expect(host).toContain("adaptRookmereLightBoardScene(opened, { gridSize: 40 })");
+    expect(host).toContain("hostedLightBoardSceneNeedsAdapt");
+    expect(host).toContain("adaptHostedLightBoardScene(incoming)");
+    expect(host).toContain("adaptHostedLightBoardScene(scene)");
+    expect(host).toContain("adaptHostedLightBoardScene(opened, { gridSize: 40 })");
     expect(host).toContain("SessionPowLogOverlay");
     expect(host).toContain("UnsysCanvasDataSlot");
     expect(host).toContain("commandsConfig");

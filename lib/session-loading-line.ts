@@ -102,7 +102,7 @@ export const SESSION_TOPIC_HOOKS: readonly TopicHook[] = [
       "infinitesimal",
     ],
     text: {
-      en: "Newton and Leibniz found calculus independently — and then spent years arguing over who was first.",
+      en: "Newton and Leibniz found calculus independently, and then spent years arguing over who was first.",
       pt: "Newton e Leibniz chegaram ao cálculo de forma independente — e depois passaram anos a discutir quem tinha sido o primeiro.",
     },
   },
@@ -191,7 +191,7 @@ export const SESSION_TOPIC_HOOKS: readonly TopicHook[] = [
       "poligono",
     ],
     text: {
-      en: "The Pythagorean theorem has been proved in hundreds of ways — including one by a U.S. president.",
+      en: "The Pythagorean theorem has been proved in hundreds of ways, including one by a U.S. president.",
       pt: "O teorema de Pitágoras já foi demonstrado de centenas de maneiras — incluindo uma por um presidente dos Estados Unidos.",
     },
   },
@@ -227,7 +227,7 @@ export const SESSION_TOPIC_HOOKS: readonly TopicHook[] = [
       "reaccao",
     ],
     text: {
-      en: "Mendeleev left gaps in his periodic table for elements that had not been discovered yet — and later they showed up, with the properties he had guessed.",
+      en: "Mendeleev left gaps in his periodic table for elements that had not been discovered yet, and later they showed up, with the properties he had guessed.",
       pt: "Mendeleev deixou espaços vazios na tabela periódica para elementos ainda não descobertos — e mais tarde eles apareceram, com as propriedades que ele tinha previsto.",
     },
   },
@@ -414,7 +414,7 @@ export function sessionLoadingLine(input: SessionLoadingLineInput = {}): Session
 
 export function formatSessionLoadingLine(line: SessionLoadingLine): string {
   if (line.kind === "quote" && line.attribution) {
-    return `“${line.text}” — ${line.attribution}`;
+    return `“${line.text}” ${line.attribution}`;
   }
   return line.text;
 }

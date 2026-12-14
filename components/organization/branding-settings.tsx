@@ -91,18 +91,27 @@ export function OrganizationBrandingSettings({
         </p>
         <h2 className="mt-1 font-serif text-lg">Canvas logo</h2>
         <p className="mt-1 text-sm text-[var(--lti-muted,#52525b)]">
-          One image at the top of the canvas. Light and dark appearance is chosen by each person using the
-          canvas.
+          One image at the top of the canvas. Use a transparent PNG or SVG that reads on both light and
+          dark. Each person using the canvas chooses light or dark.
         </p>
       </div>
       {logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={logoUrl}
-          alt="Organization logo"
-          data-org-branding-preview=""
-          className="h-12 w-auto max-w-[12rem] object-contain object-left"
-        />
+        <div className="flex flex-wrap gap-3" data-org-branding-preview="">
+          <div
+            className="flex h-16 min-w-[9rem] items-center justify-center bg-[#f7f7f8] px-3"
+            data-org-branding-preview-light=""
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoUrl} alt="" className="h-10 w-auto max-w-[10rem] object-contain" />
+          </div>
+          <div
+            className="flex h-16 min-w-[9rem] items-center justify-center bg-[#111113] px-3"
+            data-org-branding-preview-dark=""
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoUrl} alt="" className="h-10 w-auto max-w-[10rem] object-contain" />
+          </div>
+        </div>
       ) : (
         <p className="text-sm text-[var(--lti-muted,#52525b)]" data-org-branding-empty="">
           No logo yet.

@@ -9,31 +9,30 @@ export function MobileBlockScreen({
   product = "session",
   showDashboardLink = true,
 }: {
-  /** Which product is blocked — copy stays desktop-first. */
+  /** Which product is blocked. Copy stays desktop-first. */
   product?: MobileBlockProduct;
   /** Hide dashboard CTA on guest TAP links. */
   showDashboardLink?: boolean;
 }) {
   const { t } = useI18n();
-  const productLabel =
-    product === "tap" || product === "ile" ? "This protocol" : "this experience";
+  void product;
 
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0a] p-6 text-center"
+      className="flex min-h-screen flex-col items-center justify-center bg-[var(--session-sidebar-bg,#111113)] p-6 text-center text-[var(--session-sidebar-text,#e4e4e7)]"
       data-mobile-block-screen
       data-mobile-block-product={product}
     >
       <div className="mb-8">
-        <div className="mb-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+        <div className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
           Uncertain Systems
         </div>
-        <div className="mx-auto h-1 w-16 rounded-full bg-gradient-to-r from-neutral-700 to-neutral-700" />
+        <div className="mx-auto h-1 w-16 rounded-full bg-[var(--session-sidebar-accent,#d4d4d8)]" />
       </div>
 
       <div className="mb-6">
         <svg
-          className="mx-auto h-24 w-24 text-neutral-600"
+          className="mx-auto h-24 w-24 text-[var(--session-sidebar-muted,#a1a1aa)]"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -48,17 +47,14 @@ export function MobileBlockScreen({
         </svg>
       </div>
 
-      <h1 className="mb-3 text-2xl font-semibold text-white" data-mobile-block-title>
+      <h1 className="mb-3 text-2xl font-semibold" data-mobile-block-title>
         {t("mobileBlock.desktopOnly")}
       </h1>
-      <p className="mb-2 max-w-md text-neutral-400" data-mobile-block-description>
+      <p className="mb-8 max-w-md text-[var(--session-sidebar-muted,#a1a1aa)]" data-mobile-block-description>
         {t("mobileBlock.desktopDescription")}
       </p>
-      <p className="mb-8 max-w-md text-sm text-neutral-500" data-mobile-block-switch>
-        {productLabel} is designed for desktop. Please switch to a desktop browser to continue.
-      </p>
 
-      <div className="mb-8 flex items-center gap-2 text-xs text-neutral-600">
+      <div className="mb-8 flex items-center gap-2 text-xs text-[var(--session-sidebar-muted,#a1a1aa)]">
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
         </svg>
@@ -68,7 +64,7 @@ export function MobileBlockScreen({
       {showDashboardLink ? (
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-none border border-neutral-700 bg-white/5 px-6 py-3 text-white transition-all hover:border-neutral-600 hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-none border border-[var(--session-sidebar-border,rgba(255,255,255,0.1))] bg-[var(--session-sidebar-panel,#18181b)] px-6 py-3 text-[var(--session-sidebar-text,#e4e4e7)] transition-colors hover:border-[var(--session-sidebar-accent,#d4d4d8)]"
           data-mobile-block-dashboard
         >
           <svg

@@ -74,7 +74,8 @@ describe("TAP and TAP Learning mount desktop-only smartphone gate", () => {
     expect(tap).toMatch(/if\s*\(\s*isMobile\s*\)/);
 
     expect(block).toContain("data-mobile-block-screen");
-    expect(block).toContain("Please switch to a desktop browser");
-    expect(block).toContain("designed for desktop");
+    expect(block).toContain("data-mobile-block-description");
+    expect(block).not.toContain("data-mobile-block-switch");
+    expect(block).toContain("var(--session-sidebar-bg");
   });
 });

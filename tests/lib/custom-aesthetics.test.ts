@@ -414,9 +414,6 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: "Just war",
-        image: storedSystem,
-        customUrls,
-        systemImages,
       }),
     );
     expect(customHtml).toContain('aria-label="Just war"');
@@ -441,9 +438,6 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: "Just war",
-        image: storedSystem,
-        customUrls: [],
-        systemImages,
       }),
     );
     expect(systemHtml).toContain("data-canvas-org-logo-bar");
@@ -481,9 +475,6 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "protocol-settings",
         title: "Protocol",
-        image: uploaded,
-        customUrls: [uploaded],
-        sidebarStyle: { ...EMPTY_SESSION_SIDEBAR_STYLE, backgroundImage: uploaded },
       }),
     );
     expect(html).toContain("data-canvas-org-logo-bar");

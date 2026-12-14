@@ -86,7 +86,7 @@ export function IleStartLoading({
                 <>
                   <span>&ldquo;{line.text}&rdquo;</span>
                   {line.attribution ? (
-                    <span className="mt-3 block font-mono text-[11px] uppercase tracking-[0.18em] opacity-50">
+                    <span className="mt-3 block font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--session-sidebar-muted,#a1a1aa)]">
                       {line.attribution}
                     </span>
                   ) : null}

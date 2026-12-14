@@ -353,9 +353,12 @@ export function LtiActivityResultsView({
             </p>
             <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">{terms.overviewTitle}</h1>
             <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
+            <HostedAppearanceToggle
+              className="hosted-appearance-toggle mt-3"
+              inline
+            />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <HostedAppearanceToggle className="hosted-appearance-toggle hosted-appearance-inline" />
             <a
               className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
               href={model.previewHref}

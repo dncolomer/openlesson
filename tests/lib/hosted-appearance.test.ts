@@ -9,13 +9,25 @@ import { SessionPageLoading } from "@/components/session-view/session-page-loadi
 import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import {
+  HOSTED_APPEARANCE_BOOT_SCRIPT,
   HOSTED_APPEARANCE_STORAGE_KEY,
+  HOSTED_DARK_CANVAS,
+  HOSTED_LIGHT_CANVAS,
+  adaptHostedLightBoardElement,
+  adaptHostedLightBoardScene,
   hostedAppearanceSidebarStyle,
+  hostedLightBoardSceneNeedsAdapt,
   parseHostedAppearance,
   resolveHostedAppearance,
 } from "@/lib/hosted-appearance";
 import { IGNORED_ACCOUNT_BRANDING_KEYS } from "@/lib/organization/account-branding";
 import { ACCOUNT_API_BASE } from "@/lib/api/agent-api-paths";
+import { invertSessionCanvasColor } from "@/lib/session-sidebar-style";
+import {
+  BOARD_INSTRUCTION_NOTE_KEY,
+  boardInstructionNoteElements,
+  ILE_WORK_CANVAS_STROKE_COLOR,
+} from "@/lib/work-canvas/work-canvas-scene";
 
 const ROOT = join(__dirname, "../..");
 
@@ -39,6 +51,10 @@ describe("hosted appearance and org logo branding", () => {
     expect(light.tokens.background).toMatch(/#f7f7f8/i);
     expect(dark.tokens.background).toMatch(/#111113/i);
     expect(light.canvas.background).not.toBe(dark.canvas.background);
+    expect(light.canvas.zenMode).toBe(dark.canvas.zenMode);
+    expect(light.canvas.gridMode).toBe(dark.canvas.gridMode);
+    expect(HOSTED_LIGHT_CANVAS.zenMode).toBe(HOSTED_DARK_CANVAS.zenMode);
+    expect(HOSTED_LIGHT_CANVAS.gridMode).toBe(HOSTED_DARK_CANVAS.gridMode);
   });
 
   it("keeps account branding as a logo only and ignores old fields", () => {
@@ -60,6 +76,29 @@ describe("hosted appearance and org logo branding", () => {
     expect(read("app/api/aesthetics/route.ts")).toContain("ignored");
   });
 
+  it("seeds appearance before first paint and uses generic light canvas chrome", () => {
+    expect(read("app/layout.tsx")).toContain("HOSTED_APPEARANCE_BOOT_SCRIPT");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain(HOSTED_APPEARANCE_STORAGE_KEY);
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain("data-hosted-appearance");
+    expect(read("app/globals.css")).not.toContain("rookmere-session.css");
+    expect(existsSync(join(ROOT, "app/rookmere-session.css"))).toBe(false);
+    const css = read("app/hosted-appearance.css");
+    expect(css).toContain('[data-hosted-appearance="light"]');
+    expect(css).toContain("[data-unsys-canvas-command]");
+    expect(css).toContain("[data-unsys-canvas-prompt]");
+    expect(css).not.toContain("data-rookmere-canvas");
+    expect(css).toContain("font-size: 11px");
+    expect(css).toContain("min-height: 28px");
+    expect(css).toContain("[data-canvas-org-logo-bar]");
+    expect(css).toContain("[data-session-console-scan]");
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
+      "adaptHostedLightBoardScene",
+    );
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).not.toContain(
+      "isRookmereSessionSidebarStyle",
+    );
+  });
+
   it("renders a calm logo bar, loading plate, and branding settings", () => {
     const logo = renderToStaticMarkup(
       createElement(CanvasOrgLogoBar, { logoUrl: "/unsyslogo.jpeg" }),
@@ -68,11 +107,14 @@ describe("hosted appearance and org logo branding", () => {
     expect(logo).toContain("/unsyslogo.jpeg");
     expect(logo).toContain("data-hosted-appearance-toggle");
     expect(logo).not.toContain("data-session-topic-card-image");
+    expect(logo).not.toContain(">CANVAS<");
 
     const emptyCard = renderToStaticMarkup(
       createElement(SessionTopicCard, { id: "topic", title: "Topic" }),
     );
-    expect(emptyCard).toContain("data-canvas-org-logo-empty");
+    expect(emptyCard).toContain("data-canvas-org-logo-bar");
+    expect(emptyCard).not.toContain("data-canvas-org-logo=");
+    expect(emptyCard).not.toContain("CANVAS");
     expect(emptyCard).not.toContain("data-session-topic-card-image");
     expect(emptyCard).not.toContain("data-rookmere-topic-card");
 
@@ -85,6 +127,7 @@ describe("hosted appearance and org logo branding", () => {
     const branding = renderToStaticMarkup(createElement(OrganizationBrandingSettings));
     expect(branding).toContain("data-org-branding-settings");
     expect(branding).toContain("Canvas logo");
+    expect(branding).toContain("transparent PNG or SVG");
     expect(branding).not.toMatch(/openlesson/i);
     expect(branding).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
     expect(branding).not.toContain("—");
@@ -96,5 +139,64 @@ describe("hosted appearance and org logo branding", () => {
     expect(shell).toContain("data-hosted-appearance-toggle");
     expect(shell).toContain("body");
     expect(read("app/hosted-appearance.css")).toContain("hosted-appearance-dock");
+    expect(read("components/organization/branding-settings.tsx")).toContain(
+      "data-org-branding-preview-light",
+    );
+    expect(read("components/organization/branding-settings.tsx")).toContain(
+      "data-org-branding-preview-dark",
+    );
+  });
+
+  it("inverts MAGI ink for the hosted light board", () => {
+    const adapted = adaptHostedLightBoardElement({
+      strokeColor: "#1e1e1e",
+      backgroundColor: "#f4f4f5",
+    });
+    expect(adapted.strokeColor).toBe(invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.stroke));
+    expect(adapted.backgroundColor).toBe(invertSessionCanvasColor("#f4f4f5"));
+
+    const prior = boardInstructionNoteElements({
+      text: "Prior probability",
+      x: 40,
+      y: 40,
+      textWidth: 220,
+      label: "Concepts",
+    });
+    const scene = {
+      elements: [
+        ...prior.elements,
+        {
+          type: "arrow",
+          strokeColor: ILE_WORK_CANVAS_STROKE_COLOR,
+          backgroundColor: "transparent",
+        },
+      ],
+      appState: {
+        viewBackgroundColor: invertSessionCanvasColor("#0a0c10"),
+        currentItemStrokeColor: "#1e1e1e",
+        gridSize: 20,
+      },
+    };
+    expect(hostedLightBoardSceneNeedsAdapt(scene)).toBe(true);
+    const next = adaptHostedLightBoardScene(scene);
+    expect(hostedLightBoardSceneNeedsAdapt(next)).toBe(false);
+    expect(adaptHostedLightBoardScene(next)).toEqual(next);
+    const storedStroke = invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.stroke);
+    expect(next.appState.currentItemStrokeColor).toBe(storedStroke);
+    expect(next.appState.viewBackgroundColor).toBe(
+      invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.background),
+    );
+    expect(
+      next.elements
+        .filter(
+          (el) =>
+            "customData" in el &&
+            (el as { customData?: Record<string, unknown> }).customData?.[
+              BOARD_INSTRUCTION_NOTE_KEY
+            ] === "text",
+        )
+        .every((el) => el.strokeColor === storedStroke),
+    ).toBe(true);
+    expect(adaptHostedLightBoardScene(scene, { gridSize: 40 }).appState.gridSize).toBe(40);
   });
 });

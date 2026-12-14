@@ -43,8 +43,8 @@
     "proofOfWork": "Modelo de Proof of Work"
   },
   "session": {
-    "welcomeMessage": "Choose the look, then work on the canvas.",
-    "welcomeMessageAudio": "Choose the look, then work on the canvas. Speak while you work — including while you read the question.",
+    "welcomeMessage": "Pick a language, then work on the canvas.",
+    "welcomeMessageAudio": "Pick a language, then work on the canvas. Speak while you work, including while you read the question.",
     "session": "Bloque",
     "backToDashboard": "Volver al panel",
     "autoAdvanceOn": "Auto-avance ACTIVADO",
@@ -339,7 +339,7 @@
     },
     "briefing": {
       "conversationLanguage": "Idioma de la conversación",
-      "intro": "Choose the look, then work on the canvas.",
+      "intro": "Pick a language, then work on the canvas.",
       "sessionLength": "Session length",
       "minutes": "{minutes} minutes",
       "topicsLoading": "Generating starting topics…"

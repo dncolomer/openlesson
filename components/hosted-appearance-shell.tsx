@@ -11,8 +11,10 @@ import {
 } from "react";
 import {
   HOSTED_APPEARANCE_STORAGE_KEY,
+  applyHostedAppearanceToDocument,
   hostedAppearanceSidebarStyle,
   parseHostedAppearance,
+  readDocumentHostedAppearance,
   readStoredHostedAppearance,
   resolveHostedAppearance,
   systemPrefersDark,
@@ -30,6 +32,14 @@ type HostedAppearanceContextValue = {
 
 const HostedAppearanceContext = createContext<HostedAppearanceContextValue | null>(null);
 
+function readBootAppearance(): HostedAppearance | null {
+  return (
+    readDocumentHostedAppearance() ||
+    parseHostedAppearance(readStoredHostedAppearance()) ||
+    null
+  );
+}
+
 export function HostedAppearanceShell({
   children,
   className,
@@ -40,7 +50,7 @@ export function HostedAppearanceShell({
   audience?: ProductAudience | null;
 }) {
   const nested = useContext(HostedAppearanceContext);
-  const [appearance, setAppearanceState] = useState<HostedAppearance | null>(null);
+  const [appearance, setAppearanceState] = useState<HostedAppearance | null>(readBootAppearance);
 
   useEffect(() => {
     const resolved = resolveHostedAppearance({
@@ -48,20 +58,23 @@ export function HostedAppearanceShell({
       prefersDark: systemPrefersDark(),
     });
     setAppearanceState(resolved);
+    applyHostedAppearanceToDocument(resolved);
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
       if (parseHostedAppearance(readStoredHostedAppearance())) return;
-      setAppearanceState(media.matches ? "dark" : "light");
+      const next = media.matches ? "dark" : "light";
+      setAppearanceState(next);
+      applyHostedAppearanceToDocument(next);
     };
     media.addEventListener("change", onChange);
     const onStorage = (event: StorageEvent) => {
       if (event.key && event.key !== HOSTED_APPEARANCE_STORAGE_KEY) return;
-      setAppearanceState(
-        resolveHostedAppearance({
-          stored: event.newValue,
-          prefersDark: media.matches,
-        }),
-      );
+      const next = resolveHostedAppearance({
+        stored: event.newValue,
+        prefersDark: media.matches,
+      });
+      setAppearanceState(next);
+      applyHostedAppearanceToDocument(next);
     };
     window.addEventListener("storage", onStorage);
     return () => {
@@ -72,10 +85,11 @@ export function HostedAppearanceShell({
 
   const setAppearance = useCallback((next: HostedAppearance) => {
     writeStoredHostedAppearance(next);
+    applyHostedAppearanceToDocument(next);
     setAppearanceState(next);
   }, []);
 
-  const resolved = appearance ?? "dark";
+  const resolved = appearance ?? readBootAppearance() ?? "dark";
   const style = useMemo(() => hostedAppearanceSidebarStyle(resolved), [resolved]);
   const value = useMemo(
     () => ({ appearance: resolved, setAppearance, style }),
@@ -89,10 +103,10 @@ export function HostedAppearanceShell({
       <div
         data-lti-shell=""
         data-audience={audience ?? undefined}
-        data-hosted-appearance={appearance ?? undefined}
-        data-lti-theme={appearance ?? undefined}
+        data-hosted-appearance={resolved}
+        data-lti-theme={resolved}
         style={{
-          ...(appearance ? { colorScheme: appearance } : {}),
+          colorScheme: resolved,
           ...sessionSidebarStyleCssVars(style),
         }}
         className={className}
@@ -117,8 +131,10 @@ export function useHostedAppearance(): HostedAppearanceContextValue {
 
 export function HostedAppearanceToggle({
   className,
+  inline = false,
 }: {
   className?: string;
+  inline?: boolean;
 }) {
   const { appearance, setAppearance } = useHostedAppearance();
   return (
@@ -127,6 +143,7 @@ export function HostedAppearanceToggle({
       role="group"
       aria-label="Appearance"
       data-hosted-appearance-toggle=""
+      data-hosted-appearance-toggle-inline={inline ? "" : undefined}
     >
       <button
         type="button"

@@ -47,7 +47,6 @@ export function VerificationInterfaceFrame(props: {
 function VerificationInterfaceFrameInner({
   mode,
   title,
-  style,
   scene,
   viewOnly = false,
   saveUrl = null,
@@ -66,7 +65,6 @@ function VerificationInterfaceFrameInner({
     setMobile(isSmartphoneClient());
   }, []);
 
-  void style;
   const hostedStyle = useSessionSidebarStyle();
   const boardStyle = useMemo(() => {
     if (mode === "prepare") {
@@ -116,7 +114,7 @@ function VerificationInterfaceFrameInner({
   const previewKicker =
     mode === "preview" ? (
       <div
-        className="pointer-events-none absolute left-3 top-3 z-20 font-mono text-[10px] uppercase tracking-[0.22em] text-white/80"
+        className="pointer-events-none absolute left-3 top-3 z-20 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--session-sidebar-text,#e4e4e7)]"
         data-settings-preview-kicker=""
       >
         Preview. This is what a runner sees.
@@ -176,7 +174,7 @@ function VerificationInterfaceFrameInner({
       <div className="relative h-full min-h-0 w-full" data-unsys-canvas-preview="">
         {previewKicker}
         {message ? (
-          <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-white/80">
+          <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-[var(--session-sidebar-text,#e4e4e7)]">
             {saved === "saving" ? "Saving…" : message}
           </div>
         ) : null}

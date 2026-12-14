@@ -57,18 +57,19 @@ describe("lti theme resolution", () => {
     expect(ltiThemeFromLaunchPresentation({ document_target: "window" })).toBeNull();
   });
 
-  it("leaves theme unset so the iframe can follow prefers-color-scheme", () => {
+  it("ignores the LMS theme and stamps hosted light or dark instead", () => {
     expect(resolveLtiLaunchTheme({ custom: {}, launchPresentation: null })).toBeNull();
     const html = renderToStaticMarkup(createElement(LtiThemeShell, {}, createElement("span", null, "body")));
     expect(html).toContain("data-lti-shell");
     expect(html).toContain("data-hosted-appearance-toggle");
-    expect(html).not.toContain("data-lti-theme");
+    expect(html).toContain("data-hosted-appearance=");
+    expect(html).toContain("data-lti-theme=");
     expect(
       renderToStaticMarkup(createElement(LtiThemeShell, { theme: "light" }, createElement("span", null, "body"))),
     ).toContain("data-lti-shell");
     expect(
-      renderToStaticMarkup(createElement(LtiThemeShell, { theme: "dark" }, createElement("span", null, "body"))),
-    ).not.toContain('data-lti-theme="dark"');
+      renderToStaticMarkup(createElement(LtiThemeShell, { theme: "light" }, createElement("span", null, "body"))),
+    ).not.toContain('data-hosted-appearance="light"');
   });
 
   it("keeps LTI authoring copy free of banned product words", () => {

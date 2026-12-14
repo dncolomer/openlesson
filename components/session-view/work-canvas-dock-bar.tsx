@@ -53,7 +53,8 @@ export function SessionElapsedTimer({ startedAt }: { startedAt?: string | null }
   return (
     <span
       data-learn-elapsed-timer
-      className="font-mono text-lg font-semibold uppercase tracking-wider text-white tabular-nums"
+      className="font-mono text-lg font-semibold uppercase tracking-wider tabular-nums"
+      style={{ color: "var(--session-sidebar-text, #e4e4e7)" }}
       title="Time worked"
     >
       {formatLearnElapsedClock(elapsed)}
@@ -88,11 +89,6 @@ export function SessionTopicCard({
 }: {
   id: string;
   title: string;
-  image?: string | null;
-  description?: string | null;
-  customUrls?: readonly string[] | null;
-  systemImages?: readonly string[] | null;
-  sidebarStyle?: unknown;
   logoUrl?: string | null;
 }) {
   const heading = title.trim() || "Topic";
@@ -234,9 +230,6 @@ export function IleWorkDockChip({
 export function SessionTopicChapter({
   id,
   keyword,
-  image,
-  customUrls,
-  systemImages,
 }: {
   id: string;
   keyword: string;
@@ -247,13 +240,7 @@ export function SessionTopicChapter({
   const title = keyword.trim() || "Topic";
   return (
     <div data-session-topic-chapter={id} className="w-full min-w-0">
-      <SessionTopicCard
-        id={id}
-        title={title}
-        image={image}
-        customUrls={customUrls}
-        systemImages={systemImages}
-      />
+      <SessionTopicCard id={id} title={title} />
     </div>
   );
 }

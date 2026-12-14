@@ -32,12 +32,12 @@ import {
   UnsysCanvasPowAdapter,
   unsysCanvasHistoryFromKeyboardEvent,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
+import { useHostedAppearance } from "@/components/hosted-appearance-shell";
 import {
-  adaptRookmereLightBoardElement,
-  adaptRookmereLightBoardScene,
-  isRookmereSessionSidebarStyle,
-  rookmereLightBoardSceneNeedsAdapt,
-} from "@/lib/demo/rookmere-brand";
+  adaptHostedLightBoardElement,
+  adaptHostedLightBoardScene,
+  hostedLightBoardSceneNeedsAdapt,
+} from "@/lib/hosted-appearance";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
@@ -195,9 +195,10 @@ export function UnsysCanvasHost({
   publishRef.current = publishSessionProof;
   const [replaceScene, setReplaceScene] = useState<IleWorkCanvasScene | null>(null);
   const [replaceSceneNonce, setReplaceSceneNonce] = useState(0);
-  const rookmereCanvas = isRookmereSessionSidebarStyle(sidebarStyle);
-  const rookmereCanvasRef = useRef(rookmereCanvas);
-  rookmereCanvasRef.current = rookmereCanvas;
+  const { appearance } = useHostedAppearance();
+  const lightBoard = appearance === "light";
+  const lightBoardRef = useRef(lightBoard);
+  lightBoardRef.current = lightBoard;
   const boardIdRef = useRef(boardId);
   if (boardIdRef.current !== boardId) {
     boardIdRef.current = boardId;
@@ -217,14 +218,14 @@ export function UnsysCanvasHost({
   const handleSceneChange = useCallback(
     (scene: UnsysCanvasScene) => {
       const incoming = asAppScene(scene);
-      const rookmere = rookmereCanvasRef.current;
+      const light = lightBoardRef.current;
       const next =
-        rookmere && rookmereLightBoardSceneNeedsAdapt(incoming)
-          ? adaptRookmereLightBoardScene(incoming)
+        light && hostedLightBoardSceneNeedsAdapt(incoming)
+          ? adaptHostedLightBoardScene(incoming)
           : incoming;
       sceneRef.current = next;
       onSceneChange(next);
-      if (rookmere && next !== incoming) {
+      if (light && next !== incoming) {
         adapterRef.current.syncWithoutEmit(next);
         setReplaceScene(next);
         setReplaceSceneNonce((n) => n + 1);
@@ -265,7 +266,7 @@ export function UnsysCanvasHost({
   );
 
   const applyHostScene = useCallback((scene: IleWorkCanvasScene) => {
-    const next = rookmereCanvasRef.current ? adaptRookmereLightBoardScene(scene) : scene;
+    const next = lightBoardRef.current ? adaptHostedLightBoardScene(scene) : scene;
     adapterRef.current.syncWithoutEmit(next);
     sceneRef.current = next;
     setReplaceScene(next);
@@ -318,16 +319,27 @@ export function UnsysCanvasHost({
       true,
       sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
     );
-    return rookmereCanvas ? adaptRookmereLightBoardScene(opened, { gridSize: 40 }) : opened;
-  }, [initialScene, rookmereCanvas, sidebarStyle]);
-  const rookmereApplyElements = useMemo(() => {
-    if (!rookmereCanvas || !applyElements?.length) return applyElements;
+    return lightBoard ? adaptHostedLightBoardScene(opened, { gridSize: 40 }) : opened;
+  }, [initialScene, lightBoard, sidebarStyle]);
+
+  useEffect(() => {
+    if (!lightBoard) return;
+    const current = sceneRef.current;
+    if (!hostedLightBoardSceneNeedsAdapt(current)) return;
+    const next = adaptHostedLightBoardScene(current);
+    adapterRef.current.syncWithoutEmit(next);
+    sceneRef.current = next;
+    setReplaceScene(next);
+    setReplaceSceneNonce((n) => n + 1);
+  }, [lightBoard]);
+  const lightApplyElements = useMemo(() => {
+    if (!lightBoard || !applyElements?.length) return applyElements;
     return applyElements.map((el) =>
-      adaptRookmereLightBoardElement(
+      adaptHostedLightBoardElement(
         el as { strokeColor?: string | null; backgroundColor?: string | null },
       ),
     );
-  }, [applyElements, rookmereCanvas]);
+  }, [applyElements, lightBoard]);
 
   const canvas = (
       <UnsysCanvas
@@ -354,7 +366,7 @@ export function UnsysCanvasHost({
             slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
         commands={mergedCommands}
-        applyElements={rookmereApplyElements}
+        applyElements={lightApplyElements}
         applyElementsNonce={applyElementsNonce}
         applyFiles={applyFiles}
         applyRemoveElementIds={applyRemoveElementIds}
@@ -382,7 +394,6 @@ export function UnsysCanvasHost({
     <div
       ref={hostRef}
       data-unsys-canvas-host=""
-      {...(rookmereCanvas ? { "data-rookmere-canvas": "" } : {})}
       className="relative h-full min-h-0 w-full overflow-hidden"
     >
       {restrictBuiltinCatalog ? (

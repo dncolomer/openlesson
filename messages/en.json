@@ -43,8 +43,8 @@
     "proofOfWork": "Proof of Work Model"
   },
   "session": {
-    "welcomeMessage": "Choose the look, then work on the canvas.",
-    "welcomeMessageAudio": "Choose the look, then work on the canvas. Speak while you work — including while you read the question.",
+    "welcomeMessage": "Pick a language, then work on the canvas.",
+    "welcomeMessageAudio": "Pick a language, then work on the canvas. Speak while you work, including while you read the question.",
     "pregameTabEconomy": "Chapters",
     "pregameTabDifficulty": "Difficulty",
     "pregameTabOther": "Other Settings",
@@ -419,7 +419,7 @@
   },
   "tap": {
     "briefing": {
-      "intro": "Choose the look, then work on the canvas.",
+      "intro": "Pick a language, then work on the canvas.",
       "sessionLength": "Session length",
       "minutes": "{minutes} minutes",
       "conversationLanguage": "Conversation language",

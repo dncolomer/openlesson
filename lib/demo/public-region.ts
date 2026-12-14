@@ -3,6 +3,7 @@
  * served; every other slug or id is 404. Payloads are visual-only.
  */
 
+import type { ClassDriftSeries } from "@/lib/demo/class-drift";
 import { ROOKMERE_ORGANIZATION_ID } from "@/lib/demo/rookmere-brand";
 import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
@@ -86,26 +87,39 @@ function stubEmbedding(sample: KnowledgeRegionDetailsSample): DataStudioEmbeddin
   };
 }
 
-export function presentPublicRegionDetails(
+/**
+ * Visual-only region payload: PCA coords, cluster distances, and labels.
+ * Embeddings and centroids never leave this function.
+ */
+export function presentVisualRegionDetails(
   details: KnowledgeRegionDetails,
-  slug: string,
+  options: {
+    regionPath: string;
+    classDrift?: ClassDriftSeries;
+    mapIdentity?: (
+      sample: KnowledgeRegionDetailsSample,
+    ) => string | null;
+  },
 ): KnowledgeRegionDetails {
-  const slugKey = String(slug || "")
-    .trim()
-    .toLowerCase();
+  const mapIdentity = options.mapIdentity ?? ((sample) => sample.identity);
   const screen = {
     width: KNOWLEDGE_REGION_MAP_SIZE,
     height: KNOWLEDGE_REGION_MAP_SIZE,
     margin: 36,
   };
-  const projection = details.embeddings.length
-    ? buildDataStudioProjectionView({
+  let projection: ReturnType<typeof buildDataStudioProjectionView> | null = null;
+  if (details.embeddings.length) {
+    try {
+      projection = buildDataStudioProjectionView({
         embeddings: details.embeddings,
         regions: details.regions,
         algorithm: "pca",
         screen,
-      })
-    : null;
+      });
+    } catch {
+      projection = null;
+    }
+  }
   const screenZ = projection
     ? knowledgeRegionFigureScreenZFromJoint({
         coords: projection.coords,
@@ -124,7 +138,7 @@ export function presentPublicRegionDetails(
     vector: details.regions.find((region) => region.id === cluster.id)?.centroid ?? null,
   }));
   const samples: KnowledgeRegionDetailsSample[] = details.samples.map((sample) => {
-    const identity = publicRegionIdentity(sample);
+    const identity = mapIdentity(sample);
     const stub = stubEmbedding(sample);
     stub.identity = identity;
     const nearest = assignNearestAiUseModel({
@@ -197,8 +211,8 @@ export function presentPublicRegionDetails(
     samples,
     embeddings: [],
     regions: [],
-    regionPath: publicDemoRegionPath(slugKey || slug),
-    classDrift: slugKey === "rookmere" ? ROOKMERE_CLASS_DRIFT_SERIES : undefined,
+    regionPath: options.regionPath,
+    classDrift: options.classDrift,
     visualProjection: projection
       ? {
           coords: projection.coords.map((point, index) => {
@@ -208,14 +222,7 @@ export function presentPublicRegionDetails(
               screenX: point.screenX,
               screenY: point.screenY,
               screenZ: screenZ[index] ?? 0,
-              identity:
-                sample?.identity ??
-                publicRegionIdentity({
-                  id: point.id,
-                  identity: point.identity,
-                  origin: point.origin ?? studioEmbeddingOrigin({}),
-                  pointKind: sample?.pointKind ?? "analysis",
-                }),
+              identity: sample?.identity ?? point.identity,
               origin: point.origin ?? studioEmbeddingOrigin({}),
             };
           }),
@@ -225,6 +232,20 @@ export function presentPublicRegionDetails(
         }
       : { coords: [], parentCenter: null },
   };
+}
+
+export function presentPublicRegionDetails(
+  details: KnowledgeRegionDetails,
+  slug: string,
+): KnowledgeRegionDetails {
+  const slugKey = String(slug || "")
+    .trim()
+    .toLowerCase();
+  return presentVisualRegionDetails(details, {
+    regionPath: publicDemoRegionPath(slugKey || slug),
+    classDrift: slugKey === "rookmere" ? ROOKMERE_CLASS_DRIFT_SERIES : undefined,
+    mapIdentity: publicRegionIdentity,
+  });
 }
 
 const REGION_COLUMNS =

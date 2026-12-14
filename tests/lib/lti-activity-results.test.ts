@@ -293,11 +293,16 @@ describe("LTI activity results copy", () => {
     const html =
       renderToStaticMarkup(createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() })) +
       renderToStaticMarkup(
-        createElement(LtiActivityResultsView, { model: emptyWheelLtiActivityResults() }),
+        createElement(LtiActivityResultsView, {
+          model: emptyWheelLtiActivityResults(),
+          initialTab: "learners",
+        }),
       ) +
       renderToStaticMarkup(createElement(LtiActivityResultsForbidden));
     expect(html).toContain("Uncertain Systems");
     expect(html).toContain("Preview as a learner");
+    expect(html).toContain("Class overview");
+    expect(html).toContain("data-lti-teacher-tabs");
     expect(html).toContain("data-lti-cluster-wheel-empty");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);

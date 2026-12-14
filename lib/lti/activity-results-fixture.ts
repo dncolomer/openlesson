@@ -1,4 +1,5 @@
-import { distanceHistogram, type LtiActivityResultsModel } from "@/lib/lti/activity-results";
+import { emptyLtiActivityCohort, distanceHistogram, type LtiActivityResultsModel } from "@/lib/lti/activity-results";
+import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
 
 export function sampleLtiActivityResults(): LtiActivityResultsModel {
   const learners = [
@@ -57,6 +58,35 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
       { id: "c-explore", strategyName: "Explore-heavy", sampleCount: 12 },
     ],
     histogram: distanceHistogram(learners.map((row) => row.latestDistance)),
+    cohort: {
+      ...emptyLtiActivityCohort(),
+      learnerCount: learners.length,
+      dataState: "ready",
+      classDrift: ROOKMERE_CLASS_DRIFT_SERIES,
+      classDriftSource: "observed",
+    },
+    learnerSessions: {
+      "lti:https://school.example:ada": [
+        {
+          id: "s1",
+          createdAt: "2026-11-01T00:00:00.000Z",
+          startedAt: "2026-11-01T00:01:00.000Z",
+          endedAt: "2026-11-01T00:20:00.000Z",
+        },
+        {
+          id: "s2",
+          createdAt: "2026-11-04T00:00:00.000Z",
+          startedAt: "2026-11-04T00:01:00.000Z",
+          endedAt: null,
+        },
+      ],
+    },
+    learnerTimelines: {
+      "lti:https://school.example:ada": [
+        { at: "2026-11-01T00:20:00.000Z", unsysDistance: 0.8, nearestClusterId: "c-balanced" },
+        { at: "2026-11-04T00:10:00.000Z", unsysDistance: 0.42, nearestClusterId: "c-exploit" },
+      ],
+    },
   };
 }
 

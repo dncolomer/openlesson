@@ -1,4 +1,9 @@
 import { isLtiParticipantIdentity, ltiSubjectFromIdentity } from "@/lib/lti/identity";
+import type {
+  LtiActivityCohort,
+  LtiLearnerSession,
+  LtiLearnerTimelinePoint,
+} from "@/lib/lti/activity-cohort";
 
 export type LtiActivityCluster = {
   id: string;
@@ -48,7 +53,20 @@ export type LtiActivityResultsModel = {
   learners: LtiActivityLearnerRow[];
   clusters: LtiActivityCluster[];
   histogram: LtiActivityHistogramBin[];
+  cohort: LtiActivityCohort;
+  learnerSessions: Record<string, LtiLearnerSession[]>;
+  learnerTimelines: Record<string, LtiLearnerTimelinePoint[]>;
 };
+
+export function emptyLtiActivityCohort(): LtiActivityCohort {
+  return {
+    learnerCount: 0,
+    dataState: "empty",
+    classDrift: null,
+    classDriftSource: null,
+    details: null,
+  };
+}
 
 export function ltiIdentityMatchesIssuer(identity: string, issuer: string): boolean {
   const id = String(identity || "").trim();

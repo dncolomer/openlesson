@@ -19,6 +19,7 @@ export const KNOWLEDGE_REGION_JOBS_API_PATH =
   `${KNOWLEDGE_REGION_API_BASE}/jobs` as const;
 export const POW_API_BASE = "/api/v3/pow" as const;
 export const SIGNED_LAUNCH_API_BASE = "/api/v3/launches" as const;
+export const ACCOUNT_API_BASE = "/api/v3/account" as const;
 
 /** Public agent REST families. */
 export const PUBLIC_AGENT_API_FAMILIES = ["protocol", "knowledge_region"] as const;

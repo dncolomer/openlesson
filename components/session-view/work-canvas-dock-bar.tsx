@@ -5,18 +5,10 @@ import { AlertTriangle } from "lucide-react";
 import {
   FALLBACK_AESTHETIC_IMAGES,
   resolveIleWorkAestheticImage,
-  sessionTopicCardStill,
 } from "@/lib/aesthetics";
-import { SESSION_TOPIC_CARD_REM, formatLearnElapsedClock } from "@/lib/session-sidebar";
-
+import { formatLearnElapsedClock } from "@/lib/session-sidebar";
+import { CanvasOrgLogoBar } from "@/components/session-view/canvas-org-logo";
 import { useSurfaceAestheticImages } from "@/lib/use-surface-aesthetic-images";
-import {
-  ROOKMERE_COURSE_CARD,
-  ROOKMERE_CREST_PATH,
-  isRookmereSessionSidebarStyle,
-} from "@/lib/demo/rookmere-brand";
-import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
-import type { SessionSidebarStyle } from "@/lib/session-sidebar-style";
 
 export type SessionTopicCardInput = {
   id?: string;
@@ -61,7 +53,8 @@ export function SessionElapsedTimer({ startedAt }: { startedAt?: string | null }
   return (
     <span
       data-learn-elapsed-timer
-      className="font-mono text-lg font-semibold uppercase tracking-wider text-white tabular-nums"
+      className="font-mono text-lg font-semibold uppercase tracking-wider tabular-nums"
+      style={{ color: "var(--session-sidebar-text, #e4e4e7)" }}
       title="Time worked"
     >
       {formatLearnElapsedClock(elapsed)}
@@ -92,136 +85,17 @@ export function SessionTopicCardTimerProvider({
 export function SessionTopicCard({
   id,
   title,
-  image,
-  customUrls,
-  systemImages,
-  sidebarStyle: sidebarStyleProp,
+  logoUrl,
 }: {
   id: string;
   title: string;
-  image?: string | null;
-  description?: string | null;
-  customUrls?: readonly string[] | null;
-  systemImages?: readonly string[] | null;
-  sidebarStyle?: SessionSidebarStyle | null;
+  logoUrl?: string | null;
 }) {
-  const explicitCustom = customUrls && customUrls.length > 0 ? customUrls : null;
-  const explicitSystem = systemImages && systemImages.length > 0 ? systemImages : null;
-  const surface = useSurfaceAestheticImages(explicitCustom ?? explicitSystem ?? undefined);
-  const fetchedCustom =
-    !explicitCustom &&
-    !explicitSystem &&
-    surface.source === "packages" &&
-    surface.images.length > 0 &&
-    surface.images.every((url) => !url.startsWith("/aesthetics/"))
-      ? surface.images
-      : [];
-  const resolvedCustom = explicitCustom ?? fetchedCustom;
-  const poolsPending = !explicitCustom && !explicitSystem && surface.source === "pending";
-  const resolvedSystem =
-    resolvedCustom.length > 0
-      ? []
-      : explicitSystem
-        ? explicitSystem
-        : poolsPending
-          ? []
-          : surface.source === "fallback" || surface.source === "packages"
-            ? surface.images
-            : [];
-  const loadedSidebarStyle = useSessionSidebarStyle();
-  const sidebarStyle = sidebarStyleProp ?? loadedSidebarStyle;
-  const styledCustom = sidebarStyle.backgroundImage
-    ? [
-        sidebarStyle.backgroundImage,
-        ...resolvedCustom.filter((url) => url !== sidebarStyle.backgroundImage),
-      ]
-    : resolvedCustom;
-  const still = sessionTopicCardStill({
-    id,
-    assigned: sidebarStyle.backgroundImage || image,
-    customUrls: styledCustom,
-    systemImages: resolvedSystem,
-    allowSystemFallback: !poolsPending,
-  });
   const heading = title.trim() || "Topic";
   const timer = useContext(SessionTopicCardTimerContext);
-  const height = `var(--session-topic-card-height, ${SESSION_TOPIC_CARD_REM}rem)`;
-  const rookmere = isRookmereSessionSidebarStyle(sidebarStyle);
-  if (rookmere) {
-    return (
-      <div
-        data-session-topic-card={id}
-        data-session-topic-card-static="true"
-        data-rookmere-topic-card=""
-        aria-label={heading}
-        className="relative w-full min-w-0 max-w-full shrink-0 overflow-hidden border-b"
-        style={{
-          height,
-          minHeight: height,
-          borderColor: sidebarStyle.tokens.border,
-          backgroundColor: "#f3efe6",
-        }}
-      >
-        <div className="relative z-10 flex h-full w-full flex-col px-2.5 pb-2 pt-2.5">
-          <div className="flex min-w-0 items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ROOKMERE_CREST_PATH}
-              alt=""
-              width={36}
-              height={40}
-              className="h-10 w-9 shrink-0 object-contain"
-            />
-            <div className="min-w-0 leading-tight">
-              <p className="font-[family-name:var(--font-arch-sans)] text-[9px] font-semibold uppercase tracking-[0.22em] text-[#7a6a55]">
-                University of
-              </p>
-              <p className="font-[family-name:var(--font-rookmere-serif)] text-[15px] font-bold tracking-wide text-[#1a2433]">
-                ROOKMERE
-              </p>
-            </div>
-          </div>
-          <p
-            data-rookmere-course-card=""
-            className="mt-2 border border-[#c4a574]/50 bg-[#f6f7f9] px-2 py-1.5 font-[family-name:var(--font-arch-sans)] text-[10px] leading-snug text-[#1a2433]"
-          >
-            {ROOKMERE_COURSE_CARD}
-          </p>
-          <span className="mt-auto">{timer}</span>
-        </div>
-      </div>
-    );
-  }
   return (
-    <div
-      data-session-topic-card={id}
-      data-session-topic-card-static="true"
-      aria-label={heading}
-      className="relative w-full min-w-0 max-w-full shrink-0 overflow-hidden border-b bg-black"
-      style={{
-        height,
-        minHeight: height,
-        borderColor: sidebarStyle.tokens.border,
-        backgroundColor: sidebarStyle.tokens.background,
-      }}
-    >
-      <span
-        data-session-topic-card-image
-        data-ile-chapter-chip-image
-        aria-hidden
-        className="absolute inset-0 bg-cover bg-center"
-        style={still ? { backgroundImage: `url(${still})` } : undefined}
-      />
-      <span
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(to top, ${sidebarStyle.tokens.overlay}, transparent 55%, ${sidebarStyle.tokens.overlay})`,
-        }}
-      />
-      <span className="relative z-10 flex h-full w-full flex-col items-start justify-end gap-1 px-2 pb-2">
-        {timer}
-      </span>
+    <div data-session-topic-card={id} data-session-topic-card-static="true" aria-label={heading}>
+      <CanvasOrgLogoBar logoUrl={logoUrl} timer={timer} />
     </div>
   );
 }
@@ -356,9 +230,6 @@ export function IleWorkDockChip({
 export function SessionTopicChapter({
   id,
   keyword,
-  image,
-  customUrls,
-  systemImages,
 }: {
   id: string;
   keyword: string;
@@ -369,13 +240,7 @@ export function SessionTopicChapter({
   const title = keyword.trim() || "Topic";
   return (
     <div data-session-topic-chapter={id} className="w-full min-w-0">
-      <SessionTopicCard
-        id={id}
-        title={title}
-        image={image}
-        customUrls={customUrls}
-        systemImages={systemImages}
-      />
+      <SessionTopicCard id={id} title={title} />
     </div>
   );
 }

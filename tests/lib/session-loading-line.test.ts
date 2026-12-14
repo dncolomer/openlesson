@@ -55,6 +55,7 @@ describe("session loading line", () => {
     expect(a.attribution).toBeTruthy();
     expect(SESSION_LOADING_QUOTES.some((row) => row.text === a.text)).toBe(true);
     expect(formatSessionLoadingLine(a)).toContain(a.attribution!);
+    expect(formatSessionLoadingLine(a)).not.toContain("—");
   });
 
   it("keeps quote choice stable for the same seed", () => {
@@ -92,6 +93,7 @@ describe("session loading line", () => {
     ]);
     for (const hook of SESSION_TOPIC_HOOKS) {
       expect(hook.text.en.trim().length).toBeGreaterThan(20);
+      expect(hook.text.en).not.toContain("—");
       expect(hook.text.pt.trim().length).toBeGreaterThan(20);
     }
     for (const quote of SESSION_LOADING_QUOTES) {

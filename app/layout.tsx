@@ -9,6 +9,7 @@ import {
   UNSYS_STANDARD_SHARE_DESCRIPTION,
   unsysRootHtmlMetadata,
 } from "@/lib/og/standard";
+import { HOSTED_APPEARANCE_BOOT_SCRIPT } from "@/lib/hosted-appearance";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -135,6 +136,7 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} ${ibmPlexMono.variable} ${libreBaskerville.variable}`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: HOSTED_APPEARANCE_BOOT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

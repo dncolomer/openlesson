@@ -66,7 +66,7 @@ export function IleStartLoading({
 
   return (
     <div data-ile-start-loading className="flex w-full max-w-2xl flex-col">
-      <div data-ile-start-plate className="relative border border-white/40 bg-black">
+      <div data-ile-start-plate className="relative border border-[color:var(--session-sidebar-border,rgba(255,255,255,0.10))] bg-[var(--session-sidebar-bg,#111113)]">
         <SessionConsoleMarks />
         <div className="relative z-[2] px-5 py-5 sm:px-7 sm:py-6">
           <div data-ile-start-status="">
@@ -80,13 +80,13 @@ export function IleStartLoading({
             <p
               key={display}
               data-ile-start-hook-line={line.kind}
-              className="session-loading-line text-left font-serif text-base leading-relaxed tracking-wide text-pretty text-white/90 sm:text-lg"
+              className="session-loading-line text-left font-serif text-base leading-relaxed tracking-wide text-pretty sm:text-lg"
             >
               {line.kind === "quote" ? (
                 <>
                   <span>&ldquo;{line.text}&rdquo;</span>
                   {line.attribution ? (
-                    <span className="mt-3 block font-mono text-[11px] uppercase tracking-[0.18em] text-white/50">
+                    <span className="mt-3 block font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--session-sidebar-muted,#a1a1aa)]">
                       {line.attribution}
                     </span>
                   ) : null}

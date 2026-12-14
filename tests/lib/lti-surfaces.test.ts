@@ -83,6 +83,9 @@ describe("lti surfaces", () => {
     expect(read("components/activity-editor/activity-editor.tsx")).toContain("return_url");
     expect(read("components/VerificationFlowRunner.tsx")).toContain("redirect_url");
     expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/results/layout.tsx"))).toBe(true);
+    expect(read("app/results/layout.tsx")).toContain("LtiThemeShell");
+    expect(read("app/lti/layout.tsx")).toContain("audienceFromSession");
     expect(read("lib/lti/activity-results-load.ts")).toContain("presentLtiTeacherRegionDetails");
     expect(read("components/lti/lti-activity-results.tsx")).toContain("data-lti-teacher-results");
     expect(read("components/product-flow/knowledge-region-page.tsx")).toContain('chrome?: "app" | "standalone" | "figure"');

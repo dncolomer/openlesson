@@ -43,8 +43,8 @@
     "proofOfWork": "Mô hình Proof of Work"
   },
   "session": {
-    "welcomeMessage": "Choose the look, then work on the canvas.",
-    "welcomeMessageAudio": "Choose the look, then work on the canvas. Speak while you work — including while you read the question.",
+    "welcomeMessage": "Pick a language, then work on the canvas.",
+    "welcomeMessageAudio": "Pick a language, then work on the canvas. Speak while you work, including while you read the question.",
     "session": "Khối",
     "backToDashboard": "Về Bảng điều khiển",
     "autoAdvanceOn": "Tự động tiến BẬT",
@@ -339,7 +339,7 @@
     },
     "briefing": {
       "conversationLanguage": "Ngôn ngữ hội thoại",
-      "intro": "Choose the look, then work on the canvas.",
+      "intro": "Pick a language, then work on the canvas.",
       "sessionLength": "Session length",
       "minutes": "{minutes} minutes",
       "topicsLoading": "Generating starting topics…"

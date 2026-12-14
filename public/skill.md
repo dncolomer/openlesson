@@ -1,6 +1,6 @@
 ---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
 ---
 
 # Uncertain Systems Protocol API skill
@@ -10,7 +10,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 Public agent families:
 
 1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL — hand that URL to the user; do not invent board pixels.
-2. **Protocol settings** — `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Paintable parts only. **Do not send `prompt`**. Optional `preset`: `dark` | `light` | `high_contrast`. Field map: `style.tokens.background` rail fill; `panel` inner panels; `border` hairline; `text` labels; `muted` secondary tabs; `accent` selected tabs / Exit; `overlay` tint over the topic-card still; `style.canvas.background` board fill; `style.canvas.stroke` default ink; `style.canvas.zen_mode` hide Excalidraw chrome; `style.canvas.grid_mode` grid on open; `style.background_image` topic-card still URL. Colors: hex (`#rgb` / `#rrggbb` / `#rrggbbaa`) or `rgb()` / `rgba()`. `preview_protocol_setting` returns a human `/preview/{token}` URL.
+2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
 3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, exploration strategies, and optional AI-use simulation. How to read unsys distance, cluster L2, and related fields: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
@@ -55,9 +55,9 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
+`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
-**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `prepare_protocol_board` (hand the URL to a human) → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Looks: `create_protocol_setting` (tokens / preset / uploaded still) → `preview_protocol_setting` (hand the URL to a human) → `update_protocol` with `protocol_setting_id`. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
+**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `prepare_protocol_board` (hand the URL to a human) → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
 
 ---
 
@@ -70,7 +70,7 @@ Content-Type: application/json
 5. `prepare_protocol_board` — return the `/prepare/{token}` URL to the user
 6. `get_protocol`
 7. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
-8. `create_protocol_setting` with paintable parts or `preset`. Never send `prompt`. `preview_protocol_setting` returns a human URL
+8. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
 11. `get_knowledge_region_options` — protocols, exploration strategies, AI-use catalog, sample bounds
@@ -3878,9 +3878,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Create a named protocol canvas setting from paintable parts (tokens, canvas, still). No prompt.
+Create a named protocol canvas setting. Style, preset, and stills are accepted and stored, then ignored on hosted screens.
 
-Create a named protocol canvas setting from paintable parts (tokens, canvas, background_image) or a preset (dark|light|high_contrast). Do not send prompt. REST: POST /api/v3/protocol-settings.
+Create a named protocol canvas setting. Style, preset, and background_image are accepted and stored, then ignored on hosted screens (light/dark is chosen by the person using the canvas). Do not send prompt. REST: POST /api/v3/protocol-settings.
 
 **Query**
 
@@ -4239,9 +4239,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Update a named protocol canvas setting (partial style merge, optional preset).
+Update a named protocol canvas setting. Style fields are accepted and stored, then ignored on hosted screens.
 
-Update a named protocol canvas setting. Style is a partial merge. Do not send prompt. REST: PATCH /api/v3/protocol-settings/{id}.
+Update a named protocol canvas setting. Style is a partial merge, stored then ignored on hosted screens. Do not send prompt. REST: PATCH /api/v3/protocol-settings/{id}.
 
 **Path parameters**
 
@@ -4588,9 +4588,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Upload a PNG/JPEG/WebP/GIF still for a protocol setting. PATCH background_image with the returned URL.
+Upload a PNG/JPEG/WebP/GIF. Accepted for compatibility. Hosted screens ignore stills; set the canvas logo on GET/PATCH /api/v3/account.
 
-Upload one PNG/JPEG/WebP/GIF ≤4MB. Returns a URL; PATCH style.background_image with it. REST: POST /api/v3/protocol-settings/{id}/assets.
+Upload one PNG/JPEG/WebP/GIF ≤4MB. Accepted for compatibility. Hosted screens ignore stills. Set the canvas logo with update_account. REST: POST /api/v3/protocol-settings/{id}/assets.
 
 **Path parameters**
 
@@ -4833,6 +4833,277 @@ response = requests.request(
     json={
         "organization_id": "00000000-0000-0000-0000-000000000000",
         "expires_in_hours": 24
+    },
+)
+print(response.json())
+```
+
+### get_account
+
+- **MCP:** `get_account`
+- **REST:** `GET /api/v3/account`
+- **Family:** Protocol API
+- **Scope:** `org:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Read the organization canvas logo. The only organization branding that hosted screens use.
+
+Read the organization canvas logo. REST: GET /api/v3/account.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### update_account
+
+- **MCP:** `update_account`
+- **REST:** `PATCH /api/v3/account`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Set or clear the organization canvas logo. Custom colors, palettes, themes, and loading stills are accepted and ignored.
+
+Set or clear the organization canvas logo (the only hosted branding). Extra palette/theme/aesthetic fields are accepted and ignored. REST: PATCH /api/v3/account.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "logo": {
+    "data": "<base64>",
+    "mimeType": "image/png",
+    "fileName": "logo.png"
+  }
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `logo` (optional, object · Image payload { data, mimeType, fileName }.)
+- `logo.data` (optional, string)
+- `logo.mime_type` (optional, string)
+- `logo.file_name` (optional, string)
+- `logo_url` (optional, string | null · Pass null or empty to clear the logo.)
+- `data` (optional, string · Base64 file bytes (alias of logo.data).)
+- `mime_type` (optional, string)
+- `palette` (optional · Accepted and ignored.)
+- `theme` (optional · Accepted and ignored.)
+- `aesthetics` (optional · Accepted and ignored.)
+- `sidebar_style` (optional · Accepted and ignored.)
+- `background_image` (optional · Accepted and ignored.)
+- `loading_logo` (optional · Accepted and ignored.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "logo": {
+      "type": "object",
+      "description": "Image payload { data, mimeType, fileName }.",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "mime_type": {
+          "type": "string"
+        },
+        "file_name": {
+          "type": "string"
+        }
+      }
+    },
+    "logo_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Pass null or empty to clear the logo."
+    },
+    "data": {
+      "type": "string",
+      "description": "Base64 file bytes (alias of logo.data)."
+    },
+    "mime_type": {
+      "type": "string"
+    },
+    "palette": {
+      "description": "Accepted and ignored."
+    },
+    "theme": {
+      "description": "Accepted and ignored."
+    },
+    "aesthetics": {
+      "description": "Accepted and ignored."
+    },
+    "sidebar_style": {
+      "description": "Accepted and ignored."
+    },
+    "background_image": {
+      "description": "Accepted and ignored."
+    },
+    "loading_logo": {
+      "description": "Accepted and ignored."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X PATCH 'https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "logo": {
+      "data": "<base64>",
+      "mimeType": "image/png",
+      "fileName": "logo.png"
+    }
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "PATCH",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "logo": {
+      "data": "<base64>",
+      "mimeType": "image/png",
+      "fileName": "logo.png"
+    }
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "PATCH",
+    "https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "logo": {
+            "data": "<base64>",
+            "mimeType": "image/png",
+            "fileName": "logo.png"
+        }
     },
 )
 print(response.json())

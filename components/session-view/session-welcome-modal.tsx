@@ -6,7 +6,6 @@ import { SessionPageLoading } from "@/components/session-view/session-page-loadi
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
 import { SessionStartShell } from "@/components/session-view/session-start-shell";
 import type { SessionWelcomeModalProps } from "@/components/session-view/types";
-import { TapAestheticSection } from "@/components/verify-session/verify-aesthetic-section";
 import { FLOW_END_KICKERS } from "@/lib/session-stage-progress";
 import { ILE_POW_EXPENSE_DEFAULT } from "@/lib/session-pow-spend";
 import { ILE_SESSION_INSIGHT_GOAL_DEFAULT } from "@/lib/work-canvas-session";
@@ -21,7 +20,7 @@ export function SessionWelcomeModal({
   isPreparing,
   tutoringLanguage,
   onTutoringLanguageChange,
-  selectedAesthetic,
+  selectedAesthetic: _selectedAesthetic,
   chapterPlanStatus,
   powExpense: _powExpense = ILE_POW_EXPENSE_DEFAULT,
   onPowExpenseChange: _onPowExpenseChange,
@@ -75,8 +74,8 @@ export function SessionWelcomeModal({
       data-session-welcome-modal=""
       className="h-screen w-full"
     >
-      <div className="grid h-full min-h-0 w-full flex-1 overflow-hidden lg:grid-cols-2">
-            <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden border-neutral-800 lg:border-r">
+      <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+            <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
               <TapBriefingConfig
                 title={title}
                 intro={t(audioEnforced ? "session.welcomeMessageAudio" : "session.welcomeMessage")}
@@ -152,7 +151,6 @@ export function SessionWelcomeModal({
                 </button>
               </div>
             </div>
-            <TapAestheticSection bgImage={selectedAesthetic?.previewImage ?? null} kind="shortcuts" />
           </div>
     </SessionStartShell>
   );

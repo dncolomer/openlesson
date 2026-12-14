@@ -125,7 +125,7 @@ describe("named protocol settings", () => {
     expect(read("lib/pow-api/agent-flow-management.ts")).toContain("protocol_setting_id");
     expect(read("lib/pow-api/mcp-tools/evidence-tools.ts")).toContain("protocol_setting_id");
     expect(read("app/api/verification-flow/public/[token]/route.ts")).toContain("sidebarStyle");
-    expect(read("components/VerificationFlowRunner.tsx")).toContain("SessionSidebarStyleOverride");
+    expect(read("app/api/verification-flow/public/[token]/route.ts")).toContain("logoUrl");
     expect(read("lib/use-session-sidebar-style.ts")).toContain("SessionSidebarStyleOverride");
   });
 

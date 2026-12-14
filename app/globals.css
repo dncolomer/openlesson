@@ -8,9 +8,9 @@
 
 @import "./session-sidebar-theme.css";
 @import "./unsys-canvas-sidebar.css";
-@import "./rookmere-session.css";
 @import "./lti-theme.css";
 @import "./demo-region-theme.css";
+@import "./hosted-appearance.css";
 
 body {
   background: var(--background);

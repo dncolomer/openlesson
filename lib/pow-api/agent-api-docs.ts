@@ -1065,7 +1065,7 @@ export function protocolApiSkillMarkdown(): string {
   const tools = AGENT_TOOL_SURFACE.map((tool) => `\`${tool.name}\``).join(", ");
   return `---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
 ---
 
 # Uncertain Systems Protocol API skill
@@ -1075,7 +1075,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 Public agent families:
 
 1. **Protocol API** — \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/files\`, \`POST /api/v3/protocols/unsys-seed\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Create with \`create_protocol\` using one Author source: written \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`), files (challenge generated when a learner opens), or \`opening_canvas_scene\`. Protocols are independent. Do not send \`kind\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL — hand that URL to the user; do not invent board pixels.
-2. **Protocol settings** — \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Paintable parts only. **Do not send \`prompt\`**. Optional \`preset\`: \`dark\` | \`light\` | \`high_contrast\`. Field map: \`style.tokens.background\` rail fill; \`panel\` inner panels; \`border\` hairline; \`text\` labels; \`muted\` secondary tabs; \`accent\` selected tabs / Exit; \`overlay\` tint over the topic-card still; \`style.canvas.background\` board fill; \`style.canvas.stroke\` default ink; \`style.canvas.zen_mode\` hide Excalidraw chrome; \`style.canvas.grid_mode\` grid on open; \`style.background_image\` topic-card still URL. Colors: hex (\`#rgb\` / \`#rrggbb\` / \`#rrggbbaa\`) or \`rgb()\` / \`rgba()\`. \`preview_protocol_setting\` returns a human \`/preview/{token}\` URL.
+2. **Protocol settings.** \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Named rows remain. Style, \`preset\`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send \`prompt\`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via \`GET/PATCH /api/v3/account\` (\`get_account\` / \`update_account\`).
 3. **Knowledge Regions API** — \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create takes protocols, exploration strategies, and optional AI-use simulation. How to read unsys distance, cluster L2, and related fields: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
 
 **Skill file:** \`/skill.md\`
@@ -1122,7 +1122,7 @@ Content-Type: application/json
 
 ${tools}
 
-**Partner agents:** \`list_protocols\`, then \`upload_protocol_file\` (optional) → \`generate_protocol_unsys_seed\` (optional) → \`create_protocol\` → \`prepare_protocol_board\` (hand the URL to a human) → \`get_protocol\` → \`get_protocol_url\` → \`update_protocol\`. Use \`delete_protocol\` when a protocol should be removed. Looks: \`create_protocol_setting\` (tokens / preset / uploaded still) → \`preview_protocol_setting\` (hand the URL to a human) → \`update_protocol\` with \`protocol_setting_id\`. Regions: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Render a learner with \`get_knowledge_region_candidate\`.
+**Partner agents:** \`list_protocols\`, then \`upload_protocol_file\` (optional) → \`generate_protocol_unsys_seed\` (optional) → \`create_protocol\` → \`prepare_protocol_board\` (hand the URL to a human) → \`get_protocol\` → \`get_protocol_url\` → \`update_protocol\`. Use \`delete_protocol\` when a protocol should be removed. Canvas logo: \`update_account\`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Render a learner with \`get_knowledge_region_candidate\`.
 
 ---
 
@@ -1135,7 +1135,7 @@ ${tools}
 5. \`prepare_protocol_board\` — return the \`/prepare/{token}\` URL to the user
 6. \`get_protocol\`
 7. \`get_protocol_url\` — public launch URL. Query \`identity\` (aliases \`id\`, \`candidate_id\`, \`study_code\`) to skip Identify yourself. LTI custom \`study_code\` is also accepted. Set \`require_study_code\` on the protocol to hide the free-text identity form.
-8. \`create_protocol_setting\` with paintable parts or \`preset\`. Never send \`prompt\`. \`preview_protocol_setting\` returns a human URL
+8. Optional \`update_account\` to set the canvas logo. \`create_protocol_setting\` still exists; style fields are ignored on hosted screens. Never send \`prompt\`.
 9. \`update_protocol\`
 10. \`delete_protocol\` when a protocol should be removed
 11. \`get_knowledge_region_options\` — protocols, exploration strategies, AI-use catalog, sample bounds

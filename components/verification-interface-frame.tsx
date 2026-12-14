@@ -10,13 +10,14 @@ const UnsysCanvasHost = dynamic(
   () => import("@/components/unsys-canvas/unsys-canvas-host").then((mod) => mod.UnsysCanvasHost),
   { ssr: false },
 );
-import { FALLBACK_AESTHETIC_IMAGES } from "@/lib/aesthetics";
 import { isSmartphoneClient } from "@/lib/is-smartphone";
 import { protocolSettingsPreviewScene } from "@/lib/organization/protocol-settings-preview";
 import { SESSION_SIDEBAR_PRIMARY_BUTTON_CLASS } from "@/lib/session-sidebar";
+import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
+import { OrgLogoProvider } from "@/components/session-view/canvas-org-logo";
+import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import {
   parseSessionCanvasStyle,
-  parseSessionSidebarStyle,
   sessionCanvasExcalidrawChrome,
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
@@ -28,10 +29,24 @@ import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 
 export type VerificationInterfaceMode = "prepare" | "preview";
 
-export function VerificationInterfaceFrame({
+export function VerificationInterfaceFrame(props: {
+  mode: VerificationInterfaceMode;
+  title: string;
+  style: SessionSidebarStyle;
+  scene?: IleWorkCanvasScene | null;
+  viewOnly?: boolean;
+  saveUrl?: string | null;
+}) {
+  return (
+    <LtiThemeShell>
+      <VerificationInterfaceFrameInner {...props} />
+    </LtiThemeShell>
+  );
+}
+
+function VerificationInterfaceFrameInner({
   mode,
   title,
-  style,
   scene,
   viewOnly = false,
   saveUrl = null,
@@ -50,29 +65,22 @@ export function VerificationInterfaceFrame({
     setMobile(isSmartphoneClient());
   }, []);
 
-  const parsed = parseSessionSidebarStyle(style);
+  const hostedStyle = useSessionSidebarStyle();
   const boardStyle = useMemo(() => {
     if (mode === "prepare") {
       return {
-        ...parsed,
-        canvas: { ...parseSessionCanvasStyle(parsed.canvas), zenMode: false },
+        ...hostedStyle,
+        canvas: { ...parseSessionCanvasStyle(hostedStyle.canvas), zenMode: false },
       };
     }
-    if (viewOnly) {
-      return { ...parsed, backgroundImage: null };
-    }
-    return parsed;
-  }, [mode, parsed, viewOnly]);
+    return hostedStyle;
+  }, [hostedStyle, mode]);
   const chrome = sessionCanvasExcalidrawChrome(boardStyle.canvas);
   const initialScene = useMemo(() => {
     if (mode === "preview") return protocolSettingsPreviewScene();
     return authoringOpeningCanvasScene(scene, chrome);
   }, [chrome, mode, scene]);
   const liveRef = useRef<IleWorkCanvasScene>(initialScene);
-  const brandStill = viewOnly ? "" : String(boardStyle.backgroundImage || "").trim();
-  const topicUrls = brandStill ? [brandStill] : [];
-  const systemImages =
-    viewOnly || topicUrls.length === 0 ? FALLBACK_AESTHETIC_IMAGES : undefined;
 
   const persist = useCallback(
     async (close: boolean) => {
@@ -106,10 +114,10 @@ export function VerificationInterfaceFrame({
   const previewKicker =
     mode === "preview" ? (
       <div
-        className="pointer-events-none absolute left-3 top-3 z-20 font-mono text-[10px] uppercase tracking-[0.22em] text-white/80"
+        className="pointer-events-none absolute left-3 top-3 z-20 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--session-sidebar-text,#e4e4e7)]"
         data-settings-preview-kicker=""
       >
-        Preview — this is what a runner sees.
+        Preview. This is what a runner sees.
       </div>
     ) : (
       <div
@@ -129,13 +137,8 @@ export function VerificationInterfaceFrame({
 
   const topicSlot = (
     <SessionTopicCard
-      key={brandStill || "system"}
       id={mode === "prepare" ? "prepare-board" : "settings-preview"}
       title={title}
-      image={brandStill || null}
-      customUrls={topicUrls}
-      systemImages={systemImages}
-      sidebarStyle={boardStyle}
     />
   );
   const dataSlot = (
@@ -162,7 +165,7 @@ export function VerificationInterfaceFrame({
       </button>
     );
 
-  return (
+  const frame = (
     <div
       className="flex h-dvh min-h-0 min-w-0 flex-1"
       data-prepare-board={mode === "prepare" ? "" : undefined}
@@ -171,7 +174,7 @@ export function VerificationInterfaceFrame({
       <div className="relative h-full min-h-0 w-full" data-unsys-canvas-preview="">
         {previewKicker}
         {message ? (
-          <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-white/80">
+          <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-[var(--session-sidebar-text,#e4e4e7)]">
             {saved === "saving" ? "Saving…" : message}
           </div>
         ) : null}
@@ -196,4 +199,5 @@ export function VerificationInterfaceFrame({
       </div>
     </div>
   );
+  return <OrgLogoProvider logoUrl={null}>{frame}</OrgLogoProvider>;
 }

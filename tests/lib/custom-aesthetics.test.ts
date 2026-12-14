@@ -414,17 +414,16 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: "Just war",
-        image: storedSystem,
-        customUrls,
-        systemImages,
       }),
     );
-    expect(customHtml).toContain(customStill);
     expect(customHtml).toContain('aria-label="Just war"');
+    expect(customHtml).toContain("data-canvas-org-logo-bar");
+    expect(customHtml).toContain("data-hosted-appearance-toggle");
     expect(customHtml).not.toContain("data-session-topic-card-title");
     expect(customHtml).not.toContain(storedSystem);
     expect(customHtml).not.toContain(systemImages[0]);
-    expect(customHtml.match(/data-session-topic-card-image/g)).toHaveLength(1);
+    expect(customHtml).not.toContain("data-session-topic-card-image");
+    expect(customHtml).not.toContain(customStill);
 
     const systemStill = sessionTopicCardStill({
       id: "chapter-1",
@@ -439,12 +438,10 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: "Just war",
-        image: storedSystem,
-        customUrls: [],
-        systemImages,
       }),
     );
-    expect(systemHtml).toContain(systemStill);
+    expect(systemHtml).toContain("data-canvas-org-logo-bar");
+    expect(systemHtml).not.toContain(systemStill);
     expect(systemHtml).not.toContain(customUrls[0]);
     expect(systemHtml).not.toContain("https://cdn.example/org/");
   });
@@ -478,12 +475,10 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "protocol-settings",
         title: "Protocol",
-        image: uploaded,
-        customUrls: [uploaded],
-        sidebarStyle: { ...EMPTY_SESSION_SIDEBAR_STYLE, backgroundImage: uploaded },
       }),
     );
-    expect(html).toContain(uploaded);
+    expect(html).toContain("data-canvas-org-logo-bar");
+    expect(html).not.toContain(uploaded);
     expect(html).not.toContain("/aesthetics/");
   });
 });

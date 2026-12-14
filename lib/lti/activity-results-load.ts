@@ -1,4 +1,5 @@
 import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
+import { pickLtiActivityClassMap } from "@/lib/lti/activity-class-map";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
@@ -116,7 +117,8 @@ export async function loadLtiActivityResults(input: {
       if (text(row.embedding_model_id) === FLOW_EMBEDDING_PATH_TEXT_MODEL_ID) return false;
       return !isRegionSimulationClusterRow(row);
     });
-    parent = (candidates[0] as KnowledgeRegionDetailsRow | undefined) ?? null;
+    const picked = pickLtiActivityClassMap(candidates);
+    parent = (picked as KnowledgeRegionDetailsRow | undefined) ?? null;
     if (parent) {
       const { data: siblings } = await admin
         .from("knowledge_regions")

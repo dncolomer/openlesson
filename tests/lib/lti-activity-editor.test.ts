@@ -161,6 +161,8 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("Coming soon");
     expect(html).toContain("This helps you when assessing the group or individual students");
     expect(html).toContain("see data here as students start working through the activity.");
+    expect(html).toContain("This activity has one class map");
+    expect(html).toContain("Add a simulated class first");
     expect(html).not.toMatch(/\bon the left\b/i);
     expect(html).not.toMatch(/\bon the right\b/i);
   });

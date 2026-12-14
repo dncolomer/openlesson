@@ -502,6 +502,201 @@ async function main() {
       }
     });
 
+    await assertStep("7c. LTI create activity writes one class map and results resolve it", async () => {
+      const { publicKey, privateKey } = await generateKeyPair("RS256", { extractable: true });
+      const publicJwk = await exportJWK(publicKey);
+      publicJwk.kid = "e2e-platform-dl";
+      publicJwk.alg = "RS256";
+      const jwksServer = http.createServer((_req, res) => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ keys: [publicJwk] }));
+      });
+      await new Promise((resolve) => jwksServer.listen(0, "127.0.0.1", resolve));
+      const jwksPort = jwksServer.address().port;
+      const cookieFrom = (response) => {
+        const setCookies = typeof response.headers.getSetCookie === "function"
+          ? response.headers.getSetCookie()
+          : [response.headers.get("set-cookie")].filter(Boolean);
+        return setCookies
+          .map((line) => String(line).split(";")[0])
+          .find((part) => part.startsWith("us_lti_launch="));
+      };
+      try {
+        const platformId = crypto.randomUUID();
+        const issuer = `https://lms.e2e.example/${platformId.slice(0, 8)}`;
+        const clientId = "e2e-lti-dl-client";
+        const nonce = `nonce-${crypto.randomUUID()}`;
+        const state = `state-${crypto.randomUUID()}`;
+        await pool.query(
+          `INSERT INTO public.lti_platforms
+            (id, organization_id, issuer, client_id, auth_login_url, auth_token_url, keyset_url, deployment_ids)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, ARRAY['dep-1']::text[])`,
+          [
+            platformId,
+            orgId,
+            issuer,
+            clientId,
+            `${issuer}/auth`,
+            `${issuer}/token`,
+            `http://127.0.0.1:${jwksPort}/jwks`,
+          ],
+        );
+        await pool.query(
+          `INSERT INTO public.lti_oidc_state (state, nonce, platform_id, iss, client_id, expires_at)
+           VALUES ($1, $2, $3, $4, $5, now() + interval '10 minutes')`,
+          [state, nonce, platformId, issuer, clientId],
+        );
+        const now = Math.floor(Date.now() / 1000);
+        const jwt = await new SignJWT({
+          "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiDeepLinkingRequest",
+          "https://purl.imsglobal.org/spec/lti/claim/version": "1.3.0",
+          "https://purl.imsglobal.org/spec/lti/claim/deployment_id": "dep-1",
+          "https://purl.imsglobal.org/spec/lti/claim/target_link_uri": `${BASE}/lti/launch`,
+          "https://purl.imsglobal.org/spec/lti/claim/roles": [
+            "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor",
+          ],
+          "https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings": {
+            deep_link_return_url: `${issuer}/return`,
+            accept_types: ["ltiResourceLink"],
+            accept_multiple: false,
+          },
+          nonce,
+        })
+          .setProtectedHeader({ alg: "RS256", kid: "e2e-platform-dl", typ: "JWT" })
+          .setIssuer(issuer)
+          .setAudience(clientId)
+          .setSubject("instructor-e2e")
+          .setIssuedAt(now)
+          .setExpirationTime(now + 300)
+          .sign(privateKey);
+
+        const launch = await fetch(`${BASE}/lti/launch`, {
+          method: "POST",
+          redirect: "manual",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ id_token: jwt, state }).toString(),
+        });
+        if (![302, 303, 307].includes(launch.status)) {
+          throw new Error(`DL launch -> ${launch.status} ${(await launch.text()).slice(0, 300)}`);
+        }
+        const location = launch.headers.get("location") || "";
+        if (!location.includes("/lti/deep-link")) {
+          throw new Error(`Expected redirect to /lti/deep-link, got ${location}`);
+        }
+        const cookie = cookieFrom(launch);
+        if (!cookie) throw new Error("Deep-link launch did not set us_lti_launch");
+
+        const created = await fetch(`${BASE}/api/lti/deep-link`, {
+          method: "POST",
+          redirect: "manual",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Cookie: cookie,
+          },
+          body: new URLSearchParams({
+            type: "create_protocol",
+            name: "E2E LTI class map",
+            problem: "A test is 99% accurate. What is P(disease | positive)?",
+            simulateClass: "1",
+            classSize: "8",
+            approaches: "methodical,trial_and_error",
+            includeAiUse: "1",
+            createReference: "1",
+          }).toString(),
+        });
+        if (![200, 302, 303].includes(created.status)) {
+          throw new Error(`create activity -> ${created.status} ${(await created.text()).slice(0, 400)}`);
+        }
+
+        let flow = null;
+        for (let i = 0; i < 20; i += 1) {
+          const found = await pool.query(
+            `SELECT id, public_token FROM public.verify_flows WHERE name = $1 AND organization_id = $2`,
+            ["E2E LTI class map", orgId],
+          );
+          if (found.rows[0]) {
+            flow = found.rows[0];
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        if (!flow?.id || !flow.public_token) {
+          throw new Error("Created LTI activity was not stored");
+        }
+
+        let parents = [];
+        for (let i = 0; i < 24; i += 1) {
+          const rows = await pool.query(
+            `SELECT id, name, description FROM public.knowledge_regions
+             WHERE verify_flow_id = $1
+               AND coalesce(description, '') NOT LIKE '%region-simulation-cluster:%'`,
+            [flow.id],
+          );
+          parents = rows.rows;
+          if (parents.length >= 1) break;
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        if (parents.length !== 1) {
+          throw new Error(`Expected 1 class map parent, got ${parents.length} ${JSON.stringify(parents)}`);
+        }
+
+        const nonce2 = `nonce-${crypto.randomUUID()}`;
+        const state2 = `state-${crypto.randomUUID()}`;
+        await pool.query(
+          `INSERT INTO public.lti_oidc_state (state, nonce, platform_id, iss, client_id, expires_at)
+           VALUES ($1, $2, $3, $4, $5, now() + interval '10 minutes')`,
+          [state2, nonce2, platformId, issuer, clientId],
+        );
+        const now2 = Math.floor(Date.now() / 1000);
+        const resultsJwt = await new SignJWT({
+          "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiResourceLinkRequest",
+          "https://purl.imsglobal.org/spec/lti/claim/version": "1.3.0",
+          "https://purl.imsglobal.org/spec/lti/claim/deployment_id": "dep-1",
+          "https://purl.imsglobal.org/spec/lti/claim/target_link_uri": `${BASE}/lti/launch`,
+          "https://purl.imsglobal.org/spec/lti/claim/roles": [
+            "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor",
+          ],
+          "https://purl.imsglobal.org/spec/lti/claim/resource_link": { id: "rl-e2e-results" },
+          "https://purl.imsglobal.org/spec/lti/claim/custom": { flow_token: flow.public_token },
+          nonce: nonce2,
+        })
+          .setProtectedHeader({ alg: "RS256", kid: "e2e-platform-dl", typ: "JWT" })
+          .setIssuer(issuer)
+          .setAudience(clientId)
+          .setSubject("instructor-e2e")
+          .setIssuedAt(now2)
+          .setExpirationTime(now2 + 300)
+          .sign(privateKey);
+        const resultsLaunch = await fetch(`${BASE}/lti/launch`, {
+          method: "POST",
+          redirect: "manual",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ id_token: resultsJwt, state: state2 }).toString(),
+        });
+        if (![302, 303, 307].includes(resultsLaunch.status)) {
+          throw new Error(`results launch -> ${resultsLaunch.status}`);
+        }
+        const resultsLocation = resultsLaunch.headers.get("location") || "";
+        if (!resultsLocation.includes(`/lti/results/${flow.public_token}`)) {
+          throw new Error(`Expected instructor results redirect, got ${resultsLocation}`);
+        }
+        const resultsCookie = cookieFrom(resultsLaunch);
+        const page = await fetch(`${BASE}/lti/results/${flow.public_token}`, {
+          headers: resultsCookie ? { Cookie: resultsCookie } : {},
+        });
+        if (page.status !== 200) {
+          throw new Error(`GET results -> ${page.status}`);
+        }
+        const html = await page.text();
+        if (!html.includes("Class map") || html.includes("openlesson")) {
+          throw new Error("Results page missing Class map or used banned copy");
+        }
+        return `flow=${String(flow.id).slice(0, 8)} classMap=${String(parents[0].id).slice(0, 8)} results=200`;
+      } finally {
+        await new Promise((resolve) => jwksServer.close(resolve));
+      }
+    });
+
     // 8. Region simulation on the host: exploration + AI-use (cost cap, atomic lease)
     let regionId = "";
     await assertStep("8. Region simulation (host job, cron drain + AI-use USD cap)", async () => {

@@ -227,6 +227,10 @@ describe("lti deep link picker", () => {
     expect(html).toContain("data-lti-deep-link-protocols");
     expect(html).toContain("data-lti-class-map");
     expect(html).toContain("You can also add a simulated class and your reference solution");
+    expect(html).toContain("This activity has one class map");
+    expect(html).toContain("Add a simulated class first");
+    expect(html).toContain("data-lti-class-map-empty");
+    expect(html).not.toContain('value="region"');
     expect(html).not.toMatch(/\bon the left\b/i);
     expect(html).not.toContain("Create knowledge region");
     expect(html).not.toContain("Existing protocols");

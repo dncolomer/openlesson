@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
-import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map";
+import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map-persist";
 import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
 import { catalogItemFromFields, type LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
 import { createFlowLink } from "@/lib/protocols/flow-links";

@@ -17,8 +17,8 @@ export const ROOKMERE_MOODLE_SANDBOX_ACTIVITY = "Moodle sandbox demo";
 
 export type RookmereFlowRow = {
   id: string;
-  name: string;
-  topic: string;
+  name: string | null;
+  topic: string | null;
   organization_id: string | null;
 };
 

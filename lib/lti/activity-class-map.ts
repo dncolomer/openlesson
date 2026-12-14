@@ -6,10 +6,6 @@
 
 import { FLOW_EMBEDDING_DIM, FLOW_EMBEDDING_MODEL_ID, FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
 import type { CustomVerificationModelSpec } from "@/lib/knowledge-config";
-import { persistKnowledgeRegion } from "@/lib/regions/region-simulation-persistence";
-import { isRegionSimulationClusterRow } from "@/lib/regions/knowledge-region-details";
-import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
-import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 
 export const LTI_CLASS_MAP_MARKER = "lti-activity-class-map";
 export const LTI_CLASS_MAP_UNLINKED_MARKER = "lti-activity-class-map:unlinked";
@@ -34,9 +30,6 @@ export type LtiClassMapRegionRow = {
   embedding_model_id?: unknown;
 };
 
-const REGION_SELECT =
-  "id, name, description, created_at, subject_count, verify_flow_id, embedding_model_id";
-
 function text(value: unknown): string {
   return String(value || "").trim();
 }
@@ -52,7 +45,7 @@ export function isLtiClassMapParentRow(row: {
   embedding_model_id?: unknown;
 }): boolean {
   if (text(row.embedding_model_id) === FLOW_EMBEDDING_PATH_TEXT_MODEL_ID) return false;
-  if (isRegionSimulationClusterRow(row)) return false;
+  if (text(row.description).includes("region-simulation-cluster:")) return false;
   if (text(row.description).includes(LTI_CLASS_MAP_UNLINKED_MARKER)) return false;
   return true;
 }
@@ -98,46 +91,4 @@ export function pickLtiActivityClassMap(
     return text(a.created_at).localeCompare(text(b.created_at));
   });
   return ranked[0] ?? null;
-}
-
-export async function listLtiActivityClassMapRows(input: {
-  flowId: string;
-  ownerUserId?: string | null;
-}): Promise<LtiClassMapRegionRow[]> {
-  const flowId = text(input.flowId);
-  if (!flowId || !isSupabaseAdminConfigured()) return [];
-  const admin = createAdminClient();
-  let query = admin.from("knowledge_regions").select(REGION_SELECT).eq("verify_flow_id", flowId);
-  const owner = text(input.ownerUserId);
-  if (owner) query = query.eq("owner_user_id", owner);
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  return (data || []) as LtiClassMapRegionRow[];
-}
-
-export async function ensureLtiActivityClassMap(input: {
-  ownerUserId: string;
-  organizationId: string;
-  flow: Pick<VerificationFlow, "id" | "name">;
-}): Promise<{ id: string | null; created: boolean }> {
-  const ownerUserId = text(input.ownerUserId);
-  const organizationId = text(input.organizationId);
-  const flowId = text(input.flow.id);
-  if (!ownerUserId || !flowId) return { id: null, created: false };
-  const existing = pickLtiActivityClassMap(
-    await listLtiActivityClassMapRows({ flowId, ownerUserId }),
-  );
-  if (existing) return { id: text(existing.id), created: false };
-  const name = classMapNameForActivity(String(input.flow.name || ""));
-  const persisted = await persistKnowledgeRegion({
-    ownerUserId,
-    name,
-    description: LTI_CLASS_MAP_MARKER,
-    spec: emptyLtiClassMapSpec(name),
-    flowId,
-    createdBy: ownerUserId,
-    kind: "verification",
-    organizationId,
-  });
-  return { id: persisted.id, created: Boolean(persisted.id) };
 }

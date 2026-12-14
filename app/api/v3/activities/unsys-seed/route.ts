@@ -1,1 +1,4 @@
-export { POST, runtime } from "../../protocols/unsys-seed/route";
+export const runtime = "nodejs";
+export const maxDuration = 300;
+
+export { POST } from "../../protocols/unsys-seed/route";

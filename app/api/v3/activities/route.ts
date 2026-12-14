@@ -1,1 +1,4 @@
-export { GET, POST, runtime, maxDuration } from "../protocols/route";
+export const runtime = "nodejs";
+export const maxDuration = 300;
+
+export { GET, POST } from "../protocols/route";

@@ -15,7 +15,7 @@ export function AudienceProvider({
   children,
 }: {
   audience?: ProductAudience | null;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <AudienceContext.Provider value={parseProductAudience(audience)}>

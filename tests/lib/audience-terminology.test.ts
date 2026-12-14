@@ -99,10 +99,7 @@ describe("audience terminology", () => {
 
   it("renders the editor, canvas, and overview with signed copy without forking the screens", () => {
     const editor = renderToStaticMarkup(
-      createElement(AudienceProvider, {
-        audience: "signed",
-        children: createElement(ActivityEditor),
-      }),
+      createElement(AudienceProvider, { audience: "signed" }, createElement(ActivityEditor)),
     );
     expect(editor).toContain("What users solve");
     expect(editor).toContain("Instructions for users");
@@ -126,10 +123,11 @@ describe("audience terminology", () => {
     expect(canvas).toContain("data-audience=\"signed\"");
 
     const overview = renderToStaticMarkup(
-      createElement(AudienceProvider, {
-        audience: "signed",
-        children: createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
-      }),
+      createElement(
+        AudienceProvider,
+        { audience: "signed" },
+        createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
+      ),
     );
     expect(overview).toContain("Group overview");
     expect(overview).toContain("Preview as a user");

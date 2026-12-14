@@ -12,6 +12,7 @@ import {
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
+  ACCOUNT_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_SETTINGS_API_BASE,
   type PublicAgentApiFamily,
@@ -168,7 +169,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "org:write",
     summary:
-      "Create a named protocol canvas setting from paintable parts (tokens, canvas, still). No prompt.",
+      "Create a named protocol canvas setting. Style, preset, and stills are accepted and stored, then ignored on hosted screens.",
     rest: {
       method: "POST",
       path: PROTOCOL_SETTINGS_API_BASE,
@@ -188,7 +189,8 @@ export const AGENT_TOOL_SURFACE = [
     name: "update_protocol_setting",
     family: "protocol",
     scope: "org:write",
-    summary: "Update a named protocol canvas setting (partial style merge, optional preset).",
+    summary:
+      "Update a named protocol canvas setting. Style fields are accepted and stored, then ignored on hosted screens.",
     rest: {
       method: "PATCH",
       path: `${PROTOCOL_SETTINGS_API_BASE}/{id}`,
@@ -209,7 +211,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "org:write",
     summary:
-      "Upload a PNG/JPEG/WebP/GIF still for a protocol setting. PATCH background_image with the returned URL.",
+      "Upload a PNG/JPEG/WebP/GIF. Accepted for compatibility. Hosted screens ignore stills; set the canvas logo on GET/PATCH /api/v3/account.",
     rest: {
       method: "POST",
       path: `${PROTOCOL_SETTINGS_API_BASE}/{id}/assets`,
@@ -224,6 +226,27 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "POST",
       path: `${PROTOCOL_SETTINGS_API_BASE}/{id}/preview`,
+    },
+  },
+  {
+    name: "get_account",
+    family: "protocol",
+    scope: "org:read",
+    summary: "Read the organization canvas logo. The only organization branding that hosted screens use.",
+    rest: {
+      method: "GET",
+      path: ACCOUNT_API_BASE,
+    },
+  },
+  {
+    name: "update_account",
+    family: "protocol",
+    scope: "org:write",
+    summary:
+      "Set or clear the organization canvas logo. Custom colors, palettes, themes, and loading stills are accepted and ignored.",
+    rest: {
+      method: "PATCH",
+      path: ACCOUNT_API_BASE,
     },
   },
   {

@@ -104,6 +104,8 @@ export const ENDPOINT_SCOPES: Record<string, ApiKeyScope> = {
   "POST /api/v3/protocols": "protocols:write",
   "GET /api/v3/protocol-settings": "org:read",
   "POST /api/v3/protocol-settings": "org:write",
+  "GET /api/v3/account": "org:read",
+  "PATCH /api/v3/account": "org:write",
   "GET /api/v3/knowledge-regions": "knowledge-regions:read",
   "POST /api/v3/knowledge-regions": "knowledge-regions:write",
 };

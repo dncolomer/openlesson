@@ -15,32 +15,24 @@ import {
   claimPublicIdentity,
   getVerificationFlowByToken,
 } from "@/lib/protocols/verification-flow-repository";
-import {
-  applyRookmereDemoProblem,
-  applyRookmereLearnerChrome,
-} from "@/lib/demo/rookmere-brand";
-import { loadOrgAesthetics } from "@/lib/organization/aesthetics-store";
-import { resolveSidebarStyleForProtocol } from "@/lib/organization/protocol-settings-store";
+import { applyRookmereDemoProblem } from "@/lib/demo/rookmere-brand";
+import { loadOrganizationBranding } from "@/lib/organization/account-branding";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { EMPTY_SESSION_SIDEBAR_STYLE } from "@/lib/session-sidebar-style";
 
-async function aestheticsForFlow(flow: { organizationId?: string | null; protocolSettingId?: string | null }) {
+async function brandingForFlow(flow: { organizationId?: string | null }) {
   const organizationId = String(flow.organizationId || "").trim() || null;
-  const admin = createAdminClient();
-  const sidebarStyle = await resolveSidebarStyleForProtocol(
-    admin,
-    organizationId,
-    flow.protocolSettingId,
-  );
-  let aestheticUrls: string[] = [];
+  let logoUrl: string | null = null;
   if (organizationId) {
-    const loaded = await loadOrgAesthetics(admin, organizationId);
-    if (loaded.ok) aestheticUrls = loaded.stored.urls;
+    const branding = await loadOrganizationBranding(createAdminClient(), organizationId);
+    logoUrl = branding?.logoUrl ?? null;
   }
-  const themed = applyRookmereLearnerChrome(organizationId, {
-    style: sidebarStyle,
-    urls: aestheticUrls,
-  });
-  return { organizationId, aestheticUrls: themed.urls, sidebarStyle: themed.style };
+  return {
+    organizationId,
+    logoUrl,
+    aestheticUrls: [] as string[],
+    sidebarStyle: EMPTY_SESSION_SIDEBAR_STYLE,
+  };
 }
 
 export const runtime = "nodejs";
@@ -52,7 +44,7 @@ export async function GET(
   const { token } = await context.params;
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return jsonError(404, "Verification flow not found");
-  const aesthetics = await aestheticsForFlow(flow);
+  const branding = await brandingForFlow(flow);
   return NextResponse.json(
     applyRookmereDemoProblem(token, {
       name: flow.name,
@@ -61,9 +53,10 @@ export async function GET(
       openingCanvasScene: flow.openingCanvasScene,
       enforcedChannels: flow.enforcedChannels,
       canvasCapture: flow.canvasCapture,
-      sidebarStyle: aesthetics.sidebarStyle,
-      organizationId: aesthetics.organizationId,
-      aestheticUrls: aesthetics.aestheticUrls,
+      sidebarStyle: branding.sidebarStyle,
+      organizationId: branding.organizationId,
+      aestheticUrls: branding.aestheticUrls,
+      logoUrl: branding.logoUrl,
       protocolSettingId: flow.protocolSettingId ?? null,
       requireStudyCode: flow.requireStudyCode === true,
       questionCount: flow.questions.length,
@@ -100,7 +93,7 @@ export async function POST(
     return jsonError(status, claimed.reason);
   }
   const question = claimed.choices.question;
-  const aesthetics = await aestheticsForFlow(claimed.flow);
+  const branding = await brandingForFlow(claimed.flow);
   return NextResponse.json(
     applyRookmereDemoProblem(token, {
       identity: claimed.identity,
@@ -125,9 +118,10 @@ export async function POST(
       openingCanvasScene: claimed.flow.openingCanvasScene,
       enforcedChannels: claimed.flow.enforcedChannels,
       canvasCapture: claimed.flow.canvasCapture,
-      sidebarStyle: aesthetics.sidebarStyle,
-      organizationId: aesthetics.organizationId,
-      aestheticUrls: aesthetics.aestheticUrls,
+      sidebarStyle: branding.sidebarStyle,
+      organizationId: branding.organizationId,
+      aestheticUrls: branding.aestheticUrls,
+      logoUrl: branding.logoUrl,
       protocolSettingId: claimed.flow.protocolSettingId ?? null,
       requireStudyCode: claimed.flow.requireStudyCode === true,
       commands: claimed.flow.commands ?? null,

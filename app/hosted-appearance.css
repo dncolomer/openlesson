@@ -1,0 +1,91 @@
+/* Hosted light/dark for canvas, loading, editor, overview, and launch pages. */
+
+[data-hosted-appearance="light"] {
+  --session-sidebar-bg: #f7f7f8;
+  --session-sidebar-border: rgba(24, 24, 27, 0.12);
+  --session-sidebar-text: #18181b;
+  --session-sidebar-muted: #71717a;
+  --session-sidebar-panel: #ffffff;
+  --session-sidebar-accent: #3f3f46;
+  --session-sidebar-overlay: rgba(247, 247, 248, 0);
+}
+
+[data-hosted-appearance="dark"] {
+  --session-sidebar-bg: #111113;
+  --session-sidebar-border: rgba(255, 255, 255, 0.1);
+  --session-sidebar-text: #e4e4e7;
+  --session-sidebar-muted: #a1a1aa;
+  --session-sidebar-panel: #18181b;
+  --session-sidebar-accent: #d4d4d8;
+  --session-sidebar-overlay: rgba(17, 17, 19, 0);
+}
+
+.hosted-appearance-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--session-sidebar-border, rgba(255, 255, 255, 0.12));
+  background: var(--session-sidebar-panel, #18181b);
+}
+
+.hosted-appearance-dock {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 80;
+}
+
+/* Canvas keeps the same control on the logo bar. Hide the floating duplicate. */
+[data-hosted-appearance]:has([data-unsys-canvas-host]) > .hosted-appearance-dock,
+[data-lti-shell]:has([data-unsys-canvas-host]) > .hosted-appearance-dock,
+[data-hosted-appearance]:has([data-session-page-loading]) > .hosted-appearance-dock,
+[data-lti-shell]:has([data-session-page-loading]) > .hosted-appearance-dock {
+  display: none;
+}
+
+.hosted-appearance-toggle button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--session-sidebar-muted, #a1a1aa);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+}
+
+.hosted-appearance-toggle button[aria-pressed="true"] {
+  background: var(--session-sidebar-text, #e4e4e7);
+  color: var(--session-sidebar-bg, #111113);
+}
+
+[data-hosted-appearance="light"] [data-session-console-scan] {
+  display: none;
+}
+
+[data-hosted-appearance="light"] [data-session-console-mark] {
+  border-color: rgba(24, 24, 27, 0.35);
+}
+
+[data-hosted-appearance="light"] [data-ile-start-plate],
+[data-hosted-appearance="light"] [data-session-page-loading],
+[data-hosted-appearance="light"] [data-session-start-shell] {
+  background: #f7f7f8;
+  border-color: rgba(24, 24, 27, 0.12);
+  color: #18181b;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-hook] {
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+[data-hosted-appearance="dark"] [data-session-page-loading],
+[data-hosted-appearance="dark"] [data-session-start-shell],
+[data-hosted-appearance="dark"] [data-ile-start-plate] {
+  background: #111113;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+}

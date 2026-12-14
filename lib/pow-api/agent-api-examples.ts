@@ -67,6 +67,7 @@ function exampleQueryAndBody(name: string): {
     case "list_protocol_settings":
     case "get_protocol_setting":
     case "delete_protocol_setting":
+    case "get_account":
     case "list_knowledge_regions":
     case "get_knowledge_region_options":
     case "get_knowledge_region":
@@ -140,6 +141,13 @@ function exampleQueryAndBody(name: string): {
         query: withOrgQuery(),
         body: withOrgBody({
           style: { canvas: { zen_mode: false } },
+        }),
+      };
+    case "update_account":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({
+          logo: { data: "<base64>", mimeType: "image/png", fileName: "logo.png" },
         }),
       };
     case "upload_protocol_setting_asset":

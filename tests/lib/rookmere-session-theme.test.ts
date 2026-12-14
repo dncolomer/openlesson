@@ -15,7 +15,6 @@ import {
   ROOKMERE_PI201_PROBLEM,
   ROOKMERE_PUBLIC_FLOW_DEMOS,
   ROOKMERE_SESSION_SIDEBAR_STYLE,
-  ROOKMERE_SETUP_STILL_PATH,
   ROOKMERE_STYLE_PROMPT,
   adaptRookmereLightBoardElement,
   adaptRookmereLightBoardScene,
@@ -25,12 +24,16 @@ import {
   isRookmereSessionSidebarStyle,
   rookmereLightBoardSceneNeedsAdapt,
 } from "@/lib/demo/rookmere-brand";
-import { invertSessionCanvasColor } from "@/lib/session-sidebar-style";
 import {
   BOARD_INSTRUCTION_NOTE_KEY,
   boardInstructionNoteElements,
   ILE_WORK_CANVAS_STROKE_COLOR,
 } from "@/lib/work-canvas/work-canvas-scene";
+import {
+  DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
+  EMPTY_SESSION_SIDEBAR_STYLE,
+  invertSessionCanvasColor,
+} from "@/lib/session-sidebar-style";
 
 type RookmereBoardMark = {
   type?: string;
@@ -40,11 +43,6 @@ type RookmereBoardMark = {
   originalText?: string;
   customData?: Record<string, unknown> | null;
 };
-import {
-  DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS,
-  EMPTY_SESSION_SIDEBAR_STYLE,
-  parseSessionSidebarStyle,
-} from "@/lib/session-sidebar-style";
 
 const ROOT = join(__dirname, "../..");
 
@@ -53,7 +51,7 @@ function read(rel: string) {
 }
 
 describe("Rookmere learner chrome is code-scoped to that org", () => {
-  it("themes University of Rookmere flows and leaves every other org on the factory look", () => {
+  it("keeps applyRookmereLearnerChrome as a no-op so hosted screens stay light or dark", () => {
     expect(isRookmereOrganizationId(ROOKMERE_ORGANIZATION_ID)).toBe(true);
     expect(isRookmereOrganizationId("4fc8d067-811a-40f5-a716-5fe06cd7bb9e")).toBe(true);
     expect(isRookmereOrganizationId("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")).toBe(false);
@@ -74,23 +72,15 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
       style: EMPTY_SESSION_SIDEBAR_STYLE,
       urls: [],
     });
-    expect(rookmere.style).toEqual(ROOKMERE_SESSION_SIDEBAR_STYLE);
-    expect(rookmere.style.prompt).toBe(ROOKMERE_STYLE_PROMPT);
-    expect(rookmere.style.tokens.background).toBe("#f6f7f9");
-    expect(rookmere.style.tokens.accent).toBe("#0f766e");
-    expect(rookmere.style.tokens.text).toBe("#1a2433");
-    expect(rookmere.style.canvas.background).toBe(ROOKMERE_CANVAS_BACKGROUND);
+    expect(rookmere.style).toEqual(EMPTY_SESSION_SIDEBAR_STYLE);
+    expect(rookmere.urls).toEqual([]);
+    expect(isRookmereSessionSidebarStyle(rookmere.style)).toBe(false);
     expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).toBe("#e4e1db");
-    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).not.toBe("#fbfaf7");
-    expect(ROOKMERE_CANVAS_BACKGROUND.toLowerCase()).not.toBe("#ffffff");
-    expect(rookmere.style.canvas.stroke).toBe(ROOKMERE_CANVAS_STROKE);
-    expect(rookmere.style.backgroundImage).toBe(ROOKMERE_SETUP_STILL_PATH);
-    expect(rookmere.urls[0]).toBe(ROOKMERE_SETUP_STILL_PATH);
-    expect(isRookmereSessionSidebarStyle(rookmere.style)).toBe(true);
-    expect(isRookmereSessionSidebarStyle(parseSessionSidebarStyle(rookmere.style))).toBe(true);
+    expect(ROOKMERE_SESSION_SIDEBAR_STYLE.prompt).toBe(ROOKMERE_STYLE_PROMPT);
+    expect(ROOKMERE_SESSION_SIDEBAR_STYLE.canvas.stroke).toBe(ROOKMERE_CANVAS_STROKE);
   });
 
-  it("keeps Universidade Aberta stills off the Rookmere overlay", () => {
+  it("does not overlay Rookmere chrome onto another org's stored stills", () => {
     const uabStill = "https://portal.uab.pt/wp-content/uploads/2017/10/IG_PalacioCeia.jpg";
     const uab = applyRookmereLearnerChrome("not-rookmere", {
       style: {
@@ -118,7 +108,7 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(read("public/branding/rookmere/rookmere-logo.svg")).toContain("ROOKMERE");
   });
 
-  it("draws the Rookmere crest and course card on the session topic rail", () => {
+  it("uses the org logo bar on the session topic rail instead of the Rookmere crest card", () => {
     const html = renderToStaticMarkup(
       createElement(SessionTopicCard, {
         id: "pi-201",
@@ -126,10 +116,11 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
         sidebarStyle: ROOKMERE_SESSION_SIDEBAR_STYLE,
       }),
     );
-    expect(html).toContain("data-rookmere-topic-card");
-    expect(html).toContain(ROOKMERE_CREST_PATH);
-    expect(html).toContain(ROOKMERE_COURSE_CARD);
-    expect(html).toContain("ROOKMERE");
+    expect(html).toContain("data-canvas-org-logo-bar");
+    expect(html).toContain("data-hosted-appearance-toggle");
+    expect(html).not.toContain("data-rookmere-topic-card");
+    expect(html).not.toContain(ROOKMERE_CREST_PATH);
+    expect(html).not.toContain(ROOKMERE_COURSE_CARD);
     expect(html).not.toContain("data-session-topic-card-image");
 
     const defaultCard = renderToStaticMarkup(
@@ -142,36 +133,29 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     );
     expect(defaultCard).not.toContain("data-rookmere-topic-card");
     expect(defaultCard).not.toContain(ROOKMERE_COURSE_CARD);
-    expect(defaultCard).toContain("data-session-topic-card-image");
+    expect(defaultCard).not.toContain("data-session-topic-card-image");
+    expect(defaultCard).toContain("data-canvas-org-logo-empty");
   });
 
-  it("applies the overlay on public flow and aesthetics loaders, not via a database write", () => {
+  it("keeps demo problem overlay and board adapt, without painting hosted chrome from loaders", () => {
     const publicRoute = read("app/api/verification-flow/public/[token]/route.ts");
-    expect(publicRoute).toContain("applyRookmereLearnerChrome");
+    expect(publicRoute).not.toContain("applyRookmereLearnerChrome");
     expect(publicRoute).not.toContain("saveOrgAesthetics");
-    expect(read("app/api/aesthetics/route.ts")).toContain("applyRookmereLearnerChrome");
-    expect(read("lib/organization/protocol-settings-store.ts")).toContain(
+    expect(read("app/api/aesthetics/route.ts")).not.toContain("applyRookmereLearnerChrome");
+    expect(read("lib/organization/protocol-settings-store.ts")).not.toContain(
       "applyRookmereLearnerChrome",
     );
     expect(read("lib/organization/aesthetics-store.ts")).not.toContain("applyRookmereLearnerChrome");
     expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain("data-rookmere-canvas");
-    expect(read("components/session-view/session-start-shell.tsx")).toContain("data-rookmere-setup");
     expect(read("app/globals.css")).toContain("./rookmere-session.css");
     expect(read("app/rookmere-session.css")).toContain("#1a2433");
     expect(read("app/rookmere-session.css")).toContain("#0f766e");
     expect(read("app/rookmere-session.css")).toContain("--rookmere-board: #e4e1db");
     expect(read("app/rookmere-session.css")).not.toContain("#fbfaf7");
-    expect(read("app/rookmere-session.css")).toContain("background-image: none");
-    expect(read("app/rookmere-session.css")).toContain("[data-unsys-canvas-command]:disabled");
-    expect(read("app/rookmere-session.css")).toContain("[data-rookmere-loading]");
-    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
-      "--session-sidebar-text",
-    );
     expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
       "adaptRookmereLightBoardScene",
     );
-    expect(read("components/session-view/session-start-shell.tsx")).toContain('rookmere ? "pt-0"');
-    expect(read("components/session-view/session-page-loading.tsx")).toContain(
+    expect(read("components/session-view/session-page-loading.tsx")).not.toContain(
       "data-rookmere-loading",
     );
     expect(read("app/api/verification-flow/public/[token]/route.ts")).toContain(

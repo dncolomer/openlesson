@@ -9,6 +9,7 @@ import {
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
+  ACCOUNT_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_SETTINGS_API_BASE,
 } from "@/lib/api/agent-api-paths";
@@ -490,7 +491,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   create_protocol_setting: {
-    description: `Create a named protocol canvas setting from paintable parts (tokens, canvas, background_image) or a preset (dark|light|high_contrast). Do not send prompt. REST: POST ${PROTOCOL_SETTINGS_API_BASE}.`,
+    description: `Create a named protocol canvas setting. Style, preset, and background_image are accepted and stored, then ignored on hosted screens (light/dark is chosen by the person using the canvas). Do not send prompt. REST: POST ${PROTOCOL_SETTINGS_API_BASE}.`,
     inputSchema: {
       type: "object",
       properties: PROTOCOL_SETTING_WRITE_PROPERTIES,
@@ -509,7 +510,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   update_protocol_setting: {
-    description: `Update a named protocol canvas setting. Style is a partial merge. Do not send prompt. REST: PATCH ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
+    description: `Update a named protocol canvas setting. Style is a partial merge, stored then ignored on hosted screens. Do not send prompt. REST: PATCH ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -530,7 +531,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   upload_protocol_setting_asset: {
-    description: `Upload one PNG/JPEG/WebP/GIF ≤4MB. Returns a URL; PATCH style.background_image with it. REST: POST ${PROTOCOL_SETTINGS_API_BASE}/{id}/assets.`,
+    description: `Upload one PNG/JPEG/WebP/GIF ≤4MB. Accepted for compatibility. Hosted screens ignore stills. Set the canvas logo with update_account. REST: POST ${PROTOCOL_SETTINGS_API_BASE}/{id}/assets.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -540,6 +541,47 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         name: { type: "string" },
       },
       required: ["id", "data"],
+      additionalProperties: false,
+    },
+  },
+  get_account: {
+    description: `Read the organization canvas logo. REST: GET ${ACCOUNT_API_BASE}.`,
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  update_account: {
+    description: `Set or clear the organization canvas logo (the only hosted branding). Extra palette/theme/aesthetic fields are accepted and ignored. REST: PATCH ${ACCOUNT_API_BASE}.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        logo: {
+          type: "object",
+          description: "Image payload { data, mimeType, fileName }.",
+          properties: {
+            data: { type: "string" },
+            mimeType: { type: "string" },
+            mime_type: { type: "string" },
+            fileName: { type: "string" },
+            file_name: { type: "string" },
+          },
+        },
+        logo_url: {
+          type: ["string", "null"],
+          description: "Pass null or empty to clear the logo.",
+        },
+        data: { type: "string", description: "Base64 file bytes (alias of logo.data)." },
+        mime_type: { type: "string" },
+        palette: { description: "Accepted and ignored." },
+        theme: { description: "Accepted and ignored." },
+        aesthetics: { description: "Accepted and ignored." },
+        sidebar_style: { description: "Accepted and ignored." },
+        background_image: { description: "Accepted and ignored." },
+        loading_logo: { description: "Accepted and ignored." },
+      },
       additionalProperties: false,
     },
   },

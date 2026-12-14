@@ -23,6 +23,7 @@ import {
   updateAgentProtocolSetting,
   uploadAgentProtocolSettingAsset,
 } from "../agent-protocol-settings";
+import { getAgentAccount, updateAgentAccount } from "../agent-account";
 import { loadKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-candidate";
 import { loadKnowledgeRegionUncertaintyModel } from "@/lib/regions/knowledge-region-unsys";
 import {
@@ -263,6 +264,18 @@ export async function callMcpProofOfWorkTool(
       body: args,
     });
     return await evidenceToolResult(uploaded, { endpoint: "upload_protocol_setting_asset" });
+  }
+
+  if (name === "get_account") {
+    requireScope(auth.scopes, "org:read");
+    const account = await getAgentAccount(organizationId);
+    return await evidenceToolResult(account, { endpoint: "get_account" });
+  }
+
+  if (name === "update_account") {
+    requireScope(auth.scopes, "org:write");
+    const updated = await updateAgentAccount(organizationId, args);
+    return await evidenceToolResult(updated, { endpoint: "update_account" });
   }
 
   if (name === "preview_protocol_setting") {

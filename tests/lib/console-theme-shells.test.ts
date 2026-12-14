@@ -75,7 +75,7 @@ describe("console theme shells", () => {
     expect(html).not.toContain("data-ile-session-insight-goal");
     expect(html).not.toContain("data-ile-aesthetic-picker");
     expect(html).toContain("data-tap-aesthetic-section");
-    expect(html).toContain("/aesthetics/lunar/preview.jpeg");
+    expect(html).not.toContain("/aesthetics/lunar/preview.jpeg");
     expect(html).not.toContain("session.getStarted");
 
     const confirmed = renderToStaticMarkup(

@@ -83,8 +83,10 @@ describe("resolveFlowAestheticPackages", () => {
 describe("learner aesthetics stay on the flow org", () => {
   it("the aesthetics API no longer reads the signed-in viewer's active org", () => {
     const source = read("app/api/aesthetics/route.ts");
-    expect(source).toContain("resolveFlowAestheticPackages");
     expect(source).toContain("organization_id");
+    expect(source).toContain("accepted");
+    expect(source).toContain("ignored");
+    expect(source).not.toContain("resolveFlowAestheticPackages");
     expect(source).not.toContain("viewerOrgAesthetics");
     expect(source).not.toContain('from "@/lib/supabase/server"');
     expect(source).not.toContain("getUser");
@@ -100,11 +102,13 @@ describe("learner aesthetics stay on the flow org", () => {
     expect(hook).toContain("resolveFlowAestheticPackages");
     expect(hook).toContain("scopedToFlow");
     const runner = read("components/VerificationFlowRunner.tsx");
-    expect(runner).toContain("aestheticUrls");
-    expect(runner).toContain("protocolStill={sidebarStyle?.backgroundImage ?? null}");
+    expect(runner).toContain("logoUrl");
+    expect(runner).toContain("OrgLogoProvider");
+    expect(runner).not.toContain("protocolStill={sidebarStyle?.backgroundImage ?? null}");
     const api = read("app/api/verification-flow/public/[token]/route.ts");
-    expect(api).toContain("aestheticUrls");
-    expect(api).toContain("loadOrgAesthetics");
-    expect(api).toContain("applyRookmereLearnerChrome");
+    expect(api).toContain("logoUrl");
+    expect(api).toContain("loadOrganizationBranding");
+    expect(api).not.toContain("loadOrgAesthetics");
+    expect(api).not.toContain("applyRookmereLearnerChrome");
   });
 });

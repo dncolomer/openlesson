@@ -289,17 +289,9 @@ export function applyRookmereLearnerChrome(
     urls?: readonly string[] | null;
   } = {},
 ): { style: SessionSidebarStyle; urls: string[] } {
-  const urls = readCustomAestheticUrls(input.urls ?? []);
-  const style = parseSessionSidebarStyle(input.style);
-  if (!isRookmereOrganizationId(organizationId)) {
-    return { style, urls };
-  }
+  void organizationId;
   return {
-    style: { ...ROOKMERE_SESSION_SIDEBAR_STYLE },
-    urls: [
-      ROOKMERE_SETUP_STILL_PATH,
-      ROOKMERE_LOGO_PATH,
-      ...urls.filter((url) => !url.startsWith("/branding/rookmere/")),
-    ],
+    style: parseSessionSidebarStyle(input.style),
+    urls: readCustomAestheticUrls(input.urls ?? []),
   };
 }

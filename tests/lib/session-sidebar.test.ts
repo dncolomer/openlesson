@@ -111,7 +111,7 @@ describe("session sidebar mode configuration", () => {
     );
   });
 
-  it("keeps the topic card taller than the Data console", () => {
+  it("keeps the topic card as the org logo bar with a light/dark toggle", () => {
     const card = renderToStaticMarkup(
       createElement(SessionTopicCard, {
         id: "chapter-1",
@@ -122,7 +122,9 @@ describe("session sidebar mode configuration", () => {
     );
     expect(SESSION_TOPIC_CARD_REM).toBeGreaterThan(SESSION_TOPIC_DOCK_CHIP_REM);
     expect(SESSION_TOPIC_CARD_REM).toBeGreaterThan(SESSION_DATA_CARD_REM);
-    expect(card).toContain(`var(--session-topic-card-height, ${SESSION_TOPIC_CARD_REM}rem)`);
+    expect(card).toContain("data-canvas-org-logo-bar");
+    expect(card).toContain("data-hosted-appearance-toggle");
+    expect(card).not.toContain("data-session-topic-card-image");
   });
 
   it("renders the Data card as four monochrome stream tabs", () => {

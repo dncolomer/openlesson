@@ -118,13 +118,30 @@ export async function uploadOrganizationLogo(
   return { ok: true, logoUrl, storagePath };
 }
 
+export async function clearOrganizationLogo(
+  adminClient: SupabaseClient,
+  orgId: string,
+): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
+  const { error } = await adminClient
+    .from("organizations")
+    .update({
+      logo_url: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", orgId);
+  if (error) {
+    return { ok: false, error: "Failed to clear logo", status: 500 };
+  }
+  return { ok: true };
+}
+
 export function parseLogoPayload(body: unknown): LogoUploadInput | null {
   if (!body || typeof body !== "object") return null;
-  const logo = (body as { logo?: unknown }).logo;
-  if (!logo || typeof logo !== "object") return null;
-  const data = (logo as { data?: unknown }).data;
-  const mimeType = (logo as { mimeType?: unknown }).mimeType;
-  const fileName = (logo as { fileName?: unknown }).fileName;
+  const row = body as Record<string, unknown>;
+  const nested = row.logo && typeof row.logo === "object" ? (row.logo as Record<string, unknown>) : null;
+  const data = nested?.data ?? row.data ?? row.base64;
+  const mimeType = nested?.mimeType ?? nested?.mime_type ?? row.mimeType ?? row.mime_type;
+  const fileName = nested?.fileName ?? nested?.file_name ?? nested?.name ?? row.fileName ?? row.file_name ?? row.name;
   if (typeof data !== "string" || typeof mimeType !== "string") return null;
   return {
     data,

@@ -33,6 +33,8 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "delete_protocol_setting",
       "upload_protocol_setting_asset",
       "preview_protocol_setting",
+      "get_account",
+      "update_account",
       "list_knowledge_regions",
       "get_knowledge_region_options",
       "create_knowledge_region",

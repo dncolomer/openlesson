@@ -2,12 +2,18 @@
 
 import type { ReactNode } from "react";
 import { AudienceProvider } from "@/components/audience/audience-provider";
+import { HostedAppearanceShell } from "@/components/hosted-appearance-shell";
 import type { ProductAudience } from "@/lib/audience/terminology";
 import { parseProductAudience } from "@/lib/audience/terminology";
 import type { LtiColorScheme } from "@/lib/lti/theme";
 
+/**
+ * Hosted screens follow the person's light/dark choice (system default).
+ * `theme` from an LMS launch is accepted and ignored.
+ * Audience labels from signed or LTI launches stay on the shell.
+ */
 export function LtiThemeShell({
-  theme,
+  theme: _theme,
   audience,
   children,
 }: {
@@ -15,16 +21,10 @@ export function LtiThemeShell({
   audience?: ProductAudience | null;
   children?: ReactNode;
 }) {
-  const resolved = theme === "light" || theme === "dark" ? theme : undefined;
   const resolvedAudience = parseProductAudience(audience);
   return (
-    <div
-      data-lti-shell=""
-      data-audience={resolvedAudience}
-      {...(resolved ? { "data-lti-theme": resolved } : {})}
-      style={resolved ? { colorScheme: resolved } : undefined}
-    >
+    <HostedAppearanceShell audience={resolvedAudience}>
       <AudienceProvider audience={resolvedAudience}>{children}</AudienceProvider>
-    </div>
+    </HostedAppearanceShell>
   );
 }

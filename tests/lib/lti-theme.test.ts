@@ -61,13 +61,14 @@ describe("lti theme resolution", () => {
     expect(resolveLtiLaunchTheme({ custom: {}, launchPresentation: null })).toBeNull();
     const html = renderToStaticMarkup(createElement(LtiThemeShell, {}, createElement("span", null, "body")));
     expect(html).toContain("data-lti-shell");
+    expect(html).toContain("data-hosted-appearance-toggle");
     expect(html).not.toContain("data-lti-theme");
     expect(
       renderToStaticMarkup(createElement(LtiThemeShell, { theme: "light" }, createElement("span", null, "body"))),
-    ).toContain('data-lti-theme="light"');
+    ).toContain("data-lti-shell");
     expect(
       renderToStaticMarkup(createElement(LtiThemeShell, { theme: "dark" }, createElement("span", null, "body"))),
-    ).toContain('data-lti-theme="dark"');
+    ).not.toContain('data-lti-theme="dark"');
   });
 
   it("keeps LTI authoring copy free of banned product words", () => {

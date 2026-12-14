@@ -28,8 +28,7 @@ import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import { parseProductAudience, termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import type { LtiColorScheme } from "@/lib/lti/theme";
-import { parseSessionSidebarStyle, type SessionSidebarStyle } from "@/lib/session-sidebar-style";
-import { SessionSidebarStyleOverride } from "@/lib/use-session-sidebar-style";
+import { OrgLogoProvider } from "@/components/session-view/canvas-org-logo";
 
 type Phase = "identity" | "claiming" | "pick" | "empty" | "need-code";
 
@@ -71,8 +70,7 @@ export function VerificationFlowRunner({
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sidebarStyle, setSidebarStyle] = useState<SessionSidebarStyle | null>(null);
-  const [aestheticUrls, setAestheticUrls] = useState<string[]>([]);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   async function claimIdentity(nextIdentity: string) {
     setBusy(true);
@@ -129,13 +127,12 @@ export function VerificationFlowRunner({
       setDurationMinutes(flowCountdownMinutes(payload.durationMinutes));
       setEnforcedChannels(parseFlowEnforcedChannels(payload.enforcedChannels));
       setCanvasCapture(parseFlowCanvasCapture(payload.canvasCapture));
-      setSidebarStyle(parseSessionSidebarStyle(payload.sidebarStyle));
-      setAestheticUrls(
-        Array.isArray(payload.aestheticUrls)
-          ? payload.aestheticUrls
-              .map((url: unknown) => String(url || "").trim())
-              .filter(Boolean)
-          : [],
+      setLogoUrl(
+        typeof payload.logoUrl === "string" && payload.logoUrl.trim()
+          ? payload.logoUrl.trim()
+          : typeof payload.logo_url === "string" && payload.logo_url.trim()
+            ? payload.logo_url.trim()
+            : null,
       );
       setPhase("pick");
     } finally {
@@ -212,116 +209,103 @@ export function VerificationFlowRunner({
         data-verification-public-entry
         data-verification-tap-session
         {...(lti ? { "data-lti-start": "" } : {})}
-        {...(lti && ltiTheme ? { "data-lti-theme": ltiTheme } : {})}
       >
-        <SessionSidebarStyleOverride style={sidebarStyle}>
-        <TapScoreClient
-          presetStartingTopics={presetTopics}
-          localOpening
-          sessionId={claimedSessionId || undefined}
-          privateToken={claimedPrivateToken || undefined}
-          sidebarMode="verification-tap"
-          verificationToken={token}
-          exactProblemOnCanvas={exactProblemOnCanvas}
-          openingCanvasScene={openingCanvasScene}
-          commandsConfig={commandsConfig}
-          restrictBuiltinCatalog={lti}
-          flowName={flowName}
-          canvasProblem={topic}
-          enforcedChannels={enforcedChannels}
-          canvasCapture={canvasCapture}
-          protocolStill={sidebarStyle?.backgroundImage ?? null}
-          aestheticUrls={aestheticUrls}
-          initialMinutes={durationMinutes}
-          lockDuration
-          onLocalProof={storeProof}
-          initialSession={{
-            id: claimedSessionId || undefined,
-            workspaceTitle: topic || "Verification flow",
-            post_session: returnUrl ? "redirect_url" : "show_results",
-            redirect_url: returnUrl || undefined,
-          }}
-          showEndSession
-        />
-        </SessionSidebarStyleOverride>
+        <LtiThemeShell theme={ltiTheme}>
+          <OrgLogoProvider logoUrl={logoUrl}>
+            <TapScoreClient
+              presetStartingTopics={presetTopics}
+              localOpening
+              sessionId={claimedSessionId || undefined}
+              privateToken={claimedPrivateToken || undefined}
+              sidebarMode="verification-tap"
+              verificationToken={token}
+              exactProblemOnCanvas={exactProblemOnCanvas}
+              openingCanvasScene={openingCanvasScene}
+              commandsConfig={commandsConfig}
+              restrictBuiltinCatalog={lti}
+              flowName={flowName}
+              canvasProblem={topic}
+              enforcedChannels={enforcedChannels}
+              canvasCapture={canvasCapture}
+              initialMinutes={durationMinutes}
+              lockDuration
+              onLocalProof={storeProof}
+              initialSession={{
+                id: claimedSessionId || undefined,
+                workspaceTitle: topic || "Verification flow",
+                post_session: returnUrl ? "redirect_url" : "show_results",
+                redirect_url: returnUrl || undefined,
+              }}
+              showEndSession
+            />
+          </OrgLogoProvider>
+        </LtiThemeShell>
       </div>
     );
   }
 
   if (phase === "empty") {
     const empty = (
-      <main className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"} data-verification-public-entry>
+      <main className="min-h-screen bg-[var(--lti-bg)] text-[var(--lti-fg)]" data-verification-public-entry>
         <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6" data-verification-empty-pool>
           <h1 className="font-serif text-2xl">No starting question</h1>
-          <p className={lti ? "mt-2 text-sm text-[var(--lti-muted)]" : "mt-2 text-sm text-neutral-400"}>
+          <p className="mt-2 text-sm text-[var(--lti-muted)]">
             This verification flow has an empty question pool, so it does not offer generated topics.
           </p>
         </section>
       </main>
     );
-    return lti ? (
+    return (
       <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
         {empty}
       </LtiThemeShell>
-    ) : (
-      empty
     );
   }
 
   if (phase === "need-code") {
     const missing = (
-      <main className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"} data-verification-public-entry>
+      <main className="min-h-screen bg-[var(--lti-bg)] text-[var(--lti-fg)]" data-verification-public-entry>
         <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-6" data-verification-need-study-code>
           <h1 className="font-serif text-2xl">{copy.canvasNeedCodeTitle}</h1>
-          <p className={lti ? "text-sm text-[var(--lti-muted)]" : "text-sm text-neutral-400"}>
+          <p className="text-sm text-[var(--lti-muted)]">
             {copy.canvasNeedCodeBody}
           </p>
         </section>
       </main>
     );
-    return lti ? (
+    return (
       <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
         {missing}
       </LtiThemeShell>
-    ) : (
-      missing
     );
   }
 
   if (prepopulatedIdentity || phase === "claiming") {
     const starting = (
       <main
-        className={lti ? "min-h-screen" : "min-h-screen bg-[#0b0b0b] text-white"}
+        className="min-h-screen bg-[var(--lti-bg)] text-[var(--lti-fg)]"
         data-verification-public-entry=""
         data-verification-identity-prepopulated=""
       >
         <section className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-6">
-          <p
-            className={
-              lti
-                ? "font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]"
-                : "font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400"
-            }
-          >
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
             {PROTOCOL_LABEL}
           </p>
           <h1 className="font-serif text-2xl">Starting</h1>
           {error ? (
-            <p className={lti ? "text-sm text-[var(--lti-danger)]" : "text-sm text-red-300"}>{error}</p>
+            <p className="text-sm text-[var(--lti-danger)]">{error}</p>
           ) : (
-            <p className={lti ? "text-sm text-[var(--lti-muted)]" : "text-sm text-neutral-400"}>
+            <p className="text-sm text-[var(--lti-muted)]">
               Opening this protocol as {prepopulatedIdentity || identity}.
             </p>
           )}
         </section>
       </main>
     );
-    return lti ? (
+    return (
       <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
         {starting}
       </LtiThemeShell>
-    ) : (
-      starting
     );
   }
 
@@ -335,11 +319,9 @@ export function VerificationFlowRunner({
       lti={lti}
     />
   );
-  return lti ? (
+  return (
     <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
       {identityForm}
     </LtiThemeShell>
-  ) : (
-    identityForm
   );
 }

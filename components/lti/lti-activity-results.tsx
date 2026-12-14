@@ -11,7 +11,7 @@ import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-r
 import { KnowledgeRegionPage } from "@/components/product-flow/knowledge-region-page";
 import type { DemoTabId } from "@/lib/demo/region-analytics";
 import { presentDemoOverviewSummary } from "@/lib/demo/region-analytics";
-import type { RegionDemoTheme } from "@/lib/demo/region-theme";
+import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { teacherTabLabel } from "@/lib/audience/terminology";
 import {
   ltiCohortLowDataCopy,
@@ -303,7 +303,7 @@ export function LtiActivityResultsView({
       allowed: tabs.map((row) => row.id),
     }),
   );
-  const [theme, setTheme] = useState<RegionDemoTheme>("dark");
+  const { appearance: theme } = useHostedAppearance();
   const [selectedIdentity, setSelectedIdentity] = useState(() => {
     const wanted = String(initialExternalUserId || "").trim();
     if (!wanted) return model.learners[0]?.identity ?? "";
@@ -355,24 +355,7 @@ export function LtiActivityResultsView({
             <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="kr-seg-track inline-flex items-center p-0.5" role="group" aria-label="Appearance mode">
-              <button
-                type="button"
-                aria-pressed={theme === "light"}
-                className="kr-seg-btn px-2.5 py-1.5 text-xs"
-                onClick={() => setTheme("light")}
-              >
-                Light
-              </button>
-              <button
-                type="button"
-                aria-pressed={theme === "dark"}
-                className="kr-seg-btn px-2.5 py-1.5 text-xs"
-                onClick={() => setTheme("dark")}
-              >
-                Black
-              </button>
-            </div>
+            <HostedAppearanceToggle className="hosted-appearance-toggle hosted-appearance-inline" />
             <a
               className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
               href={model.previewHref}

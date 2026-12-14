@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import { LtiDeepLinkForbidden, LtiDeepLinkPicker } from "@/components/lti/lti-deep-link-picker";
+import { LtiDeepLinkIntro } from "@/components/lti/lti-deep-link-intro";
 import {
   ltiThemeFromLaunchPresentation,
   parseLtiColorSchemeToken,
@@ -72,6 +73,7 @@ describe("lti theme resolution", () => {
   it("keeps LTI authoring copy free of banned product words", () => {
     const html =
       renderToStaticMarkup(createElement(LtiDeepLinkPicker)) +
+      renderToStaticMarkup(createElement(LtiDeepLinkIntro)) +
       renderToStaticMarkup(createElement(LtiDeepLinkForbidden));
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);

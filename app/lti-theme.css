@@ -1,7 +1,14 @@
 /* LTI iframe shells: LMS theme hint on [data-lti-theme], else prefers-color-scheme. */
 
+html:has([data-lti-shell]),
+html:has([data-lti-shell]) body {
+  min-height: 100%;
+  background: #0b0b0b;
+}
+
 [data-lti-shell] {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--lti-bg);
   color: var(--lti-fg);
   --lti-bg: #0b0b0b;
@@ -48,10 +55,18 @@
   color: var(--lti-btn-fg);
 }
 
-html:has([data-lti-shell][data-lti-theme="light"]) {
+[data-lti-shell] .lti-btn-secondary {
+  background: transparent;
+  color: var(--lti-fg);
+  border: 1px solid var(--lti-border);
+}
+
+html:has([data-lti-shell][data-lti-theme="light"]),
+html:has([data-lti-shell][data-lti-theme="light"]) body {
   --background: #f4f4f5;
   --foreground: #18181b;
   --console-panel-bg: #ffffff;
+  background: #f4f4f5;
   color-scheme: light;
 }
 
@@ -82,10 +97,12 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
 }
 
 @media (prefers-color-scheme: light) {
-  html:has([data-lti-shell]:not([data-lti-theme="dark"])) {
+  html:has([data-lti-shell]:not([data-lti-theme="dark"])),
+  html:has([data-lti-shell]:not([data-lti-theme="dark"])) body {
     --background: #f4f4f5;
     --foreground: #18181b;
     --console-panel-bg: #ffffff;
+    background: #f4f4f5;
     color-scheme: light;
   }
 

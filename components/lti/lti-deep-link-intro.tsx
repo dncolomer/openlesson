@@ -1,0 +1,193 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  LTI_BTN,
+  LTI_BTN_SECONDARY,
+  LTI_CARD,
+  LTI_LABEL,
+} from "@/components/lti/lti-deep-link-chrome";
+import type { LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
+import {
+  catalogItemFields,
+  deepLinkHandoffChannelName,
+  parseDeepLinkHandoffMessage,
+} from "@/lib/lti/handoff-protocol";
+
+type Waiting = {
+  handoffId: string;
+  url: string;
+};
+
+function returnItemToLms(item: LtiDeepLinkCatalogItem) {
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = "/api/lti/deep-link";
+  form.style.display = "none";
+  for (const [name, value] of Object.entries(catalogItemFields(item))) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+  document.body.appendChild(form);
+  form.submit();
+}
+
+export function LtiDeepLinkIntro() {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const editorRef = useRef<Window | null>(null);
+  const returningRef = useRef(false);
+
+  const finish = useCallback((item: LtiDeepLinkCatalogItem) => {
+    if (returningRef.current) return;
+    returningRef.current = true;
+    returnItemToLms(item);
+  }, []);
+
+  const poll = useCallback(
+    async (handoffId: string) => {
+      const response = await fetch(`/api/lti/deep-link/handoff?id=${encodeURIComponent(handoffId)}`);
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) return;
+      if (payload.status === "complete" && payload.item) finish(payload.item);
+      if (payload.status === "cancelled") setWaiting(null);
+    },
+    [finish],
+  );
+
+  useEffect(() => {
+    if (!waiting) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const parsed = parseDeepLinkHandoffMessage(event.data, waiting.handoffId);
+      if (parsed?.status === "complete" && parsed.item) finish(parsed.item);
+    };
+    window.addEventListener("message", onMessage);
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel(deepLinkHandoffChannelName(waiting.handoffId));
+      channel.onmessage = (event) => {
+        const parsed = parseDeepLinkHandoffMessage(event.data, waiting.handoffId);
+        if (parsed?.status === "complete" && parsed.item) finish(parsed.item);
+      };
+    } catch {
+      channel = null;
+    }
+    const timer = window.setInterval(() => {
+      void poll(waiting.handoffId);
+    }, 2000);
+    void poll(waiting.handoffId);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      channel?.close();
+      window.clearInterval(timer);
+    };
+  }, [waiting, finish, poll]);
+
+  async function openEditor() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/lti/deep-link/handoff", { method: "POST" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.error?.message || "Could not open the editor");
+      }
+      const url = String(payload.url || "");
+      const handoffId = String(payload.handoffId || "");
+      if (!url || !handoffId) throw new Error("Could not open the editor");
+      const opened = window.open(url, "us-lti-deep-link-editor");
+      editorRef.current = opened;
+      setWaiting({ handoffId, url });
+      if (!opened) {
+        setError("The browser blocked the new page. Allow pop-ups, then try again.");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open the editor");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function reopen() {
+    if (!waiting) return;
+    const opened = window.open(waiting.url, "us-lti-deep-link-editor");
+    editorRef.current = opened;
+    if (!opened) {
+      setError("The browser blocked the new page. Allow pop-ups, then try again.");
+    } else {
+      setError("");
+    }
+  }
+
+  async function cancel() {
+    if (!waiting) return;
+    setBusy(true);
+    try {
+      await fetch("/api/lti/deep-link/handoff", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: waiting.handoffId }),
+      });
+      editorRef.current = null;
+      setWaiting(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="min-h-full bg-[var(--lti-bg)] px-4 py-5 sm:px-6 sm:py-8" data-lti-deep-link="">
+      <div className="mx-auto flex max-w-lg flex-col gap-5">
+        <div>
+          <p className={LTI_LABEL}>Uncertain Systems</p>
+          <h1 className="mt-2 font-serif text-2xl">Add to the course</h1>
+        </div>
+
+        {waiting ? (
+          <section className={LTI_CARD} data-lti-deep-link-waiting="">
+            <p className={LTI_LABEL}>Editor open</p>
+            <h2 className="mt-2 text-lg">Finish in the other tab</h2>
+            <p className="mt-2 text-sm text-[var(--lti-muted)]">
+              Publish or pick content there. This window will send it back to the course.
+            </p>
+            {error ? <p className="mt-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <button type="button" className={LTI_BTN} onClick={reopen} disabled={busy}>
+                Reopen the editor
+              </button>
+              <button type="button" className={LTI_BTN_SECONDARY} onClick={() => void cancel()} disabled={busy}>
+                Cancel
+              </button>
+            </div>
+          </section>
+        ) : (
+          <section className={LTI_CARD} data-lti-deep-link-intro="">
+            <p className="text-sm text-[var(--lti-muted)]">
+              Open a new page to set this activity up. You will write the problem or question
+              learners work on, and you can add a short note for them.
+            </p>
+            <p className="mt-3 text-sm text-[var(--lti-muted)]">
+              The editor can draft the answer setup (commands) from that problem. You can also pick
+              an existing protocol or knowledge region.
+            </p>
+            {error ? <p className="mt-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
+            <button
+              type="button"
+              className={`${LTI_BTN} mt-5 w-full sm:w-auto`}
+              onClick={() => void openEditor()}
+              disabled={busy}
+              data-lti-deep-link-open-editor=""
+            >
+              {busy ? "Opening…" : "Open the editor in a new page"}
+            </button>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

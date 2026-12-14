@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { catalogProtocolsForOrganization, catalogRegionsForOrganization } from "@/lib/lti/catalog";
-import { readLtiLaunchSession } from "@/lib/lti/request-session";
+import { readLtiInstructorSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId, organizationMemberIds } from "@/lib/lti/store";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { listVerificationFlowsForOwnerUserId } from "@/lib/protocols/verification-flow-repository";
@@ -17,9 +17,9 @@ async function protocolsForOwners(ownerIds: readonly string[], organizationId: s
   return catalogProtocolsForOrganization(collected, organizationId);
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const session = await readLtiLaunchSession();
+    const session = await readLtiInstructorSession(req);
     if (!session?.instructor) return jsonError(403, "Instructor launch required");
     const members = await organizationMemberIds(session.organizationId);
     const adminId = await organizationAdminUserId(session.organizationId);

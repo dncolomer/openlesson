@@ -9,6 +9,7 @@ export const VERIFY_FLOWS_TABLE = "verify_flows" as const;
 export const PROTOCOLS_TABLE = VERIFY_FLOWS_TABLE;
 export const FLOW_LINKS_TABLE = "flow_links" as const;
 export const INTERFACE_TOKENS_TABLE = "interface_tokens" as const;
+export const ACTIVITY_EDITOR_DRAFTS_TABLE = "activity_editor_drafts" as const;
 export const KNOWLEDGE_REGIONS_TABLE = "knowledge_regions" as const;
 export const SESSIONS_TABLE = "sessions" as const;
 export const WORKSPACES_TABLE = "workspaces" as const;

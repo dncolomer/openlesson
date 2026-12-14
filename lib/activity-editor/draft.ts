@@ -1,0 +1,245 @@
+import { parseClassApproachIds, type ClassApproachId } from "@/lib/lti/activity-comparison";
+import type { LtiColorScheme } from "@/lib/lti/theme";
+import {
+  flowOpeningCanvasHasContent,
+  parseFlowOpeningCanvasScene,
+} from "@/lib/work-canvas/flow-opening-canvas";
+import {
+  ileWorkCanvasLiveElements,
+  type IleWorkCanvasScene,
+} from "@/lib/work-canvas/work-canvas";
+
+export const ACTIVITY_EDITOR_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
+
+export type ActivityCanvasWorkKind = "board" | "reference";
+export type ActivityCanvasWorkStatus = "idle" | "open" | "saved";
+
+export type ActivityCanvasWorkState = {
+  status: ActivityCanvasWorkStatus;
+  scene: IleWorkCanvasScene | null;
+  itemCount: number;
+  elapsedSeconds: number;
+  durationMinutes: number | null;
+  updatedAt: string | null;
+};
+
+export type ActivityEditorDraftPayload = {
+  revision: number;
+  name: string;
+  problem: string;
+  note: string;
+  commands: string;
+  simulateClass: boolean;
+  classSize: string;
+  approaches: ClassApproachId[];
+  includeAiUse: boolean;
+  durationMinutes: string;
+  board: ActivityCanvasWorkState;
+  reference: ActivityCanvasWorkState;
+  handoffToken: string;
+  handoffId: string;
+  organizationId: string;
+  theme: LtiColorScheme | null;
+};
+
+export type ActivityEditorDraftRecord = {
+  id: string;
+  payload: ActivityEditorDraftPayload;
+  organizationId: string | null;
+  expiresAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value : value == null ? "" : String(value);
+}
+
+function asBoolean(value: unknown): boolean {
+  return value === true || value === "1" || value === "true" || value === "on";
+}
+
+function asStatus(value: unknown): ActivityCanvasWorkStatus {
+  return value === "open" || value === "saved" ? value : "idle";
+}
+
+function asTheme(value: unknown): LtiColorScheme | null {
+  return value === "light" || value === "dark" ? value : null;
+}
+
+export function liveCanvasItemCount(scene: IleWorkCanvasScene | null | undefined): number {
+  return ileWorkCanvasLiveElements(scene).length;
+}
+
+export function emptyCanvasWorkState(): ActivityCanvasWorkState {
+  return {
+    status: "idle",
+    scene: null,
+    itemCount: 0,
+    elapsedSeconds: 0,
+    durationMinutes: null,
+    updatedAt: null,
+  };
+}
+
+export function parseCanvasWorkState(value: unknown): ActivityCanvasWorkState {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return emptyCanvasWorkState();
+  }
+  const row = value as Record<string, unknown>;
+  const scene = parseFlowOpeningCanvasScene(row.scene);
+  const itemCount = scene
+    ? liveCanvasItemCount(scene)
+    : Math.max(0, Math.round(Number(row.itemCount) || 0));
+  const elapsedSeconds = Math.max(0, Math.round(Number(row.elapsedSeconds) || 0));
+  const durationRaw = row.durationMinutes;
+  const durationMinutes =
+    durationRaw == null || durationRaw === ""
+      ? null
+      : Number.isFinite(Number(durationRaw))
+        ? Number(durationRaw)
+        : null;
+  return {
+    status: asStatus(row.status),
+    scene,
+    itemCount,
+    elapsedSeconds,
+    durationMinutes,
+    updatedAt: text(row.updatedAt).trim() || null,
+  };
+}
+
+export function emptyActivityEditorDraft(
+  overrides: Partial<ActivityEditorDraftPayload> = {},
+): ActivityEditorDraftPayload {
+  return {
+    revision: 0,
+    name: "",
+    problem: "",
+    note: "",
+    commands: "",
+    simulateClass: false,
+    classSize: "24",
+    approaches: ["methodical", "trial_and_error", "shortcut_seeking", "gets_stuck_early"],
+    includeAiUse: false,
+    durationMinutes: "",
+    board: emptyCanvasWorkState(),
+    reference: emptyCanvasWorkState(),
+    handoffToken: "",
+    handoffId: "",
+    organizationId: "",
+    theme: null,
+    ...overrides,
+  };
+}
+
+export function parseActivityEditorDraftPayload(value: unknown): ActivityEditorDraftPayload {
+  const row =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  const board = parseCanvasWorkState(row.board);
+  const reference = parseCanvasWorkState(row.reference);
+  return emptyActivityEditorDraft({
+    revision: Math.max(0, Math.round(Number(row.revision) || 0)),
+    name: text(row.name),
+    problem: text(row.problem),
+    note: text(row.note),
+    commands: text(row.commands),
+    simulateClass: asBoolean(row.simulateClass),
+    classSize: text(row.classSize) || "24",
+    approaches: parseClassApproachIds(row.approaches),
+    includeAiUse: asBoolean(row.includeAiUse),
+    durationMinutes: text(row.durationMinutes),
+    board,
+    reference,
+    handoffToken: text(row.handoffToken),
+    handoffId: text(row.handoffId),
+    organizationId: text(row.organizationId),
+    theme: asTheme(row.theme),
+  });
+}
+
+export function mergeActivityEditorDraft(
+  current: ActivityEditorDraftPayload,
+  patch: unknown,
+): ActivityEditorDraftPayload {
+  const delta =
+    patch && typeof patch === "object" && !Array.isArray(patch)
+      ? (patch as Record<string, unknown>)
+      : {};
+  const boardPatch =
+    delta.board && typeof delta.board === "object" && !Array.isArray(delta.board)
+      ? { ...current.board, ...(delta.board as object) }
+      : current.board;
+  const referencePatch =
+    delta.reference && typeof delta.reference === "object" && !Array.isArray(delta.reference)
+      ? { ...current.reference, ...(delta.reference as object) }
+      : current.reference;
+  const next = parseActivityEditorDraftPayload({
+    ...current,
+    ...delta,
+    board: boardPatch,
+    reference: referencePatch,
+  });
+  next.revision = current.revision + 1;
+  return next;
+}
+
+export function canvasWorkIsReady(work: ActivityCanvasWorkState): boolean {
+  return work.status === "saved" && (work.itemCount > 0 || flowOpeningCanvasHasContent(work.scene));
+}
+
+export function formatBoardSummary(work: ActivityCanvasWorkState): string {
+  const n = work.itemCount;
+  return `Starting board ready · ${n} ${n === 1 ? "item" : "items"}`;
+}
+
+export function formatReferenceSummary(work: ActivityCanvasWorkState): string {
+  const seconds = Math.max(0, work.elapsedSeconds);
+  if (seconds <= 0 && work.durationMinutes) {
+    return `Reference recorded · ${work.durationMinutes} min`;
+  }
+  if (seconds <= 0) return "Reference recorded";
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return `Reference recorded · ${minutes} min`;
+}
+
+export function canvasWorkStatusLabel(
+  work: ActivityCanvasWorkState,
+  kind: ActivityCanvasWorkKind,
+): string {
+  if (work.status === "open") return "in progress (open in another tab)";
+  if (canvasWorkIsReady(work)) {
+    return kind === "board" ? formatBoardSummary(work) : formatReferenceSummary(work);
+  }
+  return "not started";
+}
+
+export function activityEditorHasChallenge(payload: ActivityEditorDraftPayload): boolean {
+  if (String(payload.problem || "").trim()) return true;
+  return canvasWorkIsReady(payload.board);
+}
+
+export function activityEditorPublishBody(
+  payload: ActivityEditorDraftPayload,
+  form: Record<string, string>,
+): Record<string, string> {
+  const merged: Record<string, string> = { ...form };
+  if (!merged.name) merged.name = payload.name;
+  if (!merged.problem) merged.problem = payload.problem;
+  if (!merged.note) merged.note = payload.note;
+  if (!merged.commands) merged.commands = payload.commands;
+  if (merged.simulateClass == null) merged.simulateClass = payload.simulateClass ? "1" : "";
+  if (!merged.classSize) merged.classSize = payload.classSize;
+  if (!merged.approaches) merged.approaches = payload.approaches.join(",");
+  if (merged.includeAiUse == null) merged.includeAiUse = payload.includeAiUse ? "1" : "";
+  if (!merged.durationMinutes) {
+    merged.durationMinutes = payload.durationMinutes || String(payload.reference.durationMinutes || "");
+  }
+  merged.createReference = canvasWorkIsReady(payload.reference) || form.createReference === "1" ? "1" : "";
+  if (payload.board.scene) {
+    merged.openingCanvasScene = JSON.stringify(payload.board.scene);
+  }
+  return merged;
+}

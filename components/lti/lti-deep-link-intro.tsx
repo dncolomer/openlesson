@@ -209,13 +209,14 @@ export function LtiDeepLinkIntro() {
               </p>
             </div>
             <p className="mt-5 text-sm leading-6 text-[var(--lti-muted)]">
-              Open a new page to create this activity. You will write what students solve, choose
-              the tools they can use, and you can add a simulated class or record your own
-              solution.
+              Open a new page to create this activity. You will write what students solve, prepare
+              a starting board if you want one, choose the tools they can use, and you can add a
+              simulated class or record your own solution.
             </p>
             <p className="mt-3 text-sm leading-6 text-[var(--lti-muted)]">
               The editor can suggest tools for this problem. At the top you can pick a public
-              catalog task (coming soon) or reuse one of your existing activities.
+              catalog task (coming soon), reuse one of your existing activities, or prepare the
+              canvas.
             </p>
           </section>
         )}

@@ -60,14 +60,14 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
 10. **Hosted platform + embeddings fees.** Invoices happen outside the app.
     There is no credit ledger or in-product checkout.
 
-## Target tables (27 public)
+## Target tables (28 public)
 
 Keep: `profiles`, `organizations`, `organization_members`,
 `organization_invites`, `organization_guest_users`, `protocol_settings`,
 `verify_flows` (Protocols), `flow_links`, `sessions`, `proof_of_work`,
 `embedding_models`, `session_embeddings`, `session_embedding_vectors`,
 `knowledge_regions`, `knowledge_region_centroids`, `region_simulation_jobs`, `agent_api_keys`, `embeddings_api_keys`,
-`interface_tokens`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
+`interface_tokens`, `activity_editor_drafts`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
 `mcp_oauth_tokens`, `lti_platforms`, `lti_tool_keys`, `lti_oidc_state`,
 `lti_launches`, `lti_context_regions`.
 

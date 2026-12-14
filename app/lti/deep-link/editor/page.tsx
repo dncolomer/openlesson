@@ -1,5 +1,7 @@
-import { LtiDeepLinkForbidden, LtiDeepLinkPicker } from "@/components/lti/lti-deep-link-picker";
-import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
+import { redirect } from "next/navigation";
+import { LtiDeepLinkForbidden } from "@/components/lti/lti-deep-link-picker";
+import { activityEditorPath } from "@/lib/activity-editor/paths";
+import { createActivityEditorDraft } from "@/lib/activity-editor/draft-store";
 import { verifyDeepLinkHandoffToken } from "@/lib/lti/handoff";
 
 export default async function LtiDeepLinkEditorPage({
@@ -10,9 +12,14 @@ export default async function LtiDeepLinkEditorPage({
   const token = String((await searchParams).handoff || "").trim();
   const parsed = await verifyDeepLinkHandoffToken(token);
   if (!parsed?.session.instructor) return <LtiDeepLinkForbidden />;
-  return (
-    <LtiThemeShell theme={parsed.session.theme}>
-      <LtiDeepLinkPicker handoffToken={token} handoffId={parsed.handoffId} />
-    </LtiThemeShell>
-  );
+  const minted = await createActivityEditorDraft({
+    organizationId: parsed.session.organizationId,
+    payload: {
+      handoffToken: token,
+      handoffId: parsed.handoffId,
+      organizationId: parsed.session.organizationId,
+      theme: parsed.session.theme ?? null,
+    },
+  });
+  redirect(activityEditorPath(minted.token));
 }

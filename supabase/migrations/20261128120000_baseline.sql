@@ -2733,6 +2733,42 @@ REVOKE ALL ON TABLE public.knowledge_region_centroids FROM PUBLIC;
 REVOKE ALL ON TABLE public.knowledge_region_centroids FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.knowledge_region_centroids TO service_role;
 
+-- Activity editor drafts (also in supabase/upgrade/20261214180000_activity_editor_drafts.sql).
+CREATE TABLE public.activity_editor_drafts (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    token_hash text NOT NULL,
+    payload jsonb NOT NULL,
+    organization_id uuid,
+    expires_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+COMMENT ON TABLE public.activity_editor_drafts IS
+  'Opaque activity-editor drafts for the editor and canvas tabs. Hash only. Service-role only.';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'activity_editor_drafts_pkey') THEN
+    ALTER TABLE ONLY public.activity_editor_drafts
+      ADD CONSTRAINT activity_editor_drafts_pkey PRIMARY KEY (id);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'activity_editor_drafts_token_hash_key') THEN
+    ALTER TABLE ONLY public.activity_editor_drafts
+      ADD CONSTRAINT activity_editor_drafts_token_hash_key UNIQUE (token_hash);
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS idx_activity_editor_drafts_token_hash
+  ON public.activity_editor_drafts USING btree (token_hash);
+CREATE INDEX IF NOT EXISTS idx_activity_editor_drafts_expires
+  ON public.activity_editor_drafts USING btree (expires_at);
+
+ALTER TABLE public.activity_editor_drafts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.activity_editor_drafts FROM PUBLIC;
+REVOKE ALL ON TABLE public.activity_editor_drafts FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.activity_editor_drafts TO service_role;
+
 -- Restore standard search_path for callers sharing this session
 SET search_path TO public, extensions;
 

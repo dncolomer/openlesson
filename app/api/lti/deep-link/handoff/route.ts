@@ -9,8 +9,9 @@ import {
   handoffMatchesLaunch,
   publicHandoffState,
 } from "@/lib/lti/handoff-store";
+import { createActivityEditorDraft } from "@/lib/activity-editor/draft-store";
 import {
-  deepLinkEditorUrl,
+  deepLinkActivityEditorUrl,
   deepLinkHandoffChannelName,
   isUsableDeepLinkLaunch,
   signDeepLinkHandoffToken,
@@ -28,10 +29,20 @@ export async function POST(req: NextRequest) {
     }
     const row = await createDeepLinkHandoff(session);
     const token = await signDeepLinkHandoffToken({ session, handoffId: row.handoffId });
+    const minted = await createActivityEditorDraft({
+      organizationId: session.organizationId,
+      payload: {
+        handoffToken: token,
+        handoffId: row.handoffId,
+        organizationId: session.organizationId,
+        theme: session.theme ?? null,
+      },
+    });
     return NextResponse.json({
       handoffId: row.handoffId,
       token,
-      url: deepLinkEditorUrl(getAppOrigin(req), token),
+      draftToken: minted.token,
+      url: deepLinkActivityEditorUrl(getAppOrigin(req), minted.token),
       channel: deepLinkHandoffChannelName(row.handoffId),
       expiresAt: row.expiresAt,
     });

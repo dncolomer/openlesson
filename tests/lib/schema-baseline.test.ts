@@ -6,6 +6,7 @@ import type { PublicTableName } from "@/lib/supabase/database.types";
 const ROOT = join(__dirname, "../..");
 
 const EXPECTED_TABLES: readonly PublicTableName[] = [
+  "activity_editor_drafts",
   "agent_api_keys",
   "embedding_models",
   "embeddings_api_keys",
@@ -41,7 +42,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(entries).toEqual(["20261128120000_baseline.sql"]);
   });
 
-  it("baseline defines all 25 active tables, privilege trigger, 2 storage buckets, and no dropped legacy tables/columns", () => {
+  it("baseline defines all 26 active tables, privilege trigger, 2 storage buckets, and no dropped legacy tables/columns", () => {
     const sql = readFileSync(
       join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
       "utf8",
@@ -268,6 +269,24 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "utf8",
     );
     expect(baseline).toContain("pow_catalog_version text DEFAULT 'pow-v1'");
+  });
+
+  it("ships an idempotent upgrade that adds activity_editor_drafts", () => {
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261214180000_activity_editor_drafts.sql",
+    );
+    expect(existsSync(upgradePath)).toBe(true);
+    const sql = readFileSync(upgradePath, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.activity_editor_drafts");
+    expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("CREATE TABLE public.activity_editor_drafts (");
   });
 
   it("ships an additive upgrade for verify_flows.commands", () => {

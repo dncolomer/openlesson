@@ -44,6 +44,13 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "get_knowledge_region_run",
       "get_knowledge_region_candidate",
       "get_knowledge_region_uncertainty_model",
+      "list_activity_commands",
+      "create_launch",
+      "get_launch_result",
+      "list_api_keys",
+      "create_api_key",
+      "revoke_api_key",
+      "update_api_key_scopes",
     ]);
     expect(names).not.toContain("create_flow");
     expect(names).not.toContain("create_workspace");

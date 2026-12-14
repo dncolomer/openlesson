@@ -79,7 +79,7 @@ describe("LTI deep-link handoff routes", () => {
       url: string;
       channel: string;
     };
-    expect(payload.url).toContain("/editor/");
+    expect(payload.url).toContain("/author/");
     expect(payload.draftToken).toBeTruthy();
     expect(payload.url).toContain(payload.draftToken);
     expect(payload.channel).toBe(`us-lti-dl:${payload.handoffId}`);

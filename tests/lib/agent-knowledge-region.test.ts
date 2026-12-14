@@ -86,7 +86,7 @@ describe("public Knowledge Regions agent API", () => {
   it("MCP schemas match the dashboard wizard fields", async () => {
     const names = agentToolsByFamily("knowledge_region").map((tool) => tool.name);
     expect(names).toEqual([...KR_TOOLS]);
-    expect(AGENT_TOOL_SURFACE).toHaveLength(30);
+    expect(AGENT_TOOL_SURFACE).toHaveLength(37);
     const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_knowledge_region");
     const simulate = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "simulate_knowledge_region");
     const options = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "get_knowledge_region_options");
@@ -144,7 +144,7 @@ describe("public Knowledge Regions agent API", () => {
     expect(details).toBeTruthy();
     if (!details) return;
     const presented = presentAgentKnowledgeRegionDetails(details);
-    expect(presented.protocols).toEqual([{ id: "flow-a", name: "Limits" }]);
+    expect(presented.protocols).toEqual([{ id: "flow-a", activity_id: "flow-a", name: "Limits" }]);
     expect(presented.samples[0]).toMatchObject({
       id: "sim-1",
       run_id: "sim-1",

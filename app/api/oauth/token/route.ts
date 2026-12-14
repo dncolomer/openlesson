@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/pow-api/auth";
 import { getOAuthClient, verifyClientSecret } from "@/lib/pow-api/mcp-oauth/clients";
 import { getAppOrigin, getMcpResourceUri } from "@/lib/pow-api/mcp-oauth/config";
-import { exchangeAuthorizationCode, refreshAccessToken } from "@/lib/pow-api/mcp-oauth/tokens";
+import { refreshAccessToken } from "@/lib/pow-api/mcp-oauth/tokens";
 
 export const runtime = "nodejs";
 
@@ -43,18 +43,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (grantType === "authorization_code") {
-      if (!body.code || !body.redirect_uri || !body.code_verifier) {
-        return tokenError("invalid_request", "code, redirect_uri, and code_verifier are required");
-      }
-
-      const tokenResponse = await exchangeAuthorizationCode(supabase, {
-        code: body.code,
-        client_id: clientId,
-        redirect_uri: body.redirect_uri,
-        code_verifier: body.code_verifier,
-        resource,
-      });
-      return NextResponse.json(tokenResponse);
+      return tokenError(
+        "unsupported_grant_type",
+        "The authorization code grant is not available. Use an organization API key.",
+      );
     }
 
     if (grantType === "refresh_token") {

@@ -33,8 +33,6 @@ export const KNOWN_ERROR_CODES = [
   "not_public",
   "block_required",
   "email_exists",
-  "group_mode_removed",
-  "workspace_not_found",
   "no_new_pow",
   "model_id_required",
   "custom_verification_model_error",
@@ -46,7 +44,6 @@ export const KNOWN_ERROR_CODES = [
   "flow_embedding_not_found",
   "usage_limit_reached",
   "connect_required",
-  "public_pow_retired",
 ] as const;
 
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];

@@ -35,10 +35,14 @@ export function organizationRequestResponse(error: OrganizationRequestError) {
   return jsonError(error.status, error.message, error.code);
 }
 
+const ORGANIZATION_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function parseOrganizationIdValue(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const id = value.trim();
-  return id || null;
+  if (!ORGANIZATION_UUID.test(id)) return null;
+  return id;
 }
 
 export function parseOrganizationIdFromRecord(

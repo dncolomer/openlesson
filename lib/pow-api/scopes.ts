@@ -3,14 +3,34 @@ import type { ApiKeyScope } from "./types";
 export const VALID_API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "protocols:read",
   "protocols:write",
+  "activities:read",
+  "activities:write",
   "knowledge-regions:read",
   "knowledge-regions:write",
+  "regions:read",
+  "regions:write",
+  "launches:read",
+  "launches:write",
   "sessions:read",
   "sessions:write",
   "org:read",
   "org:write",
   "*",
 ] as const;
+
+/** Older keys keep working. New names are the ones documented for partners. */
+const SCOPE_EQUIVALENTS: Partial<Record<ApiKeyScope, readonly ApiKeyScope[]>> = {
+  "protocols:read": ["protocols:read", "activities:read"],
+  "activities:read": ["activities:read", "protocols:read"],
+  "protocols:write": ["protocols:write", "activities:write"],
+  "activities:write": ["activities:write", "protocols:write"],
+  "knowledge-regions:read": ["knowledge-regions:read", "regions:read"],
+  "regions:read": ["regions:read", "knowledge-regions:read"],
+  "knowledge-regions:write": ["knowledge-regions:write", "regions:write"],
+  "regions:write": ["regions:write", "knowledge-regions:write"],
+  "launches:read": ["launches:read", "protocols:read", "activities:read"],
+  "launches:write": ["launches:write", "protocols:write", "activities:write"],
+};
 
 const VALID_SCOPE_SET = new Set<string>(VALID_API_KEY_SCOPES);
 const ORG_SCOPES: ApiKeyScope[] = ["org:read", "org:write"];
@@ -40,9 +60,11 @@ export function parseRequestedApiKeyScopes(
 }
 
 export function hasScope(scopes: ApiKeyScope[], required?: ApiKeyScope): boolean {
-  if (!Array.isArray(scopes) || scopes.length === 0) return false;
   if (!required) return true;
-  return scopes.includes("*") || scopes.includes(required);
+  if (!Array.isArray(scopes) || scopes.length === 0) return false;
+  if (scopes.includes("*")) return true;
+  const accepted = SCOPE_EQUIVALENTS[required] || [required];
+  return scopes.some((scope) => accepted.includes(scope));
 }
 
 export const DEFAULT_API_KEY_SCOPES: ApiKeyScope[] = ["*"];

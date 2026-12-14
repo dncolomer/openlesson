@@ -41,6 +41,44 @@ if (skillMd.includes("workspaces:read") || skillMd.includes("workspaces:write"))
   errors.push("public/skill.md still references retired workspaces:* scopes");
 }
 
+function walkRoutes(dir: string, acc: string[] = []): string[] {
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    if (fs.statSync(full).isDirectory()) walkRoutes(full, acc);
+    else if (name === "route.ts") acc.push(full);
+  }
+  return acc;
+}
+
+function normalizePath(value: string): string {
+  return value
+    .replace(/\\/g, "/")
+    .replace(/\/route\.ts$/, "")
+    .replace(/\[[^\]]+\]/g, "{}")
+    .replace(/\{[^}]+\}/g, "{}");
+}
+
+const v3Root = path.join(ROOT, "app/api/v3");
+const openapiKeys = new Set(
+  Object.entries(openapi.paths).flatMap(([route, methods]) =>
+    Object.keys(methods).map((method) => `${method.toUpperCase()} ${normalizePath(route)}`),
+  ),
+);
+for (const file of walkRoutes(v3Root)) {
+  const rel = file.slice(v3Root.length);
+  const routePath = normalizePath(`/api/v3${rel}`);
+  const source = fs.readFileSync(file, "utf8");
+  for (const method of ["GET", "POST", "PATCH", "DELETE", "PUT"]) {
+    if (!new RegExp(`export async function ${method}\\b`).test(source)) continue;
+    const key = `${method} ${routePath}`;
+    if (!openapiKeys.has(key)) errors.push(`OpenAPI missing /api/v3 route: ${key}`);
+  }
+}
+
+if (skillMd.includes("/api/v3/account")) {
+  errors.push("public/skill.md still advertises /api/v3/account");
+}
+
 if (errors.length > 0) {
   console.error("API docs drift check FAILED:\n" + errors.map((e) => `  - ${e}`).join("\n"));
   process.exit(1);

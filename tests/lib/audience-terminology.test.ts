@@ -34,7 +34,7 @@ function signedSession(): LtiLaunchSession {
     deploymentId: "signed",
     resourceLinkId: "act-1",
     signedLaunch: {
-      role: "candidate",
+      role: "user",
       externalUserId: "u-1",
       externalContextId: "job-1",
       returnUrl: "https://app.example/return",
@@ -80,10 +80,10 @@ describe("audience terminology", () => {
     expect(JSON.stringify(signed)).not.toMatch(/full privacy/i);
   });
 
-  it("accepts user as an alias of the candidate API role", () => {
-    expect(parseSignedLaunchRole("user")).toBe("candidate");
-    expect(parseSignedLaunchRole("USER")).toBe("candidate");
-    expect(parseSignedLaunchRole("candidate")).toBe("candidate");
+  it("stores user on the wire and accepts candidate as an alias", () => {
+    expect(parseSignedLaunchRole("user")).toBe("user");
+    expect(parseSignedLaunchRole("USER")).toBe("user");
+    expect(parseSignedLaunchRole("candidate")).toBe("user");
     expect(parseSignedLaunchRole("author")).toBe("author");
   });
 

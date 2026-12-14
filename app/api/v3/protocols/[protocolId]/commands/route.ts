@@ -6,6 +6,7 @@ import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/adm
 import { parseProblemCommandsConfig } from "@/lib/extended-commands";
 import { commandCohortTable, commandReviewCsv, commandReviewRows } from "@/lib/extended-commands/review";
 import { listCommandTracesForSessions } from "@/lib/extended-commands/trace";
+import { parsePageLimit } from "@/lib/api/cursor-page";
 
 export const runtime = "nodejs";
 
@@ -23,29 +24,46 @@ export async function GET(
   const protocol = await getAgentProtocol(undefined, protocolId, owner, org.organizationId);
   if (!protocol) return errorResponse(404, "not_found", "Protocol not found");
   const config = parseProblemCommandsConfig(protocol.commands, { strict: false });
+  const url = new URL(req.url);
+  const limit = parsePageLimit(url.searchParams.get("limit"));
+  const cursor = String(url.searchParams.get("cursor") || "").trim();
   const admin = isSupabaseAdminConfigured() ? createAdminClient() : null;
-  const { data: sessionRows } = admin
-    ? await admin
+  let sessionQuery = admin
+    ? admin
         .from("sessions")
         .select("id, identity, metadata")
         .eq("kind", "verify")
         .eq("verify_flow_id", protocol.id)
+        .order("id", { ascending: true })
+        .limit(limit + 1)
+    : null;
+  if (sessionQuery && cursor) sessionQuery = sessionQuery.gt("id", cursor);
+  const { data: sessionRows } = sessionQuery
+    ? await sessionQuery
     : { data: [] as Array<Record<string, unknown>> };
-  const records = listCommandTracesForSessions(sessionRows || []);
+  const loaded = sessionRows || [];
+  const hasMore = loaded.length > limit;
+  const pageRows = hasMore ? loaded.slice(0, limit) : loaded;
+  const records = listCommandTracesForSessions(pageRows);
   const rows = commandReviewRows(records, config);
-  const format = new URL(req.url).searchParams.get("format");
+  const nextCursor = hasMore ? String(pageRows[pageRows.length - 1]?.id || "") || null : null;
+  const format = url.searchParams.get("format");
   if (format === "csv") {
     return new NextResponse(commandReviewCsv(rows), {
       headers: {
         "content-type": "text/csv; charset=utf-8",
         "content-disposition": `attachment; filename="${protocol.id}-commands.csv"`,
+        "x-next-cursor": nextCursor || "",
       },
     });
   }
   return NextResponse.json({
+    activity_id: protocol.id,
     protocol_id: protocol.id,
     commands: config,
     invocations: rows,
     cohort: commandCohortTable(rows),
+    next_cursor: nextCursor,
+    limit,
   });
 }

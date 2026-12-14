@@ -120,6 +120,7 @@ export type PresentedAgentKnowledgeRegionSample = {
   identity: string | null;
   origin: string;
   point_kind: string;
+  activity_id: string | null;
   flow_id: string | null;
   run_id: string | null;
   source: string | null;
@@ -225,7 +226,11 @@ export function presentAgentKnowledgeRegionDetails(
     description: details.description,
     created_at: details.createdAt,
     subject_count: details.subjectCount,
-    protocols: details.flows.map((flow) => ({ id: flow.id, name: flow.name })),
+    protocols: details.flows.map((flow) => ({
+      id: flow.id,
+      activity_id: flow.id,
+      name: flow.name,
+    })),
     strategies: details.strategies.map((strategy) => ({ id: strategy.id, name: strategy.name })),
     samples_per_strategy: details.samplesPerStrategy,
     simulated_count: details.simulatedCount,
@@ -239,6 +244,7 @@ export function presentAgentKnowledgeRegionDetails(
       identity: sample.identity,
       origin: sample.origin,
       point_kind: sample.pointKind,
+      activity_id: sample.flow_id,
       flow_id: sample.flow_id,
       run_id: sample.run_id,
       source: sample.source,

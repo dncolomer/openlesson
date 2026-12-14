@@ -36,13 +36,13 @@ Results are **path alignment** (how close the work is to the typical path, 0–1
 | Screen | Route | Purpose | Who sees it | LTI context it depends on | Reuse outside LTI |
 | --- | --- | --- | --- | --- | --- |
 | Create an activity pop-up | `/lti/deep-link` | LMS iframe intro; open the editor | Author (instructor / admin) | Platform, Deep Linking settings, instructor roles | Signed author launch skips this LMS chrome and opens the editor directly |
-| Activity editor | `/editor/{draft}` | Define, reuse, prepare a board, record a reference (tabs), tools, preview | Author | Draft token; LTI stores a Deep Linking handoff on that draft | Yes — signed `author` launch mounts this page |
-| LTI editor bounce | `/lti/deep-link/editor` | Redirects into `/editor/{draft}` | Author | `handoff` query from the LMS iframe | Same editor; not used by signed launch |
-| User canvas | `/v/{public_token}?lti=1` | Do the activity | User (API role `candidate` or alias `user`) | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Yes — signed `candidate` / `user` launch |
-| Group overview | `/lti/results/{public_token}` | Group view of path alignment | Reviewer | Instructor launch or Submission Review; organization; optional Names and Roles | Yes — signed `reviewer` launch |
-| Per-person view | `/lti/results/{public_token}` (drill-down on the same page) | One person's attempts | Reviewer | Same as group overview | Yes |
+| Activity editor | `/author/{draft}` | Define, reuse, prepare a board, record a reference (tabs), tools, preview | Author | Draft token; LTI stores a Deep Linking handoff on that draft | Signed `author` launch mounts this page. `/editor/{draft}` still opens it |
+| LTI editor bounce | `/lti/deep-link/editor` | Redirects into `/author/{draft}` | Author | `handoff` query from the LMS iframe | Same editor; not used by signed launch |
+| User canvas | `/a/{public_token}?lti=1` | Do the activity | User (API role `user`; `candidate` still accepted) | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Signed `user` launch. `/v/{public_token}` still opens it |
+| Group overview | `/results/{public_token}` | Group view of path alignment | Reviewer | Instructor launch or Submission Review; organization; optional Names and Roles | Signed `reviewer` launch. `/lti/results/{public_token}` still opens it |
+| Per-person view | `/results/{public_token}/people/{external_user_id}` | One person's attempts | Reviewer | Same as group overview | Also the drill-down on the overview |
 | Submission Review landing | `/lti/launch` → class overview | LMS Grade / submission-review entry | Reviewer | `LtiSubmissionReviewRequest` | Reviewer role is the non-LTI equivalent |
-| Knowledge region (LTI) | `/lti/regions/{id}`, `/lti/regions/new` | Region details or create | Author | Custom resource claims (`region_id` / `create_region`) | Not on signed launch yet |
+| Knowledge region (LTI) | `/regions/{id}`, `/regions/new` | Region details or create | Author | Custom resource claims (`region_id` / `create_region`) | `/lti/regions/{id}` still opens it. Not on signed launch yet |
 | LTI login | `/lti/login` | OIDC login initiation | LMS | LTI 1.3 platform registration | LTI only |
 | LTI launch | `/lti/launch` | Verify the LMS `id_token`, set session cookie | All LTI roles | Platform, context, resource link, roles, AGS, NRPS | LTI only; non-LTI uses `GET /launch/{token}` |
 | Tool JWKS | `/lti/jwks` | Public signing keys | LMS | LTI 1.3 | LTI only |
@@ -303,7 +303,7 @@ Returns the latest completion for that person on that activity, or `404` if none
 - **Full-page redirect:** send the browser to `launch_url`.
 - **iframe:** set `src` to `launch_url`. The session cookie is `SameSite=None; Secure` (same as LTI) so the editor, canvas, and overview work in a framed LMS-style window.
 
-Uncertain Systems does not send `X-Frame-Options` and does not set a global `frame-ancestors` policy in this integration. If **your** Content-Security-Policy locks framing, allow `https://uncertain.systems` (or your origin) as a frame ancestor on the page that embeds the launch. Per-organization `frame-ancestors` allowlists are not a self-serve API yet; ask Uncertain Systems if you need a lock-down on our side.
+Hosted pages send `Content-Security-Policy: frame-ancestors 'self'` plus registered LTI platform origins and origins listed in `FRAME_ANCESTORS` or `organization_frame_ancestors`. If **your** page also sets a Content-Security-Policy, allow `https://uncertain.systems` (or your origin) as a frame ancestor on the page that embeds the launch.
 
 Third-party cookie blocking can still break framed sessions in some browsers. Prefer a top-level redirect when you can.
 
@@ -338,9 +338,16 @@ LTI 1.3 is unchanged. Course platforms keep using `/lti/login` and `/lti/launch`
 
 ---
 
-## Left for a later revision
+## Delivery
 
-- Durable consume tracking across every server instance (tokens are already short-lived and consumed on the instance that first opens them).
-- Signed launch into knowledge-region create/view (`/lti/regions/…`).
-- Self-serve per-organization `frame-ancestors`.
-- Listing this family on the Protocol API OpenAPI and MCP surfaces.
+Launch tokens are consumed in `signed_launch_tokens` with a unique `jti`. A second open is HTTP 410. Webhook secrets are random values stored with that row. They are not derived from the cookie signing key.
+
+`activity.saved` and `activity.completed` are stored in `outbound_webhook_events`, signed, and retried. The `Idempotency-Key` header is the embedding id for a completion, or the handoff id for a save. Non-2xx is a failure. `GET /api/v3/launches/results` remains the pull if a POST does not land.
+
+New launches open `/author/{draft}`, `/a/{public_token}`, and `/results/{public_token}`. `/editor/{draft}`, `/v/{public_token}`, and `/lti/results/{public_token}` keep working. Per-person review is `/results/{public_token}/people/{external_user_id}`.
+
+API role `user` is canonical. `candidate` is an alias of `user`.
+
+`path_alignment` is 0 to 100 in the webhook, the pull API, and the single Assignment and Grade Services line item for new launches. Line items already created in an LMS keep receiving their existing scale.
+
+Set `LTI_COOKIE_SECRET` in production. `ORG_SECRETS_ENCRYPTION_KEY` is only a fallback and logs a warning. The database admin key is never used to sign cookies or launch tokens. Optional `FRAME_ANCESTORS` is a space-separated list of origins allowed to frame hosted pages. `CRON_SECRET` drains webhook retries with the region simulation cron.

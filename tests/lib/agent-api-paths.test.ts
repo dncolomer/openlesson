@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ACCOUNT_API_BASE,
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
@@ -30,7 +29,6 @@ function collectRouteTs(dir: string, acc: string[] = []): string[] {
 describe("Proof-of-Work API v3 path contract", () => {
   it("exports two public agent families", () => {
     expect(PROTOCOL_API_BASE).toBe("/api/v3/protocols");
-    expect(ACCOUNT_API_BASE).toBe("/api/v3/account");
     expect(POW_API_BASE).toBe("/api/v3/pow");
     expect(SIGNED_LAUNCH_API_BASE).toBe("/api/v3/launches");
     expect(KNOWLEDGE_REGION_API_BASE).toBe("/api/v3/knowledge-regions");

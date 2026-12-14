@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
+import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiClassMapPanel } from "@/components/lti/lti-class-map-panel";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import {
@@ -98,6 +99,8 @@ export function LtiDeepLinkPicker({
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [protocols, setProtocols] = useState<CatalogProtocol[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [classMapContents, setClassMapContents] = useState({
     simulatedClass: false,
     aiUse: false,
@@ -121,7 +124,8 @@ export function LtiDeepLinkPicker({
         }
         setProtocols(Array.isArray(payload.protocols) ? payload.protocols : []);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Could not load catalog"));
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load catalog"))
+      .finally(() => setCatalogLoading(false));
   }, [handoffToken]);
 
   async function submitViaHandoff(event: FormEvent<HTMLFormElement>) {
@@ -259,41 +263,15 @@ export function LtiDeepLinkPicker({
           </form>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <section className={LTI_CARD} data-lti-deep-link-protocols="">
-              <p className={LTI_LABEL}>Reuse one of your activities</p>
-              <ul className="mt-4 space-y-2">
-                {protocols.length === 0 ? (
-                  <li className="text-sm text-[var(--lti-subtle)]">
-                    No activities in this organization yet.
-                  </li>
-                ) : (
-                  protocols.map((protocol) => (
-                    <li key={protocol.id}>
-                      <form
-                        method="post"
-                        action="/api/lti/deep-link"
-                        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-                        onSubmit={editor ? submitViaHandoff : undefined}
-                      >
-                        <input type="hidden" name="type" value="protocol" />
-                        <input type="hidden" name="id" value={protocol.id} />
-                        <input type="hidden" name="name" value={protocol.name} />
-                        <input type="hidden" name="publicToken" value={protocol.publicToken} />
-                        <div className="min-w-0">
-                          <p className="text-sm">{protocol.name}</p>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--lti-subtle)]">
-                            {protocol.challenge || "Activity"}
-                          </p>
-                        </div>
-                        <button type="submit" className={LTI_BTN} disabled={busy}>
-                          Add
-                        </button>
-                      </form>
-                    </li>
-                  ))
-                )}
-              </ul>
-            </section>
+            <LtiActivityReuseList
+              activities={protocols}
+              loading={catalogLoading}
+              selectedId={selectedActivityId}
+              onSelect={setSelectedActivityId}
+              busy={busy}
+              editor={editor}
+              onSubmit={editor ? submitViaHandoff : undefined}
+            />
 
             <LtiClassMapPanel
               contents={{ ...classMapContents, realStudents: false }}

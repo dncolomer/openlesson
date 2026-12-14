@@ -225,6 +225,9 @@ describe("lti deep link picker", () => {
     expect(html).toContain("Class map");
     expect(html).toContain("Add to course");
     expect(html).toContain("data-lti-deep-link-protocols");
+    expect(html).toContain("Loading your activities…");
+    expect(html).not.toContain("No activities in this organization yet.");
+    expect(html).not.toMatch(/>\s*Add\s*</);
     expect(html).toContain("data-lti-class-map");
     expect(html).toContain("You can also add a simulated class and your reference solution");
     expect(html).toContain("This activity has one class map");

@@ -210,7 +210,7 @@ export function VerificationFlowRunner({
         data-verification-tap-session
         {...(lti ? { "data-lti-start": "" } : {})}
       >
-        <LtiThemeShell theme={ltiTheme}>
+        <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
           <OrgLogoProvider logoUrl={logoUrl}>
             <TapScoreClient
               presetStartingTopics={presetTopics}

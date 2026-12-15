@@ -54,9 +54,11 @@ describe("hosted appearance and org logo branding", () => {
     expect(dark.tokens.background).toMatch(/#111113/i);
     expect(light.canvas.background).not.toBe(dark.canvas.background);
     expect(light.canvas.zenMode).toBe(dark.canvas.zenMode);
-    expect(light.canvas.gridMode).toBe(dark.canvas.gridMode);
+    expect(light.canvas.gridMode).toBe(false);
+    expect(dark.canvas.gridMode).toBe(false);
     expect(HOSTED_LIGHT_CANVAS.zenMode).toBe(HOSTED_DARK_CANVAS.zenMode);
-    expect(HOSTED_LIGHT_CANVAS.gridMode).toBe(HOSTED_DARK_CANVAS.gridMode);
+    expect(HOSTED_LIGHT_CANVAS.gridMode).toBe(false);
+    expect(HOSTED_DARK_CANVAS.gridMode).toBe(false);
   });
 
   it("keeps account branding as a logo only and ignores old fields", () => {

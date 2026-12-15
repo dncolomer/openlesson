@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "Sample case study (PDF)",
-    "slideDeckPdf": "Slide deck (PDF)"
+    "slideDeckPdf": "Slide deck (PDF)",
+    "downloadPdf": "Download PDF",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "slidePage": "{current} / {total}",
+    "embeddingsDeckLabel": "Embeddings for proof of work slides"
   },
   "footer": {
     "product": "Product",

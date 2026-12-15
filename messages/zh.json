@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "示例案例研究 (PDF)",
-    "slideDeckPdf": "幻灯片文稿 (PDF)"
+    "slideDeckPdf": "幻灯片文稿 (PDF)",
+    "downloadPdf": "下载 PDF",
+    "previousSlide": "上一张幻灯片",
+    "nextSlide": "下一张幻灯片",
+    "slidePage": "{current} / {total}",
+    "embeddingsDeckLabel": "工作证明嵌入幻灯片"
   },
   "footer": {
     "product": "产品",

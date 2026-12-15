@@ -6,6 +6,10 @@ import {
   HARNESS_PRICING_PATH,
   USE_CASES_PATH,
 } from "@/lib/marketing/paths";
+import {
+  EMBEDDINGS_DECK_SLIDES,
+  type EmbeddingsDeckSlide,
+} from "@/lib/marketing/embeddings-deck";
 import type { ThesisDeepLink } from "@/lib/science/hub";
 
 export { USE_CASES_PATH };
@@ -36,6 +40,7 @@ export type UseCaseVideoItem = {
   readonly thumbnailSrc?: string;
   readonly caseStudyPdf?: string;
   readonly deckPdf?: string;
+  readonly deckSlides?: readonly EmbeddingsDeckSlide[];
   readonly details: readonly UseCaseDetail[];
 };
 
@@ -59,6 +64,7 @@ export const FEATURED_USE_CASE: UseCaseVideoItem = {
   videoTitle: "What are embeddings for proof of work?",
   thumbnailSrc: "/use-cases/embeddings-proof-of-work-thumb.png",
   deckPdf: "/use-cases/embeddings-proof-of-work-deck.pdf",
+  deckSlides: EMBEDDINGS_DECK_SLIDES,
   details: [],
 };
 
@@ -88,6 +94,8 @@ export const USE_CASES_COPY = {
   featuredLabel: "Featured",
   caseStudyPdfLabel: "Sample case study (PDF)",
   deckPdfLabel: "Slide deck (PDF)",
+  downloadPdfLabel: "Download PDF",
+  embeddingsDeckLabel: "Embeddings for proof of work slides",
   links: [
     { href: HARNESS_PRICING_PATH, label: "Pricing" },
     { href: EMBEDDINGS_API_PATH, label: "Proof-of-Work Embeddings API" },
@@ -358,6 +366,9 @@ export function getUseCasesCopyText(): string {
     FEATURED_USE_CASE.summary,
     FEATURED_USE_CASE.videoTitle,
     USE_CASES_COPY.featuredLabel,
+    USE_CASES_COPY.downloadPdfLabel,
+    USE_CASES_COPY.embeddingsDeckLabel,
+    ...EMBEDDINGS_DECK_SLIDES.map((slide) => slide.alt),
     ...USE_CASES.flatMap((item) => [
       item.eyebrow,
       item.directoryLabel,

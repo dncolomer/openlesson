@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "Beispiel-Fallstudie (PDF)",
-    "slideDeckPdf": "Folienpräsentation (PDF)"
+    "slideDeckPdf": "Folienpräsentation (PDF)",
+    "downloadPdf": "PDF herunterladen",
+    "previousSlide": "Vorherige Folie",
+    "nextSlide": "Nächste Folie",
+    "slidePage": "{current} / {total}",
+    "embeddingsDeckLabel": "Folien zu Embeddings für Proof of Work"
   },
   "footer": {
     "product": "Produkt",

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ExternalLink, Play, X } from "lucide-react";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import { useI18n } from "@/lib/i18n";
+import { EmbeddingsDeckViewer } from "@/components/marketing/EmbeddingsDeckViewer";
 import {
   USE_CASES_COPY,
   youtubeThumbnailUrl,
@@ -151,9 +152,9 @@ export function UseCasesGallery({
             data-use-case={featured.id}
             data-use-case-featured
             aria-labelledby={`use-case-${featured.id}-heading`}
-            className="arch-plate mb-5 flex flex-col overflow-hidden border-[#7fa6d6]/55 bg-[#12151b] shadow-[inset_0_1px_0_rgba(127,166,214,0.18)] transition hover:border-[#9bbbe2]/70 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+            className="arch-plate mb-5 flex flex-col overflow-hidden border-[#7fa6d6]/55 bg-[#12151b] shadow-[inset_0_1px_0_rgba(127,166,214,0.18)] transition hover:border-[#9bbbe2]/70"
           >
-            <div className="flex items-center justify-between border-b border-[#7fa6d6]/20 bg-[#0f141c] px-4 py-2 lg:col-span-2">
+            <div className="flex items-center justify-between border-b border-[#7fa6d6]/20 bg-[#0f141c] px-4 py-2">
               <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7fa6d6]">
                 <span className="border border-[#7fa6d6]/45 bg-[#7fa6d6]/10 px-1.5 py-0.5 text-[9px] tracking-[0.18em] text-[#9bbbe2]">
                   {USE_CASES_COPY.featuredLabel}
@@ -165,18 +166,24 @@ export function UseCasesGallery({
               </span>
             </div>
 
-            <UseCaseThumbButton
-              item={featured}
-              onOpen={openCard}
-              className="lg:border-b-0 lg:border-r lg:border-[#e8eaee]/10"
-            />
+            <div
+              className="grid border-b border-[#e8eaee]/10 lg:grid-cols-2"
+              data-use-case-featured-media
+            >
+              <UseCaseThumbButton
+                item={featured}
+                onOpen={openCard}
+                className="border-b border-[#e8eaee]/10 lg:border-b-0 lg:border-r"
+              />
+              {featured.deckSlides && featured.deckPdf ? (
+                <EmbeddingsDeckViewer slides={featured.deckSlides} pdfHref={featured.deckPdf} />
+              ) : (
+                <UseCasePdfLinks item={featured} className="p-5" />
+              )}
+            </div>
 
             <div className="flex flex-1 flex-col justify-between p-5 sm:p-7 lg:p-8">
               <div>
-                <UseCasePdfLinks
-                  item={featured}
-                  className="mb-4 border-b border-neutral-700/50 pb-3.5"
-                />
                 <h2
                   id={`use-case-${featured.id}-heading`}
                   className="text-2xl font-medium leading-snug tracking-[-0.02em] text-[#e8eaee] sm:text-[1.65rem]"

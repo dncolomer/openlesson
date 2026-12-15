@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAIN_NAV_PRODUCT_LINKS, USE_CASES_NAV_LINK } from "@/lib/marketing/nav";
 import { EMBEDDINGS_API_PATH, ENTERPRISE_SETUP_MAILTO, USE_CASES_PATH } from "@/lib/marketing/paths";
+import { EMBEDDINGS_DECK_SLIDES } from "@/lib/marketing/embeddings-deck";
 import {
   ASSESSMENT_DECK_VIDEO_EMBED_URL,
   ASSESSMENT_DECK_VIDEO_HREF,
@@ -287,5 +288,37 @@ describe("use cases page", () => {
     expect(existsSync(join(ROOT, "public/use-cases/embeddings-proof-of-work-thumb.png"))).toBe(true);
     expect(USE_CASES.map((item) => item.id)).not.toContain("embeddings-proof-of-work");
     expect(USE_CASES_DIRECTORY[0]?.href).toBe("#embeddings-proof-of-work");
+  });
+
+  it("shows a static-image slide viewer beside the featured video, without PDF.js", () => {
+    const gallery = read("components/marketing/UseCasesGallery.tsx");
+    const viewer = read("components/marketing/EmbeddingsDeckViewer.tsx");
+    expect(gallery).toContain("data-use-case-featured-media");
+    expect(gallery).toContain("EmbeddingsDeckViewer");
+    expect(gallery).toContain("lg:grid-cols-2");
+    expect(viewer).toContain("data-embeddings-deck");
+    expect(viewer).toContain("ArrowLeft");
+    expect(viewer).toContain("ArrowRight");
+    expect(viewer).toContain("onTouchStart");
+    expect(viewer).toContain('loading={slideIndex === 0 ? "eager" : "lazy"}');
+    expect(viewer).not.toMatch(/pdfjs|PDF\.js|react-pdf/i);
+    expect(gallery).not.toMatch(/pdfjs|PDF\.js|react-pdf/i);
+
+    expect(FEATURED_USE_CASE.deckSlides).toEqual(EMBEDDINGS_DECK_SLIDES);
+    expect(EMBEDDINGS_DECK_SLIDES).toHaveLength(12);
+    expect(USE_CASES_COPY.downloadPdfLabel).toBe("Download PDF");
+    expect(USE_CASES.every((item) => item.deckSlides === undefined)).toBe(true);
+
+    for (const [i, slide] of EMBEDDINGS_DECK_SLIDES.entries()) {
+      expect(slide.src).toBe(`/use-cases/embeddings-deck/page-${String(i + 1).padStart(2, "0")}.webp`);
+      expect(existsSync(join(ROOT, "public", slide.src.replace(/^\//, "")))).toBe(true);
+      expect(slide.alt.length).toBeGreaterThan(12);
+    }
+
+    const en = JSON.parse(read("messages/en.json")) as {
+      useCasesPage: { downloadPdf: string; slidePage: string };
+    };
+    expect(en.useCasesPage.downloadPdf).toBe("Download PDF");
+    expect(en.useCasesPage.slidePage).toBe("{current} / {total}");
   });
 });

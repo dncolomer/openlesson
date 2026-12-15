@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "Nghiên cứu tình huống mẫu (PDF)",
-    "slideDeckPdf": "Bộ slide (PDF)"
+    "slideDeckPdf": "Bộ slide (PDF)",
+    "downloadPdf": "Tải PDF",
+    "previousSlide": "Trang chiếu trước",
+    "nextSlide": "Trang chiếu sau",
+    "slidePage": "{current} / {total}",
+    "embeddingsDeckLabel": "Slide về embeddings cho bằng chứng làm việc"
   },
   "footer": {
     "product": "Sản phẩm",

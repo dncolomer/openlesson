@@ -97,6 +97,13 @@ describe("SessionSidebarStyle → UnsysCanvas style", () => {
   });
 });
 
+describe("work canvas grid default", () => {
+  it("opens empty boards with the grid off", () => {
+    expect(emptyIleWorkCanvasScene().appState.gridModeEnabled).toBe(false);
+    expect(parseSessionSidebarStyle({}).canvas.gridMode).toBe(false);
+  });
+});
+
 describe("opening scene → initialScene", () => {
   it("loads a protocol opening_canvas_scene onto the Unsys Canvas initial scene", () => {
     const opening = scene([el("text", "open-1", { text: "Start here" })]);

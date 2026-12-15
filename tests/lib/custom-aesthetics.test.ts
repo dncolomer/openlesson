@@ -131,7 +131,7 @@ describe("session sidebar style", () => {
       background: "#0a0c10",
       stroke: "#e8eaee",
       zenMode: true,
-      gridMode: true,
+      gridMode: false,
     });
     expect(isDefaultSessionSidebarStyle(EMPTY_SESSION_SIDEBAR_STYLE)).toBe(true);
     expect(isDefaultSessionSidebarStyle(parsed)).toBe(false);
@@ -203,7 +203,7 @@ describe("session sidebar style", () => {
       background: "#112233",
       stroke: "#abcdef",
       zenMode: false,
-      gridMode: true,
+      gridMode: false,
     });
     expect(
       parseSessionCanvasStyle({
@@ -223,7 +223,7 @@ describe("session sidebar style", () => {
       background: "#224466",
       stroke: "#ffcc00",
       zenMode: true,
-      gridMode: true,
+      gridMode: false,
     });
     expect(sessionCanvasHex6("#0a0")).toBe("#00aa00");
     expect(invertSessionCanvasColor("#1e1e1e")).toBe("#e1e1e1");
@@ -240,7 +240,7 @@ describe("session sidebar style", () => {
       viewBackgroundColor: invertSessionCanvasColor("#112233"),
       currentItemStrokeColor: invertSessionCanvasColor("#ffffff"),
       zenModeEnabled: false,
-      gridModeEnabled: true,
+      gridModeEnabled: false,
     });
     expect(
       sessionCanvasExcalidrawChrome({

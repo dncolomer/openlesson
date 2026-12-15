@@ -43,14 +43,14 @@ export const HOSTED_LIGHT_CANVAS: SessionCanvasStyle = {
   background: "#f4f4f5",
   stroke: "#27272a",
   zenMode: DEFAULT_SESSION_CANVAS_STYLE.zenMode,
-  gridMode: DEFAULT_SESSION_CANVAS_STYLE.gridMode,
+  gridMode: false,
 };
 
 export const HOSTED_DARK_CANVAS: SessionCanvasStyle = {
   background: "#18181b",
   stroke: "#e4e4e7",
   zenMode: DEFAULT_SESSION_CANVAS_STYLE.zenMode,
-  gridMode: DEFAULT_SESSION_CANVAS_STYLE.gridMode,
+  gridMode: false,
 };
 
 const DARK_BOARD_STORED_STROKES = new Set([

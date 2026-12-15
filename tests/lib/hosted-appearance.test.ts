@@ -4,7 +4,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
-import { CanvasOrgLogoBar } from "@/components/session-view/canvas-org-logo";
+import {
+  CanvasOrgLogoBar,
+  resolveCanvasOrgLogoSrc,
+} from "@/components/session-view/canvas-org-logo";
+import { BRAND_LOGO_PATH } from "@/lib/brand";
 import { SessionPageLoading } from "@/components/session-view/session-page-loading";
 import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
@@ -119,10 +123,40 @@ describe("hosted appearance and org logo branding", () => {
       createElement(SessionTopicCard, { id: "topic", title: "Topic" }),
     );
     expect(emptyCard).toContain("data-canvas-org-logo-bar");
-    expect(emptyCard).not.toContain("data-canvas-org-logo=");
+    expect(emptyCard).toContain("data-canvas-org-logo=");
+    expect(emptyCard).toContain("data-canvas-default-logo");
+    expect(emptyCard).toContain("data-canvas-org-logo-counter");
+    expect(emptyCard).toContain(BRAND_LOGO_PATH);
     expect(emptyCard).not.toContain("CANVAS");
     expect(emptyCard).not.toContain("data-session-topic-card-image");
     expect(emptyCard).not.toContain("data-rookmere-topic-card");
+    expect(resolveCanvasOrgLogoSrc(null)).toEqual({
+      src: BRAND_LOGO_PATH,
+      isDefault: true,
+    });
+    expect(resolveCanvasOrgLogoSrc("  ")).toEqual({
+      src: BRAND_LOGO_PATH,
+      isDefault: true,
+    });
+    expect(resolveCanvasOrgLogoSrc("https://cdn.example/org.png")).toEqual({
+      src: "https://cdn.example/org.png",
+      isDefault: false,
+    });
+    const custom = renderToStaticMarkup(
+      createElement(CanvasOrgLogoBar, { logoUrl: "https://cdn.example/org.png" }),
+    );
+    expect(custom).toContain("https://cdn.example/org.png");
+    expect(custom).not.toContain("data-canvas-default-logo");
+    expect(existsSync(join(ROOT, "public/unsyslogo.jpeg"))).toBe(true);
+    const hostedCss = read("app/hosted-appearance.css");
+    expect(hostedCss).toContain("[data-canvas-org-logo][data-canvas-default-logo]");
+    expect(hostedCss).toContain("filter: invert(1)");
+    const frame = read("components/verification-interface-frame.tsx");
+    expect(frame).toContain("data-settings-preview-kicker");
+    expect(frame).toContain("TapLiveClock");
+    expect(frame).not.toContain("absolute left-3 top-3");
+    expect(read("app/preview/[token]/page.tsx")).toContain("loadOrganizationBranding");
+    expect(read("app/prepare/[token]/page.tsx")).toContain("loadOrganizationBranding");
 
     const loading = renderToStaticMarkup(createElement(SessionPageLoading, { message: "Starting" }));
     expect(loading).toContain("data-hosted-loading");

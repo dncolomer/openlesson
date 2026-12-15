@@ -132,6 +132,21 @@ html:has([data-lti-shell]) body {
   padding-inline: 0.4rem;
 }
 
+[data-canvas-org-logo-bar] {
+  flex-wrap: nowrap;
+}
+
+[data-canvas-org-logo-counter] {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+/* Default mark is cream on black. Invert it on the light canvas so the U-dot stays visible. */
+[data-hosted-appearance="light"] [data-canvas-org-logo][data-canvas-default-logo] {
+  filter: invert(1);
+}
+
 .hosted-appearance-toggle button[aria-pressed="true"] {
   background: var(--session-sidebar-text, #e4e4e7);
   color: var(--session-sidebar-bg, #111113);

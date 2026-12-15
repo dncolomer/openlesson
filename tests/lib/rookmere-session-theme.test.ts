@@ -119,7 +119,7 @@ describe("Rookmere learner chrome is code-scoped to that org", () => {
     expect(read("app/globals.css")).not.toContain("./rookmere-session.css");
     expect(existsSync(join(ROOT, "app/rookmere-session.css"))).toBe(false);
     expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
-      "adaptHostedLightBoardScene",
+      "unsysCanvasBoardExcalidrawChrome",
     );
     expect(read("components/session-view/session-page-loading.tsx")).not.toContain(
       "data-rookmere-loading",

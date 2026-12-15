@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { UnsysCanvasEventCollector } from "unsys-canvas/core";
+import { UnsysCanvasEventCollector, unsysCanvasStyleForTheme } from "unsys-canvas/core";
 import {
   convertToExcalidrawElements,
   emptyIleWorkCanvasScene,
@@ -94,6 +94,26 @@ describe("SessionSidebarStyle → UnsysCanvas style", () => {
     expect(mapped.canvas.stroke).toBe("#e8eaee");
     expect(mapped.canvas.zenMode).toBe(false);
     expect(mapped.canvas.gridMode).toBe(true);
+  });
+
+  it("applies package palettes, theme, and grid off for hosted appearance", () => {
+    const lightPalette = unsysCanvasStyleForTheme("light");
+    const themed = sessionSidebarStyleToUnsysCanvasStyle(
+      parseSessionSidebarStyle({
+        canvas: {
+          background: "#0a0c10",
+          stroke: "#e8eaee",
+          zenMode: false,
+          gridMode: true,
+        },
+      }),
+      "light",
+    );
+    expect(themed.theme).toBe("light");
+    expect(themed.canvas.gridMode).toBe(false);
+    expect(themed.canvas.background).toBe(lightPalette.canvas.background);
+    expect(themed.tokens.background).toBe(lightPalette.tokens.background);
+    expect(sessionSidebarStyleToUnsysCanvasStyle(null, "dark").theme).toBe("dark");
   });
 });
 
@@ -342,11 +362,11 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("publishRef.current(events)");
     expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle");
     expect(host).toContain("unsysCanvasLearnOnlyHostCommands");
-    expect(host).toContain("hostedLightBoardSceneNeedsAdapt");
-    expect(host).toContain("adaptHostedLightBoardScene(incoming)");
-    expect(host).toContain("adaptHostedLightBoardScene(scene)");
-    expect(host).toContain("adaptHostedLightBoardScene(opened)");
-    expect(host).toContain("installHostedLightBoardGridPatch");
+    expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle, appearance)");
+    expect(host).toContain("unsysCanvasBoardExcalidrawChrome");
+    expect(host).not.toContain("hostedLightBoardSceneNeedsAdapt");
+    expect(host).not.toContain("adaptHostedLightBoardScene");
+    expect(host).not.toContain("installHostedLightBoardGridPatch");
     expect(host).not.toContain("gridSize: 40");
     expect(host).toContain("SessionPowLogOverlay");
     expect(host).toContain("UnsysCanvasDataSlot");
@@ -373,7 +393,7 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.6.0"');
+    expect(read("package.json")).toContain('"unsys-canvas": "^0.7.0"');
     // Live collaboration (Invite) stays off in the app until it is designed as a feature.
     expect(host).not.toMatch(/\bcollaboration=|\binvite\b|inviteHint/);
     // Do not intercept right-click; unsys-canvas injects Commands into Excalidraw's menu.

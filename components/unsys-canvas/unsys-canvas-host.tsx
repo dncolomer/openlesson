@@ -8,11 +8,12 @@ import type {
   UnsysCanvasHostCommand,
   UnsysCanvasScene,
 } from "unsys-canvas";
-import type {
-  UnsysCanvasBoardEditPolicy,
-  UnsysCanvasCommandBridge,
-  UnsysCanvasHandle,
-  UnsysCanvasSpawnRegion,
+import {
+  unsysCanvasBoardExcalidrawChrome,
+  type UnsysCanvasBoardEditPolicy,
+  type UnsysCanvasCommandBridge,
+  type UnsysCanvasHandle,
+  type UnsysCanvasSpawnRegion,
 } from "unsys-canvas/core";
 import {
   createHostCommandBridge,
@@ -33,16 +34,9 @@ import {
   unsysCanvasHistoryFromKeyboardEvent,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { useHostedAppearance } from "@/components/hosted-appearance-shell";
-import {
-  adaptHostedLightBoardElement,
-  adaptHostedLightBoardScene,
-  hostedLightBoardSceneNeedsAdapt,
-  installHostedLightBoardGridPatch,
-} from "@/lib/hosted-appearance";
 import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
-  sessionCanvasExcalidrawChrome,
   sessionSidebarStyleCssVars,
   type SessionSidebarStyle,
 } from "@/lib/session-sidebar-style";
@@ -197,12 +191,10 @@ export function UnsysCanvasHost({
   const [replaceScene, setReplaceScene] = useState<IleWorkCanvasScene | null>(null);
   const [replaceSceneNonce, setReplaceSceneNonce] = useState(0);
   const { appearance } = useHostedAppearance();
-  const lightBoard = appearance === "light";
-  useEffect(() => {
-    installHostedLightBoardGridPatch();
-  }, []);
-  const lightBoardRef = useRef(lightBoard);
-  lightBoardRef.current = lightBoard;
+  const packageStyle = useMemo(
+    () => sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle, appearance),
+    [sidebarStyle, appearance],
+  );
   const boardIdRef = useRef(boardId);
   if (boardIdRef.current !== boardId) {
     boardIdRef.current = boardId;
@@ -221,19 +213,9 @@ export function UnsysCanvasHost({
 
   const handleSceneChange = useCallback(
     (scene: UnsysCanvasScene) => {
-      const incoming = asAppScene(scene);
-      const light = lightBoardRef.current;
-      const next =
-        light && hostedLightBoardSceneNeedsAdapt(incoming)
-          ? adaptHostedLightBoardScene(incoming)
-          : incoming;
+      const next = asAppScene(scene);
       sceneRef.current = next;
       onSceneChange(next);
-      if (light && next !== incoming) {
-        adapterRef.current.syncWithoutEmit(next);
-        setReplaceScene(next);
-        setReplaceSceneNonce((n) => n + 1);
-      }
     },
     [onSceneChange],
   );
@@ -270,12 +252,11 @@ export function UnsysCanvasHost({
   );
 
   const applyHostScene = useCallback((scene: IleWorkCanvasScene) => {
-    const next = lightBoardRef.current ? adaptHostedLightBoardScene(scene) : scene;
-    adapterRef.current.syncWithoutEmit(next);
-    sceneRef.current = next;
-    setReplaceScene(next);
+    adapterRef.current.syncWithoutEmit(scene);
+    sceneRef.current = scene;
+    setReplaceScene(scene);
     setReplaceSceneNonce((n) => n + 1);
-    onSceneChange(next);
+    onSceneChange(scene);
   }, [onSceneChange]);
 
   const learnOnlyCommands = useMemo(
@@ -316,34 +297,13 @@ export function UnsysCanvasHost({
       y: 0,
     });
   }, [commandActor]);
-  const packageStyle = sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle);
   const openedScene = useMemo(() => {
-    const opened = openCanvasScene(
+    return openCanvasScene(
       initialScene,
       true,
-      sessionCanvasExcalidrawChrome(sidebarStyle?.canvas),
+      unsysCanvasBoardExcalidrawChrome(packageStyle.canvas, appearance),
     );
-    return lightBoard ? adaptHostedLightBoardScene(opened) : opened;
-  }, [initialScene, lightBoard, sidebarStyle]);
-
-  useEffect(() => {
-    if (!lightBoard) return;
-    const current = sceneRef.current;
-    if (!hostedLightBoardSceneNeedsAdapt(current)) return;
-    const next = adaptHostedLightBoardScene(current);
-    adapterRef.current.syncWithoutEmit(next);
-    sceneRef.current = next;
-    setReplaceScene(next);
-    setReplaceSceneNonce((n) => n + 1);
-  }, [lightBoard]);
-  const lightApplyElements = useMemo(() => {
-    if (!lightBoard || !applyElements?.length) return applyElements;
-    return applyElements.map((el) =>
-      adaptHostedLightBoardElement(
-        el as { strokeColor?: string | null; backgroundColor?: string | null },
-      ),
-    );
-  }, [applyElements, lightBoard]);
+  }, [appearance, initialScene, packageStyle]);
 
   const canvas = (
       <UnsysCanvas
@@ -370,7 +330,7 @@ export function UnsysCanvasHost({
             slots?.commands ?? (inertCommands ? <CanvasCommandRail inertCommands /> : undefined),
         }}
         commands={mergedCommands}
-        applyElements={lightApplyElements}
+        applyElements={applyElements}
         applyElementsNonce={applyElementsNonce}
         applyFiles={applyFiles}
         applyRemoveElementIds={applyRemoveElementIds}

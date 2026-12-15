@@ -9,11 +9,13 @@ import {
   sessionSidebarTopic,
 } from "@/components/session-view/work-canvas-dock-bar";
 import {
+  LEARN_ELAPSED_CLOCK_MAX_SECONDS,
   SESSION_DATA_CARD_REM,
   SESSION_SIDEBAR_COLLAPSED_REM,
   SESSION_SIDEBAR_EXPANDED_REM,
   SESSION_TOPIC_CARD_REM,
   SESSION_TOPIC_DOCK_CHIP_REM,
+  formatLearnElapsedClock,
   ileSidebarSignalCount,
   sessionSidebarHasSection,
   sessionSidebarRailStyle,
@@ -210,6 +212,18 @@ describe("session sidebar mode configuration", () => {
         webcamEnabled: true,
       }),
     ).toBe(4);
+  });
+
+  it("caps the Learn elapsed clock so stale starts cannot paint four-digit hours", () => {
+    expect(formatLearnElapsedClock(0)).toBe("0:00");
+    expect(formatLearnElapsedClock(125_000)).toBe("2:05");
+    expect(formatLearnElapsedClock(3_600_000)).toBe("1:00:00");
+    expect(formatLearnElapsedClock(-5_000)).toBe("0:00");
+    expect(formatLearnElapsedClock(Number.NaN)).toBe("0:00");
+    expect(formatLearnElapsedClock(8369 * 3600 * 1000)).toBe("99:59:59");
+    expect(formatLearnElapsedClock((LEARN_ELAPSED_CLOCK_MAX_SECONDS + 12) * 1000)).toBe(
+      "99:59:59",
+    );
   });
 
   it("formats the work-canvas clock as m:ss", () => {

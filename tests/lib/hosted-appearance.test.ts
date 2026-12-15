@@ -4,32 +4,29 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
-import { CanvasOrgLogoBar } from "@/components/session-view/canvas-org-logo";
+import {
+  CanvasOrgLogoBar,
+  resolveCanvasOrgLogoSrc,
+} from "@/components/session-view/canvas-org-logo";
+import { BRAND_LOGO_PATH } from "@/lib/brand";
 import { SessionPageLoading } from "@/components/session-view/session-page-loading";
 import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import {
   HOSTED_APPEARANCE_BOOT_SCRIPT,
+  HOSTED_APPEARANCE_DEFAULT,
   HOSTED_APPEARANCE_STORAGE_KEY,
+  readHostedAppearanceCookie,
   HOSTED_DARK_CANVAS,
   HOSTED_LIGHT_CANVAS,
-  adaptHostedLightBoardElement,
-  adaptHostedLightBoardScene,
   hostedAppearanceSidebarStyle,
-  hostedLightBoardGridStroke,
-  HOSTED_LIGHT_BOARD_GRID_STROKE,
-  hostedLightBoardSceneNeedsAdapt,
   parseHostedAppearance,
   resolveHostedAppearance,
 } from "@/lib/hosted-appearance";
 import { IGNORED_ACCOUNT_BRANDING_KEYS } from "@/lib/organization/account-branding";
 import { ACCOUNT_API_BASE } from "@/lib/api/agent-api-paths";
-import { invertSessionCanvasColor } from "@/lib/session-sidebar-style";
-import {
-  BOARD_INSTRUCTION_NOTE_KEY,
-  boardInstructionNoteElements,
-  ILE_WORK_CANVAS_STROKE_COLOR,
-} from "@/lib/work-canvas/work-canvas-scene";
+import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
+import { unsysCanvasStyleForTheme } from "unsys-canvas/core";
 
 const ROOT = join(__dirname, "../..");
 
@@ -46,6 +43,10 @@ describe("hosted appearance and org logo branding", () => {
     expect(resolveHostedAppearance({ stored: null, prefersDark: false })).toBe("light");
     expect(resolveHostedAppearance({ stored: null, prefersDark: true })).toBe("dark");
     expect(HOSTED_APPEARANCE_STORAGE_KEY).toBe("unsys-hosted-appearance");
+    expect(HOSTED_APPEARANCE_DEFAULT).toBe("dark");
+    expect(readHostedAppearanceCookie("unsys-hosted-appearance=light")).toBe("light");
+    expect(readHostedAppearanceCookie("other=1; unsys-hosted-appearance=dark")).toBe("dark");
+    expect(readHostedAppearanceCookie("")).toBeNull();
     const light = hostedAppearanceSidebarStyle("light");
     const dark = hostedAppearanceSidebarStyle("dark");
     expect(light.backgroundImage).toBeNull();
@@ -86,6 +87,11 @@ describe("hosted appearance and org logo branding", () => {
     expect(read("app/layout.tsx")).toContain("HOSTED_APPEARANCE_BOOT_SCRIPT");
     expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain(HOSTED_APPEARANCE_STORAGE_KEY);
     expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain("data-hosted-appearance");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain("document.cookie");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).not.toContain("localStorage");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).not.toContain("matchMedia");
+    expect(read("app/layout.tsx")).toContain("data-hosted-appearance={appearance}");
+    expect(read("app/layout.tsx")).toContain("cookies()");
     expect(read("app/globals.css")).not.toContain("rookmere-session.css");
     expect(existsSync(join(ROOT, "app/rookmere-session.css"))).toBe(false);
     const css = read("app/hosted-appearance.css");
@@ -98,6 +104,12 @@ describe("hosted appearance and org logo branding", () => {
     expect(css).toContain("[data-canvas-org-logo-bar]");
     expect(css).toContain("[data-session-console-scan]");
     expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
+      "sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle, appearance)",
+    );
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
+      "unsysCanvasBoardExcalidrawChrome",
+    );
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).not.toContain(
       "adaptHostedLightBoardScene",
     );
     expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).not.toContain(
@@ -119,10 +131,41 @@ describe("hosted appearance and org logo branding", () => {
       createElement(SessionTopicCard, { id: "topic", title: "Topic" }),
     );
     expect(emptyCard).toContain("data-canvas-org-logo-bar");
-    expect(emptyCard).not.toContain("data-canvas-org-logo=");
+    expect(emptyCard).toContain("data-canvas-org-logo=");
+    expect(emptyCard).toContain("data-canvas-default-logo");
+    expect(emptyCard).toContain("data-canvas-org-logo-counter");
+    expect(emptyCard).toContain("data-hosted-appearance-toggle-compact");
+    expect(emptyCard).toContain(BRAND_LOGO_PATH);
     expect(emptyCard).not.toContain("CANVAS");
     expect(emptyCard).not.toContain("data-session-topic-card-image");
     expect(emptyCard).not.toContain("data-rookmere-topic-card");
+    expect(resolveCanvasOrgLogoSrc(null)).toEqual({
+      src: BRAND_LOGO_PATH,
+      isDefault: true,
+    });
+    expect(resolveCanvasOrgLogoSrc("  ")).toEqual({
+      src: BRAND_LOGO_PATH,
+      isDefault: true,
+    });
+    expect(resolveCanvasOrgLogoSrc("https://cdn.example/org.png")).toEqual({
+      src: "https://cdn.example/org.png",
+      isDefault: false,
+    });
+    const custom = renderToStaticMarkup(
+      createElement(CanvasOrgLogoBar, { logoUrl: "https://cdn.example/org.png" }),
+    );
+    expect(custom).toContain("https://cdn.example/org.png");
+    expect(custom).not.toContain("data-canvas-default-logo");
+    expect(existsSync(join(ROOT, "public/unsyslogo.jpeg"))).toBe(true);
+    const hostedCss = read("app/hosted-appearance.css");
+    expect(hostedCss).toContain("[data-canvas-org-logo][data-canvas-default-logo]");
+    expect(hostedCss).toContain("filter: invert(1)");
+    const frame = read("components/verification-interface-frame.tsx");
+    expect(frame).toContain("data-settings-preview-kicker");
+    expect(frame).toContain("TapLiveClock");
+    expect(frame).not.toContain("absolute left-3 top-3");
+    expect(read("app/preview/[token]/page.tsx")).toContain("loadOrganizationBranding");
+    expect(read("app/prepare/[token]/page.tsx")).toContain("loadOrganizationBranding");
 
     const loading = renderToStaticMarkup(createElement(SessionPageLoading, { message: "Starting" }));
     expect(loading).toContain("data-hosted-loading");
@@ -153,68 +196,33 @@ describe("hosted appearance and org logo branding", () => {
     );
   });
 
-  it("inverts MAGI ink for the hosted light board", () => {
-    const adapted = adaptHostedLightBoardElement({
-      strokeColor: "#1e1e1e",
-      backgroundColor: "#f4f4f5",
-    });
-    expect(adapted.strokeColor).toBe(invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.stroke));
-    expect(adapted.backgroundColor).toBe(invertSessionCanvasColor("#f4f4f5"));
-
-    const prior = boardInstructionNoteElements({
-      text: "Prior probability",
-      x: 40,
-      y: 40,
-      textWidth: 220,
-      label: "Concepts",
-    });
-    const scene = {
-      elements: [
-        ...prior.elements,
-        {
-          type: "arrow",
-          strokeColor: ILE_WORK_CANVAS_STROKE_COLOR,
-          backgroundColor: "transparent",
-        },
-      ],
-      appState: {
-        viewBackgroundColor: invertSessionCanvasColor("#0a0c10"),
-        currentItemStrokeColor: "#1e1e1e",
-        gridSize: 20,
-      },
-    };
-    expect(hostedLightBoardSceneNeedsAdapt(scene)).toBe(true);
-    const next = adaptHostedLightBoardScene(scene);
-    expect(hostedLightBoardSceneNeedsAdapt(next)).toBe(false);
-    expect(adaptHostedLightBoardScene(next)).toEqual(next);
-    const storedStroke = invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.stroke);
-    expect(next.appState.currentItemStrokeColor).toBe(storedStroke);
-    expect(next.appState.viewBackgroundColor).toBe(
-      invertSessionCanvasColor(HOSTED_LIGHT_CANVAS.background),
+  it("passes hosted appearance as canvas style.theme with package palettes and grid off", () => {
+    const lightPalette = unsysCanvasStyleForTheme("light");
+    const darkPalette = unsysCanvasStyleForTheme("dark");
+    const light = sessionSidebarStyleToUnsysCanvasStyle(
+      hostedAppearanceSidebarStyle("light"),
+      "light",
     );
-    expect(
-      next.elements
-        .filter(
-          (el) =>
-            "customData" in el &&
-            (el as { customData?: Record<string, unknown> }).customData?.[
-              BOARD_INSTRUCTION_NOTE_KEY
-            ] === "text",
-        )
-        .every((el) => el.strokeColor === storedStroke),
-    ).toBe(true);
-    expect(next.appState.gridSize).toBe(20);
-    expect(hostedLightBoardGridStroke("#282828")).toBe(HOSTED_LIGHT_BOARD_GRID_STROKE);
-    expect(hostedLightBoardGridStroke("rgb(47, 47, 47)")).toBe(HOSTED_LIGHT_BOARD_GRID_STROKE);
-    expect(hostedLightBoardGridStroke("#333330")).toBeNull();
-    expect(HOSTED_LIGHT_BOARD_GRID_STROKE).toMatch(/rgba\(24, 24, 27, 0\.0[5-9]\)/);
+    const dark = sessionSidebarStyleToUnsysCanvasStyle(
+      hostedAppearanceSidebarStyle("dark"),
+      "dark",
+    );
+    expect(light.theme).toBe("light");
+    expect(dark.theme).toBe("dark");
+    expect(light.canvas.gridMode).toBe(false);
+    expect(dark.canvas.gridMode).toBe(false);
+    expect(light.canvas.background).toBe(lightPalette.canvas.background);
+    expect(dark.canvas.background).toBe(darkPalette.canvas.background);
+    expect(light.tokens.background).toBe(lightPalette.tokens.background);
+    expect(dark.tokens.background).toBe(darkPalette.tokens.background);
+    const host = read("components/unsys-canvas/unsys-canvas-host.tsx");
+    expect(read("lib/unsys-canvas/unsys-canvas-style.ts")).toContain("unsysCanvasStyleForTheme");
+    expect(host).not.toContain("installHostedLightBoardGridPatch");
+    expect(host).not.toContain("adaptHostedLightBoard");
+    expect(host).not.toContain("gridSize: 40");
     const css = read("app/hosted-appearance.css");
     expect(css).toContain("[data-ile-start-hook-line]");
     expect(css).toContain("#3f3f46");
     expect(css).toContain("#d4d4d8");
-    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain(
-      "installHostedLightBoardGridPatch",
-    );
-    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).not.toContain("gridSize: 40");
   });
 });

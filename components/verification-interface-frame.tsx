@@ -4,7 +4,11 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MobileBlockScreen } from "@/components/MobileBlockScreen";
 import { SessionDataCard } from "@/components/session-view/session-data-card";
-import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar";
+import {
+  SessionTopicCard,
+  SessionTopicCardTimerProvider,
+} from "@/components/session-view/work-canvas-dock-bar";
+import { TapLiveClock } from "@/components/verify-session/verify-live-clock";
 
 const UnsysCanvasHost = dynamic(
   () => import("@/components/unsys-canvas/unsys-canvas-host").then((mod) => mod.UnsysCanvasHost),
@@ -36,6 +40,7 @@ export function VerificationInterfaceFrame(props: {
   scene?: IleWorkCanvasScene | null;
   viewOnly?: boolean;
   saveUrl?: string | null;
+  logoUrl?: string | null;
 }) {
   return (
     <LtiThemeShell>
@@ -50,6 +55,7 @@ function VerificationInterfaceFrameInner({
   scene,
   viewOnly = false,
   saveUrl = null,
+  logoUrl = null,
 }: {
   mode: VerificationInterfaceMode;
   title: string;
@@ -57,6 +63,7 @@ function VerificationInterfaceFrameInner({
   scene?: IleWorkCanvasScene | null;
   viewOnly?: boolean;
   saveUrl?: string | null;
+  logoUrl?: string | null;
 }) {
   const [mobile, setMobile] = useState(false);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -114,7 +121,8 @@ function VerificationInterfaceFrameInner({
   const previewKicker =
     mode === "preview" ? (
       <div
-        className="pointer-events-none absolute left-3 top-3 z-20 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--session-sidebar-text,#e4e4e7)]"
+        className="shrink-0 border-b px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--session-sidebar-text,#e4e4e7)]"
+        style={{ borderColor: "var(--session-sidebar-border, rgba(255,255,255,0.10))" }}
         data-settings-preview-kicker=""
       >
         Preview. This is what a runner sees.
@@ -136,10 +144,23 @@ function VerificationInterfaceFrameInner({
     );
 
   const topicSlot = (
-    <SessionTopicCard
-      id={mode === "prepare" ? "prepare-board" : "settings-preview"}
-      title={title}
-    />
+    <SessionTopicCardTimerProvider
+      timer={
+        <TapLiveClock
+          label="Time left"
+          remainingSeconds={15 * 60}
+          waiting={false}
+          listening={false}
+          placement="card"
+        />
+      }
+    >
+      <SessionTopicCard
+        id={mode === "prepare" ? "prepare-board" : "settings-preview"}
+        title={title}
+        logoUrl={logoUrl}
+      />
+    </SessionTopicCardTimerProvider>
   );
   const dataSlot = (
     <SessionDataCard
@@ -171,33 +192,35 @@ function VerificationInterfaceFrameInner({
       data-prepare-board={mode === "prepare" ? "" : undefined}
       data-settings-preview={mode === "preview" ? "" : undefined}
     >
-      <div className="relative h-full min-h-0 w-full" data-unsys-canvas-preview="">
+      <div className="relative flex h-full min-h-0 w-full flex-col" data-unsys-canvas-preview="">
         {previewKicker}
         {message ? (
           <div className="absolute bottom-3 left-3 z-20 font-mono text-[11px] text-[var(--session-sidebar-text,#e4e4e7)]">
             {saved === "saving" ? "Saving…" : message}
           </div>
         ) : null}
-        <UnsysCanvasHost
-          boardId={mode === "prepare" ? "prepare-board" : "settings-preview"}
-          sidebarStyle={boardStyle}
-          liveCanvasChrome
-          viewModeEnabled={viewOnly}
-          inertCommands
-          initialScene={initialScene}
-          onSceneChange={(next) => {
-            liveRef.current =
-              mode === "prepare" ? authoringOpeningCanvasScene(next, chrome) : next;
-          }}
-          onAsk={noopAsk}
-          slots={{
-            topic: topicSlot,
-            footer: dataSlot,
-            actions: actionSlot,
-          }}
-        />
+        <div className="relative min-h-0 min-w-0 flex-1">
+          <UnsysCanvasHost
+            boardId={mode === "prepare" ? "prepare-board" : "settings-preview"}
+            sidebarStyle={boardStyle}
+            liveCanvasChrome
+            viewModeEnabled={viewOnly}
+            inertCommands
+            initialScene={initialScene}
+            onSceneChange={(next) => {
+              liveRef.current =
+                mode === "prepare" ? authoringOpeningCanvasScene(next, chrome) : next;
+            }}
+            onAsk={noopAsk}
+            slots={{
+              topic: topicSlot,
+              footer: dataSlot,
+              actions: actionSlot,
+            }}
+          />
+        </div>
       </div>
     </div>
   );
-  return <OrgLogoProvider logoUrl={null}>{frame}</OrgLogoProvider>;
+  return <OrgLogoProvider logoUrl={logoUrl}>{frame}</OrgLogoProvider>;
 }

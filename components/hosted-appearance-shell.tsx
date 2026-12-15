@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -128,9 +129,11 @@ export function useHostedAppearance(): HostedAppearanceContextValue {
 export function HostedAppearanceToggle({
   className,
   inline = false,
+  compact = false,
 }: {
   className?: string;
   inline?: boolean;
+  compact?: boolean;
 }) {
   const { appearance, setAppearance } = useHostedAppearance();
   return (
@@ -139,23 +142,26 @@ export function HostedAppearanceToggle({
       role="group"
       aria-label="Appearance"
       data-hosted-appearance-toggle=""
+      data-hosted-appearance-toggle-compact={compact ? "" : undefined}
       data-hosted-appearance-toggle-inline={inline ? "" : undefined}
     >
       <button
         type="button"
         data-hosted-appearance-option="light"
+        aria-label="Light"
         aria-pressed={appearance === "light"}
         onClick={() => setAppearance("light")}
       >
-        Light
+        {compact ? <Sun className="size-3.5" strokeWidth={2} aria-hidden /> : "Light"}
       </button>
       <button
         type="button"
         data-hosted-appearance-option="dark"
+        aria-label="Dark"
         aria-pressed={appearance === "dark"}
         onClick={() => setAppearance("dark")}
       >
-        Dark
+        {compact ? <Moon className="size-3.5" strokeWidth={2} aria-hidden /> : "Dark"}
       </button>
     </div>
   );

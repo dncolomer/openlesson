@@ -126,6 +126,7 @@ describe("hosted appearance and org logo branding", () => {
     expect(emptyCard).toContain("data-canvas-org-logo=");
     expect(emptyCard).toContain("data-canvas-default-logo");
     expect(emptyCard).toContain("data-canvas-org-logo-counter");
+    expect(emptyCard).toContain("data-hosted-appearance-toggle-compact");
     expect(emptyCard).toContain(BRAND_LOGO_PATH);
     expect(emptyCard).not.toContain("CANVAS");
     expect(emptyCard).not.toContain("data-session-topic-card-image");

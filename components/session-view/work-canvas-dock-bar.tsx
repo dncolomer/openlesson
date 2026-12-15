@@ -49,7 +49,7 @@ export function SessionElapsedTimer({ startedAt }: { startedAt?: string | null }
     return () => window.clearInterval(id);
   }, []);
   const start = startedAt ? new Date(startedAt).getTime() : now;
-  const elapsed = Number.isFinite(start) ? now - start : 0;
+  const elapsed = Number.isFinite(start) ? Math.max(0, now - start) : 0;
   return (
     <span
       data-learn-elapsed-timer

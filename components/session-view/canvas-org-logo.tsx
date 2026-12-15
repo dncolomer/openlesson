@@ -62,18 +62,19 @@ export function CanvasOrgLogoBar({
           className={
             isDefault
               ? "h-7 w-7 shrink-0 object-contain"
-              : "h-7 w-auto max-w-[6.5rem] shrink-0 object-contain object-left"
+              : "h-7 w-auto max-w-[4.5rem] shrink-0 object-contain object-left"
           }
         />
         <div
-          className="min-w-0 flex-1 overflow-hidden"
+          className="min-w-0 flex-1"
           data-canvas-org-logo-counter=""
         >
           {timer}
         </div>
-      </div>
-      <div className="flex w-full min-w-0 items-center justify-end">
-        <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" />
+        <HostedAppearanceToggle
+          compact
+          className="hosted-appearance-toggle shrink-0"
+        />
       </div>
     </div>
   );

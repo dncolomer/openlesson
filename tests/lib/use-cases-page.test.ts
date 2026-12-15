@@ -295,7 +295,8 @@ describe("use cases page", () => {
     const viewer = read("components/marketing/EmbeddingsDeckViewer.tsx");
     expect(gallery).toContain("data-use-case-featured-media");
     expect(gallery).toContain("EmbeddingsDeckViewer");
-    expect(gallery).toContain("lg:grid-cols-2");
+    expect(viewer).toContain("lg:grid-cols-2");
+    expect(viewer).toContain("lg:col-span-2");
     expect(viewer).toContain("data-embeddings-deck");
     expect(viewer).toContain("ArrowLeft");
     expect(viewer).toContain("ArrowRight");

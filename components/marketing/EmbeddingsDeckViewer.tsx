@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { EmbeddingsDeckSlide } from "@/lib/marketing/embeddings-deck";
@@ -10,10 +10,12 @@ const SWIPE_PX = 40;
 export function EmbeddingsDeckViewer({
   slides,
   pdfHref,
+  children,
   className,
 }: {
   slides: readonly EmbeddingsDeckSlide[];
   pdfHref: string;
+  children?: ReactNode;
   className?: string;
 }) {
   const { t } = useI18n();
@@ -61,16 +63,20 @@ export function EmbeddingsDeckViewer({
 
   return (
     <div
-      className={`flex flex-col bg-[#0a0c10] outline-none focus-visible:ring-1 focus-visible:ring-[#7fa6d6]/45 ${className ?? ""}`}
+      className={`grid bg-[#0a0c10] outline-none focus-visible:ring-1 focus-visible:ring-[#7fa6d6]/45 lg:grid-cols-2 ${className ?? ""}`}
       data-embeddings-deck
       tabIndex={0}
       role="region"
       aria-label={t("useCasesPage.embeddingsDeckLabel")}
       onKeyDown={onKeyDown}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-[#0a0c10]">
+      {children}
+      <div
+        className="relative aspect-video w-full overflow-hidden bg-[#0a0c10]"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        data-embeddings-deck-stage
+      >
         {slides.map((slide, slideIndex) => {
           const active = slideIndex === index;
           return (
@@ -90,7 +96,7 @@ export function EmbeddingsDeckViewer({
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-[#e8eaee]/10 px-3 py-2">
+      <div className="flex items-center justify-between gap-3 border-t border-[#e8eaee]/10 px-3 py-2 lg:col-span-2">
         <div className="flex items-center gap-1.5">
           <button
             type="button"

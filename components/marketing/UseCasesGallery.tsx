@@ -166,19 +166,17 @@ export function UseCasesGallery({
               </span>
             </div>
 
-            <div
-              className="grid border-b border-[#e8eaee]/10 lg:grid-cols-2"
-              data-use-case-featured-media
-            >
-              <UseCaseThumbButton
-                item={featured}
-                onOpen={openCard}
-                className="border-b border-[#e8eaee]/10 lg:border-b-0 lg:border-r"
-              />
+            <div className="border-b border-[#e8eaee]/10" data-use-case-featured-media>
               {featured.deckSlides && featured.deckPdf ? (
-                <EmbeddingsDeckViewer slides={featured.deckSlides} pdfHref={featured.deckPdf} />
+                <EmbeddingsDeckViewer slides={featured.deckSlides} pdfHref={featured.deckPdf}>
+                  <UseCaseThumbButton
+                    item={featured}
+                    onOpen={openCard}
+                    className="border-b border-[#e8eaee]/10 lg:border-b-0 lg:border-r"
+                  />
+                </EmbeddingsDeckViewer>
               ) : (
-                <UseCasePdfLinks item={featured} className="p-5" />
+                <UseCaseThumbButton item={featured} onOpen={openCard} />
               )}
             </div>
 

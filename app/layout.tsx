@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { IBM_Plex_Mono, Inter, Libre_Baskerville, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -9,7 +10,12 @@ import {
   UNSYS_STANDARD_SHARE_DESCRIPTION,
   unsysRootHtmlMetadata,
 } from "@/lib/og/standard";
-import { HOSTED_APPEARANCE_BOOT_SCRIPT } from "@/lib/hosted-appearance";
+import {
+  HOSTED_APPEARANCE_BOOT_SCRIPT,
+  HOSTED_APPEARANCE_DEFAULT,
+  HOSTED_APPEARANCE_STORAGE_KEY,
+  parseHostedAppearance,
+} from "@/lib/hosted-appearance";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -125,14 +131,18 @@ const softwareSchema = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const stored = (await cookies()).get(HOSTED_APPEARANCE_STORAGE_KEY)?.value;
+  const appearance = parseHostedAppearance(stored) ?? HOSTED_APPEARANCE_DEFAULT;
   return (
     <html
       lang="en"
+      data-hosted-appearance={appearance}
+      style={{ colorScheme: appearance }}
       className={`${spaceGrotesk.variable} ${inter.variable} ${ibmPlexMono.variable} ${libreBaskerville.variable}`}
     >
       <head>

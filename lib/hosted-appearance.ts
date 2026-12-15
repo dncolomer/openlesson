@@ -17,7 +17,15 @@ export type HostedAppearance = "light" | "dark";
 
 export const HOSTED_APPEARANCE_STORAGE_KEY = "unsys-hosted-appearance";
 
-export const HOSTED_APPEARANCE_BOOT_SCRIPT = `(function(){try{var k=${JSON.stringify(HOSTED_APPEARANCE_STORAGE_KEY)};var s="";try{s=String(localStorage.getItem(k)||"");}catch(e){}var v=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var r=document.documentElement;r.setAttribute("data-hosted-appearance",v);r.style.colorScheme=v;}catch(e){}})();`;
+/** Server and boot-script fallback so `<html>` hydrates with the same attributes. */
+export const HOSTED_APPEARANCE_DEFAULT: HostedAppearance = "dark";
+
+/**
+ * Blocking script. Reads the same cookie the root layout paints, then falls
+ * back to dark. It does not read localStorage or matchMedia, which the server
+ * cannot see and which used to hydrate `<html>` with extra attributes.
+ */
+export const HOSTED_APPEARANCE_BOOT_SCRIPT = `(function(){try{var k=${JSON.stringify(HOSTED_APPEARANCE_STORAGE_KEY)};var v=${JSON.stringify(HOSTED_APPEARANCE_DEFAULT)};try{var m=document.cookie.match(new RegExp("(?:^|; )"+k+"=([^;]*)"));if(m){var c=decodeURIComponent(m[1]);if(c==="light"||c==="dark")v=c;}}catch(e){}var r=document.documentElement;r.setAttribute("data-hosted-appearance",v);r.style.colorScheme=v;}catch(e){}})();`;
 
 export const HOSTED_LIGHT_TOKENS: SessionSidebarStyleTokens = {
   background: "#f7f7f8",
@@ -296,13 +304,28 @@ export function hostedAppearanceSidebarStyle(
   };
 }
 
+export function readHostedAppearanceCookie(cookieHeader: string | null | undefined): HostedAppearance | null {
+  const text = String(cookieHeader || "");
+  const match = text.match(
+    new RegExp(`(?:^|;\\s*)${HOSTED_APPEARANCE_STORAGE_KEY}=([^;]*)`),
+  );
+  if (!match) return null;
+  try {
+    return parseHostedAppearance(decodeURIComponent(match[1] || ""));
+  } catch {
+    return parseHostedAppearance(match[1]);
+  }
+}
+
 export function readStoredHostedAppearance(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(HOSTED_APPEARANCE_STORAGE_KEY);
+    const stored = window.localStorage.getItem(HOSTED_APPEARANCE_STORAGE_KEY);
+    if (stored) return stored;
   } catch {
-    return null;
+    // private mode
   }
+  return readHostedAppearanceCookie(typeof document === "undefined" ? "" : document.cookie);
 }
 
 export function writeStoredHostedAppearance(appearance: HostedAppearance): void {
@@ -311,6 +334,11 @@ export function writeStoredHostedAppearance(appearance: HostedAppearance): void 
     window.localStorage.setItem(HOSTED_APPEARANCE_STORAGE_KEY, appearance);
   } catch {
     // private mode
+  }
+  try {
+    document.cookie = `${HOSTED_APPEARANCE_STORAGE_KEY}=${appearance}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  } catch {
+    // cookie blocked
   }
 }
 

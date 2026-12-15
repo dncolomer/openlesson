@@ -14,7 +14,9 @@ import { SessionTopicCard } from "@/components/session-view/work-canvas-dock-bar
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import {
   HOSTED_APPEARANCE_BOOT_SCRIPT,
+  HOSTED_APPEARANCE_DEFAULT,
   HOSTED_APPEARANCE_STORAGE_KEY,
+  readHostedAppearanceCookie,
   HOSTED_DARK_CANVAS,
   HOSTED_LIGHT_CANVAS,
   adaptHostedLightBoardElement,
@@ -50,6 +52,10 @@ describe("hosted appearance and org logo branding", () => {
     expect(resolveHostedAppearance({ stored: null, prefersDark: false })).toBe("light");
     expect(resolveHostedAppearance({ stored: null, prefersDark: true })).toBe("dark");
     expect(HOSTED_APPEARANCE_STORAGE_KEY).toBe("unsys-hosted-appearance");
+    expect(HOSTED_APPEARANCE_DEFAULT).toBe("dark");
+    expect(readHostedAppearanceCookie("unsys-hosted-appearance=light")).toBe("light");
+    expect(readHostedAppearanceCookie("other=1; unsys-hosted-appearance=dark")).toBe("dark");
+    expect(readHostedAppearanceCookie("")).toBeNull();
     const light = hostedAppearanceSidebarStyle("light");
     const dark = hostedAppearanceSidebarStyle("dark");
     expect(light.backgroundImage).toBeNull();
@@ -90,6 +96,11 @@ describe("hosted appearance and org logo branding", () => {
     expect(read("app/layout.tsx")).toContain("HOSTED_APPEARANCE_BOOT_SCRIPT");
     expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain(HOSTED_APPEARANCE_STORAGE_KEY);
     expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain("data-hosted-appearance");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).toContain("document.cookie");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).not.toContain("localStorage");
+    expect(HOSTED_APPEARANCE_BOOT_SCRIPT).not.toContain("matchMedia");
+    expect(read("app/layout.tsx")).toContain("data-hosted-appearance={appearance}");
+    expect(read("app/layout.tsx")).toContain("cookies()");
     expect(read("app/globals.css")).not.toContain("rookmere-session.css");
     expect(existsSync(join(ROOT, "app/rookmere-session.css"))).toBe(false);
     const css = read("app/hosted-appearance.css");

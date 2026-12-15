@@ -46,12 +46,14 @@ export function HostedAppearanceShell({
   const [appearance, setAppearanceState] = useState<HostedAppearance | null>(null);
 
   useLayoutEffect(() => {
+    const stored = readStoredHostedAppearance();
     const resolved = resolveHostedAppearance({
-      stored: readStoredHostedAppearance(),
+      stored,
       prefersDark: systemPrefersDark(),
     });
     setAppearanceState(resolved);
     applyHostedAppearanceToDocument(resolved);
+    if (parseHostedAppearance(stored)) writeStoredHostedAppearance(resolved);
   }, []);
 
   useEffect(() => {

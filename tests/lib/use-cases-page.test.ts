@@ -82,23 +82,35 @@ describe("use cases page", () => {
       "ai-use",
     ]);
     expect(USE_CASES.map((item) => item.videoId)).toEqual([
-      "K0u3D-5JLM0",
-      "7p2DiwUSD4o",
-      "3Bum7uguuog",
+      "NUGECx5YwJ8",
+      "VyBY-hVe0_A",
+      "4N3k54n9GzU",
       ASSESSMENT_DECK_VIDEO_ID,
-      "SiEykHk8uY0",
-      "wxyL6_MM2tM",
-      "bq48wXS7Xj8",
+      "yGQ2m7vo-Aw",
+      "SQ5m_l2a-48",
+      "s_tr6fDSH_k",
     ]);
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
-      "https://www.youtube-nocookie.com/embed/K0u3D-5JLM0",
-      "https://www.youtube-nocookie.com/embed/7p2DiwUSD4o",
-      "https://www.youtube-nocookie.com/embed/3Bum7uguuog",
+      "https://www.youtube-nocookie.com/embed/NUGECx5YwJ8",
+      "https://www.youtube-nocookie.com/embed/VyBY-hVe0_A",
+      "https://www.youtube-nocookie.com/embed/4N3k54n9GzU",
       ASSESSMENT_DECK_VIDEO_EMBED_URL,
-      "https://www.youtube-nocookie.com/embed/SiEykHk8uY0",
-      "https://www.youtube-nocookie.com/embed/wxyL6_MM2tM",
-      "https://www.youtube-nocookie.com/embed/bq48wXS7Xj8",
+      "https://www.youtube-nocookie.com/embed/yGQ2m7vo-Aw",
+      "https://www.youtube-nocookie.com/embed/SQ5m_l2a-48",
+      "https://www.youtube-nocookie.com/embed/s_tr6fDSH_k",
     ]);
+    expect(USE_CASES.map((item) => item.thumbnailSrc)).toEqual([
+      "/use-cases/university-education-thumb.jpg",
+      "/use-cases/class-view-thumb.jpg",
+      "/use-cases/k12-thumb.jpg",
+      "/use-cases/lms-academy-thumb.jpg",
+      "/use-cases/technical-hiring-thumb.jpg",
+      "/use-cases/ai-tutors-thumb.jpg",
+      "/use-cases/ai-use-thumb.jpg",
+    ]);
+    for (const src of USE_CASES.map((item) => item.thumbnailSrc)) {
+      expect(existsSync(join(ROOT, "public", src!.replace(/^\//, "")))).toBe(true);
+    }
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#embeddings-proof-of-work",
       "#university-education",
@@ -172,15 +184,16 @@ describe("use cases page", () => {
     const academy = USE_CASES.find((item) => item.id === "lms-academy");
     expect(academy?.title).toBe("Online academies and LMS courses");
     expect(academy?.videoId).toBe(ASSESSMENT_DECK_VIDEO_ID);
-    expect(ASSESSMENT_DECK_VIDEO_ID).toBe("9UbIRAD97dc");
+    expect(ASSESSMENT_DECK_VIDEO_ID).toBe("C7OJUvi8FXE");
     expect(academy?.videoEmbedUrl).toBe(ASSESSMENT_DECK_VIDEO_EMBED_URL);
     expect(academy?.videoWatchUrl).toBe(ASSESSMENT_DECK_VIDEO_HREF);
-    expect(ASSESSMENT_DECK_VIDEO_HREF).toBe("https://youtu.be/9UbIRAD97dc");
+    expect(ASSESSMENT_DECK_VIDEO_HREF).toBe("https://youtu.be/C7OJUvi8FXE");
     expect(ASSESSMENT_DECK_VIDEO_EMBED_URL).toBe(
-      "https://www.youtube-nocookie.com/embed/9UbIRAD97dc",
+      "https://www.youtube-nocookie.com/embed/C7OJUvi8FXE",
     );
+    expect(academy?.thumbnailSrc).toBe("/use-cases/lms-academy-thumb.jpg");
     expect(youtubeThumbnailUrl(ASSESSMENT_DECK_VIDEO_ID)).toBe(
-      "https://i.ytimg.com/vi/9UbIRAD97dc/hqdefault.jpg",
+      "https://i.ytimg.com/vi/C7OJUvi8FXE/hqdefault.jpg",
     );
     expect(academy?.eyebrow).not.toMatch(/university/i);
     expect([academy?.title, academy?.summary, ...(academy?.details.flatMap((d) => [d.label, d.body]) ?? [])].join("\n")).not.toMatch(
@@ -188,7 +201,7 @@ describe("use cases page", () => {
     );
 
     const university = USE_CASES.find((item) => item.id === "university-education");
-    expect(university?.videoId).toBe("K0u3D-5JLM0");
+    expect(university?.videoId).toBe("NUGECx5YwJ8");
     expect(university).not.toHaveProperty("walkthroughHref");
     expect(USE_CASES.filter((item) => item.videoId === ASSESSMENT_DECK_VIDEO_ID).map((item) => item.id)).toEqual([
       "lms-academy",
@@ -198,15 +211,16 @@ describe("use cases page", () => {
   it("adds a class-as-a-whole Rookmere university demo next to the existing university video", () => {
     const university = USE_CASES.find((item) => item.id === "university-education");
     const classAsAWhole = USE_CASES.find((item) => item.id === "university-class-as-a-whole");
-    expect(university?.videoId).toBe("K0u3D-5JLM0");
+    expect(university?.videoId).toBe("NUGECx5YwJ8");
     expect(classAsAWhole?.eyebrow).toBe("UNIVERSITY AND EDUCATION");
     expect(classAsAWhole?.hint).toBe("3 min demo");
     expect(classAsAWhole?.title).toBe("The class as a whole: a Rookmere University demo");
     expect(classAsAWhole?.videoTitle).toBe("The class as a whole: a Rookmere University demo");
-    expect(classAsAWhole?.videoId).toBe("7p2DiwUSD4o");
-    expect(classAsAWhole?.videoEmbedUrl).toBe("https://www.youtube-nocookie.com/embed/7p2DiwUSD4o");
-    expect(classAsAWhole?.videoWatchUrl).toBe("https://youtu.be/7p2DiwUSD4o");
-    expect(youtubeThumbnailUrl("7p2DiwUSD4o")).toBe("https://i.ytimg.com/vi/7p2DiwUSD4o/hqdefault.jpg");
+    expect(classAsAWhole?.videoId).toBe("VyBY-hVe0_A");
+    expect(classAsAWhole?.videoEmbedUrl).toBe("https://www.youtube-nocookie.com/embed/VyBY-hVe0_A");
+    expect(classAsAWhole?.videoWatchUrl).toBe("https://youtu.be/VyBY-hVe0_A");
+    expect(classAsAWhole?.thumbnailSrc).toBe("/use-cases/class-view-thumb.jpg");
+    expect(youtubeThumbnailUrl("VyBY-hVe0_A")).toBe("https://i.ytimg.com/vi/VyBY-hVe0_A/hqdefault.jpg");
     expect(classAsAWhole?.summary).toContain("All data is fictional");
     expect(classAsAWhole?.caseStudyPdf).toBe(university?.caseStudyPdf);
     expect(classAsAWhole?.deckPdf).toBe("/use-cases/class-view-deck.pdf");
@@ -222,10 +236,11 @@ describe("use cases page", () => {
     expect(k12?.hint).toBe("2 min demo");
     expect(k12?.title).toBe("Uncertain Systems for younger students: a K-12 demo");
     expect(k12?.videoTitle).toBe("Uncertain Systems for younger students: a K-12 demo");
-    expect(k12?.videoId).toBe("3Bum7uguuog");
-    expect(k12?.videoEmbedUrl).toBe("https://www.youtube-nocookie.com/embed/3Bum7uguuog");
-    expect(k12?.videoWatchUrl).toBe("https://youtu.be/3Bum7uguuog");
-    expect(youtubeThumbnailUrl("3Bum7uguuog")).toBe("https://i.ytimg.com/vi/3Bum7uguuog/hqdefault.jpg");
+    expect(k12?.videoId).toBe("4N3k54n9GzU");
+    expect(k12?.videoEmbedUrl).toBe("https://www.youtube-nocookie.com/embed/4N3k54n9GzU");
+    expect(k12?.videoWatchUrl).toBe("https://youtu.be/4N3k54n9GzU");
+    expect(k12?.thumbnailSrc).toBe("/use-cases/k12-thumb.jpg");
+    expect(youtubeThumbnailUrl("4N3k54n9GzU")).toBe("https://i.ytimg.com/vi/4N3k54n9GzU/hqdefault.jpg");
     expect(k12?.summary).toContain("Fernhollow Primary");
     expect(k12?.summary).toContain("made-up school");
     expect(k12?.caseStudyPdf).toBeUndefined();
@@ -258,11 +273,11 @@ describe("use cases page", () => {
     );
     expect(FEATURED_USE_CASE.hint).toBe("3 min demo");
     expect(FEATURED_USE_CASE.videoId).toBe(EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID);
-    expect(EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID).toBe("FzsLAtAT7N8");
+    expect(EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID).toBe("TzzSiCeejUs");
     expect(FEATURED_USE_CASE.videoEmbedUrl).toBe(EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL);
     expect(FEATURED_USE_CASE.videoWatchUrl).toBe(EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF);
     expect(FEATURED_USE_CASE.videoEmbedUrl).toBe(
-      "https://www.youtube-nocookie.com/embed/FzsLAtAT7N8",
+      "https://www.youtube-nocookie.com/embed/TzzSiCeejUs",
     );
     expect(FEATURED_USE_CASE.caseStudyPdf).toBeUndefined();
     expect(FEATURED_USE_CASE.deckPdf).toBe("/use-cases/embeddings-proof-of-work-deck.pdf");

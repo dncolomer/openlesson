@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DASHBOARD_TOP_NAV_ITEMS } from "@/lib/dashboard-nav";
 import {
   dashboardKnowledgeRegionCreateHref,
   dashboardKnowledgeRegionHref,
@@ -89,6 +90,11 @@ describe("dashboard knowledge regions", () => {
       needsCreateFlowFirst: true,
     });
     expect(knowledgeRegionCreateOffersFlowSelect(2).canSelectExistingFlow).toBe(true);
+  });
+
+  it("does not list leftover Knowledge Regions on dashboard top nav", () => {
+    expect(DASHBOARD_TOP_NAV_ITEMS.map((item) => item.id)).toEqual(["home", "protocols"]);
+    expect(DASHBOARD_TOP_NAV_ITEMS.map((item) => item.label)).not.toContain("Knowledge Regions");
   });
 
   it("keeps teammate regions when listing an organization catalog", () => {

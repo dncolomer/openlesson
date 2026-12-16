@@ -46,7 +46,6 @@ export const DASHBOARD_HOME_NAV_ITEM: DashboardNavItem = {
 export const DASHBOARD_TOP_NAV_ITEMS: readonly DashboardNavItem[] = [
   DASHBOARD_HOME_NAV_ITEM,
   { id: "protocols", label: "Protocols" },
-  { id: "regions", label: "Knowledge Regions" },
 ];
 
 export const DASHBOARD_NAV_GROUPS: readonly DashboardNavGroup[] = [

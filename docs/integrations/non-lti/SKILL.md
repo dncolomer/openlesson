@@ -23,7 +23,7 @@ This is the same product surface as LTI 1.3. Do not build a parallel editor or c
 
 - An **activity editor** where an author defines work, reuses an existing activity, prepares a starting board, and can record a reference attempt. Board preparation and reference recording open in separate tabs; the editor shows status for those tabs.
 - A **canvas** where a user does the work.
-- A **group overview** (and a per-person drill-down on that page) where a reviewer sees how close each attempt is to the typical path, plus the same plain-language feedback text sent on completion.
+- A **group overview** where a reviewer sees class-level three readings (Reference, Skills, and AI use), plus the same plain-language feedback text sent on completion.
 
 On signed launches the screens use this **neutral wording** (author, user, reviewer; Overview / Group overview instead of Class overview). LTI launches and the ordinary web app keep university wording.
 
@@ -41,7 +41,6 @@ Results are **path alignment** (how close the work is to the typical path, 0–1
 | User canvas | `/a/{public_token}?lti=1` | Do the activity | User (API role `user`; `candidate` still accepted) | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Signed `user` launch. `/v/{public_token}` still opens it |
 | Group overview | `/results/{public_token}` | Class-level three readings (Reference, Skills, AI use) | Reviewer | Instructor launch or Submission Review; organization; optional Names and Roles | Signed `reviewer` launch. `/lti/results/{public_token}` still opens it |
 | Submission Review landing | `/lti/launch` → class overview | LMS Grade / submission-review entry | Reviewer | `LtiSubmissionReviewRequest` | Reviewer role is the non-LTI equivalent |
-| Knowledge region (LTI) | `/regions/{id}`, `/regions/new` | Region details or create | Author | Custom resource claims (`region_id` / `create_region`) | `/lti/regions/{id}` still opens it. Not on signed launch yet |
 | LTI login | `/lti/login` | OIDC login initiation | LMS | LTI 1.3 platform registration | LTI only |
 | LTI launch | `/lti/launch` | Verify the LMS `id_token`, set session cookie | All LTI roles | Platform, context, resource link, roles, AGS, NRPS | LTI only; non-LTI uses `GET /launch/{token}` |
 | Tool JWKS | `/lti/jwks` | Public signing keys | LMS | LTI 1.3 | LTI only |

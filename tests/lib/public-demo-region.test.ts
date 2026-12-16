@@ -117,23 +117,23 @@ describe("public demo knowledge region allowlist", () => {
     expect(PUBLIC_DEMO_REGION_PATH_PREFIX).toBe("/demo/region");
   });
 
-  it("ships a noindex standalone page that 404s unknown slugs without LTI chrome", () => {
+  it("redirects leftover /demo/region links to the class-view demo", () => {
     const pagePath = "app/demo/region/[slug]/page.tsx";
     expect(existsSync(join(ROOT, pagePath))).toBe(true);
     const page = read(pagePath);
-    expect(page).toContain("notFound()");
-    expect(page).toContain("publicRegionIdForSlug");
-    expect(page).toContain("loadPublicRegionDetails");
-    expect(page).toContain('chrome="standalone"');
-    expect(page).toContain("index: false");
-    expect(page).toContain("Uncertain Systems");
+    expect(page).toContain('redirect("/demo/canvas")');
+    expect(page).not.toContain("KnowledgeRegionPage");
+    expect(page).not.toContain("notFound()");
     expect(page).not.toMatch(/openlesson/i);
     expect(page).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctor)/i);
-    expect(page).not.toContain("LtiThemeShell");
-    expect(page).not.toContain("/lti/");
     expect(read("app/robots.ts")).toContain("/demo");
     expect(read("proxy.ts")).toContain('"/demo/"');
     expect(read("app/sitemap.ts")).not.toContain("/demo");
+    expect(read("next.config.ts")).toContain('source: "/demo/region/:path*"');
+    expect(read("next.config.ts")).toContain('destination: "/demo/canvas"');
+  });
+
+  it("keeps unmounted standalone region chrome off the professor journey", () => {
     const visual = read("components/product-flow/knowledge-region-page.tsx");
     expect(visual).toContain('chrome === "standalone"');
     expect(visual).toContain("data-public-knowledge-region-shell");

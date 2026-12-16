@@ -34,7 +34,7 @@ Authorization: Bearer <api_key>
 
 ## Create body (wizard)
 
-Matches `/regions/new`:
+Leftover hosted wizard `/regions/new` now redirects away. Create body:
 
 - `organization_id` (required)
 - `name` (required)

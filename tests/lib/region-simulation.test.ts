@@ -365,7 +365,9 @@ describe("region simulation", () => {
     expect(route).toContain("contentInLaunchOrganization");
     expect(route).not.toContain("body.flowIds");
     expect(route).not.toContain("flow.goal");
-    expect(read("app/lti/regions/new/page.tsx")).toContain("RegionSimulationSetup");
+    expect(read("app/lti/regions/new/page.tsx")).toContain('redirect("/lti/deep-link")');
+    expect(read("app/lti/regions/new/page.tsx")).not.toContain("RegionSimulationSetup");
+    expect(setup).toContain("RegionSimulationSetup");
     expect(setup).toContain("REGION_SIMULATION_FINISHED_WITHOUT_REGION");
     expect(setup).toContain("splitRegionSimulationNdjson");
     expect(setup).toContain("regionIdFromSimulationJobPayload");

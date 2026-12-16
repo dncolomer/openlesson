@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -14,7 +16,12 @@ import {
   type LtiLaunchSession,
 } from "@/lib/lti/session";
 
+const ROOT = join(__dirname, "../..");
 const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
+
+function read(path: string) {
+  return readFileSync(join(ROOT, path), "utf8");
+}
 
 const MOODLE = "https://moodle.example.edu";
 const CANVAS = "https://canvas.instructure.com";
@@ -119,5 +126,17 @@ describe("professor journey in Moodle and Canvas LMS", () => {
     expect(html).not.toContain("/regions/");
     expect(html).not.toContain("knowledge region");
     expect(html).not.toContain("data-org-branding-settings");
+  });
+
+  it("isolates leftover knowledge-region screens so old links never open them", () => {
+    expect(read("app/lti/regions/[id]/page.tsx")).toContain('redirect("/lti/deep-link")');
+    expect(read("app/lti/regions/new/page.tsx")).toContain('redirect("/lti/deep-link")');
+    expect(read("app/regions/[id]/page.tsx")).toContain('redirect("/")');
+    expect(read("app/regions/new/page.tsx")).toContain('redirect("/")');
+    expect(read("app/demo/region/[slug]/page.tsx")).toContain('redirect("/demo/canvas")');
+    expect(read("app/demo/region/[slug]/page.tsx")).not.toContain("KnowledgeRegionPage");
+    expect(read("next.config.ts")).toContain('source: "/regions/:path*"');
+    expect(read("next.config.ts")).toContain('source: "/demo/region/:path*"');
+    expect(read("next.config.ts")).toContain('destination: "/demo/canvas"');
   });
 });

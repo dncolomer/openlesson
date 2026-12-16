@@ -1,15 +1,6 @@
-import { KnowledgeRegionPage } from "@/components/product-flow/knowledge-region-page";
+import { redirect } from "next/navigation";
 
-export default async function LtiKnowledgeRegionPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  return (
-    <KnowledgeRegionPage
-      regionId={id}
-      detailsUrl={`/api/lti/knowledge-regions/${encodeURIComponent(id)}`}
-    />
-  );
+/** Knowledge-region LTI screens are retired. Old links open Add activity. */
+export default function RetiredLtiRegionPage() {
+  redirect("/lti/deep-link");
 }

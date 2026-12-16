@@ -1,6 +1,6 @@
 # Uncertain Systems: coding agents
 
-The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (distance to the professor's reference, how the work develops, how the learner used AI). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`.
+The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (distance to the professor's reference, how the work develops, how the learner used AI). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`. Embeddings host (reference embeddings, not MCP): **`/skill.md`** Embeddings host, `docs/EMBEDDINGS_API.md`.
 
 ## What you can do
 
@@ -124,6 +124,18 @@ Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` un
 - `get_knowledge_region_uncertainty_model`: reference tree plus mapped walk. Optional `run_id`.
 
 `PATCH` renames. `POST …/simulation` adds more Uncertain Systems simulated samples or AI-use samples. `DELETE` removes the parent and simulation children.
+
+## Embeddings host
+
+Separate Bearer REST. MCP does not proxy these routes. Call them **reference embeddings**, not reference solutions.
+
+| Method | Path |
+| :--- | :--- |
+| `POST` / `GET` | `/v1/problems/{id}/reference-embeddings` (alias `/references`) |
+| `GET` / `POST` | `/v1/problems/{id}/uncertainty-tree` |
+| `POST` | `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`) |
+| `POST` | `/v1/signals/tree-mismatch` (supported) |
+| `POST` / `GET` | `/v1/uncertainty-models`, `/v1/uncertainty-models/{id}` (supported) |
 
 ## Agent loop
 

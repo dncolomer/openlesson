@@ -9,6 +9,8 @@ Public families:
 
 Headless proof-of-work (`/api/v3/pow` sessions, upload, end, embeddings, schema), Snapshot, and Stash are not public agent APIs. Proof of work is recorded in the product UI (knowledge verification protocols).
 
+The **embeddings host** is a separate Bearer REST API (`FLOWCFG_EMBEDDINGS_BASE_URL`). MCP does not proxy it. Call them **reference embeddings**, not reference solutions. Routes: `POST`/`GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`); `GET`/`POST` `/v1/problems/{id}/uncertainty-tree`; `POST` `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`). Still supported: `POST` `/v1/signals/tree-mismatch`, `POST` `/v1/uncertainty-models`, `GET` `/v1/uncertainty-models/{id}`. Spec: `docs/EMBEDDINGS_API.md`.
+
 **MCP (`POST /api/mcp`)** exposes the same family with 100% tool ↔ REST parity. Mint extra keys with Bearer `POST /api/v3/pow/keys`.
 
 There is no `/api/v2/*` agent surface.

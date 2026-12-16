@@ -2,6 +2,20 @@
 
 Product name: **Uncertain Systems**.
 
+## Reference embeddings
+
+Call them **reference embeddings**, not reference solutions.
+
+Embeddings host (separate Bearer REST; not MCP):
+
+- `POST` / `GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`)
+- `GET` / `POST` `/v1/problems/{id}/uncertainty-tree`
+- `POST` `/v1/problems/{id}/distance` response sections `reference_embeddings` and `uncertainty_tree`
+- `POST` `/v1/signals/tree-mismatch` remains supported
+- `POST` `/v1/uncertainty-models` and `GET` `/v1/uncertainty-models/{id}` remain supported
+
+See `docs/EMBEDDINGS_API.md` and `/skill.md`.
+
 ## Three readings
 
 `get_knowledge_region_candidate` publishes three product readings:

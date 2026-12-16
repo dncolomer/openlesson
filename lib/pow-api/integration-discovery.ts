@@ -17,6 +17,7 @@ export const UNCERTAIN_SYSTEMS_SCOPE = {
     api_reference: "/skill.md",
     coding_agents: "/coding-agents.md",
     human_guide: "/docs/proof-of-work-api",
+    embeddings_host: "/docs/EMBEDDINGS_API.md",
   },
 } as const;
 
@@ -92,6 +93,8 @@ ${UNCERTAIN_SYSTEMS_SCOPE.integrator_model}
 - **MCP:** \`${buildMcpEndpointPattern(baseUrl)}\` with Bearer API key and JSON-RPC tools/list
 
 Docs: ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.api_reference} · ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.coding_agents} · ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.human_guide}
+
+Embeddings host (separate Bearer REST, not MCP): reference embeddings at POST/GET /v1/problems/{id}/reference-embeddings (alias /references); GET/POST /v1/problems/{id}/uncertainty-tree; distance sections reference_embeddings and uncertainty_tree. Still supported: /v1/signals/tree-mismatch, /v1/uncertainty-models. Call them reference embeddings, not reference solutions.
 `;
   }
 

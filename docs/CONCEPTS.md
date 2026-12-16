@@ -87,7 +87,7 @@ The event vocabulary sent to the embeddings host is versioned (`pow_catalog_vers
 
 ### Path embedding
 
-Derived 96-dim vectors from the hosted embeddings service, one per Path model: `flowcfg-v2.1-learned-d96` (default) and `flowcfg-v1-d96`. Vectors are only compared within one model. Region centroids follow the same split. Rebuildable. Unique per `(owner_user_id, run_id)`.
+Derived 96-dim vectors from the hosted embeddings service, one per Path model: `flowcfg-v2.1-learned-d96` (default) and `flowcfg-v1-d96`. Vectors are only compared within one model. Region centroids follow the same split. Rebuildable. Unique per `(owner_user_id, run_id)`. Professor **reference embeddings** (not reference solutions) live on the embeddings host: `POST`/`GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`). See `docs/EMBEDDINGS_API.md`.
 
 ### Knowledge region
 

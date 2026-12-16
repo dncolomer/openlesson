@@ -79,6 +79,22 @@ Content-Type: application/json`}</pre>
               AI, how the work develops against recognised taxonomies, distance to the
               professor&apos;s reference), and the uncertainty-model walk.
             </li>
+            <li>
+              <strong className="font-medium text-neutral-200">Embeddings host</strong>: separate
+              Bearer REST (not MCP). Call them{" "}
+              <code className="text-neutral-300">reference embeddings</code>, not reference
+              solutions.{" "}
+              <code className="text-neutral-300">POST</code>/<code className="text-neutral-300">GET</code>{" "}
+              <code className="text-neutral-300">/v1/problems/{"{id}"}/reference-embeddings</code>{" "}
+              (alias <code className="text-neutral-300">/references</code>).{" "}
+              <code className="text-neutral-300">GET</code>/<code className="text-neutral-300">POST</code>{" "}
+              <code className="text-neutral-300">/v1/problems/{"{id}"}/uncertainty-tree</code>.{" "}
+              Distance response sections{" "}
+              <code className="text-neutral-300">reference_embeddings</code> and{" "}
+              <code className="text-neutral-300">uncertainty_tree</code>. Still supported:{" "}
+              <code className="text-neutral-300">/v1/signals/tree-mismatch</code>,{" "}
+              <code className="text-neutral-300">/v1/uncertainty-models</code>.
+            </li>
           </ul>
           <p className="mt-4 text-sm text-neutral-400">
             Choose one source. <code className="text-neutral-300">exact_problem_on_canvas</code> is

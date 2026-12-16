@@ -5,6 +5,7 @@ import {
   AGENT_API_PUBLIC_ERRORS,
   AGENT_API_SCHEMAS,
   AGENT_API_STRATEGY_IDS,
+  agentApiEmbeddingsHostMarkdown,
   agentApiPathModelVersionsMarkdown,
   protocolApiSkillMarkdown,
 } from "@/lib/pow-api/agent-api-docs";
@@ -92,6 +93,27 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain(pathModels);
     expect(readFileSync(join(ROOT, "docs/KNOWLEDGE_REGION_API.md"), "utf8")).toContain(
       pathModels,
+    );
+    const embeddingsHost = agentApiEmbeddingsHostMarkdown();
+    expect(embeddingsHost).toContain("## Embeddings host");
+    expect(embeddingsHost).toContain("/v1/problems/{id}/reference-embeddings");
+    expect(embeddingsHost).toContain("/v1/problems/{id}/references");
+    expect(embeddingsHost).toContain("/v1/problems/{id}/uncertainty-tree");
+    expect(embeddingsHost).toContain("reference_embeddings");
+    expect(embeddingsHost).toContain("uncertainty_tree");
+    expect(embeddingsHost).toContain("/v1/signals/tree-mismatch");
+    expect(embeddingsHost).toContain("/v1/uncertainty-models");
+    expect(embeddingsHost).toContain("not reference solutions");
+    expect(embeddingsHost).not.toContain("—");
+    expect(skill).toContain(embeddingsHost);
+    expect(readFileSync(join(ROOT, "docs/EMBEDDINGS_API.md"), "utf8")).toContain(
+      embeddingsHost,
+    );
+    expect(readFileSync(join(ROOT, "lib/pow-api/mcp-tools/helpers.ts"), "utf8")).toContain(
+      "reference-embeddings",
+    );
+    expect(readFileSync(join(ROOT, "README.md"), "utf8")).toContain(
+      "/v1/problems/{id}/reference-embeddings",
     );
   });
 

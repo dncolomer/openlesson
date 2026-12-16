@@ -26,6 +26,8 @@ List/read/rename/delete with list_knowledge_regions, get_knowledge_region, updat
 Add more samples with simulate_knowledge_region. Poll create jobs with get_knowledge_region_job.
 Retrieve data with get_knowledge_region (protocols, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Product readings: distance to the professor's reference, how the work develops, and how the learner used AI.
 
+Embeddings host (separate Bearer REST, not MCP): POST/GET /v1/problems/{id}/reference-embeddings (alias /references), GET/POST /v1/problems/{id}/uncertainty-tree, POST /v1/problems/{id}/distance (response sections reference_embeddings and uncertainty_tree). Call them reference embeddings, not reference solutions. Still supported: POST /v1/signals/tree-mismatch, POST /v1/uncertainty-models, GET /v1/uncertainty-models/{id}.
+
 Proof of work is recorded in the product UI.
 
 Authorize with Authorization: Bearer <api_key or OAuth token> on POST /api/mcp.`;

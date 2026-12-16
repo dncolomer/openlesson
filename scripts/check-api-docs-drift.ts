@@ -87,6 +87,7 @@ const guides = [
   "docs/KNOWLEDGE_REGION_API.md",
   "docs/CONCEPTS.md",
   "docs/CHANGELOG-integrators.md",
+  "docs/EMBEDDINGS_API.md",
   "public/coding-agents.md",
   "app/docs/proof-of-work-api/page.tsx",
   "app/docs/proof-of-work-api/layout.tsx",
@@ -127,6 +128,18 @@ if (!skillMd.includes("how the work develops")) {
 }
 if (skillMd.includes("cluster_distances") || skillMd.includes("nearest_cluster_id")) {
   errors.push("public/skill.md still frames cluster fields as product");
+}
+for (const phrase of [
+  "/v1/problems/{id}/reference-embeddings",
+  "/v1/problems/{id}/references",
+  "/v1/problems/{id}/uncertainty-tree",
+  "reference_embeddings",
+  "uncertainty_tree",
+  "/v1/signals/tree-mismatch",
+  "/v1/uncertainty-models",
+  "not reference solutions",
+]) {
+  if (!skillMd.includes(phrase)) errors.push(`public/skill.md missing embeddings host: ${phrase}`);
 }
 
 if (errors.length > 0) {

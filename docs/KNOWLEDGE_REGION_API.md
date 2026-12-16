@@ -2,7 +2,7 @@
 
 Public agent family for **Knowledge Regions**. Separate from Protocol API (`create_protocol` / `/api/v3/protocols`).
 
-See `/docs/proof-of-work-api`, `/skill.md`, and `/coding-agents.md`.
+See `/docs/proof-of-work-api`, `/skill.md`, `/coding-agents.md`, and `docs/EMBEDDINGS_API.md` (embeddings host: reference embeddings, not reference solutions).
 
 Agents use Bearer `/api/v3/knowledge-regions` (options at `/api/v3/knowledge-regions/options`).
 

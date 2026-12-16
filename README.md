@@ -6,7 +6,7 @@ It is the product host for **Embeddable Knowledge Verification Protocols** (`cre
 
 ## Role and dependencies
 
-The app mounts **Unsys Canvas 0.7.0** as the session board (`unsys-canvas@^0.7.0` from npm). The board emits raw changes; this app maps them into proof-of-work events in the `pow-v1` catalog, runs policy inference against the uncertainty model on the server, and sends tagged payloads to the embeddings service (`FLOWCFG_EMBEDDINGS_BASE_URL`, field `pow_catalog_version`). See [`docs/POW_CATALOG.md`](./docs/POW_CATALOG.md).
+The app mounts **Unsys Canvas 0.7.0** as the session board (`unsys-canvas@^0.7.0` from npm). The board emits raw changes; this app maps them into proof-of-work events in the `pow-v1` catalog, runs policy inference against the uncertainty model on the server, and sends tagged payloads to the embeddings service (`FLOWCFG_EMBEDDINGS_BASE_URL`, field `pow_catalog_version`). See [`docs/POW_CATALOG.md`](./docs/POW_CATALOG.md) and [`docs/EMBEDDINGS_API.md`](./docs/EMBEDDINGS_API.md).
 
 The canvas package does not know about sessions, proof of work, or embeddings. The embeddings service does not know about this app or the board. LMS sandboxes used for LTI demos live in `unsys-moodle` and `canvas-lms-sandbox`.
 
@@ -60,5 +60,17 @@ npm run db:check-drift   # schema drift against the linked database
 ## Deploy
 
 Hosted production runs on Vercel with Supabase for the database and auth. Invoices and org provisioning happen outside the app (`scripts/provision-org.mjs`). Path embeddings are called as a remote service; self-hosted deployments still need that host (or the local mocks).
+
+## Embeddings host
+
+Separate Bearer REST API at `FLOWCFG_EMBEDDINGS_BASE_URL`. App MCP at `POST /api/mcp` does not proxy these routes. Call them **reference embeddings**, not reference solutions. Integrator contract: [`docs/EMBEDDINGS_API.md`](./docs/EMBEDDINGS_API.md) and `/skill.md`.
+
+| Method | Path |
+| :--- | :--- |
+| `POST` / `GET` | `/v1/problems/{id}/reference-embeddings` (alias `/references`) |
+| `GET` / `POST` | `/v1/problems/{id}/uncertainty-tree` |
+| `POST` | `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`) |
+| `POST` | `/v1/signals/tree-mismatch` (supported) |
+| `POST` / `GET` | `/v1/uncertainty-models` and `/v1/uncertainty-models/{id}` (supported) |
 
 This repository has no license file.

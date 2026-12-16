@@ -13,6 +13,17 @@
     "scripts/**/*.{ts,mjs}",
     "tests/**/*.{ts,tsx}"
   ],
+  "ignore": [
+    "components/demo/public-region-demo-dashboard.tsx",
+    "components/knowledge-region/KnowledgeRegionInspect.tsx",
+    "components/knowledge-region/RegionMultiSelect.tsx",
+    "components/product-flow/knowledge-region-class-drift.tsx",
+    "components/product-flow/knowledge-region-inspect.tsx",
+    "components/product-flow/knowledge-region-page.tsx",
+    "components/product-flow/product-surface.tsx",
+    "components/product-flow/region-simulation-setup.tsx",
+    "components/ProtocolUnsysSeedGraph.tsx"
+  ],
   "ignoreDependencies": [
     "@excalidraw/excalidraw",
     "tailwindcss",

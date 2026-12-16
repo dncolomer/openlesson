@@ -28,8 +28,15 @@ describe("lti surfaces", () => {
     expect(read("components/VerificationFlowRunner.tsx")).toContain("ltiLearnerForPublicToken");
     expect(read("components/VerificationFlowRunner.tsx")).toContain("learnerDisplayName");
     expect(read("lib/lti/auto-claim.ts")).toContain("displayName");
-    expect(read("app/lti/regions/[id]/page.tsx")).toContain("KnowledgeRegionPage");
-    expect(read("app/lti/regions/new/page.tsx")).toContain("RegionSimulationSetup");
+    expect(read("app/lti/regions/[id]/page.tsx")).toContain('redirect("/lti/deep-link")');
+    expect(read("app/lti/regions/[id]/page.tsx")).not.toContain("KnowledgeRegionPage");
+    expect(read("app/lti/regions/new/page.tsx")).toContain('redirect("/lti/deep-link")');
+    expect(read("app/lti/regions/new/page.tsx")).not.toContain("RegionSimulationSetup");
+    expect(read("app/regions/[id]/page.tsx")).toContain('redirect("/")');
+    expect(read("app/regions/new/page.tsx")).toContain('redirect("/")');
+    expect(read("next.config.ts")).toContain('source: "/lti/regions/:path*"');
+    expect(read("next.config.ts")).toContain('destination: "/lti/deep-link"');
+    expect(read("next.config.ts")).not.toContain('destination: "/regions/:path*"');
     expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain(
       "ltiRosterNamesForIdentities",
     );

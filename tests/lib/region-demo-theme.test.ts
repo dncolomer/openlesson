@@ -81,12 +81,9 @@ describe("public demo region theme toggle and resolution", () => {
     expect(lightDrift.flagColorsByLabel["S-142"]).not.toBe(darkDrift.flagColorsByLabel["S-142"]);
   });
 
-  it("wires the theme toggle, URL params, and scoped CSS into the standalone region page", () => {
-    const page = read("app/demo/region/[slug]/page.tsx");
-    expect(page).toContain("parseRegionDemoTheme");
-    expect(page).toContain("initialTheme");
-    expect(page).toContain("initialIdentity");
-    expect(page).toContain("initialTrack");
+  it("wires the theme toggle, URL params, and scoped CSS into leftover standalone region chrome", () => {
+    expect(read("app/demo/region/[slug]/page.tsx")).toContain('redirect("/demo/canvas")');
+    expect(read("app/demo/region/[slug]/page.tsx")).not.toContain("parseRegionDemoTheme");
 
     const visual = read("components/product-flow/knowledge-region-page.tsx");
     expect(visual).toContain("data-region-theme={demoTheme}");

@@ -1,10 +1,6 @@
-import { RegionSimulationSetup } from "@/components/product-flow/region-simulation-setup";
+import { redirect } from "next/navigation";
 
+/** Knowledge-region create is retired. Old links open Add activity. */
 export default function LtiCreateKnowledgeRegionPage() {
-  return (
-    <RegionSimulationSetup
-      apiPath="/api/lti/region-simulation"
-      detailsBasePath="/lti/regions"
-    />
-  );
+  redirect("/lti/deep-link");
 }

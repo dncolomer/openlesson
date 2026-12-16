@@ -43,12 +43,12 @@ import {
   ileWorkCanvasElementContentFingerprint,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { textToBase64 } from "@/lib/session-proof-of-work-client";
+import { textToBase64 } from "@/lib/session-pow-item";
 import {
   tapSessionRuntimePaths,
   type TapProductKind,
 } from "@/lib/verify-session/verify-session-runtime";
-import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 
 export {
   applyIleXaiReplyToWorkCanvas as applyTapXaiReplyToWorkCanvas,
@@ -360,6 +360,30 @@ export async function uploadTapWorkCanvasPow(input: {
     );
     input.onError?.(message);
     return { ok: false, error: message };
+  }
+}
+
+/** pagehide flush: send the end snapshot without waiting for a response. */
+export function beaconTapWorkCanvasPow(input: {
+  sessionId?: string;
+  privateToken?: string;
+  tapSessionId?: string | null;
+  entryQueryParams?: Record<string, string | string[]>;
+  practice?: boolean;
+  kind?: TapProductKind;
+  item: IleProofOfWorkUploadItem;
+}): boolean {
+  if (typeof navigator === "undefined" || typeof navigator.sendBeacon !== "function") {
+    return false;
+  }
+  const sessionKey = String(input.tapSessionId || input.sessionId || "").trim();
+  if (!sessionKey) return false;
+  const canvasPath = tapSessionRuntimePaths(input.kind).canvas;
+  try {
+    const body = JSON.stringify(buildTapWorkCanvasPowPostBody(input));
+    return navigator.sendBeacon(canvasPath, new Blob([body], { type: "application/json" }));
+  } catch {
+    return false;
   }
 }
 

@@ -748,7 +748,7 @@ describe("knowledge region figure", () => {
       "utf8",
     );
     expect(page).toContain("data-knowledge-region-polar");
-    expect(page).toContain("data-knowledge-region-contour");
+    expect(page).not.toContain("data-knowledge-region-contour");
     expect(page).toContain("data-knowledge-region-glyph");
     expect(page).toContain("data-knowledge-region-ray");
     expect(page).toContain("data-knowledge-region-badge");
@@ -823,7 +823,7 @@ describe("knowledge region figure", () => {
     expect(page).toContain('data-knowledge-region-figure-track-option="individual"');
     expect(page).toContain('data-knowledge-region-figure-track-option="path"');
     expect(page).toContain("knowledgeRegionFigureMode");
-    expect(page).toContain("data-knowledge-region-section");
+    expect(page).not.toContain("data-knowledge-region-section");
     expect(page).toContain("knowledgeRegionUnsysDistance");
     expect(page).toContain("data-knowledge-region-identity");
     expect(page).toContain("data-knowledge-region-identity-focus");

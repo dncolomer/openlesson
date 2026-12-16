@@ -62,7 +62,13 @@ describe("public verification embedding PoW", () => {
         { type: "tool", tool_name: "session_policy", tool_action: "stale", timestamp_ms: 41 },
       ],
     });
-    expect(pow[0]).toMatchObject({ tool_name: "runner", payload: "worked the protocol" });
+    expect(pow[0]).toMatchObject({
+      type: "tool",
+      tool_name: "runner",
+      tool_action: "prompt",
+      timestamp_ms: 1,
+      payload: "worked the protocol",
+    });
     expect(pow.some((row) => row.tool_action === "draw_text")).toBe(true);
     expect(pow.filter((row) => row.tool_name === "session_policy")).toEqual([
       expect.objectContaining({ tool_action: "r1" }),
@@ -174,17 +180,6 @@ describe("flowcfg-v1-d96 embeddings", () => {
     });
     expect(vectorForFlowSpace(silent, "path+audio")).toEqual(silent.vector);
     expect(vectorsMatch(spoken.vector, silent.vector)).toBe(true);
-    const withEeg = await encodeFlowEmbedding({
-      flowKind: "verify",
-      model,
-      sequence: ["r1"],
-      pow: [
-        { type: "speech", tool_name: "runner", timestamp_ms: 1, payload: "alpha spoken proof" },
-        { type: "eeg", tool_name: "muse", timestamp_ms: 2, payload: "band-alpha" },
-      ],
-    });
-    expect(withEeg.vector).toEqual(spoken.vector);
-    expect(vectorForFlowSpace(withEeg, "path+audio+eeg")).toEqual(withEeg.vector);
     expect(
       existsSync(join(ROOT, "supabase/archive/migrations-pre-20261128/20261118120000_session_embedding_channel_vectors.sql")),
     ).toBe(true);

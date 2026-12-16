@@ -12,8 +12,6 @@ import {
   applyTapExerciseThoughtEdit,
   applyTapThoughtLocalDelete,
   applyTapThoughtLocalEdit,
-  composeTapThoughtDeletePow,
-  composeTapThoughtEditPow,
   isTapExerciseThoughtMemoryLocked,
 } from "@/lib/verify-session/verify-session-thought-memory";
 import { tmpdir } from "node:os";
@@ -75,19 +73,4 @@ describe("TAP local thought edit/delete helpers", () => {
     expect(isTapExerciseThoughtMemoryLocked({ done: true, solutionSubmitted: true })).toBe(true);
   });
 
-  it("composes System 2 edit and remove PoW events", () => {
-    expect(composeTapThoughtEditPow({ thoughtId: "t1", originalText: "old", text: "new" })).toEqual({
-      traceType: "system2",
-      action: "edit",
-      thoughtId: "t1",
-      originalText: "old",
-      text: "new",
-    });
-    expect(composeTapThoughtDeletePow({ thoughtId: "t1", text: "gone" })).toEqual({
-      traceType: "system2",
-      action: "remove",
-      thoughtId: "t1",
-      text: "gone",
-    });
-  });
 });

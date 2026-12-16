@@ -2,40 +2,29 @@
  * Author-chosen channels a product-flow run requires.
  * Missing or null values mean no channel is required (board-only).
  * A flow that sets a channel in its own config still requires that channel.
+ * Stored leftover sensor flags are ignored.
  */
 
-export const FLOW_CHANNEL_IDS = ["audio", "muse", "video", "screenshots"] as const;
+export const FLOW_CHANNEL_IDS = ["audio"] as const;
 
 export type FlowChannelId = (typeof FLOW_CHANNEL_IDS)[number];
 
 export type FlowEnforcedChannels = {
   audio: boolean;
-  muse: boolean;
-  video: boolean;
-  screenshots: boolean;
 };
 
 /** Default and unconfigured flows, including map Learn sessions: no channel is required. */
 export const DEFAULT_FLOW_ENFORCED_CHANNELS: FlowEnforcedChannels = {
   audio: false,
-  muse: false,
-  video: false,
-  screenshots: false,
 };
 
-/** Calibration sounding does not require sensors or think-aloud. */
+/** Calibration sounding does not require think-aloud. */
 export const OPTIONAL_FLOW_ENFORCED_CHANNELS: FlowEnforcedChannels = {
   audio: false,
-  muse: false,
-  video: false,
-  screenshots: false,
 };
 
 export const FLOW_CHANNEL_LABELS: Record<FlowChannelId, string> = {
   audio: "Audio",
-  muse: "Muse (EEG)",
-  video: "Video",
-  screenshots: "Screenshots",
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -59,9 +48,6 @@ export function parseFlowEnforcedChannels(raw: unknown): FlowEnforcedChannels {
   if (!record) return { ...DEFAULT_FLOW_ENFORCED_CHANNELS };
   return {
     audio: parseFlag(record.audio, DEFAULT_FLOW_ENFORCED_CHANNELS.audio),
-    muse: parseFlag(record.muse, DEFAULT_FLOW_ENFORCED_CHANNELS.muse),
-    video: parseFlag(record.video, DEFAULT_FLOW_ENFORCED_CHANNELS.video),
-    screenshots: parseFlag(record.screenshots, DEFAULT_FLOW_ENFORCED_CHANNELS.screenshots),
   };
 }
 

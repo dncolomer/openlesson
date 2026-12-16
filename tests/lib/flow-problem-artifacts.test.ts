@@ -136,7 +136,7 @@ describe("flow authoring: name + Problem + artifacts", () => {
     expect(helper).toContain("uploadFlowArtifactBytes");
     expect(route).not.toMatch(/uploadFileToXAI\(/);
     expect(helper).toContain("uploadOrgScopedXaiFile");
-    expect(helper).toContain("organizationIdFromUser");
+    expect(helper).toContain("organizationIdForUser");
     expect(parseFlowArtifacts([ARTIFACT, { name: "bad" }])).toEqual([ARTIFACT]);
   });
 });

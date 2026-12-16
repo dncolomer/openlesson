@@ -3,7 +3,6 @@
 import { useId, useMemo, useState } from "react";
 import { useAudience, useTerms } from "@/components/audience/audience-provider";
 import { DemoAiUse } from "@/components/demo/demo-ai-use";
-import { DemoApproaches } from "@/components/demo/demo-approaches";
 import { DemoLearnerPaths } from "@/components/demo/demo-learner-paths";
 import { DemoOverview } from "@/components/demo/demo-overview";
 import { LtiLearnerDrilldown } from "@/components/lti/lti-learner-drilldown";
@@ -11,15 +10,15 @@ import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-r
 import { KnowledgeRegionPage } from "@/components/product-flow/knowledge-region-page";
 import type { DemoTabId } from "@/lib/demo/region-analytics";
 import { presentDemoOverviewSummary } from "@/lib/demo/region-analytics";
-import type { RegionDemoTheme } from "@/lib/demo/region-theme";
+import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { teacherTabLabel } from "@/lib/audience/terminology";
 import {
   ltiCohortLowDataCopy,
   LTI_TEACHER_TABS,
+  initialTeacherTab,
   parseLtiTeacherTab,
   type LtiTeacherTabId,
 } from "@/lib/lti/activity-cohort";
-import { placeLtiClusterWheel } from "@/lib/lti/activity-results-layout";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
 import { formatStudioHighDimDistance } from "@/lib/regions/knowledge-region-view";
 
@@ -27,14 +26,14 @@ const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-su
 const CARD = "console-copy rounded-none p-5 sm:p-6";
 
 function formatWhen(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "Not yet";
   const ms = Date.parse(value);
-  if (!Number.isFinite(ms)) return "—";
+  if (!Number.isFinite(ms)) return "Not yet";
   return new Date(ms).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
 }
 
 function formatDistance(value: number | null): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+  if (value == null || !Number.isFinite(value)) return "Not yet";
   return formatStudioHighDimDistance(value);
 }
 
@@ -71,13 +70,8 @@ function LtiLearnersPanel({
   onOpenLearner: (identity: string) => void;
 }) {
   const terms = useTerms();
-  const layout = placeLtiClusterWheel({ clusters: model.clusters, learners: model.learners });
   const titleId = useId();
-  const descId = useId();
-  const [tip, setTip] = useState<string | null>(null);
   const maxBar = Math.max(1, ...model.histogram.map((bin) => bin.count));
-  const hasClusters = model.clusters.length > 0;
-  const letterByIdentity = new Map(layout.marks.map((mark) => [mark.identity, mark.letter]));
 
   return (
     <div className="flex flex-col gap-6" data-lti-learners-panel="">
@@ -86,6 +80,9 @@ function LtiLearnersPanel({
           <h2 id={`${titleId}-table`} className="mt-2 text-lg">
             Latest distance to the Uncertain Systems reference
           </h2>
+          <p className="mt-1 text-sm text-[var(--lti-muted)]">
+            Classical distance to the professor&apos;s own uncertainty reference model.
+          </p>
           {model.learners.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--lti-muted)]">{terms.noUsersYet}</p>
           ) : (
@@ -93,19 +90,16 @@ function LtiLearnersPanel({
               <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[var(--lti-border)] text-[var(--lti-subtle)]">
-                    <th className="py-2 pr-3 font-medium">Mark</th>
                     <th className="py-2 pr-3 font-medium">{terms.userColumn}</th>
                     <th className="py-2 pr-3 font-medium">Sessions</th>
                     <th className="py-2 pr-3 font-medium">Latest distance</th>
                     <th className="py-2 pr-3 font-medium">Average distance</th>
-                    <th className="py-2 pr-3 font-medium">Nearest simulated cluster</th>
                     <th className="py-2 font-medium">Last activity</th>
                   </tr>
                 </thead>
                 <tbody>
                   {model.learners.map((row) => (
                     <tr key={row.identity} className="border-b border-[var(--lti-border)]">
-                      <td className="py-2 pr-3">{letterByIdentity.get(row.identity) || "—"}</td>
                       <td className="py-2 pr-3">
                         <button
                           type="button"
@@ -124,7 +118,6 @@ function LtiLearnersPanel({
                       <td className="py-2 pr-3">{row.sessionCount}</td>
                       <td className="py-2 pr-3">{formatDistance(row.latestDistance)}</td>
                       <td className="py-2 pr-3">{formatDistance(row.averageDistance)}</td>
-                      <td className="py-2 pr-3">{row.nearestClusterName || "—"}</td>
                       <td className="py-2">{formatWhen(row.lastActivityAt)}</td>
                     </tr>
                   ))}
@@ -135,118 +128,6 @@ function LtiLearnersPanel({
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <section className={CARD} aria-labelledby={`${titleId}-wheel`}>
-            <p className={LABEL}>Cluster wheel</p>
-            <h2 id={`${titleId}-wheel`} className="mt-2 text-lg">
-              Simulated exploration clusters
-            </h2>
-            <p id={descId} className="mt-1 text-sm text-[var(--lti-muted)]">
-              Center is closer to the Uncertain Systems reference uncertainty model. Each sector is one
-              simulated cluster. Marks use letters from the table, not colour alone.
-            </p>
-            {!hasClusters ? (
-              <p className="mt-4 text-sm text-[var(--lti-muted)]" data-lti-cluster-wheel-empty="">
-                Simulated clusters are not available for this protocol yet, so there is nothing to plot
-                on the wheel. {terms.wheelShowsUsers}
-              </p>
-            ) : (
-              <>
-                <svg
-                  className="mt-4 w-full max-w-md"
-                  viewBox="0 0 360 360"
-                  role="img"
-                  aria-labelledby={`${titleId}-wheel`}
-                  aria-describedby={descId}
-                >
-                  <title>Cluster wheel for this protocol</title>
-                  {layout.sections.map((section) => (
-                    <g key={section.clusterId}>
-                      <path
-                        d={section.path}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeOpacity={0.45}
-                      />
-                      <text
-                        x={layout.cx + Math.cos(section.midAngle) * (layout.radius + 18)}
-                        y={layout.cy + Math.sin(section.midAngle) * (layout.radius + 18)}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        fontSize="10"
-                        fill="currentColor"
-                      >
-                        {section.index + 1}. {section.label}
-                      </text>
-                    </g>
-                  ))}
-                  <circle
-                    cx={layout.cx}
-                    cy={layout.cy}
-                    r={layout.inner}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeDasharray="2 3"
-                    strokeOpacity={0.5}
-                  />
-                  {layout.marks.map((mark) => (
-                    <g
-                      key={mark.identity}
-                      onMouseEnter={() =>
-                        setTip(
-                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "—"}`,
-                        )
-                      }
-                      onMouseLeave={() => setTip(null)}
-                      onFocus={() =>
-                        setTip(
-                          `${mark.label}: distance ${formatDistance(mark.distance)}, cluster ${mark.clusterName || "—"}`,
-                        )
-                      }
-                      onBlur={() => setTip(null)}
-                    >
-                      <circle
-                        cx={mark.x}
-                        cy={mark.y}
-                        r={9}
-                        fill="var(--lti-btn-bg)"
-                        stroke="currentColor"
-                        tabIndex={0}
-                      >
-                        <title>{`${mark.label}: distance ${formatDistance(mark.distance)}; nearest cluster ${mark.clusterName || "none"}`}</title>
-                      </circle>
-                      <text
-                        x={mark.x}
-                        y={mark.y}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fontSize="10"
-                        fill="var(--lti-btn-fg)"
-                      >
-                        {mark.letter}
-                      </text>
-                    </g>
-                  ))}
-                </svg>
-                <p className="mt-2 min-h-5 text-sm text-[var(--lti-muted)]" aria-live="polite">
-                  {tip}
-                </p>
-                <ul className="mt-2 space-y-1 text-sm">
-                  {layout.sections.map((section) => (
-                    <li key={section.clusterId}>
-                      <span className="font-medium">
-                        {section.index + 1}. {section.label}
-                      </span>
-                      <span className="text-[var(--lti-muted)]">
-                        {" "}
-                        · {section.sampleCount} simulated samples
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-
           <section className={CARD} aria-labelledby={`${titleId}-hist`}>
             <p className={LABEL}>Distribution</p>
             <h2 id={`${titleId}-hist`} className="mt-2 text-lg">
@@ -281,22 +162,37 @@ function LtiLearnersPanel({
 export function LtiActivityResultsView({
   model,
   initialTab,
+  initialExternalUserId,
 }: {
   model: LtiActivityResultsModel;
   initialTab?: LtiTeacherTabId;
+  initialExternalUserId?: string;
 }) {
   const terms = useTerms();
   const audience = useAudience();
   const details = model.cohort.details;
   const tabs = LTI_TEACHER_TABS.filter((tab) => {
+    if (tab.id === "approaches") return false;
     if (tab.id === "ai_use" && !details?.aiUseClusters?.length) return false;
     return true;
   });
+  const focusedPerson = String(initialExternalUserId || "").trim();
   const [tab, setTab] = useState<LtiTeacherTabId>(() =>
-    parseLtiTeacherTab(initialTab, tabs.map((row) => row.id)),
+    initialTeacherTab({
+      initialTab,
+      externalUserId: focusedPerson,
+      allowed: tabs.map((row) => row.id),
+    }),
   );
-  const [theme, setTheme] = useState<RegionDemoTheme>("dark");
-  const [selectedIdentity, setSelectedIdentity] = useState(model.learners[0]?.identity ?? "");
+  const { appearance: theme } = useHostedAppearance();
+  const [selectedIdentity, setSelectedIdentity] = useState(() => {
+    const wanted = String(initialExternalUserId || "").trim();
+    if (!wanted) return model.learners[0]?.identity ?? "";
+    const match = model.learners.find(
+      (row) => row.identity === wanted || row.lmsUserId === wanted || row.identity.endsWith(`:${wanted}`),
+    );
+    return match?.identity ?? wanted;
+  });
   const [aiUseThreshold, setAiUseThreshold] = useState(0.35);
   const summary = useMemo(
     () => (details ? presentDemoOverviewSummary(details, aiUseThreshold) : null),
@@ -325,6 +221,7 @@ export function LtiActivityResultsView({
     <main
       className="min-h-screen"
       data-lti-activity-results=""
+      data-lti-focused-person={focusedPerson || undefined}
       data-lti-teacher-results=""
       data-public-knowledge-region-shell=""
       data-region-theme={theme}
@@ -337,26 +234,12 @@ export function LtiActivityResultsView({
             </p>
             <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">{terms.overviewTitle}</h1>
             <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
+            <HostedAppearanceToggle
+              className="hosted-appearance-toggle mt-3"
+              inline
+            />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="kr-seg-track inline-flex items-center p-0.5" role="group" aria-label="Appearance mode">
-              <button
-                type="button"
-                aria-pressed={theme === "light"}
-                className="kr-seg-btn px-2.5 py-1.5 text-xs"
-                onClick={() => setTheme("light")}
-              >
-                Light
-              </button>
-              <button
-                type="button"
-                aria-pressed={theme === "dark"}
-                className="kr-seg-btn px-2.5 py-1.5 text-xs"
-                onClick={() => setTheme("dark")}
-              >
-                Black
-              </button>
-            </div>
             <a
               className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
               href={model.previewHref}
@@ -423,24 +306,6 @@ export function LtiActivityResultsView({
             )
           ) : null}
 
-          {tab === "approaches" ? (
-            summary ? (
-              <DemoApproaches
-                approaches={summary.approaches}
-                driftView={summary.driftView}
-                onSelectLearner={(identity) => {
-                  const match = model.learners.find(
-                    (row) => row.displayName === identity || row.identity === identity,
-                  );
-                  openLearner(match?.identity || identity);
-                }}
-                onOpenMap={() => setTab("map")}
-              />
-            ) : (
-              <p className="text-sm text-[var(--kr-ink-secondary)]">{lowCopy}</p>
-            )
-          ) : null}
-
           {tab === "ai_use" && summary ? (
             <DemoAiUse
               summary={summary.aiUse}
@@ -474,11 +339,12 @@ export function LtiActivityResultsView({
               ) : (
                 <p className="text-sm text-[var(--kr-ink-secondary)]">{lowCopy}</p>
               )}
-              {selectedLearner ? (
+              {selectedLearner || focusedPerson ? (
                 <LtiLearnerDrilldown
-                  displayName={selectedLearner.displayName}
-                  sessions={model.learnerSessions[selectedLearner.identity] ?? []}
-                  timeline={model.learnerTimelines[selectedLearner.identity] ?? []}
+                  displayName={selectedLearner?.displayName || focusedPerson}
+                  sessions={model.learnerSessions[selectedLearner?.identity || selectedIdentity] ?? []}
+                  timeline={model.learnerTimelines[selectedLearner?.identity || selectedIdentity] ?? []}
+                  deliveryNote={selectedLearner?.deliveryNote ?? null}
                 />
               ) : null}
             </div>
@@ -497,7 +363,7 @@ export function LtiActivityResultsView({
               />
             ) : (
               <p className="text-sm text-[var(--kr-ink-secondary)]" data-lti-region-map-empty="">
-                A region map appears after simulated clusters exist for this activity.
+                A region map appears after this activity has a knowledge region.
               </p>
             )
           ) : null}

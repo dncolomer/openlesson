@@ -44,7 +44,6 @@ describe("public flow create/update matches the dashboard wizard", () => {
       expect(properties).toHaveProperty("uncertainty_model");
       expect(properties).toHaveProperty("generate_unsys");
       expect(properties).toHaveProperty("enforced_channels");
-      expect(properties).toHaveProperty("canvas_capture");
       expect(properties).toHaveProperty("duration_minutes");
       expect(properties).not.toHaveProperty("kind");
     }
@@ -89,13 +88,11 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(src).toContain("generateProblemOnOpen: accepted.generateProblemOnOpen");
     expect(src).toContain("answersModelSeed: accepted.answersModelSeed");
     expect(src).toContain("enforcedChannels: accepted.enforcedChannels");
-    expect(src).toContain("canvasCapture: accepted.canvasCapture");
     expect(src).toContain("requireStudyCode: accepted.requireStudyCode");
     expect(src).toContain("resolveFlowArtifactsFromBody");
     expect(src).toContain("generateFlowUnsysSeedFromBody");
     expect(src).toContain("exact_problem_on_canvas");
     expect(src).toContain("enforced_channels");
-    expect(src).toContain("canvas_capture");
     expect(src).toContain("answers_model_seed");
   });
 
@@ -105,16 +102,13 @@ describe("public flow create/update matches the dashboard wizard", () => {
       name: "Priors",
       topic: "State the noise model",
       exactProblemOnCanvas: true,
-      enforcedChannels: { audio: true, muse: true, video: true, screenshots: true },
+      enforcedChannels: { audio: true },
     });
     expect(accepted.ok).toBe(true);
     if (!accepted.ok) return;
     expect(accepted.exactProblemOnCanvas).toBe(true);
     expect(accepted.enforcedChannels).toEqual({
       audio: true,
-      muse: true,
-      screenshots: true,
-      video: true,
     });
   });
 

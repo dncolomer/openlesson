@@ -46,11 +46,6 @@ import {
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
 import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
-import {
-  nextFlowCanvasCapture,
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
 import { parseRequireStudyCode } from "@/lib/study-code";
 
 export const VERIFICATION_WORKSPACE_LABEL = "Verification Workspace";
@@ -78,7 +73,6 @@ export type VerificationFlow = {
   answersModelSeed?: AuthorUnsysModelSeed | null;
   commands?: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
-  canvasCapture: FlowCanvasCapture;
   /** Named protocol setting. Null uses the organization default at run time. */
   protocolSettingId?: string | null;
   /** When true, the public start screen does not offer a free-text identity field. */
@@ -237,7 +231,7 @@ export function acceptParticipantIdentity(
 }
 
 export function verificationFlowPublicPath(token: string): string {
-  return `/v/${encodeURIComponent(token)}`;
+  return `/a/${encodeURIComponent(token)}`;
 }
 
 /** Query keys that pre-fill the public protocol identity. */
@@ -574,7 +568,6 @@ export type VerificationCommand =
       answersModelSeed?: unknown;
       commands?: unknown;
       enforcedChannels?: unknown;
-      canvasCapture?: unknown;
       protocolSettingId?: string | null;
       requireStudyCode?: boolean;
       id?: string;
@@ -597,7 +590,6 @@ export type VerificationCommand =
       answersModelSeed?: unknown;
       commands?: unknown;
       enforcedChannels?: unknown;
-      canvasCapture?: unknown;
       protocolSettingId?: string | null;
       requireStudyCode?: boolean;
     }
@@ -682,7 +674,6 @@ export function applyVerificationCommand(
       answersModelSeed: nextFlowUnsysSeed(null, command.answersModelSeed),
       commands: commands.commands,
       enforcedChannels: parseFlowEnforcedChannels(command.enforcedChannels),
-      canvasCapture: parseFlowCanvasCapture(command.canvasCapture),
       protocolSettingId: parseProtocolSettingId(command.protocolSettingId),
       requireStudyCode: parseRequireStudyCode(command.requireStudyCode),
       publicToken: token,
@@ -743,7 +734,6 @@ export function applyVerificationCommand(
         current.enforcedChannels,
         command.enforcedChannels,
       ),
-      canvasCapture: nextFlowCanvasCapture(current.canvasCapture, command.canvasCapture),
       protocolSettingId:
         command.protocolSettingId === undefined
           ? current.protocolSettingId ?? null

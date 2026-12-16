@@ -131,7 +131,7 @@ describe("session sidebar style", () => {
       background: "#0a0c10",
       stroke: "#e8eaee",
       zenMode: true,
-      gridMode: true,
+      gridMode: false,
     });
     expect(isDefaultSessionSidebarStyle(EMPTY_SESSION_SIDEBAR_STYLE)).toBe(true);
     expect(isDefaultSessionSidebarStyle(parsed)).toBe(false);
@@ -203,7 +203,7 @@ describe("session sidebar style", () => {
       background: "#112233",
       stroke: "#abcdef",
       zenMode: false,
-      gridMode: true,
+      gridMode: false,
     });
     expect(
       parseSessionCanvasStyle({
@@ -223,7 +223,7 @@ describe("session sidebar style", () => {
       background: "#224466",
       stroke: "#ffcc00",
       zenMode: true,
-      gridMode: true,
+      gridMode: false,
     });
     expect(sessionCanvasHex6("#0a0")).toBe("#00aa00");
     expect(invertSessionCanvasColor("#1e1e1e")).toBe("#e1e1e1");
@@ -240,7 +240,7 @@ describe("session sidebar style", () => {
       viewBackgroundColor: invertSessionCanvasColor("#112233"),
       currentItemStrokeColor: invertSessionCanvasColor("#ffffff"),
       zenModeEnabled: false,
-      gridModeEnabled: true,
+      gridModeEnabled: false,
     });
     expect(
       sessionCanvasExcalidrawChrome({
@@ -414,17 +414,16 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: "Just war",
-        image: storedSystem,
-        customUrls,
-        systemImages,
       }),
     );
-    expect(customHtml).toContain(customStill);
     expect(customHtml).toContain('aria-label="Just war"');
+    expect(customHtml).toContain("data-canvas-org-logo-bar");
+    expect(customHtml).toContain("data-hosted-appearance-toggle");
     expect(customHtml).not.toContain("data-session-topic-card-title");
     expect(customHtml).not.toContain(storedSystem);
     expect(customHtml).not.toContain(systemImages[0]);
-    expect(customHtml.match(/data-session-topic-card-image/g)).toHaveLength(1);
+    expect(customHtml).not.toContain("data-session-topic-card-image");
+    expect(customHtml).not.toContain(customStill);
 
     const systemStill = sessionTopicCardStill({
       id: "chapter-1",
@@ -439,12 +438,10 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: "Just war",
-        image: storedSystem,
-        customUrls: [],
-        systemImages,
       }),
     );
-    expect(systemHtml).toContain(systemStill);
+    expect(systemHtml).toContain("data-canvas-org-logo-bar");
+    expect(systemHtml).not.toContain(systemStill);
     expect(systemHtml).not.toContain(customUrls[0]);
     expect(systemHtml).not.toContain("https://cdn.example/org/");
   });
@@ -478,12 +475,10 @@ describe("decideActiveAestheticPool", () => {
       createElement(SessionTopicCard, {
         id: "protocol-settings",
         title: "Protocol",
-        image: uploaded,
-        customUrls: [uploaded],
-        sidebarStyle: { ...EMPTY_SESSION_SIDEBAR_STYLE, backgroundImage: uploaded },
       }),
     );
-    expect(html).toContain(uploaded);
+    expect(html).toContain("data-canvas-org-logo-bar");
+    expect(html).not.toContain(uploaded);
     expect(html).not.toContain("/aesthetics/");
   });
 });
@@ -619,7 +614,7 @@ describe("custom aesthetic surfaces", () => {
     expect(existsSync(join(ROOT, "app/dashboard/page.tsx"))).toBe(false);
     expect(read("lib/organization/sidebar-style-generate.ts")).toContain("gridMode: keepGrid");
     expect(existsSync(join(ROOT, "lib/organization/apply-sidebar-style.ts"))).toBe(false);
-    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain("sessionCanvasExcalidrawChrome");
+    expect(read("components/unsys-canvas/unsys-canvas-host.tsx")).toContain("unsysCanvasBoardExcalidrawChrome");
     expect(read("components/session-view/session-page-loading.tsx")).toContain("sessionSidebarStyleCssVars");
     const migration = read("supabase/archive/migrations-pre-20261128/20260923120000_organization_custom_aesthetics.sql");
     expect(migration).toContain("custom_aesthetic_urls");

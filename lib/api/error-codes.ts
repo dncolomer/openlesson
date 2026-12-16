@@ -11,6 +11,8 @@ export const KNOWN_ERROR_CODES = [
   "rate_limit_exceeded",
   "internal_error",
   "validation_error",
+  "launch_consumed",
+  "launch_expired",
   "session_expired",
   "session_ended",
   "session_not_found",
@@ -33,8 +35,6 @@ export const KNOWN_ERROR_CODES = [
   "not_public",
   "block_required",
   "email_exists",
-  "group_mode_removed",
-  "workspace_not_found",
   "no_new_pow",
   "model_id_required",
   "custom_verification_model_error",
@@ -46,7 +46,7 @@ export const KNOWN_ERROR_CODES = [
   "flow_embedding_not_found",
   "usage_limit_reached",
   "connect_required",
-  "public_pow_retired",
+  "pow_catalog_invalid",
 ] as const;
 
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
@@ -71,6 +71,7 @@ export function statusToErrorCode(status: number): ErrorCode {
   if (status === 401) return "unauthorized";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
+  if (status === 410) return "launch_consumed";
   if (status === 429) return "rate_limit_exceeded";
   if (status >= 500) return "internal_error";
   return "validation_error";

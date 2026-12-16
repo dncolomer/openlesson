@@ -1,6 +1,6 @@
 /**
- * Raw session corpus: proof of work + xAI file pointers + field model + result.
- * Embeddings are derived. Re-embed from this record, never from a previous vector.
+ * Raw session corpus: proof of work (payload jsonb inline) + field model + result.
+ * Leftover xai_file_id values may still appear on old rows. Embeddings are derived.
  */
 
 import {

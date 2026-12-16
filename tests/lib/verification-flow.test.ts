@@ -116,10 +116,10 @@ describe("protocol launch URL identity", () => {
     expect(parseProtocolLaunchIdentity({ study_code: "UNI-1" })).toBe("UNI-1");
     expect(parseProtocolLaunchIdentity(new URLSearchParams("identity=dana"))).toBe("dana");
     expect(parseProtocolLaunchIdentity({ identity: "   " })).toBe("");
-    expect(verificationFlowLaunchPath("tok", "")).toBe("/v/tok");
-    expect(verificationFlowLaunchPath("tok", "ada")).toBe("/v/tok?identity=ada");
+    expect(verificationFlowLaunchPath("tok", "")).toBe("/a/tok");
+    expect(verificationFlowLaunchPath("tok", "ada")).toBe("/a/tok?identity=ada");
     expect(verificationFlowLaunchUrl("https://uncertain.systems/", "tok", "ada")).toBe(
-      "https://uncertain.systems/v/tok?identity=ada",
+      "https://uncertain.systems/a/tok?identity=ada",
     );
   });
 

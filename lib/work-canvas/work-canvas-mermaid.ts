@@ -9,6 +9,27 @@ import {
   type IleWorkCanvasScene,
 } from "@/lib/work-canvas/work-canvas-scene";
 import { ileWorkCanvasCompactListing } from "@/lib/work-canvas/work-canvas-xai";
+import { CANVAS_SNAPSHOT_MAX_NODES } from "@/lib/pow-catalog/constants";
+
+export type IleWorkCanvasMermaidSnapshot = {
+  payload: string;
+  nodeCount: number;
+  edgeCount: number;
+  elementCount: number;
+  truncated: boolean;
+};
+
+export function utf8ByteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
+export function utf8Truncate(value: string, maxBytes: number): string {
+  const bytes = new TextEncoder().encode(value);
+  if (bytes.length <= maxBytes) return value;
+  let end = Math.max(0, maxBytes);
+  while (end > 0 && (bytes[end] & 0b1100_0000) === 0b1000_0000) end -= 1;
+  return new TextDecoder().decode(bytes.subarray(0, end));
+}
 
 function skipChrome(el: IleWorkCanvasElement): boolean {
   const part = el.customData?.[BOARD_INSTRUCTION_NOTE_KEY];
@@ -68,24 +89,42 @@ function boundTextByContainer(live: readonly IleWorkCanvasElement[]): Map<string
   return map;
 }
 
-export function ileWorkCanvasMermaid(
+export function ileWorkCanvasMermaidSnapshot(
   scene: IleWorkCanvasScene | { elements?: unknown } | null | undefined,
-): string {
+  options?: { maxNodes?: number },
+): IleWorkCanvasMermaidSnapshot {
   const live = liveElements(serializeIleWorkCanvasScene(scene));
-  if (!live.length) return "flowchart TB\n  empty[\"empty board\"]";
+  const maxNodes = Math.max(1, Math.floor(Number(options?.maxNodes) || CANVAS_SNAPSHOT_MAX_NODES));
+  if (!live.length) {
+    return {
+      payload: "flowchart TB\n  empty[\"empty board\"]",
+      nodeCount: 1,
+      edgeCount: 0,
+      elementCount: 0,
+      truncated: false,
+    };
+  }
   const boundText = boundTextByContainer(live);
   const ids = new Set(live.map((el) => el.id));
   const lines: string[] = ["flowchart TB"];
   const nodeIds = new Set<string>();
+  let nodeCount = 0;
+  let truncated = false;
 
   for (const el of live) {
     if (el.type === "arrow" || el.type === "line" || el.type === "freedraw") continue;
+    if (nodeCount >= maxNodes) {
+      truncated = true;
+      continue;
+    }
     const label = mermaidLabel(boundText.get(el.id) || textOf(el) || el.type);
     const id = mermaidId(el.id);
     nodeIds.add(el.id);
+    nodeCount += 1;
     lines.push(`  ${id}${nodeShape(el.type, label)}`);
   }
 
+  let edgeCount = 0;
   for (const el of live) {
     if (el.type !== "arrow") continue;
     const from = bindingElementId(el.startBinding);
@@ -93,12 +132,26 @@ export function ileWorkCanvasMermaid(
     if (!from || !to || !ids.has(from) || !ids.has(to)) continue;
     if (!nodeIds.has(from) || !nodeIds.has(to)) continue;
     lines.push(`  ${mermaidId(from)} --> ${mermaidId(to)}`);
+    edgeCount += 1;
   }
 
   if (lines.length === 1) {
     lines.push(`  board["${mermaidLabel(ileWorkCanvasCompactListing(scene).slice(0, 80))}"]`);
+    nodeCount = 1;
   }
-  return lines.join("\n");
+  return {
+    payload: lines.join("\n"),
+    nodeCount,
+    edgeCount,
+    elementCount: live.length,
+    truncated,
+  };
+}
+
+export function ileWorkCanvasMermaid(
+  scene: IleWorkCanvasScene | { elements?: unknown } | null | undefined,
+): string {
+  return ileWorkCanvasMermaidSnapshot(scene).payload;
 }
 
 export function ileWorkCanvasMermaidDocument(

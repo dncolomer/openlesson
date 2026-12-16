@@ -9,6 +9,7 @@ import {
   LTI_ACTIVITY_SCORE_MAXIMUM,
   LTI_AGS_TAG_AVERAGE,
   LTI_AGS_TAG_LATEST,
+  LTI_AGS_TAG_PATH,
   LTI_UNSYS_SCORE_MAXIMUM,
   ltiActivityScoreGiven,
   ltiAgsComment,
@@ -55,6 +56,22 @@ export function buildUnsysLineItems(input: {
       ...resource,
     },
   ];
+}
+
+/** One line item for a new launch. Existing dual tags are not created again. */
+export function buildPathAlignmentLineItem(input: {
+  flowName: string;
+  resourceId?: string;
+  resourceLinkId?: string;
+}): LtiAgsLineItem {
+  return {
+    scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,
+    label: `${input.flowName} · Uncertain Systems`,
+    tag: LTI_AGS_TAG_PATH,
+    resourceId: input.resourceId,
+    resourceLinkId: input.resourceLinkId,
+    submissionReview: { ...LTI_AGS_SUBMISSION_REVIEW },
+  };
 }
 
 export function buildAgsScore(input: {

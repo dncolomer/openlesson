@@ -18,9 +18,6 @@ export interface TransferHealthData {
 
 export interface TransferHealth {
   audio: TransferHealthData;
-  eeg: TransferHealthData;
-  facial: TransferHealthData;
-  screenshots: TransferHealthData;
   tools: TransferHealthData;
 }
 
@@ -85,9 +82,6 @@ export async function readErrorResponse(response: Response, fallback: string) {
 
 /** Brief chapter switch fade. 0 = no artificial stall. Must stay ≤ 200ms. */
 export const CHAPTER_LOAD_DURATION_MS = 0;
-export const EEG_SAMPLE_RATE_HZ = 256;
-export const EEG_DISPLAY_MAX_SAMPLES = 512;
-export const EEG_PERSIST_MAX_SAMPLES = EEG_SAMPLE_RATE_HZ * 30;
 
 /** In-memory TAP Learning session log ring — last 100 so the Logs tool stays light. */
 export const SESSION_LOG_MAX_ENTRIES = 100;
@@ -102,11 +96,6 @@ export function capSessionLogs<T>(logs: readonly T[], max = SESSION_LOG_MAX_ENTR
 export function createEmptyTransferHealth(): TransferHealth {
   return {
     audio: { sent: 0, saved: 0, failed: 0 },
-    eeg: { sent: 0, saved: 0, failed: 0 },
-    facial: { sent: 0, saved: 0, failed: 0 },
-    screenshots: { sent: 0, saved: 0, failed: 0 },
     tools: { sent: 0, saved: 0, failed: 0 },
   };
 }
-
-export { computeBandPowers } from "@/lib/muse-eeg-quality";

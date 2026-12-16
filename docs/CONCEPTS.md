@@ -37,11 +37,11 @@ Organization
           field_model (hidden-state tree at birth)
           result (Distance / answers)
             Proof of work  (proof_of_work)
-              canvas, speech, idle, thought-trace, optional EEG
+              canvas, speech, idle
             Embedding  (session_embeddings + session_embedding_vectors)
     Knowledge Region  (knowledge_regions)
-      centroid + strategy clusters
-      samples (human + simulated)
+      centroid + internal catalog geometry (legacy cluster rows)
+      samples (human + simulated prepared by Uncertain Systems)
       region_simulation_jobs
 ```
 
@@ -81,7 +81,7 @@ One row in `sessions`. Schema check is `kind = 'verify'` only. Identity, guest o
 
 ### Proof of work
 
-Rows on `proof_of_work` (`tool` | `screen` | `video` | `eeg`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat, thought-trace. Optional Muse EEG.
+Rows on `proof_of_work` (`tool`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat.
 
 The event vocabulary sent to the embeddings host is versioned (`pow_catalog_version`, currently `pow-v1`). Changing PoW event kinds or fields means a new catalog version plus a Path model that accepts it. Requests include the tag; unknown versions or events that do not match the catalog are refused (HTTP 422).
 
@@ -91,11 +91,11 @@ Derived 96-dim vectors from the hosted embeddings service, one per Path model: `
 
 ### Knowledge region
 
-A named cloud over those embeddings: parent row plus strategy cluster children. Wizard: protocols × exploration strategies (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, optional custom prompt) × optional AI-use catalog. Human samples can be included. List hides cluster children.
+A named cloud over those embeddings: parent row plus internal catalog-geometry children kept for compatibility. Wizard: protocols, then simulated data Uncertain Systems prepares from its curated set (built-in ids exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep), plus optional AI-use catalog. Professors and users do not define custom behaviour. Human samples can be included. List hides the internal catalog-geometry children.
 
 ### Candidate / Distance
 
-`get_knowledge_region_candidate` scores an identity against cluster centroids (L2, nearest, unsys steps). Not an IQ score or a job-performance claim.
+`get_knowledge_region_candidate` returns the three product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference (`unsys`). Stored `clusters` / `cluster_distances` fields are internal catalog geometry kept for compatibility, not a product reading. Not an IQ figure or a job-performance claim.
 
 ### Simulation jobs
 
@@ -103,7 +103,7 @@ Durable `region_simulation_jobs`. Each job starts one job on the simulation host
 
 ### Agent API
 
-REST `/api/v3/protocols` and `/api/v3/knowledge-regions` with MCP parity at `POST /api/mcp`. Scopes: `protocols:*`, `knowledge-regions:*`, `sessions:*`, `org:*`, `*`. Skill: `/skill.md`.
+REST `/api/v3` (activities at `/api/v3/protocols`, regions, launches, keys) with MCP parity at `POST /api/mcp`. Scopes: `activities:*` (alias `protocols:*`), `regions:*` (alias `knowledge-regions:*`), `launches:*`, `org:*`, `*`. Catalog: `/skill.md`. Signed launch and LTI both open the hosted editor, canvas, and overview.
 
 ### LTI 1.3
 
@@ -114,10 +114,10 @@ LMS launch into a protocol or region. Platforms and context→region bindings ar
 ## User journeys
 
 **Author (dashboard)**  
-Create protocol → optional Unsys generate → copy `/v/{token}` → create knowledge region (simulate) → inspect clusters and candidates.
+Create protocol → optional Unsys generate → copy `/v/{token}` → create knowledge region (Uncertain Systems prepares simulated data) → inspect the three readings and candidates.
 
 **Learner**  
-Open `/v/{token}` → identify → timed canvas + speech/trace → complete → embed.
+Open `/v/{token}` → identify → timed canvas + speech → complete → embed.
 
 **Agent**  
 `list_protocols` → `create_protocol` → `get_protocol_url` → `create_knowledge_region` → poll job → `get_knowledge_region` / `get_knowledge_region_candidate`.

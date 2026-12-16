@@ -57,16 +57,16 @@ export const SCIENCE_HUB_COPY = {
     "LLM grading is unreliable and hard to explain. An explicit model is easier to explain and audit.",
   embeddingEyebrow: "EMBEDDING SPACE",
   embeddingTitle: "Why embedding space",
-  embeddingKicker: "Proof of work, clusters, one person's path",
+  embeddingKicker: "Proof of work, three readings, one person's path",
   embeddingImageSrc: "/science/embedding-space.webp",
   embeddingImageAlt:
-    "Pitch figure: one person's path through a knowledge region in embedding space, with step distances and behavioural clusters.",
+    "Pitch figure: one person's path through a knowledge region in embedding space, with step distances to a reference.",
   embeddingP1:
-    "Proof of work is embedded so similar ways of reasoning sit near each other. A knowledge region is a cluster of that work around a topic you care about.",
+    "Proof of work is embedded so similar ways of reasoning sit near each other. A knowledge region holds that work around a topic you care about, ready for three professor readings of the same catalog.",
   embeddingP2:
-    "Over time you can read one person's path through that space: how they moved, how far they travelled, and which strategy they used. Distance is measured in the embedding; the figure is a 2D projection of it.",
+    "Over time you can read one person's path through that space: how they moved, how far they sat from the professor's uncertainty reference, how the work developed, and how they used AI. Distance is measured in the embedding; the figure is a 2D projection of it.",
   embeddingCallout:
-    "That is why embedding space is useful for proof-of-work analysis: a trail of work becomes something you can compare, cluster, and follow.",
+    "That is why embedding space is useful for proof-of-work analysis: a trail of work becomes something you can compare and follow.",
 } as const;
 
 export function scienceHubLeadText(

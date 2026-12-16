@@ -34,16 +34,19 @@ export async function POST(req: NextRequest) {
     const extras = parsed.session.signedLaunch;
     const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, selected.item);
     if (extras?.role === "author") {
-      void postSignedLaunchWebhook({
+      const activityId = selected.item.type === "protocol" ? selected.item.id : extras.activityId;
+      await postSignedLaunchWebhook({
         url: extras.webhookUrl,
         secret: extras.webhookSecret,
         event: "activity.saved",
         payload: {
-          activity_id: selected.item.type === "protocol" ? selected.item.id : extras.activityId,
+          activity_id: activityId,
           public_token: selected.item.type === "protocol" ? selected.item.publicToken : null,
           external_context_id: extras.externalContextId,
           external_user_id: extras.externalUserId,
         },
+        idempotencyKey: `activity.saved:${parsed.handoffId}:${activityId || ""}`,
+        organizationId: parsed.session.organizationId,
       });
     }
     return NextResponse.json({ ...state, done: true, return_url: returnUrl });

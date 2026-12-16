@@ -11,20 +11,20 @@ export const MCP_PROOF_OF_WORK_SERVER_INSTRUCTIONS = `Uncertain Systems public a
 Every tool requires organization_id (the org to target; users belong to multiple orgs). REST: query organization_id, JSON body, or header X-Organization-Id.
 
 Create, list, update, and delete knowledge verification protocols. REST: /api/v3/protocols.
-Author sources on create_protocol / update_protocol (choose one): challenge (The Protocol Challenge; optional exact_problem_on_canvas), artifacts/files (challenge generated when a learner opens; generate_problem_on_open), or opening_canvas_scene. Also answers_model_seed / uncertainty_model (custom tree with weights, or generate_unsys), optional commands / side_panel (Extended Commands; recorded, never graded), enforced_channels, canvas_capture.
+Author sources on create_protocol / update_protocol (choose one): challenge (The Protocol Challenge; optional exact_problem_on_canvas), artifacts/files (challenge generated when a learner opens; generate_problem_on_open), or opening_canvas_scene. Also answers_model_seed / uncertainty_model (custom tree with weights, or generate_unsys), optional commands / side_panel (Extended Commands; recorded, never graded), enforced_channels. Board Mermaid snapshots are always recorded.
 Do not send kind. Create and list reject solve, calibration, calibrate, learn, mapping, and map.
 Upload context files with upload_protocol_file. Generate the Unsys model with generate_protocol_unsys_seed.
 Mint a public launch URL with get_protocol_url. Pass identity (or id) to prepopulate the participant ID so the protocol does not ask for it.
 Labeled extra URLs: list_protocol_links, create_protocol_link, delete_protocol_link.
 Mint prepare_protocol_board and return the /prepare/{token} URL to a human so they can draw the starting board. Do not invent board pixels.
 
-Protocol settings (paintable parts only, never a prompt): list_protocol_settings, create_protocol_setting, get_protocol_setting, update_protocol_setting, delete_protocol_setting, upload_protocol_setting_asset, preview_protocol_setting. Return /preview/{token} to a human.
+Protocol settings: list_protocol_settings, create_protocol_setting, get_protocol_setting, update_protocol_setting, delete_protocol_setting, upload_protocol_setting_asset, preview_protocol_setting. Style/preset/stills are accepted and stored, then ignored on hosted screens. Canvas logo: get_account, update_account.
 
 Knowledge Regions are a separate family. REST: /api/v3/knowledge-regions.
 Call get_knowledge_region_options for wizard fields (protocols, exploration strategies, AI-use catalog, sample bounds), then create_knowledge_region with name, protocol_ids, strategy_ids (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional custom_strategies as a prompt string or { prompt } (name optional), samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use.
 List/read/rename/delete with list_knowledge_regions, get_knowledge_region, update_knowledge_region, delete_knowledge_region.
 Add more samples with simulate_knowledge_region. Poll create jobs with get_knowledge_region_job.
-Retrieve data with get_knowledge_region (clusters and samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model.
+Retrieve data with get_knowledge_region (strategies, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Professors read three use cases from the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI.
 
 Proof of work is recorded in the product UI.
 

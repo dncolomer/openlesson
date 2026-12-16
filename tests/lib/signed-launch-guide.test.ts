@@ -26,7 +26,7 @@ describe("non-LTI integration guide", () => {
     expect(text).toContain("/v/{public_token}");
     expect(text).toContain("/lti/results/{public_token}");
     expect(text).toContain("neutral wording");
-    expect(text).toMatch(/alias of `candidate`/);
+    expect(text).toMatch(/alias of `user`/);
     expect(text).toContain("Group overview");
   });
 });

@@ -1,49 +1,32 @@
 import { POW_CATALOG_VERSION, type PowCatalogVersion } from "@/lib/pow-catalog";
+import type { Json } from "@/lib/supabase/database.types";
 import type { AuthContext } from "./types";
 
 /** Current persisted Proof-of-Work model. Unknown versions are rejected on write. */
 export const POW_MODEL_VERSION = "pow-model-v1" as const;
 export type PowModelVersion = typeof POW_MODEL_VERSION;
 
-export const WORKSPACE_PROOF_OF_WORK_TYPES = ["tool", "screen", "video", "eeg"] as const;
+export const WORKSPACE_PROOF_OF_WORK_TYPES = ["tool"] as const;
 export type WorkspaceProofOfWorkType = (typeof WORKSPACE_PROOF_OF_WORK_TYPES)[number];
 
-/** Wire types accepted on upload (stored types + aliases). `speech` is not in this list. */
-export const WORKSPACE_PROOF_OF_WORK_WIRE_TYPES = [
-  "tool",
-  "screen",
-  "screenshot",
-  "screenshots",
-  "video",
-  "eeg",
-] as const;
+/** Wire types accepted on upload. Binary screen/video types are refused. */
+export const WORKSPACE_PROOF_OF_WORK_WIRE_TYPES = ["tool"] as const;
 export type WorkspaceProofOfWorkWireType = (typeof WORKSPACE_PROOF_OF_WORK_WIRE_TYPES)[number];
 
-/** Input aliases (e.g. screenshot → screen) for upload clients — not a legacy table path. */
 const TYPE_ALIASES: Record<string, WorkspaceProofOfWorkType> = {
   tool: "tool",
-  screen: "screen",
-  screenshot: "screen",
-  screenshots: "screen",
-  video: "video",
-  eeg: "eeg",
 };
 
 export const PROOF_OF_WORK_MIME_BY_TYPE: Record<WorkspaceProofOfWorkType, readonly string[]> = {
   tool: ["application/json", "text/plain", "text/markdown", "text/x-markdown"],
-  screen: ["image/png", "image/jpeg", "image/jpg", "image/webp"],
-  video: ["video/mp4", "video/webm", "video/quicktime"],
-  eeg: ["application/json", "text/plain"],
 };
 
 const MIME_BY_TYPE: Record<WorkspaceProofOfWorkType, Set<string>> = {
   tool: new Set(PROOF_OF_WORK_MIME_BY_TYPE.tool),
-  screen: new Set(PROOF_OF_WORK_MIME_BY_TYPE.screen),
-  video: new Set(PROOF_OF_WORK_MIME_BY_TYPE.video),
-  eeg: new Set(PROOF_OF_WORK_MIME_BY_TYPE.eeg),
 };
 
-export const MAX_WORKSPACE_PROOF_OF_WORK_BYTES = 10 * 1024 * 1024;
+/** Inline jsonb payload cap. Binary proof-of-work files are not stored. */
+export const MAX_WORKSPACE_PROOF_OF_WORK_BYTES = 256 * 1024;
 
 export function normalizeProofOfWorkType(value: unknown): WorkspaceProofOfWorkType | null {
   if (typeof value !== "string") return null;
@@ -83,8 +66,8 @@ export type ProofOfWorkSchemaCheck =
     };
 
 /**
- * Sole write-time type / MIME / version gate for REST, MCP, stash, TAP Learning, and TAP.
- * Required wire fields: type, mime_type, data. Aliases screenshot(s) → screen.
+ * Sole write-time type / MIME / version gate for REST, MCP, and session capture.
+ * Required wire fields: type, mime_type, data. Text and JSON only; 256 KB cap.
  */
 export function checkProofOfWorkSchema(input: {
   type?: unknown;
@@ -139,24 +122,35 @@ export function checkProofOfWorkSchema(input: {
     return {
       ok: false,
       code: "too_large",
-      message: "Proof-of-work file exceeds 10 MB limit",
+      message: "Proof-of-work payload exceeds 256 KB limit",
     };
   }
 
   return { ok: true, type, mime_type, data, pow_model_version };
 }
 
-export function defaultProofOfWorkFileName(type: WorkspaceProofOfWorkType, provided?: string): string {
+export function defaultProofOfWorkFileName(_type: WorkspaceProofOfWorkType, provided?: string): string {
   if (provided?.trim()) return provided.trim();
-  switch (type) {
-    case "tool":
-      return "tool-usage.json";
-    case "screen":
-      return "screenshot.png";
-    case "video":
-      return "capture.mp4";
-    case "eeg":
-      return "eeg-chunk.json";
+  return "tool-usage.json";
+}
+
+/** Decode upload bytes into jsonb. Invalid JSON is stored as a string. Never throws. */
+export function parseProofOfWorkPayload(mimeType: string, bytes: Buffer): Json {
+  const text = bytes.toString("utf8");
+  const mime = mimeType.trim().toLowerCase();
+  if (!mime.includes("json")) return text;
+  try {
+    return JSON.parse(text) as Json;
+  } catch {
+    const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (lines.length > 1) {
+      try {
+        return lines.map((line) => JSON.parse(line) as Json);
+      } catch {
+        return text;
+      }
+    }
+    return text;
   }
 }
 
@@ -171,13 +165,13 @@ export interface WorkspaceProofOfWorkRow {
   file_name: string;
   mime_type: string;
   file_size: number | null;
-  xai_file_id: string;
+  xai_file_id: string | null;
+  payload?: Json | null;
   timestamp_ms: number;
   chunk_index: number;
   metadata: Record<string, unknown>;
   tool_name: string | null;
   tool_action: string | null;
-  band_powers: Record<string, number> | null;
   device_name: string | null;
   sample_count: number | null;
   created_at: string;
@@ -192,8 +186,11 @@ export function proofOfWorkQueryForAuth(auth: AuthContext) {
   };
 }
 
-const PROOF_OF_WORK_SELECT =
+/** List/insert selects omit payload (large jsonb). Hydrate paths use WITH_PAYLOAD. */
+export const PROOF_OF_WORK_SELECT =
   "id, session_id, proof_of_work_type, pow_model_version, pow_catalog_version, file_name, mime_type, file_size, xai_file_id, timestamp_ms, chunk_index, metadata, tool_name, tool_action, device_name, sample_count, created_at";
+
+export const PROOF_OF_WORK_SELECT_WITH_PAYLOAD = `${PROOF_OF_WORK_SELECT}, payload`;
 
 const PROOF_OF_WORK_SELECT_WITHOUT_CATALOG = PROOF_OF_WORK_SELECT.replace(
   "pow_model_version, pow_catalog_version, ",

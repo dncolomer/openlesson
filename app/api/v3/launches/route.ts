@@ -8,7 +8,7 @@ import { createSignedLaunch } from "@/lib/signed-launch/create";
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
-  const result = await authenticateRequest(req, "protocols:write");
+  const result = await authenticateRequest(req, "launches:write");
   if (result instanceof NextResponse) return result;
   const { auth } = result;
   const parsed = await parseJsonBody(req, jsonObjectSchema);

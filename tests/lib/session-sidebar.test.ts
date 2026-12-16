@@ -9,11 +9,13 @@ import {
   sessionSidebarTopic,
 } from "@/components/session-view/work-canvas-dock-bar";
 import {
+  LEARN_ELAPSED_CLOCK_MAX_SECONDS,
   SESSION_DATA_CARD_REM,
   SESSION_SIDEBAR_COLLAPSED_REM,
   SESSION_SIDEBAR_EXPANDED_REM,
   SESSION_TOPIC_CARD_REM,
   SESSION_TOPIC_DOCK_CHIP_REM,
+  formatLearnElapsedClock,
   ileSidebarSignalCount,
   sessionSidebarHasSection,
   sessionSidebarRailStyle,
@@ -29,7 +31,6 @@ const ROOT = join(__dirname, "../..");
 const ILE_SECTIONS: SessionSidebarSection[] = ["focus", "chapters", "signals", "save"];
 const TAP_SECTIONS: SessionSidebarSection[] = ["focus", "chapters", "signals", "clock", "save"];
 const TOPIC_TITLE = "Just war";
-const TOPIC_STILL = "/aesthetics/lunar/HE2xzURWUAAd6N2.jpeg";
 
 describe("session sidebar mode configuration", () => {
   it("keeps TAP Learning, TAP, and verification TAP section sets", () => {
@@ -107,33 +108,30 @@ describe("session sidebar mode configuration", () => {
       "./unsys-canvas-sidebar.css",
     );
     expect(readFileSync(join(ROOT, "app/globals.css"), "utf8")).toContain(
-      "./rookmere-session.css",
+      "./hosted-appearance.css",
     );
   });
 
-  it("keeps the topic card taller than the Data console", () => {
+  it("keeps the topic card as the org logo bar with a light/dark toggle", () => {
     const card = renderToStaticMarkup(
       createElement(SessionTopicCard, {
         id: "chapter-1",
         title: TOPIC_TITLE,
-        systemImages: [TOPIC_STILL],
-        customUrls: [],
       }),
     );
     expect(SESSION_TOPIC_CARD_REM).toBeGreaterThan(SESSION_TOPIC_DOCK_CHIP_REM);
     expect(SESSION_TOPIC_CARD_REM).toBeGreaterThan(SESSION_DATA_CARD_REM);
-    expect(card).toContain(`var(--session-topic-card-height, ${SESSION_TOPIC_CARD_REM}rem)`);
+    expect(card).toContain("data-canvas-org-logo-bar");
+    expect(card).toContain("data-hosted-appearance-toggle");
+    expect(card).not.toContain("data-session-topic-card-image");
   });
 
-  it("renders the Data card as four monochrome stream tabs", () => {
+  it("renders the Data card as an audio monitor", () => {
     const cardSource = readFileSync(
       join(ROOT, "components/session-view/session-data-card.tsx"),
       "utf8",
     );
     expect(cardSource).toContain('audio: { index: "01", label: "Audio" }');
-    expect(cardSource).toContain('muse: { index: "02", label: "EEG" }');
-    expect(cardSource).toContain('video: { index: "03", label: "Video" }');
-    expect(cardSource).toContain('screen: { index: "04", label: "Screen" }');
     expect(cardSource).toContain("data-session-data-enable");
     expect(cardSource).toContain("data-session-data-audio");
     expect(cardSource).not.toMatch(/text-(red|green|amber|emerald|yellow|blue|orange|rose|lime)-/);
@@ -142,9 +140,6 @@ describe("session sidebar mode configuration", () => {
     const standby = renderToStaticMarkup(
       createElement(SessionDataCard, {
         audioEnabled: false,
-        museEnabled: false,
-        videoEnabled: false,
-        screenEnabled: false,
       }),
     );
     expect(standby).toContain("data-session-data-card");
@@ -152,11 +147,6 @@ describe("session sidebar mode configuration", () => {
     expect(standby).toContain('data-session-data-standby="audio"');
     expect(standby).toContain('data-session-data-active="audio"');
     expect(standby).toContain('data-session-data-tab="audio"');
-    expect(standby).toContain('data-session-data-tab="muse"');
-    expect(standby).toContain(">EEG<");
-    expect(standby).not.toContain("Muse (EEG)");
-    expect(standby).toContain('data-session-data-tab="video"');
-    expect(standby).toContain('data-session-data-tab="screen"');
     expect(standby).toContain('data-session-data-enable="audio"');
     expect(standby).toContain(">Enable<");
     expect(standby).not.toContain("data-session-data-audio");
@@ -164,53 +154,30 @@ describe("session sidebar mode configuration", () => {
     const live = renderToStaticMarkup(
       createElement(SessionDataCard, {
         audioEnabled: true,
-        museEnabled: false,
-        videoEnabled: false,
-        screenEnabled: false,
         audioStream: null,
       }),
     );
     expect(live).toContain("data-session-data-audio");
     expect(live).toContain(">MIC-01<");
     expect(live).not.toContain('data-session-data-enable="audio"');
-
-    const muse = renderToStaticMarkup(
-      createElement(SessionDataCard, {
-        defaultTab: "muse",
-        audioEnabled: false,
-        museEnabled: false,
-        videoEnabled: false,
-        screenEnabled: false,
-        museNote: "No headset on this mode.",
-      }),
-    );
-    expect(muse).toContain('data-session-data-active="muse"');
-    expect(muse).toContain('data-session-data-enable="muse"');
-    expect(muse).toContain("No headset on this mode.");
   });
 
   it("counts live signal tiles with audio always included", () => {
-    expect(
-      ileSidebarSignalCount({
-        eegStreaming: false,
-        screenCapturing: false,
-        webcamEnabled: false,
-      }),
-    ).toBe(1);
-    expect(
-      ileSidebarSignalCount({
-        eegStreaming: true,
-        screenCapturing: true,
-        webcamEnabled: false,
-      }),
-    ).toBe(3);
-    expect(
-      ileSidebarSignalCount({
-        eegStreaming: true,
-        screenCapturing: true,
-        webcamEnabled: true,
-      }),
-    ).toBe(4);
+    expect(ileSidebarSignalCount()).toBe(1);
+    expect(ileSidebarSignalCount({ audioLive: true })).toBe(1);
+    expect(ileSidebarSignalCount({ audioLive: false })).toBe(1);
+  });
+
+  it("caps the Learn elapsed clock so stale starts cannot paint four-digit hours", () => {
+    expect(formatLearnElapsedClock(0)).toBe("0:00");
+    expect(formatLearnElapsedClock(125_000)).toBe("2:05");
+    expect(formatLearnElapsedClock(3_600_000)).toBe("1:00:00");
+    expect(formatLearnElapsedClock(-5_000)).toBe("0:00");
+    expect(formatLearnElapsedClock(Number.NaN)).toBe("0:00");
+    expect(formatLearnElapsedClock(8369 * 3600 * 1000)).toBe("99:59:59");
+    expect(formatLearnElapsedClock((LEARN_ELAPSED_CLOCK_MAX_SECONDS + 12) * 1000)).toBe(
+      "99:59:59",
+    );
   });
 
   it("formats the work-canvas clock as m:ss", () => {
@@ -240,14 +207,12 @@ describe("session sidebar mode configuration", () => {
     expect(tap).toContain("<TapSessionSignals");
     expect(tap).toContain("captureAudio={audioEnforced}");
     expect(tap).toContain("enforcedChannels={enforcedChannels}");
-    expect(tap).toContain("onLiveChange={onChannelLive}");
+    expect(tap).not.toContain("onLiveChange={onChannelLive}");
     const signals = readFileSync(join(ROOT, "components/session-view/session-signals.tsx"), "utf8");
     expect(signals).toContain("SessionDataCard");
     expect(signals).toContain("getUserMedia");
-    expect(signals).toContain("getDisplayMedia");
-    expect(signals).toContain("audio: false");
+    expect(signals).toContain("video: false");
     expect(signals).toContain("echoCancellation: true");
-    expect(signals).toContain("MuseAthenaClient");
     expect(signals).toContain("enforcedChannels");
     expect(signals).not.toContain("<AudioMiniPreview");
     expect(signals).not.toContain("stream={null}");
@@ -256,7 +221,7 @@ describe("session sidebar mode configuration", () => {
       signals.indexOf("const replace"),
     );
     expect(mountEffect).not.toContain("getUserMedia");
-    expect(mountEffect).not.toContain("getDisplayMedia");
+    expect(mountEffect).not.toContain("getDisplay" + "Media");
     expect(signals).toContain("captureAudio");
     expect(signals).toContain("if (!wantAudio) return;");
     expect(signals).toContain("void openMic()");

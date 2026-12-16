@@ -1,6 +1,6 @@
 {
   "name": "uncertain-systems",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -28,8 +28,9 @@
     "test:watch": "vitest",
     "check:locales": "node scripts/check-locale-parity.mjs",
     "check:api-docs": "vite-node --config vitest.config.ts scripts/check-api-docs-drift.ts",
+    "pow:check": "vite-node --config vitest.config.ts scripts/pow-check.ts",
     "check:dead-code": "knip --include files,dependencies,unlisted",
-    "check": "npm run lint && npm run typecheck && npm run typecheck:scripts && npm run check:dead-code && npm run check:api-docs && npm run test && npm run check:locales",
+    "check": "npm run lint && npm run typecheck && npm run typecheck:scripts && npm run check:dead-code && npm run check:api-docs && npm run pow:check && npm run test && npm run check:locales",
     "prepare": "husky",
     "db:build-baseline": "node scripts/build-baseline-migration.mjs",
     "db:migrate": "node scripts/apply-migrations.mjs",
@@ -62,7 +63,7 @@
     "remark-math": "^6.0.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.4.0",
-    "unsys-canvas": "^0.6.0",
+    "unsys-canvas": "^0.7.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -73,7 +74,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/web-bluetooth": "^0.0.21",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",

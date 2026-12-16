@@ -13,6 +13,7 @@ import {
   deepLinkHandoffChannelName,
   parseDeepLinkHandoffMessage,
 } from "@/lib/lti/handoff-protocol";
+import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
 
 type Waiting = {
   handoffId: string;
@@ -220,6 +221,9 @@ export function LtiDeepLinkIntro() {
             </p>
           </section>
         )}
+        <section className={`${LTI_CARD} w-full`}>
+          <OrganizationBrandingSettings />
+        </section>
       </div>
     </main>
   );

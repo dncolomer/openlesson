@@ -1,6 +1,6 @@
 ---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
 ---
 
 # Uncertain Systems Protocol API skill
@@ -10,8 +10,8 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 Public agent families:
 
 1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL — hand that URL to the user; do not invent board pixels.
-2. **Protocol settings** — `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Paintable parts only. **Do not send `prompt`**. Optional `preset`: `dark` | `light` | `high_contrast`. Field map: `style.tokens.background` rail fill; `panel` inner panels; `border` hairline; `text` labels; `muted` secondary tabs; `accent` selected tabs / Exit; `overlay` tint over the topic-card still; `style.canvas.background` board fill; `style.canvas.stroke` default ink; `style.canvas.zen_mode` hide Excalidraw chrome; `style.canvas.grid_mode` grid on open; `style.background_image` topic-card still URL. Colors: hex (`#rgb` / `#rrggbb` / `#rrggbbaa`) or `rgb()` / `rgba()`. `preview_protocol_setting` returns a human `/preview/{token}` URL.
-3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, exploration strategies, and optional AI-use simulation. How to read unsys distance, cluster L2, and related fields: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
+2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
+3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, curated catalog `strategy_ids`, and optional AI-use simulation. Uncertain Systems prepares simulated data. Professors read three readings from the same proof-of-work catalog: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
 **Visualization ideas:** `/visualization-ideas.md`
@@ -55,9 +55,9 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`
+`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
-**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `prepare_protocol_board` (hand the URL to a human) → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Looks: `create_protocol_setting` (tokens / preset / uploaded still) → `preview_protocol_setting` (hand the URL to a human) → `update_protocol` with `protocol_setting_id`. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
+**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `prepare_protocol_board` (hand the URL to a human) → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
 
 ---
 
@@ -70,13 +70,13 @@ Content-Type: application/json
 5. `prepare_protocol_board` — return the `/prepare/{token}` URL to the user
 6. `get_protocol`
 7. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
-8. `create_protocol_setting` with paintable parts or `preset`. Never send `prompt`. `preview_protocol_setting` returns a human URL
+8. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
 11. `get_knowledge_region_options` — protocols, exploration strategies, AI-use catalog, sample bounds
-12. `create_knowledge_region` with `name`, `protocol_ids`, `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional `custom_strategies` as a prompt string or `{ prompt }`, `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`
+12. `create_knowledge_region` with `name`, `protocol_ids`, curated `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `custom_strategies` from product clients.
 13. `get_knowledge_region_job` while status is `queued` or `running`
-14. `get_knowledge_region` — clusters, strategies, AI-use clusters, samples
+14. `get_knowledge_region` — strategies, AI-use catalog, samples
 15. `get_knowledge_region_run` with `run_id` from a sample
 16. `get_knowledge_region_candidate` with `knowledge_region_id` and `candidate_id` (optional `space`)
 17. `get_knowledge_region_uncertainty_model` for the hidden-state walk overlay
@@ -90,6 +90,7 @@ Uncertain Systems can store more than one Path model for the same session and th
 Current models:
 
 - `flowcfg-v2.1-learned-d96` — the default (`is_default: true`). Top-level distance fields use this model.
+- `flowcfg-v2.2-learned-d96` — stored when the embeddings host reports it. Not the default; do not mix with v2.1.
 - `flowcfg-v1-d96` — the earlier model, still stored for regions and sessions that have it.
 
 There is no query parameter to choose a model. The only distance query remains `space=` (this API reads Path only).
@@ -102,11 +103,11 @@ Existing field names are unchanged. A client that ignores unknown fields still p
 
 ### What is new or now default-model
 
-On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each cluster (and AI-use cluster) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid, same as the other geometry fields.
+On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each stored catalog row (and AI-use catalog row) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid, same as the other geometry fields.
 
-On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's `cluster_distances` and `nearest_cluster_id`, are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
+On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's stored catalog distances (`cluster_distances`, `nearest_cluster_id`), are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
 
-If you stored cluster, path, or pairwise distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.
+If you stored path, pairwise, or catalog distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.
 
 ## Error responses
 
@@ -596,29 +597,13 @@ if not response.ok:
 
 ### enforced_channels (request)
 
-Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio.
 
 Used by: `create_protocol`, `update_protocol`
 
 ```json
 {
-  "audio": true,
-  "muse": false,
-  "video": false,
-  "screenshots": false
-}
-```
-
-### canvas_capture (request)
-
-Store mermaid documents of the Work canvas every N actions. Default off.
-
-Used by: `create_protocol`, `update_protocol`
-
-```json
-{
-  "enabled": true,
-  "every_actions": 8
+  "audio": true
 }
 ```
 
@@ -708,14 +693,7 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
-  },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
+    "audio": true
   },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
@@ -774,7 +752,7 @@ Used by: `create_protocol_setting`, `update_protocol_setting`, `list_protocol_se
 
 ### custom_strategies (request)
 
-Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
+Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
@@ -793,7 +771,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
 ### create_knowledge_region (request)
 
-Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies add prompt-defined walks.
+Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
@@ -806,12 +784,10 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -906,7 +882,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_
 
 ### knowledge_region (response)
 
-Region with clusters, strategies, AI-use clusters, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
+Region with strategies, AI-use catalog, samples, and stored catalog fields. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 Used by: `get_knowledge_region`, `list_knowledge_regions`
 
@@ -1000,7 +976,7 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
 
 ### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model. Unsys distance, cluster L2, path and pairwise L2 — same fields for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
+Closed metrics for one candidate in a named space (default path), computed in the default Path model. Unsys distance is classical distance to the professor's uncertainty reference. Path and pairwise L2 describe how the work develops. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
 
 Used by: `get_knowledge_region_candidate`
 
@@ -1142,7 +1118,7 @@ Used by: `get_knowledge_region_uncertainty_model`
 
 ## Exploration strategies
 
-`create_knowledge_region` and `simulate_knowledge_region` take `strategy_ids` from this catalog. Call `get_knowledge_region_options` for the live list.
+`create_knowledge_region` and `simulate_knowledge_region` take `strategy_ids` from this curated catalog. Product clients send these ids. Uncertain Systems prepares and controls the simulated data. Call `get_knowledge_region_options` for the live list.
 
 - `exploit-heavy` · **Exploit-heavy**. Goes for the answer it already thinks is best and explores little.
 - `information-seeking` · **Information-seeking**. Chooses steps that reduce uncertainty most, even if they are slower.
@@ -1150,29 +1126,35 @@ Used by: `get_knowledge_region_uncertainty_model`
 - `balanced` · **Balanced**. Explores early, then commits.
 - `narrow-and-deep` · **Narrow and deep**. Stays with one approach and goes deep.
 
-### Custom strategies
+### custom_strategies (legacy / internal)
 
-Pass `custom_strategies` as a prompt string, `{ prompt }`, or `{ name, prompt }`. `instructions` is an alias of `prompt`. Custom walks are included even when `strategy_ids` omits the generated `custom-<slug>-<tag>` id.
+`custom_strategies` remains on the request body for compatibility. Pass a prompt string, `{ prompt }`, or `{ name, prompt }`. `instructions` is an alias of `prompt`. Do not recommend this to professors or users, and do not use it to define simulated behaviour. Product surfaces omit the field and send only curated `strategy_ids`.
 
 ```json
 {
   "strategy_ids": [
-    "exploit-heavy"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    },
-    "Stay on substitution and do not switch methods."
+    "exploit-heavy",
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ]
 }
 ```
 
 ## Interpreting result fields
 
-Same field names for **simulated runs** and **real learners**. Simulated points are exploration-strategy walks and optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that. These numbers describe how a walk broke the problem down relative to the Uncertain Systems reference uncertainty model, and how close that walk sits to simulated clusters. They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
+Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares from its curated set, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
-Figures: `/visualization-ideas.md`. Path model catalog, default id, and `model_versions` shape: **Path model versions** (do not mix L2 across models). Cluster / path / pairwise L2 is only comparable within one `model_id`; `unsys.*` is independent of Path model.
+Professors have **three readings**, all built on the same proof-of-work catalog:
+
+1. **How the learner used AI.** For example full outsourcing, a recall helper, or an operational helper.
+2. **How the work develops.** Path and pairwise fields describe how a learner's work develops against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
+3. **Distance to the professor's reference.** Classical distance to the professor's own uncertainty reference model (`unsys.*`). No learned model.
+
+They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use. Do not present learners as behaviour groups or catalog archetypes.
+
+Figures: `/visualization-ideas.md`. Path model catalog, default id, and `model_versions` shape: **Path model versions** (do not mix L2 across models). Path / pairwise L2 is only comparable within one `model_id`; `unsys.*` is independent of Path model.
 
 Do not infer how the Path representation is produced. Use the published numbers as distances in the named space and `model_id`.
 
@@ -1187,31 +1169,21 @@ Do not infer how the Path representation is produced. Use the published numbers 
 - **`unsys.scored_count`** — number of observations that have a finite `unsys.distance`. Compare `scored_count` to `observation_count` before averaging.
 - **`unsys.flows[]`** — the same unsys fields grouped by `flow_id` (protocol). Use when a region spans more than one protocol.
 
-These unsys fields are **the same construction** for a simulated identity (for example `Simulated · Exploit-heavy`) and for a real `candidate_id`. A simulated exploit-heavy walk can sit far from the reference; a person can sit near it. Distance to the reference is **not** membership in an AI-use cluster.
+These unsys fields are **the same construction** for a simulated identity (for example `Simulated · Exploit-heavy`) and for a real `candidate_id`. A simulated exploit-heavy walk can sit far from the reference; a person can sit near it. Distance to the reference is the first professor use case. It is not an AI-use label.
 
-### Distances to simulated clusters
+### Stored catalog fields (not a professor product)
 
-`get_knowledge_region_candidate` measures L2 only against **exploration-strategy** clusters (`clusters`: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, and custom strategy clusters). It does **not** emit L2 to `ai_use_clusters`. Catalog ids such as `grok-low` live on the region as `ai_use_clusters`, with samples tagged `point_kind: "ai_use"`. The public candidate body does not include vectors, so you cannot recompute AI-use L2 from it.
+JSON still includes `clusters`, `ai_use_clusters`, `cluster_distances`, and `nearest_cluster_id` from the catalog. Do **not** surface those as learner types, badges, or charts. Professors use the three readings above.
 
-- **`clusters[]`** — `id`, `strategy_id`, `strategy_name` for exploration clusters in this region.
-- **`observations[].cluster_distances[]`** — one row per exploration cluster, sorted by **`l2` ascending**, in the **default** Path model.
-  - **`l2`** — Euclidean L2 in the returned space (`space: "path"`, `dim` as published) between this observation and that cluster’s centroid **for this `embedding_model_id`**. **Lower is closer** to how that simulated strategy tends to break the problem down. For unit-length vectors the geometric range is about **0–2**; treat values as comparable **inside one region and one `model_id`**, not as a universal scale.
-  - **`nearest`** — `true` on the smallest `l2` (the first row after the sort). Exactly one row is marked when any distances exist.
-  - **`in_cluster`** — `true` when the observation sits inside that cluster’s cosine neighborhood of its centroid. Nearest can be true while `in_cluster` is false (closest cluster, still outside the neighborhood). Several rows may have `in_cluster: true`.
-- **`observations[].nearest_cluster_id`** — `cluster_id` of the nearest row, or `null` if no cluster centroid could be measured.
-- **`model_versions[]`** — same observation ids with `cluster_distances` / `nearest_cluster_id` under each stored `model_id`. Pick one `model_id` and stay there.
+`get_knowledge_region_candidate` still returns L2 against stored exploration catalog rows (`clusters`: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, and any legacy custom rows). That geometry is **internal / compatibility**, not a professor reading. It does **not** emit L2 to `ai_use_clusters`. Catalog ids such as `grok-low` live on the region as `ai_use_clusters`, with samples tagged `point_kind: "ai_use"`. The public candidate body does not include vectors.
 
-Ties: equal `l2` keeps the earlier cluster after the L2 sort (cluster list order is strategy name). Do not invent a second-nearest as “also nearest.”
-
-**Reading unsys and cluster L2 together**
-
-| Pattern | Reading |
-| :--- | :--- |
-| Low `unsys.distance`, nearest cluster = information-seeking or balanced | Walk stayed near the reference breakdown and resembled a thorough simulated exploration. |
-| Low `unsys.distance`, nearest = exploit-heavy | Walk still tracked cheap prepared edges, with little simulated foraging. That can be strong command of the intended path, not a problem by itself. |
-| High `unsys.distance`, nearest = novelty-seeking | Walk paid dearer edges and resembled simulated novelty. The person may have explored off the prepared policy. |
-| High `unsys.distance`, far from every cluster (`in_cluster` all false, large L2) | Breakdown matches neither the reference policy nor the simulated strategy clouds. Inspect `get_knowledge_region_uncertainty_model` walk vs `reference`. |
-| Real learner L2 similar to an `ai_use` sample’s identity on the region list | **Not** proof of tool use. AI-use simulations are one more comparison cloud. The professor’s question is whether the learner did the thinking the protocol asked for (unsys + the walk), not whether a cloud is nearby. |
+- **`clusters[]`**: `id`, `strategy_id`, `strategy_name` for stored exploration catalog rows.
+- **`observations[].cluster_distances[]`**: one row per stored exploration catalog row, sorted by **`l2` ascending**, in the **default** Path model. Treat as internal catalog geometry, not a learner label.
+  - **`l2`**: Euclidean L2 in the returned space (`space: "path"`, `dim` as published) for this `embedding_model_id`. Comparable **inside one region and one `model_id`**.
+  - **`nearest`**: `true` on the smallest `l2` (the first row after the sort).
+  - **`in_cluster`**: cosine-neighborhood flag on that catalog row.
+- **`observations[].nearest_cluster_id`**: id of the nearest catalog row, or `null`.
+- **`model_versions[]`**: same observation ids with `cluster_distances` / `nearest_cluster_id` under each stored `model_id`.
 
 ### Other candidate fields
 
@@ -1221,7 +1193,7 @@ Ties: equal `l2` keeps the earlier cluster after the L2 sort (cluster list order
 - **`observations[].flow_id`** — protocol id. **`observations[].run_id`** — pass to `get_knowledge_region_run` and optional `run_id` on the uncertainty-model call.
 - **`path.segments[]`** — consecutive-in-time L2 (`from_id`, `to_id`, `l2`) between this candidate’s observations **in the default Path model**. Empty when fewer than two observations.
 - **`path.span`** — L2 from the first observation to the last, or `null`.
-- **`pairwise.observation_ids`** / **`pairwise.matrix`** — square L2 matrix among this candidate’s observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as cluster L2.
+- **`pairwise.observation_ids`** / **`pairwise.matrix`** — square L2 matrix among this candidate’s observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as path L2. Use path and pairwise for how the work develops.
 
 The candidate body is **closed**: no vectors, no other people’s points, no proof-of-work, no transcripts. Unknown `candidate_id` still returns HTTP 200 with empty `observations`.
 
@@ -1230,32 +1202,32 @@ The candidate body is **closed**: no vectors, no other people’s points, no pro
 Use these to know **what** you are comparing, then load distances from `get_knowledge_region_candidate`.
 
 - **`embedding_model_id`** / **`model_versions`** — default Path model and per-model centroid stats. See **Path model versions**.
-- **`clusters`** — exploration-strategy clouds. `sample_count` is how many simulated exploration samples sit in that cluster. Clusters may include their own `model_versions`.
-- **`ai_use_clusters`** — optional AI-use catalog clouds. `strategy_id` here is a catalog id (for example `grok-low`); `strategy_name` is the catalog display name. These are **not** in `cluster_distances`.
+- **`clusters`** — stored exploration-strategy catalog rows. `sample_count` is how many simulated exploration samples sit on that row. Do not present as learner types.
+- **`ai_use_clusters`** — optional AI-use catalog rows. `strategy_id` here is a catalog id (for example `grok-low`); `strategy_name` is the catalog display name. These are **not** in `cluster_distances`.
 - **`samples[]`**
   - **`origin`**: `"simulated"` or `"human"`.
   - **`point_kind`**: `"simulated"` (exploration strategy), `"ai_use"` (AI-use catalog), `"cohort"` (named reference people), `"analysis"` (other human overlay).
-  - **`cluster_id`**, **`strategy_id`**, **`strategy_name`** — filled for simulated exploration and AI-use samples; human samples typically have `cluster_id: null` on this list (nearest cluster is on the candidate payload).
+  - **`cluster_id`**, **`strategy_id`**, **`strategy_name`**: filled for simulated exploration and AI-use samples; human samples typically have `cluster_id: null` on this list.
   - **`run_id`**, **`flow_id`**, **`identity`**, **`source`**.
 - **`simulated_count`** — samples with `point_kind === "simulated"` (exploration, not AI-use).
 - **`cohort_count`** / **`analysis_count`** — human overlays by `point_kind`.
 - **`real_session_count`** — samples with `origin === "human"`.
 - **`samples_per_strategy`**, **`strategies`**, **`protocols`**, **`subject_count`**.
 
-No vectors on this payload. Do not treat cluster membership on the sample list as a substitute for `unsys.distance`.
+No vectors on this payload. Do not treat stored catalog membership on the sample list as a substitute for `unsys.distance`.
 
 ### Jobs, runs, uncertainty-model overlay
 
-**`simulation_job`** (`create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`): `type: "job"`; `family` `"exploration"` or `"ai_use"`; `status` one of `"queued"`, `"running"`, `"done"`, `"failed"`; `plan_cursor` / `plan_length` progress; `cost_usd`; `error`. Create/simulate enqueue **one** job to poll until `done` or `failed` (the host runs the samples as a single job). `follow_up_job_id` may still be present when a follow-on family is chained. Do not read clusters until the job you care about is `done`.
+**`simulation_job`** (`create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`): `type: "job"`; `family` `"exploration"` or `"ai_use"`; `status` one of `"queued"`, `"running"`, `"done"`, `"failed"`; `plan_cursor` / `plan_length` progress; `cost_usd`; `error`. Create/simulate enqueue **one** job to poll until `done` or `failed` (the host runs the samples as a single job). `follow_up_job_id` may still be present when a follow-on family is chained. Do not read region details until the job you care about is `done`.
 
-**`get_knowledge_region_run`** (actual body): `knowledge_region_id`, `run_id`, `pow` (indexed proof-of-work rows), `transcripts`, `speech`, `record` (`sample_count`, `shown_count`, `truncated`, `streams`, `files`, `rollup`). No person audio or video. Use to **see the work**; do not replace unsys/cluster distances with a transcript keyword hunt.
+**`get_knowledge_region_run`** (actual body): `knowledge_region_id`, `run_id`, `pow` (indexed proof-of-work rows), `transcripts`, `speech`, `record` (`sample_count`, `shown_count`, `truncated`, `streams`, `files`, `rollup`). No person audio or video. Use to **see the work**; do not replace unsys distance with a transcript keyword hunt.
 
 **`uncertainty_model`**: `reference` (tree: `root_id`, `hidden_states` with `parent_id`, titles, priced `edges`); `mapped.sequence` / `mapped.hidden_states` (walk as stored); `overlay.walk` and overlay hidden states (`visited`, `sequence`). Optional query `run_id`. This is the qualitative companion to `unsys.distance`: which hidden states were taken, not only how dear they were.
 
 ### Caveats (simulated and real)
 
 - Small `samples_per_strategy` (minimum 3) makes centroids jumpy; wait for the job `status: "done"` and prefer the region’s configured sample counts (default 12 exploration, 6 AI-use).
-- Custom strategies and catalog rows create extra clouds. A “nearest cluster” is always nearest of **those that exist**, not of every possible pedagogy.
+- Custom strategies and catalog rows create extra stored catalog rows. A nearest catalog id is always nearest of **those that exist**.
 - `include_human_data` overlays real sessions on the same region; it does not change how unsys distance is defined.
 - Empty observations: the identity is unknown in this region, not a zero distance.
 - Do not convert L2 or unsys distance into a percentage, a grade, or an “AI probability.”
@@ -1326,14 +1298,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
-  },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
+    "audio": true
   },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
@@ -1364,14 +1329,7 @@ Presented knowledge verification protocol.
       "opening_canvas_scene": null,
       "answers_model_seed": null,
       "enforced_channels": {
-        "audio": true,
-        "muse": false,
-        "video": false,
-        "screenshots": false
-      },
-      "canvas_capture": {
-        "enabled": false,
-        "everyActions": 8
+        "audio": true
       },
       "public_token": "vf_…",
       "owner_user_id": "user_…",
@@ -1466,10 +1424,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
   "challenge": "Solve Ax = b",
   "exact_problem_on_canvas": true,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   }
 }
 ```
@@ -1504,15 +1459,10 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
 - `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
 - `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
-- `enforced_channels` (optional, object · Channels the run requires (audio, muse, video, screenshots).)
+- `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
-- `enforced_channels.muse` (optional, boolean)
-- `enforced_channels.video` (optional, boolean)
-- `enforced_channels.screenshots` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
-- `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
-- `canvas_capture.enabled` (optional, boolean)
-- `canvas_capture.every_actions` (optional, integer, min 2, max 48)
+- `canvas_capture` (optional, object · Ignored. Board Mermaid snapshots are always recorded.)
 
 **Input JSON Schema**
 
@@ -1660,18 +1610,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "enforced_channels": {
       "type": "object",
-      "description": "Channels the run requires (audio, muse, video, screenshots).",
+      "description": "Channels the run requires (audio).",
       "properties": {
         "audio": {
-          "type": "boolean"
-        },
-        "muse": {
-          "type": "boolean"
-        },
-        "video": {
-          "type": "boolean"
-        },
-        "screenshots": {
           "type": "boolean"
         }
       },
@@ -1683,18 +1624,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "canvas_capture": {
       "type": "object",
-      "description": "Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "every_actions": {
-          "type": "integer",
-          "minimum": 2,
-          "maximum": 48
-        }
-      },
-      "additionalProperties": false
+      "description": "Ignored. Board Mermaid snapshots are always recorded.",
+      "additionalProperties": true
     }
   },
   "additionalProperties": false,
@@ -1708,25 +1639,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 #### enforced_channels (request)
 
-Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio.
 
 ```json
 {
-  "audio": true,
-  "muse": false,
-  "video": false,
-  "screenshots": false
-}
-```
-
-#### canvas_capture (request)
-
-Store mermaid documents of the Work canvas every N actions. Default off.
-
-```json
-{
-  "enabled": true,
-  "every_actions": 8
+  "audio": true
 }
 ```
 
@@ -1808,14 +1725,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
-  },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
+    "audio": true
   },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
@@ -1845,14 +1755,7 @@ Presented knowledge verification protocol.
     "opening_canvas_scene": null,
     "answers_model_seed": null,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
-    },
-    "canvas_capture": {
-      "enabled": false,
-      "everyActions": 8
+      "audio": true
     },
     "public_token": "vf_…",
     "owner_user_id": "user_…",
@@ -1888,10 +1791,7 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/protocols?organization_id=000
     "challenge": "Solve Ax = b",
     "exact_problem_on_canvas": true,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     }
   }'
 ```
@@ -1911,10 +1811,7 @@ const response = await fetch("https://uncertain.systems/api/v3/protocols?organiz
     "challenge": "Solve Ax = b",
     "exact_problem_on_canvas": true,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     }
   }),
 });
@@ -1939,10 +1836,7 @@ response = requests.request(
         "challenge": "Solve Ax = b",
         "exact_problem_on_canvas": true,
         "enforced_channels": {
-            "audio": true,
-            "muse": false,
-            "video": false,
-            "screenshots": false
+            "audio": true
         }
     },
 )
@@ -2462,14 +2356,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
-  },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
+    "audio": true
   },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
@@ -2499,14 +2386,7 @@ Presented knowledge verification protocol.
     "opening_canvas_scene": null,
     "answers_model_seed": null,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
-    },
-    "canvas_capture": {
-      "enabled": false,
-      "everyActions": 8
+      "audio": true
     },
     "public_token": "vf_…",
     "owner_user_id": "user_…",
@@ -2775,15 +2655,10 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
 - `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
 - `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
-- `enforced_channels` (optional, object · Channels the run requires (audio, muse, video, screenshots).)
+- `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
-- `enforced_channels.muse` (optional, boolean)
-- `enforced_channels.video` (optional, boolean)
-- `enforced_channels.screenshots` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
-- `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
-- `canvas_capture.enabled` (optional, boolean)
-- `canvas_capture.every_actions` (optional, integer, min 2, max 48)
+- `canvas_capture` (optional, object · Ignored. Board Mermaid snapshots are always recorded.)
 
 **Input JSON Schema**
 
@@ -2934,18 +2809,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "enforced_channels": {
       "type": "object",
-      "description": "Channels the run requires (audio, muse, video, screenshots).",
+      "description": "Channels the run requires (audio).",
       "properties": {
         "audio": {
-          "type": "boolean"
-        },
-        "muse": {
-          "type": "boolean"
-        },
-        "video": {
-          "type": "boolean"
-        },
-        "screenshots": {
           "type": "boolean"
         }
       },
@@ -2957,18 +2823,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "canvas_capture": {
       "type": "object",
-      "description": "Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "every_actions": {
-          "type": "integer",
-          "minimum": 2,
-          "maximum": 48
-        }
-      },
-      "additionalProperties": false
+      "description": "Ignored. Board Mermaid snapshots are always recorded.",
+      "additionalProperties": true
     }
   },
   "required": [
@@ -2983,25 +2839,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 #### enforced_channels (request)
 
-Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio.
 
 ```json
 {
-  "audio": true,
-  "muse": false,
-  "video": false,
-  "screenshots": false
-}
-```
-
-#### canvas_capture (request)
-
-Store mermaid documents of the Work canvas every N actions. Default off.
-
-```json
-{
-  "enabled": true,
-  "every_actions": 8
+  "audio": true
 }
 ```
 
@@ -3083,14 +2925,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
-  },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
+    "audio": true
   },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
@@ -3120,14 +2955,7 @@ Presented knowledge verification protocol.
     "opening_canvas_scene": null,
     "answers_model_seed": null,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
-    },
-    "canvas_capture": {
-      "enabled": false,
-      "everyActions": 8
+      "audio": true
     },
     "public_token": "vf_…",
     "owner_user_id": "user_…",
@@ -3878,9 +3706,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Create a named protocol canvas setting from paintable parts (tokens, canvas, still). No prompt.
+Create a named protocol canvas setting. Style, preset, and stills are accepted and stored, then ignored on hosted screens.
 
-Create a named protocol canvas setting from paintable parts (tokens, canvas, background_image) or a preset (dark|light|high_contrast). Do not send prompt. REST: POST /api/v3/protocol-settings.
+Create a named protocol canvas setting. Style, preset, and background_image are accepted and stored, then ignored on hosted screens (light/dark is chosen by the person using the canvas). Do not send prompt. REST: POST /api/v3/protocol-settings.
 
 **Query**
 
@@ -4239,9 +4067,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Update a named protocol canvas setting (partial style merge, optional preset).
+Update a named protocol canvas setting. Style fields are accepted and stored, then ignored on hosted screens.
 
-Update a named protocol canvas setting. Style is a partial merge. Do not send prompt. REST: PATCH /api/v3/protocol-settings/{id}.
+Update a named protocol canvas setting. Style is a partial merge, stored then ignored on hosted screens. Do not send prompt. REST: PATCH /api/v3/protocol-settings/{id}.
 
 **Path parameters**
 
@@ -4588,9 +4416,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Upload a PNG/JPEG/WebP/GIF still for a protocol setting. PATCH background_image with the returned URL.
+Upload a PNG/JPEG/WebP/GIF. Accepted for compatibility. Hosted screens ignore stills; set the canvas logo on GET/PATCH /api/v3/account.
 
-Upload one PNG/JPEG/WebP/GIF ≤4MB. Returns a URL; PATCH style.background_image with it. REST: POST /api/v3/protocol-settings/{id}/assets.
+Upload one PNG/JPEG/WebP/GIF ≤4MB. Accepted for compatibility. Hosted screens ignore stills. Set the canvas logo with update_account. REST: POST /api/v3/protocol-settings/{id}/assets.
 
 **Path parameters**
 
@@ -4838,6 +4666,277 @@ response = requests.request(
 print(response.json())
 ```
 
+### get_account
+
+- **MCP:** `get_account`
+- **REST:** `GET /api/v3/account`
+- **Family:** Protocol API
+- **Scope:** `org:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Read the organization canvas logo. The only organization branding that hosted screens use.
+
+Read the organization canvas logo. REST: GET /api/v3/account.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### update_account
+
+- **MCP:** `update_account`
+- **REST:** `PATCH /api/v3/account`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Set or clear the organization canvas logo. Custom colors, palettes, themes, and loading stills are accepted and ignored.
+
+Set or clear the organization canvas logo (the only hosted branding). Extra palette/theme/aesthetic fields are accepted and ignored. REST: PATCH /api/v3/account.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "logo": {
+    "data": "<base64>",
+    "mimeType": "image/png",
+    "fileName": "logo.png"
+  }
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `logo` (optional, object · Image payload { data, mimeType, fileName }.)
+- `logo.data` (optional, string)
+- `logo.mime_type` (optional, string)
+- `logo.file_name` (optional, string)
+- `logo_url` (optional, string | null · Pass null or empty to clear the logo.)
+- `data` (optional, string · Base64 file bytes (alias of logo.data).)
+- `mime_type` (optional, string)
+- `palette` (optional · Accepted and ignored.)
+- `theme` (optional · Accepted and ignored.)
+- `aesthetics` (optional · Accepted and ignored.)
+- `sidebar_style` (optional · Accepted and ignored.)
+- `background_image` (optional · Accepted and ignored.)
+- `loading_logo` (optional · Accepted and ignored.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "logo": {
+      "type": "object",
+      "description": "Image payload { data, mimeType, fileName }.",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "mime_type": {
+          "type": "string"
+        },
+        "file_name": {
+          "type": "string"
+        }
+      }
+    },
+    "logo_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Pass null or empty to clear the logo."
+    },
+    "data": {
+      "type": "string",
+      "description": "Base64 file bytes (alias of logo.data)."
+    },
+    "mime_type": {
+      "type": "string"
+    },
+    "palette": {
+      "description": "Accepted and ignored."
+    },
+    "theme": {
+      "description": "Accepted and ignored."
+    },
+    "aesthetics": {
+      "description": "Accepted and ignored."
+    },
+    "sidebar_style": {
+      "description": "Accepted and ignored."
+    },
+    "background_image": {
+      "description": "Accepted and ignored."
+    },
+    "loading_logo": {
+      "description": "Accepted and ignored."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X PATCH 'https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "logo": {
+      "data": "<base64>",
+      "mimeType": "image/png",
+      "fileName": "logo.png"
+    }
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "PATCH",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000",
+    "logo": {
+      "data": "<base64>",
+      "mimeType": "image/png",
+      "fileName": "logo.png"
+    }
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "PATCH",
+    "https://uncertain.systems/api/v3/account?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000",
+        "logo": {
+            "data": "<base64>",
+            "mimeType": "image/png",
+            "fileName": "logo.png"
+        }
+    },
+)
+print(response.json())
+```
+
 ### list_knowledge_regions
 
 - **MCP:** `list_knowledge_regions`
@@ -4881,7 +4980,7 @@ List knowledge regions in the active organization. REST: GET /api/v3/knowledge-r
 
 #### knowledge_region (response)
 
-Region with clusters, strategies, AI-use clusters, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
+Region with strategies, AI-use catalog, samples, and stored catalog fields. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -5289,12 +5388,10 @@ Create a knowledge region by running the simulation wizard (same options as /reg
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12
 }
@@ -5413,7 +5510,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
 
 #### custom_strategies (request)
 
-Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
+Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
 
 ```json
 [
@@ -5430,7 +5527,7 @@ Custom exploration strategies for create_knowledge_region and simulate_knowledge
 
 #### create_knowledge_region (request)
 
-Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies add prompt-defined walks.
+Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
 
 ```json
 {
@@ -5441,12 +5538,10 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -5519,12 +5614,10 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/knowledge-regions?organizatio
     ],
     "strategy_ids": [
       "exploit-heavy",
-      "information-seeking"
-    ],
-    "custom_strategies": [
-      {
-        "prompt": "Ask more questions before you commit to an answer."
-      }
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }'
@@ -5547,12 +5640,10 @@ const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions
     ],
     "strategy_ids": [
       "exploit-heavy",
-      "information-seeking"
-    ],
-    "custom_strategies": [
-      {
-        "prompt": "Ask more questions before you commit to an answer."
-      }
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }),
@@ -5580,12 +5671,10 @@ response = requests.request(
         ],
         "strategy_ids": [
             "exploit-heavy",
-            "information-seeking"
-        ],
-        "custom_strategies": [
-            {
-                "prompt": "Ask more questions before you commit to an answer."
-            }
+            "information-seeking",
+            "novelty-seeking",
+            "balanced",
+            "narrow-and-deep"
         ],
         "samples_per_strategy": 12
     },
@@ -5602,9 +5691,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Read one knowledge region: clusters, strategies, AI-use clusters, and samples (no vectors).
+Read one knowledge region: strategies, AI-use catalog, samples, and stored catalog fields (no vectors).
 
-Read one knowledge region with clusters, strategies, AI-use clusters, and samples (no vectors). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}.
+Read one knowledge region with strategies, AI-use catalog, samples, and stored catalog fields (no vectors). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}.
 
 **Path parameters**
 
@@ -5645,7 +5734,7 @@ Read one knowledge region with clusters, strategies, AI-use clusters, and sample
 
 #### knowledge_region (response)
 
-Region with clusters, strategies, AI-use clusters, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
+Region with strategies, AI-use catalog, samples, and stored catalog fields. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -6038,9 +6127,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Delete a knowledge region and its simulation clusters.
+Delete a knowledge region and its simulation children.
 
-Delete a knowledge region and its simulation clusters. REST: DELETE /api/v3/knowledge-regions/{knowledge_region_id}.
+Delete a knowledge region and its simulation children. REST: DELETE /api/v3/knowledge-regions/{knowledge_region_id}.
 
 **Path parameters**
 
@@ -6164,10 +6253,11 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 {
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "strategy_ids": [
-    "novelty-seeking"
-  ],
-  "custom_strategies": [
-    "Stay on substitution and do not switch methods."
+    "exploit-heavy",
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12
 }
@@ -6285,7 +6375,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 
 #### custom_strategies (request)
 
-Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
+Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
 
 ```json
 [
@@ -6302,7 +6392,7 @@ Custom exploration strategies for create_knowledge_region and simulate_knowledge
 
 #### create_knowledge_region (request)
 
-Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies add prompt-defined walks.
+Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
 
 ```json
 {
@@ -6313,12 +6403,10 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -6387,10 +6475,11 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/knowledge-regions/22222222-22
   -d '{
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "strategy_ids": [
-      "novelty-seeking"
-    ],
-    "custom_strategies": [
-      "Stay on substitution and do not switch methods."
+      "exploit-heavy",
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }'
@@ -6408,10 +6497,11 @@ const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions
   body: JSON.stringify({
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "strategy_ids": [
-      "novelty-seeking"
-    ],
-    "custom_strategies": [
-      "Stay on substitution and do not switch methods."
+      "exploit-heavy",
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }),
@@ -6434,10 +6524,11 @@ response = requests.request(
     json={
         "organization_id": "00000000-0000-0000-0000-000000000000",
         "strategy_ids": [
-            "novelty-seeking"
-        ],
-        "custom_strategies": [
-            "Stay on substitution and do not switch methods."
+            "exploit-heavy",
+            "information-seeking",
+            "novelty-seeking",
+            "balanced",
+            "narrow-and-deep"
         ],
         "samples_per_strategy": 12
     },
@@ -6705,9 +6796,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Render metrics for one candidate in a knowledge region: unsys distance, cluster L2, path and pairwise L2.
+Render metrics for one candidate in a knowledge region: unsys distance to the reference, path and pairwise L2.
 
-Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise L2). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}.
+Render one candidate in a knowledge region (unsys distance to the reference, path and pairwise L2). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}.
 
 **Path parameters**
 
@@ -6760,7 +6851,7 @@ Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise
 
 #### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named space (default path), computed in the default Path model. `model_versions` repeats the cluster distances under every stored Path model. Unsys distance, cluster L2, path and pairwise L2 — same fields for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
+Closed metrics for one candidate in a named space (default path), computed in the default Path model. Unsys distance is classical distance to the professor's uncertainty reference. Path and pairwise L2 describe how the work develops. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -7180,6 +7271,729 @@ import requests
 response = requests.request(
     "GET",
     "https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42/uncertainty-model?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### list_activity_commands
+
+- **MCP:** `list_activity_commands`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/commands`
+- **Family:** Protocol API
+- **Scope:** `activities:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List command invocations for one activity, one page at a time.
+
+List command invocations for one activity. REST: GET /api/v3/protocols/{protocol_id}/commands.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `limit` (optional, number)
+- `cursor` (optional, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "limit": {
+      "type": "number"
+    },
+    "cursor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/commands?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/commands?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/commands?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### create_launch
+
+- **MCP:** `create_launch`
+- **REST:** `POST /api/v3/launches`
+- **Family:** Protocol API
+- **Scope:** `launches:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 201
+
+Mint a one-time signed launch URL for an author, user, or reviewer.
+
+Mint a one-time signed launch URL. REST: POST /api/v3/launches.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body:** none besides `organization_id` when sent in the body.
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `role` (required, string, one of author, user, reviewer)
+- `external_user_id` (required, string)
+- `external_context_id` (required, string)
+- `display_name` (optional, string)
+- `activity_id` (optional, string)
+- `protocol_id` (optional, string)
+- `return_url` (optional, string)
+- `webhook_url` (optional, string)
+- `expires_in` (optional, number)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "author",
+        "user",
+        "reviewer"
+      ]
+    },
+    "external_user_id": {
+      "type": "string"
+    },
+    "external_context_id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "activity_id": {
+      "type": "string"
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "return_url": {
+      "type": "string"
+    },
+    "webhook_url": {
+      "type": "string"
+    },
+    "expires_in": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "organization_id",
+    "role",
+    "external_user_id",
+    "external_context_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/launches?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/launches?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/launches?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### get_launch_result
+
+- **MCP:** `get_launch_result`
+- **REST:** `GET /api/v3/launches/results`
+- **Family:** Protocol API
+- **Scope:** `launches:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Read the latest completion for an activity and external user.
+
+Read the latest completion. REST: GET /api/v3/launches/results.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `activity_id` (required, string)
+- `external_user_id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "activity_id": {
+      "type": "string"
+    },
+    "external_user_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "activity_id",
+    "external_user_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### list_api_keys
+
+- **MCP:** `list_api_keys`
+- **REST:** `GET /api/v3/pow/keys`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List organization API keys. The secret is not returned again.
+
+List organization API keys. REST: GET /api/v3/pow/keys.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/pow/keys?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/pow/keys?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/pow/keys?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### create_api_key
+
+- **MCP:** `create_api_key`
+- **REST:** `POST /api/v3/pow/keys`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 201
+
+Create an organization API key. The secret is returned once.
+
+Create an organization API key. REST: POST /api/v3/pow/keys.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body:** none besides `organization_id` when sent in the body.
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `label` (optional, string)
+- `scopes` (optional, array)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "label": {
+      "type": "string"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/pow/keys?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/pow/keys?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/pow/keys?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### revoke_api_key
+
+- **MCP:** `revoke_api_key`
+- **REST:** `DELETE /api/v3/pow/keys/{id}`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Revoke an organization API key.
+
+Revoke an organization API key. REST: DELETE /api/v3/pow/keys/{id}.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X DELETE 'https://uncertain.systems/api/v3/pow/keys/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/pow/keys/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "DELETE",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "DELETE",
+    "https://uncertain.systems/api/v3/pow/keys/55555555-5555-5555-5555-555555555555?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### update_api_key_scopes
+
+- **MCP:** `update_api_key_scopes`
+- **REST:** `PATCH /api/v3/pow/keys/{id}/scopes`
+- **Family:** Protocol API
+- **Scope:** `org:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Replace the scopes on an organization API key.
+
+Replace scopes on an organization API key. REST: PATCH /api/v3/pow/keys/{id}/scopes.
+
+**Path parameters**
+
+- `id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body:** none besides `organization_id` when sent in the body.
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `id` (required, string)
+- `scopes` (required, array)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "id": {
+      "type": "string"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "organization_id",
+    "id",
+    "scopes"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X PATCH 'https://uncertain.systems/api/v3/pow/keys/55555555-5555-5555-5555-555555555555/scopes?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/pow/keys/55555555-5555-5555-5555-555555555555/scopes?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "PATCH",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "PATCH",
+    "https://uncertain.systems/api/v3/pow/keys/55555555-5555-5555-5555-555555555555/scopes?organization_id=00000000-0000-0000-0000-000000000000",
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",

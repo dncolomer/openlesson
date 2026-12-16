@@ -50,7 +50,7 @@ describe("signed launch HTTP routes", () => {
       { params: Promise.resolve({ token: author.token }) },
     );
     expect(authorRes.status).toBe(302);
-    expect(authorRes.headers.get("location")).toContain("/editor/");
+    expect(authorRes.headers.get("location")).toContain("/author/");
     expect(authorRes.cookies.get("us_lti_launch")?.value).toBeTruthy();
     expect(
       (
@@ -75,7 +75,7 @@ describe("signed launch HTTP routes", () => {
       { params: Promise.resolve({ token: candidate.token }) },
     );
     expect(candidateRes.status).toBe(302);
-    expect(candidateRes.headers.get("location")).toContain("/v/pub-token?lti=1");
+    expect(candidateRes.headers.get("location")).toContain("/a/pub-token?lti=1");
 
     const reviewer = await signSignedLaunchToken({
       organizationId: "org-1",
@@ -90,7 +90,7 @@ describe("signed launch HTTP routes", () => {
       { params: Promise.resolve({ token: reviewer.token }) },
     );
     expect(reviewerRes.status).toBe(302);
-    expect(reviewerRes.headers.get("location")).toContain("/lti/results/pub-token");
+    expect(reviewerRes.headers.get("location")).toContain("/results/pub-token");
   });
 });
 

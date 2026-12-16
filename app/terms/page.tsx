@@ -36,7 +36,6 @@ export default function TermsPage() {
               <li>{t('terms.platformDescItem1')}</li>
               <li>{t('terms.platformDescItem2')}</li>
               <li>{t('terms.platformDescItem3')}</li>
-              <li>{t('terms.platformDescItem4')}</li>
               <li>{t('terms.platformDescItem5')}</li>
             </ul>
           </section>

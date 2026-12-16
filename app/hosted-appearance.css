@@ -1,0 +1,478 @@
+/* Hosted light/dark for canvas, loading, editor, overview, and launch pages. */
+
+html[data-hosted-appearance="light"],
+html[data-hosted-appearance="light"] body {
+  --background: #f7f7f8;
+  --foreground: #18181b;
+  --console-panel-bg: #ffffff;
+  background: #f7f7f8;
+  color: #18181b;
+  color-scheme: light;
+}
+
+html[data-hosted-appearance="dark"],
+html[data-hosted-appearance="dark"] body {
+  --background: #111113;
+  --foreground: #e4e4e7;
+  --console-panel-bg: #18181b;
+  background: #111113;
+  color: #e4e4e7;
+  color-scheme: dark;
+}
+
+[data-hosted-appearance="light"] {
+  --session-sidebar-bg: #f7f7f8;
+  --session-sidebar-border: rgba(24, 24, 27, 0.12);
+  --session-sidebar-text: #18181b;
+  --session-sidebar-muted: #52525b;
+  --session-sidebar-panel: #ffffff;
+  --session-sidebar-accent: #3f3f46;
+  --session-sidebar-overlay: rgba(247, 247, 248, 0);
+  --lti-bg: #f7f7f8;
+  --lti-fg: #18181b;
+  --lti-muted: #52525b;
+  --lti-subtle: #27272a;
+  --lti-panel: #ffffff;
+  --lti-border: rgba(24, 24, 27, 0.28);
+  --lti-input-bg: #ffffff;
+  --lti-danger: #b91c1c;
+  --lti-btn-bg: #18181b;
+  --lti-btn-fg: #fafafa;
+  --lti-tick: rgba(24, 24, 27, 0.45);
+  --kr-bg: #f7f7f8;
+  --kr-surface: #ffffff;
+  --kr-ink: #18181b;
+  --kr-ink-secondary: #3f3f46;
+  --kr-ink-muted: #52525b;
+  --kr-border: rgba(24, 24, 27, 0.12);
+}
+
+[data-hosted-appearance="dark"] {
+  --session-sidebar-bg: #111113;
+  --session-sidebar-border: rgba(255, 255, 255, 0.1);
+  --session-sidebar-text: #e4e4e7;
+  --session-sidebar-muted: #a1a1aa;
+  --session-sidebar-panel: #18181b;
+  --session-sidebar-accent: #d4d4d8;
+  --session-sidebar-overlay: rgba(17, 17, 19, 0);
+  --lti-bg: #111113;
+  --lti-fg: #e4e4e7;
+  --lti-muted: #a1a1aa;
+  --lti-subtle: #a1a1aa;
+  --lti-panel: #18181b;
+  --lti-border: rgba(255, 255, 255, 0.18);
+  --lti-input-bg: #111113;
+  --lti-danger: #fca5a5;
+  --lti-btn-bg: #ffffff;
+  --lti-btn-fg: #111113;
+  --lti-tick: rgba(255, 255, 255, 0.9);
+  --kr-bg: #111113;
+  --kr-surface: #18181b;
+  --kr-ink: #e4e4e7;
+  --kr-ink-secondary: #a1a1aa;
+  --kr-ink-muted: #71717a;
+  --kr-border: rgba(255, 255, 255, 0.1);
+}
+
+html:has([data-lti-shell]),
+html:has([data-lti-shell]) body {
+  min-height: 100%;
+  background: var(--lti-bg, #111113);
+}
+
+[data-lti-shell] {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--lti-bg, #111113);
+  color: var(--lti-fg, #e4e4e7);
+}
+
+.hosted-appearance-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  min-height: 28px;
+  border: 1px solid var(--session-sidebar-border, rgba(255, 255, 255, 0.12));
+  background: var(--session-sidebar-panel, #18181b);
+}
+
+.hosted-appearance-dock {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 80;
+}
+
+/* Hide the floating duplicate when the logo bar, loading plate, or an inline header toggle is on screen. */
+[data-hosted-appearance]:has([data-canvas-org-logo-bar]) > .hosted-appearance-dock,
+[data-lti-shell]:has([data-canvas-org-logo-bar]) > .hosted-appearance-dock,
+[data-hosted-appearance]:has([data-hosted-loading]) > .hosted-appearance-dock,
+[data-lti-shell]:has([data-hosted-loading]) > .hosted-appearance-dock,
+[data-hosted-appearance]:has([data-hosted-appearance-toggle-inline]) > .hosted-appearance-dock,
+[data-lti-shell]:has([data-hosted-appearance-toggle-inline]) > .hosted-appearance-dock {
+  display: none;
+}
+
+.hosted-appearance-toggle button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--session-sidebar-muted, #a1a1aa);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 28px;
+  padding: 0.35rem 0.45rem;
+  cursor: pointer;
+}
+
+[data-canvas-org-logo-bar] .hosted-appearance-toggle button {
+  padding-inline: 0.4rem;
+}
+
+[data-canvas-org-logo-bar] .hosted-appearance-toggle[data-hosted-appearance-toggle-compact] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+[data-canvas-org-logo-bar] {
+  flex-wrap: nowrap;
+}
+
+[data-canvas-org-logo-counter] {
+  min-width: 4.5rem;
+  flex: 1 1 auto;
+  overflow: visible;
+}
+
+[data-canvas-org-logo-counter] [data-learn-elapsed-timer],
+[data-canvas-org-logo-counter] [data-tap-clock-time] {
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+[data-canvas-org-logo-counter] [data-tap-live-clock] {
+  flex-wrap: wrap;
+}
+
+/* Default mark is cream on black. Invert it on the light canvas so the U-dot stays visible. */
+[data-hosted-appearance="light"] [data-canvas-org-logo][data-canvas-default-logo] {
+  filter: invert(1);
+}
+
+.hosted-appearance-toggle button[aria-pressed="true"] {
+  background: var(--session-sidebar-text, #e4e4e7);
+  color: var(--session-sidebar-bg, #111113);
+}
+
+[data-session-console-scan] {
+  display: none;
+}
+
+[data-hosted-appearance="light"] [data-session-console-mark] {
+  border-color: rgba(24, 24, 27, 0.35);
+}
+
+[data-hosted-appearance="light"] [data-ile-start-plate],
+[data-hosted-appearance="light"] [data-session-page-loading],
+[data-hosted-appearance="light"] [data-session-start-shell] {
+  background: #f7f7f8;
+  border-color: rgba(24, 24, 27, 0.12);
+  color: #18181b;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-hook] {
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+[data-hosted-appearance="light"] [data-ile-start-hook-line] {
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-hook-line] .font-mono {
+  color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-status],
+[data-hosted-appearance="light"] [data-ile-start-status] .text-white\/90,
+[data-hosted-appearance="light"] [data-ile-start-status] .text-neutral-400,
+[data-hosted-appearance="light"] [data-ile-start-status] .text-neutral-500 {
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-session-field-label] {
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-loading] .bg-white\/20 {
+  background-color: rgba(24, 24, 27, 0.12) !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-start-loading] .h-full.bg-white {
+  background-color: #18181b !important;
+}
+
+[data-hosted-appearance="dark"] [data-ile-start-hook-line] {
+  color: #d4d4d8 !important;
+}
+
+[data-hosted-appearance="dark"] [data-ile-start-hook-line] .font-mono {
+  color: #a1a1aa !important;
+}
+
+[data-hosted-appearance="dark"] [data-session-page-loading],
+[data-hosted-appearance="dark"] [data-session-start-shell],
+[data-hosted-appearance="dark"] [data-ile-start-plate] {
+  background: #111113;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+}
+
+[data-hosted-appearance="light"] [data-session-start-shell] [data-tap-briefing-config] h2,
+[data-hosted-appearance="light"] [data-session-welcome-modal] h2 {
+  color: #18181b;
+}
+
+[data-hosted-appearance="light"] [data-session-start-shell] [data-tap-briefing-config] p {
+  color: #3f3f46;
+}
+
+[data-hosted-appearance="light"] [data-session-start-shell] [data-console-frame-label] {
+  color: #52525b;
+}
+
+[data-hosted-appearance="light"] [data-thought-variant="toggleOff"] {
+  background-color: #ffffff !important;
+  border-color: rgba(24, 24, 27, 0.28) !important;
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-thought-variant="toggleOn"] {
+  background-color: #18181b !important;
+  border-color: #18181b !important;
+  color: #fafafa !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-confirm-settings] {
+  background-color: #18181b !important;
+  color: #fafafa !important;
+}
+
+[data-hosted-appearance="light"] [data-ile-confirm-settings-footer],
+[data-hosted-appearance="light"] [data-ile-session-settings] .border-neutral-800 {
+  border-color: rgba(24, 24, 27, 0.12) !important;
+}
+
+[data-hosted-appearance="light"] [data-verification-public-entry] p.font-mono {
+  color: #27272a;
+}
+
+/* Light canvas chrome: command chips, question card, ask bar, data, End session. */
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] {
+  --unsys-canvas-sidebar-bg: #f7f7f8;
+  --unsys-canvas-sidebar-border: rgba(24, 24, 27, 0.12);
+  --unsys-canvas-sidebar-text: #18181b;
+  --unsys-canvas-sidebar-muted: #52525b;
+  --unsys-canvas-sidebar-panel: #ffffff;
+  --unsys-canvas-sidebar-accent: #3f3f46;
+  background-image: none !important;
+  background-color: #f7f7f8 !important;
+  color: #18181b;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-data-slot],
+[data-hosted-appearance="light"] [data-unsys-canvas-data-slot] p,
+[data-hosted-appearance="light"] [data-unsys-canvas-command]:not(:disabled),
+[data-hosted-appearance="light"] [data-unsys-canvas-guide-tab],
+[data-hosted-appearance="light"] [data-unsys-canvas-instructions],
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button:not(:disabled) {
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-guide],
+[data-hosted-appearance="light"] [data-unsys-canvas-guide-tabs],
+[data-hosted-appearance="light"] [data-unsys-canvas-guide-collapsed],
+[data-hosted-appearance="light"] [data-unsys-canvas-commands],
+[data-hosted-appearance="light"] [data-unsys-canvas-instructions] {
+  background-color: #f7f7f8 !important;
+  color: #18181b !important;
+  border-color: rgba(24, 24, 27, 0.12) !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-command]:disabled,
+[data-hosted-appearance="light"] [data-unsys-canvas-canvas-pointer]:disabled,
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button:disabled {
+  background-color: #ececee !important;
+  color: #52525b !important;
+  border-color: rgba(24, 24, 27, 0.12) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-host],
+[data-hosted-appearance="light"] [data-unsys-canvas] {
+  background-color: #f4f4f5 !important;
+  color: #18181b;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-host] .excalidraw.theme--dark {
+  --island-bg-color: #f7f7f8 !important;
+  --island-bg-color-alt: #ffffff;
+  --default-bg-color: #f4f4f5;
+  --color-surface-high: #ffffff !important;
+  --color-surface-mid: #f7f7f8 !important;
+  --color-surface-low: #ececee !important;
+  --color-surface-lowest: #f4f4f5;
+  --color-on-surface: #18181b;
+  --color-on-primary-container: #18181b !important;
+  --icon-fill-color: #18181b;
+  --color-border-outline: rgba(24, 24, 27, 0.28);
+  --color-gray-10: rgba(24, 24, 27, 0.03);
+  --color-gray-20: rgba(24, 24, 27, 0.045);
+  --color-gray-30: rgba(24, 24, 27, 0.06);
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-host] .minimap {
+  background: #f7f7f8 !important;
+  border-color: rgba(24, 24, 27, 0.12) !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt],
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-frame] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-frame] form,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .bg-black,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .bg-neutral-950,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-chip] {
+  background-color: #ffffff !important;
+  border-color: rgba(24, 24, 27, 0.18) !important;
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-input] {
+  background-color: transparent !important;
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-input]::placeholder {
+  color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] label,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .text-white\/70,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .text-white\/80,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt] .text-neutral-400 {
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-host] .App-toolbar,
+[data-hosted-appearance="light"] [data-unsys-canvas-host] .Island,
+[data-hosted-appearance="light"] [data-unsys-canvas-host] .ToolIcon__icon {
+  background: #f7f7f8 !important;
+  color: #18181b !important;
+  --icon-fill-color: #18181b;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-mic]:not(:disabled),
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-run]:not(:disabled) {
+  background-color: #f7f7f8 !important;
+  border-color: rgba(24, 24, 27, 0.18) !important;
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-mic]:disabled,
+[data-hosted-appearance="light"] [data-unsys-canvas-prompt-run]:disabled {
+  background-color: #ececee !important;
+  border-color: rgba(24, 24, 27, 0.12) !important;
+  color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-data-slot] .border-white\/30,
+[data-hosted-appearance="light"] [data-unsys-canvas-data-frame],
+[data-hosted-appearance="light"] [data-unsys-canvas-rail-actions] {
+  border-color: rgba(24, 24, 27, 0.18) !important;
+}
+
+[data-hosted-appearance="light"] [data-session-data-card],
+[data-hosted-appearance="light"] [data-session-data-tabs],
+[data-hosted-appearance="light"] [data-session-data-standby],
+[data-hosted-appearance="light"] [data-session-data-video],
+[data-hosted-appearance="light"] [data-session-data-screen],
+[data-hosted-appearance="light"] [data-unsys-canvas-data-frame] {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  border-color: rgba(24, 24, 27, 0.18) !important;
+}
+
+[data-hosted-appearance="light"] [data-session-data-tab][aria-selected="true"] {
+  background-color: #18181b !important;
+  color: #f7f7f8 !important;
+}
+
+[data-hosted-appearance="light"] [data-session-data-tab]:not([aria-selected="true"]) {
+  background-color: #f7f7f8 !important;
+  color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-session-data-enable],
+[data-hosted-appearance="light"] [data-session-data-stop] {
+  background-color: #ffffff !important;
+  border-color: #18181b !important;
+  color: #18181b !important;
+}
+
+[data-hosted-appearance="light"] [data-session-data-standby] p,
+[data-hosted-appearance="light"] [data-session-data-card] .text-white,
+[data-hosted-appearance="light"] [data-session-data-card] .text-white\/70,
+[data-hosted-appearance="light"] [data-session-data-card] .text-white\/80,
+[data-hosted-appearance="light"] [data-session-data-card] .text-neutral-500 {
+  color: #52525b !important;
+}
+
+[data-hosted-appearance="light"] [data-session-topic-card] {
+  background-color: #f7f7f8;
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+[data-hosted-appearance="light"] [data-tap-clock-placement="card"],
+[data-hosted-appearance="light"] [data-tap-clock-placement="card"] .text-white,
+[data-hosted-appearance="light"] [data-tap-clock-placement="card"] .text-white\/80,
+[data-hosted-appearance="light"] [data-learn-elapsed-timer] {
+  color: var(--session-sidebar-text, #18181b) !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-tap-end-session] button,
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] button {
+  background-color: #18181b !important;
+  border-color: #18181b !important;
+  color: #f7f7f8 !important;
+}
+
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-tap-end-session] button:hover,
+[data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-unsys-canvas-rail-actions] button:hover {
+  background-color: #3f3f46 !important;
+  border-color: #3f3f46 !important;
+  color: #f7f7f8 !important;
+}
+
+[data-hosted-appearance="light"] [data-settings-preview-kicker],
+[data-hosted-appearance="light"] [data-prepare-board] .text-white\/80 {
+  color: #3f3f46 !important;
+}
+
+[data-hosted-appearance="light"] [data-public-knowledge-region-shell] {
+  background-color: #f7f7f8;
+  color: #18181b;
+  color-scheme: light;
+}

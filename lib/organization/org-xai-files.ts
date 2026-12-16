@@ -30,7 +30,7 @@ export async function organizationIdFromWorkspace(
   return null;
 }
 
-export async function organizationIdFromUser(
+export async function organizationIdForUser(
   supabase: SupabaseClient,
   userId: string | null | undefined,
 ): Promise<string | null> {
@@ -60,7 +60,7 @@ export async function organizationIdFromSession(
   const workspaceId = asOrgId(meta.workspace_id);
   const fromWorkspace = await organizationIdFromWorkspace(supabase, workspaceId);
   if (fromWorkspace) return fromWorkspace;
-  return organizationIdFromUser(supabase, asOrgId(data?.user_id));
+  return organizationIdForUser(supabase, asOrgId(data?.user_id));
 }
 
 export async function resolveOrgXaiApiKey(

@@ -1,3 +1,5 @@
+import { resetDurableIntegrationStore } from "@/lib/signed-launch/durable-store";
+
 const STORE = "__usSignedLaunchConsumed";
 
 type Memory = {
@@ -12,6 +14,7 @@ function memory(): Memory {
 
 export function resetSignedLaunchConsumeStore(): void {
   memory().used.clear();
+  resetDurableIntegrationStore();
 }
 
 export function isSignedLaunchConsumed(jti: string, now = Date.now()): boolean {

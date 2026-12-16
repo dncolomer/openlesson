@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { applyRookmereLearnerChrome } from "@/lib/demo/rookmere-brand";
 import { loadOrgAesthetics, saveOrgAesthetics } from "@/lib/organization/aesthetics-store";
 import {
   clampProtocolSettingName,
@@ -353,10 +352,9 @@ export async function resolveSidebarStyleForProtocol(
   const orgId = String(organizationId || "").trim();
   if (!orgId) return EMPTY_SESSION_SIDEBAR_STYLE;
   const setting = await getProtocolSetting(admin, orgId, parseProtocolSettingId(protocolSettingId));
-  const style = setting
+  return setting
     ? parseSessionSidebarStyle(setting.style)
     : await loadOrgStyle(admin, orgId);
-  return applyRookmereLearnerChrome(orgId, { style }).style;
 }
 
 export async function assertProtocolSettingInOrg(

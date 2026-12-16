@@ -55,6 +55,8 @@ export type ProductTerms = {
   userColumn: string;
   userIdLabel: string;
   wheelShowsUsers: string;
+  howWorkDevelops: string;
+  howWorkDevelopsHint: string;
   commandReviewHeading: string;
   selectedUser: string;
   overviewEmpty: string;
@@ -146,7 +148,10 @@ const LTI: ProductTerms = {
   userColumn: "Learner",
   userIdLabel: "LMS id",
   wheelShowsUsers: "The table and distance distribution still show learner results.",
-  commandReviewHeading: "What learners entered — not scored",
+  howWorkDevelops: "How the work develops",
+  howWorkDevelopsHint:
+    "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
+  commandReviewHeading: "What learners entered, not scored",
   selectedUser: "Selected learner",
   overviewEmpty:
     "No learner observations yet for this activity. The class overview fills in as people complete sessions.",
@@ -166,7 +171,7 @@ const LTI: ProductTerms = {
   pathsButton: "Learner paths",
   individualPaths: "Individual learner paths over time",
   individualPathsHint:
-    "Track how an individual learner's nearest approach and proximity to AI-only runs evolve across observations.",
+    "Track distance to the uncertainty reference, how the work develops, and how the learner used AI across observations.",
   filterUsers: "Filter learners…",
   selectedUserLabel: "Selected learner",
   noMatchingUsers: "No matching learners.",
@@ -175,10 +180,10 @@ const LTI: ProductTerms = {
     `${people} learners · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Class drift: weekly distance from the class trajectory",
   classMedian: "Class median trajectory",
-  approachesGrouped: "Learner runs grouped by nearest modeled approach",
+  approachesGrouped: "How the work develops against known taxonomies",
   distanceFromTrajectory: "Distance from the class trajectory",
   pathDistanceHint:
-    "L2 distance from the learner's nearest approach centroid and nearest AI-only model at each observation",
+    "Distance to the professor's uncertainty reference and how the learner used AI at each observation",
   noUserObservations: "No learner observations are available in this region.",
   pathOnTrack: "On track. This work sits on the class's typical path.",
   pathDrifting: "Drifting. This work sits a little off the class's typical path.",
@@ -244,7 +249,10 @@ const SIGNED: ProductTerms = {
   userColumn: "User",
   userIdLabel: "User id",
   wheelShowsUsers: "The table and distance distribution still show user results.",
-  commandReviewHeading: "What users entered — not scored",
+  howWorkDevelops: "How the work develops",
+  howWorkDevelopsHint:
+    "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
+  commandReviewHeading: "What users entered, not scored",
   selectedUser: "Selected user",
   overviewEmpty:
     "No user observations yet for this activity. The group overview fills in as people complete sessions.",
@@ -264,7 +272,7 @@ const SIGNED: ProductTerms = {
   pathsButton: "User paths",
   individualPaths: "Individual user paths over time",
   individualPathsHint:
-    "Track how an individual user's nearest approach and proximity to AI-only runs evolve across observations.",
+    "Track distance to the uncertainty reference, how the work develops, and how the user used AI across observations.",
   filterUsers: "Filter users…",
   selectedUserLabel: "Selected user",
   noMatchingUsers: "No matching users.",
@@ -273,10 +281,10 @@ const SIGNED: ProductTerms = {
     `${people} users · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Group drift: weekly distance from the typical path",
   classMedian: "Group median trajectory",
-  approachesGrouped: "User runs grouped by nearest modeled approach",
+  approachesGrouped: "How the work develops against known taxonomies",
   distanceFromTrajectory: "Distance from the typical path",
   pathDistanceHint:
-    "L2 distance from the user's nearest approach centroid and nearest AI-only model at each observation",
+    "Distance to the author's uncertainty reference and how the user used AI at each observation",
   noUserObservations: "No user observations are available in this region.",
   pathOnTrack: "On track. This work sits on the typical path.",
   pathDrifting: "Drifting. This work sits a little off the typical path.",
@@ -300,7 +308,7 @@ export function teacherTabLabel(
   if (id === "overview") return "Overview";
   if (id === "learners") return t.learnersTab;
   if (id === "drift") return t.driftTab;
-  if (id === "approaches") return "Approaches";
+  if (id === "approaches") return t.howWorkDevelops;
   if (id === "ai_use") return "AI use";
   if (id === "paths") return t.pathsTab;
   return t.mapTab;

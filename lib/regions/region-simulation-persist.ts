@@ -3,14 +3,12 @@
  * session_id stays null. Inspect matches metadata.tap_session_id.
  */
 
-import { getBlobStore } from "@/lib/ai/blob-store";
-import { assertNoPersonMedia } from "@/lib/behavior-capture";
 import { POW_MODEL_VERSION } from "@/lib/core-data-model";
 import { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 import { isUuid } from "@/lib/domain/types";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 import { persistCompletedFlowEmbedding, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
-import { insertWorkspaceProofOfWorkRow } from "@/lib/pow-api/proof-of-work";
+import { insertWorkspaceProofOfWorkRow, PROOF_OF_WORK_SELECT_WITH_PAYLOAD } from "@/lib/pow-api/proof-of-work";
 import { hydrateProofRowsForEmbedding } from "@/lib/flow-embedding-pow-hydrate-server";
 import { REGION_SIMULATION_SOURCE } from "@/lib/regions/region-simulation";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
@@ -30,8 +28,7 @@ export function applyProofOfWorkRunIdFilter<T>(query: T, runId: string): T {
   return next.contains("metadata", { tap_session_id: id });
 }
 
-const EMBEDDING_POW_SELECT =
-  "proof_of_work_type, tool_name, tool_action, timestamp_ms, metadata, file_name, session_id, xai_file_id, mime_type, file_size";
+const EMBEDDING_POW_SELECT = `${PROOF_OF_WORK_SELECT_WITH_PAYLOAD}`;
 
 /** Catalog rows already uploaded for a public verification run, ready to pack into Path raw. */
 export async function listProofOfWorkForRun(runId: string): Promise<FlowPowRow[]> {
@@ -52,10 +49,6 @@ export async function listProofOfWorkForRun(runId: string): Promise<FlowPowRow[]
 
 const supabaseConfigured = isSupabaseAdminConfigured;
 
-function jsonBytes(value: unknown): Uint8Array {
-  return new TextEncoder().encode(JSON.stringify(value));
-}
-
 export async function persistRegionSimulationProof(input: {
   ownerUserId: string;
   runId: string;
@@ -67,7 +60,6 @@ export async function persistRegionSimulationProof(input: {
   const runId = String(input.runId || "").trim();
   if (!ownerUserId || !runId) return 0;
   const supabase = createAdminClient();
-  const store = getBlobStore();
   let written = 0;
   for (let index = 0; index < input.pow.length; index += 1) {
     const row = input.pow[index]!;
@@ -79,26 +71,17 @@ export async function persistRegionSimulationProof(input: {
       payload: row.payload ?? null,
       metadata: row.metadata ?? null,
     };
-    assertNoPersonMedia({
-      mimeType: "application/json",
-      kind: "tool",
-      payload: JSON.stringify(payload),
-      fileName: `${runId}-${index}.json`,
-    });
-    const put = await store.put({
-      name: `${runId}-${index}.json`,
-      mimeType: "application/json",
-      bytes: jsonBytes(payload),
-    });
     const { error } = await insertWorkspaceProofOfWorkRow(supabase, {
       session_id: null,
       user_id: ownerUserId,
-      proof_of_work_type: row.type === "screen" ? "screen" : "tool",
+      proof_of_work_type: "tool",
       pow_model_version: POW_MODEL_VERSION,
       pow_catalog_version: POW_CATALOG_VERSION,
       file_name: `${runId}-${index}.json`,
       mime_type: "application/json",
-      xai_file_id: put.id,
+      file_size: Buffer.byteLength(JSON.stringify(payload), "utf8"),
+      xai_file_id: null,
+      payload,
       timestamp_ms: row.timestamp_ms ?? index,
       chunk_index: index,
       tool_name: row.tool_name || "canvas",

@@ -6,6 +6,7 @@ import {
   listAgentProtocolSettings,
   protocolSettingsErrorResponse,
 } from "@/lib/pow-api/agent-protocol-settings";
+import { paginateCollection } from "@/lib/api/cursor-page";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,13 @@ export async function GET(req: NextRequest) {
   const org = await requireAgentRequestOrganization(req, auth);
   if (!org.ok) return org.response;
   try {
-    return NextResponse.json(await listAgentProtocolSettings(org.organizationId));
+    const listed = await listAgentProtocolSettings(org.organizationId);
+    const page = paginateCollection(listed.protocol_settings, req.nextUrl.searchParams);
+    return NextResponse.json({
+      protocol_settings: page.page,
+      next_cursor: page.next_cursor,
+      limit: page.limit,
+    });
   } catch (error) {
     return protocolSettingsErrorResponse(error);
   }

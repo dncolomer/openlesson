@@ -25,7 +25,6 @@ export type DemoTabId =
 export const DEMO_TABS: ReadonlyArray<{ id: DemoTabId; label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "drift", label: "Class drift" },
-  { id: "approaches", label: "Approaches" },
   { id: "ai_use", label: "AI use" },
   { id: "paths", label: "Learner paths" },
   { id: "map", label: "Region map" },
@@ -43,7 +42,7 @@ export function parseDemoTab(input: {
     .toLowerCase();
   if (view === "overview") return "overview";
   if (view === "drift" && input.hasClassDrift !== false) return "drift";
-  if (view === "approaches") return "approaches";
+  if (view === "approaches") return "overview";
   if (view === "ai_use" || view === "ai-use") return "ai_use";
   if (view === "paths" || view === "path") return "paths";
   if (view === "map" || view === "region") return "map";

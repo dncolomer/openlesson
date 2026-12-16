@@ -27,9 +27,11 @@ export type PowDeliveryMode =
   | "immediate"
   | "batched"
   | "periodic"
-  | "on-submit";
+  | "on-submit"
+  | "embed-time"
+  | "first-periodic-end";
 
-export type PowPrivacyClass = "behavioral-only" | "content-included" | "optional-flag";
+export type PowPrivacyClass = "behavioral-only" | "content-included";
 
 export type PowPayloadFieldSpec = {
   readonly name: string;

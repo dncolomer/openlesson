@@ -164,7 +164,7 @@ describe("TAP client wires purity UX", () => {
     // Live-entry grace so briefing elapsed time / UI settle does not burn purity.
     expect(client).toContain("isWithinTapPurityGrace");
     expect(client).toContain("sessionPurityArmed(enforcedChannelsRef.current)");
-    expect(client).toContain("enforcedSensorChannelsMissing");
+    expect(client).not.toContain("enforcedSensorChannelsMissing");
     expect(client).toContain("enforcedChannelsKey");
     expect(client).toContain("liveEnteredAt");
     const en = JSON.parse(fs.readFileSync(path.join(ROOT, "messages/en.json"), "utf8")) as {

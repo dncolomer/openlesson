@@ -23,6 +23,7 @@ import {
   type LtiActivitySessionRow,
 } from "@/lib/lti/activity-results";
 import { ltiSubjectFromIdentity } from "@/lib/lti/identity";
+import { deliveryNoteFromMetadata } from "@/lib/sessions/delivery-status";
 import { unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
@@ -209,6 +210,13 @@ export async function loadLtiActivityResults(input: {
     /* roster is optional */
   }
 
+  const deliveryNotes = new Map<string, string>();
+  for (const row of sessionRows || []) {
+    const note = deliveryNoteFromMetadata(row.metadata);
+    const identity = text(row.identity);
+    if (note && identity && !deliveryNotes.has(identity)) deliveryNotes.set(identity, note);
+  }
+
   const learners = presentLtiActivityLearners({
     issuer: session.issuer,
     organizationId: session.organizationId,
@@ -219,7 +227,10 @@ export async function loadLtiActivityResults(input: {
     instructorIdentities,
     rosterNames,
     rosterEmails,
-  });
+  }).map((learner) => ({
+    ...learner,
+    deliveryNote: deliveryNotes.get(learner.identity) || null,
+  }));
 
   const vectorById = new Map(
     stored.map((row) => [text(row.id), Array.isArray(row.vector) ? row.vector : null] as const),

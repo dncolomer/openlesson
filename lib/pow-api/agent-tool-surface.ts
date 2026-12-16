@@ -12,6 +12,7 @@ import {
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
+  ACCOUNT_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_SETTINGS_API_BASE,
   type PublicAgentApiFamily,
@@ -168,7 +169,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "org:write",
     summary:
-      "Create a named protocol canvas setting from paintable parts (tokens, canvas, still). No prompt.",
+      "Create a named protocol canvas setting. Style, preset, and stills are accepted and stored, then ignored on hosted screens.",
     rest: {
       method: "POST",
       path: PROTOCOL_SETTINGS_API_BASE,
@@ -188,7 +189,8 @@ export const AGENT_TOOL_SURFACE = [
     name: "update_protocol_setting",
     family: "protocol",
     scope: "org:write",
-    summary: "Update a named protocol canvas setting (partial style merge, optional preset).",
+    summary:
+      "Update a named protocol canvas setting. Style fields are accepted and stored, then ignored on hosted screens.",
     rest: {
       method: "PATCH",
       path: `${PROTOCOL_SETTINGS_API_BASE}/{id}`,
@@ -209,7 +211,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "org:write",
     summary:
-      "Upload a PNG/JPEG/WebP/GIF still for a protocol setting. PATCH background_image with the returned URL.",
+      "Upload a PNG/JPEG/WebP/GIF. Accepted for compatibility. Hosted screens ignore stills; set the canvas logo on GET/PATCH /api/v3/account.",
     rest: {
       method: "POST",
       path: `${PROTOCOL_SETTINGS_API_BASE}/{id}/assets`,
@@ -224,6 +226,27 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "POST",
       path: `${PROTOCOL_SETTINGS_API_BASE}/{id}/preview`,
+    },
+  },
+  {
+    name: "get_account",
+    family: "protocol",
+    scope: "org:read",
+    summary: "Read the organization canvas logo. The only organization branding that hosted screens use.",
+    rest: {
+      method: "GET",
+      path: ACCOUNT_API_BASE,
+    },
+  },
+  {
+    name: "update_account",
+    family: "protocol",
+    scope: "org:write",
+    summary:
+      "Set or clear the organization canvas logo. Custom colors, palettes, themes, and loading stills are accepted and ignored.",
+    rest: {
+      method: "PATCH",
+      path: ACCOUNT_API_BASE,
     },
   },
   {
@@ -262,7 +285,7 @@ export const AGENT_TOOL_SURFACE = [
     name: "get_knowledge_region",
     family: "knowledge_region",
     scope: "knowledge-regions:read",
-    summary: "Read one knowledge region: clusters, strategies, AI-use clusters, and samples (no vectors).",
+    summary: "Read one knowledge region: strategies, AI-use catalog, samples, and stored catalog fields (no vectors).",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}`,
@@ -282,7 +305,7 @@ export const AGENT_TOOL_SURFACE = [
     name: "delete_knowledge_region",
     family: "knowledge_region",
     scope: "knowledge-regions:write",
-    summary: "Delete a knowledge region and its simulation clusters.",
+    summary: "Delete a knowledge region and its simulation children.",
     rest: {
       method: "DELETE",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}`,
@@ -325,7 +348,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:read",
     summary:
-      "Render metrics for one candidate in a knowledge region: unsys distance, cluster L2, path and pairwise L2.",
+      "Render metrics for one candidate in a knowledge region: unsys distance to the reference, path and pairwise L2.",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}`,
@@ -340,6 +363,76 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`,
+    },
+  },
+  {
+    name: "list_activity_commands",
+    family: "protocol",
+    scope: "activities:read",
+    summary: "List command invocations for one activity, one page at a time.",
+    rest: {
+      method: "GET",
+      path: `${PROTOCOL_API_BASE}/{protocol_id}/commands`,
+    },
+  },
+  {
+    name: "create_launch",
+    family: "protocol",
+    scope: "launches:write",
+    summary: "Mint a one-time signed launch URL for an author, user, or reviewer.",
+    rest: {
+      method: "POST",
+      path: "/api/v3/launches",
+    },
+  },
+  {
+    name: "get_launch_result",
+    family: "protocol",
+    scope: "launches:read",
+    summary: "Read the latest completion for an activity and external user.",
+    rest: {
+      method: "GET",
+      path: "/api/v3/launches/results",
+    },
+  },
+  {
+    name: "list_api_keys",
+    family: "protocol",
+    scope: "org:write",
+    summary: "List organization API keys. The secret is not returned again.",
+    rest: {
+      method: "GET",
+      path: "/api/v3/pow/keys",
+    },
+  },
+  {
+    name: "create_api_key",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Create an organization API key. The secret is returned once.",
+    rest: {
+      method: "POST",
+      path: "/api/v3/pow/keys",
+    },
+  },
+  {
+    name: "revoke_api_key",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Revoke an organization API key.",
+    rest: {
+      method: "DELETE",
+      path: "/api/v3/pow/keys/{id}",
+    },
+  },
+  {
+    name: "update_api_key_scopes",
+    family: "protocol",
+    scope: "org:write",
+    summary: "Replace the scopes on an organization API key.",
+    rest: {
+      method: "PATCH",
+      path: "/api/v3/pow/keys/{id}/scopes",
     },
   },
 ] as const satisfies readonly AgentToolSurfaceEntry[];

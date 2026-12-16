@@ -1,0 +1,2082 @@
+{
+  "version": "pow-v1",
+  "catalog_revision": 2,
+  "notes": "Proof-of-work event vocabulary for Uncertain Systems, cross-checked with app uploads. Catalog revision 2 specifies Mermaid board snapshots and runner.prompt. Sensor and retired kinds are not accepted. Simulation emits only kinds with a simulation role.",
+  "event_kinds": [
+    {
+      "kind": "simulated",
+      "type": "tool",
+      "tool_name": "simulated",
+      "tool_action": null,
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Simulation origin row. tool_action is the exploration strategy id.",
+      "trigger": "Simulation sample start.",
+      "delivery": "embed-time",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "session_policy",
+      "type": "tool",
+      "tool_name": "session_policy",
+      "tool_action": null,
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Priced walk step. tool_action is a hidden-state node id.",
+      "trigger": "Hidden-state path the app adds when it builds the embed request.",
+      "delivery": "embed-time",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "unsys.dwell",
+      "type": "tool",
+      "tool_name": "unsys",
+      "tool_action": "dwell",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Occupancy infer dwell between board ops.",
+      "trigger": "Occupancy check while a simulated learner is on the board.",
+      "delivery": "periodic",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Write text onto the board.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.append",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "append",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Append a written note.",
+      "trigger": "Simulator append of a written note.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.replace",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "replace",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Replace selected notes with rewritten text.",
+      "trigger": "Simulator rewrite of selected notes.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.concepts",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "concepts",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Canvas concepts command / written work.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.refactor",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "refactor",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Canvas refactor command / rewrite.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.simplify",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "simplify",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Canvas simplify command / rewrite.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.select",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "select",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Select board element ids.",
+      "trigger": "Simulator selection of board elements.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.erase",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "erase",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Erase board elements.",
+      "trigger": "Removing elements with the Excalidraw eraser tool.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.move",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "move",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Move or resize board elements.",
+      "trigger": "Dragging or resizing one or more board elements past 0.5px.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.breakdown",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "breakdown",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Split a selected note into parts.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.commit",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "commit",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Commit the current walk step.",
+      "trigger": "End of a simulated walk step.",
+      "delivery": "on-submit",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.scene",
+      "type": "screen",
+      "tool_name": "canvas",
+      "tool_action": "scene",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Compact screen signature of live board text.",
+      "trigger": "Final board-text signature of a simulated sample.",
+      "delivery": "periodic",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_text",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_text",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: add or edit a text box.",
+      "trigger": "Finishing a new text element or closing text editing on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_freedraw",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_freedraw",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: freehand stroke.",
+      "trigger": "Completing a freehand pencil stroke on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_rectangle",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_rectangle",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: rectangle.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_diamond",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_diamond",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: diamond.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_ellipse",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_ellipse",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: ellipse.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_arrow",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_arrow",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: arrow.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_line",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_line",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: line.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_image",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_image",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: image.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.draw_frame",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "draw_frame",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: frame.",
+      "trigger": "Adding or restyling a shape, connector, image, or frame on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.delete",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "delete",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: delete elements.",
+      "trigger": "Deleting selected elements via keyboard or menu.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.rotate",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "rotate",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: rotate elements.",
+      "trigger": "Rotating one or more board elements past 0.01 radians.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.multi_select",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "multi_select",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: multi-select.",
+      "trigger": "Selecting two or more elements at once on the board.",
+      "delivery": "gesture-end",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.pan",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "pan",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: pan viewport.",
+      "trigger": "Scrolling or dragging the board camera past 0.5px.",
+      "delivery": "batched",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.zoom",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "zoom",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: zoom viewport.",
+      "trigger": "Zooming the board camera in or out past 0.001.",
+      "delivery": "batched",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.hover",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "hover",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: hover elements.",
+      "trigger": "Moving the pointer onto or off board elements.",
+      "delivery": "batched",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.paste",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "paste",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: clipboard paste (types only).",
+      "trigger": "Pasting into the workspace or board via keyboard or browser menu.",
+      "delivery": "immediate",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.undo",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "undo",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: undo.",
+      "trigger": "Triggering undo via Cmd/Ctrl+Z on the board.",
+      "delivery": "immediate",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.redo",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "redo",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: redo.",
+      "trigger": "Triggering redo via Cmd/Ctrl+Shift+Z or Ctrl+Y on the board.",
+      "delivery": "immediate",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.keystroke_cadence",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "keystroke_cadence",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: typing cadence burst (no key values).",
+      "trigger": "Typing in a canvas text box or the board prompt bar.",
+      "delivery": "batched",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.window_focus",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "window_focus",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: window focus.",
+      "trigger": "Returning browser window focus to the verification tab.",
+      "delivery": "immediate",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.window_blur",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "window_blur",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: window blur.",
+      "trigger": "Browser window losing focus while a verification session is live.",
+      "delivery": "immediate",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.visibility_change",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "visibility_change",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: tab visibility.",
+      "trigger": "Switching away from or returning to the browser tab (document visibility).",
+      "delivery": "immediate",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.behavior_batch",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "behavior_batch",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: batched viewport/cadence events.",
+      "trigger": "Envelope for pan, zoom, hover and keystroke_cadence events (5 s or 40 events).",
+      "delivery": "batched",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "canvas.expand_more",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "expand_more",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: selection prompt.",
+      "trigger": "Submitting a free-text question from the board prompt bar or selection menu.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.board_prompt",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "board_prompt",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: board prompt bar.",
+      "trigger": "Free text typed in the canvas prompt bar.",
+      "delivery": "on-submit",
+      "privacy": "content-included",
+      "size_caps": {
+        "payload_bytes": 8192
+      }
+    },
+    {
+      "kind": "canvas.dictate",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "dictate",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: dictation written to the board.",
+      "trigger": "Committing dictated speech text onto the canvas.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.focus",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "focus",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: canvas focus command.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.next",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "next",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Uncertain Systems app: canvas next command.",
+      "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "canvas.canvas_document",
+      "type": "tool",
+      "tool_name": "canvas",
+      "tool_action": "canvas_document",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        },
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Mermaid source only. Must start with flowchart. At most 64 KB and 500 nodes."
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "schema canvas-mermaid-v1, format mermaid, trigger first|periodic|end, action_count. Optional: element_count, node_count, edge_count, truncated, content_hash, session_id."
+        }
+      ],
+      "notes": "Mermaid snapshot of the board. Always on. Cadence plus one snapshot at session end.",
+      "trigger": "First snapshot 10 s after the first board action, then every 8 actions or 60 s if the board changed (never more than one per 10 s), plus one at session end.",
+      "delivery": "first-periodic-end",
+      "privacy": "content-included",
+      "size_caps": {
+        "payload_bytes": 65536,
+        "payload_nodes": 500,
+        "per_session": 100,
+        "request_snapshot_bytes": 524288
+      }
+    },
+    {
+      "kind": "speech-segment",
+      "type": "tool",
+      "tool_name": "speech-segment",
+      "tool_action": null,
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Think-aloud segment. tool_action is speech_start or speech_stop. Transcripts live in payload/metadata.",
+      "trigger": "Think-aloud segment: speech_start or speech_stop. Browser speech to text only.",
+      "delivery": "gesture-end",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "transcript",
+      "type": "tool",
+      "tool_name": "transcript",
+      "tool_action": null,
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Session or browser transcript batch. tool_action is batch, complete, or complete_impure.",
+      "trigger": "Session end transcript: batch, complete or complete_impure.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "session-chat",
+      "type": "tool",
+      "tool_name": "session-chat",
+      "tool_action": "chat_exchange",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Assistant exchange recorded on a verification run.",
+      "trigger": "A thought or canvas ask sent to the assistant, with the reply.",
+      "delivery": "on-submit",
+      "privacy": "content-included"
+    },
+    {
+      "kind": "tap-idle-heartbeat",
+      "type": "tool",
+      "tool_name": "tap-idle-heartbeat",
+      "tool_action": "idle_heartbeat",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "Idle heartbeat while a session is live.",
+      "trigger": "No canvas, chat or speech activity for 60 s. At most one per 60 s.",
+      "delivery": "periodic",
+      "privacy": "behavioral-only"
+    },
+    {
+      "kind": "runner.prompt",
+      "type": "tool",
+      "tool_name": "runner",
+      "tool_action": "prompt",
+      "required_fields": [
+        {
+          "name": "type",
+          "type": "string",
+          "notes": "PoW row type."
+        },
+        {
+          "name": "tool_name",
+          "type": "string"
+        },
+        {
+          "name": "tool_action",
+          "type": "string"
+        },
+        {
+          "name": "timestamp_ms",
+          "type": "number",
+          "notes": "Client or sim clock, milliseconds."
+        },
+        {
+          "name": "payload",
+          "type": "string",
+          "notes": "Text payload; JSON strings are allowed."
+        }
+      ],
+      "optional_fields": [
+        {
+          "name": "metadata",
+          "type": "object",
+          "notes": "Opaque per-kind object. Extra keys are allowed."
+        }
+      ],
+      "notes": "The challenge prompt, added when the embed request is built. timestamp_ms is 1.",
+      "trigger": "Embed-time row for the challenge prompt.",
+      "delivery": "embed-time",
+      "privacy": "content-included",
+      "size_caps": {
+        "payload_bytes": 8192
+      }
+    }
+  ],
+  "accepted_by_models": [
+    "flowcfg-v1-d96",
+    "flowcfg-v2-learned-d96",
+    "flowcfg-v2.1-learned-d96"
+  ]
+}

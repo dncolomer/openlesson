@@ -103,10 +103,14 @@ export function sessionSidebarSections(
   }
 }
 
-/** Elapsed Learn clock. Hours appear only after the first hour. */
+/** Longest elapsed clock we paint. Stale start times must not grow into four-digit hours. */
+export const LEARN_ELAPSED_CLOCK_MAX_SECONDS = 99 * 3600 + 59 * 60 + 59;
+
+/** Elapsed Learn clock. Hours appear only after the first hour. Capped at 99:59:59. */
 export function formatLearnElapsedClock(elapsedMs: number): string {
-  const total = Math.max(0, Math.floor(Number(elapsedMs) / 1000));
-  const safe = Number.isFinite(total) ? total : 0;
+  const raw = Math.floor(Number(elapsedMs) / 1000);
+  const total = Number.isFinite(raw) ? raw : 0;
+  const safe = Math.min(LEARN_ELAPSED_CLOCK_MAX_SECONDS, Math.max(0, total));
   const hours = Math.floor(safe / 3600);
   const minutes = Math.floor((safe % 3600) / 60);
   const seconds = safe % 60;
@@ -123,21 +127,11 @@ export function sessionSidebarHasSection(
 }
 
 /**
- * How many Data streams are live. Audio counts as one. EEG, screen, and webcam
- * add one each while that capture is on. The sidebar shows them as tabs, not tiles.
+ * How many Data streams are live. Audio is the only remaining stream.
  * The live transcript overlay is retired; speech still lands through Dictate.
  */
-export function ileSidebarSignalCount(input: {
-  eegStreaming: boolean;
-  screenCapturing: boolean;
-  webcamEnabled: boolean;
-}): number {
-  return (
-    1 +
-    (input.eegStreaming ? 1 : 0) +
-    (input.screenCapturing ? 1 : 0) +
-    (input.webcamEnabled ? 1 : 0)
-  );
+export function ileSidebarSignalCount(_input?: { audioLive?: boolean }): number {
+  return 1;
 }
 
 /**

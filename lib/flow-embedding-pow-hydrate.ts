@@ -108,7 +108,20 @@ export type StoredProofRow = {
   xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
+  payload?: unknown;
 };
+
+/** Turn proof_of_work.payload jsonb into text. Null/invalid degrades to null. Never throws. */
+export function payloadColumnToText(value: unknown): string | null {
+  try {
+    if (value == null) return null;
+    if (typeof value === "string") return value;
+    if (typeof value === "number" || typeof value === "boolean") return String(value);
+    return JSON.stringify(value);
+  } catch {
+    return null;
+  }
+}
 
 function metadataOf(row: StoredProofRow): Record<string, unknown> | null {
   return asRecord(row.metadata);
@@ -119,22 +132,45 @@ export function flowPowFromStoredProofRow(
   body?: string | null,
   studyCode?: string | null,
 ): FlowPowRow {
-  const metadata = metadataOf(row);
-  const stamped = studyCode ? withStudyCodeMetadata(metadata ?? {}, studyCode) : metadata;
-  const fileSize = Number(row.file_size);
-  return {
-    type: textOf(row.proof_of_work_type || row.type) || "tool",
-    tool_name: textOf(row.tool_name) || null,
-    tool_action: textOf(row.tool_action) || null,
-    timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : null,
-    payload: embeddingPayloadFromStoredProof({
-      fileName: row.file_name,
-      body,
+  try {
+    const metadata = metadataOf(row);
+    const stamped = studyCode ? withStudyCodeMetadata(metadata ?? {}, studyCode) : metadata;
+    const fileSize = Number(row.file_size);
+    const fromColumn = payloadColumnToText(row.payload);
+    const resolvedBody = fromColumn ?? (typeof body === "string" ? body : null);
+    return {
+      type: textOf(row.proof_of_work_type || row.type) || "tool",
+      tool_name: textOf(row.tool_name) || null,
+      tool_action: textOf(row.tool_action) || null,
+      timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : null,
+      payload: embeddingPayloadFromStoredProof({
+        fileName: row.file_name,
+        body: resolvedBody,
+        metadata: stamped,
+      }),
+      raw_payload: row.payload ?? null,
       metadata: stamped,
-    }),
-    metadata: stamped,
-    xai_file_id: textOf(row.xai_file_id) || null,
-    mime_type: textOf(row.mime_type) || null,
-    file_size: Number.isFinite(fileSize) ? fileSize : null,
-  };
+      xai_file_id: textOf(row.xai_file_id) || null,
+      mime_type: textOf(row.mime_type) || null,
+      file_size: Number.isFinite(fileSize) ? fileSize : null,
+    };
+  } catch {
+    const metadata = metadataOf(row);
+    return {
+      type: textOf(row.proof_of_work_type || row.type) || "tool",
+      tool_name: textOf(row.tool_name) || null,
+      tool_action: textOf(row.tool_action) || null,
+      timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : null,
+      payload: embeddingPayloadFromStoredProof({
+        fileName: row.file_name,
+        body: null,
+        metadata,
+      }),
+      raw_payload: null,
+      metadata,
+      xai_file_id: textOf(row.xai_file_id) || null,
+      mime_type: textOf(row.mime_type) || null,
+      file_size: null,
+    };
+  }
 }

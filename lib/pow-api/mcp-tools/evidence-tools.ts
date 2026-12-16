@@ -9,6 +9,7 @@ import {
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
+  ACCOUNT_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_SETTINGS_API_BASE,
 } from "@/lib/api/agent-api-paths";
@@ -54,7 +55,7 @@ const FILE_UPLOAD_ITEM_SCHEMA = {
 const ENFORCED_CHANNELS_SCHEMA = {
   type: "object",
   description:
-    "Channels the run requires (audio, muse, video, screenshots).",
+    "Channels the run requires (audio).",
   properties: Object.fromEntries(FLOW_CHANNEL_IDS.map((id) => [id, { type: "boolean" }])),
   additionalProperties: false,
 };
@@ -148,14 +149,8 @@ const PROTOCOL_WRITE_PROPERTIES = {
   },
   canvas_capture: {
     type: "object",
-    description:
-      "Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.",
-    properties: {
-      enabled: { type: "boolean" },
-      every_actions: { type: "integer", minimum: 2, maximum: 48 },
-      everyActions: { type: "integer", minimum: 2, maximum: 48 },
-    },
-    additionalProperties: false,
+    description: "Ignored. Board Mermaid snapshots are always recorded.",
+    additionalProperties: true,
   },
 } as const;
 
@@ -490,7 +485,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   create_protocol_setting: {
-    description: `Create a named protocol canvas setting from paintable parts (tokens, canvas, background_image) or a preset (dark|light|high_contrast). Do not send prompt. REST: POST ${PROTOCOL_SETTINGS_API_BASE}.`,
+    description: `Create a named protocol canvas setting. Style, preset, and background_image are accepted and stored, then ignored on hosted screens (light/dark is chosen by the person using the canvas). Do not send prompt. REST: POST ${PROTOCOL_SETTINGS_API_BASE}.`,
     inputSchema: {
       type: "object",
       properties: PROTOCOL_SETTING_WRITE_PROPERTIES,
@@ -509,7 +504,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   update_protocol_setting: {
-    description: `Update a named protocol canvas setting. Style is a partial merge. Do not send prompt. REST: PATCH ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
+    description: `Update a named protocol canvas setting. Style is a partial merge, stored then ignored on hosted screens. Do not send prompt. REST: PATCH ${PROTOCOL_SETTINGS_API_BASE}/{id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -530,7 +525,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   upload_protocol_setting_asset: {
-    description: `Upload one PNG/JPEG/WebP/GIF ≤4MB. Returns a URL; PATCH style.background_image with it. REST: POST ${PROTOCOL_SETTINGS_API_BASE}/{id}/assets.`,
+    description: `Upload one PNG/JPEG/WebP/GIF ≤4MB. Accepted for compatibility. Hosted screens ignore stills. Set the canvas logo with update_account. REST: POST ${PROTOCOL_SETTINGS_API_BASE}/{id}/assets.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -540,6 +535,47 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         name: { type: "string" },
       },
       required: ["id", "data"],
+      additionalProperties: false,
+    },
+  },
+  get_account: {
+    description: `Read the organization canvas logo. REST: GET ${ACCOUNT_API_BASE}.`,
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  update_account: {
+    description: `Set or clear the organization canvas logo (the only hosted branding). Extra palette/theme/aesthetic fields are accepted and ignored. REST: PATCH ${ACCOUNT_API_BASE}.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        logo: {
+          type: "object",
+          description: "Image payload { data, mimeType, fileName }.",
+          properties: {
+            data: { type: "string" },
+            mimeType: { type: "string" },
+            mime_type: { type: "string" },
+            fileName: { type: "string" },
+            file_name: { type: "string" },
+          },
+        },
+        logo_url: {
+          type: ["string", "null"],
+          description: "Pass null or empty to clear the logo.",
+        },
+        data: { type: "string", description: "Base64 file bytes (alias of logo.data)." },
+        mime_type: { type: "string" },
+        palette: { description: "Accepted and ignored." },
+        theme: { description: "Accepted and ignored." },
+        aesthetics: { description: "Accepted and ignored." },
+        sidebar_style: { description: "Accepted and ignored." },
+        background_image: { description: "Accepted and ignored." },
+        loading_logo: { description: "Accepted and ignored." },
+      },
       additionalProperties: false,
     },
   },
@@ -591,7 +627,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   get_knowledge_region: {
-    description: `Read one knowledge region with clusters, strategies, AI-use clusters, and samples (no vectors). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
+    description: `Read one knowledge region with strategies, AI-use catalog, samples, and stored catalog fields (no vectors). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -615,7 +651,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   delete_knowledge_region: {
-    description: `Delete a knowledge region and its simulation clusters. REST: DELETE ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
+    description: `Delete a knowledge region and its simulation children. REST: DELETE ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -663,7 +699,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_candidate: {
-    description: `Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise L2). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
+    description: `Render one candidate in a knowledge region (unsys distance to the reference, path and pairwise L2). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -693,6 +729,89 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true },
+  },
+  list_activity_commands: {
+    description: "List command invocations for one activity. REST: GET /api/v3/protocols/{protocol_id}/commands.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        limit: { type: "number" },
+        cursor: { type: "string" },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  create_launch: {
+    description: "Mint a one-time signed launch URL. REST: POST /api/v3/launches.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        role: { type: "string", enum: ["author", "user", "reviewer"] },
+        external_user_id: { type: "string" },
+        external_context_id: { type: "string" },
+        display_name: { type: "string" },
+        activity_id: { type: "string" },
+        protocol_id: { type: "string" },
+        return_url: { type: "string" },
+        webhook_url: { type: "string" },
+        expires_in: { type: "number" },
+      },
+      required: ["role", "external_user_id", "external_context_id"],
+      additionalProperties: false,
+    },
+  },
+  get_launch_result: {
+    description: "Read the latest completion. REST: GET /api/v3/launches/results.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        activity_id: { type: "string" },
+        external_user_id: { type: "string" },
+      },
+      required: ["activity_id", "external_user_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  list_api_keys: {
+    description: "List organization API keys. REST: GET /api/v3/pow/keys.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+  },
+  create_api_key: {
+    description: "Create an organization API key. REST: POST /api/v3/pow/keys.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        label: { type: "string" },
+        scopes: { type: "array", items: { type: "string" } },
+      },
+      additionalProperties: false,
+    },
+  },
+  revoke_api_key: {
+    description: "Revoke an organization API key. REST: DELETE /api/v3/pow/keys/{id}.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
+  update_api_key_scopes: {
+    description: "Replace scopes on an organization API key. REST: PATCH /api/v3/pow/keys/{id}/scopes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        scopes: { type: "array", items: { type: "string" } },
+      },
+      required: ["id", "scopes"],
+      additionalProperties: false,
+    },
   },
 };
 

@@ -9,7 +9,7 @@ export type SessionKind = (typeof SESSION_KINDS)[number];
 export const SESSION_STATUSES = ["pending", "in_progress", "completed", "revoked"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
-export const PROOF_OF_WORK_TYPES = ["tool", "screen", "video", "eeg"] as const;
+export const PROOF_OF_WORK_TYPES = ["tool", "screen", "video"] as const;
 export type ProofOfWorkType = (typeof PROOF_OF_WORK_TYPES)[number];
 
 export const EMBEDDING_FAMILIES = ["verify"] as const;

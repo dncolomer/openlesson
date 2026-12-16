@@ -32,7 +32,6 @@ import {
 import {
   buildIleCanvasUploadItem,
   buildIleExcalidrawToolUploadItem,
-  buildIleNotebookUploadItem,
   buildIleToolEventUploadItem,
 } from "@/lib/session-realtime-pow";
 import {
@@ -44,9 +43,8 @@ import {
   classifyTapWorkCanvasSceneDiff,
 } from "@/lib/verify-session/verify-session-canvas";
 import { tmpdir } from "node:os";
-import { ILE_SPEECH_TOOL_NAME, ILE_TRACE_TOOL_NAME } from "@/lib/session-thought-traces";
+import { ILE_SPEECH_TOOL_NAME } from "@/lib/session-speech-pow";
 import { TAP_SPEECH_TOOL_NAME } from "@/lib/verify-session/verify-session-speech-pow";
-import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session/verify-session-traces";
 import { POW_MODEL_VERSION } from "@/lib/pow-api/proof-of-work";
 
 const ROOT = join(__dirname, "../..");
@@ -304,11 +302,10 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     );
 
     expect(classifyIleWorkCanvasSceneDiff(base, scene([rect], { activeTool: "notebook" }))).toEqual([]);
-    expect(buildIleWorkCanvasActionUploadItem("s", { toolName: "notebook", toolAction: "notebook_edit" })).toBeNull();
+    expect(buildIleWorkCanvasActionUploadItem("s", { toolName: "notebook", toolAction: "notebook_save" })).toBeNull();
     expect(buildIleWorkCanvasActionUploadItem("s", { toolName: "grokipedia", toolAction: "open" })).toBeNull();
     expect(buildIleWorkCanvasActionUploadItem("s", { toolName: "dantes", toolAction: "open" })).toBeNull();
     expect(buildIleExcalidrawToolUploadItem("s", { activeTool: "notebook" })).toBeNull();
-    expect(buildIleNotebookUploadItem("s", "notes").toolName).toBe("notebook");
 
     const collector = new IleWorkCanvasPowCollector();
     collector.reset(base);
@@ -673,8 +670,6 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     expect(retired?.toolAction).toBe("ask");
 
     const voiceAndSpeech = [
-      ILE_TRACE_TOOL_NAME,
-      TAP_TRACE_TOOL_NAME,
       ILE_SPEECH_TOOL_NAME,
       TAP_SPEECH_TOOL_NAME,
       "thought_send",
@@ -685,8 +680,6 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
       expect(mapExcalidrawToolToCanvasPow({ action: name })).toBeNull();
       expect(mapExcalidrawToolToCanvasPow({ activeTool: name })).toBeNull();
     }
-    catalogRows.push(`voice=${ILE_TRACE_TOOL_NAME}`);
-    catalogRows.push(`voice=${TAP_TRACE_TOOL_NAME}`);
     catalogRows.push(`speech=${ILE_SPEECH_TOOL_NAME}`);
     catalogRows.push(`speech=${TAP_SPEECH_TOOL_NAME}`);
     catalogRows.push("thought_action=thought_send");

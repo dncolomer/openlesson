@@ -32,10 +32,6 @@ import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
-import {
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
 import { parseRequireStudyCode } from "@/lib/study-code";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
@@ -82,7 +78,7 @@ export type PresentedAgentProtocol = {
   answers_model_seed: Record<string, unknown> | null;
   commands: Record<string, unknown> | null;
   enforced_channels: FlowEnforcedChannels;
-  canvas_capture: FlowCanvasCapture;
+  activity_id: string;
   public_token: string;
   owner_user_id: string | null;
   organization_id: string | null;
@@ -134,7 +130,6 @@ function presentWizardFields(flow: {
   answersModelSeed?: unknown;
   commands?: unknown;
   enforcedChannels?: unknown;
-  canvasCapture?: unknown;
 }): Pick<
   PresentedAgentProtocol,
   | "authoring_source"
@@ -144,7 +139,6 @@ function presentWizardFields(flow: {
   | "answers_model_seed"
   | "commands"
   | "enforced_channels"
-  | "canvas_capture"
 > {
   const artifacts = parseFlowArtifacts(flow.artifacts);
   const openingCanvasScene = parseFlowOpeningCanvasScene(flow.openingCanvasScene);
@@ -166,7 +160,6 @@ function presentWizardFields(flow: {
       parseProblemCommandsConfig(flow.commands, { strict: false }),
     ),
     enforced_channels: parseFlowEnforcedChannels(flow.enforcedChannels),
-    canvas_capture: parseFlowCanvasCapture(flow.canvasCapture),
   };
 }
 
@@ -183,7 +176,6 @@ export function presentAgentProtocol(flow: {
   answersModelSeed?: unknown;
   commands?: unknown;
   enforcedChannels?: unknown;
-  canvasCapture?: unknown;
   openingCanvasScene?: unknown;
   protocolSettingId?: string | null;
   requireStudyCode?: boolean;
@@ -203,6 +195,7 @@ export function presentAgentProtocol(flow: {
     duration_minutes: flow.durationMinutes ?? null,
     action_catalog: flow.actionCatalog,
     ...presentWizardFields({ ...flow, challenge, topic: challenge }),
+    activity_id: flow.id,
     public_token: flow.publicToken,
     owner_user_id: flow.ownerUserId || null,
     organization_id: presentWorkspaceId(flow.organizationId),
@@ -342,6 +335,7 @@ export async function getAgentProtocol(
 }
 
 export type PresentedProtocolLaunchUrl = {
+  activity_id: string;
   protocol_id: string;
   url: string;
   path: string;
@@ -365,6 +359,7 @@ export async function getAgentProtocolUrl(
   if (!protocol) return null;
   const identity = parseProtocolLaunchIdentity(identitySource ?? undefined) || null;
   return {
+    activity_id: protocol.id,
     protocol_id: protocol.id,
     url: verificationFlowLaunchUrl(origin, protocol.public_token, identity),
     path: verificationFlowLaunchPath(protocol.public_token, identity),
@@ -450,7 +445,6 @@ export async function createAgentProtocol(
     enforcedChannels: parseFlowEnforcedChannels(
       body.enforced_channels ?? body.enforcedChannels,
     ),
-    canvasCapture: parseFlowCanvasCapture(body.canvas_capture ?? body.canvasCapture),
     protocolSettingId: parseProtocolSettingId(
       body.protocol_setting_id ?? body.protocolSettingId,
     ),
@@ -487,7 +481,6 @@ export async function createAgentProtocol(
     answersModelSeed: accepted.answersModelSeed,
     commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
-    canvasCapture: accepted.canvasCapture,
     protocolSettingId,
     requireStudyCode: accepted.requireStudyCode,
   });
@@ -564,10 +557,6 @@ export async function updateAgentProtocol(
     body.enforced_channels === undefined && body.enforcedChannels === undefined
       ? undefined
       : parseFlowEnforcedChannels(body.enforced_channels ?? body.enforcedChannels);
-  const canvasCapture =
-    body.canvas_capture === undefined && body.canvasCapture === undefined
-      ? undefined
-      : parseFlowCanvasCapture(body.canvas_capture ?? body.canvasCapture);
   const protocolSettingIdRaw =
     body.protocol_setting_id === undefined && body.protocolSettingId === undefined
       ? undefined
@@ -601,7 +590,6 @@ export async function updateAgentProtocol(
     answersModelSeed,
     commands: commandsFromBody(body),
     enforcedChannels,
-    canvasCapture,
     protocolSettingId,
     requireStudyCode:
       body.require_study_code === undefined && body.requireStudyCode === undefined
@@ -628,7 +616,7 @@ export async function deleteAgentProtocol(
   auth: AuthContext,
   protocolId: string,
   organizationId: string,
-): Promise<{ deleted: true; protocol_id: string }> {
+): Promise<{ deleted: true; activity_id: string; protocol_id: string }> {
   const owner = ownerUserId(auth);
   const existing = await getAgentProtocol(undefined, protocolId, owner, organizationId);
   if (!existing) throw new Error("Protocol not found.");
@@ -638,14 +626,13 @@ export async function deleteAgentProtocol(
     flowId: protocolId,
   });
   if (!removed.ok) throw new Error(removed.reason);
-  return { deleted: true, protocol_id: protocolId };
+  return { deleted: true, activity_id: protocolId, protocol_id: protocolId };
 }
 
 export async function deleteAgentFlow(
   auth: AuthContext,
   flowId: string,
   organizationId: string,
-): Promise<{ deleted: true; protocol_id: string; flow_id: string }> {
-  const result = await deleteAgentProtocol(auth, flowId, organizationId);
-  return { ...result, flow_id: result.protocol_id };
+): Promise<{ deleted: true; activity_id: string; protocol_id: string }> {
+  return deleteAgentProtocol(auth, flowId, organizationId);
 }

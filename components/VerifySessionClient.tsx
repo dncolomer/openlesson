@@ -40,9 +40,7 @@ import {
   type Phase,
   type Thought,
   type TapInitialSession,
-  type TapTraceType,
   type TapSystem1Action,
-  type TapSystem2Action,
   type TapChatMessage as ChatMessage,
   CHAIN_GAP_MS,
   getDialogueStorageKey,
@@ -54,7 +52,6 @@ import {
   tapLiveClockShouldEndSession,
 } from "@/lib/verify-session/verify-session-client-helpers";
 import {
-  tapTracePayload,
   isTapLiveThoughtSpeechEnabled,
   tapHookFormingText,
   tapSessionRuntimePaths,
@@ -65,17 +62,8 @@ import {
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
 import {
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
-import {
-  anySensorChannelEnforced,
-  emptyFlowChannelLive,
-  enforcedSensorChannelsMissing,
   flowEnforcedChannelsKey,
   sessionPurityArmed,
-  shouldPenalizeEnforcedChannelIdle,
-  type FlowChannelLive,
 } from "@/lib/protocols/flow-channel-purity";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import { TapScorePhases } from "@/components/verify-session/verify-session-phases";
@@ -97,8 +85,6 @@ import {
 import {
   applyTapThoughtLocalDelete,
   applyTapThoughtLocalEdit,
-  composeTapThoughtDeletePow,
-  composeTapThoughtEditPow,
 } from "@/lib/verify-session/verify-session-thought-memory";
 
 interface TapScoreClientProps {
@@ -130,7 +116,6 @@ interface TapScoreClientProps {
   restrictBuiltinCatalog?: boolean;
   flowName?: string | null;
   enforcedChannels?: FlowEnforcedChannels | null;
-  canvasCapture?: FlowCanvasCapture | null;
   protocolStill?: string | null;
   aestheticUrls?: readonly string[] | null;
 }
@@ -166,12 +151,10 @@ export function TapScoreClient({
   restrictBuiltinCatalog = false,
   flowName = null,
   enforcedChannels: enforcedChannelsProp = null,
-  canvasCapture: canvasCaptureProp = null,
   protocolStill = null,
   aestheticUrls = null,
 }: TapScoreClientProps) {
   const enforcedChannels = parseFlowEnforcedChannels(enforcedChannelsProp);
-  const canvasCapture = parseFlowCanvasCapture(canvasCaptureProp);
   const enforcedChannelsKey = flowEnforcedChannelsKey(enforcedChannels);
   const enforcedChannelsRef = useRef(enforcedChannels);
   enforcedChannelsRef.current = enforcedChannels;
@@ -309,8 +292,6 @@ export function TapScoreClient({
   const autoStashInFlightRef = useRef(false);
   const contextStashInFlightRef = useRef(false);
   const lastSpeechActivityAtRef = useRef(Date.now());
-  const lastSensorOkAtRef = useRef(Date.now());
-  const channelLiveRef = useRef<FlowChannelLive>(emptyFlowChannelLive());
   const crystallizableTextRef = useRef("");
 
   useEffect(() => {
@@ -364,40 +345,6 @@ export function TapScoreClient({
   useEffect(() => {
     notifySpeechResultRef.current = notifySpeechResult;
   }, [notifySpeechResult]);
-
-  const logTapTrace = useCallback(
-    (input: {
-      traceType: TapTraceType;
-      action: TapSystem1Action | TapSystem2Action;
-      thoughtId?: string;
-      thoughtIds?: string[];
-      chainId?: string;
-      text?: string;
-      originalText?: string;
-      combined?: boolean;
-      timestampMs?: number;
-    }) => {
-      const activeTapSessionId = tapSessionIdRef.current;
-      if (!activeTapSessionId) return;
-      void fetch(tapSessionRuntimePaths(kind).trace, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(tapTracePayload({
-          sessionId,
-          privateToken,
-          tapSessionId: activeTapSessionId,
-          entryQueryParams: entryQueryParamsRef.current,
-          ...input,
-        })),
-      })
-        .then(async (response) => {
-          if (!response.ok) return;
-          await response.json().catch(() => null);
-        })
-        .catch(() => {});
-    },
-    [sessionId, privateToken, kind],
-  );
 
   const tapThoughtSpeech = useSessionThoughtInterface({
     enabled:
@@ -525,21 +472,12 @@ export function TapScoreClient({
   function editStashedThought(thought: Thought, nextText: string) {
     const result = applyTapThoughtLocalEdit(thoughts, thought.id, nextText);
     if (!result.next) return;
-    logTapTrace(composeTapThoughtEditPow({
-      thoughtId: thought.id,
-      originalText: result.previous?.text || thought.text,
-      text: result.next.text,
-    }));
     setThoughts(result.thoughts);
   }
 
   function deleteStashedThought(thought: Thought) {
     const result = applyTapThoughtLocalDelete(thoughts, thought.id);
     if (!result.removed) return;
-    logTapTrace(composeTapThoughtDeletePow({
-      thoughtId: thought.id,
-      text: result.removed.text,
-    }));
     setThoughts(result.thoughts);
   }
 
@@ -550,14 +488,6 @@ export function TapScoreClient({
     setThoughts((current) => {
       const thought = buildThoughtRecord(text, current);
       if (!thought) return current;
-      logTapTrace({
-        traceType: "system1",
-        action: system1Action,
-        thoughtId: thought.id,
-        chainId: thought.chainId,
-        text: thought.text,
-        timestampMs: thought.timestamp,
-      });
       return [...current, thought];
     });
   }
@@ -643,7 +573,6 @@ export function TapScoreClient({
     isSendingRef.current = isSending;
     if (isSending) {
       lastSpeechActivityAtRef.current = Date.now();
-      lastSensorOkAtRef.current = Date.now();
       setTranscriptSilenceMs(0);
       autoStashInFlightRef.current = false;
     }
@@ -659,7 +588,6 @@ export function TapScoreClient({
 
     const liveEnteredAt = Date.now();
     lastSpeechActivityAtRef.current = liveEnteredAt;
-    lastSensorOkAtRef.current = liveEnteredAt;
     canvasLoadingRef.current = true;
     setTranscriptSilenceMs(0);
 
@@ -668,7 +596,6 @@ export function TapScoreClient({
       const channels = enforcedChannelsRef.current;
       if (isWithinTapPurityGrace(liveEnteredAt)) {
         lastSpeechActivityAtRef.current = Date.now();
-        lastSensorOkAtRef.current = Date.now();
         setTranscriptSilenceMs(0);
         return;
       }
@@ -679,32 +606,9 @@ export function TapScoreClient({
         imDoneAnsweringBusy: imDoneBusyRef.current,
       })) {
         lastSpeechActivityAtRef.current = Date.now();
-        lastSensorOkAtRef.current = Date.now();
         setTranscriptSilenceMs(0);
         autoStashInFlightRef.current = false;
         return;
-      }
-      if (anySensorChannelEnforced(channels)) {
-        const missing = enforcedSensorChannelsMissing(
-          channels,
-          channelLiveRef.current,
-        );
-        if (missing.length === 0) {
-          lastSensorOkAtRef.current = Date.now();
-        } else if (
-          shouldPenalizeEnforcedChannelIdle(
-            Date.now() - lastSensorOkAtRef.current,
-            missing.length,
-            TAP_SILENCE_AUTO_STASH_MS,
-          ) &&
-          !autoStashInFlightRef.current
-        ) {
-          autoStashInFlightRef.current = true;
-          applyPurityHit();
-          lastSensorOkAtRef.current = Date.now();
-          autoStashInFlightRef.current = false;
-          return;
-        }
       }
       if (!channels.audio) return;
       const silenceMs = Date.now() - lastSpeechActivityAtRef.current;
@@ -795,7 +699,7 @@ export function TapScoreClient({
     conversationLanguage, liveMinutes, minutes, startedAt, postSession, configuredRedirectUrl,
     dialogueStorageKey, phase, router, entryQueryParamsRef, tapSessionIdRef,
     isEndingRef,
-    autoStashInFlightRef, tapThoughtSpeech, logTapTrace, bumpUserActivity,
+    autoStashInFlightRef, tapThoughtSpeech, bumpUserActivity,
     resetIdleTracking, resetSpeechTracking,
     flushSpeechSegment, flushFinalBuffer, clearTranscriptionDisplay,
     flushPendingPow: () => flushPendingPowRef.current(),
@@ -888,7 +792,6 @@ export function TapScoreClient({
   const holdSilenceForWait = useCallback((waiting: boolean) => {
     if (!waiting) return;
     lastSpeechActivityAtRef.current = Date.now();
-    lastSensorOkAtRef.current = Date.now();
     setTranscriptSilenceMs(0);
     autoStashInFlightRef.current = false;
   }, []);
@@ -961,10 +864,6 @@ export function TapScoreClient({
       restrictBuiltinCatalog={restrictBuiltinCatalog}
       audioEnforced={enforcedChannels.audio}
       enforcedChannels={enforcedChannels}
-      canvasCapture={canvasCapture}
-      onChannelLive={(live) => {
-        channelLiveRef.current = live;
-      }}
       getLiveTranscript={tapThoughtSpeech.getFormingText}
       onDictateActive={setDictateActive}
       policyRef={policyRef}
@@ -1014,7 +913,6 @@ export function TapScoreClient({
       setPhase={setPhase}
       editingTranscription={editingTranscription}
       setEditingTranscription={setEditingTranscription}
-      logTapTrace={logTapTrace}
       clearTranscriptionDisplay={clearTranscriptionDisplay}
       tapSessionId={tapSessionId}
       entryQueryParams={entryQueryParamsRef.current}

@@ -95,7 +95,8 @@ describe("agent API docs catalog", () => {
   it("ships visualization-ideas.md and coding-agents index points at it", () => {
     const viz = readFileSync(join(ROOT, "public/visualization-ideas.md"), "utf8");
     expect(viz).toContain("name: visualization-ideas");
-    expect(viz).toContain("Cluster wheel");
+    expect(viz).toContain("three use cases");
+    expect(viz).not.toContain("Cluster wheel");
     expect(viz).toContain("nearest_cluster_id");
     expect(viz).toContain("unsys.distance");
     expect(viz).not.toMatch(/openlesson/i);

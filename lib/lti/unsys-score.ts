@@ -9,6 +9,7 @@ export const LTI_ACTIVITY_SCORE_MAXIMUM = 100;
 
 export const LTI_AGS_TAG_LATEST = "unsys_distance";
 export const LTI_AGS_TAG_AVERAGE = "unsys_average";
+export const LTI_AGS_TAG_PATH = "path_alignment";
 
 /** Distance at or below this (after 0–100 clamp) reads as on the class path. */
 export const LTI_PATH_ON_TRACK_MAX = 15;
@@ -117,15 +118,9 @@ export function ltiAgsComment(
   }
 
   lines.push("");
-  lines.push("Latest is this attempt. Average is across attempts.");
+  lines.push("This is one path alignment score for this attempt, from 0 to 100.");
   const attempts = Math.max(0, Math.floor(scores.observationCount) || 0);
-  if (attempts <= 1) {
-    lines.push(
-      "Based on 1 attempt. With only one attempt, latest and average are the same.",
-    );
-  } else {
-    lines.push(`Based on ${attempts} attempts.`);
-  }
+  lines.push(attempts <= 1 ? "Based on 1 attempt." : `Based on ${attempts} attempts.`);
   lines.push("");
   lines.push("This summary is from Uncertain Systems.");
   return lines.join("\n");

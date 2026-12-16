@@ -74,8 +74,10 @@ Content-Type: application/json`}</pre>
             <li>
               <strong className="font-medium text-neutral-200">Knowledge regions</strong> — separate
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
-              takes protocols, exploration strategies, and optional AI-use simulation. Retrieve
-              clusters, samples, stored runs, candidate metrics, and the uncertainty-model walk.
+              takes protocols, curated catalog strategy ids, and optional AI-use simulation.
+              Uncertain Systems prepares simulated data. Retrieve samples, stored runs, candidate
+              metrics (how the learner used AI, how the work develops against recognised taxonomies,
+              distance to the professor&apos;s reference), and the uncertainty-model walk.
             </li>
           </ul>
           <p className="mt-4 text-sm text-neutral-400">
@@ -97,7 +99,7 @@ Content-Type: application/json`}</pre>
   "name": "Linear systems",
   "challenge": "Solve Ax = b",
   "exact_problem_on_canvas": true,
-  "enforced_channels": { "audio": true, "muse": false, "video": false, "screenshots": false }
+  "enforced_channels": { "audio": true }
 }
 
 POST /api/v3/protocols

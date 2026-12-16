@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      - name: Proof-of-work catalog contract
+        run: npm run pow:check
+
       - name: Check API / MCP / OpenAPI / skill.md parity
         run: npm run check:api-docs
 
@@ -53,13 +56,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
         run: npm run build
 
-  pg16-parity-and-e2e:
-    name: PG16 Schema Parity, RLS & Local E2E
+  pg17-parity-and-e2e:
+    name: PG17 Schema Parity, RLS & Local E2E
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:17-alpine
         env:
           POSTGRES_USER: e2e_user
           POSTGRES_PASSWORD: e2e_pass
@@ -84,17 +87,26 @@ jobs:
       - name: Install PostgreSQL client tools
         run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
 
+      - name: Use pg_dump from the PG17 service
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          printf '%s\n' '#!/bin/sh' "exec docker exec -e PGPASSWORD=\"\$PGPASSWORD\" ${PG_CONTAINER} pg_dump \"\$@\"" | sudo tee /usr/local/bin/pg_dump >/dev/null
+          sudo chmod +x /usr/local/bin/pg_dump
+
       - name: Install dependencies
         run: npm ci
 
-      - name: Initialize PG16 baseline schema
+      - name: Initialize PG17 baseline schema
         env:
           PGPASSWORD: e2e_pass
         run: |
           psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f scripts/local-dev/supabase-stubs.sql
-          psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f supabase/migrations/20261128120000_baseline.sql
+          for migration in supabase/migrations/*.sql; do
+            psql -h 127.0.0.1 -U e2e_user -d openlesson_clean -v ON_ERROR_STOP=1 -f "$migration"
+          done
 
-      - name: Verify PG16 baseline vs upgrade schema parity
+      - name: Verify PG17 baseline vs upgrade schema parity
         env:
           LOCAL_PG_HOST: 127.0.0.1
           LOCAL_PG_PORT: "5432"
@@ -102,7 +114,7 @@ jobs:
           LOCAL_PG_PASSWORD: e2e_pass
         run: npm run db:check-parity
 
-      - name: Run PG16 RLS isolation & trigger security tests
+      - name: Run PG17 RLS isolation & trigger security tests
         env:
           LOCAL_PG_HOST: 127.0.0.1
           LOCAL_PG_PORT: "5432"
@@ -118,7 +130,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
         run: npm run build
 
-      - name: Run local live E2E suite against PG16 + mocks
+      - name: Run local live E2E suite against PG17 + mocks
         env:
           LOCAL_PG_HOST: 127.0.0.1
           LOCAL_PG_PORT: "5432"

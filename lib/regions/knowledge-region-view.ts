@@ -16,7 +16,7 @@ import {
   type FlowKind,
   type FlowPowRow,
 } from "@/lib/flow-embedding";
-import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
+import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding";
 import type { StoredRecordView } from "@/lib/behavior-record";
 import { flowPowFromStoredProofRow } from "@/lib/flow-embedding-pow-hydrate";
 import {
@@ -499,9 +499,9 @@ export function flowPowFromWorkspaceRow(row: {
   xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
-  payload?: string | null;
+  payload?: unknown;
 }): FlowPowRow {
-  return flowPowFromStoredProofRow(row, row.payload);
+  return flowPowFromStoredProofRow(row);
 }
 
 export function mergeStudioInspectPow(

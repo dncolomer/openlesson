@@ -18,7 +18,7 @@ export const EMBEDDINGS_PRODUCT_COPY = {
   eyebrow: "PROOF-OF-WORK EMBEDDINGS API",
   title: "Embed how someone works, not just what they submit.",
   lead: "Most tools only see a final answer. They miss how a person got there.",
-  body: "The Proof-of-Work Embeddings API turns how someone works through a problem, their process trace, into embeddings you can compare, cluster, and flag outliers on. Across a large cohort, you can see who needs attention and whether the work reflects real understanding. It sits beside your existing assessment workflow instead of replacing it.",
+  body: "The Proof-of-Work Embeddings API turns how someone works through a problem, their process trace, into embeddings you can compare across a cohort. Professors use that catalog for three readings: distance to their own uncertainty reference, how the work develops, and how the learner used AI. It sits beside your existing assessment workflow instead of replacing it.",
   primaryCta: "Request an API key",
   primaryHref: EMBEDDINGS_API_KEY_MAILTO,
   secondaryCta: "See pricing",
@@ -28,7 +28,7 @@ export const EMBEDDINGS_PRODUCT_COPY = {
     eyebrow: "WHAT IT DOES",
     title: "Compare process traces at cohort scale",
     p1: "When hundreds of people work on the same task, reading every trace by hand is not realistic. Embeddings let your software do the first pass.",
-    p2: "Group work by approach and surface the unusual paths that need a closer look from an instructor or reviewer.",
+    p2: "Compare traces at cohort scale and surface unusual paths that need a closer look from an instructor or reviewer.",
   },
 
   useCases: {
@@ -70,7 +70,7 @@ export const EMBEDDINGS_PRODUCT_COPY = {
   integration: {
     eyebrow: "INTEGRATION",
     title: "Send a work trace, get embeddings back",
-    body: "Call one HTTPS endpoint with your API key and a structured work trace. Store the returned embedding in your own database and run whatever similarity search, clustering, or outlier checks fit your stack.",
+    body: "Call one HTTPS endpoint with your API key and a structured work trace. Store the returned embedding in your own database and run whatever similarity search or outlier checks fit your stack.",
     requestLabel: "Illustrative request",
     requestSnippet: `POST /v1/embed
 Authorization: Bearer YOUR_API_KEY
@@ -112,13 +112,13 @@ Content-Type: application/json
     tag: "Early access",
     heading: "Learner Simulation",
     subheading: "Test a problem before a real learner sees it.",
-    body: "Design a problem, then see how different kinds of learners are likely to work through it, before it goes in front of a class or a candidate. Our simulation generates synthetic problem-solving sessions on your flows, across a range of approaches from methodical to exploratory and from stuck to fluent. Use them to see where people are likely to stall, whether the problem tells different approaches apart, and what a typical path looks like.",
+    body: "Design a problem, then see simulated learner data that Uncertain Systems prepares and controls, before it goes in front of a class or a candidate. Simulated sessions sit on your flows. Use them to see where people are likely to stall, how the work develops against recognised taxonomies, how the learner used AI, and how far a path sits from the professor's reference.",
     listTitle: "What the endpoints are for (planned):",
     items: [
-      "Generate simulated learner sessions for a flow you've designed",
+      "See simulated learner sessions Uncertain Systems prepared for a flow you designed",
       "See where simulated learners are likely to get stuck or branch off",
-      "Check whether a problem tells different ways of thinking apart before you use it",
-      "Build a reference set of expected behaviour to compare real sessions against",
+      "Read how the work develops against recognised taxonomies before you use the problem",
+      "Compare real sessions with distance to the professor's reference",
       "Prototype assessments without any real student data",
     ],
     cta: "We're opening this as an API. Request early access.",

@@ -129,7 +129,7 @@ export function DataStudioInspectFields({
         <ol className="mt-2 space-y-2" data-data-studio-pow>
           {inspect.pow.map((row, index) => (
             <li
-              key={`${row.tool_name || "pow"}-${row.timestamp_ms || index}-${row.xai_file_id || ""}`}
+              key={`${row.tool_name || "pow"}-${row.timestamp_ms || index}-${index}`}
               className="border border-white/10 px-2 py-1.5"
             >
               <p className="text-white">
@@ -143,8 +143,8 @@ export function DataStudioInspectFields({
               <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all text-[10px] text-neutral-400">
                 {JSON.stringify(
                   {
-                    file: row.payload,
-                    xai_file_id: row.xai_file_id,
+                    payload: row.payload,
+                    raw_payload: row.raw_payload ?? null,
                     mime_type: row.mime_type,
                     metadata: row.metadata,
                   },
@@ -202,9 +202,8 @@ function StoredRecordExplorer({ record }: { record: StoredRecordView | null }) {
         Stored capture
       </p>
       <p className="mb-3 text-[12px] leading-relaxed text-neutral-400">
-        Index rows live on <span className="text-neutral-300">proof_of_work</span>.
-        JSONL and JSON bytes live on xAI Files via <span className="text-neutral-300">xai_file_id</span>.
-        Person microphone and webcam bytes are never stored.
+        Index rows and JSON live on <span className="text-neutral-300">proof_of_work.payload</span>.
+        Protocol Challenge files stay on BlobStore. Person microphone and webcam bytes are never stored.
       </p>
       {!record || (files.length === 0 && streams.length === 0) ? (
         <p className="text-neutral-500" data-stored-record-empty="">

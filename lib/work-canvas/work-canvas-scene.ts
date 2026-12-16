@@ -238,7 +238,7 @@ export function withIleWorkCanvasGridAppState(
   const next = asRecord(appState);
   const chrome = options?.chrome;
   if (typeof next.gridModeEnabled !== "boolean") {
-    next.gridModeEnabled = typeof chrome?.gridModeEnabled === "boolean" ? chrome.gridModeEnabled : true;
+    next.gridModeEnabled = typeof chrome?.gridModeEnabled === "boolean" ? chrome.gridModeEnabled : false;
   }
   if (typeof next.zenModeEnabled !== "boolean") {
     next.zenModeEnabled = typeof chrome?.zenModeEnabled === "boolean" ? chrome.zenModeEnabled : true;

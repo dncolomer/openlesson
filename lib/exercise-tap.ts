@@ -11,10 +11,6 @@ import {
   TAP_INTERACTION_KIND_DEFAULT,
   type TapInteractionKind,
 } from "@/lib/pow-api/tap-link-config";
-import {
-  buildTapThoughtTracePayload,
-  type TapThoughtTracePayload,
-} from "@/lib/verify-session/verify-session-traces";
 import { normalize } from "@/lib/verify-session/verify-session-client-helpers";
 import {
   assemblePromptWorkspaceContext,
@@ -446,58 +442,3 @@ export function removeExerciseThought(
   return { list: dual.lists.submitted, removed: dual.removed };
 }
 
-/** Observation stash trace (deliberate or auto). */
-export function buildExerciseStashTracePayload(input: {
-  tapSessionId: string;
-  focusSessionId?: string | null;
-  thought: ExerciseThought;
-  auto?: boolean;
-}): TapThoughtTracePayload {
-  return buildTapThoughtTracePayload({
-    traceType: "system1",
-    action: input.auto ? "auto_stash" : "pause_finalize",
-    tapSessionId: input.tapSessionId,
-    focusSessionId: input.focusSessionId,
-    thoughtId: input.thought.id,
-    chainId: input.thought.chainId,
-    text: input.thought.text,
-    timestampMs: input.thought.timestamp,
-  });
-}
-
-/** Action submit/promote onto the submission stack. */
-export function buildExerciseSubmitTracePayload(input: {
-  tapSessionId: string;
-  focusSessionId?: string | null;
-  thought: ExerciseThought;
-}): TapThoughtTracePayload {
-  return buildTapThoughtTracePayload({
-    traceType: "system2",
-    action: "send",
-    tapSessionId: input.tapSessionId,
-    focusSessionId: input.focusSessionId,
-    thoughtId: input.thought.id,
-    chainId: input.thought.chainId,
-    text: input.thought.text,
-    timestampMs: input.thought.timestamp,
-  });
-}
-
-/** Action remove from submission stack (undo dimension). */
-export function buildExerciseRemoveTracePayload(input: {
-  tapSessionId: string;
-  focusSessionId?: string | null;
-  thought: ExerciseThought;
-  timestampMs?: number;
-}): TapThoughtTracePayload {
-  return buildTapThoughtTracePayload({
-    traceType: "system2",
-    action: "remove",
-    tapSessionId: input.tapSessionId,
-    focusSessionId: input.focusSessionId,
-    thoughtId: input.thought.id,
-    chainId: input.thought.chainId,
-    text: input.thought.text,
-    timestampMs: input.timestampMs ?? Date.now(),
-  });
-}

@@ -39,7 +39,11 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     const entries = readdirSync(join(ROOT, "supabase/migrations")).filter((f) =>
       f.endsWith(".sql"),
     );
-    expect(entries).toEqual(["20261128120000_baseline.sql"]);
+    expect(entries).toEqual([
+      "20261128120000_baseline.sql",
+      "20261214120000_integration_interfaces.sql",
+      "20261216120000_proof_of_work_payload.sql",
+    ]);
   });
 
   it("baseline defines all 26 active tables, privilege trigger, 2 storage buckets, and no dropped legacy tables/columns", () => {
@@ -305,5 +309,36 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "utf8",
     );
     expect(baseline).toContain("commands jsonb");
+  });
+
+  it("ships additive M1 for proof_of_work.payload and nullable xai_file_id", () => {
+    const migrationPath = join(
+      ROOT,
+      "supabase/migrations/20261216120000_proof_of_work_payload.sql",
+    );
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261216120000_proof_of_work_payload.sql",
+    );
+    expect(existsSync(migrationPath)).toBe(true);
+    expect(existsSync(upgradePath)).toBe(true);
+    for (const sqlPath of [migrationPath, upgradePath]) {
+      const sql = readFileSync(sqlPath, "utf8");
+      expect(sql).toContain("BEGIN;");
+      expect(sql).toContain("COMMIT;");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS payload jsonb");
+      expect(sql).toContain("ALTER COLUMN xai_file_id DROP NOT NULL");
+      expect(sql).toContain("ALTER COLUMN file_name SET DEFAULT");
+      expect(sql).toContain("ALTER COLUMN mime_type SET DEFAULT");
+      expect(sql).toContain("ALTER COLUMN file_size SET DEFAULT");
+      expect(sql).not.toContain("DROP COLUMN");
+      expect(sql).not.toContain("DROP TABLE");
+    }
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("payload jsonb");
+    expect(baseline).toMatch(/xai_file_id text,?$/m);
   });
 });

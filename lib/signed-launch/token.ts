@@ -11,9 +11,10 @@ import {
   type SignedLaunchRole,
 } from "@/lib/signed-launch/types";
 import {
-  consumeSignedLaunchJti,
-  isSignedLaunchConsumed,
-} from "@/lib/signed-launch/consume-store";
+  consumeSignedLaunchRecord,
+  randomWebhookSecret,
+  saveSignedLaunchRecord,
+} from "@/lib/signed-launch/durable-store";
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -21,10 +22,24 @@ function text(value: unknown): string {
 
 export function parseSignedLaunchRole(value: unknown): SignedLaunchRole | null {
   const role = text(value).toLowerCase();
-  if (role === "user") return "candidate";
+  if (role === "candidate" || role === "user") return "user";
   return SIGNED_LAUNCH_ROLES.includes(role as SignedLaunchRole)
     ? (role as SignedLaunchRole)
     : null;
+}
+
+export function isSignedUserRole(role: unknown): boolean {
+  const value = text(role).toLowerCase();
+  return value === "user" || value === "candidate";
+}
+
+export function signedLaunchExpiresInError(expiresInSeconds: unknown): string | null {
+  if (expiresInSeconds == null || expiresInSeconds === "") return null;
+  const n = typeof expiresInSeconds === "number" ? expiresInSeconds : Number(expiresInSeconds);
+  if (!Number.isFinite(n) || n <= 0) return "expires_in must be at least 60 seconds";
+  const seconds = n <= 86_400 ? n : n / 1000;
+  if (seconds < SIGNED_LAUNCH_MIN_TTL_MS / 1000) return "expires_in must be at least 60 seconds";
+  return null;
 }
 
 export function signedLaunchTtlMs(expiresInSeconds: unknown): number {
@@ -35,6 +50,7 @@ export function signedLaunchTtlMs(expiresInSeconds: unknown): number {
   return Math.min(SIGNED_LAUNCH_MAX_TTL_MS, Math.max(SIGNED_LAUNCH_MIN_TTL_MS, Math.floor(ms)));
 }
 
+/** @deprecated Webhook secrets are random values stored with the launch. */
 export function webhookSecretForJti(jti: string): string {
   const id = text(jti);
   const digest = createHmac("sha256", Buffer.from(ltiMacSecret()))
@@ -45,7 +61,7 @@ export function webhookSecretForJti(jti: string): string {
 
 export async function signSignedLaunchToken(input: {
   organizationId: string;
-  role: SignedLaunchRole;
+  role: SignedLaunchRole | "candidate";
   externalUserId: string;
   displayName: string;
   externalContextId: string;
@@ -59,11 +75,13 @@ export async function signSignedLaunchToken(input: {
   const now = input.now ?? Date.now();
   const ttlMs = input.ttlMs ?? SIGNED_LAUNCH_DEFAULT_TTL_MS;
   const jti = text(input.jti) || crypto.randomUUID();
+  const role = parseSignedLaunchRole(input.role);
+  if (!role) throw new Error("role must be author, user, or reviewer");
   const claims: SignedLaunchClaims = {
     purpose: SIGNED_LAUNCH_PURPOSE,
     jti,
     organizationId: text(input.organizationId),
-    role: input.role,
+    role,
     externalUserId: text(input.externalUserId),
     displayName: text(input.displayName),
     externalContextId: text(input.externalContextId),
@@ -72,17 +90,28 @@ export async function signSignedLaunchToken(input: {
     webhookUrl: text(input.webhookUrl) || null,
     exp: Math.floor((now + ttlMs) / 1000),
   };
+  const webhookSecret = randomWebhookSecret();
+  await saveSignedLaunchRecord({
+    jti,
+    organizationId: claims.organizationId,
+    role: claims.role,
+    externalUserId: claims.externalUserId,
+    externalContextId: claims.externalContextId,
+    activityId: claims.activityId,
+    returnUrl: claims.returnUrl,
+    webhookUrl: claims.webhookUrl,
+    webhookSecret,
+    expiresAtMs: claims.exp * 1000,
+    consumedAtMs: null,
+  });
   const bytes = new TextEncoder().encode(JSON.stringify(claims));
   const token = await new CompactSign(bytes)
     .setProtectedHeader({ alg: "HS256" })
     .sign(ltiMacSecret());
-  return { token, claims, webhookSecret: webhookSecretForJti(jti) };
+  return { token, claims, webhookSecret };
 }
 
-export async function verifySignedLaunchToken(
-  token: string,
-  now = Date.now(),
-): Promise<SignedLaunchClaims | null> {
+async function readSignedLaunchClaims(token: string): Promise<SignedLaunchClaims | null> {
   const value = text(token);
   if (!value) return null;
   try {
@@ -90,11 +119,12 @@ export async function verifySignedLaunchToken(
     const parsed = JSON.parse(new TextDecoder().decode(payload)) as SignedLaunchClaims;
     if (!parsed || parsed.purpose !== SIGNED_LAUNCH_PURPOSE) return null;
     if (!text(parsed.jti) || !text(parsed.organizationId)) return null;
-    if (!parseSignedLaunchRole(parsed.role)) return null;
+    const role = parseSignedLaunchRole(parsed.role);
+    if (!role) return null;
     if (!text(parsed.externalUserId) || !text(parsed.externalContextId)) return null;
-    if (!Number.isFinite(parsed.exp) || parsed.exp * 1000 <= now) return null;
     return {
       ...parsed,
+      role,
       activityId: text(parsed.activityId) || null,
       returnUrl: text(parsed.returnUrl) || null,
       webhookUrl: text(parsed.webhookUrl) || null,
@@ -105,15 +135,38 @@ export async function verifySignedLaunchToken(
   }
 }
 
+export async function verifySignedLaunchToken(
+  token: string,
+  now = Date.now(),
+): Promise<SignedLaunchClaims | null> {
+  const claims = await readSignedLaunchClaims(token);
+  if (!claims || !Number.isFinite(claims.exp) || claims.exp * 1000 <= now) return null;
+  return claims;
+}
+
+export type SignedLaunchConsumeFailure = "invalid" | "expired" | "replay";
+
+export async function classifySignedLaunchConsume(
+  token: string,
+  now = Date.now(),
+): Promise<{ ok: true; claims: SignedLaunchClaims } | { ok: false; reason: SignedLaunchConsumeFailure }> {
+  const claims = await readSignedLaunchClaims(token);
+  if (!claims) return { ok: false, reason: "invalid" };
+  if (!Number.isFinite(claims.exp) || claims.exp * 1000 <= now) {
+    return { ok: false, reason: "expired" };
+  }
+  const outcome = await consumeSignedLaunchRecord(claims.jti, now);
+  if (outcome === "ok") return { ok: true, claims };
+  if (outcome === "expired") return { ok: false, reason: "expired" };
+  return { ok: false, reason: "replay" };
+}
+
 export async function consumeSignedLaunchToken(
   token: string,
   now = Date.now(),
 ): Promise<SignedLaunchClaims | null> {
-  const claims = await verifySignedLaunchToken(token, now);
-  if (!claims) return null;
-  if (isSignedLaunchConsumed(claims.jti, now)) return null;
-  if (!consumeSignedLaunchJti(claims.jti, claims.exp * 1000)) return null;
-  return claims;
+  const classified = await classifySignedLaunchConsume(token, now);
+  return classified.ok ? classified.claims : null;
 }
 
 export function signedLaunchSignatureHeader(secret: string, body: string, timestampMs = Date.now()): string {

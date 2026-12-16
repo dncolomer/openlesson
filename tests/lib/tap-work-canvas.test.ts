@@ -131,7 +131,7 @@ describe("TAP Work canvas apply / pull (shipped)", () => {
   it("drops a Helios reply onto an empty TAP scene, places then replaces loading, and builds ask-about-selection", () => {
     const empty = emptyTapWorkCanvasScene();
     expect(empty.elements).toHaveLength(0);
-    expect(empty.appState.gridModeEnabled).toBe(true);
+    expect(empty.appState.gridModeEnabled).toBe(false);
     expect(empty.appState.zenModeEnabled).toBe(true);
 
     const applied = applyTapHeliosReplyToWorkCanvas(
@@ -393,7 +393,7 @@ describe("TAP Work canvas live surface (shipped)", () => {
     expect(live).not.toContain("data-tap-convo-live-split");
     expect(live).not.toContain('data-tap-split="70-30"');
     expect(live).not.toContain("data-tap-transcript-container");
-    expect(live).toContain("logTapTrace");
+    expect(live).not.toContain("logTapTrace");
 
     expect(phases).toContain("UnsysCanvasHost");
     expect(phases).not.toContain('import { WorkCanvas } from "@/components/ExcalidrawCanvas"');
@@ -434,7 +434,7 @@ describe("TAP Work canvas live surface (shipped)", () => {
         "no TapSessionMap",
         "no tapConvoBlocksFromAssistantTurns",
         "right=ThoughtMemoryPanel+ImDoneAnsweringControl+stash+timer",
-        "traces=logTapTrace",
+        "no-traces",
       ].join("\n") + "\n",
     );
   });

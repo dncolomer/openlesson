@@ -3,18 +3,23 @@ import {
   checkProofOfWorkSchema,
   defaultProofOfWorkFileName,
   insertWorkspaceProofOfWorkRow,
+  parseProofOfWorkPayload,
 } from "./proof-of-work";
 import { createdByApiKeyId } from "./auth";
 import type { AuthContext } from "./types";
-import { deleteFileFromXAI } from "@/lib/xai-files";
 import {
   assertCanSubmitProofOfWork,
   isUsageLimitReachedError,
   UsageLimitReachedError,
 } from "@/lib/usage-enforcement";
 import type { ErrorCode } from "./types";
-import { uploadOrgScopedXaiFile } from "@/lib/organization/org-xai-files";
 import { isUuid } from "@/lib/domain/types";
+import {
+  assertPowCatalogIngest,
+  isPowCatalogInvalidError,
+  POW_CATALOG_INVALID_CODE,
+  type PowCatalogProblem,
+} from "@/lib/pow-catalog";
 
 function formatDbError(context: string, error: { message?: string; code?: string; details?: string; hint?: string } | null) {
   if (!error) return context;
@@ -93,7 +98,6 @@ export interface UploadWorkspaceProofOfWorkInput {
   tool_name?: string;
   tool_action?: string;
   metadata?: Record<string, unknown>;
-  band_powers?: Record<string, number> | null;
   device_name?: string | null;
   sample_count?: number | null;
   pow_model_version?: string | null;
@@ -180,17 +184,13 @@ export async function uploadWorkspaceProofOfWork(
     auth.organization_id || workspace.organization_id
   );
 
-  const uploaded = await uploadOrgScopedXaiFile(fileName, mimeType, base64, {
-    organizationId,
-    collectionFields: {
-      ...(organizationId ? { organization_id: organizationId } : {}),
-      proof_of_work_type: evidenceType,
-      ...(participantUserId ? { user_id: participantUserId } : {}),
-    },
+  const payload = parseProofOfWorkPayload(mimeType, fileBytes);
+
+  assertPowCatalogIngest({
+    type: evidenceType,
+    tool_name: input.tool_name || null,
+    tool_action: input.tool_action || null,
   });
-  const xaiFileId = uploaded.file_id;
-  const xaiApiKey = uploaded.apiKey ?? undefined;
-  const xaiCollectionId = uploaded.collectionId;
 
   const { row, error } = await insertWorkspaceProofOfWorkRow(supabase, {
     session_id: finalSessionId,
@@ -199,14 +199,14 @@ export async function uploadWorkspaceProofOfWork(
     file_name: fileName,
     mime_type: mimeType,
     file_size: fileBytes.length,
-    xai_file_id: xaiFileId,
-    xai_collection_id: xaiCollectionId,
+    xai_file_id: null,
+    xai_collection_id: null,
+    payload,
     timestamp_ms: input.timestamp_ms ?? Date.now(),
     chunk_index: input.chunk_index ?? 0,
     metadata,
     tool_name: input.tool_name || null,
     tool_action: input.tool_action || null,
-    band_powers: input.band_powers ?? null,
     device_name: input.device_name ?? null,
     sample_count: input.sample_count ?? null,
     // Guest PoW must not inherit the workspace owner user_id — that collapses
@@ -219,7 +219,6 @@ export async function uploadWorkspaceProofOfWork(
   });
 
   if (error || !row) {
-    await deleteFileFromXAI(xaiFileId, { apiKey: xaiApiKey }).catch(() => {});
     console.error("[upload-workspace-proof-of-work] DB insert failed:", error);
     throw new Error(
       formatDbError(
@@ -270,6 +269,7 @@ export type UploadProofOfWorkHttpError = {
   status: number;
   code: ErrorCode;
   message: string;
+  details?: { problems?: readonly PowCatalogProblem[] };
 };
 
 /**
@@ -284,6 +284,14 @@ export function mapUploadWorkspaceProofOfWorkError(error: unknown): UploadProofO
       message: error.message,
     };
   }
+  if (isPowCatalogInvalidError(error)) {
+    return {
+      status: 422,
+      code: POW_CATALOG_INVALID_CODE,
+      message: error.message,
+      details: { problems: error.problems },
+    };
+  }
 
   const message = error instanceof Error ? error.message : "Upload failed";
 
@@ -296,7 +304,7 @@ export function mapUploadWorkspaceProofOfWorkError(error: unknown): UploadProofO
   if (message.includes("session_id not found")) {
     return { status: 404, code: "validation_error", message };
   }
-  if (message.includes("xAI") || message.includes("Failed to store")) {
+  if (message.includes("Failed to store")) {
     return { status: 502, code: "internal_error", message };
   }
   // Fallback: plain Error with usage-limit wording (legacy throws / re-wrapped)

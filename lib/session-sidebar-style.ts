@@ -21,7 +21,7 @@ export type SessionCanvasStyle = {
   background: string;
   stroke: string;
   zenMode: boolean;
-  /** Excalidraw grid when a board opens. MAGI default is on. */
+  /** Excalidraw grid when a board opens. Default is off. */
   gridMode: boolean;
 };
 
@@ -45,13 +45,13 @@ export const DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
 
 /**
  * Default dark Architectural Grid board: ink ground (`#0a0c10`),
- * steel-blue accent, paper ink (`#e8eaee`), zen on, grid on.
+ * steel-blue accent, paper ink (`#e8eaee`), zen on, grid off.
  */
 export const DEFAULT_SESSION_CANVAS_STYLE: SessionCanvasStyle = {
   background: "#0a0c10",
   stroke: "#e8eaee",
   zenMode: true,
-  gridMode: true,
+  gridMode: false,
 };
 
 const LEGACY_DEFAULT_SESSION_SIDEBAR_STYLE_TOKENS: SessionSidebarStyleTokens = {
@@ -241,6 +241,7 @@ export function parseSessionSidebarStyle(value: unknown): SessionSidebarStyle {
         ...parsed.canvas,
         background: DEFAULT_SESSION_CANVAS_STYLE.background,
         stroke: DEFAULT_SESSION_CANVAS_STYLE.stroke,
+        gridMode: DEFAULT_SESSION_CANVAS_STYLE.gridMode,
       },
     };
   }

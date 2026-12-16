@@ -3,8 +3,8 @@
    and /v/ surfaces remain untouched. */
 
 [data-public-knowledge-region-shell] {
-  --kr-bg: #000000;
-  --kr-surface: #0a0c10;
+  --kr-bg: #111113;
+  --kr-surface: #18181b;
   --kr-surface-subtle: #11141c;
   --kr-surface-elevated: #161a24;
   --kr-plate: #06080c;
@@ -36,7 +36,7 @@
 }
 
 [data-public-knowledge-region-shell][data-region-theme="light"] {
-  --kr-bg: #f8f9fb;
+  --kr-bg: #f7f7f8;
   --kr-surface: #ffffff;
   --kr-surface-subtle: #f4f6f9;
   --kr-surface-elevated: #ffffff;

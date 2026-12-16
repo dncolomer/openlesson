@@ -13,10 +13,12 @@ import {
 } from "@/lib/exercise-tap";
 import {
   buildIleIdleHeartbeatPayload,
-  buildIleSpeechSegmentPayload,
   ILE_IDLE_TOOL_NAME,
+} from "@/lib/session-idle-pow";
+import {
+  buildIleSpeechSegmentPayload,
   ILE_SPEECH_TOOL_NAME,
-} from "@/lib/session-thought-traces";
+} from "@/lib/session-speech-pow";
 import {
   TAP_IDLE_TOOL_NAME,
   buildTapIdleHeartbeatPayload,

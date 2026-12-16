@@ -35,7 +35,6 @@ export default function PrivacyPage() {
               <li>{t('privacy.personalInfoItem1')}</li>
               <li>{t('privacy.personalInfoItem2')}</li>
               <li>{t('privacy.personalInfoItem3')}</li>
-              <li>{t('privacy.personalInfoItem4')}</li>
               <li>{t('privacy.personalInfoItem5')}</li>
               <li>{t('privacy.personalInfoItem6')}</li>
             </ul>
@@ -56,7 +55,6 @@ export default function PrivacyPage() {
               <li>{t('privacy.howWeUseItem1')}</li>
               <li>{t('privacy.howWeUseItem2')}</li>
               <li>{t('privacy.howWeUseItem3')}</li>
-              <li>{t('privacy.howWeUseItem4')}</li>
               <li>{t('privacy.howWeUseItem5')}</li>
               <li>{t('privacy.howWeUseItem6')}</li>
               <li>{t('privacy.howWeUseItem7')}</li>

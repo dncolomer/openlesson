@@ -1,31 +1,32 @@
 /**
  * Recoverable Path raw. Encoding lives only on the private
- * flowcfg-embeddings host. OpenLesson packs raw and persists the Path
- * `embedding`. Extra-channel fusion lives on the host multimodal model.
+ * flowcfg-embeddings host. The app packs raw and persists the Path
+ * `embedding`.
  */
 
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import { scorePolicySequence } from "@/lib/session-policy-score";
-import {
-  parseFlowEmbeddingChannelVectors,
-  type FlowEmbeddingChannelVectors,
-} from "@/lib/flow-embedding-space";
-import { isCanvasContentPowRow } from "@/lib/work-canvas/flow-canvas-capture";
+import { runnerPromptCatalogRow, toCatalogRows } from "@/lib/pow-catalog";
 
 /** Hand-coded Path model. Older rows and centroids were written with it and stay as they are. */
 export const FLOW_EMBEDDING_V1_MODEL_ID = "flowcfg-v1-d96" as const;
-/** Learned Path model served by default on the host. */
+/** Learned Path model served by default on the host today. */
 export const FLOW_EMBEDDING_V21_MODEL_ID = "flowcfg-v2.1-learned-d96" as const;
-/** Default Path model: vectors are only compared within this model id. */
+/** Learned Path model the host reports for pow_catalog_revision 2 after snapshots enter the embedding. */
+export const FLOW_EMBEDDING_V22_MODEL_ID = "flowcfg-v2.2-learned-d96" as const;
+/** Default Path model for comparisons: still v2.1 until the host is promoted. */
 export const FLOW_EMBEDDING_MODEL_ID = FLOW_EMBEDDING_V21_MODEL_ID;
 /** Path models stored per row and per region, default first. */
-export const FLOW_EMBEDDING_PATH_MODEL_IDS = [FLOW_EMBEDDING_V21_MODEL_ID, FLOW_EMBEDDING_V1_MODEL_ID] as const;
+export const FLOW_EMBEDDING_PATH_MODEL_IDS = [
+  FLOW_EMBEDDING_V21_MODEL_ID,
+  FLOW_EMBEDDING_V22_MODEL_ID,
+  FLOW_EMBEDDING_V1_MODEL_ID,
+] as const;
 export type FlowEmbeddingPathModelId = (typeof FLOW_EMBEDDING_PATH_MODEL_IDS)[number];
 
 export function isFlowEmbeddingPathModelId(value: unknown): value is FlowEmbeddingPathModelId {
   return (FLOW_EMBEDDING_PATH_MODEL_IDS as readonly unknown[]).includes(value);
 }
-export const FLOW_EMBEDDING_MULTIMODAL_MODEL_ID = "flowcfg-mm-v1-d96" as const;
 export const FLOW_EMBEDDING_PATH_TEXT_MODEL_ID = "flowcfg-pathtext-v1-d96" as const;
 export const FLOW_EMBEDDING_DIM = 96 as const;
 export const FLOW_EMBEDDING_CHANNELS = ["path"] as const;
@@ -42,6 +43,8 @@ export type FlowPowRow = {
   tool_action?: string | null;
   timestamp_ms?: number | null;
   payload?: string | null;
+  /** DB jsonb before written-work extraction. Compacted Path raw omits this. */
+  raw_payload?: unknown;
   metadata?: Record<string, unknown> | null;
   xai_file_id?: string | null;
   mime_type?: string | null;
@@ -76,6 +79,10 @@ export type FlowEmbeddingRaw = {
   genModel: FlowGenModelRaw;
   projectedPolicy: FlowProjectedPolicyRaw | null;
   pow: FlowPowRow[];
+};
+
+export type FlowEmbeddingChannelVectors = {
+  path: number[];
 };
 
 export type FlowEmbeddingRecord = {
@@ -152,25 +159,7 @@ function compactGenModel(model: SessionBranchModel | null | undefined): FlowGenM
 }
 
 function compactPow(rows: readonly FlowPowRow[] | null | undefined): FlowPowRow[] {
-  const compacted = (rows ?? [])
-    .filter((row) => !isCanvasContentPowRow(row))
-    .map((row, index) => ({
-      type: textOf(row.type) || "tool",
-      tool_name: textOf(row.tool_name) || null,
-      tool_action: textOf(row.tool_action) || null,
-      timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : index + 1,
-      payload: textOf(row.payload) || null,
-      metadata:
-        row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
-          ? row.metadata
-          : null,
-    }));
-  compacted.sort(
-    (a, b) =>
-      (a.timestamp_ms ?? 0) - (b.timestamp_ms ?? 0) ||
-      textOf(a.tool_name).localeCompare(textOf(b.tool_name)),
-  );
-  return compacted;
+  return toCatalogRows(rows);
 }
 
 function compactPolicy(
@@ -231,13 +220,7 @@ export function buildPublicVerificationEmbeddingPow(input: {
   );
   const sequence = (input.sequence ?? []).filter((action) => String(action || "").trim());
   return [
-    {
-      type: input.source === "runner" ? "speech" : "tool",
-      tool_name: input.source,
-      timestamp_ms: 1,
-      payload: input.prompt,
-      metadata: studyMeta,
-    },
+    runnerPromptCatalogRow({ prompt: input.prompt, metadata: studyMeta }),
     ...stored,
     ...sequence.map((action, index) => ({
       type: "tool" as const,
@@ -405,6 +388,18 @@ export function isFlowEmbeddingVector(value: unknown): value is number[] {
     value.length === FLOW_EMBEDDING_DIM &&
     value.every((n) => typeof n === "number" && Number.isFinite(n))
   );
+}
+
+export function parseFlowEmbeddingChannelVectors(
+  value: unknown,
+): FlowEmbeddingChannelVectors | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const path = Array.isArray(record.path)
+    ? record.path.filter((n): n is number => typeof n === "number" && Number.isFinite(n))
+    : [];
+  if (!isFlowEmbeddingVector(path)) return null;
+  return { path };
 }
 
 function storedChannelVectors(record: {

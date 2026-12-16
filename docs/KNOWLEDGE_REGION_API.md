@@ -21,12 +21,12 @@ Authorization: Bearer <api_key>
 | Method | Path | MCP tool | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_knowledge_regions` | List regions in the requested organization. Query `organization_id`. |
-| `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds. |
-| `POST` | `/` | `create_knowledge_region` | Create a region. Send `protocol_ids`. Uncertain Systems prepares simulated data. |
+| `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, AI-use catalog, sample bounds. |
+| `POST` | `/` | `create_knowledge_region` | Create a region. Send `protocol_ids`. Uncertain Systems prepares simulated data. `strategy_ids` and `custom_strategies` return 400. |
 | `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Read one region: protocols, AI-use catalog, samples (no vectors). |
 | `PATCH` | `/{knowledge_region_id}` | `update_knowledge_region` | Rename. |
 | `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
-| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more Uncertain Systems simulated samples, or AI-use samples. |
+| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more Uncertain Systems simulated samples, or AI-use samples. `strategy_ids` and `custom_strategies` return 400. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
 | `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. No person audio or video. |
 | `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Closed candidate metrics. Query `space=`. |
@@ -39,24 +39,23 @@ Matches `/regions/new`:
 - `organization_id` (required)
 - `name` (required)
 - `protocol_ids` (at least one)
-- `strategy_ids` (optional curated ids Uncertain Systems controls). Simulated data is prepared by Uncertain Systems.
-- `custom_strategies` is not a product input. Do not send it.
+- Do not send `strategy_ids` or `custom_strategies` (HTTP 400). Uncertain Systems prepares simulated data.
 - `samples_per_strategy` 3–48, default 12
 - `include_human_data` overlay real protocol sessions
 - `ai_use_catalog_ids` from options
 - `samples_per_ai_use` 3–12, default 6
 
-Curated ids Uncertain Systems controls: `exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`. Do not send professor or user defined groups.
+Uncertain Systems generates simulated traces from a private catalog. Those ids are not request fields.
 
 Jobs return HTTP `202` with `job_id`. Poll until `done` or `failed`. MCP cannot consume NDJSON; poll `GET /jobs/{job_id}` or wait for the sync JSON path.
 
 ## Retrieve
 
-`GET /{id}` returns protocols, AI-use catalog, and samples (`run_id`, `identity`). No vectors. Path model fields: see [Path model versions](#path-model-versions). Product readings from the same proof-of-work catalog: (1) how the learner used AI, (2) how the work develops against recognised taxonomies, (3) distance to the professor's reference. Ignore leftover keys.
+`GET /{id}` returns protocols, AI-use catalog, and samples (`run_id`, `identity`). No vectors. Path model fields: see [Path model versions](#path-model-versions). Product readings from v3 proof-of-work embeddings: (1) Reference, (2) Skills, (3) AI use. Ignore leftover keys.
 
 `GET /{id}/runs/{run_id}` hydrates the stored record for one sample. No person audio or video.
 
-`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (unsys distance to the reference, path and pairwise L2). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
+`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (Reference: distance to the reference embeddings, and Uncertainty reduction via unsys distance, excess, steps; Skills: path and pairwise L2; AI use). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
 
 `GET /{id}/candidates/{candidate_id}/uncertainty-model` returns the reference tree plus the mapped walk. Query `run_id=`.
 

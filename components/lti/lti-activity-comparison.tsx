@@ -9,25 +9,11 @@ import {
   LTI_LABEL,
   LTI_TOGGLE_CARD,
 } from "@/components/lti/lti-deep-link-chrome";
-import {
-  CLASS_APPROACHES,
-  DEFAULT_SIMULATED_CLASS_SIZE,
-  MAX_SIMULATED_CLASS_SIZE,
-  MIN_SIMULATED_CLASS_SIZE,
-  type ClassApproachId,
-} from "@/lib/lti/activity-comparison";
 import { FLOW_COUNTDOWN_MINUTES } from "@/lib/flow-countdown";
 import {
   emptyCanvasWorkState,
   type ActivityCanvasWorkState,
 } from "@/lib/activity-editor/draft";
-
-function toggleApproach(
-  current: readonly ClassApproachId[],
-  id: ClassApproachId,
-): ClassApproachId[] {
-  return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-}
 
 export function LtiActivityComparison({
   onContentsChange,
@@ -51,12 +37,6 @@ export function LtiActivityComparison({
   onRemoveReference?: () => void;
 } = {}) {
   const terms = useTerms();
-  const [simulate, setSimulate] = useState(false);
-  const [classSize, setClassSize] = useState(String(DEFAULT_SIMULATED_CLASS_SIZE));
-  const [approaches, setApproaches] = useState<ClassApproachId[]>(
-    CLASS_APPROACHES.map((row) => row.id),
-  );
-  const [includeAiUse, setIncludeAiUse] = useState(false);
   const [recordReference, setRecordReference] = useState(referenceWork.status !== "idle");
   const [timeLimit, setTimeLimit] = useState(
     referenceWork.durationMinutes ? String(referenceWork.durationMinutes) : "",
@@ -64,11 +44,11 @@ export function LtiActivityComparison({
 
   useEffect(() => {
     onContentsChange?.({
-      simulatedClass: simulate,
-      aiUse: simulate && includeAiUse,
+      simulatedClass: false,
+      aiUse: false,
       referenceSolution: recordReference || referenceWork.status === "saved",
     });
-  }, [simulate, includeAiUse, recordReference, referenceWork.status, onContentsChange]);
+  }, [recordReference, referenceWork.status, onContentsChange]);
 
   useEffect(() => {
     if (referenceWork.status !== "idle") setRecordReference(true);
@@ -80,98 +60,6 @@ export function LtiActivityComparison({
         <p className={LTI_LABEL}>Comparison data</p>
         <h2 className="mt-2 text-lg">{terms.giveStartingPoint}</h2>
         <p className={`${LTI_HINT} mt-2`}>{terms.comparisonHint}</p>
-      </div>
-
-      <div className="space-y-3" data-lti-simulated-class="">
-        <button
-          type="button"
-          className={LTI_TOGGLE_CARD}
-          aria-pressed={simulate}
-          data-lti-simulate-class=""
-          onClick={() => setSimulate((value) => !value)}
-        >
-          <span
-            className={`mt-0.5 inline-flex h-4 w-4 shrink-0 border border-[var(--lti-border)] ${
-              simulate ? "bg-[var(--lti-btn-bg)]" : ""
-            }`}
-            aria-hidden="true"
-          />
-          <span className="min-w-0">
-            <span className="block text-sm">{terms.addSimulatedGroup}</span>
-            <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-              {terms.simulatedGroupHint}
-            </span>
-          </span>
-        </button>
-        <input type="hidden" name="simulateClass" value={simulate ? "1" : ""} />
-        {simulate ? (
-          <div className="space-y-3 border border-[var(--lti-border)] p-3">
-            <label className="block">
-              <span className={LTI_LABEL}>{terms.groupSize}</span>
-              <input
-                className={LTI_FIELD}
-                name="classSize"
-                type="number"
-                min={MIN_SIMULATED_CLASS_SIZE}
-                max={MAX_SIMULATED_CLASS_SIZE}
-                value={classSize}
-                onChange={(event) => setClassSize(event.target.value)}
-              />
-            </label>
-            <p className={LTI_LABEL}>Mix of approaches</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {CLASS_APPROACHES.map((approach) => {
-                const on = approaches.includes(approach.id);
-                return (
-                  <button
-                    key={approach.id}
-                    type="button"
-                    className={LTI_TOGGLE_CARD}
-                    aria-pressed={on}
-                    data-lti-class-approach={approach.id}
-                    onClick={() => setApproaches(toggleApproach(approaches, approach.id))}
-                  >
-                    <span
-                      className={`mt-0.5 inline-flex h-4 w-4 shrink-0 border border-[var(--lti-border)] ${
-                        on ? "bg-[var(--lti-btn-bg)]" : ""
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-sm">{approach.name}</span>
-                      <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-                        {approach.description}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <input type="hidden" name="approaches" value={approaches.join(",")} />
-            <button
-              type="button"
-              className={LTI_TOGGLE_CARD}
-              aria-pressed={includeAiUse}
-              data-lti-include-ai-use=""
-              onClick={() => setIncludeAiUse((value) => !value)}
-            >
-              <span
-                className={`mt-0.5 inline-flex h-4 w-4 shrink-0 border border-[var(--lti-border)] ${
-                  includeAiUse ? "bg-[var(--lti-btn-bg)]" : ""
-                }`}
-                aria-hidden="true"
-              />
-              <span className="min-w-0">
-                <span className="block text-sm">Include AI use patterns</span>
-                <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-                  Adds labelled runs that used an assistant, so you can see those paths as their own
-                  group.
-                </span>
-              </span>
-            </button>
-            <input type="hidden" name="includeAiUse" value={includeAiUse ? "1" : ""} />
-          </div>
-        ) : null}
       </div>
 
       <div className="space-y-3" data-lti-reference-solution="">
@@ -214,9 +102,7 @@ export function LtiActivityComparison({
               </select>
             </label>
             {timeLimit ? <p className={LTI_HINT}>{timeLimit} min timer when you start</p> : null}
-            <p className={LTI_HINT}>
-              {terms.referenceAfterAdd}
-            </p>
+            <p className={LTI_HINT}>{terms.referenceAfterAdd}</p>
             <CanvasStatusCard
               kind="reference"
               work={referenceWork}

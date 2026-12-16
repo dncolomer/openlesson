@@ -95,7 +95,7 @@ A named cloud over those embeddings. Wizard: protocols, then simulated data Unce
 
 ### Candidate / Distance
 
-`get_knowledge_region_candidate` returns the three product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference (`unsys`). Ignore leftover keys. Not an IQ figure or a job-performance claim.
+`get_knowledge_region_candidate` returns the three product readings from v3 proof-of-work embeddings: Reference, Skills, and AI use. Ignore leftover keys. Not an IQ figure or a job-performance claim.
 
 ### Simulation jobs
 

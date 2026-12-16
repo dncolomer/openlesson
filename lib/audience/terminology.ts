@@ -109,7 +109,7 @@ const LTI: ProductTerms = {
   challengeRequired: "Write what students solve, or prepare a starting board.",
   giveStartingPoint: "Give your class a starting point",
   comparisonHint:
-    "Add a simulated class first so you have labelled paths to compare with. Recording a reference solution is optional after that. Both write to this activity's one class map.",
+    "Record your reference solution. Uncertain Systems may prepare simulated data on this activity's one class map.",
   addSimulatedGroup: "Add a simulated class",
   simulatedGroupHint:
     "This helps you when assessing the group or individual students: you can compare them with simulated students. Simulated students are always labelled and never mixed into real results.",
@@ -119,9 +119,9 @@ const LTI: ProductTerms = {
     "Draw your solution on a full-page canvas in another tab. Completing a run after you add it to the course stores the line used in Class drift.",
   classMapTitle: "Class map",
   classMapBody:
-    "This activity has one class map. It is created when you add the activity to the course. Simulated class, AI use, and your reference solution all land on that same map.",
+    "This activity has one class map. It is created when you add the activity to the course. Your reference solution and student work land on that same map. Simulated data Uncertain Systems prepares may also appear.",
   classMapEmpty:
-    "You'll see data here as students start working through the activity. You can also add a simulated class and your reference solution to see them here alongside your students.",
+    "You'll see data here as students start working through the activity. Record your reference solution to see it here alongside your students.",
   simulatedGroup: "Simulated class",
   realUsers: "Real students",
   userTools: "Student tools",
@@ -148,9 +148,9 @@ const LTI: ProductTerms = {
   userColumn: "Learner",
   userIdLabel: "LMS id",
   wheelShowsUsers: "The table and distance distribution still show learner results.",
-  howWorkDevelops: "How the work develops",
+  howWorkDevelops: "Skills",
   howWorkDevelopsHint:
-    "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
+    "From the skills embeddings model. Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
   commandReviewHeading: "What learners entered, not scored",
   selectedUser: "Selected learner",
   overviewEmpty:
@@ -171,7 +171,7 @@ const LTI: ProductTerms = {
   pathsButton: "Learner paths",
   individualPaths: "Individual learner paths over time",
   individualPathsHint:
-    "Track distance to the uncertainty reference, how the work develops, and how the learner used AI across observations.",
+    "Track Reference, Skills, and AI use across observations.",
   filterUsers: "Filter learners…",
   selectedUserLabel: "Selected learner",
   noMatchingUsers: "No matching learners.",
@@ -180,10 +180,10 @@ const LTI: ProductTerms = {
     `${people} learners · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Class drift: weekly distance from the class trajectory",
   classMedian: "Class median trajectory",
-  approachesGrouped: "How the work develops against known taxonomies",
+  approachesGrouped: "Skills from the skills embeddings model",
   distanceFromTrajectory: "Distance from the class trajectory",
   pathDistanceHint:
-    "Distance to the professor's uncertainty reference and how the learner used AI at each observation",
+    "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
   noUserObservations: "No learner observations are available in this region.",
   pathOnTrack: "On track. This work sits on the class's typical path.",
   pathDrifting: "Drifting. This work sits a little off the class's typical path.",
@@ -210,7 +210,7 @@ const SIGNED: ProductTerms = {
   challengeRequired: "Write what users solve, or prepare a starting board.",
   giveStartingPoint: "Give the group a starting point",
   comparisonHint:
-    "Add a simulated group first so you have labelled paths to compare with. Recording a reference solution is optional after that. Both write to this activity's one group map.",
+    "Record your reference solution. Uncertain Systems may prepare simulated data on this activity's one group map.",
   addSimulatedGroup: "Add a simulated group",
   simulatedGroupHint:
     "This helps you when assessing the group or individual users: you can compare them with simulated users. Simulated users are always labelled and never mixed into real results.",
@@ -220,9 +220,9 @@ const SIGNED: ProductTerms = {
     "Draw your solution on a full-page canvas in another tab. Completing a run after you add the activity stores the line used in Group drift.",
   classMapTitle: "Group map",
   classMapBody:
-    "This activity has one group map. It is created when you add the activity. Simulated group, AI use, and your reference solution all appear on that same map.",
+    "This activity has one group map. It is created when you add the activity. Your reference solution and user work appear on that same map. Simulated data Uncertain Systems prepares may also appear.",
   classMapEmpty:
-    "You'll see data here as users start working through the activity. You can also add a simulated group and your reference solution to see them here alongside your users.",
+    "You'll see data here as users start working through the activity. Record your reference solution to see it here alongside your users.",
   simulatedGroup: "Simulated group",
   realUsers: "Real users",
   userTools: "User tools",
@@ -249,9 +249,9 @@ const SIGNED: ProductTerms = {
   userColumn: "User",
   userIdLabel: "User id",
   wheelShowsUsers: "The table and distance distribution still show user results.",
-  howWorkDevelops: "How the work develops",
+  howWorkDevelops: "Skills",
   howWorkDevelopsHint:
-    "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
+    "From the skills embeddings model. Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
   commandReviewHeading: "What users entered, not scored",
   selectedUser: "Selected user",
   overviewEmpty:
@@ -272,7 +272,7 @@ const SIGNED: ProductTerms = {
   pathsButton: "User paths",
   individualPaths: "Individual user paths over time",
   individualPathsHint:
-    "Track distance to the uncertainty reference, how the work develops, and how the user used AI across observations.",
+    "Track Reference, Skills, and AI use across observations.",
   filterUsers: "Filter users…",
   selectedUserLabel: "Selected user",
   noMatchingUsers: "No matching users.",
@@ -281,10 +281,10 @@ const SIGNED: ProductTerms = {
     `${people} users · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Group drift: weekly distance from the typical path",
   classMedian: "Group median trajectory",
-  approachesGrouped: "How the work develops against known taxonomies",
+  approachesGrouped: "Skills from the skills embeddings model",
   distanceFromTrajectory: "Distance from the typical path",
   pathDistanceHint:
-    "Distance to the author's uncertainty reference and how the user used AI at each observation",
+    "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
   noUserObservations: "No user observations are available in this region.",
   pathOnTrack: "On track. This work sits on the typical path.",
   pathDrifting: "Drifting. This work sits a little off the typical path.",

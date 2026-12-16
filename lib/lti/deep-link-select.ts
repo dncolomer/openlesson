@@ -11,11 +11,6 @@ import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-m
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { organizationAdminUserId } from "@/lib/lti/store";
-import {
-  enqueueRegionSimulation,
-  tickRegionSimulationJob,
-} from "@/lib/regions/region-simulation-jobs";
-import { problemsForSimulationFlow } from "@/lib/regions/region-simulation-run";
 
 export type DeepLinkSelectResult =
   | { ok: true; item: LtiDeepLinkCatalogItem }
@@ -51,35 +46,7 @@ async function attachActivityClassMap(input: {
       label: "reference",
     });
   }
-  if (!plan.simulate || !plan.strategies.length) return { regionId: map.id };
-  const job = await enqueueRegionSimulation({
-    ownerUserId: input.ownerUserId,
-    organizationId: input.organizationId,
-    family: "exploration",
-    name: plan.regionName,
-    kind: "verification",
-    regionId: map.id,
-    flows: [
-      {
-        id: input.flow.id,
-        name: input.flow.name,
-        problems: problemsForSimulationFlow(input.flow),
-        answersModelSeed: input.flow.answersModelSeed ?? null,
-      },
-    ],
-    strategies: plan.strategies,
-    samplesPerStrategy: plan.samplesPerStrategy,
-    includeHumanData: false,
-    followUp: plan.includeAiUse
-      ? {
-          family: "ai_use",
-          catalogIds: plan.aiUseCatalogIds,
-          samplesPerAiUse: plan.samplesPerAiUse,
-        }
-      : null,
-  });
-  scheduleDeepLinkFollowUp(() => tickRegionSimulationJob(job.id));
-  return { regionId: map.id || job.region_id };
+  return { regionId: map.id };
 }
 
 async function bodyWithEditorDraft(body: Record<string, string>): Promise<Record<string, string>> {

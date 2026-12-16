@@ -93,7 +93,8 @@ describe("agent API endpoint examples", () => {
     expect(html).toContain("novelty-seeking");
     expect(html).toContain("balanced");
     expect(html).toContain("narrow-and-deep");
-    expect(html).toContain("{ prompt }");
+    expect(html).toContain("custom_strategies");
+    expect(html).toContain("HTTP 400");
     expect(html).toContain("organization_id_required");
     expect(html).toContain("answers_model_seed");
     expect(html).toContain("/api/v3/protocols/{protocol_id}/url");

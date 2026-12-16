@@ -79,10 +79,9 @@ export function ProtocolApiEndpointIndex() {
                 </ul>
                 <p className="mt-2 text-xs text-neutral-500">
                   Uncertain Systems prepares simulated data from this catalog. Do not send{" "}
-                  <code className="text-neutral-300">custom_strategies</code> or professor or user
-                  defined groups ({" "}
-                  <code className="text-neutral-300">{`{ prompt }`}</code>
-                  ).
+                  <code className="text-neutral-300">strategy_ids</code> or{" "}
+                  <code className="text-neutral-300">custom_strategies</code>
+                  {"; those fields return HTTP 400."}
                 </p>
               </div>
             ) : null}

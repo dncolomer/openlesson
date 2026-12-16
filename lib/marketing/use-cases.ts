@@ -80,7 +80,7 @@ export const FEATURED_PROFESSORS_USE_CASE: UseCaseVideoItem = {
   hint: "walkthrough",
   title: "Three Ways to See How Your Students Work",
   summary:
-    "One proof-of-work catalog, read three ways: the reference model (how far a student's work sits from a reference solution path), how the work develops, and how the learner used AI.",
+    "One v3 proof-of-work embeddings catalog, read three ways: Reference (closeness to the reference solution), Skills, and AI use.",
   videoId: PROFESSORS_VALUE_STREAMS_VIDEO_ID,
   videoEmbedUrl: PROFESSORS_VALUE_STREAMS_VIDEO_EMBED_URL,
   videoWatchUrl: PROFESSORS_VALUE_STREAMS_VIDEO_HREF,
@@ -107,7 +107,7 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "For professors there are three use cases, all built on the same proof-of-work catalog: distance to your uncertainty reference, how the work develops, and how the learner used AI. The walkthroughs below show those readings in courses, schools, academies, hiring, and tutors.",
+    "For professors there are three use cases, all built on the same v3 proof-of-work embeddings catalog: Reference, Skills, and AI use. The walkthroughs below show those readings in courses, schools, academies, hiring, and tutors.",
     "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
@@ -176,7 +176,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     hint: "3 min demo",
     title: "The class as a whole: a Rookmere University demo",
     summary:
-      "How a university sees the class as a whole: distance to the professor's uncertainty reference, how the work develops, how learners used AI, and what past cohorts say. All data is fictional.",
+      "How a university sees the class as a whole: Reference, Skills, AI use, and what past cohorts say. All data is fictional.",
     videoId: "VyBY-hVe0_A",
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/VyBY-hVe0_A",
     videoWatchUrl: "https://youtu.be/VyBY-hVe0_A",
@@ -187,7 +187,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     details: [
       {
         label: "The problem",
-        body: "In a large cohort you can see individual submissions and still miss how the class as a whole is moving: distance to your uncertainty reference, how the work is developing, and how learners used AI.",
+        body: "In a large cohort you can see individual submissions and still miss how the class as a whole is moving: Reference, Skills, and AI use.",
       },
       {
         label: "What the student does",
@@ -195,7 +195,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       },
       {
         label: "What the teacher sees",
-        body: "Afterwards, you can see distance to the reference, how the work develops, how learners used AI, and what past cohorts say. The walkthrough uses fictional data.",
+        body: "Afterwards, you can see Reference, Skills, AI use, and what past cohorts say. The walkthrough uses fictional data.",
       },
       {
         label: "How it fits",

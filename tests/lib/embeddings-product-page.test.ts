@@ -71,7 +71,7 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
     expect(text).not.toMatch(/\$\d/);
     expect(text).not.toMatch(/openlesson/i);
     expect(read("app/embeddings/page.tsx")).not.toMatch(/openlesson/i);
-    expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|anonymous)\b/i);
+    expect(text).not.toMatch(/\b(scoring|score|scores|profiling|profile|profiles|anonymous)\b/i);
     expect(text).not.toMatch(/full privacy/i);
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
@@ -93,7 +93,7 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
 
     const sectionText = [sim.tag, sim.heading, sim.subheading, sim.body, sim.listTitle, ...sim.items, sim.cta].join("\n");
     expect(sectionText).not.toMatch(/\b(available|validated|realistic)\b/i);
-    expect(sectionText).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
+    expect(sectionText).not.toMatch(/\b(scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
     expect(sectionText).not.toMatch(/full privacy/i);
     expect(sectionText).not.toMatch(/openlesson/i);
 
@@ -116,7 +116,7 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
 
     const sectionText = [custom.eyebrow, custom.title, custom.body, custom.cta].join("\n");
     expect(sectionText).toContain("Uncertain Systems");
-    expect(sectionText).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
+    expect(sectionText).not.toMatch(/\b(scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
     expect(sectionText).not.toMatch(/full privacy/i);
     expect(sectionText).not.toMatch(/openlesson/i);
     expect(sectionText).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);

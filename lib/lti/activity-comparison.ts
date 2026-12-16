@@ -1,12 +1,9 @@
 /**
- * Professor-facing class mix for LTI create, mapped onto existing
- * exploration strategies and region-simulation sample counts.
+ * Activity comparison fields for LTI create. Professors record a reference
+ * solution. Uncertain Systems prepares any simulated data.
  */
 
-import {
-  AI_USE_CATALOG,
-  REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
-} from "@/lib/regions/region-simulation-ai-use-catalog";
+import { REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE } from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
   clampSamplesPerStrategy,
   parseSimulationStrategies,
@@ -133,25 +130,20 @@ export function parseActivityComparisonFields(
   body: Record<string, string>,
   activityTitle?: string,
 ): ActivityComparisonPlan {
-  const selected = parseClassApproachIds(body.approaches || body.approachIds);
-  const strategies = strategiesFromClassApproaches(selected);
-  const classSize = clampSimulatedClassSize(body.classSize);
   const title = String(activityTitle || body.name || "").trim() || "Activity";
   const durationRaw = String(body.durationMinutes || "").trim();
   const durationMinutes = durationRaw ? Number(durationRaw) : null;
   return {
-    simulate: truthyFormFlag(body.simulateClass),
-    classSize,
-    approachIds: selected,
-    strategies,
+    simulate: false,
+    classSize: DEFAULT_SIMULATED_CLASS_SIZE,
+    approachIds: [],
+    strategies: [],
     samplesPerStrategy: samplesPerStrategyForClassSize({
-      classSize,
-      approachCount: Math.max(1, strategies.length),
+      classSize: DEFAULT_SIMULATED_CLASS_SIZE,
+      approachCount: 1,
     }),
-    includeAiUse: truthyFormFlag(body.includeAiUse),
-    aiUseCatalogIds: truthyFormFlag(body.includeAiUse)
-      ? AI_USE_CATALOG.map((row) => row.id)
-      : [],
+    includeAiUse: false,
+    aiUseCatalogIds: [],
     samplesPerAiUse: REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
     createReference: truthyFormFlag(body.createReference),
     durationMinutes: Number.isFinite(durationMinutes) ? durationMinutes : null,

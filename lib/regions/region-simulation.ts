@@ -21,7 +21,6 @@ export const DASHBOARD_REGION_SIMULATION_JOBS_PATH = "/api/lti/region-simulation
 export const REGION_SIMULATION_WIZARD_STEPS = [
   "name",
   "protocols",
-  "explore",
   "ai-use",
   "run",
 ] as const;
@@ -30,7 +29,6 @@ export type RegionSimulationWizardStep = (typeof REGION_SIMULATION_WIZARD_STEPS)
 export type RegionSimulationWizardDraft = {
   name: string;
   protocolIds: readonly string[];
-  strategyIds: readonly string[];
 };
 
 export function protocolIdsFromRequestBody(body: Record<string, unknown> | null | undefined): string[] {
@@ -69,9 +67,8 @@ export function regionSimulationWizardCanAdvance(
   const name = String(draft.name || "").trim();
   if (step === "name") return Boolean(name);
   if (step === "protocols") return draft.protocolIds.length > 0;
-  if (step === "explore") return draft.strategyIds.length > 0;
   if (step === "ai-use") return true;
-  return Boolean(name) && draft.protocolIds.length > 0 && draft.strategyIds.length > 0;
+  return Boolean(name) && draft.protocolIds.length > 0;
 }
 
 export const EXPLORATION_STRATEGY_IDS = [
@@ -134,6 +131,11 @@ export const EXPLORATION_STRATEGIES: readonly ExplorationStrategy[] = [
       "Pick one approach and stay with it. Go deep along that lineage. Do not switch branches once you have chosen.",
   },
 ];
+
+/** Built-in catalog Uncertain Systems uses when generating simulated data. */
+export function defaultRegionSimulationStrategies(): ExplorationStrategy[] {
+  return [...EXPLORATION_STRATEGIES];
+}
 
 export type RegionSimulationProgress = {
   strategyId: ExplorationStrategyId;

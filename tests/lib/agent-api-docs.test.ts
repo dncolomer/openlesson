@@ -16,12 +16,12 @@ import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
 const ROOT = join(__dirname, "../..");
 
 describe("agent API docs catalog", () => {
-  it("lists built-in strategy ids and prompt-shaped custom strategies", () => {
+  it("lists built-in catalog ids and rejects client strategy fields", () => {
     expect(AGENT_API_STRATEGY_IDS).toEqual([...EXPLORATION_STRATEGY_IDS]);
     const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_knowledge_region");
-    const custom = JSON.stringify(create?.inputSchema.properties.custom_strategies || {});
-    expect(custom).toContain("prompt");
-    expect(custom).toContain("Not a product input");
+    expect(create?.inputSchema.properties).not.toHaveProperty("custom_strategies");
+    expect(create?.inputSchema.properties).not.toHaveProperty("strategy_ids");
+    expect(create?.description).toContain("400");
   });
 
   it("covers public errors and complex schemas used by the docs UI", () => {
@@ -64,7 +64,7 @@ describe("agent API docs catalog", () => {
     for (const id of EXPLORATION_STRATEGY_IDS) {
       expect(skill).toContain(id);
     }
-    expect(skill).toContain("{ prompt }");
+    expect(skill).toContain("Do not send `strategy_ids` or `custom_strategies`");
     expect(skill).toContain("error.code");
     expect(skill).not.toContain("api_plan_required");
     expect(skill).not.toContain("Dashboard Integrations");
@@ -74,7 +74,9 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain("## Interpreting result fields");
     expect(skill).toContain("/visualization-ideas.md");
     expect(skill).toContain("observations[].unsys.distance");
-    expect(skill).toContain("how the work develops");
+    expect(skill).toContain("Skills");
+    expect(skill).toContain("Uncertainty reduction");
+    expect(skill).toContain("v3 proof-of-work embeddings");
     expect(skill).not.toContain("cluster_distances");
     expect(skill).not.toContain("nearest_cluster_id");
     expect(skill).not.toContain("—");

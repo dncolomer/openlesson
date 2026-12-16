@@ -310,14 +310,14 @@ export function distanceStatusCopy(reading: DistanceReading): string {
     return "Distance is stored against a generated reference embedding until a professor reference embedding replaces it.";
   }
   if (reading.source === "professor") {
-    return "Stored distance to the professor's reference embedding.";
+    return "Stored distance to the reference embeddings.";
   }
   return "Stored distance to the average of the reference embeddings.";
 }
 
 export function uncertaintyTreeStatusCopy(reading: DistanceReading): string {
-  if (!reading.uncertaintyTree) return "No stored uncertainty-tree distance yet for this session.";
-  return "Stored distance on the professor's uncertainty tree.";
+  if (!reading.uncertaintyTree) return "No stored uncertainty reduction yet for this session.";
+  return "Stored uncertainty reduction compared with the expected path.";
 }
 
 export function taxonomyStatusCopy(family: TaxonomyFamilyView): string {

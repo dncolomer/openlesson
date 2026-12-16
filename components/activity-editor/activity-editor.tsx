@@ -134,8 +134,8 @@ export function ActivityEditor({
     reference: false,
   });
   const [classMapContents, setClassMapContents] = useState({
-    simulatedClass: Boolean(initialDraft?.simulateClass),
-    aiUse: Boolean(initialDraft?.includeAiUse),
+    simulatedClass: false,
+    aiUse: false,
     referenceSolution: Boolean(initialDraft && canvasWorkIsReady(initialDraft.reference)),
   });
   const createFormRef = useRef<HTMLFormElement | null>(null);
@@ -248,10 +248,6 @@ export function ActivityEditor({
       problem: body.problem || "",
       note: body.note || "",
       commands: body.commands || "",
-      simulateClass: Boolean(body.simulateClass),
-      classSize: body.classSize || draft.classSize,
-      approaches: body.approaches || draft.approaches.join(","),
-      includeAiUse: Boolean(body.includeAiUse),
       durationMinutes: body.durationMinutes || draft.durationMinutes,
     };
   }

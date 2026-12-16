@@ -143,24 +143,7 @@ describe("lti student tools", () => {
 });
 
 describe("lti simulated class mix", () => {
-  it("maps professor approaches onto existing exploration strategies", () => {
-    const strategies = strategiesFromClassApproaches([
-      "methodical",
-      "trial_and_error",
-      "shortcut_seeking",
-      "gets_stuck_early",
-    ]);
-    expect(strategies.map((row) => row.id)).toEqual([
-      "information-seeking",
-      "novelty-seeking",
-      "exploit-heavy",
-      "narrow-and-deep",
-    ]);
-    expect(CLASS_APPROACHES).toHaveLength(4);
-    expect(samplesPerStrategyForClassSize({ classSize: 24, approachCount: 4 })).toBe(6);
-  });
-
-  it("parses comparison form fields for simulation and a reference link", () => {
+  it("ignores professor approach mix and only records a reference solution", () => {
     const plan = parseActivityComparisonFields(
       {
         simulateClass: "1",
@@ -173,13 +156,23 @@ describe("lti simulated class mix", () => {
       },
       "Bayes",
     );
-    expect(plan.simulate).toBe(true);
+    expect(plan.simulate).toBe(false);
     expect(plan.createReference).toBe(true);
-    expect(plan.includeAiUse).toBe(true);
-    expect(plan.aiUseCatalogIds.length).toBeGreaterThan(0);
+    expect(plan.includeAiUse).toBe(false);
+    expect(plan.aiUseCatalogIds).toEqual([]);
     expect(plan.durationMinutes).toBe(20);
     expect(plan.regionName).toBe("Bayes class map");
-    expect(plan.strategies.map((row) => row.id)).toEqual(["information-seeking", "exploit-heavy"]);
+    expect(plan.strategies).toEqual([]);
+    expect(CLASS_APPROACHES).toHaveLength(4);
+    expect(samplesPerStrategyForClassSize({ classSize: 24, approachCount: 4 })).toBe(6);
+    expect(
+      strategiesFromClassApproaches([
+        "methodical",
+        "trial_and_error",
+        "shortcut_seeking",
+        "gets_stuck_early",
+      ]).map((row) => row.id),
+    ).toEqual(["information-seeking", "novelty-seeking", "exploit-heavy", "narrow-and-deep"]);
   });
 });
 
@@ -217,10 +210,11 @@ describe("lti activity editor copy", () => {
     expect(readFileSync("components/unsys-canvas/selected-tools-canvas-frame.tsx", "utf8")).toContain(
       "data-unsys-canvas-selected-tools-only",
     );
-    expect(html).toContain("This helps you when assessing the group or individual students");
     expect(html).toContain("see data here as students start working through the activity.");
     expect(html).toContain("This activity has one class map");
-    expect(html).toContain("Add a simulated class first");
+    expect(html).toContain("Record your reference solution");
+    expect(html).not.toContain("Add a simulated class first");
+    expect(html).not.toContain("Mix of approaches");
     expect(html).not.toMatch(/\bon the left\b/i);
     expect(html).not.toMatch(/\bon the right\b/i);
     expect(html).toContain("sm:grid-cols-2");

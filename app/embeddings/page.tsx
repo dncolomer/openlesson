@@ -22,7 +22,7 @@ const standardSocial = standardShareSocialMetadata({
 export const metadata: Metadata = {
   title: "Proof-of-Work Embeddings API",
   description:
-    "Turn process traces into embeddings you can compare across a cohort: distance to a reference, how the work develops, and how the learner used AI.",
+    "Turn process traces into v3 proof-of-work embeddings you can compare across a cohort: Reference, Skills, and AI use.",
   alternates: { canonical: `https://uncertain.systems${EMBEDDINGS_API_PATH}` },
   openGraph: standardSocial.openGraph,
   twitter: standardSocial.twitter,

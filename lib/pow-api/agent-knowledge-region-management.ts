@@ -31,11 +31,10 @@ import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
   clampSamplesPerStrategy,
-  EXPLORATION_STRATEGIES,
+  collectRegionSimulationStrategies,
+  defaultRegionSimulationStrategies,
   isSimulatedEmbedding,
   simulatedSampleCountsByStrategy,
-  parseSimulationStrategies,
-  parseSimulationStrategiesWithRecovered,
   protocolIdsFromRequestBody,
   REGION_SIMULATION_DEFAULT_SAMPLES,
   REGION_SIMULATION_MAX_SAMPLES,
@@ -44,6 +43,7 @@ import {
   isSimulationStrategyClusterName,
   regionSimulationFlowIds,
 } from "@/lib/regions/region-simulation";
+import { assertNoProfessorDefinedSimulationStrategies } from "@/lib/regions/rejected-simulation-input";
 import {
   AI_USE_DEFAULT_CHECKED,
   clampSamplesPerAiUse,
@@ -101,15 +101,6 @@ export type PresentedAgentKnowledgeRegion = {
   model_versions: PresentedAgentKnowledgeRegionModelVersion[];
 };
 
-export type PresentedAgentKnowledgeRegionCluster = {
-  id: string;
-  name: string;
-  strategy_id: string | null;
-  strategy_name: string;
-  sample_count: number;
-  model_versions: PresentedAgentKnowledgeRegionModelVersion[];
-};
-
 export type PresentedAgentKnowledgeRegionSample = {
   id: string;
   identity: string | null;
@@ -119,9 +110,6 @@ export type PresentedAgentKnowledgeRegionSample = {
   flow_id: string | null;
   run_id: string | null;
   source: string | null;
-  cluster_id: string | null;
-  strategy_id: string | null;
-  strategy_name: string | null;
 };
 
 export type PresentedAgentKnowledgeRegionDetails = {
@@ -131,14 +119,11 @@ export type PresentedAgentKnowledgeRegionDetails = {
   created_at: string;
   subject_count: number;
   protocols: Array<{ id: string; name: string }>;
-  strategies: Array<{ id: string; name: string }>;
   samples_per_strategy: number;
   simulated_count: number;
   cohort_count: number;
   analysis_count: number;
   real_session_count: number;
-  clusters: PresentedAgentKnowledgeRegionCluster[];
-  ai_use_clusters: PresentedAgentKnowledgeRegionCluster[];
   samples: PresentedAgentKnowledgeRegionSample[];
 };
 
@@ -191,20 +176,6 @@ function presentListed(
   };
 }
 
-function presentCluster(
-  row: KnowledgeRegionDetails["clusters"][number],
-  models?: ModelCentroidsById,
-): PresentedAgentKnowledgeRegionCluster {
-  return {
-    id: row.id,
-    name: row.name,
-    strategy_id: row.strategyId,
-    strategy_name: row.strategyName,
-    sample_count: row.sampleCount,
-    model_versions: presentRegionModelVersions(models?.get(row.id) ?? []),
-  };
-}
-
 function modelCentroidsById(
   rows: readonly { id?: unknown; model_centroids?: readonly RegionModelCentroid[] }[],
 ): Map<string, readonly RegionModelCentroid[]> {
@@ -213,7 +184,6 @@ function modelCentroidsById(
 
 export function presentAgentKnowledgeRegionDetails(
   details: KnowledgeRegionDetails,
-  models?: ModelCentroidsById,
 ): PresentedAgentKnowledgeRegionDetails {
   return {
     id: details.id,
@@ -226,14 +196,11 @@ export function presentAgentKnowledgeRegionDetails(
       activity_id: flow.id,
       name: flow.name,
     })),
-    strategies: details.strategies.map((strategy) => ({ id: strategy.id, name: strategy.name })),
     samples_per_strategy: details.samplesPerStrategy,
     simulated_count: details.simulatedCount,
     cohort_count: details.cohortCount,
     analysis_count: details.analysisCount,
     real_session_count: details.realSessionCount,
-    clusters: details.clusters.map((row) => presentCluster(row, models)),
-    ai_use_clusters: details.aiUseClusters.map((row) => presentCluster(row, models)),
     samples: details.samples.map((sample) => ({
       id: sample.id,
       identity: sample.identity,
@@ -243,9 +210,6 @@ export function presentAgentKnowledgeRegionDetails(
       flow_id: sample.flow_id,
       run_id: sample.run_id,
       source: sample.source,
-      cluster_id: sample.clusterId,
-      strategy_id: sample.strategyId,
-      strategy_name: sample.strategyName,
     })),
   };
 }
@@ -280,13 +244,11 @@ export function presentAgentSimulationJob(
 }
 
 function parseWizardBody(body: Record<string, unknown>) {
+  assertNoProfessorDefinedSimulationStrategies(body);
   return {
     name: text(body.name),
     protocolIds: protocolIdsFromRequestBody(body),
-    strategies: parseSimulationStrategies({
-      strategyIds: body.strategy_ids ?? body.strategyIds,
-      customStrategies: body.custom_strategies ?? body.customStrategies,
-    }),
+    strategies: defaultRegionSimulationStrategies(),
     samplesPerStrategy: clampSamplesPerStrategy(
       body.samples_per_strategy ?? body.samplesPerStrategy,
     ),
@@ -467,7 +429,7 @@ export async function getAgentKnowledgeRegion(
   if (!details) return null;
   return {
     knowledge_region: presentListed(presented, models),
-    details: presentAgentKnowledgeRegionDetails(details, models),
+    details: presentAgentKnowledgeRegionDetails(details),
   };
 }
 
@@ -505,11 +467,6 @@ export async function listAgentKnowledgeRegionOptions(
   }
   return {
     wizard_steps: [...REGION_SIMULATION_WIZARD_STEPS],
-    strategies: EXPLORATION_STRATEGIES.map((strategy) => ({
-      id: strategy.id,
-      name: strategy.name,
-      description: strategy.description,
-    })),
     default_samples_per_strategy: REGION_SIMULATION_DEFAULT_SAMPLES,
     min_samples_per_strategy: REGION_SIMULATION_MIN_SAMPLES,
     max_samples_per_strategy: REGION_SIMULATION_MAX_SAMPLES,
@@ -546,7 +503,6 @@ export async function createAgentKnowledgeRegion(
   const parsed = parseWizardBody(body);
   if (!parsed.name) throw new Error("name is required");
   if (!parsed.protocolIds.length) throw new Error("Select at least one protocol");
-  if (!parsed.strategies.length) throw new Error("Select at least one exploration strategy");
   const selectedFlows = parsed.aiUseCatalogIds.length
     ? parsed.protocolIds.slice(0, 1)
     : parsed.protocolIds;
@@ -625,14 +581,12 @@ export async function simulateAgentKnowledgeRegion(
   } catch {
     embeddings = [];
   }
-  const strategies = parseSimulationStrategiesWithRecovered({
-    strategyIds: body.strategy_ids ?? body.strategyIds,
-    customStrategies: body.custom_strategies ?? body.customStrategies,
-    embeddings,
-  });
-  if (!strategies.length && !parsed.aiUseCatalogIds.length) {
-    throw new Error("Select at least one exploration strategy");
-  }
+  const recovered = collectRegionSimulationStrategies(embeddings);
+  const strategies = parsed.aiUseCatalogIds.length
+    ? []
+    : recovered.length
+      ? recovered
+      : defaultRegionSimulationStrategies();
   const admin = createAdminClient();
   const { data: siblings } = await admin
     .from("knowledge_regions")

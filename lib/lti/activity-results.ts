@@ -71,6 +71,8 @@ export type LtiCommandReviewRow = {
 export type LtiActivityResultsModel = {
   protocolName: string;
   previewHref: string;
+  /** Public protocol token. Demo tokens may overlay labelled simulated class readings. */
+  publicToken?: string | null;
   learners: LtiActivityLearnerRow[];
   clusters: LtiActivityCluster[];
   histogram: LtiActivityHistogramBin[];

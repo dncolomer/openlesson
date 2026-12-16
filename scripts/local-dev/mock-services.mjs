@@ -171,24 +171,25 @@ function seedMockCatalogProblem() {
   mockCatalogProblems.set(id, {
     id,
     slug: "medical-test-bayes",
-    title: "Medical test Bayes",
-    statement: "A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?",
+    title: "PI-201 · P(sick | +)",
+    statement:
+      "1% of people have the disease. The test finds it 90% of the time when someone is sick, and gives a false positive 5% of the time when someone is healthy. If a person tests positive, what is P(sick | +)?",
     domain: "probability",
     difficulty: "medium",
     created_at: Date.now(),
     references: [
       {
         id: "rsol_mock_ready",
-        reference_source: "generated",
-        title: "Generated reference",
+        reference_source: "professor",
+        title: "Professor reference",
         created_at: Date.now(),
       },
     ],
-    tree: simulateModel("Medical test Bayes"),
+    tree: simulateModel("P(sick | +)"),
     labelled: [
-      { learner_id: "sim_1", source: "simulated", labels: { persona: "balanced" } },
-      { learner_id: "sim_2", source: "simulated", labels: { persona: "balanced" } },
-      { learner_id: "sim_3", source: "simulated", labels: { persona: "balanced" } },
+      { learner_id: "sim-ada", source: "simulated", labels: { origin: "simulated" } },
+      { learner_id: "sim-bev", source: "simulated", labels: { origin: "simulated" } },
+      { learner_id: "sim-cam", source: "simulated", labels: { origin: "simulated" } },
     ],
     published: true,
   });

@@ -14,7 +14,7 @@ import {
   parseDeepLinkHandoffMessage,
 } from "@/lib/lti/handoff-protocol";
 import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
-import { PUBLIC_CANVAS_DEMO_HREF } from "@/lib/demo/canvas-demo";
+import { PUBLIC_CANVAS_DEMO_HREF, PUBLIC_MOODLE_DEMO_HREF } from "@/lib/demo/lms-journey";
 import {
   PROFESSOR_JOURNEY_INTRO,
   PROFESSOR_JOURNEY_STEPS,
@@ -206,7 +206,18 @@ export function LtiDeepLinkIntro() {
             <p
               className="mt-6 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]"
             >
-              A class view demo is at{" "}
+              Filmable demos with a seeded catalog problem, simulated student runs, and the class
+              three readings: Moodle at{" "}
+              <a
+                className="underline underline-offset-2"
+                href={PUBLIC_MOODLE_DEMO_HREF}
+                target="_blank"
+                rel="noreferrer noopener"
+                data-lti-moodle-demo=""
+              >
+                {PUBLIC_MOODLE_DEMO_HREF.replace("https://", "")}
+              </a>{" "}
+              and Canvas LMS at{" "}
               <a
                 className="underline underline-offset-2"
                 href={PUBLIC_CANVAS_DEMO_HREF}

@@ -35,3 +35,25 @@ New launches post one Assignment and Grade Services line item. The number is `pa
 The session cookie is `us_lti_launch` (`HttpOnly`, `SameSite=None`, `Secure`) with `source: lti`. Signed launches set `source: signed` on the same cookie.
 
 Hosted pages send `frame-ancestors 'self'` plus each registered platform origin. Set `LTI_COOKIE_SECRET` so launch cookies are not signed with any other application secret.
+
+## Filming the professor journey
+
+Always-working walkthroughs (seeded catalog problem, read-only tree, three labelled simulated student runs, class three readings). No live embeddings call:
+
+| LMS | Path |
+| --- | --- |
+| Always-on Moodle | `/demo/moodle` |
+| Canvas LMS sandbox | `/demo/canvas` |
+
+Hosted Moodle: `https://unsys-moodle-demo.up.railway.app` (University of Rookmere PI-201, plus Universidade Aberta). The local Canvas LMS sandbox lives in the `canvas-lms-sandbox` repository.
+
+Each demo uses catalog problem **PI-201 · P(sick | +)**. Simulated student runs cover Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use. They are labelled simulated and are never mixed into live stored distances.
+
+If a known demo protocol has no stored distances yet, the class view shows that labelled simulated set so the readings can be filmed without a production database write.
+
+Railway: Moodle seed scripts are demo data only. Seed-on-start is already configured. This change does not edit Railway settings, env, secrets, or services. A later redeploy of the Moodle service reapplies seed. Do not change Vercel settings.
+
+Operator follow-up in the LMS sandbox repos (not this PR; those remotes were not writable here):
+
+- `unsys-moodle`: keep PI-201 as the catalog activity, add a few demo students with the existing student password, and rewrite `docs/railway-demo.md` to the six professor steps (no knowledge-region wizard). Redeploy applies seed. No new env vars.
+- `canvas-lms-sandbox`: seed the PI-201 catalog assignment, teacher, and three students, and rewrite the README filming steps to the same journey.

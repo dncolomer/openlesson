@@ -5,6 +5,7 @@ import { useTerms } from "@/components/audience/audience-provider";
 import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { ThreeReadingsView } from "@/components/readings/three-readings-view";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
+import { overlayDemoJourneyReadings } from "@/lib/demo/lms-journey";
 import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
@@ -51,7 +52,10 @@ export function LtiActivityResultsView({
   const terms = useTerms();
   const titleId = useId();
   const { appearance: theme } = useHostedAppearance();
-  const readings = useMemo(() => presentThreeReadingsFromLti(model), [model]);
+  const readings = useMemo(
+    () => overlayDemoJourneyReadings(model.publicToken, presentThreeReadingsFromLti(model)),
+    [model],
+  );
 
   return (
     <main

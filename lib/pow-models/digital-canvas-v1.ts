@@ -526,7 +526,7 @@ export const DIGITAL_CANVAS_POW_MODEL_V1: PowModelDefinition = {
     {
       label: "No raw microphone audio or webcam video",
       detail:
-        "Audio and video binary uploads are blocked in code. When audio is enabled, only browser speech-to-text transcripts are recorded; optional camera or screen channels only check liveness in the browser.",
+        "Audio and video binary uploads are blocked in code. When audio is enabled, only browser speech-to-text transcripts are recorded.",
     },
     {
       label: "No clipboard contents",

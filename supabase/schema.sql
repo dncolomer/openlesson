@@ -20,8 +20,8 @@
 --   4. Storage buckets must be created via the dashboard:
 --        - `session-audio`  (private) — audio chunks: {user_id}/{session_id}.webm
 --        - `plan-covers`    (private) — AI-generated plan cover images
---      The legacy buckets (`session-transcript`, `session-tool`,
---      `session-screens`, `plan-files`, `user-transcripts`)
+--      The legacy buckets (`session-transcript`, `session-eeg`, `session-tool`,
+--      `session-facial`, `session-screens`, `plan-files`, `user-transcripts`)
 --      are no longer used — storage is now xAI Files for everything except
 --      audio. See `028_plan_files_xai.sql`, `033_transcripts_xai.sql`,
 --      `034_session_data_xai.sql`, `035_session_analysis.sql`.
@@ -29,7 +29,7 @@
 -- Data plane summary:
 --   - Supabase Postgres:  all relational state + RLS
 --   - Supabase Storage:   audio blobs, AI plan cover images
---   - xAI Files:          transcripts, tool events,
+--   - xAI Files:          transcripts, EEG, facial, tool events, screenshots,
 --                         plan attachments, analysis heartbeat records.
 --                         Rows in session_* tables point to xai_file_id.
 --
@@ -172,7 +172,7 @@ CREATE POLICY "Users can update own probes"
 --   migrations/018_planning_prompt_and_description.sql
 --   migrations/019_probe_archive_focus.sql
 --   migrations/020_youtube_source.sql        (YouTube source flag; later removed)
---   migrations/021_session_screen_stills.sql
+--   migrations/021_session_screenshots.sql
 --   migrations/022_partner_fixes.sql
 --   migrations/023_plan_notes.sql
 --   migrations/024_plan_analytics.sql
@@ -185,7 +185,7 @@ CREATE POLICY "Users can update own probes"
 --   migrations/031_cleanup_legacy_plan_files.sql
 --   migrations/032_fix_plan_analytics.sql
 --   migrations/033_transcripts_xai.sql          (transcripts → xAI Files)
---   migrations/034_session_data_xai.sql         (tool/screens → xAI Files)
+--   migrations/034_session_data_xai.sql         (EEG/tool/facial/screens → xAI Files)
 --   migrations/035_session_analysis.sql         (heartbeat analysis → xAI Files)
 --   migrations/036_group_plans.sql              (group workspaces + block_sessions; see 054)
 --   migrations/037_public_profiles.sql          (public profile stats)
@@ -198,6 +198,6 @@ CREATE POLICY "Users can update own probes"
 --   * The following tables defined in earlier revisions of this file have
 --     been removed and are NOT part of the current schema:
 --       user_transcripts, transcript_chunks, transcript_rag_chunks,
---       session_headset_data, session_transcripts (plural), session_data.
+--       session_eeg_data, session_transcripts (plural), session_data.
 --     Do not reference them in new code.
 -- ============================================

@@ -4,13 +4,13 @@ The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, e
 
 ## What you can do
 
-Three public families, 1:1 REST ↔ MCP:
+Three public families, REST ↔ MCP for the professor journey:
 
-1. **Protocol API** (`/api/v3/protocols`): create, list, update, delete knowledge verification protocols. One Author source (`challenge`, files, or `opening_canvas_scene`), Unsys seed, enforced channels, labeled links, prepare-board URL.
+1. **Protocol API** (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`): pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference, Skills, AI use. One Author source (`challenge`, files, or `opening_canvas_scene`), enforced channels, labeled links, optional starting-board URL.
 2. **Protocol settings** (`/api/v3/protocol-settings`): named canvas looks from paintable parts. Do not send `prompt`. Mint `/preview/{token}` for a human.
-3. **Knowledge Regions API** (`/api/v3/knowledge-regions`): full CRUD plus options (protocols, Uncertain Systems simulation catalog, AI-use simulation) and retrieve (details, jobs, stored runs, candidate render, uncertainty-model walk).
+3. **Knowledge Regions API** (`/api/v3/knowledge-regions`): full CRUD plus options (protocols, Uncertain Systems simulation catalog, AI-use simulation) for labelled simulated sets.
 
-Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Do not send `kind` on protocols. Bodies are **snake_case**.
+Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Do not send `kind` on protocols. Do not send a tree. Bodies are **snake_case**.
 
 Users belong to **multiple organizations**. Every Protocol and Knowledge Region call requires `organization_id` (the org to target). Missing → `400` `organization_id_required`. Not a member → `403` `forbidden`. An API key bound to one org cannot target another.
 
@@ -37,10 +37,10 @@ Authorization: Bearer sk_…
 
 | Method | Path | MCP |
 | :--- | :--- | :--- |
+| `GET` | `/api/v3/catalog/problems` | `list_catalog_problems` |
 | `GET` | `/api/v3/protocols` | `list_protocols` |
 | `POST` | `/api/v3/protocols` | `create_protocol` |
 | `POST` | `/api/v3/protocols/files` | `upload_protocol_file` |
-| `POST` | `/api/v3/protocols/unsys-seed` | `generate_protocol_unsys_seed` |
 | `GET` | `/api/v3/protocols/{protocol_id}` | `get_protocol` |
 | `GET` | `/api/v3/protocols/{protocol_id}/url` | `get_protocol_url` |
 | `PATCH` | `/api/v3/protocols/{protocol_id}` | `update_protocol` |
@@ -48,6 +48,9 @@ Authorization: Bearer sk_…
 | `GET` | `/api/v3/protocols/{protocol_id}/links` | `list_protocol_links` |
 | `POST` | `/api/v3/protocols/{protocol_id}/links` | `create_protocol_link` |
 | `DELETE` | `/api/v3/protocols/{protocol_id}/links/{link_id}` | `delete_protocol_link` |
+| `POST` | `/api/v3/protocols/{protocol_id}/prepare-problem` | `prepare_problem` |
+| `GET` | `/api/v3/protocols/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` |
+| `GET` | `/api/v3/protocols/{protocol_id}/readings` | `get_protocol_class_readings` |
 | `POST` | `/api/v3/protocols/{protocol_id}/prepare-board` | `prepare_protocol_board` |
 
 Create example:
@@ -80,9 +83,9 @@ Create uses `GET /api/v3/knowledge-regions/options`. Send `name` and `protocol_i
 | `DELETE` | `/api/v3/knowledge-regions/{knowledge_region_id}` | `delete_knowledge_region` |
 | `POST` | `/api/v3/knowledge-regions/{knowledge_region_id}/simulation` | `simulate_knowledge_region` |
 | `GET` | `/api/v3/knowledge-regions/jobs/{job_id}` | `get_knowledge_region_job` |
-| `GET` | `/api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` |
-| `GET` | `/api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` |
-| `GET` | `/api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | `get_knowledge_region_uncertainty_model` |
+| `GET` | `/api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}` | leftover REST `get_knowledge_region_run` |
+| `GET` | `/api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}` | leftover REST `get_knowledge_region_candidate` |
+| `GET` | `/api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | leftover REST `get_knowledge_region_uncertainty_model` |
 
 ### Wizard options
 
@@ -97,7 +100,7 @@ Create uses `GET /api/v3/knowledge-regions/options`. Send `name` and `protocol_i
 
 ```json
 {
-  "name": "Limits cohort",
+  "name": "Limits class",
   "protocol_ids": ["vf_…"],
   "samples_per_strategy": 12,
   "include_human_data": true,
@@ -113,10 +116,10 @@ Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` un
 
 ### Retrieve
 
-- `get_knowledge_region`: protocols, AI-use catalog, samples (`run_id`, `identity`), `embedding_model_id` (default `flowcfg-v2.1-learned-d96`) and `model_versions`. No vectors.
-- `get_knowledge_region_run`: stored record for one sample (`run_id`). No person audio or video.
-- `get_knowledge_region_candidate`: closed metrics for one person or simulated identity. Query `space=` (default `path`). Three readings from v3 proof-of-work embeddings: Reference (distance to the reference embeddings, and Uncertainty reduction via `unsys`, lower is closer; Path-model-independent), Skills (`path` / `pairwise` L2 only within one `model_id`), and AI use. Same fields for simulated runs and real learners. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
-- `get_knowledge_region_uncertainty_model`: reference tree plus mapped walk. Optional `run_id`.
+- `get_knowledge_region`: protocols, AI-use catalog, samples (`run_id`, `identity`), `embedding_model_id` (default `flowcfg-v2.1-learned-d96`) and `model_versions`. No vectors. No clusters.
+- Leftover REST `get_knowledge_region_run`: stored record for one sample (`run_id`). No person audio or video.
+- Leftover REST `get_knowledge_region_candidate`: closed leftover per-learner payload. Class-level readings are `get_protocol_class_readings` (Reference, Skills, AI use). Engine: v3 proof-of-work embeddings. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
+- Leftover REST `get_knowledge_region_uncertainty_model`: leftover walk overlay. View the tree with `get_protocol_uncertainty_tree`. Optional `run_id`.
 
 `PATCH` renames. `POST …/simulation` adds more Uncertain Systems simulated samples or AI-use samples. `DELETE` removes the parent and simulation children.
 
@@ -127,16 +130,14 @@ Separate Bearer REST. MCP does not proxy these routes. Call them **reference emb
 | Method | Path |
 | :--- | :--- |
 | `POST` / `GET` | `/v1/problems/{id}/reference-embeddings` (alias `/references`) |
-| `GET` / `POST` | `/v1/problems/{id}/uncertainty-tree` |
+| `GET` | `/v1/problems/{id}/uncertainty-tree` |
 | `POST` | `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`) |
 | `POST` | `/v1/signals/tree-mismatch` (supported) |
 | `POST` / `GET` | `/v1/uncertainty-models`, `/v1/uncertainty-models/{id}` (supported) |
 
 ## Agent loop
 
-1. `list_protocols` / `create_protocol` / `get_protocol` / `get_protocol_url`
-2. `get_knowledge_region_options`
-3. `create_knowledge_region`
-4. `get_knowledge_region_job` until done
-5. `get_knowledge_region`
-6. `get_knowledge_region_candidate` or `get_knowledge_region_run` as needed
+1. `list_catalog_problems` / `create_protocol` (optional `professor_trace`) / `prepare_problem` / `get_protocol_uncertainty_tree` / `get_protocol_url`
+2. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
+3. `get_protocol_class_readings`
+4. Optional labelled set: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`

@@ -5,21 +5,22 @@ description: Figures for Uncertain Systems knowledge-region results. Use with /s
 
 # Uncertain Systems visualization ideas
 
-Use this skill after you have loaded `/skill.md` and fetched region plus candidate payloads. Field meanings live there. This file is **how to draw** those fields, not a second schema.
+Use this skill after you have loaded `/skill.md` and fetched class readings (`get_protocol_class_readings`). Field meanings live there. This file is **how to draw** those fields, not a second schema.
 
 Professors have **three use cases**, all built on the same proof-of-work catalog. Do not draw uncertainty clusters, behaviour clusters, cluster archetypes, cluster labels, cluster badges, or cluster charts.
 
 Data you actually have:
 
+- `GET /api/v3/protocols/{protocol_id}/readings`: class-level Reference, Skills, and AI use from stored service fields.
 - `GET /api/v3/knowledge-regions/{id}`: protocols and `samples` (`identity`, `origin`, `point_kind`, `run_id`, `flow_id`). **No distances and no vectors.** Public v3 does not return `clusters`.
-- `GET …/candidates/{candidate_id}`: `observations[].unsys.distance` (and `excess`, `steps`), `path`, `pairwise`. Same shape for simulated identities and real learners. Default Path model id is `flowcfg-v2.1-learned-d96` (`embedding_model_id`). Path / pairwise L2 is only comparable within one `model_id`. `unsys.*` does not depend on Path model. See **Path model versions** in `/skill.md`. Public v3 does not return `nearest_cluster_id`.
-- `GET …/uncertainty-model`: reference tree vs walk, for a narrative next to the numbers.
+- Leftover REST `GET …/candidates/{candidate_id}`: `observations[].unsys.distance` (and `excess`, `steps`), `path`, `pairwise`. Same shape for simulated identities and real learners. Default Path model id is `flowcfg-v2.1-learned-d96` (`embedding_model_id`). Path / pairwise L2 is only comparable within one `model_id`. `unsys.*` does not depend on Path model. See **Path model versions** in `/skill.md`. Public v3 does not return `nearest_cluster_id`. Prefer `get_protocol_class_readings`.
+- `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`: service-generated tree for display. Professors do not build or edit it.
 
 Do not invent vectors. Do not treat nearness to an AI-use sample as a detection result. Each institution defines acceptable AI use.
 
 ## 1. Reference (required)
 
-**Answers:** Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction (how efficiently the student reduces uncertainty compared with the expected path, from active inference).
+**Answers:** Distance to the reference embeddings, and Uncertainty reduction (how efficiently the student reduces uncertainty compared with the expected path, from active inference).
 
 **Geometry:** a scatter or histogram of `observations[].unsys.distance` for Uncertainty reduction. Lower is closer to the expected path. `0` is on the cheapest prepared edges. `null` is missing, not zero.
 
@@ -27,11 +28,11 @@ For a class, plot each learner's latest finite `unsys.distance`. For one person,
 
 **Table fallback:** identity, `unsys.distance`, `unsys.excess`, `unsys.steps`. The table is the accessible source of truth.
 
-Companion: `get_knowledge_region_uncertainty_model` walk vs `reference`.
+Companion: `get_protocol_uncertainty_tree`.
 
 ## 2. Skills (required)
 
-**Answers:** Skills from the skills embeddings model, aligned to known taxonomies (SOLO, Bloom, Webb DOK, Dreyfus) in the product reading. The payload gives the trail, not a taxonomy badge.
+**Answers:** The Skills reading, aligned to known taxonomies (SOLO, Bloom, Webb DOK, Dreyfus). The payload gives the trail, not a taxonomy badge.
 
 Use `observations` already sorted by `created_at`. Line chart: x = `created_at`, y = `unsys.distance` (skip nulls). A second axis may show `path.segments[].l2` (movement in Path space between attempts). `path.span` is first-to-last Path L2.
 
@@ -39,7 +40,7 @@ Do not annotate points with stored catalog names. Do not draw a sector wheel.
 
 ## 3. AI use (required)
 
-**Answers:** AI use from the AI-use embeddings model. Whether the work sits near known AI-use patterns such as full outsourcing, a recall helper, or an operational helper.
+**Answers:** The AI use reading. Whether the work sits near known AI-use patterns such as full outsourcing, a recall helper, or an operational helper.
 
 Use `samples` with `point_kind: "ai_use"` as labeled comparison marks, plus human observations. Caption: this is AI use on the same catalog. It is **not** a misconduct detector.
 
@@ -51,13 +52,13 @@ The public candidate body does not include vectors, so you cannot recompute AI-u
 
 **Answers:** Where the current group sits on Reference.
 
-1. `get_knowledge_region` for identities with `origin: "human"`.
-2. For each distinct `identity`, `get_knowledge_region_candidate`.
+1. `get_protocol_class_readings` for class-level Reference, Skills, and AI use.
+2. Optional: `get_knowledge_region` for identities with `origin: "human"`.
 3. A table of latest `unsys.distance` per identity. Optional histogram of those distances. Color/shape by protocol (`flow_id`) if the region has several.
 
 ### Individual learner progress over time
 
-Same as **How the work develops**. Dual series only if you keep Path L2 on a **separate** axis from unsys.
+Same as **Skills**. Dual series only if you keep Path L2 on a **separate** axis from unsys.
 
 ### Distance distributions / histograms
 

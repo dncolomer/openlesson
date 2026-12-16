@@ -59,11 +59,14 @@ function exampleQueryAndBody(name: string): {
   body: Record<string, unknown> | null;
 } {
   switch (name) {
+    case "list_catalog_problems":
     case "list_protocols":
     case "get_protocol":
     case "delete_protocol":
     case "list_protocol_links":
     case "delete_protocol_link":
+    case "get_protocol_uncertainty_tree":
+    case "get_protocol_class_readings":
     case "list_protocol_settings":
     case "get_protocol_setting":
     case "delete_protocol_setting":
@@ -92,6 +95,11 @@ function exampleQueryAndBody(name: string): {
           },
         }),
       };
+    case "prepare_problem":
+      return {
+        query: withOrgQuery(),
+        body: withOrgBody({}),
+      };
     case "upload_protocol_file":
       return {
         query: withOrgQuery(),
@@ -117,7 +125,7 @@ function exampleQueryAndBody(name: string): {
     case "create_protocol_link":
       return {
         query: withOrgQuery(),
-        body: withOrgBody({ label: "cohort-a" }),
+        body: withOrgBody({ label: "section-a" }),
       };
     case "prepare_protocol_board":
     case "preview_protocol_setting":

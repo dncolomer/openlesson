@@ -123,18 +123,19 @@ describe("generic uncertainty model tree spec", () => {
     ).toBe(true);
   });
 
-  it("MCP create_protocol documents a custom tree spec", () => {
+  it("MCP create_protocol rejects a custom tree spec", () => {
     const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_protocol");
     const properties = create?.inputSchema.properties ?? {};
     expect(properties).toHaveProperty("answers_model_seed");
     expect(properties).toHaveProperty("uncertainty_model");
     const seedDoc = JSON.stringify(properties.answers_model_seed || {});
+    expect(seedDoc).toContain("Rejected");
     expect(seedDoc).toContain("nodes");
     expect(seedDoc).toContain("weight");
     const generate = read("lib/protocols/flow-unsys-generate.ts");
     expect(generate).toContain("unsysSeedFromRequestBody");
-    const agent = read("lib/pow-api/agent-flow-management.ts");
-    expect(agent).toContain("requestHasUnsysSeed");
+    const journey = read("lib/pow-api/agent-protocol-journey.ts");
+    expect(journey).toContain("requestHasUnsysSeed");
     const helpers = read("lib/pow-api/mcp-tools/helpers.ts");
     expect(helpers).toContain("uncertainty_model");
   });

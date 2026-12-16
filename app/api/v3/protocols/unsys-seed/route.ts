@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { protocolUnsysSeedBodySchema } from "@/lib/schemas/protocols";
 import { authenticateRequest, errorResponse } from "@/lib/pow-api/auth";
-import { generateAgentFlowUnsysSeed } from "@/lib/pow-api/agent-flow-management";
+import { TREE_AUTHORSHIP_REJECTED } from "@/lib/pow-api/agent-protocol-journey";
 import { requireAgentRequestOrganization } from "@/lib/organization/request-organization";
 
 export const runtime = "nodejs";
@@ -16,17 +16,6 @@ export async function POST(req: NextRequest) {
   const body = parsed.data as Record<string, unknown>;
   const org = await requireAgentRequestOrganization(req, result.auth, body);
   if (!org.ok) return org.response;
-  try {
-    const generated = await generateAgentFlowUnsysSeed(body);
-    return NextResponse.json(generated);
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "The unsys field could not be generated.";
-    const status = message === "A problem is required." ? 400 : 502;
-    return errorResponse(
-      status,
-      status === 400 ? "validation_error" : "internal_error",
-      message,
-    );
-  }
+  void body;
+  return errorResponse(400, "validation_error", TREE_AUTHORSHIP_REJECTED);
 }

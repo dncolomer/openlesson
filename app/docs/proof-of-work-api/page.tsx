@@ -60,23 +60,26 @@ Content-Type: application/json`}</pre>
               <strong className="font-medium text-neutral-200">Protocols</strong>: knowledge
               verification protocols at{" "}
               <code className="text-neutral-300">/api/v3/protocols</code>. MCP tools{" "}
-              <code className="text-neutral-300">list_protocols</code>,{" "}
+              <code className="text-neutral-300">list_catalog_problems</code>,{" "}
               <code className="text-neutral-300">create_protocol</code>,{" "}
-              <code className="text-neutral-300">upload_protocol_file</code>,{" "}
-              <code className="text-neutral-300">generate_protocol_unsys_seed</code>,{" "}
+              <code className="text-neutral-300">prepare_problem</code>,{" "}
+              <code className="text-neutral-300">get_protocol_uncertainty_tree</code>,{" "}
+              <code className="text-neutral-300">get_protocol_class_readings</code>,{" "}
               <code className="text-neutral-300">get_protocol</code>,{" "}
               <code className="text-neutral-300">get_protocol_url</code>,{" "}
               <code className="text-neutral-300">update_protocol</code>, and{" "}
               <code className="text-neutral-300">delete_protocol</code> are 1:1 with these REST twins.
-              Create/update take one Author source: written Protocol Challenge, files, or a prepared
-              board. Do not send <code className="text-neutral-300">kind</code>.
+              Pick a ready catalog problem or create with one Author source: written Protocol
+              Challenge, files, or a prepared board. Optional professor canvas trace. Do not send{" "}
+              <code className="text-neutral-300">kind</code>. Do not send a tree.
             </li>
             <li>
               <strong className="font-medium text-neutral-200">Knowledge regions</strong>: separate
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
               takes protocol ids and optional AI-use catalog ids. Uncertain Systems prepares
-              simulated data. Retrieve samples, stored runs, candidate metrics (Reference, Skills,
-              and AI use), and the uncertainty-model walk.
+              simulated data. Class-level readings are{" "}
+              <code className="text-neutral-300">get_protocol_class_readings</code> (Reference,
+              Skills, and AI use).
             </li>
             <li>
               <strong className="font-medium text-neutral-200">Embeddings host</strong>: separate
@@ -86,7 +89,7 @@ Content-Type: application/json`}</pre>
               <code className="text-neutral-300">POST</code>/<code className="text-neutral-300">GET</code>{" "}
               <code className="text-neutral-300">/v1/problems/{"{id}"}/reference-embeddings</code>{" "}
               (alias <code className="text-neutral-300">/references</code>).{" "}
-              <code className="text-neutral-300">GET</code>/<code className="text-neutral-300">POST</code>{" "}
+              <code className="text-neutral-300">GET</code>{" "}
               <code className="text-neutral-300">/v1/problems/{"{id}"}/uncertainty-tree</code>.{" "}
               Distance response sections{" "}
               <code className="text-neutral-300">reference_embeddings</code> and{" "}
@@ -143,15 +146,15 @@ POST /api/v3/protocols
 Authorization: Bearer sk_…
 { "jsonrpc": "2.0", "id": 1, "method": "tools/list" }`}</pre>
           <p className="mt-3 text-sm text-neutral-400">
-            Partner loop: <code className="text-neutral-300">list_protocols</code>, then{" "}
-            <code className="text-neutral-300">upload_protocol_file</code> →{" "}
-            <code className="text-neutral-300">generate_protocol_unsys_seed</code> →{" "}
-            <code className="text-neutral-300">create_protocol</code> →{" "}
-            <code className="text-neutral-300">get_protocol</code> →{" "}
-            <code className="text-neutral-300">get_protocol_url</code> →{" "}
-            <code className="text-neutral-300">update_protocol</code>. REST lives at{" "}
-            <code className="text-neutral-300">/api/v3/protocols</code>. Regions:{" "}
-            <code className="text-neutral-300">get_knowledge_region_options</code> →{" "}
+            Partner loop: <code className="text-neutral-300">list_catalog_problems</code>, then{" "}
+            <code className="text-neutral-300">create_protocol</code> (optional{" "}
+            <code className="text-neutral-300">professor_trace</code>) →{" "}
+            <code className="text-neutral-300">prepare_problem</code> →{" "}
+            <code className="text-neutral-300">get_protocol_uncertainty_tree</code> →{" "}
+            <code className="text-neutral-300">get_protocol_url</code> → students on canvas →{" "}
+            <code className="text-neutral-300">get_protocol_class_readings</code>. REST lives at{" "}
+            <code className="text-neutral-300">/api/v3/protocols</code>. Regions remain for labelled
+            sets: <code className="text-neutral-300">get_knowledge_region_options</code> →{" "}
             <code className="text-neutral-300">create_knowledge_region</code> →{" "}
             <code className="text-neutral-300">get_knowledge_region</code>. REST lives at{" "}
             <code className="text-neutral-300">/api/v3/knowledge-regions</code>.

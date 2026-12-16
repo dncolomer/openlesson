@@ -11,7 +11,7 @@ Call the stored vectors **reference embeddings**, not reference solutions.
 Embeddings host (separate Bearer REST; not MCP):
 
 - `POST` / `GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`)
-- `GET` / `POST` `/v1/problems/{id}/uncertainty-tree`
+- `GET` `/v1/problems/{id}/uncertainty-tree` (view; the service generates if missing)
 - `POST` `/v1/problems/{id}/distance` response sections `reference_embeddings` and `uncertainty_tree`
 - `POST` `/v1/signals/tree-mismatch` remains supported
 - `POST` `/v1/uncertainty-models` and `GET` `/v1/uncertainty-models/{id}` remain supported
@@ -22,11 +22,11 @@ See `docs/EMBEDDINGS_API.md` and `/skill.md`.
 
 Exactly three product readings from v3 proof-of-work embeddings:
 
-1. **Reference**: closeness to the reference solution. Two metrics:
+1. **Reference**. Two metrics:
    - Distance to the reference embeddings
    - Uncertainty reduction (`unsys.distance`, `excess`, `steps`): how efficiently the student reduces uncertainty compared with the expected path, from active inference
-2. **Skills**, from the skills embeddings model (`path`, `pairwise`)
-3. **AI use**, from the AI-use embeddings model
+2. **Skills** (`path`, `pairwise`)
+3. **AI use**
 
 Field names stay `unsys`, `path`, and `pairwise`. Ignore leftover keys on the same JSON.
 

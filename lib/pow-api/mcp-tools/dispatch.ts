@@ -38,6 +38,14 @@ import {
   updateAgentKnowledgeRegion,
 } from "../agent-knowledge-region-management";
 import { presentPublicFlowArtifact } from "@/lib/protocols/flow-artifacts";
+import {
+  getAgentProtocolClassReadings,
+  getAgentProtocolUncertaintyTree,
+  listAgentCatalogProblems,
+  prepareAgentProtocol,
+  professorTraceFromBody,
+  catalogProblemIdFromBody,
+} from "../agent-protocol-journey";
 import { rejectedProtocolKind } from "@/lib/product-flow";
 import { NextResponse } from "next/server";
 import { requireToolOrganizationId } from "@/lib/organization/request-organization";
@@ -70,6 +78,12 @@ export async function callMcpProofOfWorkTool(
 ) {
   const { auth } = ctx;
   const organizationId = await requireToolOrganizationId({ auth, args });
+
+  if (name === "list_catalog_problems") {
+    requireScope(auth.scopes, "protocols:read");
+    const problems = await listAgentCatalogProblems();
+    return await evidenceToolResult({ problems }, { endpoint: "list_catalog_problems" });
+  }
 
   if (name === "list_protocols") {
     requireScope(auth.scopes, "protocols:read");
@@ -202,6 +216,61 @@ export async function callMcpProofOfWorkTool(
       linkId,
     });
     return await evidenceToolResult(deletedLink, { endpoint: "delete_protocol_link" });
+  }
+
+  if (name === "prepare_problem") {
+    requireScope(auth.scopes, "protocols:write");
+    const protocolId = stringArg(args, "protocol_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const protocol = await getAgentProtocol(
+      undefined,
+      protocolId,
+      String(auth.user_id || ""),
+      organizationId,
+    );
+    if (!protocol) throw new Error("Protocol not found.");
+    const prepared = await prepareAgentProtocol({
+      protocol,
+      catalogProblemId: catalogProblemIdFromBody(args),
+      professorRaw: professorTraceFromBody(args),
+    });
+    return await evidenceToolResult(
+      { protocol_id: protocol.id, prepare_problem: prepared },
+      { endpoint: "prepare_problem" },
+    );
+  }
+
+  if (name === "get_protocol_uncertainty_tree") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId = stringArg(args, "protocol_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const protocol = await getAgentProtocol(
+      undefined,
+      protocolId,
+      String(auth.user_id || ""),
+      organizationId,
+    );
+    if (!protocol) throw new Error("Protocol not found.");
+    const tree = await getAgentProtocolUncertaintyTree({ protocol });
+    return await evidenceToolResult(tree, { endpoint: "get_protocol_uncertainty_tree" });
+  }
+
+  if (name === "get_protocol_class_readings") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId = stringArg(args, "protocol_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const protocol = await getAgentProtocol(
+      undefined,
+      protocolId,
+      String(auth.user_id || ""),
+      organizationId,
+    );
+    if (!protocol) throw new Error("Protocol not found.");
+    const readings = await getAgentProtocolClassReadings({
+      protocol,
+      ownerUserId: String(auth.user_id || ""),
+    });
+    return await evidenceToolResult(readings, { endpoint: "get_protocol_class_readings" });
   }
 
   if (name === "prepare_protocol_board") {

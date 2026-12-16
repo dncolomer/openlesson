@@ -14,10 +14,10 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
     expect([...families]).toEqual(["protocol", "knowledge_region"]);
     const names = MCP_PROOF_OF_WORK_TOOL_CATALOG.map((tool) => tool.name);
     expect(names).toEqual([
+      "list_catalog_problems",
       "list_protocols",
       "create_protocol",
       "upload_protocol_file",
-      "generate_protocol_unsys_seed",
       "get_protocol",
       "get_protocol_url",
       "update_protocol",
@@ -25,6 +25,9 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "list_protocol_links",
       "create_protocol_link",
       "delete_protocol_link",
+      "prepare_problem",
+      "get_protocol_uncertainty_tree",
+      "get_protocol_class_readings",
       "prepare_protocol_board",
       "list_protocol_settings",
       "create_protocol_setting",
@@ -43,9 +46,6 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "delete_knowledge_region",
       "simulate_knowledge_region",
       "get_knowledge_region_job",
-      "get_knowledge_region_run",
-      "get_knowledge_region_candidate",
-      "get_knowledge_region_uncertainty_model",
       "list_activity_commands",
       "create_launch",
       "get_launch_result",
@@ -54,6 +54,8 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "revoke_api_key",
       "update_api_key_scopes",
     ]);
+    expect(names).not.toContain("generate_protocol_unsys_seed");
+    expect(names).not.toContain("get_knowledge_region_candidate");
     expect(names).not.toContain("create_flow");
     expect(names).not.toContain("create_workspace");
     expect(names).not.toContain("list_map_tools");
@@ -69,8 +71,10 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
     expect(createProtocol?.rest.path).toBe("/api/v3/protocols");
     const upload = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "upload_protocol_file");
     expect(upload?.rest.path).toBe("/api/v3/protocols/files");
-    const unsys = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "generate_protocol_unsys_seed");
-    expect(unsys?.rest.path).toBe("/api/v3/protocols/unsys-seed");
+    const prepare = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "prepare_problem");
+    expect(prepare?.rest.path).toBe("/api/v3/protocols/{protocol_id}/prepare-problem");
+    const catalog = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "list_catalog_problems");
+    expect(catalog?.rest.path).toBe("/api/v3/catalog/problems");
     const names = MCP_PROOF_OF_WORK_TOOL_CATALOG.map((t) => t.name);
     expect(names).not.toContain("link_flow");
     expect(names).not.toContain("apply_map_tool");

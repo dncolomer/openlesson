@@ -4,14 +4,14 @@ See `/docs/proof-of-work-api`, `/skill.md`, and `/coding-agents.md`.
 
 Public families:
 
-- **Protocol API (`/api/v3/protocols`)**: create, list, update, and delete **knowledge verification protocols**.
-- **Knowledge Regions API (`/api/v3/knowledge-regions`)**: CRUD, simulation (Uncertain Systems prepares data; optional AI-use), jobs, stored runs, candidate render, uncertainty-model walk.
+- **Protocol API (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`)**: pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference, Skills, AI use.
+- **Knowledge Regions API (`/api/v3/knowledge-regions`)**: CRUD, simulation (Uncertain Systems prepares data; optional AI-use), jobs. Labelled simulated sets. Class-level readings are `get_protocol_class_readings`.
 
 Headless proof-of-work (`/api/v3/pow` sessions, upload, end, embeddings, schema), Snapshot, and Stash are not public agent APIs. Proof of work is recorded in the product UI (knowledge verification protocols).
 
-The **embeddings host** is a separate Bearer REST API (`FLOWCFG_EMBEDDINGS_BASE_URL`). MCP does not proxy it. Call them **reference embeddings**, not reference solutions. Routes: `POST`/`GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`); `GET`/`POST` `/v1/problems/{id}/uncertainty-tree`; `POST` `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`). Still supported: `POST` `/v1/signals/tree-mismatch`, `POST` `/v1/uncertainty-models`, `GET` `/v1/uncertainty-models/{id}`. Spec: `docs/EMBEDDINGS_API.md`.
+The **embeddings host** is a separate Bearer REST API (`FLOWCFG_EMBEDDINGS_BASE_URL`). MCP does not proxy it. Call them **reference embeddings**, not reference solutions. Routes: `POST`/`GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`); `GET` `/v1/problems/{id}/uncertainty-tree` (view; the service generates if missing); `POST` `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`). Still supported: `POST` `/v1/signals/tree-mismatch`, `POST` `/v1/uncertainty-models`, `GET` `/v1/uncertainty-models/{id}`. Spec: `docs/EMBEDDINGS_API.md`.
 
-**MCP (`POST /api/mcp`)** exposes the same family with 100% tool ↔ REST parity. Mint extra keys with Bearer `POST /api/v3/pow/keys`.
+**MCP (`POST /api/mcp`)** exposes the professor journey tools with REST parity. Leftover REST routes (unsys-seed, candidate, run, uncertainty-model walk) stay on disk and in OpenAPI; they are not MCP tools. Mint extra keys with Bearer `POST /api/v3/pow/keys`.
 
 There is no `/api/v2/*` agent surface.
 
@@ -27,24 +27,36 @@ Authorization: Bearer <api_key>
 
 Each key is a single full-access token.
 
+## Catalog (base `/api/v3/catalog`)
+
+| Method | Path | MCP tool | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/problems` | `list_catalog_problems` | Ready catalog problems (reference embeddings, uncertainty tree, small labelled set). |
+
 ## Protocols (base `/api/v3/protocols`)
 
 | Method | Path | MCP tool | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_protocols` | List knowledge verification protocols in the requested organization. Query `organization_id`. Do not send `kind`. |
-| `POST` | `/` | `create_protocol` | Create an independent protocol. Choose one Author source: `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), `artifacts` / `files` (challenge generated when a learner opens), or `opening_canvas_scene`. Also `answers_model_seed` or `generate_unsys`, optional `commands` / `side_panel` (Extended Commands; recorded, never graded), `enforced_channels`, `duration_minutes`. Do not send `kind`. |
+| `POST` | `/` | `create_protocol` | Pick `catalog_problem_id` or create. Choose one Author source: `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), `artifacts` / `files` (challenge generated when a learner opens), or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Also `commands` / `side_panel` (Extended Commands; recorded on the private trace), `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `answers_model_seed` or `generate_unsys`. |
 | `POST` | `/files` | `upload_protocol_file` | Upload a Protocol Challenge context file. Pass `file_id` in `artifacts`. |
-| `POST` | `/unsys-seed` | `generate_protocol_unsys_seed` | Generate the Unsys model from The Protocol Challenge and artifacts. |
+| `POST` | `/{protocol_id}/prepare-problem` | `prepare_problem` | Ready reference embeddings, the service-generated uncertainty tree, and a small labelled set. Also runs on create. |
+| `GET` | `/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` | View the service-generated uncertainty tree. Professors do not build or edit it. |
+| `GET` | `/{protocol_id}/readings` | `get_protocol_class_readings` | Class-level three readings: Reference, Skills, AI use. Engine: v3 proof-of-work embeddings. |
 | `GET` | `/{protocol_id}` | `get_protocol` | Read one protocol. |
 | `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to prepopulate the participant ID so Identify yourself is skipped. LTI custom `study_code` is also accepted. Omit identity for a URL that asks for it, unless the protocol sets `require_study_code`. |
-| `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same wizard fields as create). |
+| `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same fields as create; do not send a tree). |
 | `DELETE` | `/{protocol_id}` | `delete_protocol` | Delete one protocol. |
+| `GET` | `/{protocol_id}/links` | `list_protocol_links` | Extra labeled public URLs. |
+| `POST` | `/{protocol_id}/links` | `create_protocol_link` | Mint an extra labeled public URL. |
+| `DELETE` | `/{protocol_id}/links/{link_id}` | `delete_protocol_link` | Remove an extra labeled public URL. |
+| `POST` | `/{protocol_id}/prepare-board` | `prepare_protocol_board` | Mint `/prepare/{token}` so a human can draw an optional starting board. This is not prepare-problem. |
 
 ## Extended Commands (host, not MCP)
 
 Learner run: `POST /api/v3/commands/invoke` (alias `POST /api/commands/invoke`). The host validates, runs `record` / `http` / `builtin`, and writes `command_invocation` on the private session trace. It does not send that kind to embeddings under `pow-v1`. Unsys Canvas owns the side-panel UI (`commandsConfig` + `commandBridge`).
 
-Professor review: `GET /api/v3/protocols/{protocol_id}/commands` (JSON, or `?format=csv`). Optional `commands` / `side_panel` JSON is stored on the protocol next to the Unsys seed.
+Professor review: `GET /api/v3/protocols/{protocol_id}/commands` (JSON, or `?format=csv`). Optional `commands` / `side_panel` JSON is stored on the protocol.
 
 ## Knowledge regions (base `/api/v3/knowledge-regions`)
 
@@ -60,8 +72,8 @@ Full spec: `docs/KNOWLEDGE_REGION_API.md`.
 | `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
 | `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more Uncertain Systems simulated samples or AI-use samples. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
-| `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. |
-| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Three product readings: Reference, Skills, AI use. Query `space=` (`path` default). |
-| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | `get_knowledge_region_uncertainty_model` | Reference tree plus mapped walk. Query `run_id=`. |
+| `GET` | `/{knowledge_region_id}/runs/{run_id}` | leftover REST `get_knowledge_region_run` | Stored record for one sample. Not on the professor MCP journey. |
+| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | leftover REST `get_knowledge_region_candidate` | Leftover per-learner payload. Class-level readings are `get_protocol_class_readings`. Query `space=` (`path` default). |
+| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | leftover REST `get_knowledge_region_uncertainty_model` | Leftover walk overlay. View the tree with `get_protocol_uncertainty_tree`. Query `run_id=`. |
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog.

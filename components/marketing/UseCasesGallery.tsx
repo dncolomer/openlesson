@@ -25,12 +25,22 @@ function UseCasePdfLinks({
   className?: string;
 }) {
   const { t } = useI18n();
-  if (!item.caseStudyPdf && !item.deckPdf) return null;
+  if (!item.onePagerPdf && !item.caseStudyPdf && !item.deckPdf) return null;
   return (
     <div
       className={`flex flex-col gap-2 ${className ?? ""}`}
       data-use-case-pdfs
     >
+      {item.onePagerPdf && (
+        <a
+          href={item.onePagerPdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={PDF_LINK_CLASS}
+        >
+          {t("useCasesPage.onePagerPdf")}
+        </a>
+      )}
       {item.caseStudyPdf && (
         <a
           href={item.caseStudyPdf}
@@ -264,7 +274,7 @@ export function UseCasesGallery({
           <FeaturedUseCaseCard key={item.id} item={item} onOpen={openCard} />
         ))}
 
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-3">
           {items.map((item, index) => (
             <section
               key={item.id}
@@ -372,7 +382,7 @@ export function UseCasesGallery({
                   </div>
                 </div>
 
-                {(openItem.caseStudyPdf || openItem.deckPdf) && (
+                {(openItem.onePagerPdf || openItem.caseStudyPdf || openItem.deckPdf) && (
                   <div className="border-b border-neutral-700/50 px-5 py-4 sm:px-6">
                     <UseCasePdfLinks item={openItem} />
                   </div>

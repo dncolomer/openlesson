@@ -13,6 +13,7 @@
     "brandName": "Uncertain Systems"
   },
   "useCasesPage": {
+    "onePagerPdf": "一页简介 (PDF)",
     "sampleCaseStudyPdf": "示例案例研究 (PDF)",
     "slideDeckPdf": "幻灯片文稿 (PDF)",
     "downloadPdf": "下载 PDF",

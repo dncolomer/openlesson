@@ -13,6 +13,7 @@
     "brandName": "Uncertain Systems"
   },
   "useCasesPage": {
+    "onePagerPdf": "One-pager (PDF)",
     "sampleCaseStudyPdf": "Sample case study (PDF)",
     "slideDeckPdf": "Slide deck (PDF)",
     "downloadPdf": "Download PDF",

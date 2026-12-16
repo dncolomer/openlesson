@@ -3,14 +3,10 @@ import { pickLtiActivityClassMap } from "@/lib/lti/activity-class-map";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
-  classDriftSeriesFromObservations,
   groupLtiLearnerSessions,
   groupLtiLearnerTimelines,
   presentLtiTeacherRegionDetails,
-  shouldAttachRookmereClassIllustration,
-  type LtiClassDriftObservation,
 } from "@/lib/lti/activity-cohort";
-import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
 import {
   distanceHistogram,
   emptyLtiActivityCohort,
@@ -260,33 +256,6 @@ export async function loadLtiActivityResults(input: {
     };
   });
 
-  const vectorById = new Map(
-    stored.map((row) => [text(row.id), Array.isArray(row.vector) ? row.vector : null] as const),
-  );
-  const driftObservations: LtiClassDriftObservation[] = observations.map((row) => ({
-    identity: row.identity,
-    createdAt: row.createdAt,
-    unsysDistance: row.unsysDistance,
-    vector: vectorById.get(row.id) ?? null,
-  }));
-  const drift = classDriftSeriesFromObservations({
-    learners,
-    observations: driftObservations,
-  });
-  let classDrift = drift.series;
-  let classDriftSource: "observed" | "demo-illustration" | null = classDrift ? "observed" : null;
-  if (
-    !classDrift &&
-    shouldAttachRookmereClassIllustration({
-      organizationId: session.organizationId,
-      flowToken: token,
-      learnerCount: learners.length,
-    })
-  ) {
-    classDrift = ROOKMERE_CLASS_DRIFT_SERIES;
-    classDriftSource = "demo-illustration";
-  }
-
   let details = null;
   if (parent) {
     const embeddings: DataStudioEmbeddingRow[] = stored.map((item) => ({
@@ -316,7 +285,7 @@ export async function loadLtiActivityResults(input: {
         organizationId: session.organizationId,
         instructorIdentities,
         learners,
-        classDrift,
+        classDrift: null,
       });
     }
   }
@@ -340,9 +309,7 @@ export async function loadLtiActivityResults(input: {
       cohort: {
         ...emptyLtiActivityCohort(),
         learnerCount: learners.length,
-        dataState: drift.dataState,
-        classDrift,
-        classDriftSource,
+        dataState: learners.length > 0 ? "ready" : "empty",
         details,
       },
       learnerSessions: groupLtiLearnerSessions(sessions, learnerIds),

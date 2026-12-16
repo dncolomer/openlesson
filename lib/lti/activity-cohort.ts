@@ -1,6 +1,6 @@
 /**
  * Class-level summaries for the LTI instructor results view.
- * Distances only — no embeddings leave this module.
+ * Distances only. No embeddings leave this module.
  */
 
 import {
@@ -36,15 +36,6 @@ export type LtiTeacherTabId =
   | "ai_use"
   | "paths"
   | "map";
-
-export const LTI_TEACHER_TABS: ReadonlyArray<{ id: LtiTeacherTabId; label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "learners", label: "Learners" },
-  { id: "drift", label: "Class drift" },
-  { id: "ai_use", label: "AI use" },
-  { id: "paths", label: "Learner paths" },
-  { id: "map", label: "Class map" },
-];
 
 export type LtiLearnerSession = {
   id: string;
@@ -357,6 +348,5 @@ export function initialTeacherTab(input: {
   externalUserId?: string | null;
   allowed: readonly LtiTeacherTabId[];
 }): LtiTeacherTabId {
-  if (String(input.externalUserId || "").trim()) return "paths";
   return parseLtiTeacherTab(input.initialTab, input.allowed);
 }

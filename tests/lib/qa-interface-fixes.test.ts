@@ -78,9 +78,9 @@ describe("QA interface fixes", () => {
     );
   });
 
-  it("opens a person link on that person", () => {
+  it("keeps leftover person links on the class view", () => {
     const allowed = ["overview", "learners", "paths", "map"] as const;
-    expect(initialTeacherTab({ externalUserId: "student-9", allowed })).toBe("paths");
+    expect(initialTeacherTab({ externalUserId: "student-9", allowed })).toBe("overview");
     expect(initialTeacherTab({ initialTab: "overview", allowed })).toBe("overview");
   });
 

@@ -175,6 +175,11 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
   [data-lti-start]:not([data-lti-theme="dark"]) [data-product-flow-setup] [data-session-back-to-workspace] { background: #ffffff; border-color: rgba(24, 24, 27, 0.28); color: #18181b; }
 }
 
+/* Moodle content-item iframe is short. Do not force a full viewport height. */
+[data-lti-shell]:has([data-lti-deep-link-iframe]) {
+  min-height: 100%;
+}
+
 /* Deep-link editor: fluid wrap in the Moodle modal; sticky publish stays above content. */
 [data-lti-shell] [data-lti-deep-link],
 [data-lti-shell] [data-lti-deep-link-intro],

@@ -87,6 +87,10 @@ html:has([data-lti-shell]) body {
   color: var(--lti-fg, #e4e4e7);
 }
 
+[data-lti-shell]:has([data-lti-deep-link-iframe]) {
+  min-height: 100%;
+}
+
 .hosted-appearance-toggle {
   display: inline-flex;
   align-items: center;

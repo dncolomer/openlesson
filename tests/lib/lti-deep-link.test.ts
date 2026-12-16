@@ -295,10 +295,14 @@ describe("lti deep link intro", () => {
     expect(html).toContain("Uncertain Systems");
     expect(html).toContain("Add activity");
     expect(html).toContain("Pick or create a catalog problem");
-    expect(html).toContain("Open the editor in a new page");
+    expect(html).toContain("Open the editor");
+    expect(html).not.toContain("Open the editor in a new page");
     expect(html).toContain("data-lti-deep-link-intro");
+    expect(html).toContain("data-lti-deep-link-iframe");
     expect(html).toContain("data-lti-deep-link-about");
     expect(html).toContain("data-lti-professor-journey");
+    expect(html).toContain("How this activity works");
+    expect(html).not.toContain("data-org-branding-settings");
     expect(html).toContain("Uncertain Systems is for class activities on a canvas");
     expect(html).toContain("Moodle and Canvas LMS use the same steps");
     expect(html).toContain("Get the problem ready");
@@ -317,9 +321,10 @@ describe("lti deep link intro", () => {
     expect(html).toContain("three readings");
     expect(html).toContain('target="_blank"');
     expect(html).toContain("data-lti-uncertain-systems-site");
-    expect(html.indexOf("Open the editor in a new page")).toBeLessThan(
-      html.indexOf("Uncertain Systems is for class activities on a canvas"),
+    expect(html.indexOf("Uncertain Systems is for class activities on a canvas")).toBeLessThan(
+      html.indexOf("Open the editor"),
     );
+    expect(html.indexOf("Open the editor")).toBeLessThan(html.indexOf("How this activity works"));
     expect(html).not.toContain("verification flow");
     expect(html).not.toContain("knowledge region");
     expect(html).toContain("max-w-full");

@@ -37,7 +37,7 @@ Organization
           field_model (hidden-state tree at birth)
           result (Distance / answers)
             Proof of work  (proof_of_work)
-              canvas, speech, idle, thought-trace
+              canvas, speech, idle
             Embedding  (session_embeddings + session_embedding_vectors)
     Knowledge Region  (knowledge_regions)
       centroid + strategy clusters
@@ -81,7 +81,7 @@ One row in `sessions`. Schema check is `kind = 'verify'` only. Identity, guest o
 
 ### Proof of work
 
-Rows on `proof_of_work` (`tool` | `screen` | `video`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat, thought-trace.
+Rows on `proof_of_work` (`tool`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat.
 
 The event vocabulary sent to the embeddings host is versioned (`pow_catalog_version`, currently `pow-v1`). Changing PoW event kinds or fields means a new catalog version plus a Path model that accepts it. Requests include the tag; unknown versions or events that do not match the catalog are refused (HTTP 422).
 
@@ -117,7 +117,7 @@ LMS launch into a protocol or region. Platforms and context→region bindings ar
 Create protocol → optional Unsys generate → copy `/v/{token}` → create knowledge region (simulate) → inspect clusters and candidates.
 
 **Learner**  
-Open `/v/{token}` → identify → timed canvas + speech/trace → complete → embed.
+Open `/v/{token}` → identify → timed canvas + speech → complete → embed.
 
 **Agent**  
 `list_protocols` → `create_protocol` → `get_protocol_url` → `create_knowledge_region` → poll job → `get_knowledge_region` / `get_knowledge_region_candidate`.

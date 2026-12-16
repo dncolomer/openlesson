@@ -17,9 +17,6 @@ import {
   type Phase,
   type Thought,
   type TapChatMessage as ChatMessage,
-  type TapSystem1Action,
-  type TapSystem2Action,
-  type TapTraceType,
 } from "@/lib/verify-session/verify-session-client-helpers";
 import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 import type { TapPostSessionMode } from "@/lib/pow-api/tap-link-config";
@@ -85,17 +82,6 @@ export type TapScoreSession = {
   workspaceTitle?: string;
   verificationToken?: string | null;
   startingTopics?: readonly TapStartingTopic[];
-  logTapTrace: (input: {
-    traceType: TapTraceType;
-    action: TapSystem1Action | TapSystem2Action;
-    thoughtId?: string;
-    thoughtIds?: string[];
-    chainId?: string;
-    text?: string;
-    originalText?: string;
-    combined?: boolean;
-    timestampMs?: number;
-  }) => void;
   bumpUserActivity: () => void;
   resetIdleTracking: () => void;
   resetSpeechTracking: () => void;
@@ -231,15 +217,6 @@ function createTapScoreSessionActions(current: () => TapScoreSession) {
     const s = current();
     const clean = normalize(text);
     if (!clean || s.isSending) return;
-    const isResend = thoughtIds.length > 0 && thoughtIds.every((id) => s.sentThoughtIds.has(id));
-    s.logTapTrace({
-      traceType: "system2",
-      action: isResend ? "resend" : "send",
-      thoughtIds,
-      thoughtId: thoughtIds.length === 1 ? thoughtIds[0] : undefined,
-      text: clean,
-      combined: thoughtIds.length > 1,
-    });
     s.bumpUserActivity();
     s.apply({ isSending: true });
     s.apply({ heliosTurnMode: "idle" });

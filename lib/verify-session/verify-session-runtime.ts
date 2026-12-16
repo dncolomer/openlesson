@@ -27,19 +27,3 @@ export function tapSessionRuntimePaths(_kind: TapProductKind = "scored") {
 
 /** Default TAP runtime paths. */
 export const TAP_SESSION_RUNTIME_PATHS = tapSessionRuntimePaths("verify");
-
-export function shouldIncludePracticeOnTapTrace(input: {
-  practice: boolean;
-}): boolean {
-  return input.practice === true;
-}
-
-export function tapTracePayload(
-  input: Record<string, unknown> & { practice?: boolean },
-): Record<string, unknown> {
-  const { practice, ...rest } = input;
-  if (shouldIncludePracticeOnTapTrace({ practice: practice === true })) {
-    return { ...rest, practice: true };
-  }
-  return rest;
-}

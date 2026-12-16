@@ -4,7 +4,6 @@
  */
 
 import { getBlobStore } from "@/lib/ai/blob-store";
-import { assertNoPersonMedia } from "@/lib/behavior-capture";
 import { POW_MODEL_VERSION } from "@/lib/core-data-model";
 import { POW_CATALOG_VERSION } from "@/lib/pow-catalog";
 import { isUuid } from "@/lib/domain/types";
@@ -79,12 +78,6 @@ export async function persistRegionSimulationProof(input: {
       payload: row.payload ?? null,
       metadata: row.metadata ?? null,
     };
-    assertNoPersonMedia({
-      mimeType: "application/json",
-      kind: "tool",
-      payload: JSON.stringify(payload),
-      fileName: `${runId}-${index}.json`,
-    });
     const put = await store.put({
       name: `${runId}-${index}.json`,
       mimeType: "application/json",

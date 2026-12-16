@@ -5,7 +5,7 @@
 
 export type BlockPracticeOptions = Record<string, unknown>;
 
-export type ToolName = "chat" | "chapters" | "canvas" | "notebook" | "thought-history" | "grokipedia" | "dantes" | "exercise" | "reading" | "help" | "data-input" | "logs" | "goals" | "probe" | "session_plan" | "thought-trace";
+export type ToolName = "chat" | "chapters" | "canvas" | "notebook" | "thought-history" | "grokipedia" | "dantes" | "exercise" | "reading" | "help" | "data-input" | "logs" | "goals" | "probe" | "session_plan";
 
 export type ToolAction =
   | "open"
@@ -60,7 +60,6 @@ export type ToolAction =
   | "next"
   | "simplify"
   | "ask"
-  | "notebook_edit"
   | "notebook_save"
   | "prep_material_load"
   | "help_view"

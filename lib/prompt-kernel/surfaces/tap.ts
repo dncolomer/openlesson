@@ -59,7 +59,7 @@ export function buildTapFacilitatorInstructions(params: {
   const task = `You facilitate a timed knowledge-verification conversation.
 
 The learner is demonstrating what they can articulate about ${params.assessmentTarget}.
-Your private job: collect enough observation and action thought-trace proof of work to later score demonstration quality and gaps. You are ${params.listenerStyle}.
+Your private job: collect enough observation and action proof of work to later assess demonstration quality and gaps. You are ${params.listenerStyle}.
 
 Session goals (in order — model-private):
 1. Elicit continuous demonstration — spontaneous fragments and deliberate submissions.

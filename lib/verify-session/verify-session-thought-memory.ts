@@ -1,6 +1,6 @@
 /**
  * TAP thought-memory: local per-thought edit/delete (no multi-select submit).
- * Edit/delete are action PoW; speech keeps running while a thought is edited.
+ * Speech keeps running while a thought is edited.
  */
 import { normalize } from "@/lib/verify-session/verify-session-client-helpers";
 import type { ExerciseDualLists, ExerciseThought } from "@/lib/exercise-tap";
@@ -89,41 +89,4 @@ export function applyTapExerciseThoughtDelete(
     return { lists: { ...lists, submitted: submittedDelete.thoughts }, removed: submittedDelete.removed };
   }
   return { lists, removed: null };
-}
-
-export function composeTapThoughtEditPow(input: {
-  thoughtId: string;
-  originalText: string;
-  text: string;
-}): {
-  traceType: "system2";
-  action: "edit";
-  thoughtId: string;
-  originalText: string;
-  text: string;
-} {
-  return {
-    traceType: "system2",
-    action: "edit",
-    thoughtId: input.thoughtId,
-    originalText: input.originalText,
-    text: input.text,
-  };
-}
-
-export function composeTapThoughtDeletePow(input: {
-  thoughtId: string;
-  text: string;
-}): {
-  traceType: "system2";
-  action: "remove";
-  thoughtId: string;
-  text: string;
-} {
-  return {
-    traceType: "system2",
-    action: "remove",
-    thoughtId: input.thoughtId,
-    text: input.text,
-  };
 }

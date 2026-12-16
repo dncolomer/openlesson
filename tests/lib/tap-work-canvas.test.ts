@@ -393,7 +393,7 @@ describe("TAP Work canvas live surface (shipped)", () => {
     expect(live).not.toContain("data-tap-convo-live-split");
     expect(live).not.toContain('data-tap-split="70-30"');
     expect(live).not.toContain("data-tap-transcript-container");
-    expect(live).toContain("logTapTrace");
+    expect(live).not.toContain("logTapTrace");
 
     expect(phases).toContain("UnsysCanvasHost");
     expect(phases).not.toContain('import { WorkCanvas } from "@/components/ExcalidrawCanvas"');
@@ -434,7 +434,7 @@ describe("TAP Work canvas live surface (shipped)", () => {
         "no TapSessionMap",
         "no tapConvoBlocksFromAssistantTurns",
         "right=ThoughtMemoryPanel+ImDoneAnsweringControl+stash+timer",
-        "traces=logTapTrace",
+        "no-traces",
       ].join("\n") + "\n",
     );
   });

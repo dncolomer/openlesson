@@ -3,17 +3,16 @@ import {
   checkProofOfWorkSchema,
   defaultProofOfWorkFileName,
   insertWorkspaceProofOfWorkRow,
+  parseProofOfWorkPayload,
 } from "./proof-of-work";
 import { createdByApiKeyId } from "./auth";
 import type { AuthContext } from "./types";
-import { deleteFileFromXAI } from "@/lib/xai-files";
 import {
   assertCanSubmitProofOfWork,
   isUsageLimitReachedError,
   UsageLimitReachedError,
 } from "@/lib/usage-enforcement";
 import type { ErrorCode } from "./types";
-import { uploadOrgScopedXaiFile } from "@/lib/organization/org-xai-files";
 import { isUuid } from "@/lib/domain/types";
 
 function formatDbError(context: string, error: { message?: string; code?: string; details?: string; hint?: string } | null) {
@@ -179,17 +178,7 @@ export async function uploadWorkspaceProofOfWork(
     auth.organization_id || workspace.organization_id
   );
 
-  const uploaded = await uploadOrgScopedXaiFile(fileName, mimeType, base64, {
-    organizationId,
-    collectionFields: {
-      ...(organizationId ? { organization_id: organizationId } : {}),
-      proof_of_work_type: evidenceType,
-      ...(participantUserId ? { user_id: participantUserId } : {}),
-    },
-  });
-  const xaiFileId = uploaded.file_id;
-  const xaiApiKey = uploaded.apiKey ?? undefined;
-  const xaiCollectionId = uploaded.collectionId;
+  const payload = parseProofOfWorkPayload(mimeType, fileBytes);
 
   const { row, error } = await insertWorkspaceProofOfWorkRow(supabase, {
     session_id: finalSessionId,
@@ -198,8 +187,9 @@ export async function uploadWorkspaceProofOfWork(
     file_name: fileName,
     mime_type: mimeType,
     file_size: fileBytes.length,
-    xai_file_id: xaiFileId,
-    xai_collection_id: xaiCollectionId,
+    xai_file_id: null,
+    xai_collection_id: null,
+    payload,
     timestamp_ms: input.timestamp_ms ?? Date.now(),
     chunk_index: input.chunk_index ?? 0,
     metadata,
@@ -217,7 +207,6 @@ export async function uploadWorkspaceProofOfWork(
   });
 
   if (error || !row) {
-    await deleteFileFromXAI(xaiFileId, { apiKey: xaiApiKey }).catch(() => {});
     console.error("[upload-workspace-proof-of-work] DB insert failed:", error);
     throw new Error(
       formatDbError(
@@ -294,7 +283,7 @@ export function mapUploadWorkspaceProofOfWorkError(error: unknown): UploadProofO
   if (message.includes("session_id not found")) {
     return { status: 404, code: "validation_error", message };
   }
-  if (message.includes("xAI") || message.includes("Failed to store")) {
+  if (message.includes("Failed to store")) {
     return { status: 502, code: "internal_error", message };
   }
   // Fallback: plain Error with usage-limit wording (legacy throws / re-wrapped)

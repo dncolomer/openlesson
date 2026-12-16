@@ -1,17 +1,14 @@
 /**
- * Dump the raw session corpus: sessions, proof of work pointers, embedding
- * metadata, and optional blob bytes. Embeddings are listed, not treated
- * as the source of truth.
+ * Dump the raw session corpus: sessions, proof of work (payload inline),
+ * and embedding metadata. Embeddings are listed, not treated as the source
+ * of truth.
  *
  * Usage:
  *   vite-node --config vitest.config.ts scripts/backup-session-corpus.ts -- --out ./corpus --target=staging
- *   vite-node --config vitest.config.ts scripts/backup-session-corpus.ts -- --out ./corpus --download-files
  */
 import fs from "node:fs";
 import path from "node:path";
 import { connectTarget } from "./db-connection.mjs";
-import { getBlobStore } from "../lib/ai/blob-store";
-import { isStoredFileId } from "../lib/ai/stored-file-id";
 import {
   buildSessionCorpusRecord,
   type CorpusProofOfWork,
@@ -24,20 +21,27 @@ function argValue(flag: string): string | null {
   return process.argv[index + 1] || null;
 }
 
-function hasFlag(flag: string): boolean {
-  return process.argv.includes(flag);
-}
-
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
 }
 
+function payloadToString(value: unknown, meta: Record<string, unknown>): string | null {
+  if (value == null) {
+    return typeof meta.transcript_snapshot === "string" ? meta.transcript_snapshot : null;
+  }
+  if (typeof value === "string") return value;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return typeof meta.transcript_snapshot === "string" ? meta.transcript_snapshot : null;
+  }
+}
+
 async function main() {
   const outDir = path.resolve(argValue("--out") || "./session-corpus-backup");
   const target = argValue("--target") === "prod" ? "prod" : "staging";
-  const downloadFiles = hasFlag("--download-files");
   fs.mkdirSync(outDir, { recursive: true });
 
   const { client } = await connectTarget(target);
@@ -54,6 +58,12 @@ async function main() {
     const embeddingColNames = new Set(
       embeddingCols.rows.map((row: { column_name: string }) => row.column_name),
     );
+    const powCols = await client.query(`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'proof_of_work'
+    `);
+    const powColNames = new Set(powCols.rows.map((row: { column_name: string }) => row.column_name));
+    const payloadSelect = powColNames.has("payload") ? "payload" : "NULL::jsonb AS payload";
 
     const kindSelect = sessionColNames.has("kind")
       ? "COALESCE(kind, 'learn') AS kind"
@@ -75,7 +85,7 @@ async function main() {
 
     const pow = await client.query(`
       SELECT id, session_id, proof_of_work_type, tool_name, tool_action,
-             mime_type, file_name, xai_file_id, timestamp_ms, metadata
+             mime_type, file_name, xai_file_id, timestamp_ms, metadata, ${payloadSelect}
       FROM public.proof_of_work
       ORDER BY timestamp_ms ASC
     `);
@@ -102,7 +112,7 @@ async function main() {
         xaiFileId: row.xai_file_id ?? null,
         timestampMs: Number(row.timestamp_ms) || 0,
         metadata: meta,
-        payload: typeof meta.transcript_snapshot === "string" ? meta.transcript_snapshot : null,
+        payload: payloadToString(row.payload, meta),
       });
       powBySession.set(sessionId, list);
     }
@@ -164,43 +174,13 @@ async function main() {
       written_at: new Date().toISOString(),
       session_count: written,
       proof_of_work_count: pow.rows.length,
-      xai_file_id_count: allFileIds.size,
-      download_files: downloadFiles,
+      leftover_xai_file_id_count: allFileIds.size,
     };
     fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2));
-    fs.writeFileSync(
-      path.join(outDir, "xai-file-ids.json"),
-      JSON.stringify([...allFileIds], null, 2),
-    );
-
-    if (downloadFiles) {
-      const filesDir = path.join(outDir, "xai-files");
-      fs.mkdirSync(filesDir, { recursive: true });
-      let downloaded = 0;
-      let skipped = 0;
-      const store = getBlobStore();
-      for (const fileId of allFileIds) {
-        if (!isStoredFileId(fileId)) {
-          skipped += 1;
-          continue;
-        }
-        const file = await store.get(fileId);
-        if (file.status !== 200 || !file.bytes.length) {
-          skipped += 1;
-          continue;
-        }
-        fs.writeFileSync(path.join(filesDir, fileId), Buffer.from(file.bytes));
-        downloaded += 1;
-      }
-      fs.writeFileSync(
-        path.join(outDir, "download-report.json"),
-        JSON.stringify({ downloaded, skipped }, null, 2),
-      );
-    }
 
     console.log(
       JSON.stringify(
-        { ok: true, outDir, session_count: written, xai_file_ids: allFileIds.size },
+        { ok: true, outDir, session_count: written, leftover_xai_file_ids: allFileIds.size },
         null,
         2,
       ),

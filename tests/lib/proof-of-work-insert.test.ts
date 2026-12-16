@@ -43,7 +43,8 @@ const basePayload = {
   file_name: "tap-canvas.json",
   mime_type: "application/json",
   file_size: 12,
-  xai_file_id: "file-1",
+  xai_file_id: null,
+  payload: { text: "hello" },
   timestamp_ms: 1,
   chunk_index: 0,
   metadata: {},
@@ -69,6 +70,17 @@ describe("insertWorkspaceProofOfWorkRow", () => {
     const { row, error } = await insertWorkspaceProofOfWorkRow(client, basePayload);
     expect(error).toBeNull();
     expect(row?.pow_catalog_version).toBe(POW_CATALOG_VERSION);
+  });
+
+  it("selects omit payload by default", async () => {
+    let selectCols = "";
+    const client = mockInsertClient(async (_payload, select) => {
+      selectCols = select;
+      return { data: { id: "row-select", ..._payload }, error: null };
+    });
+    await insertWorkspaceProofOfWorkRow(client, basePayload);
+    expect(selectCols).toContain("xai_file_id");
+    expect(selectCols).not.toMatch(/(^|,\s*)payload(,|$)/);
   });
 
   it("retries without pow_catalog_version when the production column is missing", async () => {

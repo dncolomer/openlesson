@@ -19,7 +19,8 @@ import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canv
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
 import type { ProblemCommandsConfig } from "@/lib/extended-commands/types";
-import { ltiIdentityForPublicToken } from "@/lib/lti/auto-claim";
+import { ltiLearnerForPublicToken } from "@/lib/lti/auto-claim";
+import { learnerCanvasDisplayName } from "@/lib/session-participant-identity";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import { parseProductAudience, termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import type { LtiColorScheme } from "@/lib/lti/theme";
@@ -47,6 +48,7 @@ export function VerificationFlowRunner({
   const [phase, setPhase] = useState<Phase>(prepopulatedIdentity ? "claiming" : "identity");
   const [identity, setIdentity] = useState("");
   const [claimedIdentity, setClaimedIdentity] = useState("");
+  const [claimedDisplayName, setClaimedDisplayName] = useState<string | null>(null);
   const [claimedStudyCode, setClaimedStudyCode] = useState("");
   const [claimedSessionId, setClaimedSessionId] = useState<string | null>(null);
   const [claimedPrivateToken, setClaimedPrivateToken] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function VerificationFlowRunner({
   const [busy, setBusy] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
-  async function claimIdentity(nextIdentity: string) {
+  async function claimIdentity(nextIdentity: string, displayName?: string | null) {
     setBusy(true);
     setError("");
     try {
@@ -78,7 +80,14 @@ export function VerificationFlowRunner({
         setError(payload?.error?.message || "Could not start");
         return;
       }
-      setClaimedIdentity(String(payload.identity || nextIdentity.trim()));
+      const identity = String(payload.identity || nextIdentity.trim());
+      setClaimedIdentity(identity);
+      setClaimedDisplayName(
+        learnerCanvasDisplayName({
+          displayName,
+          identity,
+        }),
+      );
       setClaimedStudyCode(String(payload.studyCode || payload.identity || nextIdentity.trim()));
       setClaimedSessionId(
         typeof payload.sessionId === "string" && payload.sessionId.trim()
@@ -143,9 +152,9 @@ export function VerificationFlowRunner({
       void claimIdentity(fromUrl);
       return;
     }
-    void ltiIdentityForPublicToken(token).then((ltiIdentity) => {
-      if (ltiIdentity) {
-        void claimIdentity(ltiIdentity);
+    void ltiLearnerForPublicToken(token).then((learner) => {
+      if (learner) {
+        void claimIdentity(learner.identity, learner.displayName);
         return;
       }
       void fetch(`/api/verification-flow/public/${encodeURIComponent(token)}`)
@@ -220,6 +229,8 @@ export function VerificationFlowRunner({
               initialMinutes={durationMinutes}
               lockDuration
               onLocalProof={storeProof}
+              learnerActorId={claimedIdentity || null}
+              learnerDisplayName={claimedDisplayName}
               initialSession={{
                 id: claimedSessionId || undefined,
                 workspaceTitle: topic || "Verification flow",

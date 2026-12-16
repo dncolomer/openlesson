@@ -379,6 +379,9 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("hostCanvasPresence");
     expect(read("lib/unsys-canvas/extended-commands-from-canvas.ts")).toContain("travelTo");
     expect(host).toContain("presence.upsert");
+    expect(phases).toContain("studentCanvasCommandActor");
+    expect(phases).not.toContain("participantIdentity.badgeLabel");
+    expect(phases).not.toContain("Unknown participant");
     expect(host).toContain("spawnRegion");
     expect(host).toContain("boardEditPolicy");
     expect(host).not.toContain("components/extended-commands");

@@ -316,7 +316,7 @@ async function main() {
       return `branch-model=${bm.status} policy-infer=200`;
     });
 
-    // 6. Canvas/speech/idle PoW uploads (thought-trace route was removed)
+    // 6. Canvas/speech/idle PoW uploads
     await assertStep("6. Canvas/speech/idle PoW uploads persist 4 PG16 rows", async () => {
       const common = { sessionId: claimedSessionId, tapSessionId: claimedSessionId, privateToken: claimedPrivateToken };
       const reqs = [

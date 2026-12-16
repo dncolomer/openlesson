@@ -482,26 +482,6 @@ export function mergeIleGatherPlannedResources(input: {
   return [...byId.values()];
 }
 
-export function buildIleGatherPowArtifact(input: {
-  jobId: string;
-  blockId: string;
-  chapterId?: string | null;
-  consume: IlePowTypeCounts;
-}): IlePowCounterArtifact {
-  return {
-    type: "tool",
-    tool_name: "gather-resources",
-    tool_action: "epistemic-forage",
-    block_id: input.blockId,
-    chapter_id: input.chapterId ?? null,
-    metadata: {
-      consume: input.consume,
-      policy: ILE_GATHER_POLICY_ID,
-      job_id: input.jobId,
-    },
-  };
-}
-
 export function createIleGatherJobId(seed: string | number): string {
   return `ile-gather-${String(seed)}`;
 }

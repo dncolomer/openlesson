@@ -180,15 +180,6 @@ export function TapScorePhases(props: {
           originalText: string;
         } | null),
   ) => void;
-  logTapTrace: (input: {
-    traceType: "system1" | "system2";
-    action: "crystallize" | "pause_finalize" | "auto_stash" | "send" | "skip" | "select" | "deselect" | "resend" | "edit" | "remove" | "end_of_chain_of_thought";
-    thoughtId?: string;
-    thoughtIds?: string[];
-    originalText?: string;
-    text?: string;
-    combined?: boolean;
-  }) => void;
   clearTranscriptionDisplay: () => void;
   tapSessionId?: string | null;
   entryQueryParams?: Record<string, string | string[]>;
@@ -262,7 +253,6 @@ export function TapScorePhases(props: {
     setPhase,
     editingTranscription,
     setEditingTranscription,
-    logTapTrace,
     clearTranscriptionDisplay,
     tapSessionId,
     entryQueryParams,
@@ -878,16 +868,7 @@ export function TapScorePhases(props: {
                               thoughts={stashedThoughts}
                               formingText={crystallizableText}
                               sendThought={sendThought}
-                              logEndOfChainOfThought={(event) =>
-                                logTapTrace({
-                                  traceType: event.traceType,
-                                  action: event.action,
-                                  thoughtId: event.thoughtId,
-                                  thoughtIds: event.thoughtIds,
-                                  text: event.text,
-                                  combined: event.combined,
-                                })
-                              }
+                              logEndOfChainOfThought={() => {}}
                               onClearForming={() => {
                                 clearTranscriptionDisplay();
                               }}
@@ -1015,12 +996,6 @@ export function TapScorePhases(props: {
           onSend={() => {
             const draft = normalize(editingTranscription.draft);
             if (!draft) return;
-            logTapTrace({
-              traceType: "system2",
-              action: "edit",
-              originalText: editingTranscription.originalText,
-              text: draft,
-            });
             setEditingTranscription(null);
             clearTranscriptionDisplay();
             void sendThought(draft, []);

@@ -32,7 +32,6 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
    - POST /api/verify/session/canvas                -> Persists Excalidraw PoW blob + public.proof_of_work row
    - POST /api/verify/session/speech                -> Persists speech_start / speech_stop transcript PoW
    - POST /api/verify/session/idle                  -> Persists idle_heartbeat PoW
-   - POST /api/verify/session/trace                 -> Persists thought-trace PoW
    - POST /api/verify/session/policy-infer          -> Infers active branch node during work
 5. Session completion:
    - POST /api/verification-flow/public/[token]/results (and/or POST /api/session/embed)

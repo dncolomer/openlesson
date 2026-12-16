@@ -12,7 +12,6 @@ function tapSessionVerbs(base: string) {
     canvas: `${base}/canvas`,
     scoutQuestions: `${base}/scout-questions`,
     chat: `${base}/chat`,
-    trace: `${base}/trace`,
     topics: `${base}/topics`,
   } as const;
 }

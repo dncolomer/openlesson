@@ -3,13 +3,6 @@
  * Stored record explorer. Bytes stay on BlobStore; this never inlines
  * person audio/video or large image payloads.
  */
-import {
-  BEHAVIOR_SCHEMA,
-  BEHAVIOR_STREAMS,
-  BEHAVIOR_TOOL_NAME,
-  type BehaviorSample,
-} from "@/lib/behavior-capture";
-import { BEHAVIOR_ROLLUP_ACTION, BEHAVIOR_ROLLUP_SCHEMA } from "@/lib/behavior-capture-rollup";
 import type { FlowPowRow } from "@/lib/flow-embedding";
 
 export const RECORD_HYDRATE_MAX_FILES = 40;
@@ -19,9 +12,16 @@ export const RECORD_MAX_SAMPLES_PER_STREAM = 200;
 
 const ENVELOPE_KEYS = new Set(["t", "sid", "hid", "seq", "stream"]);
 
+type StoredRecordSampleEnvelope = {
+  t: number;
+  sid: string;
+  hid: string | null;
+  seq: number;
+  stream: string;
+  [key: string]: unknown;
+};
+
 export type StoredRecordFileKind =
-  | "behavior_chunk"
-  | "rollup"
   | "screen"
   | "transcript"
   | "canvas"
@@ -100,8 +100,6 @@ export function storedRecordFileKind(row: StoredRecordPowRow): StoredRecordFileK
   const type = text(row.type || row.proof_of_work_type).toLowerCase();
   const tool = text(row.tool_name).toLowerCase();
   const action = text(row.tool_action).toLowerCase();
-  if (tool === BEHAVIOR_TOOL_NAME && action === BEHAVIOR_ROLLUP_ACTION) return "rollup";
-  if (tool === BEHAVIOR_TOOL_NAME) return "behavior_chunk";
   if (type === "screen") return "screen";
   if (tool === "transcript" || tool === "speech-segment" || tool === "tap-speech-segment") {
     return "transcript";
@@ -131,13 +129,12 @@ export function shouldHydrateStoredRecordFile(row: StoredRecordPowRow): boolean 
 
 export function storedRecordHydratePriority(row: StoredRecordPowRow): number {
   const kind = storedRecordFileKind(row);
-  if (kind === "behavior_chunk" || kind === "rollup") return 0;
   if (kind === "transcript") return 1;
   return 3;
 }
 
-export function parseBehaviorJsonl(textBody: string): BehaviorSample[] {
-  const samples: BehaviorSample[] = [];
+export function parseBehaviorJsonl(textBody: string): StoredRecordSampleEnvelope[] {
+  const samples: StoredRecordSampleEnvelope[] = [];
   for (const line of textBody.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -152,7 +149,7 @@ export function parseBehaviorJsonl(textBody: string): BehaviorSample[] {
   return samples;
 }
 
-function asBehaviorSample(value: unknown): BehaviorSample | null {
+function asBehaviorSample(value: unknown): StoredRecordSampleEnvelope | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const rec = value as Record<string, unknown>;
   const stream = text(rec.stream);
@@ -216,7 +213,7 @@ function sampleFromParsed(
   return [];
 }
 
-function toStoredSample(sample: BehaviorSample): StoredRecordSample {
+function toStoredSample(sample: StoredRecordSampleEnvelope): StoredRecordSample {
   const body: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(sample)) {
     if (!ENVELOPE_KEYS.has(key)) body[key] = value;
@@ -244,7 +241,7 @@ function ingestBody(
 ): { samples: StoredRecordSample[]; rollup: Record<string, unknown> | null } {
   const kind = storedRecordFileKind(row);
   const fallback = kind === "transcript" ? "speech" : text(row.tool_name) || "tool";
-  if (looksLikeJsonl(textBody) || kind === "behavior_chunk") {
+  if (looksLikeJsonl(textBody)) {
     const jsonl = parseBehaviorJsonl(textBody);
     if (jsonl.length) return { samples: jsonl.map(toStoredSample), rollup: null };
   }
@@ -252,7 +249,7 @@ function ingestBody(
     const parsed = JSON.parse(textBody) as unknown;
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       const rec = parsed as Record<string, unknown>;
-      if (text(rec.schema) === BEHAVIOR_ROLLUP_SCHEMA || kind === "rollup") {
+      if (Array.isArray(rec.streams) && rec.counts && typeof rec.counts === "object") {
         return { samples: [], rollup: rec };
       }
     }
@@ -305,7 +302,7 @@ export function presentStoredRecord(input: {
     const hydratedText = id ? bodies[id] : undefined;
     const hydrated = typeof hydratedText === "string" && hydratedText.length > 0;
     const meta = row.metadata && typeof row.metadata === "object" ? row.metadata : null;
-    const schema = text(meta?.schema) || (kind === "behavior_chunk" ? BEHAVIOR_SCHEMA : null);
+    const schema = text(meta?.schema) || null;
     const metaStreams = Array.isArray(meta?.streams)
       ? meta.streams.filter((item): item is string => typeof item === "string")
       : [];
@@ -359,8 +356,7 @@ export function presentStoredRecord(input: {
     grouped.set(sample.stream, list);
   }
 
-  const known = new Set<string>(BEHAVIOR_STREAMS);
-  const streamOrder = [...BEHAVIOR_STREAMS, ...[...counts.keys()].filter((name) => !known.has(name))];
+  const streamOrder = [...counts.keys()];
   const streams: StoredRecordStream[] = [];
   for (const name of streamOrder) {
     const stats = counts.get(name);

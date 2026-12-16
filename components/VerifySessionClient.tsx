@@ -40,9 +40,7 @@ import {
   type Phase,
   type Thought,
   type TapInitialSession,
-  type TapTraceType,
   type TapSystem1Action,
-  type TapSystem2Action,
   type TapChatMessage as ChatMessage,
   CHAIN_GAP_MS,
   getDialogueStorageKey,
@@ -54,7 +52,6 @@ import {
   tapLiveClockShouldEndSession,
 } from "@/lib/verify-session/verify-session-client-helpers";
 import {
-  tapTracePayload,
   isTapLiveThoughtSpeechEnabled,
   tapHookFormingText,
   tapSessionRuntimePaths,
@@ -92,8 +89,6 @@ import {
 import {
   applyTapThoughtLocalDelete,
   applyTapThoughtLocalEdit,
-  composeTapThoughtDeletePow,
-  composeTapThoughtEditPow,
 } from "@/lib/verify-session/verify-session-thought-memory";
 
 interface TapScoreClientProps {
@@ -358,40 +353,6 @@ export function TapScoreClient({
     notifySpeechResultRef.current = notifySpeechResult;
   }, [notifySpeechResult]);
 
-  const logTapTrace = useCallback(
-    (input: {
-      traceType: TapTraceType;
-      action: TapSystem1Action | TapSystem2Action;
-      thoughtId?: string;
-      thoughtIds?: string[];
-      chainId?: string;
-      text?: string;
-      originalText?: string;
-      combined?: boolean;
-      timestampMs?: number;
-    }) => {
-      const activeTapSessionId = tapSessionIdRef.current;
-      if (!activeTapSessionId) return;
-      void fetch(tapSessionRuntimePaths(kind).trace, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(tapTracePayload({
-          sessionId,
-          privateToken,
-          tapSessionId: activeTapSessionId,
-          entryQueryParams: entryQueryParamsRef.current,
-          ...input,
-        })),
-      })
-        .then(async (response) => {
-          if (!response.ok) return;
-          await response.json().catch(() => null);
-        })
-        .catch(() => {});
-    },
-    [sessionId, privateToken, kind],
-  );
-
   const tapThoughtSpeech = useSessionThoughtInterface({
     enabled:
       isTapLiveThoughtSpeechEnabled(phase) &&
@@ -518,21 +479,12 @@ export function TapScoreClient({
   function editStashedThought(thought: Thought, nextText: string) {
     const result = applyTapThoughtLocalEdit(thoughts, thought.id, nextText);
     if (!result.next) return;
-    logTapTrace(composeTapThoughtEditPow({
-      thoughtId: thought.id,
-      originalText: result.previous?.text || thought.text,
-      text: result.next.text,
-    }));
     setThoughts(result.thoughts);
   }
 
   function deleteStashedThought(thought: Thought) {
     const result = applyTapThoughtLocalDelete(thoughts, thought.id);
     if (!result.removed) return;
-    logTapTrace(composeTapThoughtDeletePow({
-      thoughtId: thought.id,
-      text: result.removed.text,
-    }));
     setThoughts(result.thoughts);
   }
 
@@ -543,14 +495,6 @@ export function TapScoreClient({
     setThoughts((current) => {
       const thought = buildThoughtRecord(text, current);
       if (!thought) return current;
-      logTapTrace({
-        traceType: "system1",
-        action: system1Action,
-        thoughtId: thought.id,
-        chainId: thought.chainId,
-        text: thought.text,
-        timestampMs: thought.timestamp,
-      });
       return [...current, thought];
     });
   }
@@ -762,7 +706,7 @@ export function TapScoreClient({
     conversationLanguage, liveMinutes, minutes, startedAt, postSession, configuredRedirectUrl,
     dialogueStorageKey, phase, router, entryQueryParamsRef, tapSessionIdRef,
     isEndingRef,
-    autoStashInFlightRef, tapThoughtSpeech, logTapTrace, bumpUserActivity,
+    autoStashInFlightRef, tapThoughtSpeech, bumpUserActivity,
     resetIdleTracking, resetSpeechTracking,
     flushSpeechSegment, flushFinalBuffer, clearTranscriptionDisplay,
     flushPendingPow: () => flushPendingPowRef.current(),
@@ -977,7 +921,6 @@ export function TapScoreClient({
       setPhase={setPhase}
       editingTranscription={editingTranscription}
       setEditingTranscription={setEditingTranscription}
-      logTapTrace={logTapTrace}
       clearTranscriptionDisplay={clearTranscriptionDisplay}
       tapSessionId={tapSessionId}
       entryQueryParams={entryQueryParamsRef.current}

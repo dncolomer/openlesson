@@ -14,22 +14,12 @@ export function deepLinkHandoffChannelName(handoffId: string): string {
 }
 
 export function catalogItemFields(item: LtiDeepLinkCatalogItem): Record<string, string> {
-  if (item.type === "protocol") {
-    return {
-      type: "protocol",
-      id: item.id,
-      name: item.name,
-      publicToken: item.publicToken,
-    };
-  }
-  if (item.type === "region") {
-    return {
-      type: "region",
-      id: item.id,
-      name: item.name,
-    };
-  }
-  return { type: "create_region" };
+  return {
+    type: "protocol",
+    id: item.id,
+    name: item.name,
+    publicToken: item.publicToken,
+  };
 }
 
 export function parseDeepLinkHandoffMessage(

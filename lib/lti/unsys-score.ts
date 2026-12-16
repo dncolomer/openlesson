@@ -118,7 +118,11 @@ export function ltiAgsComment(
   }
 
   lines.push("");
-  lines.push("This is one path alignment score for this attempt, from 0 to 100.");
+  lines.push(
+    audience === "signed"
+      ? "This is how close this attempt sits to the typical path, from 0 to 100."
+      : "This is how close this attempt sits to the class path, from 0 to 100.",
+  );
   const attempts = Math.max(0, Math.floor(scores.observationCount) || 0);
   lines.push(attempts <= 1 ? "Based on 1 attempt." : `Based on ${attempts} attempts.`);
   lines.push("");

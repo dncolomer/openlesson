@@ -169,7 +169,7 @@ describe("QA interface fixes", () => {
     expect(results).not.toContain('return "—"');
     expect(results).toContain("Not yet");
     const text = ltiAgsComment(ltiUnsysScores({ latestRaw: { projectedPolicy: { distance: 10 } }, distances: [10] }));
-    expect(text).toContain("one path alignment score");
+    expect(text).toContain("how close this attempt sits to the class path");
     expect(text).not.toMatch(/Latest|Average/);
   });
 });

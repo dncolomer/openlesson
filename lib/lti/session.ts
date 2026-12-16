@@ -1,4 +1,5 @@
 import {
+  LTI_MESSAGE_DEEP_LINKING,
   LTI_MESSAGE_SUBMISSION_REVIEW,
   type LtiAgsEndpoint,
   type LtiDeepLinkingSettings,
@@ -9,6 +10,7 @@ import type { LtiColorScheme } from "@/lib/lti/theme";
 import type { LtiResourceTarget } from "@/lib/lti/resource-link";
 import type { ProductFlowKind } from "@/lib/product-flow";
 import type { SignedLaunchSessionExtras } from "@/lib/signed-launch/types";
+import { LTI_DEEP_LINK_PATH } from "@/lib/lti/tool-urls";
 
 export const LTI_LAUNCH_COOKIE = "us_lti_launch";
 
@@ -29,8 +31,6 @@ export type LtiLaunchSession = {
   resourceLinkId: string;
   flowToken?: string;
   flowKind?: ProductFlowKind;
-  regionId?: string;
-  action?: "create_region";
   ags?: LtiAgsEndpoint | null;
   nrps?: LtiNrpsEndpoint | null;
   deepLinking?: LtiDeepLinkingSettings | null;
@@ -47,13 +47,7 @@ export function launchSessionFromTarget(
   target: LtiResourceTarget | null,
 ): LtiLaunchSession {
   if (!target) return session;
-  if (target.kind === "flow") {
-    return { ...session, flowToken: target.flowToken, flowKind: target.flowKind, action: undefined };
-  }
-  if (target.kind === "region") {
-    return { ...session, regionId: target.regionId, action: undefined };
-  }
-  return { ...session, action: "create_region" };
+  return { ...session, flowToken: target.flowToken, flowKind: target.flowKind };
 }
 
 export function protocolPublicPathForSession(session: LtiLaunchSession): string | null {
@@ -72,7 +66,7 @@ export function ltiInstructorResultsPath(token: string): string {
   return `/results/${encodeURIComponent(value)}`;
 }
 
-/** Course staff (or Moodle Grade / submission review) open the class overview, never the learner canvas. */
+/** Course staff (or Moodle Grade / Canvas LMS submission review) open the class view, never the learner canvas. */
 export function ltiLaunchOpensClassOverview(session: LtiLaunchSession): boolean {
   return session.instructor === true || session.messageType === LTI_MESSAGE_SUBMISSION_REVIEW;
 }
@@ -85,9 +79,14 @@ export function ltiResourceLinkRedirectPath(session: LtiLaunchSession): string |
   return `${protocolPublicPathForSession(session)}?lti=1`;
 }
 
-export function regionPathForSession(session: LtiLaunchSession): string | null {
-  if (session.action === "create_region") return "/regions/new";
-  const id = String(session.regionId || "").trim();
-  if (!id) return null;
-  return `/regions/${encodeURIComponent(id)}`;
+/**
+ * Where Moodle and Canvas LMS send people after `/lti/launch`.
+ * Catalog problems only: never knowledge-region screens.
+ */
+export function ltiPostLaunchPath(session: LtiLaunchSession): string | null {
+  if (session.messageType === LTI_MESSAGE_DEEP_LINKING) return LTI_DEEP_LINK_PATH;
+  const protocolPath = ltiResourceLinkRedirectPath(session);
+  if (protocolPath) return protocolPath;
+  if (ltiLaunchOpensClassOverview(session)) return LTI_DEEP_LINK_PATH;
+  return null;
 }

@@ -57,7 +57,7 @@ export function LtiActivityComparison({
   return (
     <section className="mt-2 space-y-4" data-lti-comparison="">
       <div>
-        <p className={LTI_LABEL}>Comparison data</p>
+        <p className={LTI_LABEL}>Reference</p>
         <h2 className="mt-2 text-lg">{terms.giveStartingPoint}</h2>
         <p className={`${LTI_HINT} mt-2`}>{terms.comparisonHint}</p>
       </div>

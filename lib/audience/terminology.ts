@@ -98,30 +98,32 @@ const LTI: ProductTerms = {
   overviewNavLabel: "Class overview views",
   addActivity: "Add to course",
   addActivityError: "Could not add this to the course",
-  addActivityDone: "The course window will finish adding the activity.",
+  addActivityDone:
+    "The course window will finish adding the activity. Uncertain Systems then gets the problem ready. Students work on the canvas. Open the activity later for the class view.",
   editorIntro:
-    "Pick a ready problem from the catalog, reuse one of your existing activities, prepare the canvas, or create a new one below. Students open it from this course item.",
+    "Pick a ready catalog problem, or create a new one. You may solve it once on the canvas. After you add it, Uncertain Systems gets the problem ready. Students work on the canvas. Open the activity later for the class view.",
   reuseHint: "Opens a compact list. Use Select on a row to add it to the course.",
   prepareCanvasHint:
-    "Lay out a starting board. Students begin from this board. Title and instructions stay below.",
+    "Optional starting board. Students begin from this board if you draw one.",
   whatUsersSolve: "What students solve",
   instructionsForUsers: "Instructions for students",
-  challengeRequired: "Write what students solve, or prepare a starting board.",
-  giveStartingPoint: "Give your class a starting point",
+  challengeRequired: "Write what students solve, or add a starting board.",
+  giveStartingPoint: "Optional reference solve",
   comparisonHint:
-    "Optionally record a reference on the canvas. If you skip it, the service generates one. A small labelled set is prepared for the class map.",
+    "Optionally solve once on the canvas. If you skip it, Uncertain Systems generates a reference. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated class",
   simulatedGroupHint:
     "This helps you when assessing the group or individual students: you can compare them with simulated students. Simulated students are always labelled and never mixed into real results.",
   groupSize: "Class size",
-  referenceHint: "Your path becomes the reference line in Class drift and learner paths.",
+  referenceHint:
+    "Solve once on the canvas. That work becomes the reference. If you skip it, Uncertain Systems generates one.",
   referenceAfterAdd:
-    "Draw your solution on a full-page canvas in another tab. Completing a run after you add it to the course stores the line used in Class drift.",
-  classMapTitle: "Class map",
+    "Draw your solution on the canvas in another tab before you add the activity.",
+  classMapTitle: "Class view",
   classMapBody:
-    "This activity has one class map. It is created when you add the activity to the course. Your reference solution and student work land on that same map. Simulated data Uncertain Systems prepares may also appear.",
+    "After students work on the canvas, open this activity from the course. You will see three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
   classMapEmpty:
-    "You'll see data here as students start working through the activity. Record your reference solution to see it here alongside your students.",
+    "The class view fills in as students work. Record an optional reference on the canvas if you want one.",
   simulatedGroup: "Simulated class",
   realUsers: "Real students",
   userTools: "Student tools",
@@ -132,7 +134,7 @@ const LTI: ProductTerms = {
   userInputNone: "Students just work on the canvas.",
   powerToolsHint: "These tools use AI on the board, on the spot, to help the student break things down.",
   boardKicker: "Students start from this board. Use the existing canvas tools.",
-  referenceKicker: "Your path becomes the reference line in Class drift and learner paths.",
+  referenceKicker: "Your canvas work becomes the reference.",
   canvasNeedCodeTitle: "Open this from your course link",
   canvasNeedCodeBody:
     "This protocol is started with a study code from the university. It does not ask you to type a name.",
@@ -149,9 +151,8 @@ const LTI: ProductTerms = {
   userIdLabel: "LMS id",
   wheelShowsUsers: "The table and distance distribution still show learner results.",
   howWorkDevelops: "Skills",
-  howWorkDevelopsHint:
-    "From the skills embeddings model. Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
-  commandReviewHeading: "What learners entered, not scored",
+  howWorkDevelopsHint: "The Skills reading for the class.",
+  commandReviewHeading: "What learners entered",
   selectedUser: "Selected learner",
   overviewEmpty:
     "No learner observations yet for this activity. The class overview fills in as people complete sessions.",
@@ -199,30 +200,32 @@ const SIGNED: ProductTerms = {
   overviewNavLabel: "Group overview views",
   addActivity: "Add activity",
   addActivityError: "Could not add this activity",
-  addActivityDone: "The window that opened this will finish adding the activity.",
+  addActivityDone:
+    "The window that opened this will finish adding the activity. Uncertain Systems then gets the problem ready. Users work on the canvas. Open the activity later for the group view.",
   editorIntro:
-    "Pick a ready problem from the catalog, reuse one of your existing activities, prepare the canvas, or create a new one below. Users open it from this item.",
+    "Pick a ready catalog problem, or create a new one. You may solve it once on the canvas. After you add it, Uncertain Systems gets the problem ready. Users work on the canvas. Open the activity later for the group view.",
   reuseHint: "Opens a compact list. Use Select on a row to add it.",
   prepareCanvasHint:
-    "Lay out a starting board. Users begin from this board. Title and instructions stay below.",
+    "Optional starting board. Users begin from this board if you draw one.",
   whatUsersSolve: "What users solve",
   instructionsForUsers: "Instructions for users",
-  challengeRequired: "Write what users solve, or prepare a starting board.",
-  giveStartingPoint: "Give the group a starting point",
+  challengeRequired: "Write what users solve, or add a starting board.",
+  giveStartingPoint: "Optional reference solve",
   comparisonHint:
-    "Optionally record a reference on the canvas. If you skip it, the service generates one. A small labelled set is prepared for the group map.",
+    "Optionally solve once on the canvas. If you skip it, Uncertain Systems generates a reference. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated group",
   simulatedGroupHint:
     "This helps you when assessing the group or individual users: you can compare them with simulated users. Simulated users are always labelled and never mixed into real results.",
   groupSize: "Group size",
-  referenceHint: "Your path becomes the reference line in Group drift and user paths.",
+  referenceHint:
+    "Solve once on the canvas. That work becomes the reference. If you skip it, Uncertain Systems generates one.",
   referenceAfterAdd:
-    "Draw your solution on a full-page canvas in another tab. Completing a run after you add the activity stores the line used in Group drift.",
-  classMapTitle: "Group map",
+    "Draw your solution on the canvas in another tab before you add the activity.",
+  classMapTitle: "Group view",
   classMapBody:
-    "This activity has one group map. It is created when you add the activity. Your reference solution and user work appear on that same map. Simulated data Uncertain Systems prepares may also appear.",
+    "After users work on the canvas, open this activity. You will see three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
   classMapEmpty:
-    "You'll see data here as users start working through the activity. Record your reference solution to see it here alongside your users.",
+    "The group view fills in as users work. Record an optional reference on the canvas if you want one.",
   simulatedGroup: "Simulated group",
   realUsers: "Real users",
   userTools: "User tools",
@@ -233,7 +236,7 @@ const SIGNED: ProductTerms = {
   userInputNone: "Users just work on the canvas.",
   powerToolsHint: "These tools use AI on the board, on the spot, to help the user break things down.",
   boardKicker: "Users start from this board. Use the existing canvas tools.",
-  referenceKicker: "Your path becomes the reference line in Group drift and user paths.",
+  referenceKicker: "Your canvas work becomes the reference.",
   canvasNeedCodeTitle: "Open this from your launch link",
   canvasNeedCodeBody:
     "This protocol is started with a bound identity. It does not ask you to type a name.",
@@ -250,9 +253,8 @@ const SIGNED: ProductTerms = {
   userIdLabel: "User id",
   wheelShowsUsers: "The table and distance distribution still show user results.",
   howWorkDevelops: "Skills",
-  howWorkDevelopsHint:
-    "From the skills embeddings model. Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
-  commandReviewHeading: "What users entered, not scored",
+  howWorkDevelopsHint: "The Skills reading for the group.",
+  commandReviewHeading: "What users entered",
   selectedUser: "Selected user",
   overviewEmpty:
     "No user observations yet for this activity. The group overview fills in as people complete sessions.",

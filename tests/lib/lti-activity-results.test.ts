@@ -23,11 +23,12 @@ import { placeLtiClusterWheel } from "@/lib/lti/activity-results-layout";
 import {
   ltiInstructorResultsPath,
   ltiLearnerPreviewPath,
+  ltiPostLaunchPath,
   ltiResourceLinkRedirectPath,
   protocolPublicPathForSession,
   type LtiLaunchSession,
 } from "@/lib/lti/session";
-import { LTI_MESSAGE_SUBMISSION_REVIEW } from "@/lib/lti/claims";
+import { LTI_MESSAGE_DEEP_LINKING, LTI_MESSAGE_SUBMISSION_REVIEW } from "@/lib/lti/claims";
 
 const ISSUER = "https://school.brightspace.com";
 const ORG = "org-1";
@@ -73,7 +74,7 @@ describe("LTI activity results routing", () => {
     );
   });
 
-  it("sends Moodle Grade / submission review to the class overview, not the learner canvas", () => {
+  it("sends Moodle Grade / Canvas LMS submission review to the class view, not the learner canvas", () => {
     expect(
       ltiResourceLinkRedirectPath(
         session({ instructor: false, messageType: LTI_MESSAGE_SUBMISSION_REVIEW }),
@@ -82,6 +83,16 @@ describe("LTI activity results routing", () => {
     expect(
       ltiResourceLinkRedirectPath(session({ instructor: true, messageType: LTI_MESSAGE_SUBMISSION_REVIEW })),
     ).toBe("/results/flow-tok");
+  });
+
+  it("never redirects LTI launch to a knowledge-region screen", () => {
+    expect(ltiPostLaunchPath(session({ instructor: true, messageType: LTI_MESSAGE_DEEP_LINKING }))).toBe(
+      "/lti/deep-link",
+    );
+    expect(ltiPostLaunchPath(session({ instructor: true, flowToken: "" }))).toBe("/lti/deep-link");
+    expect(ltiPostLaunchPath(session({ instructor: false, flowToken: "" }))).toBeNull();
+    expect(JSON.stringify(ltiPostLaunchPath(session({ instructor: true })))).not.toContain("/regions");
+    expect(JSON.stringify(ltiPostLaunchPath(session({ instructor: false })))).not.toContain("/regions");
   });
 });
 

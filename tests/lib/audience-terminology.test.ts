@@ -60,12 +60,12 @@ describe("audience terminology", () => {
     const signed = termsFor("signed");
     expect(lti.whatUsersSolve).toBe("What students solve");
     expect(lti.overviewTitle).toBe("Class overview");
-    expect(lti.giveStartingPoint).toBe("Give your class a starting point");
+    expect(lti.giveStartingPoint).toBe("Optional reference solve");
     expect(lti.addActivity).toBe("Add to course");
     expect(lti.canvasNeedCodeTitle).toBe("Open this from your course link");
     expect(signed.whatUsersSolve).toBe("What users solve");
     expect(signed.overviewTitle).toBe("Group overview");
-    expect(signed.giveStartingPoint).toBe("Give the group a starting point");
+    expect(signed.giveStartingPoint).toBe("Optional reference solve");
     expect(signed.addActivity).toBe("Add activity");
     expect(signed.author).toBe("author");
     expect(signed.user).toBe("user");
@@ -75,7 +75,7 @@ describe("audience terminology", () => {
     expect(teacherTabLabel("signed", "learners")).toBe("Users");
     expect(teacherTabLabel("signed", "drift")).toBe("Group drift");
     expect(teacherTabLabel("signed", "approaches")).toBe("Skills");
-    expect(signed.howWorkDevelopsHint).toMatch(/user paths/);
+    expect(signed.howWorkDevelopsHint).toMatch(/Skills/);
     expect(signed.individualPathsHint).toMatch(/Skills/);
     expect(`${signed.classMapBody} ${signed.classMapEmpty}`).not.toMatch(/\bland/i);
     expect(JSON.stringify(signed)).not.toMatch(BANNED);
@@ -108,7 +108,7 @@ describe("audience terminology", () => {
     );
     expect(editor).toContain("What users solve");
     expect(editor).toContain("Instructions for users");
-    expect(editor).toContain("Give the group a starting point");
+    expect(editor).toContain("Optional reference solve");
     expect(editor).toContain("Add activity");
     expect(editor).not.toContain("What students solve");
     expect(editor).not.toContain("Add to course");

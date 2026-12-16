@@ -71,6 +71,45 @@ export function resolveMapSessionAttribution(userId: string | null | undefined):
   return { userId: cleanId(userId), guestUserId: null };
 }
 
+/** Display name for a canvas cursor. Opaque LTI ids are not names. */
+export function learnerCanvasDisplayName(input: {
+  displayName?: string | null;
+  identity?: string | null;
+}): string | null {
+  const name = String(input.displayName || "").trim();
+  if (name) return name;
+  const identity = String(input.identity || "").trim();
+  if (!identity || identity.startsWith("lti:")) return null;
+  return identity;
+}
+
+/**
+ * Student canvas cursor username. Prefer the learner display name.
+ * Local learner with no name is "You", never "Unknown participant".
+ */
+export function canvasCursorLabel(input: {
+  isLocal: boolean;
+  displayName?: string | null;
+}): string {
+  const name = learnerCanvasDisplayName({ displayName: input.displayName });
+  if (name) return name;
+  return input.isLocal ? "You" : "Learner";
+}
+
+export function studentCanvasCommandActor(input: {
+  actorId?: string | null;
+  displayName?: string | null;
+  isLocal?: boolean;
+}): { id: string; label: string } {
+  return {
+    id: String(input.actorId || "").trim() || "learner",
+    label: canvasCursorLabel({
+      isLocal: input.isLocal !== false,
+      displayName: input.displayName,
+    }),
+  };
+}
+
 export function buildPowParticipantIdentity(input: {
   userId?: string | null;
   guestUserId?: string | null;

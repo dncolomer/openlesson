@@ -25,7 +25,9 @@ describe("lti surfaces", () => {
       false,
     );
     expect(existsSync(join(ROOT, "components/lti/dashboard-lms-card.tsx"))).toBe(false);
-    expect(read("components/VerificationFlowRunner.tsx")).toContain("ltiIdentityForPublicToken");
+    expect(read("components/VerificationFlowRunner.tsx")).toContain("ltiLearnerForPublicToken");
+    expect(read("components/VerificationFlowRunner.tsx")).toContain("learnerDisplayName");
+    expect(read("lib/lti/auto-claim.ts")).toContain("displayName");
     expect(read("app/lti/regions/[id]/page.tsx")).toContain("KnowledgeRegionPage");
     expect(read("app/lti/regions/new/page.tsx")).toContain("RegionSimulationSetup");
     expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain(

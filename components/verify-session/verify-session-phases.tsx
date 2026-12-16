@@ -64,7 +64,10 @@ import {
 } from "@/lib/work-canvas/flow-canvas-capture";
 import { coerceSpokenLocale, type SpokenLocale } from "@/lib/tutoring-languages";
 import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
-import type { PowParticipantIdentity } from "@/lib/session-participant-identity";
+import {
+  studentCanvasCommandActor,
+  type PowParticipantIdentity,
+} from "@/lib/session-participant-identity";
 import {
   type Phase,
   type Thought,
@@ -140,6 +143,8 @@ export function TapScorePhases(props: {
   error: string;
   startSession: (topic?: TapStartingTopic) => void;
   participantIdentity: PowParticipantIdentity | null;
+  learnerActorId?: string | null;
+  learnerDisplayName?: string | null;
   lastAssistantTurn: ChatMessage | null;
   messages: ChatMessage[];
   isSending: boolean;
@@ -228,6 +233,8 @@ export function TapScorePhases(props: {
     error,
     startSession,
     participantIdentity,
+    learnerActorId = null,
+    learnerDisplayName = null,
     lastAssistantTurn,
     messages,
     isSending,
@@ -896,17 +903,14 @@ export function TapScorePhases(props: {
                 restrictBuiltinCatalog={restrictBuiltinCatalog}
                 commandSessionId={tapSessionId || sessionId || null}
                 commandPrivateToken={privateToken || null}
-                commandActor={
-                  participantIdentity
-                    ? {
-                        id:
-                          participantIdentity.userId ||
-                          participantIdentity.guestUserId ||
-                          "learner",
-                        label: participantIdentity.badgeLabel,
-                      }
-                    : { id: "learner" }
-                }
+                commandActor={studentCanvasCommandActor({
+                  actorId:
+                    participantIdentity?.userId ||
+                    participantIdentity?.guestUserId ||
+                    learnerActorId,
+                  displayName: learnerDisplayName,
+                  isLocal: true,
+                })}
                 slots={{
                   topic: (
                     <SessionTopicCardTimerProvider

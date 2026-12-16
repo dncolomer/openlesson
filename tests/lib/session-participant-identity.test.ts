@@ -4,9 +4,12 @@ import path from "path";
 import {
   assertGuestDoesNotOwnUserId,
   buildPowParticipantIdentity,
+  canvasCursorLabel,
+  learnerCanvasDisplayName,
   powAttributionColumns,
   resolveGuestLinkAttribution,
   resolveMapSessionAttribution,
+  studentCanvasCommandActor,
 } from "@/lib/session-participant-identity";
 import { participantAuthFromSession } from "@/lib/verify-session/verify-session-auth";
 
@@ -42,6 +45,28 @@ describe("session-participant-identity", () => {
     expect(
       assertGuestDoesNotOwnUserId({ user_id: "owner", guest_user_id: "g1" }),
     ).toEqual({ user_id: null, guest_user_id: "g1" });
+  });
+
+  it("student canvas cursor uses display name or You, never Unknown participant", () => {
+    expect(learnerCanvasDisplayName({ displayName: "Ada Lovelace" })).toBe("Ada Lovelace");
+    expect(learnerCanvasDisplayName({ identity: "bev" })).toBe("bev");
+    expect(
+      learnerCanvasDisplayName({ identity: "lti:https://moodle.example.edu:user-9" }),
+    ).toBeNull();
+    expect(canvasCursorLabel({ isLocal: true, displayName: "Ada Lovelace" })).toBe("Ada Lovelace");
+    expect(canvasCursorLabel({ isLocal: true })).toBe("You");
+    expect(canvasCursorLabel({ isLocal: false })).toBe("Learner");
+    expect(studentCanvasCommandActor({ isLocal: true }).label).toBe("You");
+    expect(
+      studentCanvasCommandActor({
+        actorId: "lti:https://moodle.example.edu:user-9",
+        displayName: "Ada Lovelace",
+        isLocal: true,
+      }),
+    ).toEqual({ id: "lti:https://moodle.example.edu:user-9", label: "Ada Lovelace" });
+    expect(JSON.stringify(studentCanvasCommandActor({ isLocal: true }))).not.toContain(
+      "Unknown participant",
+    );
   });
 
   it("participantAuthFromSession does not use workspace owner when guest missing", () => {

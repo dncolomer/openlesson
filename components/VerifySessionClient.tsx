@@ -118,6 +118,8 @@ interface TapScoreClientProps {
   enforcedChannels?: FlowEnforcedChannels | null;
   protocolStill?: string | null;
   aestheticUrls?: readonly string[] | null;
+  learnerActorId?: string | null;
+  learnerDisplayName?: string | null;
 }
 
 /** Resolve whether End Session UI should show (default yes). */
@@ -153,6 +155,8 @@ export function TapScoreClient({
   enforcedChannels: enforcedChannelsProp = null,
   protocolStill = null,
   aestheticUrls = null,
+  learnerActorId = null,
+  learnerDisplayName = null,
 }: TapScoreClientProps) {
   const enforcedChannels = parseFlowEnforcedChannels(enforcedChannelsProp);
   const enforcedChannelsKey = flowEnforcedChannelsKey(enforcedChannels);
@@ -880,6 +884,8 @@ export function TapScoreClient({
       error={error}
       startSession={startSession}
       participantIdentity={participantIdentity}
+      learnerActorId={learnerActorId}
+      learnerDisplayName={learnerDisplayName}
       lastAssistantTurn={lastAssistantTurn}
       messages={messages}
       isSending={isSending}

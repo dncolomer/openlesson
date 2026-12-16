@@ -68,7 +68,7 @@ Launch URL: `GET /api/v3/protocols/{protocol_id}/url?organization_id=<uuid>`. Ad
 
 ## Knowledge Regions API
 
-Create uses `GET /api/v3/knowledge-regions/options`. Send `protocol_ids`. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send `custom_strategies`.
+Create uses `GET /api/v3/knowledge-regions/options`. Send `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send `strategy_ids` or `custom_strategies` (HTTP 400). `wizard_steps` is `name`, `protocols`, `ai-use`, `run`.
 
 | Method | Path | MCP |
 | :--- | :--- | :--- |
@@ -88,8 +88,7 @@ Create uses `GET /api/v3/knowledge-regions/options`. Send `protocol_ids`. Uncert
 
 `GET /api/v3/knowledge-regions/options` returns:
 
-- `wizard_steps`: `name`, `protocols`, `explore`, `ai-use`, `run`
-- `strategies`: curated catalog ids Uncertain Systems controls (`exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`)
+- `wizard_steps`: `name`, `protocols`, `ai-use`, `run`
 - `protocols`: ids you may pass as `protocol_ids`
 - `ai_use_catalog`: ids you may pass as `ai_use_catalog_ids`
 - sample bounds for simulation and AI-use
@@ -100,19 +99,15 @@ Create uses `GET /api/v3/knowledge-regions/options`. Send `protocol_ids`. Uncert
 {
   "name": "Limits cohort",
   "protocol_ids": ["vf_…"],
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
-  ],
   "samples_per_strategy": 12,
   "include_human_data": true,
   "ai_use_catalog_ids": ["grok-low"],
   "samples_per_ai_use": 6
 }
 ```
+
+`strategy_ids` and `custom_strategies` are rejected with HTTP 400. Uncertain Systems prepares simulated data.
+
 
 Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` until `done` or `failed`. Then `get_knowledge_region`.
 

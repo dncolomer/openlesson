@@ -7,14 +7,14 @@ import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import {
   clampSamplesPerStrategy,
-  EXPLORATION_STRATEGIES,
+  defaultRegionSimulationStrategies,
   isSimulatedEmbedding,
-  parseSimulationStrategies,
   protocolIdsFromRequestBody,
   REGION_SIMULATION_DEFAULT_SAMPLES,
   REGION_SIMULATION_MAX_SAMPLES,
   REGION_SIMULATION_MIN_SAMPLES,
 } from "@/lib/regions/region-simulation";
+import { assertNoProfessorDefinedSimulationStrategies } from "@/lib/regions/rejected-simulation-input";
 import {
   AI_USE_DEFAULT_CHECKED,
   clampSamplesPerAiUse,
@@ -87,11 +87,6 @@ export async function GET(req: NextRequest) {
       });
     }
     return NextResponse.json({
-      strategies: EXPLORATION_STRATEGIES.map((strategy) => ({
-        id: strategy.id,
-        name: strategy.name,
-        description: strategy.description,
-      })),
       defaultSamplesPerStrategy: REGION_SIMULATION_DEFAULT_SAMPLES,
       minSamplesPerStrategy: REGION_SIMULATION_MIN_SAMPLES,
       maxSamplesPerStrategy: REGION_SIMULATION_MAX_SAMPLES,
@@ -113,15 +108,16 @@ export async function POST(req: NextRequest) {
     const auth = await requireInstructorOwner(req);
     if ("error" in auth) return auth.error;
     const body = (await req.json()) as Record<string, unknown>;
+    try {
+      assertNoProfessorDefinedSimulationStrategies(body);
+    } catch (error) {
+      return jsonError(400, error instanceof Error ? error.message : "Invalid request body");
+    }
     const name = String(body.name || "").trim();
     if (!name) return jsonError(400, "name is required");
     const protocolIds = protocolIdsFromRequestBody(body);
     if (!protocolIds.length) return jsonError(400, "Select at least one protocol");
-    const strategies = parseSimulationStrategies({
-      strategyIds: body.strategyIds,
-      customStrategies: body.customStrategies,
-    });
-    if (!strategies.length) return jsonError(400, "Select at least one exploration strategy");
+    const strategies = defaultRegionSimulationStrategies();
     const samplesPerStrategy = clampSamplesPerStrategy(body.samplesPerStrategy);
     const includeHumanData = body.includeHumanData === true;
     const flows: Array<{

@@ -27,7 +27,6 @@ import {
 import { dashboardTabForProductSurface } from "@/lib/dashboard-nav";
 import {
   DASHBOARD_REGION_SIMULATION_PATH,
-  EXPLORATION_STRATEGY_IDS,
   matchSimulationProtocols,
   REGION_SIMULATION_DEFAULT_SAMPLES,
   REGION_SIMULATION_FINISHED_WITHOUT_REGION,
@@ -35,7 +34,6 @@ import {
   regionIdFromSimulationJobPayload,
   regionSimulationProgressOverall,
   splitRegionSimulationNdjson,
-  type ExplorationStrategyId,
   type RegionSimulationProgress,
 } from "@/lib/regions/region-simulation";
 import {
@@ -59,14 +57,6 @@ type SetupFlow = {
   challenge?: string;
   questionCount: number;
   realSessionCount: number;
-};
-
-type SetupStrategy = {
-  id: ExplorationStrategyId;
-  name: string;
-  description: string;
-  instructions?: string;
-  custom?: boolean;
 };
 
 type SetupAiUse = {
@@ -194,13 +184,9 @@ export function RegionSimulationSetup({
   const [step, setStep] = useState<RegionSetupWizardStep>("name");
   const productLabel = PROTOCOL_LABEL;
   const [flows, setFlows] = useState<SetupFlow[]>([]);
-  const [strategies, setStrategies] = useState<SetupStrategy[]>([]);
   const [name, setName] = useState("");
   const [protocolIds, setProtocolIds] = useState<string[]>([]);
   const [protocolQuery, setProtocolQuery] = useState("");
-  const [strategyIds, setStrategyIds] = useState<ExplorationStrategyId[]>([
-    ...EXPLORATION_STRATEGY_IDS,
-  ]);
   const [samplesPerStrategy, setSamplesPerStrategy] = useState(REGION_SIMULATION_DEFAULT_SAMPLES);
   const [includeHumanData, setIncludeHumanData] = useState(false);
   const [aiUseCatalog, setAiUseCatalog] = useState<SetupAiUse[]>([]);
@@ -221,7 +207,6 @@ export function RegionSimulationSetup({
         }
         if (cancelled) return;
         const listedProtocols = Array.isArray(payload.protocols) ? payload.protocols : [];
-        const listedStrategies = Array.isArray(payload.strategies) ? payload.strategies : [];
         setFlows(
           listedProtocols.map((flow: SetupFlow) => ({
             id: String(flow.id || ""),
@@ -231,20 +216,6 @@ export function RegionSimulationSetup({
             realSessionCount: Number(flow.realSessionCount) || 0,
           })),
         );
-        setStrategies(
-          listedStrategies
-            .filter((strategy: SetupStrategy) =>
-              EXPLORATION_STRATEGY_IDS.includes(
-                strategy.id as (typeof EXPLORATION_STRATEGY_IDS)[number],
-              ),
-            )
-            .map((strategy: SetupStrategy) => ({
-              id: strategy.id,
-              name: strategy.name,
-              description: strategy.description,
-            })),
-        );
-        setStrategyIds([...EXPLORATION_STRATEGY_IDS]);
         const samples = Number(payload.defaultSamplesPerStrategy);
         if (Number.isFinite(samples)) setSamplesPerStrategy(samples);
         const catalog = Array.isArray(payload.aiUseCatalog) ? payload.aiUseCatalog : [];
@@ -310,21 +281,18 @@ export function RegionSimulationSetup({
   }
 
   async function run() {
-    if (!name.trim() || !protocolIds.length || !strategyIds.length) return;
+    if (!name.trim() || !protocolIds.length) return;
     setBusy(true);
     setError("");
     setResult(null);
-    setProgress(
-      strategyIds.map((id) => {
-        const strategy = strategies.find((row) => row.id === id);
-        return {
-          strategyId: id,
-          strategyName: strategy?.name || id,
-          done: 0,
-          total: samplesPerStrategy,
-        };
-      }),
-    );
+    setProgress([
+      {
+        strategyId: "simulated",
+        strategyName: "Simulated",
+        done: 0,
+        total: samplesPerStrategy,
+      },
+    ]);
     try {
       const response = await fetch(withOrganizationId(apiPath), {
         method: "POST",
@@ -333,7 +301,6 @@ export function RegionSimulationSetup({
           organizationIdJsonBody({
           name: name.trim(),
           protocolIds,
-          strategyIds,
           samplesPerStrategy,
           includeHumanData: showHumanOption && includeHumanData,
           aiUseCatalogIds,
@@ -385,7 +352,7 @@ export function RegionSimulationSetup({
           summary: {
             name: name.trim(),
             flows: selectedFlows.map((flow) => ({ id: flow.id, name: flow.name })),
-            strategies: strategies.filter((row) => strategyIds.includes(row.id)),
+            strategies: [],
             samplesPerStrategy,
             simulatedCount: 0,
             realSessionCount: 0,

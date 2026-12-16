@@ -11,7 +11,7 @@ Public agent families:
 
 1. **Protocol API:** `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
-3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
+3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
 **Visualization ideas:** `/visualization-ideas.md`
@@ -73,8 +73,8 @@ Content-Type: application/json
 8. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
-11. `get_knowledge_region_options`: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds
-12. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `custom_strategies`.
+11. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds
+12. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
 13. `get_knowledge_region_job` while status is `queued` or `running`
 14. `get_knowledge_region`: protocols, AI-use catalog, samples
 15. `get_knowledge_region_run` with `run_id` from a sample
@@ -818,17 +818,22 @@ Used by: `create_protocol_setting`, `update_protocol_setting`, `list_protocol_se
 
 ### custom_strategies (request)
 
-Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.
+Removed. Sending strategy_ids, strategyIds, custom_strategies, or customStrategies on create_knowledge_region or simulate_knowledge_region returns HTTP 400 validation_error. Uncertain Systems prepares simulated data.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
 ```json
-[]
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Do not send strategy_ids, strategyIds, custom_strategies, or customStrategies. Uncertain Systems prepares simulated data."
+  }
+}
 ```
 
 ### create_knowledge_region (request)
 
-Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.
+Create body. Send name and protocol_ids. Uncertain Systems prepares simulated data. Do not send strategy_ids or custom_strategies.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
@@ -839,13 +844,6 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
   "protocol_ids": [
     "11111111-1111-1111-1111-111111111111"
   ],
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
-  ],
   "samples_per_strategy": 12,
   "include_human_data": false,
   "ai_use_catalog_ids": [],
@@ -855,7 +853,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
 ### knowledge_region_options (response)
 
-Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds.
+Wizard options: protocols, AI-use catalog, sample bounds.
 
 Used by: `get_knowledge_region_options`
 
@@ -864,36 +862,8 @@ Used by: `get_knowledge_region_options`
   "wizard_steps": [
     "name",
     "protocols",
-    "explore",
     "ai-use",
     "run"
-  ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy",
-      "description": "Goes for the answer it already thinks is best and explores little."
-    },
-    {
-      "id": "information-seeking",
-      "name": "Information-seeking",
-      "description": "Chooses steps that reduce uncertainty most, even if they are slower."
-    },
-    {
-      "id": "novelty-seeking",
-      "name": "Novelty-seeking",
-      "description": "Goes for unfamiliar parts of the problem."
-    },
-    {
-      "id": "balanced",
-      "name": "Balanced",
-      "description": "Explores early, then commits."
-    },
-    {
-      "id": "narrow-and-deep",
-      "name": "Narrow and deep",
-      "description": "Stays with one approach and goes deep."
-    }
   ],
   "default_samples_per_strategy": 12,
   "min_samples_per_strategy": 3,
@@ -1102,9 +1072,9 @@ Used by: `get_knowledge_region_uncertainty_model`
 }
 ```
 
-## Simulation catalog
+## Simulated data Uncertain Systems prepares
 
-`create_knowledge_region` and `simulate_knowledge_region` take `protocol_ids`. Uncertain Systems prepares simulated data. Optional `strategy_ids` are curated ids Uncertain Systems controls. Call `get_knowledge_region_options` for the live list. Do not send professor or user defined groups.
+`create_knowledge_region` and `simulate_knowledge_region` do not accept `strategy_ids` or `custom_strategies`. Sending either field (or `strategyIds` / `customStrategies`) returns HTTP 400 `validation_error`. Uncertain Systems prepares and controls simulated data from the selected protocols. Call `get_knowledge_region_options` for protocols, AI-use catalog, and sample bounds.
 
 - `exploit-heavy` · **Exploit-heavy**. Goes for the answer it already thinks is best and explores little.
 - `information-seeking` · **Information-seeking**. Chooses steps that reduce uncertainty most, even if they are slower.
@@ -1112,21 +1082,7 @@ Used by: `get_knowledge_region_uncertainty_model`
 - `balanced` · **Balanced**. Explores early, then commits.
 - `narrow-and-deep` · **Narrow and deep**. Stays with one approach and goes deep.
 
-### custom_strategies
-
-Not a product input. Do not send `custom_strategies`, a prompt string, `{ prompt }`, or `{ name, prompt }`. Product clients omit the field.
-
-```json
-{
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
-  ]
-}
-```
+These ids name how Uncertain Systems generates simulated traces. They are not request fields.
 
 ## Interpreting result fields
 
@@ -5093,9 +5049,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Wizard options for creating a knowledge region: protocols, Uncertain Systems simulation catalog, AI-use catalog, and sample bounds.
+Wizard options for creating a knowledge region: protocols, AI-use catalog, and sample bounds.
 
-Wizard options for knowledge-region create: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds. REST: GET /api/v3/knowledge-regions/options.
+Wizard options for knowledge-region create: protocols, AI-use catalog, sample bounds. REST: GET /api/v3/knowledge-regions/options.
 
 **Query**
 
@@ -5127,43 +5083,15 @@ Wizard options for knowledge-region create: protocols, Uncertain Systems simulat
 
 #### knowledge_region_options (response)
 
-Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds.
+Wizard options: protocols, AI-use catalog, sample bounds.
 
 ```json
 {
   "wizard_steps": [
     "name",
     "protocols",
-    "explore",
     "ai-use",
     "run"
-  ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy",
-      "description": "Goes for the answer it already thinks is best and explores little."
-    },
-    {
-      "id": "information-seeking",
-      "name": "Information-seeking",
-      "description": "Chooses steps that reduce uncertainty most, even if they are slower."
-    },
-    {
-      "id": "novelty-seeking",
-      "name": "Novelty-seeking",
-      "description": "Goes for unfamiliar parts of the problem."
-    },
-    {
-      "id": "balanced",
-      "name": "Balanced",
-      "description": "Explores early, then commits."
-    },
-    {
-      "id": "narrow-and-deep",
-      "name": "Narrow and deep",
-      "description": "Stays with one approach and goes deep."
-    }
   ],
   "default_samples_per_strategy": 12,
   "min_samples_per_strategy": 3,
@@ -5192,36 +5120,8 @@ Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog,
   "wizard_steps": [
     "name",
     "protocols",
-    "explore",
     "ai-use",
     "run"
-  ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy",
-      "description": "Goes for the answer it already thinks is best and explores little."
-    },
-    {
-      "id": "information-seeking",
-      "name": "Information-seeking",
-      "description": "Chooses steps that reduce uncertainty most, even if they are slower."
-    },
-    {
-      "id": "novelty-seeking",
-      "name": "Novelty-seeking",
-      "description": "Goes for unfamiliar parts of the problem."
-    },
-    {
-      "id": "balanced",
-      "name": "Balanced",
-      "description": "Explores early, then commits."
-    },
-    {
-      "id": "narrow-and-deep",
-      "name": "Narrow and deep",
-      "description": "Stays with one approach and goes deep."
-    }
   ],
   "default_samples_per_strategy": 12,
   "min_samples_per_strategy": 3,
@@ -5302,7 +5202,7 @@ print(response.json())
 
 Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog.
 
-Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. REST: POST /api/v3/knowledge-regions.
+Create a knowledge region. Send name and protocol_ids. Uncertain Systems prepares simulated data. Do not send strategy_ids or custom_strategies (400). REST: POST /api/v3/knowledge-regions.
 
 **Query**
 
@@ -5317,13 +5217,6 @@ Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulat
   "protocol_ids": [
     "11111111-1111-1111-1111-111111111111"
   ],
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
-  ],
   "samples_per_strategy": 12
 }
 ```
@@ -5333,13 +5226,6 @@ Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulat
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `name` (required, string · Knowledge region name.)
 - `protocol_ids` (optional, array · Protocol ids from get_knowledge_region_options. Alias protocolIds.)
-- `strategy_ids` (optional, array · Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds.)
-- `custom_strategies` (optional, array · Not a product input. Do not send professor or user defined groups. Alias customStrategies.)
-- `custom_strategies[].id` (optional, string)
-- `custom_strategies[].name` (optional, string · Not a product input. Do not send.)
-- `custom_strategies[].instructions` (optional, string · Not a product input. Do not send. Alias of prompt.)
-- `custom_strategies[].prompt` (optional, string · Not a product input. Do not send. Alias of instructions.)
-- `custom_strategies[].description` (optional, string)
 - `samples_per_strategy` (optional, integer · Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.)
 - `include_human_data` (optional, boolean · Overlay real protocol sessions on the simulated region. Alias includeHumanData.)
 - `ai_use_catalog_ids` (optional, array · AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds.)
@@ -5365,49 +5251,6 @@ Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulat
         "type": "string"
       },
       "description": "Protocol ids from get_knowledge_region_options. Alias protocolIds."
-    },
-    "strategy_ids": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds."
-    },
-    "custom_strategies": {
-      "type": "array",
-      "items": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "Not a product input. Do not send."
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string",
-                "description": "Not a product input. Do not send."
-              },
-              "instructions": {
-                "type": "string",
-                "description": "Not a product input. Do not send. Alias of prompt."
-              },
-              "prompt": {
-                "type": "string",
-                "description": "Not a product input. Do not send. Alias of instructions."
-              },
-              "description": {
-                "type": "string"
-              }
-            },
-            "additionalProperties": false
-          }
-        ]
-      },
-      "description": "Not a product input. Do not send professor or user defined groups. Alias customStrategies."
     },
     "samples_per_strategy": {
       "type": "integer",
@@ -5441,15 +5284,20 @@ Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulat
 
 #### custom_strategies (request)
 
-Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.
+Removed. Sending strategy_ids, strategyIds, custom_strategies, or customStrategies on create_knowledge_region or simulate_knowledge_region returns HTTP 400 validation_error. Uncertain Systems prepares simulated data.
 
 ```json
-[]
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Do not send strategy_ids, strategyIds, custom_strategies, or customStrategies. Uncertain Systems prepares simulated data."
+  }
+}
 ```
 
 #### create_knowledge_region (request)
 
-Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.
+Create body. Send name and protocol_ids. Uncertain Systems prepares simulated data. Do not send strategy_ids or custom_strategies.
 
 ```json
 {
@@ -5457,13 +5305,6 @@ Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optio
   "name": "Linear systems region",
   "protocol_ids": [
     "11111111-1111-1111-1111-111111111111"
-  ],
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -5534,13 +5375,6 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/knowledge-regions?organizatio
     "protocol_ids": [
       "11111111-1111-1111-1111-111111111111"
     ],
-    "strategy_ids": [
-      "exploit-heavy",
-      "information-seeking",
-      "novelty-seeking",
-      "balanced",
-      "narrow-and-deep"
-    ],
     "samples_per_strategy": 12
   }'
 ```
@@ -5559,13 +5393,6 @@ const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions
     "name": "Linear systems region",
     "protocol_ids": [
       "11111111-1111-1111-1111-111111111111"
-    ],
-    "strategy_ids": [
-      "exploit-heavy",
-      "information-seeking",
-      "novelty-seeking",
-      "balanced",
-      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }),
@@ -5590,13 +5417,6 @@ response = requests.request(
         "name": "Linear systems region",
         "protocol_ids": [
             "11111111-1111-1111-1111-111111111111"
-        ],
-        "strategy_ids": [
-            "exploit-heavy",
-            "information-seeking",
-            "novelty-seeking",
-            "balanced",
-            "narrow-and-deep"
         ],
         "samples_per_strategy": 12
     },
@@ -6085,7 +5905,7 @@ print(response.json())
 
 Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region.
 
-Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region. REST: POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation.
+Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region. Do not send strategy_ids or custom_strategies (400). REST: POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation.
 
 **Path parameters**
 
@@ -6100,13 +5920,6 @@ Add Uncertain Systems simulated samples or AI-use samples to an existing knowled
 ```json
 {
   "organization_id": "00000000-0000-0000-0000-000000000000",
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
-  ],
   "samples_per_strategy": 12
 }
 ```
@@ -6116,13 +5929,6 @@ Add Uncertain Systems simulated samples or AI-use samples to an existing knowled
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `knowledge_region_id` (required, string)
 - `protocol_ids` (optional, array · Protocol ids from get_knowledge_region_options. Alias protocolIds.)
-- `strategy_ids` (optional, array · Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds.)
-- `custom_strategies` (optional, array · Not a product input. Do not send professor or user defined groups. Alias customStrategies.)
-- `custom_strategies[].id` (optional, string)
-- `custom_strategies[].name` (optional, string · Not a product input. Do not send.)
-- `custom_strategies[].instructions` (optional, string · Not a product input. Do not send. Alias of prompt.)
-- `custom_strategies[].prompt` (optional, string · Not a product input. Do not send. Alias of instructions.)
-- `custom_strategies[].description` (optional, string)
 - `samples_per_strategy` (optional, integer · Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.)
 - `include_human_data` (optional, boolean · Overlay real protocol sessions on the simulated region. Alias includeHumanData.)
 - `ai_use_catalog_ids` (optional, array · AI-use catalog ids from get_knowledge_region_options. Alias aiUseCatalogIds.)
@@ -6147,49 +5953,6 @@ Add Uncertain Systems simulated samples or AI-use samples to an existing knowled
         "type": "string"
       },
       "description": "Protocol ids from get_knowledge_region_options. Alias protocolIds."
-    },
-    "strategy_ids": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds."
-    },
-    "custom_strategies": {
-      "type": "array",
-      "items": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "Not a product input. Do not send."
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string",
-                "description": "Not a product input. Do not send."
-              },
-              "instructions": {
-                "type": "string",
-                "description": "Not a product input. Do not send. Alias of prompt."
-              },
-              "prompt": {
-                "type": "string",
-                "description": "Not a product input. Do not send. Alias of instructions."
-              },
-              "description": {
-                "type": "string"
-              }
-            },
-            "additionalProperties": false
-          }
-        ]
-      },
-      "description": "Not a product input. Do not send professor or user defined groups. Alias customStrategies."
     },
     "samples_per_strategy": {
       "type": "integer",
@@ -6223,15 +5986,20 @@ Add Uncertain Systems simulated samples or AI-use samples to an existing knowled
 
 #### custom_strategies (request)
 
-Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.
+Removed. Sending strategy_ids, strategyIds, custom_strategies, or customStrategies on create_knowledge_region or simulate_knowledge_region returns HTTP 400 validation_error. Uncertain Systems prepares simulated data.
 
 ```json
-[]
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Do not send strategy_ids, strategyIds, custom_strategies, or customStrategies. Uncertain Systems prepares simulated data."
+  }
+}
 ```
 
 #### create_knowledge_region (request)
 
-Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.
+Create body. Send name and protocol_ids. Uncertain Systems prepares simulated data. Do not send strategy_ids or custom_strategies.
 
 ```json
 {
@@ -6239,13 +6007,6 @@ Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optio
   "name": "Linear systems region",
   "protocol_ids": [
     "11111111-1111-1111-1111-111111111111"
-  ],
-  "strategy_ids": [
-    "exploit-heavy",
-    "information-seeking",
-    "novelty-seeking",
-    "balanced",
-    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -6313,13 +6074,6 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/knowledge-regions/22222222-22
   -H 'Content-Type: application/json' \
   -d '{
     "organization_id": "00000000-0000-0000-0000-000000000000",
-    "strategy_ids": [
-      "exploit-heavy",
-      "information-seeking",
-      "novelty-seeking",
-      "balanced",
-      "narrow-and-deep"
-    ],
     "samples_per_strategy": 12
   }'
 ```
@@ -6335,13 +6089,6 @@ const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions
   },
   body: JSON.stringify({
     "organization_id": "00000000-0000-0000-0000-000000000000",
-    "strategy_ids": [
-      "exploit-heavy",
-      "information-seeking",
-      "novelty-seeking",
-      "balanced",
-      "narrow-and-deep"
-    ],
     "samples_per_strategy": 12
   }),
 });
@@ -6362,13 +6109,6 @@ response = requests.request(
     },
     json={
         "organization_id": "00000000-0000-0000-0000-000000000000",
-        "strategy_ids": [
-            "exploit-heavy",
-            "information-seeking",
-            "novelty-seeking",
-            "balanced",
-            "narrow-and-deep"
-        ],
         "samples_per_strategy": 12
     },
 )

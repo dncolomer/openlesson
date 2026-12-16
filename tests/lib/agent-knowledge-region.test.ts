@@ -96,8 +96,8 @@ describe("public Knowledge Regions agent API", () => {
     for (const tool of [create, simulate]) {
       const properties = tool?.inputSchema.properties ?? {};
       expect(properties).toHaveProperty("protocol_ids");
-      expect(properties).toHaveProperty("strategy_ids");
-      expect(properties).toHaveProperty("custom_strategies");
+      expect(properties).not.toHaveProperty("strategy_ids");
+      expect(properties).not.toHaveProperty("custom_strategies");
       expect(properties).toHaveProperty("samples_per_strategy");
       expect(properties).toHaveProperty("include_human_data");
       expect(properties).toHaveProperty("ai_use_catalog_ids");
@@ -106,7 +106,6 @@ describe("public Knowledge Regions agent API", () => {
     expect(REGION_SIMULATION_WIZARD_STEPS).toEqual([
       "name",
       "protocols",
-      "explore",
       "ai-use",
       "run",
     ]);
@@ -213,6 +212,7 @@ describe("public Knowledge Regions agent API", () => {
       expect(src).toContain("ai_use_catalog_ids");
       expect(src).toContain("strategy_ids");
       expect(src).toContain("custom_strategies");
+      expect(src).toMatch(/400/);
       expect(src).toContain("include_human_data");
       expect(src).toContain("get_knowledge_region_run");
       expect(src).toContain("get_knowledge_region_uncertainty_model");

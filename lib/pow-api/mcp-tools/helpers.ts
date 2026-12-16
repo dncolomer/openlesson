@@ -21,7 +21,7 @@ Mint prepare_protocol_board and return the /prepare/{token} URL to a human so th
 Protocol settings: list_protocol_settings, create_protocol_setting, get_protocol_setting, update_protocol_setting, delete_protocol_setting, upload_protocol_setting_asset, preview_protocol_setting. Style/preset/stills are accepted and stored, then ignored on hosted screens. Canvas logo: get_account, update_account.
 
 Knowledge Regions are a separate family. REST: /api/v3/knowledge-regions.
-Call get_knowledge_region_options for wizard fields (protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds), then create_knowledge_region with name and protocol_ids. Uncertain Systems prepares simulated data. Optional samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use. Do not send custom_strategies or professor/user-defined groups.
+Call get_knowledge_region_options for wizard fields (protocols, AI-use catalog, sample bounds), then create_knowledge_region with name and protocol_ids. Uncertain Systems prepares simulated data. Optional samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use. Do not send strategy_ids or custom_strategies.
 List/read/rename/delete with list_knowledge_regions, get_knowledge_region, update_knowledge_region, delete_knowledge_region.
 Add more samples with simulate_knowledge_region. Poll create jobs with get_knowledge_region_job.
 Retrieve data with get_knowledge_region (protocols, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Product readings: distance to the professor's reference, how the work develops, and how the learner used AI.

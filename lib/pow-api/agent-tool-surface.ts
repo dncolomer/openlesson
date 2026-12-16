@@ -264,7 +264,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:read",
     summary:
-      "Wizard options for creating a knowledge region: protocols, Uncertain Systems simulation catalog, AI-use catalog, and sample bounds.",
+      "Wizard options for creating a knowledge region: protocols, AI-use catalog, and sample bounds.",
     rest: {
       method: "GET",
       path: KNOWLEDGE_REGION_OPTIONS_API_PATH,

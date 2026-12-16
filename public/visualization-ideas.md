@@ -11,8 +11,8 @@ Professors have **three use cases**, all built on the same proof-of-work catalog
 
 Data you actually have:
 
-- `GET /api/v3/knowledge-regions/{id}`: strategies, AI-use catalog, and `samples` (`identity`, `origin`, `point_kind`, `run_id`, `flow_id`). **No distances and no vectors.** Stored catalog keys such as `clusters` remain on the payload; do not plot them as learner types.
-- `GET …/candidates/{candidate_id}`: `observations[].unsys.distance` (and `excess`, `steps`), `path`, `pairwise`. Same shape for simulated identities and real learners. Default Path model id is `flowcfg-v2.1-learned-d96` (`embedding_model_id`). Path / pairwise L2 is only comparable within one `model_id`. `unsys.*` does not depend on Path model. See **Path model versions** in `/skill.md`. Catalog keys such as `nearest_cluster_id` may still appear; do not plot them as learner types.
+- `GET /api/v3/knowledge-regions/{id}`: protocols and `samples` (`identity`, `origin`, `point_kind`, `run_id`, `flow_id`). **No distances and no vectors.** Public v3 does not return `clusters`.
+- `GET …/candidates/{candidate_id}`: `observations[].unsys.distance` (and `excess`, `steps`), `path`, `pairwise`. Same shape for simulated identities and real learners. Default Path model id is `flowcfg-v2.1-learned-d96` (`embedding_model_id`). Path / pairwise L2 is only comparable within one `model_id`. `unsys.*` does not depend on Path model. See **Path model versions** in `/skill.md`. Public v3 does not return `nearest_cluster_id`.
 - `GET …/uncertainty-model`: reference tree vs walk, for a narrative next to the numbers.
 
 Do not invent vectors. Do not treat nearness to an AI-use sample as a detection result. Each institution defines acceptable AI use.

@@ -230,10 +230,9 @@ export function activityEditorPublishBody(
   if (!merged.problem) merged.problem = payload.problem;
   if (!merged.note) merged.note = payload.note;
   if (!merged.commands) merged.commands = payload.commands;
-  if (merged.simulateClass == null) merged.simulateClass = payload.simulateClass ? "1" : "";
-  if (!merged.classSize) merged.classSize = payload.classSize;
-  if (!merged.approaches) merged.approaches = payload.approaches.join(",");
-  if (merged.includeAiUse == null) merged.includeAiUse = payload.includeAiUse ? "1" : "";
+  merged.simulateClass = "";
+  merged.approaches = "";
+  merged.includeAiUse = "";
   if (!merged.durationMinutes) {
     merged.durationMinutes = payload.durationMinutes || String(payload.reference.durationMinutes || "");
   }

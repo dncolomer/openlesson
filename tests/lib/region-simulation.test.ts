@@ -339,12 +339,15 @@ describe("region simulation", () => {
     expect(setup).toContain("pollRegionSimulationJob");
     expect(setup).not.toContain("/api/dashboard/region-simulation/jobs");
     expect(setup).not.toContain("customStrategies");
-    expect(setup).toContain("EXPLORATION_STRATEGY_IDS");
+    expect(setup).not.toContain("strategyIds");
+    expect(setup).not.toContain("EXPLORATION_STRATEGY_IDS");
     expect(setup).toContain("REGION_SIMULATION_FLOW_MATCH_LIMIT");
     expect(setup).not.toContain("kind=${kind}");
     const route = read("app/api/lti/region-simulation/route.ts");
-    expect(route).toContain("customStrategies: body.customStrategies");
-    expect(route).toContain("parseSimulationStrategies");
+    expect(route).toContain("assertNoProfessorDefinedSimulationStrategies");
+    expect(route).toContain("defaultRegionSimulationStrategies");
+    expect(route).not.toContain("customStrategies: body.customStrategies");
+    expect(route).not.toContain("parseSimulationStrategies");
     expect(route).toContain("enqueueRegionSimulation");
     expect(route).toContain("{ status: 202 }");
     expect(route).toContain("after(() => tickRegionSimulationJob(job.id))");
@@ -401,55 +404,43 @@ describe("region simulation", () => {
     expect([...REGION_SIMULATION_WIZARD_STEPS]).toEqual([
       "name",
       "protocols",
-      "explore",
       "ai-use",
       "run",
     ]);
-    expect(parseRegionSimulationWizardStep("explore")).toBe("explore");
+    expect(parseRegionSimulationWizardStep("explore")).toBe("name");
     expect(parseRegionSimulationWizardStep("nope")).toBe("name");
     expect(nextRegionSimulationWizardStep("name")).toBe("protocols");
     expect(nextRegionSimulationWizardStep("run")).toBe("run");
     expect(previousRegionSimulationWizardStep("protocols")).toBe("name");
     expect(previousRegionSimulationWizardStep("name")).toBe("name");
     expect(
-      regionSimulationWizardCanAdvance("name", { name: "", protocolIds: [], strategyIds: [] }),
+      regionSimulationWizardCanAdvance("name", { name: "", protocolIds: [] }),
     ).toBe(false);
     expect(
-      regionSimulationWizardCanAdvance("name", { name: "Limits", protocolIds: [], strategyIds: [] }),
+      regionSimulationWizardCanAdvance("name", { name: "Limits", protocolIds: [] }),
     ).toBe(true);
     expect(
       regionSimulationWizardCanAdvance("protocols", {
         name: "Limits",
         protocolIds: [],
-        strategyIds: ["balanced"],
       }),
     ).toBe(false);
     expect(
       regionSimulationWizardCanAdvance("protocols", {
         name: "Limits",
         protocolIds: ["flow-1"],
-        strategyIds: [],
       }),
     ).toBe(true);
-    expect(
-      regionSimulationWizardCanAdvance("explore", {
-        name: "Limits",
-        protocolIds: ["flow-1"],
-        strategyIds: [],
-      }),
-    ).toBe(false);
     expect(
       regionSimulationWizardCanAdvance("ai-use", {
         name: "Limits",
         protocolIds: ["flow-1"],
-        strategyIds: ["balanced"],
       }),
     ).toBe(true);
     expect(
       regionSimulationWizardCanAdvance("run", {
         name: "Limits",
         protocolIds: ["flow-1"],
-        strategyIds: ["balanced"],
       }),
     ).toBe(true);
     expect(protocolIdsFromRequestBody({ protocolIds: [" p1 ", "", "p2"] })).toEqual(["p1", "p2"]);

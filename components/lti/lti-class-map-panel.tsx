@@ -21,8 +21,10 @@ export function LtiClassMapPanel({ contents }: { contents: LtiClassMapContents }
       <p className="mt-2 text-sm text-[var(--lti-muted)]">{terms.classMapBody}</p>
       {filled ? (
         <ul className="mt-4 space-y-1" data-lti-class-map-summary="">
-          {holdLine(terms.simulatedGroup, contents.simulatedClass, "will be added", "not added yet")}
-          {holdLine("AI use", contents.aiUse, "will be added", "not added yet")}
+          {contents.simulatedClass
+            ? holdLine(terms.simulatedGroup, true, "present", "not added yet")
+            : null}
+          {contents.aiUse ? holdLine("AI use", true, "present", "not added yet") : null}
           {holdLine(
             "Reference solution",
             contents.referenceSolution,

@@ -73,6 +73,23 @@ export type KnowledgeRegionCandidateModelVersion = {
   >;
 };
 
+export type PublicKnowledgeRegionCandidateObservation = Omit<
+  KnowledgeRegionCandidateObservation,
+  "nearest_cluster_id" | "cluster_distances"
+>;
+
+export type PublicKnowledgeRegionCandidate = Omit<
+  KnowledgeRegionCandidateRender,
+  "clusters" | "observations" | "model_versions"
+> & {
+  observations: PublicKnowledgeRegionCandidateObservation[];
+  model_versions?: Array<{
+    model_id: FlowEmbeddingPathModelId;
+    is_default: boolean;
+    observations: Array<{ id: string }>;
+  }>;
+};
+
 type RegionRowWithModels = KnowledgeRegionDetailsRow & { model_centroids?: RegionModelCentroid[] };
 
 /** Region row as seen in one Path model, or null when it has no centroid there. */
@@ -455,6 +472,25 @@ export function presentKnowledgeRegionCandidate(input: {
   };
 }
 
+/** Public v3/MCP body: catalog geometry is internal and is not returned. */
+export function publicKnowledgeRegionCandidatePayload(
+  payload: KnowledgeRegionCandidateRender,
+): PublicKnowledgeRegionCandidate {
+  const { clusters: _clusters, ...rest } = payload;
+  return {
+    ...rest,
+    observations: rest.observations.map(
+      ({ nearest_cluster_id: _nearest, cluster_distances: _distances, ...observation }) =>
+        observation,
+    ),
+    model_versions: rest.model_versions?.map((version) => ({
+      model_id: version.model_id,
+      is_default: version.is_default,
+      observations: version.observations.map((row) => ({ id: row.id })),
+    })),
+  };
+}
+
 /** Default-model render plus cluster distances under each stored Path model. */
 export function presentKnowledgeRegionCandidateAllModels(
   input: Omit<Parameters<typeof presentKnowledgeRegionCandidate>[0], "modelId">,
@@ -478,7 +514,7 @@ export function presentKnowledgeRegionCandidateAllModels(
 }
 
 export type LoadKnowledgeRegionCandidateResult =
-  | { ok: true; payload: KnowledgeRegionCandidateRender }
+  | { ok: true; payload: PublicKnowledgeRegionCandidate }
   | { ok: false; status: 400 | 404; code: "not_found" | "validation_error"; message: string };
 
 const REGION_SELECT =
@@ -542,13 +578,15 @@ export async function loadKnowledgeRegionCandidate(
 
   return {
     ok: true,
-    payload: presentKnowledgeRegionCandidateAllModels({
-      knowledgeRegionId,
-      candidateId,
-      space: "path",
-      parent: parent!,
-      clusters,
-      embeddings,
-    }),
+    payload: publicKnowledgeRegionCandidatePayload(
+      presentKnowledgeRegionCandidateAllModels({
+        knowledgeRegionId,
+        candidateId,
+        space: "path",
+        parent: parent!,
+        clusters,
+        embeddings,
+      }),
+    ),
   };
 }

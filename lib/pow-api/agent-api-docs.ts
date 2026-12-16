@@ -265,8 +265,14 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     title: "custom_strategies",
     kind: "request",
     summary:
-      "Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.",
-    example: [],
+      "Removed. Sending strategy_ids, strategyIds, custom_strategies, or customStrategies on create_knowledge_region or simulate_knowledge_region returns HTTP 400 validation_error. Uncertain Systems prepares simulated data.",
+    example: {
+      error: {
+        code: "validation_error",
+        message:
+          "Do not send strategy_ids, strategyIds, custom_strategies, or customStrategies. Uncertain Systems prepares simulated data.",
+      },
+    },
     tools: ["create_knowledge_region", "simulate_knowledge_region"],
   },
   {
@@ -274,12 +280,11 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     title: "create_knowledge_region",
     kind: "request",
     summary:
-      "Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.",
+      "Create body. Send name and protocol_ids. Uncertain Systems prepares simulated data. Do not send strategy_ids or custom_strategies.",
     example: {
       organization_id: AGENT_API_EXAMPLE_ORG_ID,
       name: "Linear systems region",
       protocol_ids: [AGENT_API_EXAMPLE_PROTOCOL_ID],
-      strategy_ids: [...EXPLORATION_STRATEGY_IDS],
       samples_per_strategy: 12,
       include_human_data: false,
       ai_use_catalog_ids: [],
@@ -291,14 +296,9 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     id: "knowledge_region_options",
     title: "knowledge_region_options",
     kind: "response",
-    summary: "Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds.",
+    summary: "Wizard options: protocols, AI-use catalog, sample bounds.",
     example: {
-      wizard_steps: ["name", "protocols", "explore", "ai-use", "run"],
-      strategies: EXPLORATION_STRATEGIES.map((strategy) => ({
-        id: strategy.id,
-        name: strategy.name,
-        description: strategy.description,
-      })),
+      wizard_steps: ["name", "protocols", "ai-use", "run"],
       default_samples_per_strategy: 12,
       min_samples_per_strategy: 3,
       max_samples_per_strategy: 48,
@@ -646,33 +646,16 @@ export function agentApiSchemasMarkdown(): string {
 
 export function agentApiStrategiesMarkdown(): string {
   const lines = [
-    "## Simulation catalog",
+    "## Simulated data Uncertain Systems prepares",
     "",
-    "`create_knowledge_region` and `simulate_knowledge_region` take `protocol_ids`. Uncertain Systems prepares simulated data. Optional `strategy_ids` are curated ids Uncertain Systems controls. Call `get_knowledge_region_options` for the live list. Do not send professor or user defined groups.",
+    "`create_knowledge_region` and `simulate_knowledge_region` do not accept `strategy_ids` or `custom_strategies`. Sending either field (or `strategyIds` / `customStrategies`) returns HTTP 400 `validation_error`. Uncertain Systems prepares and controls simulated data from the selected protocols. Call `get_knowledge_region_options` for protocols, AI-use catalog, and sample bounds.",
     "",
   ];
   for (const strategy of AGENT_API_STRATEGY_CATALOG) {
     lines.push(`- \`${strategy.id}\` · **${strategy.name}**. ${strategy.description}`);
   }
   lines.push("");
-  lines.push("### custom_strategies");
-  lines.push("");
-  lines.push(
-    "Not a product input. Do not send `custom_strategies`, a prompt string, `{ prompt }`, or `{ name, prompt }`. Product clients omit the field.",
-  );
-  lines.push("");
-  lines.push(
-    fence(
-      "json",
-      JSON.stringify(
-        {
-          strategy_ids: [...AGENT_API_STRATEGY_IDS],
-        },
-        null,
-        2,
-      ),
-    ),
-  );
+  lines.push("These ids name how Uncertain Systems generates simulated traces. They are not request fields.");
   return lines.join("\n").trimEnd();
 }
 
@@ -1077,7 +1060,7 @@ Public agent families:
 
 1. **Protocol API:** \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/files\`, \`POST /api/v3/protocols/unsys-seed\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Create with \`create_protocol\` using one Author source: written \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`), files (challenge generated when a learner opens), or \`opening_canvas_scene\`. Protocols are independent. Do not send \`kind\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Named rows remain. Style, \`preset\`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send \`prompt\`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via \`GET/PATCH /api/v3/account\` (\`get_account\` / \`update_account\`).
-3. **Knowledge Regions API:** \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create takes \`protocol_ids\` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
+3. **Knowledge Regions API:** \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create takes \`protocol_ids\` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send \`strategy_ids\` or \`custom_strategies\`. Product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
 
 **Skill file:** \`/skill.md\`
 **Visualization ideas:** \`/visualization-ideas.md\`
@@ -1139,8 +1122,8 @@ ${tools}
 8. Optional \`update_account\` to set the canvas logo. \`create_protocol_setting\` still exists; style fields are ignored on hosted screens. Never send \`prompt\`.
 9. \`update_protocol\`
 10. \`delete_protocol\` when a protocol should be removed
-11. \`get_knowledge_region_options\`: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds
-12. \`create_knowledge_region\` with \`name\` and \`protocol_ids\`. Uncertain Systems prepares simulated data. Optional \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`. Do not send \`custom_strategies\`.
+11. \`get_knowledge_region_options\`: protocols, AI-use catalog, sample bounds
+12. \`create_knowledge_region\` with \`name\` and \`protocol_ids\`. Uncertain Systems prepares simulated data. Optional \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`. Do not send \`strategy_ids\` or \`custom_strategies\`.
 13. \`get_knowledge_region_job\` while status is \`queued\` or \`running\`
 14. \`get_knowledge_region\`: protocols, AI-use catalog, samples
 15. \`get_knowledge_region_run\` with \`run_id\` from a sample

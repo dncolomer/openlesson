@@ -28,11 +28,19 @@ Ignore leftover keys on the same JSON.
 
 ## Create inputs
 
-Create a knowledge region with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `ai_use_catalog_ids`, `samples_per_strategy`, `include_human_data`.
+Create a knowledge region with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `ai_use_catalog_ids`, `samples_per_strategy`, `include_human_data`, `samples_per_ai_use`.
 
-Do not send `custom_strategies` or professor/user-defined groups.
+`POST /api/v3/knowledge-regions` and `POST /api/v3/knowledge-regions/{id}/simulation` (MCP: `create_knowledge_region`, `simulate_knowledge_region`) reject `strategy_ids` / `strategyIds` and `custom_strategies` / `customStrategies` with HTTP 400 `validation_error`. Same rejection on LTI region-simulation create.
 
-Runtime rejection of those inputs is a separate API change. This note is the integrator contract.
+## Public v3 response fields removed
+
+`GET /api/v3/knowledge-regions/{id}` no longer returns `clusters`, `ai_use_clusters`, `strategies`, or sample `cluster_id` / `strategy_id` / `strategy_name`. Simulated samples remain on `samples[]` (`origin`, `point_kind`, `identity`).
+
+`GET /api/v3/knowledge-regions/{id}/candidates/{candidate_id}` no longer returns `clusters`, `nearest_cluster_id`, or `cluster_distances`. Keep using `unsys`, `path`, and `pairwise`.
+
+`GET /api/v3/knowledge-regions/options` `wizard_steps` is `name`, `protocols`, `ai-use`, `run` (no `explore`). It does not list client-selectable strategies.
+
+Proven Validation signed-launch and API keys with scope `*` are unchanged.
 
 ## Defaults
 

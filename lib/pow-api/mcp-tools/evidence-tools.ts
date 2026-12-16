@@ -199,34 +199,6 @@ const PROTOCOL_SETTING_WRITE_PROPERTIES = {
   },
 } as const;
 
-const CUSTOM_STRATEGY_SCHEMA = {
-  type: "object",
-  properties: {
-    id: { type: "string" },
-    name: {
-      type: "string",
-      description: "Not a product input. Do not send.",
-    },
-    instructions: { type: "string", description: "Not a product input. Do not send. Alias of prompt." },
-    prompt: {
-      type: "string",
-      description: "Not a product input. Do not send. Alias of instructions.",
-    },
-    description: { type: "string" },
-  },
-  additionalProperties: false,
-} as const;
-
-const CUSTOM_STRATEGY_ITEM_SCHEMA = {
-  anyOf: [
-    {
-      type: "string",
-      description: "Not a product input. Do not send.",
-    },
-    CUSTOM_STRATEGY_SCHEMA,
-  ],
-} as const;
-
 const KNOWLEDGE_REGION_SIMULATION_PROPERTIES = {
   protocol_ids: {
     type: "array",
@@ -234,20 +206,6 @@ const KNOWLEDGE_REGION_SIMULATION_PROPERTIES = {
     description: "Protocol ids from get_knowledge_region_options. Alias protocolIds.",
   },
   protocolIds: { type: "array", items: { type: "string" } },
-  strategy_ids: {
-    type: "array",
-    items: { type: "string" },
-    description:
-      "Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds.",
-  },
-  strategyIds: { type: "array", items: { type: "string" } },
-  custom_strategies: {
-    type: "array",
-    items: CUSTOM_STRATEGY_ITEM_SCHEMA,
-    description:
-      "Not a product input. Do not send professor or user defined groups. Alias customStrategies.",
-  },
-  customStrategies: { type: "array", items: CUSTOM_STRATEGY_ITEM_SCHEMA },
   samples_per_strategy: {
     type: "integer",
     description: "Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.",
@@ -605,7 +563,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_options: {
-    description: `Wizard options for knowledge-region create: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds. REST: GET ${KNOWLEDGE_REGION_OPTIONS_API_PATH}.`,
+    description: `Wizard options for knowledge-region create: protocols, AI-use catalog, sample bounds. REST: GET ${KNOWLEDGE_REGION_OPTIONS_API_PATH}.`,
     inputSchema: {
       type: "object",
       properties: {},
@@ -614,7 +572,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   create_knowledge_region: {
-    description: `Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. REST: POST ${KNOWLEDGE_REGION_API_BASE}.`,
+    description: `Create a knowledge region. Send name and protocol_ids. Uncertain Systems prepares simulated data. Do not send strategy_ids or custom_strategies (400). REST: POST ${KNOWLEDGE_REGION_API_BASE}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -661,7 +619,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   simulate_knowledge_region: {
-    description: `Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region. REST: POST ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/simulation.`,
+    description: `Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region. Do not send strategy_ids or custom_strategies (400). REST: POST ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/simulation.`,
     inputSchema: {
       type: "object",
       properties: {

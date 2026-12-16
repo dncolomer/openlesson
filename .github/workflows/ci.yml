@@ -82,7 +82,14 @@ jobs:
           cache: "npm"
 
       - name: Install PostgreSQL client tools
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client-17
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
+
+      - name: Use pg_dump from the PG17 service
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          printf '%s\n' '#!/bin/sh' "exec docker exec -e PGPASSWORD=\"\$PGPASSWORD\" ${PG_CONTAINER} pg_dump \"\$@\"" | sudo tee /usr/local/bin/pg_dump >/dev/null
+          sudo chmod +x /usr/local/bin/pg_dump
 
       - name: Install dependencies
         run: npm ci

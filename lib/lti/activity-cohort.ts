@@ -41,7 +41,6 @@ export const LTI_TEACHER_TABS: ReadonlyArray<{ id: LtiTeacherTabId; label: strin
   { id: "overview", label: "Overview" },
   { id: "learners", label: "Learners" },
   { id: "drift", label: "Class drift" },
-  { id: "approaches", label: "Approaches" },
   { id: "ai_use", label: "AI use" },
   { id: "paths", label: "Learner paths" },
   { id: "map", label: "Class map" },

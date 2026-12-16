@@ -166,10 +166,8 @@ describe("QA interface fixes", () => {
 
   it("uses plain empty values and a single-score grade comment", () => {
     const results = fs.readFileSync("components/lti/lti-activity-results.tsx", "utf8");
-    const overview = fs.readFileSync("components/demo/demo-overview.tsx", "utf8");
     expect(results).not.toContain('return "—"');
     expect(results).toContain("Not yet");
-    expect(overview).toContain("Not yet");
     const text = ltiAgsComment(ltiUnsysScores({ latestRaw: { projectedPolicy: { distance: 10 } }, distances: [10] }));
     expect(text).toContain("one path alignment score");
     expect(text).not.toMatch(/Latest|Average/);

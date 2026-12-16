@@ -163,7 +163,7 @@ describe("public demo region analytics", () => {
     expect(parseDemoTab({ hasClassDrift: true })).toBe("overview");
     expect(parseDemoTab({ view: "drift", hasClassDrift: true })).toBe("drift");
     expect(parseDemoTab({ view: "drift", hasClassDrift: false })).toBe("overview");
-    expect(parseDemoTab({ view: "approaches" })).toBe("approaches");
+    expect(parseDemoTab({ view: "approaches" })).toBe("overview");
     expect(parseDemoTab({ view: "ai_use" })).toBe("ai_use");
     expect(parseDemoTab({ view: "ai-use" })).toBe("ai_use");
     expect(parseDemoTab({ view: "paths" })).toBe("paths");
@@ -213,7 +213,6 @@ describe("public demo region analytics", () => {
       "lib/demo/region-analytics.ts",
       "components/demo/public-region-demo-dashboard.tsx",
       "components/demo/demo-overview.tsx",
-      "components/demo/demo-approaches.tsx",
       "components/demo/demo-ai-use.tsx",
       "components/demo/demo-learner-paths.tsx",
     ];

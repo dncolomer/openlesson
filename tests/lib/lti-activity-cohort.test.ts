@@ -278,7 +278,7 @@ describe("LTI teacher results copy", () => {
     expect(html).toContain("Class overview");
     expect(html).toContain("Preview as a learner");
     expect(html).toContain("data-lti-teacher-tabs");
-    expect(html).toContain("data-lti-cluster-wheel-empty");
+    expect(html).toContain("data-lti-learners-panel");
     expect(html).toContain("data-lti-open-learner");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);

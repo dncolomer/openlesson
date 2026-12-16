@@ -285,7 +285,7 @@ export const AGENT_TOOL_SURFACE = [
     name: "get_knowledge_region",
     family: "knowledge_region",
     scope: "knowledge-regions:read",
-    summary: "Read one knowledge region: clusters, strategies, AI-use clusters, and samples (no vectors).",
+    summary: "Read one knowledge region: strategies, AI-use catalog, samples, and stored catalog fields (no vectors).",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}`,
@@ -305,7 +305,7 @@ export const AGENT_TOOL_SURFACE = [
     name: "delete_knowledge_region",
     family: "knowledge_region",
     scope: "knowledge-regions:write",
-    summary: "Delete a knowledge region and its simulation clusters.",
+    summary: "Delete a knowledge region and its simulation children.",
     rest: {
       method: "DELETE",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}`,
@@ -348,7 +348,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:read",
     summary:
-      "Render metrics for one candidate in a knowledge region: unsys distance, cluster L2, path and pairwise L2.",
+      "Render metrics for one candidate in a knowledge region: unsys distance to the reference, path and pairwise L2.",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}`,

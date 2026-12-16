@@ -75,7 +75,8 @@ Content-Type: application/json`}</pre>
               <strong className="font-medium text-neutral-200">Knowledge regions</strong> — separate
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
               takes protocols, exploration strategies, and optional AI-use simulation. Retrieve
-              clusters, samples, stored runs, candidate metrics, and the uncertainty-model walk.
+              samples, stored runs, candidate metrics (distance to the reference, how the work
+              develops, how the learner used AI), and the uncertainty-model walk.
             </li>
           </ul>
           <p className="mt-4 text-sm text-neutral-400">

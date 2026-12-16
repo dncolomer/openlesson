@@ -73,7 +73,7 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Seven short walkthroughs. University courses, schools and K-12, online academies and LMS courses, technical hiring, AI tutors, and understanding AI use.",
+    "For professors there are three use cases, all built on the same proof-of-work catalog: distance to your uncertainty reference, how the work develops, and how the learner used AI. The walkthroughs below show those readings in courses, schools, academies, hiring, and tutors.",
     "Uncertain Systems is open source and runs on your own stack. It sits beside your existing assessment, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
@@ -140,7 +140,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     hint: "3 min demo",
     title: "The class as a whole: a Rookmere University demo",
     summary:
-      "How a university sees the class as a whole: class drift, groups of approaches, where the class gets stuck, closeness to AI-only runs, and what past cohorts say. All data is fictional.",
+      "How a university sees the class as a whole: distance to the professor's uncertainty reference, how the work develops, how learners used AI, and what past cohorts say. All data is fictional.",
     videoId: "VyBY-hVe0_A",
     videoEmbedUrl: "https://www.youtube-nocookie.com/embed/VyBY-hVe0_A",
     videoWatchUrl: "https://youtu.be/VyBY-hVe0_A",
@@ -151,7 +151,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     details: [
       {
         label: "The problem",
-        body: "In a large cohort you can see individual submissions and still miss how the class as a whole is moving: whether it has drifted, split into a few approaches, or got stuck on the same step.",
+        body: "In a large cohort you can see individual submissions and still miss how the class as a whole is moving: distance to your uncertainty reference, how the work is developing, and how learners used AI.",
       },
       {
         label: "What the student does",
@@ -159,7 +159,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       },
       {
         label: "What the teacher sees",
-        body: "Afterwards, you can see class drift, groups of approaches, where the class gets stuck, closeness to AI-only runs, and what past cohorts say. The walkthrough uses fictional data.",
+        body: "Afterwards, you can see distance to the reference, how the work develops, how learners used AI, and what past cohorts say. The walkthrough uses fictional data.",
       },
       {
         label: "How it fits",
@@ -323,7 +323,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       },
       {
         label: "What the team sees",
-        body: "See a learner's working process next to simulated pure AI runs inside the same knowledge region. The comparison shows how close or different the process was, so each institution can decide what matters under its own policy.",
+        body: "See how a learner used AI on the same proof-of-work catalog, for example full outsourcing, a recall helper, or an operational helper. Each institution decides what matters under its own policy.",
       },
       {
         label: "How it fits",

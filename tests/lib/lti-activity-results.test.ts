@@ -318,7 +318,7 @@ describe("LTI activity results copy", () => {
     expect(html).toContain("Class overview");
     expect(html).toContain("data-lti-teacher-tabs");
     expect(html).toContain("Class map");
-    expect(html).toContain("data-lti-cluster-wheel-empty");
+    expect(html).toContain("data-lti-learners-panel");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
     expect(readFileSync(join(__dirname, "../../app/layout.tsx"), "utf8")).not.toMatch(/openlesson/i);

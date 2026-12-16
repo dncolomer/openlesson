@@ -75,7 +75,6 @@ export function DemoOverview({
   const driftPal = classDriftPalette(theme);
   const figPal = regionFigurePalette(theme);
   const { driftView, approaches, aiUse, learnerPaths } = summary;
-  const maxApproachCount = Math.max(1, ...approaches.rows.map((row) => row.learnerCount));
 
   return (
     <div
@@ -119,19 +118,14 @@ export function DemoOverview({
 
         <button
           type="button"
-          onClick={() => onNavigate("approaches")}
+          onClick={() => onNavigate("paths")}
           className="kr-card px-4 py-2.5 text-left transition hover:border-[var(--kr-border-strong)]"
         >
-          <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Primary approach group</p>
+          <p className="text-xs font-medium text-[var(--kr-ink-muted)]">{terms.howWorkDevelops}</p>
           <p className="mt-1.5 truncate text-xl font-semibold text-[var(--kr-ink)]">
-            {approaches.primaryApproach?.name || "Not yet"}
+            SOLO · Bloom · Webb DOK · Dreyfus
           </p>
-          <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">
-            {approaches.rows.length} modeled approaches
-            {approaches.primaryApproach?.medianDistance != null
-              ? ` · median L2 ${approaches.primaryApproach.medianDistance.toFixed(2)}`
-              : ""}
-          </p>
+          <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">{terms.howWorkDevelopsHint}</p>
         </button>
 
         <button
@@ -139,7 +133,7 @@ export function DemoOverview({
           onClick={() => onNavigate("ai_use")}
           className="kr-card px-4 py-2.5 text-left transition hover:border-[var(--kr-border-strong)]"
         >
-          <p className="text-xs font-medium text-[var(--kr-ink-muted)]">Close to AI-only runs</p>
+          <p className="text-xs font-medium text-[var(--kr-ink-muted)]">How the learner used AI</p>
           <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[var(--kr-ink)]">
             {aiUse.withinCount}{" "}
             <span className="text-base font-normal text-[var(--kr-ink-muted)]">
@@ -147,7 +141,7 @@ export function DemoOverview({
             </span>
           </p>
           <p className="mt-1 text-xs text-[var(--kr-ink-secondary)]">
-            Within L2 ≤ {aiUse.threshold.toFixed(2)} across {aiUse.models.length} models
+            Full outsourcing, recall helper, or operational helper
           </p>
         </button>
       </div>
@@ -428,14 +422,13 @@ export function DemoOverview({
           </div>
         </div>
 
-        {/* Right 5 cols: Approaches + AI-use proximity */}
+        {/* Right 5 cols: how the work develops + AI use */}
         <div className="flex min-h-0 flex-col gap-3 lg:col-span-5">
-          {/* Groups of approaches */}
           <div className="kr-card p-3.5 sm:p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--kr-ink)]">
-                  Groups of approaches
+                  {terms.howWorkDevelops}
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
                   {terms.approachesGrouped}
@@ -443,50 +436,27 @@ export function DemoOverview({
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate("approaches")}
+                onClick={() => onNavigate("paths")}
                 className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--kr-accent-primary)] hover:underline"
               >
-                Details
+                {terms.pathsButton}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </button>
             </div>
-
-            <div className="mt-3 space-y-2">
-              {approaches.rows.map((row) => {
-                const widthPct =
-                  approaches.totalLearnerRuns > 0
-                    ? Math.max(row.learnerCount > 0 ? 8 : 0, (row.learnerCount / maxApproachCount) * 100)
-                    : 0;
-                return (
-                  <div key={row.id}>
-                    <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
-                      <span className="truncate font-medium text-[var(--kr-ink)]">{row.name}</span>
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--kr-ink-secondary)]">
-                        {row.learnerCount} {row.learnerCount === 1 ? "run" : "runs"}
-                        {row.medianDistance != null ? ` · L2 ${row.medianDistance.toFixed(2)}` : ""}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--kr-bar-track)]">
-                      <div
-                        className="h-full rounded-full bg-[var(--kr-bar-fill)] transition-all"
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--kr-ink-secondary)]">
+              Follow how a learner&apos;s work develops on the same proof-of-work catalog, aligned to
+              SOLO, Bloom, Webb DOK, and Dreyfus.
+            </p>
           </div>
 
-          {/* Closeness to AI-only runs */}
           <div className="kr-card flex min-h-0 flex-1 flex-col justify-between p-3.5 sm:p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--kr-ink)]">
-                  Closeness to AI-only runs
+                  How the learner used AI
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
-                  L2 distance to nearest AI model (threshold {aiUse.threshold.toFixed(2)})
+                  Full outsourcing, recall helper, or operational helper
                 </p>
               </div>
               <button

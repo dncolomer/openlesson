@@ -169,7 +169,6 @@ export function KnowledgeRegionInspect({
                   <tr className="text-neutral-500">
                     <th className="pb-1 font-normal">#</th>
                     <th className="pb-1 font-normal">Created</th>
-                    <th className="pb-1 font-normal">Cluster</th>
                     <th className="pb-1 text-right font-normal">Δ L2</th>
                   </tr>
                 </thead>
@@ -189,7 +188,6 @@ export function KnowledgeRegionInspect({
                         <td className="py-0.5 pr-3 font-mono">
                           {formatKnowledgeRegionTimestamp(step.createdAt)}
                         </td>
-                        <td className="py-0.5 pr-3">{step.clusterLabel || "—"}</td>
                         <td className="py-0.5 text-right font-mono">
                           {previous?.label ?? "—"}
                         </td>
@@ -226,8 +224,6 @@ export function KnowledgeRegionInspect({
                 inspect.created_at || sample.embedding.created_at,
               )}
             </dd>
-            <dt className={FLOW_FORM_LABEL}>Cluster</dt>
-            <dd className="text-white">{sample.strategyName || "—"}</dd>
             <dt className={FLOW_FORM_LABEL}>Unsys</dt>
             <dd className="font-mono text-[12px] text-white" data-knowledge-region-inspect-unsys="">
               {typeof unsysDistance === "number" && Number.isFinite(unsysDistance)
@@ -251,18 +247,19 @@ export function KnowledgeRegionInspect({
             <dd className="break-all font-mono text-[12px]">{inspect.run_id || "—"}</dd>
           </dl>
           <div data-knowledge-region-distance-table="">
-            <p className={FLOW_FORM_LABEL}>‖x−c‖ to clusters</p>
-            {distances.length ? (
+            <p className={FLOW_FORM_LABEL}>AI-use distances</p>
+            {distances.filter((row) => row.kind === "ai_use").length ? (
               <table className="mt-2 w-full text-left text-[12px]">
                 <thead>
                   <tr className="text-neutral-500">
-                    <th className="pb-1 font-normal">Cluster</th>
+                    <th className="pb-1 font-normal">AI use</th>
                     <th className="pb-1 text-right font-normal">L2</th>
-                    <th className="pb-1 text-right font-normal">Member</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {distances.map((row) => (
+                  {distances
+                    .filter((row) => row.kind === "ai_use")
+                    .map((row) => (
                     <tr
                       key={`${row.kind}:${row.clusterId}`}
                       className={row.nearest ? "text-white" : "text-neutral-300"}
@@ -271,15 +268,12 @@ export function KnowledgeRegionInspect({
                     >
                       <td className="py-0.5 pr-3">{row.label}</td>
                       <td className="py-0.5 text-right font-mono">{row.formatted}</td>
-                      <td className="py-0.5 text-right font-mono text-neutral-500">
-                        {row.inCluster ? "in" : "out"}
-                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
-              <p className="mt-2 text-[12px] text-neutral-500">No cluster centroids to measure.</p>
+              <p className="mt-2 text-[12px] text-neutral-500">No AI-use distances for this point.</p>
             )}
           </div>
         </div>

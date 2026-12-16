@@ -35,11 +35,11 @@ export function DemoAiUse({
       <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-[var(--kr-ink)] sm:text-lg">
-            Closeness to AI-only runs
+            How the learner used AI
           </h2>
           <p className="mt-0.5 text-xs text-[var(--kr-ink-secondary)]">
-            L2 distance from each traced run to the nearest AI-only model centroid. Lower values
-            indicate closer process alignment.
+            A separate reading of the same proof-of-work catalog: full outsourcing, a recall helper,
+            or an operational helper. Lower distance means a closer match to that pattern.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

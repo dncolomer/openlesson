@@ -30,7 +30,7 @@ export function DemoLearnerPaths({
     return paths.filter(
       (row) =>
         row.identity.toLowerCase().includes(q) ||
-        (row.latestApproach ?? "").toLowerCase().includes(q),
+        (row.latestAiModel ?? "").toLowerCase().includes(q),
     );
   }, [paths, query]);
 
@@ -42,7 +42,7 @@ export function DemoLearnerPaths({
     paths[0] ??
     null;
 
-  const approachColor = theme === "light" ? "#1d4f91" : "#60a5fa";
+  const referenceColor = theme === "light" ? "#1d4f91" : "#60a5fa";
   const aiColor = theme === "light" ? "#b91c1c" : "#f87171";
 
   return (
@@ -109,7 +109,11 @@ export function DemoLearnerPaths({
                         {row.identity}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] text-[var(--kr-ink-secondary)]">
-                        {row.latestApproach || "No approach match"}
+                        {row.latestAiModel
+                          ? `AI use · ${row.latestAiModel.split("·")[0]?.trim()}`
+                          : row.steps.some((step) => step.unsysDistance != null)
+                            ? "Reference distance available"
+                            : "No observations yet"}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
@@ -153,18 +157,15 @@ export function DemoLearnerPaths({
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--kr-ink-muted)]">Latest nearest approach</p>
+                  <p className="text-[11px] text-[var(--kr-ink-muted)]">Latest reference distance</p>
                   <p className="mt-1 truncate text-sm font-medium text-[var(--kr-ink)]">
-                    {active.latestApproach || "—"}
-                    {active.latestApproachDistance != null ? (
-                      <span className="ml-1 font-mono text-xs text-[var(--kr-ink-secondary)]">
-                        ({active.latestApproachDistance.toFixed(2)})
-                      </span>
-                    ) : null}
+                    {active.steps[active.steps.length - 1]?.unsysDistance != null
+                      ? active.steps[active.steps.length - 1]!.unsysDistance!.toFixed(2)
+                      : "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--kr-ink-muted)]">Latest nearest AI model</p>
+                  <p className="text-[11px] text-[var(--kr-ink-muted)]">Latest AI use</p>
                   <p className="mt-1 truncate text-sm font-medium text-[var(--kr-ink)]">
                     {active.latestAiModel ? active.latestAiModel.split("·")[0]?.trim() : "—"}
                     {active.latestAiDistance != null ? (
@@ -191,10 +192,10 @@ export function DemoLearnerPaths({
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="h-2 w-2 rounded-full"
-                        style={{ background: approachColor }}
+                        style={{ background: referenceColor }}
                         aria-hidden
                       />
-                      Nearest approach L2
+                      Reference distance
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span
@@ -202,7 +203,7 @@ export function DemoLearnerPaths({
                         style={{ background: aiColor }}
                         aria-hidden
                       />
-                      Nearest AI-only L2
+                      AI use
                     </span>
                   </div>
                 </div>
@@ -221,7 +222,7 @@ export function DemoLearnerPaths({
                       const y1 = 178;
                       const n = active.steps.length;
                       const vals = active.steps.flatMap((s) =>
-                        [s.nearestApproachDistance, s.nearestAiDistance].filter(
+                        [s.unsysDistance, s.nearestAiDistance].filter(
                           (v): v is number => typeof v === "number" && Number.isFinite(v),
                         ),
                       );
@@ -241,7 +242,7 @@ export function DemoLearnerPaths({
                           })
                           .filter((p): p is NonNullable<typeof p> => p !== null);
 
-                      const approachPts = buildPath((s) => s.nearestApproachDistance);
+                      const approachPts = buildPath((s) => s.unsysDistance);
                       const aiPts = buildPath((s) => s.nearestAiDistance);
 
                       return (
@@ -274,7 +275,7 @@ export function DemoLearnerPaths({
                                 .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
                                 .join(" ")}
                               fill="none"
-                              stroke={approachColor}
+                              stroke={referenceColor}
                               strokeWidth={2.2}
                             />
                           ) : null}
@@ -295,7 +296,7 @@ export function DemoLearnerPaths({
                                 cx={p.x}
                                 cy={p.y}
                                 r={4.5}
-                                fill={approachColor}
+                                fill={referenceColor}
                                 stroke={driftPal.background}
                                 strokeWidth={1.5}
                               />
@@ -303,7 +304,7 @@ export function DemoLearnerPaths({
                                 x={p.x}
                                 y={p.y - 9}
                                 textAnchor="middle"
-                                fill={approachColor}
+                                fill={referenceColor}
                                 fontSize={10}
                                 fontFamily="var(--font-arch-mono), ui-monospace, monospace"
                               >
@@ -375,10 +376,9 @@ export function DemoLearnerPaths({
                       <tr className="border-b border-[var(--kr-border)] bg-[var(--kr-surface-subtle)] font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--kr-ink-muted)]">
                         <th className="px-4 py-2 font-medium">#</th>
                         <th className="px-3 py-2 font-medium">Timestamp</th>
-                        <th className="px-3 py-2 font-medium">Nearest approach</th>
-                        <th className="px-3 py-2 text-right font-medium">Approach L2</th>
-                        <th className="px-3 py-2 font-medium">Nearest AI model</th>
-                        <th className="px-4 py-2 text-right font-medium">AI L2</th>
+                        <th className="px-3 py-2 font-medium">Reference distance</th>
+                        <th className="px-3 py-2 font-medium">AI use</th>
+                        <th className="px-4 py-2 text-right font-medium">AI distance</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--kr-border)]">
@@ -390,13 +390,8 @@ export function DemoLearnerPaths({
                           <td className="px-3 py-2 font-mono text-[11px] text-[var(--kr-ink-secondary)]">
                             {formatKnowledgeRegionTimestamp(step.createdAt)}
                           </td>
-                          <td className="px-3 py-2 font-medium text-[var(--kr-ink)]">
-                            {step.nearestApproach || "—"}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums text-[var(--kr-ink)]">
-                            {step.nearestApproachDistance != null
-                              ? step.nearestApproachDistance.toFixed(2)
-                              : "—"}
+                          <td className="px-3 py-2 font-medium font-mono tabular-nums text-[var(--kr-ink)]">
+                            {step.unsysDistance != null ? step.unsysDistance.toFixed(2) : "—"}
                           </td>
                           <td className="px-3 py-2 text-[var(--kr-ink-secondary)]">
                             {step.nearestAiModel || "—"}

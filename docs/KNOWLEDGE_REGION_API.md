@@ -23,9 +23,9 @@ Authorization: Bearer <api_key>
 | `GET` | `/` | `list_knowledge_regions` | List regions in the requested organization. Query `organization_id`. |
 | `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, exploration strategies, AI-use catalog, sample bounds. |
 | `POST` | `/` | `create_knowledge_region` | Create by running the simulation wizard. |
-| `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Read one region: clusters, strategies, AI-use clusters, samples (no vectors). |
+| `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Read one region: strategies, AI-use catalog, samples (no vectors). |
 | `PATCH` | `/{knowledge_region_id}` | `update_knowledge_region` | Rename. |
-| `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation clusters. |
+| `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
 | `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add exploration-strategy or AI-use samples. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
 | `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. No person audio or video. |
@@ -52,15 +52,15 @@ Jobs return HTTP `202` with `job_id`. Poll until `done` or `failed`. MCP cannot 
 
 ## Retrieve
 
-`GET /{id}` returns clusters, AI-use clusters, and samples (`run_id`, `identity`, strategy). No vectors. Path model fields: see [Path model versions](#path-model-versions).
+`GET /{id}` returns strategies, AI-use catalog, samples (`run_id`, `identity`, strategy), and stored catalog fields. No vectors. Path model fields: see [Path model versions](#path-model-versions). Professors read three use cases from the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI.
 
 `GET /{id}/runs/{run_id}` hydrates the stored record for one sample. No person audio or video.
 
-`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (unsys distance, cluster L2, path and pairwise L2). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
+`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (unsys distance to the reference, path and pairwise L2). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
 
 `GET /{id}/candidates/{candidate_id}/uncertainty-model` returns the reference tree plus the mapped walk. Query `run_id=`.
 
-`PATCH` renames. `POST /{id}/simulation` adds more exploration-strategy or AI-use samples. `DELETE` removes the parent and simulation cluster rows.
+`PATCH` renames. `POST /{id}/simulation` adds more exploration-strategy or AI-use samples. `DELETE` removes the parent and simulation child rows.
 
 ## Path model versions
 
@@ -82,8 +82,8 @@ Existing field names are unchanged. A client that ignores unknown fields still p
 
 ### What is new or now default-model
 
-On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each cluster (and AI-use cluster) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid, same as the other geometry fields.
+On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each stored catalog row (and AI-use catalog row) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid, same as the other geometry fields.
 
-On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's `cluster_distances` and `nearest_cluster_id`, are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
+On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's stored catalog distances (`cluster_distances`, `nearest_cluster_id`), are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
 
-If you stored cluster, path, or pairwise distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.
+If you stored path, pairwise, or catalog distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.

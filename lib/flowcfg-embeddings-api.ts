@@ -745,7 +745,7 @@ export type FlowcfgProblemDistanceRequest = {
   problemId: string;
   model: string;
   raw: FlowEmbeddingRaw;
-  /** Uncertainty tree the app sent so the host can fill `uncertainty_tree` on the response. */
+  /** Optional; the host ignores a client tree and returns its own tree mismatch. */
   uncertainty_tree?: unknown;
   embedding?: number[];
   apiKey?: string | null;

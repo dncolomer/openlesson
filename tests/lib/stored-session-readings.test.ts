@@ -75,6 +75,7 @@ describe("stored session readings", () => {
       ownerUserId: "owner-readings",
       flowKind: "verify",
       flowId: "flow-readings",
+      embeddingsProblemId: "prob-v3",
       raw: RAW,
     });
     const readings = await storedReadingsBySessionEmbeddingId([stored.id]);

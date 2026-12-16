@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Three readings · Canvas demo — Uncertain Systems",
+    absolute: "Three readings · Canvas demo · Uncertain Systems",
   },
   robots: {
     index: false,

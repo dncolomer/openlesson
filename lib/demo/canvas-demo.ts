@@ -4,7 +4,9 @@
  */
 
 import {
+  presentClassView,
   presentPersonReadings,
+  V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE,
   type ThreeReadingsModel,
 } from "@/lib/readings/three-readings";
 import type { StoredServiceDistanceResult } from "@/lib/readings/service-distance";
@@ -115,5 +117,7 @@ export function presentCanvasDemoReadings(selectedId?: string | null): ThreeRead
     people,
     selectedId: selected,
     simulated: true,
+    engineName: V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE,
+    classView: presentClassView(people),
   };
 }

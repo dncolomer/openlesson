@@ -44,26 +44,19 @@ export function LtiActivityResultsMissing({ message }: { message: string }) {
 
 export function LtiActivityResultsView({
   model,
-  initialExternalUserId,
 }: {
   model: LtiActivityResultsModel;
   initialTab?: string;
-  initialExternalUserId?: string;
 }) {
   const terms = useTerms();
   const titleId = useId();
   const { appearance: theme } = useHostedAppearance();
-  const focusedPerson = String(initialExternalUserId || "").trim();
-  const readings = useMemo(
-    () => presentThreeReadingsFromLti(model, focusedPerson),
-    [focusedPerson, model],
-  );
+  const readings = useMemo(() => presentThreeReadingsFromLti(model), [model]);
 
   return (
     <main
       className="min-h-screen"
       data-lti-activity-results=""
-      data-lti-focused-person={focusedPerson || undefined}
       data-lti-teacher-results=""
       data-public-knowledge-region-shell=""
       data-region-theme={theme}

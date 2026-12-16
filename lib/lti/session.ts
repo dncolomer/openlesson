@@ -72,12 +72,6 @@ export function ltiInstructorResultsPath(token: string): string {
   return `/results/${encodeURIComponent(value)}`;
 }
 
-export function personResultsPath(token: string, externalUserId: string): string {
-  const value = String(token || "").trim();
-  const person = String(externalUserId || "").trim();
-  return `/results/${encodeURIComponent(value)}/people/${encodeURIComponent(person)}`;
-}
-
 /** Course staff (or Moodle Grade / submission review) open the class overview, never the learner canvas. */
 export function ltiLaunchOpensClassOverview(session: LtiLaunchSession): boolean {
   return session.instructor === true || session.messageType === LTI_MESSAGE_SUBMISSION_REVIEW;

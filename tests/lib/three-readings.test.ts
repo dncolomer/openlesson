@@ -12,7 +12,7 @@ import {
   productDistanceReading,
   storedServiceDistanceFromUnknown,
 } from "@/lib/readings/service-distance";
-import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+import { presentClassView, presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
 
 const ROOT = join(__dirname, "../..");
 const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
@@ -114,15 +114,19 @@ describe("three readings view", () => {
       createElement(ThreeReadingsView, { model: presentCanvasDemoReadings() }),
     );
     expect(html).toContain("data-three-readings");
+    expect(html).toContain("data-three-readings-class");
     expect(html).toContain("Reference");
+    expect(html).toContain("Closeness to the reference solution");
     expect(html).toContain("Distance to the reference embeddings");
     expect(html).toContain("Uncertainty reduction");
-    expect(html).toContain("Professor reference embedding");
+    expect(html).toContain("v3 proof-of-work embeddings");
     expect(html).toContain("data-three-readings-simulated");
     expect(html).toContain("Simulated");
     expect(html).toContain("Skills");
     expect(html).toContain("AI use");
-    expect(html).toContain("Not yet");
+    expect(html).toContain("Concepts");
+    expect(html).not.toContain("data-three-readings-open-person");
+    expect(html).not.toContain("Ada (simulated)");
     expect(html).not.toMatch(/reference solutions/i);
     expect(html).not.toMatch(/tree-mismatch/i);
     expect(html).not.toMatch(/projectedPolicy/i);
@@ -142,9 +146,11 @@ describe("three readings view", () => {
     const html = renderToStaticMarkup(
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
-    expect(html).toContain("0.4200");
+    expect(html).toContain("data-three-readings-class");
+    expect(html).toContain("v3 proof-of-work embeddings");
     expect(html).toContain("data-three-readings-reference-embeddings");
     expect(html).toContain("data-three-readings-uncertainty-tree");
+    expect(html).not.toContain("data-three-readings-open-person");
   });
 
   it("ships an always-working Canvas demo path", () => {
@@ -159,5 +165,34 @@ describe("three readings view", () => {
     expect(read("lib/lti/activity-results-load.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("lib/demo/public-region.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("proxy.ts")).toContain('"/demo/"');
+    expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).toContain("redirect");
+    expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).not.toContain(
+      "LtiActivityResultsView",
+    );
+    expect(read("lib/lti/session.ts")).not.toContain("personResultsPath");
+    expect(read("lib/session-v3-embedding-jobs.ts")).not.toContain("|| text(flowRow?.id)");
+  });
+
+  it("aggregates stored distances at class level and does not pick a person", () => {
+    const model = presentCanvasDemoReadings();
+    expect(model.classView.reference.sessionCount).toBe(3);
+    expect(model.classView.reference.storedDistanceCount).toBe(2);
+    expect(model.classView.reference.professorCount).toBe(1);
+    expect(model.classView.reference.medianDistance).toBeCloseTo(0.412);
+    expect(model.classView.reference.medianTreeDistance).toBe(0.4);
+    expect(
+      model.classView.workDevelops.find((row) => row.id === "solo")?.types.map((row) => row.id).sort(),
+    ).toEqual(["multistructural", "relational"]);
+    expect(model.engineName).toBe("v3 proof-of-work embeddings");
+    const emptyHtml = renderToStaticMarkup(
+      createElement(ThreeReadingsView, {
+        model: {
+          ...model,
+          people: [],
+          classView: presentClassView([]),
+        },
+      }),
+    );
+    expect(emptyHtml).toContain("Not yet");
   });
 });

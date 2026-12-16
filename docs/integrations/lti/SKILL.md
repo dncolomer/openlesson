@@ -19,7 +19,7 @@ Register the platform issuer, client id, auth login URL, token URL, and JWKS URL
 | --- | --- |
 | Deep linking (instructor) | `/lti/deep-link`, then the activity editor at `/author/{draft}` |
 | Learner resource link | `/a/{token}?lti=1` |
-| Instructor or Submission Review | `/results/{token}` and `/results/{token}/people/{external_user_id}` |
+| Instructor or Submission Review | `/results/{token}` (class-level three readings) |
 | Region | `/regions/{id}` or `/regions/new` |
 
 `/v/{token}`, `/editor/{draft}`, and `/lti/results/{token}` redirect or still render the same pages.

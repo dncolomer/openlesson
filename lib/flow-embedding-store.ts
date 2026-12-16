@@ -23,6 +23,7 @@ import {
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
 import {
   enqueueAndRunV3EmbeddingJobs,
+  rememberEmbeddingsProblemId,
   resetSessionV3EmbeddingJobs,
 } from "@/lib/session-v3-embedding-jobs";
 import { isPowCatalogRejectedError } from "@/lib/pow-catalog";
@@ -75,6 +76,8 @@ export type PersistFlowEmbeddingInput = {
   raw?: unknown;
   id?: string;
   organizationId?: string | null;
+  /** Host catalog problem id. Distance jobs store against this, never the local flow id. */
+  embeddingsProblemId?: string | null;
   /** Abort each embeddings host request after this many milliseconds. */
   embedTimeoutMs?: number;
 };
@@ -350,6 +353,10 @@ export async function persistCompletedFlowEmbedding(
   };
   const written = await writeFlowEmbeddingRow(stored);
   if ((await resolveBackend()) === "supabase") await saveExtraModelVectors(written.id, extra);
+  const embeddingsProblemId = text(input.embeddingsProblemId);
+  if (embeddingsProblemId && written.flow_id) {
+    rememberEmbeddingsProblemId(written.flow_id, embeddingsProblemId);
+  }
   try {
     await enqueueAndRunV3EmbeddingJobs({
       stored: written,

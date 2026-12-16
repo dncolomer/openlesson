@@ -82,8 +82,7 @@ jobs:
           cache: "npm"
 
       - name: Install PostgreSQL client tools
-        # Ubuntu 24.04 ships client 16; it is wire-compatible with the PG17 service.
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client-17
 
       - name: Install dependencies
         run: npm ci

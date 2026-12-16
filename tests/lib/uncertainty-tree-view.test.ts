@@ -82,8 +82,18 @@ describe("uncertainty tree view", () => {
     expect(panel).toContain("uncertaintyTreeApiPath");
     expect(panel).not.toMatch(/method:\s*["']POST["']/);
     const view = readFileSync("components/uncertainty-tree/uncertainty-tree-view.tsx", "utf8");
-    expect(view).toContain("draggableNodes={false}");
     expect(view).toContain("data-uncertainty-tree-readonly");
+    expect(view).toContain("UncertaintyTreeFlow");
+    expect(view).not.toContain("ProtocolUnsysSeedGraph");
+    const flow = readFileSync("components/uncertainty-tree/uncertainty-tree-flow.tsx", "utf8");
+    expect(flow).toContain("nodesDraggable={false}");
+    expect(flow).toContain("nodesConnectable={false}");
+    expect(flow).toContain("fitView");
+    expect(flow).not.toMatch(/truncate/);
+    expect(flow).not.toMatch(/openlesson/i);
+    expect(flow).not.toMatch(BANNED);
+    expect(flow).not.toContain("—");
+    expect(readFileSync("lib/uncertainty-tree-flow.ts", "utf8")).not.toMatch(/openlesson/i);
     const route = readFileSync(
       "app/api/lti/catalog/problems/[id]/uncertainty-tree/route.ts",
       "utf8",

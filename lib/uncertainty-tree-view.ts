@@ -17,6 +17,10 @@ export const UNCERTAINTY_TREE_VIEW_EMPTY =
   "Ready catalog problems already have a tree you can view. For a new activity, the tree is generated from the reference after you add it.";
 export const UNCERTAINTY_TREE_VIEW_LOADING = "Loading the uncertainty tree…";
 export const UNCERTAINTY_TREE_VIEW_ERROR = "The uncertainty tree could not be loaded.";
+export const UNCERTAINTY_TREE_DETAIL_HINT = "Select a node to read its full text.";
+export const UNCERTAINTY_TREE_DETAIL_CLOSE = "Close";
+export const UNCERTAINTY_TREE_DETAIL_QUESTION = "Question";
+export const UNCERTAINTY_TREE_DETAIL_OBSERVATION = "Observation";
 
 export type UncertaintyTreeView = {
   problemId: string;

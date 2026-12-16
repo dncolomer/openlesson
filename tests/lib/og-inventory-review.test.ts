@@ -196,8 +196,9 @@ describe("OG share inventory (one unsys standard)", () => {
     expect(hack).toContain("standardShareSocialMetadata");
 
     const skill = read("app/skill-verification/page.tsx");
-    expect(skill).toContain("metadata");
+    expect(skill).toContain('redirect("/")');
     expect(skill).not.toContain("openGraph:");
+    expect(skill).not.toContain("SkillVerificationLanding");
 
     // SEO helpers
     expect(read("lib/seo/product-page.ts")).toContain("standardShareSocialMetadata");

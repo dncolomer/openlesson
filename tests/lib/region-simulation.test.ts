@@ -855,7 +855,7 @@ describe("region simulation", () => {
           id: birthdayFlow.id,
           name: birthdayFlow.name,
           problems: problemsForSimulationFlow(birthdayFlow),
-          answersModelSeed: {
+          unsysModelSeed: {
             model: {
               chapterTitle: birthdayFlow.topic,
               rootId: "root",

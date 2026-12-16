@@ -63,7 +63,7 @@ describe("prepare-problem", () => {
     expect(listed.ok).toBe(true);
     if (!listed.ok) return;
     expect(listed.flow?.embeddingsProblemId).toBe(ready.embeddingsProblemId);
-    expect(listed.flow?.answersModelSeed?.model?.branches?.length).toBeGreaterThan(0);
+    expect(listed.flow?.unsysModelSeed?.model?.branches?.length).toBeGreaterThan(0);
   });
 
   it("sends professor Path raw so the host marks reference_source professor", async () => {

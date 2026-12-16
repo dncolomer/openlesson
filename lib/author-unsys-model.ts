@@ -1,5 +1,5 @@
 /**
- * Author inspect / edit / seed for a block’s unsys answers-model.
+ * Author inspect / edit / seed for a block's unsys model.
  * Pure over SessionBranchModel. UI and session prepare only call these.
  * One graph per block. Travel is a priced edge from parent to child.
  */
@@ -266,14 +266,14 @@ export function listAuthorUnsysWorkspaceSeeds(
   blocks: ReadonlyArray<{
     id?: string | null;
     title?: string | null;
-    answers_model_seed?: unknown;
+    unsys_model_seed?: unknown;
   }>,
 ): AuthorUnsysWorkspaceSeedItem[] {
   const items: AuthorUnsysWorkspaceSeedItem[] = [];
   for (const block of blocks) {
     const blockId = String(block.id || "").trim();
     if (!blockId) continue;
-    const seed = normalizeAuthorUnsysModelSeed(block.answers_model_seed);
+    const seed = normalizeAuthorUnsysModelSeed(block.unsys_model_seed);
     if (!seed) continue;
     items.push({
       blockId,

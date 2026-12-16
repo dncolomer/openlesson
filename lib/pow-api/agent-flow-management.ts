@@ -76,7 +76,7 @@ export type PresentedAgentProtocol = {
   exact_problem_on_canvas: boolean;
   generate_problem_on_open: boolean;
   opening_canvas_scene: IleWorkCanvasScene | null;
-  answers_model_seed: Record<string, unknown> | null;
+  unsys_model_seed: Record<string, unknown> | null;
   commands: Record<string, unknown> | null;
   enforced_channels: FlowEnforcedChannels;
   activity_id: string;
@@ -131,7 +131,7 @@ function presentWizardFields(flow: {
   exactProblemOnCanvas?: boolean;
   generateProblemOnOpen?: boolean;
   openingCanvasScene?: unknown;
-  answersModelSeed?: unknown;
+  unsysModelSeed?: unknown;
   commands?: unknown;
   enforcedChannels?: unknown;
 }): Pick<
@@ -140,7 +140,7 @@ function presentWizardFields(flow: {
   | "exact_problem_on_canvas"
   | "generate_problem_on_open"
   | "opening_canvas_scene"
-  | "answers_model_seed"
+  | "unsys_model_seed"
   | "commands"
   | "enforced_channels"
 > {
@@ -159,7 +159,7 @@ function presentWizardFields(flow: {
     exact_problem_on_canvas: parseExactProblemOnCanvas(flow.exactProblemOnCanvas),
     generate_problem_on_open: generateProblemOnOpen,
     opening_canvas_scene: openingCanvasScene,
-    answers_model_seed: serializeFlowUnsysSeed(flow.answersModelSeed),
+    unsys_model_seed: serializeFlowUnsysSeed(flow.unsysModelSeed),
     commands: serializeProblemCommandsConfig(
       parseProblemCommandsConfig(flow.commands, { strict: false }),
     ),
@@ -177,7 +177,7 @@ export function presentAgentProtocol(flow: {
   actionCatalog: number;
   exactProblemOnCanvas?: boolean;
   generateProblemOnOpen?: boolean;
-  answersModelSeed?: unknown;
+  unsysModelSeed?: unknown;
   commands?: unknown;
   enforcedChannels?: unknown;
   openingCanvasScene?: unknown;
@@ -389,7 +389,7 @@ export async function uploadAgentFlowFile(
 
 export async function generateAgentFlowUnsysSeed(
   _body: Record<string, unknown>,
-): Promise<{ model: unknown; answers_model_seed: Record<string, unknown> | null }> {
+): Promise<{ model: unknown; unsys_model_seed: Record<string, unknown> | null }> {
   void _body;
   throw new Error(TREE_AUTHORSHIP_REJECTED);
 }
@@ -412,7 +412,7 @@ export async function createAgentProtocol(
     files: body.files,
     userId: owner,
   });
-  const answersModelSeed = null;
+  const unsysModelSeed = null;
   const draft = {
     ...emptyProtocolDraft(),
     name,
@@ -429,7 +429,7 @@ export async function createAgentProtocol(
     generateProblemOnOpen: parseExactProblemOnCanvas(
       body.generate_problem_on_open ?? body.generateProblemOnOpen,
     ),
-    answersModelSeed,
+    unsysModelSeed,
     commands: commandsFromBody(body) ?? null,
     enforcedChannels: parseFlowEnforcedChannels(
       body.enforced_channels ?? body.enforcedChannels,
@@ -467,7 +467,7 @@ export async function createAgentProtocol(
     generateProblemOnOpen: accepted.generateProblemOnOpen,
     durationMinutes: accepted.durationMinutes,
     actionCatalog: accepted.actionCatalog,
-    answersModelSeed: accepted.answersModelSeed,
+    unsysModelSeed: accepted.unsysModelSeed,
     commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
     protocolSettingId,
@@ -547,7 +547,7 @@ export async function updateAgentProtocol(
       : parseFlowOpeningCanvasScene(
           body.opening_canvas_scene ?? body.openingCanvasScene,
         );
-  const answersModelSeed = undefined;
+  const unsysModelSeed = undefined;
   const enforcedChannels =
     body.enforced_channels === undefined && body.enforcedChannels === undefined
       ? undefined
@@ -582,7 +582,7 @@ export async function updateAgentProtocol(
     generateProblemOnOpen,
     durationMinutes,
     actionCatalog,
-    answersModelSeed,
+    unsysModelSeed,
     commands: commandsFromBody(body),
     enforcedChannels,
     protocolSettingId,

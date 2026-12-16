@@ -43,7 +43,7 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/deep-link-select.ts")).toContain("createLtiAuthoredProtocol");
     expect(read("lib/lti/deep-link-select.ts")).toContain("prepareProblem");
     expect(read("lib/lti/deep-link-select.ts")).toContain("catalog_problem");
-    expect(read("lib/lti/deep-link-select.ts")).not.toContain("ensureProtocolAnswersModelSeed");
+    expect(read("lib/lti/deep-link-select.ts")).not.toContain("ensureProtocolUnsysModelSeed");
     expect(read("lib/lti/deep-link-select.ts")).not.toContain("enqueueRegionSimulation");
     expect(read("lib/lti/deep-link-select.ts")).toContain("createFlowLink");
     expect(read("lib/lti/deep-link-select.ts")).toContain("ensureLtiActivityClassMap");

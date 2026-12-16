@@ -9,7 +9,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or create with one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`answers_model_seed`). `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or create with one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
 3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
@@ -66,7 +66,7 @@ Content-Type: application/json
 1. `list_catalog_problems`: ready catalog problems (reference embeddings, uncertainty tree, small labelled set)
 2. `list_protocols`: knowledge verification protocols owned by this key
 3. `upload_protocol_file` for Protocol Challenge context files (PDF, text, image)
-4. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open`: a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `professor_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `answers_model_seed` / `generate_unsys`.
+4. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open`: a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `professor_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` / `generate_unsys`.
 5. `prepare_problem`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
 6. `get_protocol_uncertainty_tree`: view the service-generated tree. Professors do not build or edit it.
 7. `get_protocol`
@@ -686,7 +686,7 @@ Used by: `create_protocol`, `update_protocol`
 }
 ```
 
-### answers_model_seed (request)
+### unsys_model_seed (request)
 
 Rejected on create_protocol / update_protocol. The uncertainty tree is generated by the service. Professors view it with get_protocol_uncertainty_tree.
 
@@ -1182,7 +1182,7 @@ Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journ
 
 ### What "closer" means
 
-- **Uncertain Systems reference uncertainty model**: the service-generated hidden-state tree for the protocol. Professors view it with `get_protocol_uncertainty_tree`. Do not send `answers_model_seed` / `uncertainty_model`. Leftover REST `get_knowledge_region_uncertainty_model` returns that tree as `reference` and a walk as `mapped.sequence` / `overlay.walk`.
+- **Uncertain Systems reference uncertainty model**: the service-generated hidden-state tree for the protocol. Professors view it with `get_protocol_uncertainty_tree`. Do not send `unsys_model_seed` / `uncertainty_model`. Leftover REST `get_knowledge_region_uncertainty_model` returns that tree as `reference` and a walk as `mapped.sequence` / `overlay.walk`.
 - **`observations[].unsys.distance`**: mean extra cost of the walk versus the cheapest outgoing edge at each step on that tree: `excess / max(1, steps)` when a projected policy exists. **Lower is closer** to the reference breakdown. `0` means every recorded step matched the cheapest prepared edge. The value is **≥ 0** and **not** clipped to `[0, 1]`; it grows with how much dearer the chosen edges were. `null` means that observation has no projected policy (do not treat null as zero).
 - **`observations[].unsys.excess`**: sum of (chosen edge price − cheapest outgoing price) over recorded steps. **≥ 0**. Same units as edge `price` on the tree.
 - **`observations[].unsys.steps`**: how many hidden states were taken on that walk. Integer **≥ 0**. Distance divides excess by `max(1, steps)`, so a one-step miss and a long slightly-dear walk can share a similar distance for different reasons. Read distance **with** excess and steps.
@@ -1541,7 +1541,7 @@ Pick a ready catalog problem or create a new one. Optional professor_trace from 
 
 After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
 
-Do not send answers_model_seed, uncertainty_model, unsys_model, or generate_unsys. The uncertainty tree is always generated by the service. Professors can view it with get_protocol_uncertainty_tree.
+Do not send unsys_model_seed, uncertainty_model, unsys_model, or generate_unsys. The uncertainty tree is always generated by the service. Professors can view it with get_protocol_uncertainty_tree.
 
 Do not send kind. Create and list reject solve, calibration, calibrate, learn, mapping, and map.
 
@@ -1591,9 +1591,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
 - `reference_trace` (optional, object · Alias of professor_trace.)
 - `raw` (optional, object · Alias of professor_trace.)
-- `answers_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
-- `uncertainty_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
-- `unsys_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
+- `unsys_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
+- `uncertainty_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
+- `unsys_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
 - `generate_unsys` (optional, boolean · Rejected. The uncertainty tree is generated by the service.)
 - `unsys_guidance` (optional, string · Rejected. Do not send a tree.)
 - `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace. Omit or empty for today's protocol.)
@@ -1730,17 +1730,17 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
       "type": "object",
       "description": "Alias of professor_trace."
     },
-    "answers_model_seed": {
+    "unsys_model_seed": {
       "type": "object",
       "description": "Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree."
     },
     "uncertainty_model": {
       "type": "object",
-      "description": "Rejected alias of answers_model_seed. Do not send a tree."
+      "description": "Rejected alias of unsys_model_seed. Do not send a tree."
     },
     "unsys_model": {
       "type": "object",
-      "description": "Rejected alias of answers_model_seed. Do not send a tree."
+      "description": "Rejected alias of unsys_model_seed. Do not send a tree."
     },
     "generate_unsys": {
       "type": "boolean",
@@ -1797,7 +1797,7 @@ Channels the protocol run requires. Default is none (board-only). Set a flag to 
 }
 ```
 
-#### answers_model_seed (request)
+#### unsys_model_seed (request)
 
 Rejected on create_protocol / update_protocol. The uncertainty tree is generated by the service. Professors view it with get_protocol_uncertainty_tree.
 
@@ -2481,7 +2481,7 @@ Update a knowledge verification protocol (same fields as create_protocol). Do no
 
 After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
 
-Do not send answers_model_seed, uncertainty_model, unsys_model, or generate_unsys. The uncertainty tree is always generated by the service. Professors can view it with get_protocol_uncertainty_tree.
+Do not send unsys_model_seed, uncertainty_model, unsys_model, or generate_unsys. The uncertainty tree is always generated by the service. Professors can view it with get_protocol_uncertainty_tree.
 
 Do not send kind. Create and list reject solve, calibration, calibrate, learn, mapping, and map.
 
@@ -2531,9 +2531,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
 - `reference_trace` (optional, object · Alias of professor_trace.)
 - `raw` (optional, object · Alias of professor_trace.)
-- `answers_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
-- `uncertainty_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
-- `unsys_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
+- `unsys_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
+- `uncertainty_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
+- `unsys_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
 - `generate_unsys` (optional, boolean · Rejected. The uncertainty tree is generated by the service.)
 - `unsys_guidance` (optional, string · Rejected. Do not send a tree.)
 - `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace. Omit or empty for today's protocol.)
@@ -2673,17 +2673,17 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
       "type": "object",
       "description": "Alias of professor_trace."
     },
-    "answers_model_seed": {
+    "unsys_model_seed": {
       "type": "object",
       "description": "Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree."
     },
     "uncertainty_model": {
       "type": "object",
-      "description": "Rejected alias of answers_model_seed. Do not send a tree."
+      "description": "Rejected alias of unsys_model_seed. Do not send a tree."
     },
     "unsys_model": {
       "type": "object",
-      "description": "Rejected alias of answers_model_seed. Do not send a tree."
+      "description": "Rejected alias of unsys_model_seed. Do not send a tree."
     },
     "generate_unsys": {
       "type": "boolean",
@@ -2741,7 +2741,7 @@ Channels the protocol run requires. Default is none (board-only). Set a flag to 
 }
 ```
 
-#### answers_model_seed (request)
+#### unsys_model_seed (request)
 
 Rejected on create_protocol / update_protocol. The uncertainty tree is generated by the service. Professors view it with get_protocol_uncertainty_tree.
 

@@ -1,5 +1,5 @@
 /**
- * Persist an answers-model seed for a protocol that was published without one
+ * Persist an unsys-model seed for a protocol that was published without one
  * (LTI deep-link create, and any other first-start path).
  *
  * Prefer the host GET uncertainty tree from prepare-problem. Generating a
@@ -18,17 +18,17 @@ import {
 
 const inflight = new Map<string, Promise<AuthorUnsysModelSeed | null>>();
 
-export function protocolHasAnswersModelSeed(raw: unknown): boolean {
+export function protocolHasUnsysModelSeed(raw: unknown): boolean {
   const seed = parseFlowUnsysSeed(raw);
   return Boolean(seed?.model?.branches?.length);
 }
 
-export async function persistProtocolAnswersModelFromTree(
+export async function persistProtocolUnsysModelFromTree(
   flow: VerificationFlow,
   tree: unknown,
 ): Promise<AuthorUnsysModelSeed | null> {
-  if (protocolHasAnswersModelSeed(flow.answersModelSeed)) {
-    return parseFlowUnsysSeed(flow.answersModelSeed);
+  if (protocolHasUnsysModelSeed(flow.unsysModelSeed)) {
+    return parseFlowUnsysSeed(flow.unsysModelSeed);
   }
   const model = modelFromHostUncertaintyTree(tree);
   const seed = flowUnsysSeedFromModel(model);
@@ -37,10 +37,10 @@ export async function persistProtocolAnswersModelFromTree(
     type: "update",
     ownerUserId: flow.ownerUserId,
     flowId: flow.id,
-    answersModelSeed: seed,
+    unsysModelSeed: seed,
   });
   if (!updated.ok) return seed;
-  return parseFlowUnsysSeed(updated.flow?.answersModelSeed) ?? seed;
+  return parseFlowUnsysSeed(updated.flow?.unsysModelSeed) ?? seed;
 }
 
 async function seedFromHostTree(flow: VerificationFlow): Promise<AuthorUnsysModelSeed | null> {
@@ -48,20 +48,20 @@ async function seedFromHostTree(flow: VerificationFlow): Promise<AuthorUnsysMode
   if (!problemId) return null;
   const fetched = await getFlowcfgProblemUncertaintyTree(problemId);
   if (!fetched.ok) return null;
-  return persistProtocolAnswersModelFromTree(flow, fetched.tree.tree);
+  return persistProtocolUnsysModelFromTree(flow, fetched.tree.tree);
 }
 
 async function ensureOnce(flowId: string): Promise<AuthorUnsysModelSeed | null> {
   const flow = await getVerificationFlowById(flowId);
   if (!flow) return null;
-  if (protocolHasAnswersModelSeed(flow.answersModelSeed)) {
-    return parseFlowUnsysSeed(flow.answersModelSeed);
+  if (protocolHasUnsysModelSeed(flow.unsysModelSeed)) {
+    return parseFlowUnsysSeed(flow.unsysModelSeed);
   }
   const fromHost = await seedFromHostTree(flow);
   if (fromHost) return fromHost;
   const refreshed = await getVerificationFlowById(flowId);
-  if (refreshed && protocolHasAnswersModelSeed(refreshed.answersModelSeed)) {
-    return parseFlowUnsysSeed(refreshed.answersModelSeed);
+  if (refreshed && protocolHasUnsysModelSeed(refreshed.unsysModelSeed)) {
+    return parseFlowUnsysSeed(refreshed.unsysModelSeed);
   }
   const prepared = await generateSessionBranchOpening({
     kind: "verification",
@@ -78,13 +78,13 @@ async function ensureOnce(flowId: string): Promise<AuthorUnsysModelSeed | null> 
     type: "update",
     ownerUserId: flow.ownerUserId,
     flowId: flow.id,
-    answersModelSeed: seed,
+    unsysModelSeed: seed,
   });
   if (!updated.ok) return seed;
-  return parseFlowUnsysSeed(updated.flow?.answersModelSeed) ?? seed;
+  return parseFlowUnsysSeed(updated.flow?.unsysModelSeed) ?? seed;
 }
 
-export async function ensureProtocolAnswersModelSeed(
+export async function ensureProtocolUnsysModelSeed(
   flowId: string,
 ): Promise<AuthorUnsysModelSeed | null> {
   const id = String(flowId || "").trim();

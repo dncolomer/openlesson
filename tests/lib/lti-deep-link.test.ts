@@ -200,7 +200,7 @@ describe("lti authored protocol", () => {
     expect(created.flow.publicToken).toBeTruthy();
     expect(created.flow.enforcedChannels).toEqual(OPTIONAL_FLOW_ENFORCED_CHANNELS);
     expect(created.flow.artifacts).toEqual([]);
-    expect(created.flow.answersModelSeed).toBeNull();
+    expect(created.flow.unsysModelSeed).toBeNull();
   });
 
   it("applies an optional time limit from the editor", async () => {

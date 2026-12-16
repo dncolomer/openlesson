@@ -131,18 +131,18 @@ const PROTOCOL_WRITE_PROPERTIES = {
     type: "object",
     description: "Alias of professor_trace.",
   },
-  answers_model_seed: {
+  unsys_model_seed: {
     type: "object",
     description:
       "Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.",
   },
   uncertainty_model: {
     type: "object",
-    description: "Rejected alias of answers_model_seed. Do not send a tree.",
+    description: "Rejected alias of unsys_model_seed. Do not send a tree.",
   },
   unsys_model: {
     type: "object",
-    description: "Rejected alias of answers_model_seed. Do not send a tree.",
+    description: "Rejected alias of unsys_model_seed. Do not send a tree.",
   },
   generate_unsys: {
     type: "boolean",

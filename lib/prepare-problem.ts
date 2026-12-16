@@ -18,7 +18,7 @@ import {
 } from "@/lib/flowcfg-embeddings-api";
 import { createSimulationJob, getSimulationJob } from "@/lib/flowcfg-simulate-api";
 import type { FlowEmbeddingRaw } from "@/lib/flow-embedding";
-import { persistProtocolAnswersModelFromTree } from "@/lib/protocols/ensure-answers-model-seed";
+import { persistProtocolUnsysModelFromTree } from "@/lib/protocols/ensure-unsys-model-seed";
 import { hydrateSessionBranchModel } from "@/lib/session-branch-model";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { runVerificationCommand } from "@/lib/protocols/verification-flow-repository";
@@ -154,7 +154,7 @@ export async function prepareProblem(input: {
         error: "The uncertainty tree could not be prepared.",
       };
     }
-    await persistProtocolAnswersModelFromTree(stored, tree.tree.tree);
+    await persistProtocolUnsysModelFromTree(stored, tree.tree.tree);
     // Labelled samples are for class maps. Students only need the tree seed
     // to open the canvas, so do not hold that gate on the simulation job.
     void ensureLabelledSet({

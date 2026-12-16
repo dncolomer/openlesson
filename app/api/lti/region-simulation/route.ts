@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
       id: string;
       name: string;
       problems: string[];
-      answersModelSeed?: unknown;
+      unsysModelSeed?: unknown;
     }> = [];
     for (const flowId of protocolIds) {
       const flow = await getVerificationFlowById(flowId);
@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
         id: flow.id,
         name: flow.name,
         problems: problemsForSimulationFlow(flow),
-        answersModelSeed: flow.answersModelSeed ?? null,
+        unsysModelSeed: flow.unsysModelSeed ?? null,
       });
     }
     const aiUseCatalogIds = parseAiUseCatalogIds(body.aiUseCatalogIds);

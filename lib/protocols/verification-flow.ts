@@ -70,7 +70,7 @@ export type VerificationFlow = {
   durationMinutes: number;
   /** 4, 8, or 16 actions on the unsys model. */
   actionCatalog: LearningModelSize;
-  answersModelSeed?: AuthorUnsysModelSeed | null;
+  unsysModelSeed?: AuthorUnsysModelSeed | null;
   /** Host catalog problem id. Column already exists on verify_flows. */
   embeddingsProblemId?: string | null;
   commands?: ProblemCommandsConfig | null;
@@ -577,7 +577,7 @@ export type VerificationCommand =
       generateProblemOnOpen?: boolean;
       durationMinutes?: number;
       actionCatalog?: number;
-      answersModelSeed?: unknown;
+      unsysModelSeed?: unknown;
       embeddingsProblemId?: string | null;
       commands?: unknown;
       enforcedChannels?: unknown;
@@ -600,7 +600,7 @@ export type VerificationCommand =
       generateProblemOnOpen?: boolean;
       durationMinutes?: number;
       actionCatalog?: number;
-      answersModelSeed?: unknown;
+      unsysModelSeed?: unknown;
       embeddingsProblemId?: string | null;
       commands?: unknown;
       enforcedChannels?: unknown;
@@ -685,7 +685,7 @@ export function applyVerificationCommand(
       generateProblemOnOpen: parseGenerateProblemOnOpen(command.generateProblemOnOpen),
       durationMinutes: flowCountdownMinutes(command.durationMinutes),
       actionCatalog: parseLearningModelSize(command.actionCatalog),
-      answersModelSeed: nextFlowUnsysSeed(null, command.answersModelSeed),
+      unsysModelSeed: nextFlowUnsysSeed(null, command.unsysModelSeed),
       embeddingsProblemId: nextEmbeddingsProblemId(null, command.embeddingsProblemId),
       commands: commands.commands,
       enforcedChannels: parseFlowEnforcedChannels(command.enforcedChannels),
@@ -743,7 +743,7 @@ export function applyVerificationCommand(
         command.actionCatalog === undefined
           ? parseLearningModelSize(current.actionCatalog)
           : parseLearningModelSize(command.actionCatalog),
-      answersModelSeed: nextFlowUnsysSeed(current.answersModelSeed, command.answersModelSeed),
+      unsysModelSeed: nextFlowUnsysSeed(current.unsysModelSeed, command.unsysModelSeed),
       embeddingsProblemId: nextEmbeddingsProblemId(
         current.embeddingsProblemId,
         command.embeddingsProblemId,

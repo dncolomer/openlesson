@@ -116,7 +116,7 @@ describe("product flow owner_user_id", () => {
     expect(accepted.artifacts).toEqual([]);
     expect(accepted.exactProblemOnCanvas).toBe(false);
     expect(accepted.openingCanvasScene).toBeNull();
-    expect(accepted.answersModelSeed).toBeNull();
+    expect(accepted.unsysModelSeed).toBeNull();
     expect(accepted.commands).toBeNull();
     const withCommands = acceptProtocolPublish({
       ...draft,
@@ -264,12 +264,12 @@ describe("product flow owner_user_id", () => {
       ...emptyProductFlowDraft(),
       name: "Limits practice",
       topic: "epsilon-delta limits",
-      answersModelSeed: seed,
+      unsysModelSeed: seed,
     });
     expect(accepted.ok).toBe(true);
     if (!accepted.ok) return;
-    expect(accepted.answersModelSeed?.model.rootId).toBe(seed.model.rootId);
-    expect(studentModelFromFlowSeed(accepted.answersModelSeed)?.rootId).toBe(seed.model.rootId);
+    expect(accepted.unsysModelSeed?.model.rootId).toBe(seed.model.rootId);
+    expect(studentModelFromFlowSeed(accepted.unsysModelSeed)?.rootId).toBe(seed.model.rootId);
     expect(nextFlowUnsysSeed(seed, undefined)?.model.rootId).toBe(seed.model.rootId);
     expect(nextFlowUnsysSeed(seed, null)).toBeNull();
     expect(parseFlowUnsysSeed(seed)?.model.rootId).toBe(seed.model.rootId);
@@ -280,11 +280,11 @@ describe("product flow owner_user_id", () => {
       name: "Limits",
       topic: "What is a limit?",
       publicToken: "vtok-unsys",
-      answersModelSeed: seed,
+      unsysModelSeed: seed,
     });
     expect(verify.ok).toBe(true);
     if (!verify.ok) return;
-    expect(verify.flow?.answersModelSeed?.model.rootId).toBe(seed.model.rootId);
+    expect(verify.flow?.unsysModelSeed?.model.rootId).toBe(seed.model.rootId);
 
     expect(FLOW_COMPACT_PRIMARY_BTN).toContain("h-7");
     expect(FLOW_COMPACT_GHOST_BTN).toContain("h-7");
@@ -301,6 +301,9 @@ describe("product flow owner_user_id", () => {
     const sql = read("supabase/archive/migrations-pre-20261128/20261116140000_flow_answers_model_seed.sql");
     expect(sql).toContain("verify_flows");
     expect(sql).toContain("answers_model_seed");
+    const rename = read("supabase/migrations/20261216200000_rename_unsys_model_seed.sql");
+    expect(rename).toContain("RENAME COLUMN answers_model_seed TO unsys_model_seed");
+    expect(rename).toContain("unsys_model_seed");
   });
 
   it("sizes Save flow and Remove the same on flow details", () => {

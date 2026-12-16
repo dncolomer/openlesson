@@ -108,6 +108,7 @@ async function createProtocolFromFields(input: {
       id: created.flow.id,
       name: created.flow.name,
       publicToken: created.flow.publicToken,
+      text: String(created.flow.topic || created.flow.name || "").trim(),
     },
   };
 }

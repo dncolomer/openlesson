@@ -1,4 +1,8 @@
-import { professorPathRawFromCanvas } from "@/lib/activity-editor/reference-trace";
+import {
+  parseProfessorTraceActions,
+  professorPathRawFromCanvas,
+} from "@/lib/activity-editor/reference-trace";
+import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 import { parseClassApproachIds, type ClassApproachId } from "@/lib/lti/activity-comparison";
 import type { LtiColorScheme } from "@/lib/lti/theme";
 import {
@@ -18,6 +22,8 @@ export type ActivityCanvasWorkStatus = "idle" | "open" | "saved";
 export type ActivityCanvasWorkState = {
   status: ActivityCanvasWorkStatus;
   scene: IleWorkCanvasScene | null;
+  /** Live TAP action stream captured while recording a reference solve. */
+  actions?: IleWorkCanvasPowEvent[];
   itemCount: number;
   elapsedSeconds: number;
   durationMinutes: number | null;
@@ -76,6 +82,7 @@ export function emptyCanvasWorkState(): ActivityCanvasWorkState {
   return {
     status: "idle",
     scene: null,
+    actions: [],
     itemCount: 0,
     elapsedSeconds: 0,
     durationMinutes: null,
@@ -103,6 +110,7 @@ export function parseCanvasWorkState(value: unknown): ActivityCanvasWorkState {
   return {
     status: asStatus(row.status),
     scene,
+    actions: parseProfessorTraceActions(row.actions ?? row.trace),
     itemCount,
     elapsedSeconds,
     durationMinutes,
@@ -245,6 +253,7 @@ export function activityEditorPublishBody(
     const raw = professorPathRawFromCanvas({
       title: payload.name || merged.name,
       scene: payload.reference.scene,
+      actions: payload.reference.actions ?? [],
     });
     if (raw) merged.referenceRaw = JSON.stringify(raw);
   }

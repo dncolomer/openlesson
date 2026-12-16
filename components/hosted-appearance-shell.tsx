@@ -16,6 +16,7 @@ import {
   applyHostedAppearanceToDocument,
   hostedAppearanceSidebarStyle,
   parseHostedAppearance,
+  readDocumentHostedAppearance,
   readStoredHostedAppearance,
   resolveHostedAppearance,
   systemPrefersDark,
@@ -43,7 +44,9 @@ export function HostedAppearanceShell({
   audience?: ProductAudience | null;
 }) {
   const nested = useContext(HostedAppearanceContext);
-  const [appearance, setAppearanceState] = useState<HostedAppearance | null>(null);
+  const [appearance, setAppearanceState] = useState<HostedAppearance | null>(
+    () => readDocumentHostedAppearance(),
+  );
 
   useLayoutEffect(() => {
     const stored = readStoredHostedAppearance();
@@ -87,7 +90,7 @@ export function HostedAppearanceShell({
     setAppearanceState(next);
   }, []);
 
-  const resolved = appearance ?? "dark";
+  const resolved = appearance ?? readDocumentHostedAppearance() ?? "dark";
   const style = useMemo(() => hostedAppearanceSidebarStyle(resolved), [resolved]);
   const value = useMemo(
     () => ({ appearance: resolved, setAppearance, style }),
@@ -120,9 +123,10 @@ export function HostedAppearanceShell({
 export function useHostedAppearance(): HostedAppearanceContextValue {
   const ctx = useContext(HostedAppearanceContext);
   if (ctx) return ctx;
-  const fallback = hostedAppearanceSidebarStyle("dark");
+  const appearance = readDocumentHostedAppearance() ?? "dark";
+  const fallback = hostedAppearanceSidebarStyle(appearance);
   return {
-    appearance: "dark",
+    appearance,
     setAppearance: () => {},
     style: fallback,
   };

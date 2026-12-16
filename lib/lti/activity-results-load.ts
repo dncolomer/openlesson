@@ -331,7 +331,7 @@ export async function loadLtiActivityResults(input: {
   return {
     ok: true,
     model: {
-      protocolName: flow.name || "Verify your learning",
+      protocolName: flow.name || "Class activity",
       previewHref: ltiLearnerPreviewPath(token),
       publicToken: token,
       learners,

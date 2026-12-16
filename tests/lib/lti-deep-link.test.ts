@@ -14,7 +14,7 @@ import {
   learnerProblemText,
 } from "@/lib/lti/deep-link-author";
 import {
-  LTI_DEEP_LINK_ACTIVITY_TEXT,
+  deepLinkActivityText,
   deepLinkContentItem,
   deepLinkReturnForm,
   protocolDeepLinkLineItem,
@@ -36,6 +36,27 @@ import { resetVerificationFlowRepository } from "@/lib/protocols/verification-fl
 import { convertToExcalidrawElements } from "@/lib/work-canvas/work-canvas";
 
 describe("lti deep linking", () => {
+  it("uses the activity title or problem statement as the LMS description", () => {
+    expect(deepLinkActivityText({ name: "Ohm" })).toBe("Ohm");
+    expect(
+      deepLinkActivityText({
+        name: "Demo · P(sick | +)",
+        text: "A test is 99% accurate. What is P(sick | +)?",
+      }),
+    ).toBe("A test is 99% accurate. What is P(sick | +)?");
+    expect(
+      JSON.stringify(
+        deepLinkContentItem("https://uncertain.systems", {
+          type: "protocol",
+          id: "f1",
+          name: "Demo · P(sick | +)",
+          publicToken: "tok",
+          text: "A test is 99% accurate. What is P(sick | +)?",
+        }),
+      ),
+    ).not.toMatch(/Verify your learning/i);
+  });
+
   it("returns only catalog-problem content items", () => {
     expect(
       deepLinkContentItem("https://uncertain.systems", {
@@ -47,7 +68,7 @@ describe("lti deep linking", () => {
     ).toMatchObject({
       type: "ltiResourceLink",
       title: "Ohm",
-      text: LTI_DEEP_LINK_ACTIVITY_TEXT,
+      text: "Ohm",
       custom: { flow_token: "tok" },
       lineItem: protocolDeepLinkLineItem("Ohm", "tok"),
     });
@@ -126,7 +147,7 @@ describe("lti deep linking", () => {
     expect(items[0]).toMatchObject({
       type: "ltiResourceLink",
       title: "Medical test Bayes",
-      text: "Verify your learning",
+      text: "Medical test Bayes",
       custom: { flow_token: "bayes-tok" },
       lineItem: {
         scoreMaximum: LTI_ACTIVITY_SCORE_MAXIMUM,

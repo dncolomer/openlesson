@@ -92,6 +92,9 @@ describe("session field gate", () => {
     expect(later.percent).toBeLessThan(100);
     expect(later.label).not.toBe(start.label);
     expect(start.label).toBe("Preparing your problem.");
+    expect(
+      sessionFieldLoadProgress({ status: "preparing", elapsedMs: 50_000 }).label,
+    ).toContain("uncertainty tree");
     expect(ready.percent).toBe(100);
     expect(failed.label).toContain("too small");
     expect(sessionCanvasMayOpen({ status: "failed", model: null })).toBe(false);

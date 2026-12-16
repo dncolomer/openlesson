@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
 import { UnsysCanvas } from "unsys-canvas";
+import type { UnsysCanvasEvent, UnsysCanvasScene } from "unsys-canvas";
 import "unsys-canvas/styles.css";
 import {
   LTI_BTN,
@@ -10,6 +11,7 @@ import {
   LTI_HINT,
   LTI_LABEL,
 } from "@/components/lti/lti-deep-link-chrome";
+import { useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { activityEditorApiPath, activityEditorPath } from "@/lib/activity-editor/paths";
 import {
   liveCanvasItemCount,
@@ -21,7 +23,14 @@ import {
   activityEditorSyncMessage,
   publishActivityEditorSync,
 } from "@/lib/activity-editor/sync";
+import {
+  sessionSidebarStyleToUnsysCanvasStyle,
+  unsysCanvasInkChrome,
+} from "@/lib/unsys-canvas/unsys-canvas-style";
+import { UnsysCanvasPowAdapter } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
+import { openCanvasScene } from "@/lib/work-canvas/work-canvas-open-scene";
+import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 
 const EMPTY_SCENE = { elements: [], appState: {}, files: {} };
@@ -48,15 +57,36 @@ export function ActivityCanvasWorkPage({
       kind === "board" ? initialDraft.board.scene : initialDraft.reference.scene,
     ) || (EMPTY_SCENE as IleWorkCanvasScene),
   );
+  const actionsRef = useRef<IleWorkCanvasPowEvent[]>(
+    kind === "reference" ? [...(initialDraft.reference.actions ?? [])] : [],
+  );
+  const adapterRef = useRef(new UnsysCanvasPowAdapter());
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const { appearance, style } = useHostedAppearance();
+  const packageStyle = useMemo(
+    () => sessionSidebarStyleToUnsysCanvasStyle(style, appearance),
+    [appearance, style],
+  );
+  const inkChrome = useMemo(
+    () => unsysCanvasInkChrome(packageStyle.canvas, appearance),
+    [appearance, packageStyle],
+  );
+  const openedScene = useMemo(
+    () => openCanvasScene(liveRef.current, true, inkChrome),
+    [inkChrome],
+  );
   const limitMinutes =
     kind === "reference"
       ? initialDraft.reference.durationMinutes ||
         (initialDraft.durationMinutes ? Number(initialDraft.durationMinutes) : null)
       : null;
+
+  useEffect(() => {
+    adapterRef.current.reset(liveRef.current);
+  }, []);
 
   useEffect(() => {
     void fetch(activityEditorApiPath(draftToken), {
@@ -107,6 +137,7 @@ export function ActivityCanvasWorkPage({
                 [kind]: {
                   status: "saved",
                   scene,
+                  actions: kind === "reference" ? actionsRef.current : [],
                   itemCount,
                   elapsedSeconds,
                   durationMinutes: limitMinutes,
@@ -120,6 +151,7 @@ export function ActivityCanvasWorkPage({
                 [kind]: {
                   status: "idle",
                   scene: kind === "board" ? initialDraft.board.scene : initialDraft.reference.scene,
+                  actions: kind === "board" ? [] : (initialDraft.reference.actions ?? []),
                   itemCount:
                     kind === "board"
                       ? initialDraft.board.itemCount
@@ -166,7 +198,7 @@ export function ActivityCanvasWorkPage({
         setBusy(false);
       }
     },
-    [draftToken, initialDraft.board.itemCount, initialDraft.board.scene, initialDraft.reference.itemCount, initialDraft.reference.scene, kind, limitMinutes],
+    [draftToken, initialDraft.board.itemCount, initialDraft.board.scene, initialDraft.reference.actions, initialDraft.reference.itemCount, initialDraft.reference.scene, kind, limitMinutes],
   );
 
   const terms = useTerms();
@@ -222,8 +254,8 @@ export function ActivityCanvasWorkPage({
             type="button"
             className={LTI_BTN_SECONDARY}
             disabled={busy}
-            data-activity-canvas-discard=""
             onClick={() => void persist("discard")}
+            data-activity-canvas-discard=""
           >
             Discard
           </button>
@@ -236,9 +268,15 @@ export function ActivityCanvasWorkPage({
       <div className="min-h-0 flex-1" data-activity-canvas-host="">
         <UnsysCanvas
           boardId={`activity-${kind}`}
-          initialScene={liveRef.current}
+          initialScene={openedScene as UnsysCanvasScene}
+          style={packageStyle}
           onSceneChange={(scene) => {
             liveRef.current = scene as IleWorkCanvasScene;
+          }}
+          onEvent={(events: UnsysCanvasEvent[]) => {
+            if (kind !== "reference" || !events.length) return;
+            const pow = adapterRef.current.ingest(events, liveRef.current);
+            if (pow.length) actionsRef.current = [...actionsRef.current, ...pow];
           }}
           onAsk={async () => ({ text: "" })}
           actor={{ id: "author", label: "Author" }}

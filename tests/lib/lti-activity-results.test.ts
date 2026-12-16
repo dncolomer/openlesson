@@ -317,13 +317,14 @@ describe("LTI activity results copy", () => {
     expect(html).toContain("Preview as a learner");
     expect(html).toContain("Three readings");
     expect(html).toContain("data-three-readings");
-    expect(html).toContain("Reference embeddings");
-    expect(html).toContain("Uncertainty tree");
-    expect(html).toContain("How the work develops");
-    expect(html).toContain("How the learner used AI");
+    expect(html).toContain("Reference");
+    expect(html).toContain("Distance to the reference embeddings");
+    expect(html).toContain("Uncertainty reduction");
+    expect(html).toContain("Skills");
+    expect(html).toContain("AI use");
     expect(html).not.toMatch(/reference solutions/i);
     expect(html).not.toMatch(/openlesson/i);
-    expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
+    expect(html).not.toMatch(/\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
     expect(readFileSync(join(__dirname, "../../app/layout.tsx"), "utf8")).not.toMatch(/openlesson/i);
   });
 

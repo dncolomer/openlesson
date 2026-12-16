@@ -75,9 +75,8 @@ Content-Type: application/json`}</pre>
               <strong className="font-medium text-neutral-200">Knowledge regions</strong>: separate
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
               takes protocol ids and optional AI-use catalog ids. Uncertain Systems prepares
-              simulated data. Retrieve samples, stored runs, candidate metrics (how the learner used
-              AI, how the work develops against recognised taxonomies, distance to the
-              professor&apos;s reference), and the uncertainty-model walk.
+              simulated data. Retrieve samples, stored runs, candidate metrics (Reference, Skills,
+              and AI use), and the uncertainty-model walk.
             </li>
             <li>
               <strong className="font-medium text-neutral-200">Embeddings host</strong>: separate

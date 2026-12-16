@@ -111,7 +111,7 @@ ChatGPT, Claude, coding agents, or any MCP client authorizes with a Bearer key a
 5. **get_knowledge_region_options** / GET ${KNOWLEDGE_REGION_API_BASE}/options
 6. **create_knowledge_region** / POST ${KNOWLEDGE_REGION_API_BASE} (protocol_ids; Uncertain Systems prepares simulated data)
 7. **get_knowledge_region** / GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}
-8. **get_knowledge_region_candidate**: distance to the professor's reference, how the work develops, how the learner used AI
+8. **get_knowledge_region_candidate**: Reference, Skills, AI use
 
 ## Quick orientation
 Call **list_protocols** for knowledge verification protocols owned by this key. Call **list_knowledge_regions** for regions.

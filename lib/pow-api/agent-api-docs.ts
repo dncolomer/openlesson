@@ -379,7 +379,7 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     title: "knowledge_region_candidate",
     kind: "response",
     summary:
-      "Closed metrics for one candidate in a named space (default path), computed in the default Path model. Product readings: distance to the professor's reference (`unsys`), how the work develops (`path`, `pairwise`), and how the learner used AI. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.",
+      "Closed metrics for one candidate in a named space (default path), computed in the default Path model. Engine: v3 proof-of-work embeddings. Product readings: Reference (distance to the reference embeddings, and Uncertainty reduction via `unsys`), Skills (`path`, `pairwise`), and AI use. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.",
     example: {
       knowledge_region_id: AGENT_API_EXAMPLE_REGION_ID,
       candidate_id: "learner-42",
@@ -975,11 +975,11 @@ export function agentApiResultInterpretationMarkdown(): string {
 
 Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
-Professors have **three readings**, all built on the same proof-of-work catalog:
+The engine is **v3 proof-of-work embeddings**. Professors have **three readings**:
 
-1. **How the learner used AI.** For example full outsourcing, a recall helper, or an operational helper.
-2. **How the work develops.** Path and pairwise fields describe how a learner's work develops against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
-3. **Distance to the professor's reference.** Classical distance to the professor's own uncertainty reference model (\`unsys.*\`). No learned model.
+1. **Reference.** Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction (\`unsys.*\`): how efficiently the student reduces uncertainty compared with the expected path, from active inference.
+2. **Skills.** From the skills embeddings model. Path and pairwise fields against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
+3. **AI use.** From the AI-use embeddings model. For example full outsourcing, a recall helper, or an operational helper.
 
 They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
 
@@ -998,7 +998,7 @@ Do not infer how the Path representation is produced. Use the published numbers 
 - **\`unsys.scored_count\`**: number of observations that have a finite \`unsys.distance\`. Compare \`scored_count\` to \`observation_count\` before averaging.
 - **\`unsys.flows[]\`**: the same unsys fields grouped by \`flow_id\` (protocol). Use when a region spans more than one protocol.
 
-These unsys fields are **the same construction** for a simulated identity and for a real \`candidate_id\`. A simulated walk can sit far from the reference; a person can sit near it. Distance to the reference is one of the three readings. It is not an AI-use label.
+These unsys fields are **the same construction** for a simulated identity and for a real \`candidate_id\`. A simulated walk can sit far from the expected path; a person can sit near it. Uncertainty reduction is one of the two Reference metrics. It is not an AI-use label.
 
 ### Other candidate fields
 
@@ -1008,7 +1008,7 @@ These unsys fields are **the same construction** for a simulated identity and fo
 - **\`observations[].flow_id\`**: protocol id. **\`observations[].run_id\`**: pass to \`get_knowledge_region_run\` and optional \`run_id\` on the uncertainty-model call.
 - **\`path.segments[]\`**: consecutive-in-time L2 (\`from_id\`, \`to_id\`, \`l2\`) between this candidate's observations **in the default Path model**. Empty when fewer than two observations.
 - **\`path.span\`**: L2 from the first observation to the last, or \`null\`.
-- **\`pairwise.observation_ids\`** / **\`pairwise.matrix\`**: square L2 matrix among this candidate's observations; diagonal is \`0\`. Missing geometry becomes \`0\` (not a signal). Same model-id rule as path L2. Use path and pairwise for how the work develops.
+- **\`pairwise.observation_ids\`** / **\`pairwise.matrix\`**: square L2 matrix among this candidate's observations; diagonal is \`0\`. Missing geometry becomes \`0\` (not a signal). Same model-id rule as path L2. Use path and pairwise for Skills.
 
 The candidate body is **closed**: no vectors, no other people's points, no proof-of-work, no transcripts. Unknown \`candidate_id\` still returns HTTP 200 with empty \`observations\`.
 
@@ -1060,7 +1060,7 @@ Public agent families:
 
 1. **Protocol API:** \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/files\`, \`POST /api/v3/protocols/unsys-seed\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Create with \`create_protocol\` using one Author source: written \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`), files (challenge generated when a learner opens), or \`opening_canvas_scene\`. Protocols are independent. Do not send \`kind\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Named rows remain. Style, \`preset\`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send \`prompt\`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via \`GET/PATCH /api/v3/account\` (\`get_account\` / \`update_account\`).
-3. **Knowledge Regions API:** \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create takes \`protocol_ids\` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send \`strategy_ids\` or \`custom_strategies\`. Product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
+3. **Knowledge Regions API:** \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}\`, \`GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model\`. Create takes \`protocol_ids\` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send \`strategy_ids\` or \`custom_strategies\`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
 
 **Skill file:** \`/skill.md\`
 **Visualization ideas:** \`/visualization-ideas.md\`

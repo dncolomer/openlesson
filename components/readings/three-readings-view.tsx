@@ -42,17 +42,20 @@ function PersonReadings({ person }: { person: ThreeReadingsPerson }) {
     <div className="flex flex-col gap-6" data-three-readings-person={person.id}>
       <section className={CARD} data-three-readings-distance="">
         <p className={LABEL}>Reading 1</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Distance to the professor&apos;s reference</h2>
-        <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{distanceStatusCopy(distance)}</p>
-        <p className="mt-4 font-mono text-3xl text-[var(--kr-ink)]" data-three-readings-distance-value="">
-          {formatStoredDistance(distance.value)}
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Reference</h2>
+        <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
+          Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction.
         </p>
-        {distance.status === "uncertain" ? (
-          <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Uncertain</p>
-        ) : null}
 
         <div className="mt-6" data-three-readings-reference-embeddings="">
-          <h3 className="text-sm font-medium text-[var(--kr-ink)]">Reference embeddings</h3>
+          <h3 className="text-sm font-medium text-[var(--kr-ink)]">Distance to the reference embeddings</h3>
+          <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{distanceStatusCopy(distance)}</p>
+          <p className="mt-4 font-mono text-3xl text-[var(--kr-ink)]" data-three-readings-distance-value="">
+            {formatStoredDistance(distance.value)}
+          </p>
+          {distance.status === "uncertain" ? (
+            <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Uncertain</p>
+          ) : null}
           {distance.references.length === 0 && !distance.average ? (
             <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">Not yet</p>
           ) : (
@@ -83,7 +86,10 @@ function PersonReadings({ person }: { person: ThreeReadingsPerson }) {
         </div>
 
         <div className="mt-6" data-three-readings-uncertainty-tree="">
-          <h3 className="text-sm font-medium text-[var(--kr-ink)]">Uncertainty tree</h3>
+          <h3 className="text-sm font-medium text-[var(--kr-ink)]">Uncertainty reduction</h3>
+          <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
+            How efficiently the student reduces uncertainty compared with the expected path, from active inference.
+          </p>
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{uncertaintyTreeStatusCopy(distance)}</p>
           {tree ? (
             <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
@@ -110,9 +116,9 @@ function PersonReadings({ person }: { person: ThreeReadingsPerson }) {
 
       <section className={CARD} data-three-readings-work="">
         <p className={LABEL}>Reading 2</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">How the work develops</h2>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Skills</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          Recognised taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus.
+          From the skills embeddings model. Recognised taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus.
         </p>
         <div className="mt-4">
           {person.workDevelops.map((family) => (
@@ -123,9 +129,9 @@ function PersonReadings({ person }: { person: ThreeReadingsPerson }) {
 
       <section className={CARD} data-three-readings-ai="">
         <p className={LABEL}>Reading 3</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">How the learner used AI</h2>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">AI use</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          How AI was used, when it entered the work, and how the learner treated AI output.
+          From the AI-use embeddings model. How AI was used, when it entered the work, and how the learner treated AI output.
         </p>
         <div className="mt-4">
           {person.aiUse.map((family) => (

@@ -74,7 +74,9 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain("## Interpreting result fields");
     expect(skill).toContain("/visualization-ideas.md");
     expect(skill).toContain("observations[].unsys.distance");
-    expect(skill).toContain("how the work develops");
+    expect(skill).toContain("Skills");
+    expect(skill).toContain("Uncertainty reduction");
+    expect(skill).toContain("v3 proof-of-work embeddings");
     expect(skill).not.toContain("cluster_distances");
     expect(skill).not.toContain("nearest_cluster_id");
     expect(skill).not.toContain("—");

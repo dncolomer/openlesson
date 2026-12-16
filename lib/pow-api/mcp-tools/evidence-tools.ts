@@ -656,7 +656,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_candidate: {
-    description: `Three product readings for one candidate: distance to the professor's reference (unsys), how the work develops (path and pairwise), and how the learner used AI. REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
+    description: `Three product readings for one candidate: Reference (distance to the reference embeddings, and Uncertainty reduction via unsys), Skills (path and pairwise), and AI use. REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
     inputSchema: {
       type: "object",
       properties: {

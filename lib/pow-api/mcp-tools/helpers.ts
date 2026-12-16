@@ -24,7 +24,7 @@ Knowledge Regions are a separate family. REST: /api/v3/knowledge-regions.
 Call get_knowledge_region_options for wizard fields (protocols, AI-use catalog, sample bounds), then create_knowledge_region with name and protocol_ids. Uncertain Systems prepares simulated data. Optional samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use. Do not send strategy_ids or custom_strategies.
 List/read/rename/delete with list_knowledge_regions, get_knowledge_region, update_knowledge_region, delete_knowledge_region.
 Add more samples with simulate_knowledge_region. Poll create jobs with get_knowledge_region_job.
-Retrieve data with get_knowledge_region (protocols, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Product readings: distance to the professor's reference, how the work develops, and how the learner used AI.
+Retrieve data with get_knowledge_region (protocols, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use.
 
 Embeddings host (separate Bearer REST, not MCP): POST/GET /v1/problems/{id}/reference-embeddings (alias /references), GET/POST /v1/problems/{id}/uncertainty-tree, POST /v1/problems/{id}/distance (response sections reference_embeddings and uncertainty_tree). Call them reference embeddings, not reference solutions. Still supported: POST /v1/signals/tree-mismatch, POST /v1/uncertainty-models, GET /v1/uncertainty-models/{id}.
 

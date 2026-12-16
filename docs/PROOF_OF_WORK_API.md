@@ -61,7 +61,7 @@ Full spec: `docs/KNOWLEDGE_REGION_API.md`.
 | `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more Uncertain Systems simulated samples or AI-use samples. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
 | `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. |
-| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Three product readings: distance to the professor's reference, how the work develops, how the learner used AI. Query `space=` (`path` default). |
+| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Three product readings: Reference, Skills, AI use. Query `space=` (`path` default). |
 | `GET` | `/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | `get_knowledge_region_uncertainty_model` | Reference tree plus mapped walk. Query `run_id=`. |
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog.

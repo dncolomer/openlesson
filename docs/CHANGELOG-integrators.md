@@ -2,9 +2,11 @@
 
 Product name: **Uncertain Systems**.
 
+Engine: **v3 proof-of-work embeddings**. Production Path default remains `flowcfg-v2.1-learned-d96` until a later switch.
+
 ## Reference embeddings
 
-Call them **reference embeddings**, not reference solutions.
+Call the stored vectors **reference embeddings**, not reference solutions.
 
 Embeddings host (separate Bearer REST; not MCP):
 
@@ -18,13 +20,15 @@ See `docs/EMBEDDINGS_API.md` and `/skill.md`.
 
 ## Three readings
 
-`get_knowledge_region_candidate` publishes three product readings:
+Exactly three product readings from v3 proof-of-work embeddings:
 
-1. Distance to the professor's reference (`unsys.distance`, `excess`, `steps`)
-2. How the work develops (`path`, `pairwise`) against recognised taxonomies
-3. How the learner used AI
+1. **Reference**: closeness to the reference solution. Two metrics:
+   - Distance to the reference embeddings
+   - Uncertainty reduction (`unsys.distance`, `excess`, `steps`): how efficiently the student reduces uncertainty compared with the expected path, from active inference
+2. **Skills**, from the skills embeddings model (`path`, `pairwise`)
+3. **AI use**, from the AI-use embeddings model
 
-Ignore leftover keys on the same JSON.
+Field names stay `unsys`, `path`, and `pairwise`. Ignore leftover keys on the same JSON.
 
 ## Create inputs
 

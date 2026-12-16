@@ -69,7 +69,7 @@ export const VERIFICATION_APPROACH_COPY = {
     "Knowledge regions stay the domain reference for Embeddable Knowledge Verification Protocols.",
   relatedLinks: [
     { href: `${USE_CASES_PATH}#university-education`, label: "Reference reading" },
-    { href: `${USE_CASES_PATH}#university-class-as-a-whole`, label: "How the work develops" },
+    { href: `${USE_CASES_PATH}#university-class-as-a-whole`, label: "Skills" },
     { href: `${USE_CASES_PATH}#ai-use`, label: "AI use" },
   ],
 } as const;

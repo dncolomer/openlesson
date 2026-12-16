@@ -123,8 +123,14 @@ for (const phrase of ["/lti/launch", "path_alignment", "/author/", "/results/"])
 
 if (/openlesson/i.test(skillMd)) errors.push("public/skill.md says openlesson");
 if (skillMd.includes("—")) errors.push("public/skill.md contains an em dash");
-if (!skillMd.includes("how the work develops")) {
-  errors.push("public/skill.md missing: how the work develops");
+if (!skillMd.includes("Skills")) {
+  errors.push("public/skill.md missing: Skills");
+}
+if (!skillMd.includes("Uncertainty reduction")) {
+  errors.push("public/skill.md missing: Uncertainty reduction");
+}
+if (!skillMd.includes("v3 proof-of-work embeddings")) {
+  errors.push("public/skill.md missing: v3 proof-of-work embeddings");
 }
 if (skillMd.includes("cluster_distances") || skillMd.includes("nearest_cluster_id")) {
   errors.push("public/skill.md still frames cluster fields as product");

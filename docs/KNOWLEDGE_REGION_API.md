@@ -51,11 +51,11 @@ Jobs return HTTP `202` with `job_id`. Poll until `done` or `failed`. MCP cannot 
 
 ## Retrieve
 
-`GET /{id}` returns protocols, AI-use catalog, and samples (`run_id`, `identity`). No vectors. Path model fields: see [Path model versions](#path-model-versions). Product readings from the same proof-of-work catalog: (1) how the learner used AI, (2) how the work develops against recognised taxonomies, (3) distance to the professor's reference. Ignore leftover keys.
+`GET /{id}` returns protocols, AI-use catalog, and samples (`run_id`, `identity`). No vectors. Path model fields: see [Path model versions](#path-model-versions). Product readings from v3 proof-of-work embeddings: (1) Reference, (2) Skills, (3) AI use. Ignore leftover keys.
 
 `GET /{id}/runs/{run_id}` hydrates the stored record for one sample. No person audio or video.
 
-`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (unsys distance to the reference, path and pairwise L2). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
+`GET /{id}/candidates/{candidate_id}` is a closed metrics payload (Reference: distance to the reference embeddings, and Uncertainty reduction via unsys distance, excess, steps; Skills: path and pairwise L2; AI use). Query `space=` (default `path`). Unknown candidate: `200` with empty observations. No vectors, other people’s points, PoW, or transcripts. Path model fields: see [Path model versions](#path-model-versions).
 
 `GET /{id}/candidates/{candidate_id}/uncertainty-model` returns the reference tree plus the mapped walk. Query `run_id=`.
 

@@ -454,7 +454,7 @@ export function RegionSimulationSetup({
           title={result ? result.parentName : wizardHeading(step)}
           description={
             result
-              ? `Simulated data Uncertain Systems prepared on the selected ${productLabel.toLowerCase()} flows. Readings are how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference.`
+              ? `Simulated data Uncertain Systems prepared on the selected ${productLabel.toLowerCase()} flows. Readings are Reference, Skills, and AI use.`
               : wizardDescription(step)
           }
         />

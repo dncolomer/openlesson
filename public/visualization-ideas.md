@@ -1,6 +1,6 @@
 ---
 name: visualization-ideas
-description: Figures for Uncertain Systems knowledge-region results. Use with /skill.md field meanings. Three professor readings of the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI.
+description: Figures for Uncertain Systems knowledge-region results. Use with /skill.md field meanings. Three professor readings from v3 proof-of-work embeddings: Reference, Skills, and AI use.
 ---
 
 # Uncertain Systems visualization ideas
@@ -17,11 +17,11 @@ Data you actually have:
 
 Do not invent vectors. Do not treat nearness to an AI-use sample as a detection result. Each institution defines acceptable AI use.
 
-## 1. Distance to the uncertainty reference (required)
+## 1. Reference (required)
 
-**Answers:** How close is this walk to the professor's own uncertainty reference model? Classical distance. No learned model.
+**Answers:** Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction (how efficiently the student reduces uncertainty compared with the expected path, from active inference).
 
-**Geometry:** a scatter or histogram of `observations[].unsys.distance`. Lower is closer to the reference. `0` is on the cheapest prepared edges. `null` is missing, not zero.
+**Geometry:** a scatter or histogram of `observations[].unsys.distance` for Uncertainty reduction. Lower is closer to the expected path. `0` is on the cheapest prepared edges. `null` is missing, not zero.
 
 For a class, plot each learner's latest finite `unsys.distance`. For one person, plot `unsys.distance` over `created_at`.
 
@@ -29,19 +29,19 @@ For a class, plot each learner's latest finite `unsys.distance`. For one person,
 
 Companion: `get_knowledge_region_uncertainty_model` walk vs `reference`.
 
-## 2. How the work develops (required)
+## 2. Skills (required)
 
-**Answers:** How a learner's work develops over attempts, aligned to known taxonomies (SOLO, Bloom, Webb DOK, Dreyfus) in the product reading. The payload gives the trail, not a taxonomy badge.
+**Answers:** Skills from the skills embeddings model, aligned to known taxonomies (SOLO, Bloom, Webb DOK, Dreyfus) in the product reading. The payload gives the trail, not a taxonomy badge.
 
 Use `observations` already sorted by `created_at`. Line chart: x = `created_at`, y = `unsys.distance` (skip nulls). A second axis may show `path.segments[].l2` (movement in Path space between attempts). `path.span` is first-to-last Path L2.
 
 Do not annotate points with stored catalog names. Do not draw a sector wheel.
 
-## 3. How the learner used AI (required)
+## 3. AI use (required)
 
-**Answers:** Whether the work sits near known AI-use patterns such as full outsourcing, a recall helper, or an operational helper.
+**Answers:** AI use from the AI-use embeddings model. Whether the work sits near known AI-use patterns such as full outsourcing, a recall helper, or an operational helper.
 
-Use `samples` with `point_kind: "ai_use"` as labeled comparison marks, plus human observations. Caption: this is how the learner used AI on the same catalog. It is **not** a misconduct detector.
+Use `samples` with `point_kind: "ai_use"` as labeled comparison marks, plus human observations. Caption: this is AI use on the same catalog. It is **not** a misconduct detector.
 
 The public candidate body does not include vectors, so you cannot recompute AI-use L2 from it.
 
@@ -49,7 +49,7 @@ The public candidate body does not include vectors, so you cannot recompute AI-u
 
 ### Professor class overview
 
-**Answers:** Where the current group sits relative to the uncertainty reference.
+**Answers:** Where the current group sits on Reference.
 
 1. `get_knowledge_region` for identities with `origin: "human"`.
 2. For each distinct `identity`, `get_knowledge_region_candidate`.

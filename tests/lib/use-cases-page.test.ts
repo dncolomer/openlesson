@@ -141,7 +141,7 @@ describe("use cases page", () => {
     expect(text).toContain("Uncertain Systems is open source");
     expect(text).toContain("your own stack");
     expect(text).toContain("aggregated metrics and outliers");
-    expect(text).not.toMatch(/\b(skill|skills|scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
+    expect(text).not.toMatch(/\b(scoring|score|scores|profiling|profile|profiles|landed|anonymous)\b/i);
     expect(text).not.toMatch(/full privacy/i);
     expect(text).not.toMatch(/openlesson/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
@@ -321,9 +321,9 @@ describe("use cases page", () => {
     expect(FEATURED_PROFESSORS_USE_CASE.id).toBe("professors-value-streams");
     expect(FEATURED_PROFESSORS_USE_CASE.title).toBe("Three Ways to See How Your Students Work");
     expect(FEATURED_PROFESSORS_USE_CASE.videoTitle).toBe("Three Ways to See How Your Students Work");
-    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("reference model");
-    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("how the work develops");
-    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("how the learner used AI");
+    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("Reference");
+    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("Skills");
+    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("AI use");
     expect(
       [
         FEATURED_PROFESSORS_USE_CASE.summary,
@@ -331,7 +331,7 @@ describe("use cases page", () => {
         USE_CASES_COPY.professorsDeckLabel,
         ...PROFESSORS_DECK_SLIDES.map((slide) => slide.alt),
       ].join("\n"),
-    ).not.toMatch(/\b(cluster|clusters|approach|approaches|skill|skills|scoring|profiling)\b/i);
+    ).not.toMatch(/\b(cluster|clusters|approach|approaches|scoring|profiling)\b/i);
     expect(FEATURED_PROFESSORS_USE_CASE.hint).toBe("walkthrough");
     expect(FEATURED_PROFESSORS_USE_CASE.videoId).toBe(PROFESSORS_VALUE_STREAMS_VIDEO_ID);
     expect(PROFESSORS_VALUE_STREAMS_VIDEO_ID).toBe("ZngvgNzFNPY");

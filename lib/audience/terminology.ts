@@ -148,9 +148,9 @@ const LTI: ProductTerms = {
   userColumn: "Learner",
   userIdLabel: "LMS id",
   wheelShowsUsers: "The table and distance distribution still show learner results.",
-  howWorkDevelops: "How the work develops",
+  howWorkDevelops: "Skills",
   howWorkDevelopsHint:
-    "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
+    "From the skills embeddings model. Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
   commandReviewHeading: "What learners entered, not scored",
   selectedUser: "Selected learner",
   overviewEmpty:
@@ -171,7 +171,7 @@ const LTI: ProductTerms = {
   pathsButton: "Learner paths",
   individualPaths: "Individual learner paths over time",
   individualPathsHint:
-    "Track distance to the uncertainty reference, how the work develops, and how the learner used AI across observations.",
+    "Track Reference, Skills, and AI use across observations.",
   filterUsers: "Filter learners…",
   selectedUserLabel: "Selected learner",
   noMatchingUsers: "No matching learners.",
@@ -180,10 +180,10 @@ const LTI: ProductTerms = {
     `${people} learners · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Class drift: weekly distance from the class trajectory",
   classMedian: "Class median trajectory",
-  approachesGrouped: "How the work develops against known taxonomies",
+  approachesGrouped: "Skills from the skills embeddings model",
   distanceFromTrajectory: "Distance from the class trajectory",
   pathDistanceHint:
-    "Distance to the professor's uncertainty reference and how the learner used AI at each observation",
+    "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
   noUserObservations: "No learner observations are available in this region.",
   pathOnTrack: "On track. This work sits on the class's typical path.",
   pathDrifting: "Drifting. This work sits a little off the class's typical path.",
@@ -249,9 +249,9 @@ const SIGNED: ProductTerms = {
   userColumn: "User",
   userIdLabel: "User id",
   wheelShowsUsers: "The table and distance distribution still show user results.",
-  howWorkDevelops: "How the work develops",
+  howWorkDevelops: "Skills",
   howWorkDevelopsHint:
-    "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
+    "From the skills embeddings model. Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
   commandReviewHeading: "What users entered, not scored",
   selectedUser: "Selected user",
   overviewEmpty:
@@ -272,7 +272,7 @@ const SIGNED: ProductTerms = {
   pathsButton: "User paths",
   individualPaths: "Individual user paths over time",
   individualPathsHint:
-    "Track distance to the uncertainty reference, how the work develops, and how the user used AI across observations.",
+    "Track Reference, Skills, and AI use across observations.",
   filterUsers: "Filter users…",
   selectedUserLabel: "Selected user",
   noMatchingUsers: "No matching users.",
@@ -281,10 +281,10 @@ const SIGNED: ProductTerms = {
     `${people} users · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Group drift: weekly distance from the typical path",
   classMedian: "Group median trajectory",
-  approachesGrouped: "How the work develops against known taxonomies",
+  approachesGrouped: "Skills from the skills embeddings model",
   distanceFromTrajectory: "Distance from the typical path",
   pathDistanceHint:
-    "Distance to the author's uncertainty reference and how the user used AI at each observation",
+    "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
   noUserObservations: "No user observations are available in this region.",
   pathOnTrack: "On track. This work sits on the typical path.",
   pathDrifting: "Drifting. This work sits a little off the typical path.",

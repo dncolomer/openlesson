@@ -74,9 +74,9 @@ describe("audience terminology", () => {
     expect(teacherTabLabel("lti", "learners")).toBe("Learners");
     expect(teacherTabLabel("signed", "learners")).toBe("Users");
     expect(teacherTabLabel("signed", "drift")).toBe("Group drift");
-    expect(teacherTabLabel("signed", "approaches")).toBe("How the work develops");
+    expect(teacherTabLabel("signed", "approaches")).toBe("Skills");
     expect(signed.howWorkDevelopsHint).toMatch(/user paths/);
-    expect(signed.individualPathsHint).toMatch(/uncertainty reference/);
+    expect(signed.individualPathsHint).toMatch(/Skills/);
     expect(`${signed.classMapBody} ${signed.classMapEmpty}`).not.toMatch(/\bland/i);
     expect(JSON.stringify(signed)).not.toMatch(BANNED);
     expect(JSON.stringify(signed)).not.toMatch(/openlesson/i);

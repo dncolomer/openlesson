@@ -15,7 +15,7 @@ import {
 import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
 
 const ROOT = join(__dirname, "../..");
-const BANNED = /\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
+const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
 
 function read(rel: string): string {
   return readFileSync(join(ROOT, rel), "utf8");
@@ -114,13 +114,14 @@ describe("three readings view", () => {
       createElement(ThreeReadingsView, { model: presentCanvasDemoReadings() }),
     );
     expect(html).toContain("data-three-readings");
-    expect(html).toContain("Reference embeddings");
-    expect(html).toContain("Uncertainty tree");
+    expect(html).toContain("Reference");
+    expect(html).toContain("Distance to the reference embeddings");
+    expect(html).toContain("Uncertainty reduction");
     expect(html).toContain("Professor reference embedding");
     expect(html).toContain("data-three-readings-simulated");
     expect(html).toContain("Simulated");
-    expect(html).toContain("How the work develops");
-    expect(html).toContain("How the learner used AI");
+    expect(html).toContain("Skills");
+    expect(html).toContain("AI use");
     expect(html).toContain("Not yet");
     expect(html).not.toMatch(/reference solutions/i);
     expect(html).not.toMatch(/tree-mismatch/i);

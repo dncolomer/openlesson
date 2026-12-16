@@ -54,8 +54,11 @@ describe("lti surfaces", () => {
       "data-lti-deep-link-create-problem",
     );
     expect(read("components/lti/lti-deep-link-picker.tsx")).toContain("ActivityEditor");
-    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-deep-link-iframe");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).not.toContain("OrganizationBrandingSettings");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("https://www.uncertain.systems");
+    expect(read("app/lti-theme.css")).toContain("[data-lti-shell]:has([data-lti-deep-link-iframe])");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-deep-link-about");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-professor-journey");
     expect(read("lib/lti/deep-link-select.ts")).not.toContain("knowledge region");

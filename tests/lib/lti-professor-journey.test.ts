@@ -109,11 +109,15 @@ describe("professor journey in Moodle and Canvas LMS", () => {
   it("lists the journey on the LMS add-activity screen", () => {
     const html = renderToStaticMarkup(createElement(LtiDeepLinkIntro));
     expect(html).toContain("data-lti-professor-journey");
+    expect(html).toContain("data-lti-deep-link-iframe");
+    expect(html).toContain("Open the editor");
+    expect(html.indexOf(PROFESSOR_JOURNEY_INTRO)).toBeLessThan(html.indexOf("Open the editor"));
     for (const step of PROFESSOR_JOURNEY_STEPS) {
       expect(html).toContain(`data-lti-professor-journey-step="${step.id}"`);
       expect(html).toContain(step.title);
     }
     expect(html).not.toContain("/regions/");
     expect(html).not.toContain("knowledge region");
+    expect(html).not.toContain("data-org-branding-settings");
   });
 });

@@ -13,7 +13,6 @@ import {
   deepLinkHandoffChannelName,
   parseDeepLinkHandoffMessage,
 } from "@/lib/lti/handoff-protocol";
-import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
 import { PUBLIC_CANVAS_DEMO_HREF, PUBLIC_MOODLE_DEMO_HREF } from "@/lib/demo/lms-journey";
 import {
   PROFESSOR_JOURNEY_INTRO,
@@ -148,13 +147,14 @@ export function LtiDeepLinkIntro() {
 
   return (
     <main
-      className="min-h-full w-full bg-[var(--lti-bg)] px-4 py-5 sm:px-6 sm:py-8"
+      className="w-full bg-[var(--lti-bg)] px-3 py-3 sm:px-4 sm:py-4"
       data-lti-deep-link=""
+      data-lti-deep-link-iframe=""
     >
-      <div className="mx-auto flex w-full max-w-full flex-col gap-5">
+      <div className="mx-auto flex w-full max-w-full flex-col gap-3">
         <div>
           <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Add activity</h1>
+          <h1 className="mt-1 font-serif text-xl">Add activity</h1>
         </div>
 
         {waiting ? (
@@ -181,69 +181,68 @@ export function LtiDeepLinkIntro() {
           </section>
         ) : (
           <section className={`${LTI_CARD} w-full`} data-lti-deep-link-intro="">
-            {error ? <p className="mb-4 text-sm text-[var(--lti-danger)]">{error}</p> : null}
+            {error ? <p className="mb-3 text-sm text-[var(--lti-danger)]">{error}</p> : null}
+            <p className="text-sm leading-6 text-[var(--lti-muted)]">{PROFESSOR_JOURNEY_INTRO}</p>
             <button
               type="button"
-              className={`${LTI_BTN} w-full whitespace-normal sm:min-h-12 sm:w-auto sm:px-6`}
+              className={`${LTI_BTN} mt-4 w-full whitespace-normal sm:min-h-12 sm:w-auto sm:px-6`}
               onClick={() => void openEditor()}
               disabled={busy}
               data-lti-deep-link-open-editor=""
             >
-              {busy ? "Opening…" : "Open the editor in a new page"}
+              {busy ? "Opening…" : "Open the editor"}
             </button>
-            <p className="mt-4 text-sm leading-6 text-[var(--lti-muted)]">{PROFESSOR_JOURNEY_INTRO}</p>
-            <ol
-              className="mt-4 max-w-2xl list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--lti-muted)]"
-              data-lti-professor-journey=""
-              data-lti-deep-link-about=""
-            >
-              {PROFESSOR_JOURNEY_STEPS.map((step) => (
-                <li key={step.id} data-lti-professor-journey-step={step.id}>
-                  <span className="text-[var(--lti-fg)]">{step.title}.</span> {step.body}
-                </li>
-              ))}
-            </ol>
-            <p
-              className="mt-6 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]"
-            >
-              Filmable demos with a seeded catalog problem, simulated student runs, and the class
-              three readings: Moodle at{" "}
-              <a
-                className="underline underline-offset-2"
-                href={PUBLIC_MOODLE_DEMO_HREF}
-                target="_blank"
-                rel="noreferrer noopener"
-                data-lti-moodle-demo=""
+            <details className="mt-4" data-lti-deep-link-about="">
+              <summary className="cursor-pointer text-sm text-[var(--lti-muted)]">
+                How this activity works
+              </summary>
+              <ol
+                className="mt-3 max-w-2xl list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--lti-muted)]"
+                data-lti-professor-journey=""
               >
-                {PUBLIC_MOODLE_DEMO_HREF.replace("https://", "")}
-              </a>{" "}
-              and Canvas LMS at{" "}
-              <a
-                className="underline underline-offset-2"
-                href={PUBLIC_CANVAS_DEMO_HREF}
-                target="_blank"
-                rel="noreferrer noopener"
-                data-lti-canvas-demo=""
-              >
-                {PUBLIC_CANVAS_DEMO_HREF.replace("https://", "")}
-              </a>
-              . More at{" "}
-              <a
-                className="underline underline-offset-2"
-                href="https://www.uncertain.systems"
-                target="_blank"
-                rel="noreferrer noopener"
-                data-lti-uncertain-systems-site=""
-              >
-                uncertain.systems
-              </a>
-              .
-            </p>
+                {PROFESSOR_JOURNEY_STEPS.map((step) => (
+                  <li key={step.id} data-lti-professor-journey-step={step.id}>
+                    <span className="text-[var(--lti-fg)]">{step.title}.</span> {step.body}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]">
+                Filmable demos with a seeded catalog problem, simulated student runs, and the class
+                three readings: Moodle at{" "}
+                <a
+                  className="underline underline-offset-2"
+                  href={PUBLIC_MOODLE_DEMO_HREF}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lti-moodle-demo=""
+                >
+                  {PUBLIC_MOODLE_DEMO_HREF.replace("https://", "")}
+                </a>{" "}
+                and Canvas LMS at{" "}
+                <a
+                  className="underline underline-offset-2"
+                  href={PUBLIC_CANVAS_DEMO_HREF}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lti-canvas-demo=""
+                >
+                  {PUBLIC_CANVAS_DEMO_HREF.replace("https://", "")}
+                </a>
+                . More at{" "}
+                <a
+                  className="underline underline-offset-2"
+                  href="https://www.uncertain.systems"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lti-uncertain-systems-site=""
+                >
+                  uncertain.systems
+                </a>
+                .
+              </p>
+            </details>
           </section>
         )}
-        <section className={`${LTI_CARD} w-full`}>
-          <OrganizationBrandingSettings />
-        </section>
       </div>
     </main>
   );

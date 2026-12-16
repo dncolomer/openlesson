@@ -154,6 +154,9 @@ describe("three readings view", () => {
     expect(read("lib/readings/service-distance.ts")).toContain("Never compute tree-mismatch");
     expect(read("lib/readings/service-distance.ts")).not.toMatch(/reference solutions/i);
     expect(read("components/readings/three-readings-view.tsx")).not.toMatch(/reference solutions/i);
+    expect(read("lib/readings/stored-session-readings.ts")).toContain("Never computes tree-mismatch");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("storedReadingsBySessionEmbeddingId");
+    expect(read("lib/demo/public-region.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("proxy.ts")).toContain('"/demo/"');
   });
 });

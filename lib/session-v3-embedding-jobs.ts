@@ -362,6 +362,109 @@ export function listMemorySessionV3Distances(): SessionV3ReferenceDistanceRow[] 
   return [...jobsGlobal().distances];
 }
 
+const READ_CHUNK = 200;
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+function mapDistance(row: Record<string, unknown>): SessionV3ReferenceDistanceRow | null {
+  const model = text(row.embedding_model_id);
+  const result = asRecord(row.result);
+  const sessionId = text(row.session_embedding_id);
+  if (!isFlowEmbeddingV3ModelId(model) || !result || !sessionId) return null;
+  return {
+    id: String(row.id || ""),
+    job_id: String(row.job_id || ""),
+    session_embedding_id: sessionId,
+    embedding_model_id: model,
+    catalog_problem_id: text(row.catalog_problem_id),
+    result,
+    created_at: String(row.created_at || nowIso()),
+  };
+}
+
+function mapModelEmbedding(row: Record<string, unknown>): SessionV3ModelEmbeddingRow | null {
+  const model = text(row.embedding_model_id);
+  const sessionId = text(row.session_embedding_id);
+  if (!isFlowEmbeddingV3ModelId(model) || !sessionId) return null;
+  const host = asRecord(row.host_response) ?? {};
+  return {
+    id: String(row.id || ""),
+    job_id: String(row.job_id || ""),
+    session_embedding_id: sessionId,
+    embedding_model_id: model,
+    model_version: text(row.model_version) || null,
+    dim: typeof row.dim === "number" && Number.isFinite(row.dim) ? row.dim : 0,
+    vector: Array.isArray(row.vector)
+      ? row.vector.filter((n): n is number => typeof n === "number" && Number.isFinite(n))
+      : [],
+    taxonomies: row.taxonomies ?? null,
+    host_response: host,
+    created_at: String(row.created_at || nowIso()),
+  };
+}
+
+/**
+ * Stored copies for product readings. Missing tables stay empty (Not yet).
+ * Does not compute distance.
+ */
+export async function listSessionV3CopiesForEmbeddings(ids: readonly string[]): Promise<{
+  jobs: SessionV3EmbeddingJobRow[];
+  embeddings: SessionV3ModelEmbeddingRow[];
+  distances: SessionV3ReferenceDistanceRow[];
+}> {
+  const unique = [...new Set(ids.map((id) => text(id)).filter(Boolean))];
+  const empty = { jobs: [] as SessionV3EmbeddingJobRow[], embeddings: [] as SessionV3ModelEmbeddingRow[], distances: [] as SessionV3ReferenceDistanceRow[] };
+  if (!unique.length) return empty;
+  if ((await resolveBackend()) === "memory") {
+    const wanted = new Set(unique);
+    return {
+      jobs: jobsGlobal().jobs.filter((row) => wanted.has(row.session_embedding_id)),
+      embeddings: jobsGlobal().embeddings.filter((row) => wanted.has(row.session_embedding_id)),
+      distances: jobsGlobal().distances.filter((row) => wanted.has(row.session_embedding_id)),
+    };
+  }
+  const supabase = createAdminClient();
+  const jobs: SessionV3EmbeddingJobRow[] = [];
+  const embeddings: SessionV3ModelEmbeddingRow[] = [];
+  const distances: SessionV3ReferenceDistanceRow[] = [];
+  for (let i = 0; i < unique.length; i += READ_CHUNK) {
+    const chunk = unique.slice(i, i + READ_CHUNK);
+    const [jobRows, embeddingRows, distanceRows] = await Promise.all([
+      supabase.from("session_embedding_jobs").select("*").in("session_embedding_id", chunk),
+      supabase.from("session_model_embeddings").select("*").in("session_embedding_id", chunk),
+      supabase.from("session_reference_distances").select("*").in("session_embedding_id", chunk),
+    ]);
+    if (jobRows.error) {
+      console.warn("[session-v3-embedding-jobs] stored job read failed:", jobRows.error.message);
+    } else {
+      for (const row of jobRows.data || []) {
+        const mapped = mapJob(row as Record<string, unknown>);
+        if (mapped) jobs.push(mapped);
+      }
+    }
+    if (embeddingRows.error) {
+      console.warn("[session-v3-embedding-jobs] stored model embedding read failed:", embeddingRows.error.message);
+    } else {
+      for (const row of embeddingRows.data || []) {
+        const mapped = mapModelEmbedding(row as Record<string, unknown>);
+        if (mapped) embeddings.push(mapped);
+      }
+    }
+    if (distanceRows.error) {
+      console.warn("[session-v3-embedding-jobs] stored distance read failed:", distanceRows.error.message);
+    } else {
+      for (const row of distanceRows.data || []) {
+        const mapped = mapDistance(row as Record<string, unknown>);
+        if (mapped) distances.push(mapped);
+      }
+    }
+  }
+  return { jobs, embeddings, distances };
+}
+
 export async function runSessionV3EmbeddingJob(
   job: SessionV3EmbeddingJobRow,
   options?: { apiKey?: string | null; timeoutMs?: number },

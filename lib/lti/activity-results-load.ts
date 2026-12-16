@@ -26,6 +26,10 @@ import { ltiSubjectFromIdentity } from "@/lib/lti/identity";
 import { deliveryNoteFromMetadata } from "@/lib/sessions/delivery-status";
 import { unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
 import { storedServiceDistanceFromUnknown } from "@/lib/readings/service-distance";
+import {
+  overlayStoredReadingsOnRegion,
+  storedReadingsBySessionEmbeddingId,
+} from "@/lib/readings/stored-session-readings";
 import { storedTaxonomiesFromUnknown } from "@/lib/readings/stored-taxonomies";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
@@ -229,6 +233,8 @@ export async function loadLtiActivityResults(input: {
     }
   }
 
+  const storedReadings = await storedReadingsBySessionEmbeddingId(stored.map((row) => row.id));
+
   const learners = presentLtiActivityLearners({
     issuer: session.issuer,
     organizationId: session.organizationId,
@@ -241,13 +247,16 @@ export async function loadLtiActivityResults(input: {
     rosterEmails,
   }).map((learner) => {
     const embedding = latestStoredByIdentity.get(learner.identity);
+    const fromJobs = embedding ? storedReadings.get(embedding.id) : undefined;
     const taxonomies = storedTaxonomiesFromUnknown(embedding);
     return {
       ...learner,
       deliveryNote: deliveryNotes.get(learner.identity) || null,
-      distanceResult: storedServiceDistanceFromUnknown(embedding),
-      taxonomies: taxonomies.workDevelops,
-      aiUseTaxonomies: taxonomies.aiUse,
+      distanceResult: fromJobs?.distanceResult ?? storedServiceDistanceFromUnknown(embedding),
+      taxonomies: fromJobs?.taxonomies.length ? fromJobs.taxonomies : taxonomies.workDevelops,
+      aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
+        ? fromJobs.aiUseTaxonomies
+        : taxonomies.aiUse,
     };
   });
 
@@ -301,7 +310,7 @@ export async function loadLtiActivityResults(input: {
     });
     if (presented) {
       details = presentLtiTeacherRegionDetails({
-        details: presented,
+        details: overlayStoredReadingsOnRegion(presented, storedReadings),
         regionPath: ltiInstructorResultsPath(token),
         issuer: session.issuer,
         organizationId: session.organizationId,

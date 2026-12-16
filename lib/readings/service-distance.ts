@@ -99,6 +99,8 @@ function stringList(value: unknown): string[] {
 const DISTANCE_KEYS = [
   "distance_result",
   "distanceResult",
+  "distance_response",
+  "distanceResponse",
   "service_distance_result",
   "serviceDistanceResult",
   "service_distance",
@@ -192,10 +194,16 @@ export function parseStoredServiceDistanceResult(
       uncertainty_tree: treeOnly,
     };
   }
-  const distances = Array.isArray(record.distances)
-    ? record.distances.map(parseReference).filter((row): row is StoredReferenceDistance => Boolean(row))
-    : [];
-  const average = parsePair(record.average);
+  const nestedRefs = asRecord(record.reference_embeddings);
+  const distanceRows = Array.isArray(record.distances)
+    ? record.distances
+    : Array.isArray(nestedRefs?.distances)
+      ? nestedRefs.distances
+      : [];
+  const distances = distanceRows
+    .map(parseReference)
+    .filter((row): row is StoredReferenceDistance => Boolean(row));
+  const average = parsePair(record.average) ?? parsePair(nestedRefs?.average);
   const lone = looksLikeTreeWalk(record)
     ? null
     : finiteNumber(
@@ -217,7 +225,7 @@ export function parseStoredServiceDistanceResult(
   };
 }
 
-function mergeTree(
+export function mergeTree(
   result: StoredServiceDistanceResult | null,
   tree: StoredUncertaintyTree | null,
 ): StoredServiceDistanceResult | null {

@@ -138,5 +138,9 @@ describe("professor journey in Moodle and Canvas LMS", () => {
     expect(read("next.config.ts")).toContain('source: "/regions/:path*"');
     expect(read("next.config.ts")).toContain('source: "/demo/region/:path*"');
     expect(read("next.config.ts")).toContain('destination: "/demo/canvas"');
+    const knip = read("knip.json");
+    expect(knip).toContain("components/product-flow/knowledge-region-page.tsx");
+    expect(knip).toContain("components/product-flow/region-simulation-setup.tsx");
+    expect(knip).toContain("components/product-flow/knowledge-region-class-drift.tsx");
   });
 });

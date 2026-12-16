@@ -274,7 +274,7 @@ export function UseCasesGallery({
           <FeaturedUseCaseCard key={item.id} item={item} onOpen={openCard} />
         ))}
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           {items.map((item, index) => (
             <section
               key={item.id}

@@ -14,7 +14,6 @@ import {
   EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID,
   FEATURED_USE_CASE,
   FEATURED_USE_CASES,
-  K12_SCHOOLS_VIDEO_ID,
   LEARNER_SIMULATION_HREF,
   RECRUITMENT_HIRING_VIDEO_ID,
   USE_CASES,
@@ -71,37 +70,33 @@ describe("use cases page", () => {
     expect(gallery).toContain("videoEmbedUrl");
     expect(gallery).toContain("youtubeThumbnailUrl");
     expect(gallery).toContain("hashchange");
-    expect(gallery).toContain("lg:grid-cols-3");
+    expect(gallery).toContain("md:grid-cols-2");
+    expect(gallery).not.toContain("lg:grid-cols-3");
 
-    expect(USE_CASES).toHaveLength(3);
+    expect(USE_CASES).toHaveLength(2);
     expect(USE_CASES.map((item) => item.id)).toEqual([
       "academic-teaching",
       "recruitment-hiring",
-      "k12-schools",
     ]);
     expect(USE_CASES.map((item) => item.videoId)).toEqual([
       ACADEMIC_TEACHING_VIDEO_ID,
       RECRUITMENT_HIRING_VIDEO_ID,
-      K12_SCHOOLS_VIDEO_ID,
     ]);
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
-      "https://www.youtube-nocookie.com/embed/8LKqELaOdVY",
-      "https://www.youtube-nocookie.com/embed/Up46UDUKrE8",
-      "https://www.youtube-nocookie.com/embed/ZYWTiouhXcU",
+      "https://www.youtube-nocookie.com/embed/_1s_gi60CVE",
+      "https://www.youtube-nocookie.com/embed/sKRQcGhQ_Cw",
     ]);
     expect(USE_CASES.map((item) => item.videoWatchUrl)).toEqual([
-      "https://youtu.be/8LKqELaOdVY",
-      "https://youtu.be/Up46UDUKrE8",
-      "https://youtu.be/ZYWTiouhXcU",
+      "https://youtu.be/_1s_gi60CVE",
+      "https://youtu.be/sKRQcGhQ_Cw",
     ]);
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#embeddings-proof-of-work",
       "#academic-teaching",
       "#recruitment-hiring",
-      "#k12-schools",
       "#start",
     ]);
-    expect(USE_CASES_COPY.directoryTitle).toBe("One intro, three use cases.");
+    expect(USE_CASES_COPY.directoryTitle).toBe("One intro, two use cases.");
     expect(USE_CASES_COPY.closeCta).toBe("Discuss your use case");
     expect(USE_CASES_COPY.closeHref).toBe(ENTERPRISE_SETUP_MAILTO);
     expect(USE_CASES_COPY.links.map((link) => link.href)).toContain(LEARNER_SIMULATION_HREF);
@@ -141,10 +136,6 @@ describe("use cases page", () => {
         onePagerPdf: "/use-cases/uncertain-systems-recruitment-one-pager.pdf",
         deckPdf: "/use-cases/uncertain-systems-recruitment-deck.pdf",
       },
-      "k12-schools": {
-        onePagerPdf: "/use-cases/uncertain-systems-k12-one-pager.pdf",
-        deckPdf: "/use-cases/uncertain-systems-k12-deck.pdf",
-      },
     } as const;
 
     for (const item of USE_CASES) {
@@ -157,6 +148,8 @@ describe("use cases page", () => {
 
     expect(existsSync(join(ROOT, "public/use-cases/university-education-deck.pdf"))).toBe(true);
     expect(existsSync(join(ROOT, "public/use-cases/k12-deck.pdf"))).toBe(true);
+    expect(existsSync(join(ROOT, "public/use-cases/uncertain-systems-k12-deck.pdf"))).toBe(false);
+    expect(existsSync(join(ROOT, "public/use-cases/uncertain-systems-k12-one-pager.pdf"))).toBe(false);
 
     const gallery = read("components/marketing/UseCasesGallery.tsx");
     expect(gallery).toContain("item.onePagerPdf");
@@ -170,42 +163,30 @@ describe("use cases page", () => {
     expect(existsSync(join(ROOT, "public/docs/university-demo-key-slides.pdf"))).toBe(false);
   });
 
-  it("shows academic, recruitment, and K-12 walkthroughs with the new demo videos", () => {
+  it("shows academic and recruitment walkthroughs with the v3 demo videos", () => {
     const academic = USE_CASES.find((item) => item.id === "academic-teaching");
     expect(academic?.directoryLabel).toBe("Academic & teaching");
     expect(academic?.title).toBe("Academic & Teaching");
-    expect(academic?.videoTitle).toBe("See How Your Students Reason, Not Just the Final Answer");
-    expect(academic?.videoId).toBe("8LKqELaOdVY");
+    expect(academic?.videoTitle).toBe("Uncertain Systems for Universities: Proof of Work");
+    expect(academic?.videoId).toBe("_1s_gi60CVE");
     expect(academic?.summary).toMatch(/universities/i);
     expect(academic?.summary).toMatch(/LMS/i);
     expect(academic?.summary).toMatch(/AI tutors/i);
     expect(youtubeThumbnailUrl(ACADEMIC_TEACHING_VIDEO_ID)).toBe(
-      "https://i.ytimg.com/vi/8LKqELaOdVY/hqdefault.jpg",
+      "https://i.ytimg.com/vi/_1s_gi60CVE/hqdefault.jpg",
     );
 
     const hiring = USE_CASES.find((item) => item.id === "recruitment-hiring");
     expect(hiring?.directoryLabel).toBe("Recruitment & hiring");
     expect(hiring?.title).toBe("Recruitment & Hiring");
-    expect(hiring?.videoTitle).toBe("See How Candidates Reason Before the Interview");
-    expect(hiring?.videoId).toBe("Up46UDUKrE8");
+    expect(hiring?.videoTitle).toBe("Uncertain Systems for Hiring Teams: Proof of Work");
+    expect(hiring?.videoId).toBe("sKRQcGhQ_Cw");
     expect(hiring?.summary).toMatch(/technical interviews/i);
     expect(hiring?.summary).toMatch(/take-home/i);
 
-    const k12 = USE_CASES.find((item) => item.id === "k12-schools");
-    expect(k12?.directoryLabel).toBe("K-12 schools");
-    expect(k12?.title).toBe("K-12 Schools");
-    expect(k12?.videoTitle).toBe("See How Young Students Got the Answer on the Canvas");
-    expect(k12?.videoId).toBe("ZYWTiouhXcU");
-    expect(k12?.summary).toMatch(/younger students/i);
-    expect(k12?.summary).toMatch(/simplified canvas/i);
-    expect(k12?.summary).toMatch(/co-designed/i);
-    expect(k12?.details).toHaveLength(4);
-    expect(k12?.details.map((d) => d.label)).toEqual([
-      "The problem",
-      "What the student does",
-      "What the teacher sees",
-      "How it fits",
-    ]);
+    expect(USE_CASES.map((item) => item.id)).not.toContain("k12-schools");
+    expect(USE_CASES_DIRECTORY.map((item) => item.href)).not.toContain("#k12-schools");
+    expect(getUseCasesCopyText()).not.toMatch(/K-12/i);
   });
 
   it("places a featured embeddings-for-proof-of-work card above the gallery", () => {
@@ -242,5 +223,6 @@ describe("use cases page", () => {
     expect(USE_CASES.map((item) => item.id)).not.toContain("professors-value-streams");
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toContain("#embeddings-proof-of-work");
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).not.toContain("#professors-value-streams");
+    expect(USE_CASES_DIRECTORY.map((item) => item.href)).not.toContain("#k12-schools");
   });
 });

@@ -43,9 +43,8 @@ export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF =
 export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL =
   `https://www.youtube-nocookie.com/embed/${EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID}` as const;
 
-export const ACADEMIC_TEACHING_VIDEO_ID = "8LKqELaOdVY" as const;
-export const RECRUITMENT_HIRING_VIDEO_ID = "Up46UDUKrE8" as const;
-export const K12_SCHOOLS_VIDEO_ID = "ZYWTiouhXcU" as const;
+export const ACADEMIC_TEACHING_VIDEO_ID = "_1s_gi60CVE" as const;
+export const RECRUITMENT_HIRING_VIDEO_ID = "sKRQcGhQ_Cw" as const;
 
 function youtubeItem(videoId: string) {
   return {
@@ -76,11 +75,11 @@ export const USE_CASES_COPY = {
   eyebrow: "USE CASES",
   title: "See how Uncertain Systems works in practice",
   lead: [
-    "Start with the embeddings intro, then pick the walkthrough that matches your setting: academic and teaching, recruitment and hiring, or K-12 schools.",
-    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing course, interview, or lesson so you can see how people work through a problem, not just what they hand in.",
+    "Start with the embeddings intro, then pick the walkthrough that matches your setting: academic and teaching, or recruitment and hiring.",
+    "Uncertain Systems is open source and runs on your own stack. It sits beside your existing course, interview, or tutoring flow so you can see how people work through a problem, not just what they hand in.",
   ],
   directoryEyebrow: "ON THIS PAGE",
-  directoryTitle: "One intro, three use cases.",
+  directoryTitle: "One intro, two use cases.",
   directoryLead: "Pick a demo, then read how it fits.",
   closeEyebrow: "NEXT STEP",
   closeTitle: "Try it on one problem from your course, interview loop, or tutor",
@@ -116,7 +115,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     summary:
       "For universities, online academies, LMS courses, and AI tutors that want to see how students work through a problem.",
     ...youtubeItem(ACADEMIC_TEACHING_VIDEO_ID),
-    videoTitle: "See How Your Students Reason, Not Just the Final Answer",
+    videoTitle: "Uncertain Systems for Universities: Proof of Work",
     onePagerPdf: "/use-cases/uncertain-systems-academic-one-pager.pdf",
     deckPdf: "/use-cases/uncertain-systems-academic-deck.pdf",
     details: [
@@ -146,7 +145,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
     title: "Recruitment & Hiring",
     summary: "For technical interviews and take-home assessments, before the live conversation.",
     ...youtubeItem(RECRUITMENT_HIRING_VIDEO_ID),
-    videoTitle: "See How Candidates Reason Before the Interview",
+    videoTitle: "Uncertain Systems for Hiring Teams: Proof of Work",
     onePagerPdf: "/use-cases/uncertain-systems-recruitment-one-pager.pdf",
     deckPdf: "/use-cases/uncertain-systems-recruitment-deck.pdf",
     details: [
@@ -165,37 +164,6 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       {
         label: "How it fits",
         body: "It plugs into your existing hiring loop between initial screening and live conversations instead of replacing interviews. Uncertain Systems is open source and can run on your own stack.",
-      },
-    ],
-  },
-  {
-    id: "k12-schools",
-    eyebrow: "K-12 SCHOOLS",
-    directoryLabel: "K-12 schools",
-    hint: "demo",
-    title: "K-12 Schools",
-    summary:
-      "For younger students, with a simplified canvas and catalogs co-designed with the school.",
-    ...youtubeItem(K12_SCHOOLS_VIDEO_ID),
-    videoTitle: "See How Young Students Got the Answer on the Canvas",
-    onePagerPdf: "/use-cases/uncertain-systems-k12-one-pager.pdf",
-    deckPdf: "/use-cases/uncertain-systems-k12-deck.pdf",
-    details: [
-      {
-        label: "The problem",
-        body: "A worksheet shows the answer, not how a child got there. And many young students can't use a mouse and keyboard yet.",
-      },
-      {
-        label: "What the student does",
-        body: "The student works on a simplified canvas the teacher laid out in advance, the way you'd get a digital whiteboard ready, with no programming.",
-      },
-      {
-        label: "What the teacher sees",
-        body: "Afterwards, the teacher can see how young students got the answer on the canvas, and where the class is.",
-      },
-      {
-        label: "How it fits",
-        body: "It sits alongside your existing lessons and school systems instead of replacing them. Uncertain Systems is open source and can run on your own stack.",
       },
     ],
   },

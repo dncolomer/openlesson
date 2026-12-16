@@ -74,10 +74,15 @@ describe("audience terminology", () => {
     expect(teacherTabLabel("lti", "learners")).toBe("Learners");
     expect(teacherTabLabel("signed", "learners")).toBe("Users");
     expect(teacherTabLabel("signed", "drift")).toBe("Group drift");
+    expect(teacherTabLabel("signed", "approaches")).toBe("How the work develops");
+    expect(signed.howWorkDevelopsHint).toMatch(/user paths/);
+    expect(signed.individualPathsHint).toMatch(/uncertainty reference/);
     expect(`${signed.classMapBody} ${signed.classMapEmpty}`).not.toMatch(/\bland/i);
     expect(JSON.stringify(signed)).not.toMatch(BANNED);
     expect(JSON.stringify(signed)).not.toMatch(/openlesson/i);
     expect(JSON.stringify(signed)).not.toMatch(/full privacy/i);
+    expect(JSON.stringify(signed)).not.toContain("\u2014");
+    expect(JSON.stringify(lti)).not.toContain("\u2014");
   });
 
   it("stores user on the wire and accepts candidate as an alias", () => {

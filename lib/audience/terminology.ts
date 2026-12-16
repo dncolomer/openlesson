@@ -151,7 +151,7 @@ const LTI: ProductTerms = {
   howWorkDevelops: "How the work develops",
   howWorkDevelopsHint:
     "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open learner paths to follow the work over time.",
-  commandReviewHeading: "What learners entered — not scored",
+  commandReviewHeading: "What learners entered, not scored",
   selectedUser: "Selected learner",
   overviewEmpty:
     "No learner observations yet for this activity. The class overview fills in as people complete sessions.",
@@ -252,7 +252,7 @@ const SIGNED: ProductTerms = {
   howWorkDevelops: "How the work develops",
   howWorkDevelopsHint:
     "Aligned to SOLO, Bloom, Webb DOK, and Dreyfus. Open user paths to follow the work over time.",
-  commandReviewHeading: "What users entered — not scored",
+  commandReviewHeading: "What users entered, not scored",
   selectedUser: "Selected user",
   overviewEmpty:
     "No user observations yet for this activity. The group overview fills in as people complete sessions.",

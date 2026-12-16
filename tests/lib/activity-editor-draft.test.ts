@@ -140,6 +140,12 @@ describe("activity editor board save/load", () => {
     const publish = activityEditorPublishBody(saved!.payload, {});
     expect(publish.createReference).toBe("1");
     expect(publish.durationMinutes).toBe("10");
+    expect(publish.referenceRaw).toBeTruthy();
+    const raw = JSON.parse(publish.referenceRaw);
+    expect(raw.genModel.rootId).toBe("root");
+    expect(raw.pow.some((row: { tool_action?: string }) => row.tool_action === "canvas_document")).toBe(
+      true,
+    );
   });
 
   it("exposes dedicated board and reference routes for a draft token", () => {

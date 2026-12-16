@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  catalogHostProblemsForPicker,
   catalogProtocolsForOrganization,
   catalogRegionsForOrganization,
   contentInLaunchOrganization,
@@ -21,14 +22,37 @@ describe("LTI deep-link catalog", () => {
   it("lists only protocols that belong to the launching organization", () => {
     const items = catalogProtocolsForOrganization(
       [
-        flow({ id: "mine", name: "Mine", publicToken: "t1", organizationId: "org-a" }),
-        flow({ id: "other-org", name: "Other org", publicToken: "t2", organizationId: "org-b" }),
+        flow({
+          id: "mine",
+          name: "Mine",
+          publicToken: "t1",
+          organizationId: "org-a",
+          embeddingsProblemId: "rprob_1",
+        }),
+        flow({
+          id: "other-org",
+          name: "Other org",
+          publicToken: "t2",
+          organizationId: "org-b",
+          embeddingsProblemId: "rprob_2",
+        }),
         flow({ id: "personal", name: "Personal", publicToken: "t3", organizationId: undefined }),
+        flow({
+          id: "no-host",
+          name: "No host",
+          publicToken: "t4",
+          organizationId: "org-a",
+        }),
       ],
       "org-a",
     );
     expect(items.map((item) => item.id)).toEqual(["mine"]);
-    expect(items[0]).toMatchObject({ type: "protocol", name: "Mine", publicToken: "t1" });
+    expect(items[0]).toMatchObject({
+      type: "protocol",
+      name: "Mine",
+      publicToken: "t1",
+      embeddingsProblemId: "rprob_1",
+    });
   });
 
   it("skips protocols without a public token and returns nothing without an organization", () => {
@@ -53,5 +77,29 @@ describe("LTI deep-link catalog", () => {
     expect(contentInLaunchOrganization("org-a", "org-a")).toBe(true);
     expect(contentInLaunchOrganization("org-b", "org-a")).toBe(false);
     expect(contentInLaunchOrganization(null, "org-a")).toBe(false);
+  });
+
+  it("offers only ready host catalog problems", () => {
+    const items = catalogHostProblemsForPicker([
+      {
+        id: "ready",
+        title: "Bayes",
+        statement: "Compute PPV.",
+        reference_count: 1,
+        labelled_count: 3,
+        has_tree: true,
+      },
+      {
+        id: "no-labels",
+        title: "Skip",
+        statement: "Skip",
+        reference_count: 1,
+        labelled_count: 0,
+        has_tree: true,
+      },
+    ]);
+    expect(items).toEqual([
+      { type: "catalog_problem", id: "ready", name: "Bayes", challenge: "Compute PPV." },
+    ]);
   });
 });

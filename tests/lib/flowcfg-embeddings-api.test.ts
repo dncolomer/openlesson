@@ -11,7 +11,12 @@ import {
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import { persistCompletedFlowEmbedding, resetFlowEmbeddingStore } from "@/lib/flow-embedding-store";
 import {
+  createFlowcfgCatalogProblem,
+  getFlowcfgCatalogDataset,
+  getFlowcfgProblemUncertaintyTree,
   getFlowcfgUncertaintyModel,
+  listFlowcfgProblems,
+  listReadyFlowcfgCatalogProblems,
   requestFlowcfgEmbeddings,
   requestFlowcfgUncertaintyModel,
 } from "@/lib/flowcfg-embeddings-api";
@@ -326,6 +331,58 @@ describe("flowcfg uncertainty-model client", () => {
     await expect(
       requestFlowcfgUncertaintyModel({ problem: "Add 1/2 + 1/3" }),
     ).rejects.toThrow(/invalid tree/i);
+  });
+});
+
+describe("flowcfg catalog problem client", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("creates a problem without raw so the host generates the reference", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const created = await createFlowcfgCatalogProblem({
+      title: "Generated ref problem",
+      statement: "What is 1 + 1?",
+    });
+    const call = fetchSpy.mock.calls.find(([input]) => String(input).endsWith("/v1/problems"));
+    expect(call).toBeTruthy();
+    expect((call![1] as RequestInit).method).toBe("POST");
+    const body = JSON.parse(String((call![1] as RequestInit).body)) as {
+      title: string;
+      statement: string;
+      raw?: unknown;
+    };
+    expect(body.title).toBe("Generated ref problem");
+    expect(body.statement).toBe("What is 1 + 1?");
+    expect(body.raw).toBeUndefined();
+    expect(created.id).toMatch(/^rprob_/);
+    expect(created.reference_source).toBe("generated");
+  });
+
+  it("sends Path raw on create when the professor solved on the canvas", async () => {
+    const created = await createFlowcfgCatalogProblem({
+      title: "Professor ref problem",
+      statement: "Compute PPV.",
+      raw: FIXTURE_RAW,
+    });
+    expect(created.reference_source).toBe("professor");
+    const tree = await getFlowcfgProblemUncertaintyTree(created.id);
+    expect(tree.ok).toBe(true);
+    if (!tree.ok) return;
+    expect(tree.tree.tree_source).toBe("generated");
+    expect(tree.tree.problem_id).toBe(created.id);
+  });
+
+  it("lists ready published catalog problems that have references and a labelled set", async () => {
+    const listed = await listFlowcfgProblems();
+    expect(listed.some((row) => row.id === "rprob_stub_ready")).toBe(true);
+    const ready = await listReadyFlowcfgCatalogProblems();
+    expect(ready.some((row) => row.id === "rprob_stub_ready")).toBe(true);
+    const dataset = await getFlowcfgCatalogDataset("rprob_stub_ready");
+    expect(dataset.ok).toBe(true);
+    if (!dataset.ok) return;
+    expect(dataset.dataset.total).toBeGreaterThan(0);
   });
 });
 

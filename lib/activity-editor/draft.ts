@@ -1,3 +1,4 @@
+import { professorPathRawFromCanvas } from "@/lib/activity-editor/reference-trace";
 import { parseClassApproachIds, type ClassApproachId } from "@/lib/lti/activity-comparison";
 import type { LtiColorScheme } from "@/lib/lti/theme";
 import {
@@ -239,6 +240,13 @@ export function activityEditorPublishBody(
   merged.createReference = canvasWorkIsReady(payload.reference) || form.createReference === "1" ? "1" : "";
   if (payload.board.scene) {
     merged.openingCanvasScene = JSON.stringify(payload.board.scene);
+  }
+  if (canvasWorkIsReady(payload.reference) && payload.reference.scene) {
+    const raw = professorPathRawFromCanvas({
+      title: payload.name || merged.name,
+      scene: payload.reference.scene,
+    });
+    if (raw) merged.referenceRaw = JSON.stringify(raw);
   }
   return merged;
 }

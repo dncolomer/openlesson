@@ -154,8 +154,220 @@ const embedServer = http.createServer(async (req, res) => {
       error: null,
     });
   }
+  const auth = String(req.headers.authorization || "");
+  if (url.pathname.startsWith("/v1/problems") || url.pathname.startsWith("/v1/catalog/problems")) {
+    if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
+      return sendJson(res, 401, { error: { message: "unauthorized" } });
+    }
+    if (await handleMockCatalog(req, res, url)) return;
+  }
   sendJson(res, 404, { error: "not_found" });
 });
+
+const mockCatalogProblems = new Map();
+function seedMockCatalogProblem() {
+  if (mockCatalogProblems.size) return;
+  const id = "rprob_mock_ready";
+  mockCatalogProblems.set(id, {
+    id,
+    slug: "medical-test-bayes",
+    title: "Medical test Bayes",
+    statement: "A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?",
+    domain: "probability",
+    difficulty: "medium",
+    created_at: Date.now(),
+    references: [
+      {
+        id: "rsol_mock_ready",
+        reference_source: "generated",
+        title: "Generated reference",
+        created_at: Date.now(),
+      },
+    ],
+    tree: simulateModel("Medical test Bayes"),
+    labelled: [
+      { learner_id: "sim_1", source: "simulated", labels: { persona: "balanced" } },
+      { learner_id: "sim_2", source: "simulated", labels: { persona: "balanced" } },
+      { learner_id: "sim_3", source: "simulated", labels: { persona: "balanced" } },
+    ],
+    published: true,
+  });
+}
+
+function mockProblemSummary(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    statement: row.statement,
+    domain: row.domain || "",
+    difficulty: row.difficulty || "",
+    created_at: row.created_at,
+    reference_count: row.references.length,
+    has_professor_reference: row.references.some((item) => item.reference_source === "professor"),
+    reference_embeddings: row.references,
+    references: row.references,
+  };
+}
+
+function slugifyMock(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
+async function handleMockCatalog(req, res, url) {
+  seedMockCatalogProblem();
+  const catalogList = /^\/v1\/catalog\/problems\/?$/.exec(url.pathname);
+  if (catalogList && req.method === "GET") {
+    const problems = [...mockCatalogProblems.values()]
+      .filter((row) => row.published)
+      .map((row) => ({
+        ...mockProblemSummary(row),
+        dataset: { counts: { simulated: row.labelled.length, total: row.labelled.length } },
+      }));
+    sendJson(res, 200, { problems, next_cursor: null, has_more: false });
+    return true;
+  }
+  const catalogDataset = /^\/v1\/catalog\/problems\/([^/]+)\/dataset$/.exec(url.pathname);
+  if (catalogDataset && req.method === "GET") {
+    const row = mockCatalogProblems.get(decodeURIComponent(catalogDataset[1]));
+    if (!row || !row.published) {
+      sendJson(res, 404, { error: { message: "Catalog problem not found." } });
+      return true;
+    }
+    sendJson(res, 200, {
+      problem_id: row.id,
+      total: row.labelled.length,
+      records: row.labelled,
+    });
+    return true;
+  }
+  if (url.pathname === "/v1/problems" && req.method === "GET") {
+    sendJson(res, 200, { problems: [...mockCatalogProblems.values()].map(mockProblemSummary) });
+    return true;
+  }
+  if (url.pathname === "/v1/problems" && req.method === "POST") {
+    const body = JSON.parse((await readBody(req)) || "{}");
+    const title = String(body.title || "").trim();
+    const statement = String(body.statement || body.problem || "").trim();
+    const slug = slugifyMock(body.slug || title);
+    if (!title) {
+      sendJson(res, 400, { error: { message: "title is required." } });
+      return true;
+    }
+    if (!statement) {
+      sendJson(res, 400, { error: { message: "statement is required." } });
+      return true;
+    }
+    const professorRaw = body.raw ?? body.reference_embedding?.raw ?? body.reference?.raw;
+    const id = `rprob_mock${crypto.createHash("sha256").update(slug).digest("hex").slice(0, 10)}`;
+    const source = professorRaw ? "professor" : "generated";
+    const row = {
+      id,
+      slug,
+      title,
+      statement,
+      domain: "",
+      difficulty: "",
+      created_at: Date.now(),
+      references: [
+        {
+          id: `rsol_${id}`,
+          reference_source: source,
+          title: source === "professor" ? "Professor reference" : "Generated reference",
+          created_at: Date.now(),
+        },
+      ],
+      tree: null,
+      labelled: [],
+      published: false,
+    };
+    mockCatalogProblems.set(id, row);
+    sendJson(res, 200, mockProblemSummary(row));
+    return true;
+  }
+  const problemTree = /^\/v1\/problems\/([^/]+)\/uncertainty-tree$/.exec(url.pathname);
+  if (problemTree && req.method === "GET") {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemTree[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found." } });
+      return true;
+    }
+    if (!row.tree) row.tree = simulateModel(row.statement || row.title);
+    sendJson(res, 200, {
+      id: `utree_${row.id}`,
+      problem_id: row.id,
+      tree_source: "generated",
+      tree: row.tree,
+      created_at: Date.now(),
+    });
+    return true;
+  }
+  const problemDistance = /^\/v1\/problems\/([^/]+)\/distance$/.exec(url.pathname);
+  if (problemDistance && req.method === "POST") {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemDistance[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found." } });
+      return true;
+    }
+    sendJson(res, 200, {
+      problem_id: row.id,
+      model: "flowcfg-v3-skill-d96",
+      reference_embeddings: {
+        distances: row.references.map((item) => ({
+          reference_id: item.id,
+          reference_source: item.reference_source,
+          distance: 0.12,
+        })),
+        average: { distance: 0.12 },
+      },
+      uncertainty_tree: { distance: 0.4, excess: 1.2, steps: 3, signal: "tree-mismatch" },
+    });
+    return true;
+  }
+  const problemRefs = /^\/v1\/problems\/([^/]+)\/(?:reference-embeddings|references)$/.exec(url.pathname);
+  if (problemRefs) {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemRefs[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found." } });
+      return true;
+    }
+    if (req.method === "POST") {
+      const body = JSON.parse((await readBody(req)) || "{}");
+      if (!body.raw && !body.genModel) {
+        sendJson(res, 400, { error: { message: "raw must be one recoverable Path object (genModel, projectedPolicy, pow)." } });
+        return true;
+      }
+      row.references = [
+        {
+          id: `rsol_${row.id}_prof`,
+          reference_source: "professor",
+          title: String(body.title || "Professor reference"),
+          created_at: Date.now(),
+        },
+      ];
+    }
+    if (req.method === "GET" || req.method === "POST") {
+      sendJson(res, 200, mockProblemSummary(row));
+      return true;
+    }
+  }
+  const problemGet = /^\/v1\/problems\/([^/]+)$/.exec(url.pathname);
+  if (problemGet && req.method === "GET") {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemGet[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found." } });
+      return true;
+    }
+    sendJson(res, 200, mockProblemSummary(row));
+    return true;
+  }
+  return false;
+}
 
 function simulateModel(problem) {
   const ids = ["root", "a", "b", "c"];

@@ -1,3 +1,4 @@
+import type { FlowcfgReadyCatalogProblem } from "@/lib/flowcfg-embeddings-api";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 
 export type LtiCatalogProtocol = {
@@ -6,6 +7,14 @@ export type LtiCatalogProtocol = {
   name: string;
   challenge: string;
   publicToken: string;
+  embeddingsProblemId: string;
+};
+
+export type LtiCatalogHostProblem = {
+  type: "catalog_problem";
+  id: string;
+  name: string;
+  challenge: string;
 };
 
 export type LtiCatalogRegion = {
@@ -29,8 +38,8 @@ export function contentInLaunchOrganization(
 }
 
 /**
- * Protocols the deep-link picker may offer: owned by an org member AND belonging to the
- * launching platform's organization. A member's personal or other-org protocols are left out.
+ * Protocols the deep-link picker may reuse: owned by an org member, belonging
+ * to the launching organization, and already linked to a host catalog problem.
  */
 export function catalogProtocolsForOrganization(
   flows: readonly VerificationFlow[],
@@ -41,6 +50,8 @@ export function catalogProtocolsForOrganization(
   const items: LtiCatalogProtocol[] = [];
   for (const flow of flows) {
     if (!flow.publicToken) continue;
+    const embeddingsProblemId = String(flow.embeddingsProblemId || "").trim();
+    if (!embeddingsProblemId) continue;
     if (!contentInLaunchOrganization(flow.organizationId, org)) continue;
     items.push({
       type: "protocol",
@@ -48,6 +59,25 @@ export function catalogProtocolsForOrganization(
       name: flow.name,
       challenge: flow.topic,
       publicToken: flow.publicToken,
+      embeddingsProblemId,
+    });
+  }
+  return items;
+}
+
+export function catalogHostProblemsForPicker(
+  problems: readonly FlowcfgReadyCatalogProblem[],
+): LtiCatalogHostProblem[] {
+  const items: LtiCatalogHostProblem[] = [];
+  for (const row of problems) {
+    const id = String(row.id || "").trim();
+    if (!id) continue;
+    if (row.reference_count <= 0 || row.labelled_count <= 0 || !row.has_tree) continue;
+    items.push({
+      type: "catalog_problem",
+      id,
+      name: String(row.title || "").trim() || id,
+      challenge: String(row.statement || "").trim(),
     });
   }
   return items;

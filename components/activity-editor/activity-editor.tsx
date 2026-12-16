@@ -8,8 +8,8 @@ import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiClassMapPanel } from "@/components/lti/lti-class-map-panel";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import {
-  LTI_BADGE,
   LTI_BTN,
+  LTI_BTN_SECONDARY,
   LTI_CARD,
   LTI_FIELD,
   LTI_HINT,
@@ -48,6 +48,13 @@ type CatalogProtocol = {
   name: string;
   challenge?: string;
   publicToken: string;
+};
+
+type CatalogHostProblem = {
+  type: "catalog_problem";
+  id: string;
+  name: string;
+  challenge?: string;
 };
 
 function formBody(form: HTMLFormElement): Record<string, string> {
@@ -115,8 +122,10 @@ export function ActivityEditor({
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [protocols, setProtocols] = useState<CatalogProtocol[]>([]);
+  const [catalogProblems, setCatalogProblems] = useState<CatalogHostProblem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [reuseOpen, setReuseOpen] = useState(initialReuseOpen);
   const [prepareOpen, setPrepareOpen] = useState(
     Boolean(initialDraft && (initialDraft.board.status !== "idle" || canvasWorkIsReady(initialDraft.board))),
@@ -208,6 +217,7 @@ export function ActivityEditor({
           throw new Error(payload?.error?.message || "Could not load catalog");
         }
         setProtocols(Array.isArray(payload.protocols) ? payload.protocols : []);
+        setCatalogProblems(Array.isArray(payload.catalogProblems) ? payload.catalogProblems : []);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load catalog"))
       .finally(() => setCatalogLoading(false));
@@ -388,13 +398,26 @@ export function ActivityEditor({
               className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
               data-lti-start-options=""
             >
-              <div
-                className="flex min-h-24 flex-col justify-between gap-2 border border-[var(--lti-border)] bg-[var(--lti-input-bg)] px-3 py-3 opacity-60"
+              <button
+                type="button"
+                className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
+                  catalogOpen
+                    ? "border-[var(--lti-fg)] bg-[var(--lti-input-bg)]"
+                    : "border-[var(--lti-border)] bg-[var(--lti-input-bg)]"
+                }`}
+                aria-pressed={catalogOpen}
+                aria-expanded={catalogOpen}
                 data-lti-public-catalog=""
+                onClick={() => {
+                  setCatalogOpen((open) => !open);
+                  if (!catalogOpen) setReuseOpen(false);
+                }}
               >
-                <p className="text-sm leading-5">Pick an existing task from a public catalog</p>
-                <span className={`${LTI_BADGE} w-fit`}>Coming soon</span>
-              </div>
+                <span className="text-sm leading-5">Pick a ready problem from the catalog</span>
+                <span className="text-xs leading-5 text-[var(--lti-muted)]">
+                  Ready problems already have a reference, a tree, and a small labelled set.
+                </span>
+              </button>
               <button
                 type="button"
                 className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
@@ -405,7 +428,10 @@ export function ActivityEditor({
                 aria-pressed={reuseOpen}
                 aria-expanded={reuseOpen}
                 data-lti-reuse-toggle=""
-                onClick={() => setReuseOpen((open) => !open)}
+                onClick={() => {
+                  setReuseOpen((open) => !open);
+                  if (!reuseOpen) setCatalogOpen(false);
+                }}
               >
                 <span className="text-sm leading-5">Reuse one of your existing activities</span>
                 <span className="text-xs leading-5 text-[var(--lti-muted)]">
@@ -430,6 +456,50 @@ export function ActivityEditor({
                 </span>
               </button>
             </div>
+            {catalogOpen ? (
+              <div className="mt-4" data-lti-public-catalog-list="">
+                {catalogLoading ? (
+                  <p className={LTI_HINT}>Loading catalog…</p>
+                ) : catalogProblems.length === 0 ? (
+                  <p className={LTI_HINT} data-lti-public-catalog-empty="">
+                    No ready catalog problems yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[var(--lti-border)] border border-[var(--lti-border)]">
+                    {catalogProblems.map((problem) => (
+                      <form
+                        key={problem.id}
+                        method="post"
+                        action="/api/lti/deep-link"
+                        className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center"
+                        onSubmit={editor ? submitViaHandoff : undefined}
+                      >
+                        <input type="hidden" name="type" value="catalog_problem" />
+                        <input type="hidden" name="embeddingsProblemId" value={problem.id} />
+                        <input type="hidden" name="id" value={problem.id} />
+                        <input type="hidden" name="name" value={problem.name} />
+                        <input type="hidden" name="problem" value={problem.challenge || problem.name} />
+                        {token ? <input type="hidden" name="draftToken" value={token} /> : null}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm">{problem.name}</p>
+                          {problem.challenge ? (
+                            <p className="truncate text-xs text-[var(--lti-muted)]">{problem.challenge}</p>
+                          ) : null}
+                        </div>
+                        <button
+                          type="submit"
+                          className={`${LTI_BTN_SECONDARY} w-full shrink-0 sm:w-auto`}
+                          disabled={busy}
+                          data-lti-catalog-select=""
+                        >
+                          Select
+                        </button>
+                      </form>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
             {reuseOpen ? (
               <div className="mt-4" data-lti-reuse-panel="">
                 <LtiActivityReuseList

@@ -62,6 +62,8 @@ export function LtiActivityComparison({
         <p className={`${LTI_HINT} mt-2`}>{terms.comparisonHint}</p>
       </div>
 
+      <input type="hidden" name="simulateClass" value="" />
+
       <div className="space-y-3" data-lti-reference-solution="">
         <button
           type="button"

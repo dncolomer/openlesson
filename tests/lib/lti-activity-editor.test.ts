@@ -192,8 +192,9 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("Student input");
     expect(html).toContain("Power tools");
     expect(html).toContain("These tools use AI on the board, on the spot, to help the student break things down.");
-    expect(html).toContain("Pick an existing task from a public catalog");
-    expect(html).toContain("Coming soon");
+    expect(html).toContain("Pick a ready problem from the catalog");
+    expect(html).toContain("data-lti-public-catalog");
+    expect(html).not.toContain("Coming soon");
     expect(html).toContain("Reuse one of your existing activities");
     expect(html).toContain("Prepare the canvas");
     expect(html).toContain("https://www.uncertain.systems");
@@ -210,6 +211,7 @@ describe("lti activity editor copy", () => {
     expect(readFileSync("components/unsys-canvas/selected-tools-canvas-frame.tsx", "utf8")).toContain(
       "data-unsys-canvas-selected-tools-only",
     );
+    expect(html).toContain("Optionally record a reference on the canvas");
     expect(html).toContain("see data here as students start working through the activity.");
     expect(html).toContain("This activity has one class map");
     expect(html).toContain("Record your reference solution");

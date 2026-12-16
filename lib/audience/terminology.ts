@@ -100,7 +100,7 @@ const LTI: ProductTerms = {
   addActivityError: "Could not add this to the course",
   addActivityDone: "The course window will finish adding the activity.",
   editorIntro:
-    "Pick a public catalog task (coming soon), reuse one of your existing activities, prepare the canvas, or create a new one below. Students open it from this course item.",
+    "Pick a ready problem from the catalog, reuse one of your existing activities, prepare the canvas, or create a new one below. Students open it from this course item.",
   reuseHint: "Opens a compact list. Use Select on a row to add it to the course.",
   prepareCanvasHint:
     "Lay out a starting board. Students begin from this board. Title and instructions stay below.",
@@ -109,7 +109,7 @@ const LTI: ProductTerms = {
   challengeRequired: "Write what students solve, or prepare a starting board.",
   giveStartingPoint: "Give your class a starting point",
   comparisonHint:
-    "Record your reference solution. Uncertain Systems may prepare simulated data on this activity's one class map.",
+    "Optionally record a reference on the canvas. If you skip it, the service generates one. A small labelled set is prepared for the class map.",
   addSimulatedGroup: "Add a simulated class",
   simulatedGroupHint:
     "This helps you when assessing the group or individual students: you can compare them with simulated students. Simulated students are always labelled and never mixed into real results.",
@@ -201,7 +201,7 @@ const SIGNED: ProductTerms = {
   addActivityError: "Could not add this activity",
   addActivityDone: "The window that opened this will finish adding the activity.",
   editorIntro:
-    "Pick a public catalog task (coming soon), reuse one of your existing activities, prepare the canvas, or create a new one below. Users open it from this item.",
+    "Pick a ready problem from the catalog, reuse one of your existing activities, prepare the canvas, or create a new one below. Users open it from this item.",
   reuseHint: "Opens a compact list. Use Select on a row to add it.",
   prepareCanvasHint:
     "Lay out a starting board. Users begin from this board. Title and instructions stay below.",
@@ -210,7 +210,7 @@ const SIGNED: ProductTerms = {
   challengeRequired: "Write what users solve, or prepare a starting board.",
   giveStartingPoint: "Give the group a starting point",
   comparisonHint:
-    "Record your reference solution. Uncertain Systems may prepare simulated data on this activity's one group map.",
+    "Optionally record a reference on the canvas. If you skip it, the service generates one. A small labelled set is prepared for the group map.",
   addSimulatedGroup: "Add a simulated group",
   simulatedGroupHint:
     "This helps you when assessing the group or individual users: you can compare them with simulated users. Simulated users are always labelled and never mixed into real results.",

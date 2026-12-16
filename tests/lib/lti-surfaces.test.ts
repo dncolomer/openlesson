@@ -39,7 +39,9 @@ describe("lti surfaces", () => {
     expect(read("app/api/lti/deep-link/route.ts")).toContain("resolveDeepLinkSelection");
     expect(read("lib/lti/deep-link-select.ts")).toContain("create_protocol");
     expect(read("lib/lti/deep-link-select.ts")).toContain("createLtiAuthoredProtocol");
-    expect(read("lib/lti/deep-link-select.ts")).toContain("ensureProtocolAnswersModelSeed");
+    expect(read("lib/lti/deep-link-select.ts")).toContain("prepareProblem");
+    expect(read("lib/lti/deep-link-select.ts")).toContain("catalog_problem");
+    expect(read("lib/lti/deep-link-select.ts")).not.toContain("ensureProtocolAnswersModelSeed");
     expect(read("lib/lti/deep-link-select.ts")).not.toContain("enqueueRegionSimulation");
     expect(read("lib/lti/deep-link-select.ts")).toContain("createFlowLink");
     expect(read("lib/lti/deep-link-select.ts")).toContain("ensureLtiActivityClassMap");
@@ -65,6 +67,8 @@ describe("lti surfaces", () => {
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
     expect(read("components/VerificationFlowRunner.tsx")).toContain("restrictBuiltinCatalog={lti}");
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
+    expect(read("app/api/lti/catalog/route.ts")).toContain("listReadyFlowcfgCatalogProblems");
+    expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProblems");
     expect(read("app/api/lti/catalog/route.ts")).toContain('eq("organization_id", session.organizationId)');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogRegionsForOrganization");
     expect(read("app/api/lti/region-simulation/route.ts")).toContain("contentInLaunchOrganization");

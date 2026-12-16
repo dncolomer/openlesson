@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
       { source: "/lti/regions/:path*", destination: "/lti/deep-link", permanent: false },
       { source: "/demo/region", destination: "/demo/canvas", permanent: false },
       { source: "/demo/region/:path*", destination: "/demo/canvas", permanent: false },
+      { source: "/skill-verification", destination: "/", permanent: false },
       { source: "/pricing/success", destination: "/pricing", permanent: true },
       { source: "/science/learning-model", destination: "/science", permanent: true },
     ];

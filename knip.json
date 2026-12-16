@@ -22,7 +22,9 @@
     "components/product-flow/knowledge-region-page.tsx",
     "components/product-flow/product-surface.tsx",
     "components/product-flow/region-simulation-setup.tsx",
-    "components/ProtocolUnsysSeedGraph.tsx"
+    "components/ProtocolUnsysSeedGraph.tsx",
+    "app/skill-verification/SkillVerificationLanding.tsx",
+    "lib/seo/product-page.ts"
   ],
   "ignoreDependencies": [
     "@excalidraw/excalidraw",

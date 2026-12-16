@@ -1,6 +1,6 @@
 /**
- * Structural + content tests for the /skill-verification marketing landing page.
- * Drives the real shipped route sources (no reimplementation of page copy).
+ * Leftover /skill-verification marketing page is isolated.
+ * Old links never open the Skill product landing.
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -32,59 +32,23 @@ const DISCOVERY_SURFACES = [
   "lib/seo/product-page.ts",
 ] as const;
 
-const SKILL_VERIFICATION_ROUTE_FILES = [
-  "app/skill-verification/page.tsx",
-  "app/skill-verification/SkillVerificationLanding.tsx",
-] as const;
-
-describe("skill-verification landing page route", () => {
-  it("ships App Router page at app/skill-verification/page.tsx", () => {
-    expect(exists("app/skill-verification/page.tsx")).toBe(true);
-    const page = read("app/skill-verification/page.tsx");
-    expect(page).toContain("SkillVerificationLanding");
-    expect(page).toMatch(/export\s+const\s+metadata/);
-    expect(page).toMatch(/export\s+default\s+function/);
+describe("skill-verification leftover isolation", () => {
+  it("isolates leftover skill-verification so old links never open it", () => {
+    expect(read("app/skill-verification/page.tsx")).toContain('redirect("/")');
+    expect(read("app/skill-verification/page.tsx")).not.toContain("SkillVerificationLanding");
+    expect(read("next.config.ts")).toContain(
+      '{ source: "/skill-verification", destination: "/", permanent: false }',
+    );
+    expect(read("knip.json")).toContain("app/skill-verification/SkillVerificationLanding.tsx");
+    expect(read("knip.json")).toContain("lib/seo/product-page.ts");
   });
 
-  it("ships a multi-section landing component (not a stub)", () => {
+  it("keeps leftover landing chrome unmounted", () => {
     expect(exists("app/skill-verification/SkillVerificationLanding.tsx")).toBe(true);
     const src = read("app/skill-verification/SkillVerificationLanding.tsx");
-    // Design system tokens from current LP
-    expect(src).toContain("bg-[#0e1c2c]");
-    expect(src).toContain("PublicPageField");
-    expect(src).toContain("PUBLIC_FIELD_STILLS");
-    expect(src).toContain("font-mono");
-    expect(src).toContain("tracking-[2px]");
-    expect(src).toContain("border-zinc-800");
+    expect(src).toContain('data-page="skill-verification"');
     expect(src).toContain("LandingNav");
     expect(src).toContain("Footer");
-    // Multi-section LP structure
-    expect(src).toContain('id="who"');
-    expect(src).toContain('id="products"');
-    expect(src).toContain('id="skill-check"');
-    expect(src).toContain('id="take-home"');
-    expect(src).toContain('id="funnel"');
-    expect(src).toContain('id="cta"');
-    expect(src).toContain('data-page="skill-verification"');
-  });
-
-  it("targets recruitment / HR / recruitment service provider ICP", () => {
-    const src = read("app/skill-verification/SkillVerificationLanding.tsx");
-    expect(src.toLowerCase()).toMatch(/recruitment teams/);
-    expect(src.toLowerCase()).toMatch(/hr/);
-    expect(src.toLowerCase()).toMatch(/fast-scaling startups|scaling startups/);
-    expect(src.toLowerCase()).toMatch(/recruitment service providers/);
-    expect(src.toLowerCase()).toMatch(/hard.?skill/);
-  });
-
-  it("presents both verification products by established product titles", () => {
-    const src = read("app/skill-verification/SkillVerificationLanding.tsx");
-    expect(src).toContain("Self-Service Skill Check");
-    expect(src).toContain("Self-Service Take-Home");
-    // Differentiation signals
-    expect(src).toMatch(/15\s*min|~15/);
-    expect(src.toLowerCase()).toMatch(/work.?sample|multi-block|take-home/);
-    expect(src.toLowerCase()).toMatch(/screen|ranking|parallel/);
   });
 
   it("does not add inbound marketing links from discovery surfaces", () => {
@@ -111,13 +75,5 @@ describe("skill-verification landing page route", () => {
   it("sitemap does not list /skill-verification", () => {
     const sitemap = read("app/sitemap.ts");
     expect(sitemap).not.toContain("skill-verification");
-  });
-
-  it("route files export only local marketing page — no reverse discovery export", () => {
-    for (const rel of SKILL_VERIFICATION_ROUTE_FILES) {
-      const src = read(rel);
-      // Page should not re-export into a shared marketing index
-      expect(src).not.toMatch(/HERO_PILLAR|SALES_PRODUCT_CARDS\.push|sitemap/);
-    }
   });
 });

@@ -27,6 +27,20 @@ export type FlowEmbeddingPathModelId = (typeof FLOW_EMBEDDING_PATH_MODEL_IDS)[nu
 export function isFlowEmbeddingPathModelId(value: unknown): value is FlowEmbeddingPathModelId {
   return (FLOW_EMBEDDING_PATH_MODEL_IDS as readonly unknown[]).includes(value);
 }
+
+/** v3 model for how the work develops. Separate /v1/embed call; not the product default. */
+export const FLOW_EMBEDDING_V3_SKILL_MODEL_ID = "flowcfg-v3-skill-d96" as const;
+/** v3 model for how the learner used AI. Separate /v1/embed call; not the product default. */
+export const FLOW_EMBEDDING_V3_AIUSE_MODEL_ID = "flowcfg-v3-aiuse-d96" as const;
+export const FLOW_EMBEDDING_V3_MODEL_IDS = [
+  FLOW_EMBEDDING_V3_SKILL_MODEL_ID,
+  FLOW_EMBEDDING_V3_AIUSE_MODEL_ID,
+] as const;
+export type FlowEmbeddingV3ModelId = (typeof FLOW_EMBEDDING_V3_MODEL_IDS)[number];
+
+export function isFlowEmbeddingV3ModelId(value: unknown): value is FlowEmbeddingV3ModelId {
+  return (FLOW_EMBEDDING_V3_MODEL_IDS as readonly unknown[]).includes(value);
+}
 export const FLOW_EMBEDDING_PATH_TEXT_MODEL_ID = "flowcfg-pathtext-v1-d96" as const;
 export const FLOW_EMBEDDING_DIM = 96 as const;
 export const FLOW_EMBEDDING_CHANNELS = ["path"] as const;
@@ -131,6 +145,10 @@ function compactEdges(rawEdges: unknown, rawActions?: unknown): Array<{ toId: st
   const edges = fromList(rawEdges, ["toId", "id", "leadsBranchId"]);
   if (edges.length) return edges;
   return fromList(rawActions, ["toId", "leadsBranchId", "id"]);
+}
+
+export function compactFlowGenModel(model: SessionBranchModel | null | undefined): FlowGenModelRaw {
+  return compactGenModel(model);
 }
 
 function compactGenModel(model: SessionBranchModel | null | undefined): FlowGenModelRaw {

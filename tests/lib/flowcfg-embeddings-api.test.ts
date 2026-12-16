@@ -5,6 +5,8 @@ import {
   FLOW_EMBEDDING_V1_MODEL_ID,
   FLOW_EMBEDDING_V21_MODEL_ID,
   FLOW_EMBEDDING_V22_MODEL_ID,
+  FLOW_EMBEDDING_V3_AIUSE_MODEL_ID,
+  FLOW_EMBEDDING_V3_SKILL_MODEL_ID,
 } from "@/lib/flow-embedding";
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import { persistCompletedFlowEmbedding, resetFlowEmbeddingStore } from "@/lib/flow-embedding-store";
@@ -144,10 +146,16 @@ describe("flowcfg embeddings persist client", () => {
     expect(body.pow_catalog_revision).toBe(2);
     const models = fetchSpy.mock.calls
       .filter(([input]) => String(input).includes("/v1/embed"))
-      .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model?: string }).model)
-      .sort();
+      .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model?: string }).model);
     // Parent row keeps the hand-coded vector; the learned encode omits model so the host reports it.
-    expect(models).toEqual([FLOW_EMBEDDING_V1_MODEL_ID, undefined].sort());
+    expect(models).toEqual(
+      expect.arrayContaining([
+        FLOW_EMBEDDING_V1_MODEL_ID,
+        undefined,
+        FLOW_EMBEDDING_V3_SKILL_MODEL_ID,
+        FLOW_EMBEDDING_V3_AIUSE_MODEL_ID,
+      ]),
+    );
     expect(body.input).toBeUndefined();
     expect(body.space).toBeUndefined();
     expect(body.channel).toBeUndefined();

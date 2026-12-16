@@ -242,9 +242,19 @@ async function main() {
         const models = (await c.query("SELECT count(*)::int AS c FROM public.embedding_models")).rows[0].c;
         const vectors = (await c.query("SELECT count(*)::int AS c FROM public.session_embedding_vectors")).rows[0].c;
         const centroids = (await c.query("SELECT count(*)::int AS c FROM public.knowledge_region_centroids")).rows[0].c;
-        return { models, vectors, centroids };
+        const v3Jobs = (await c.query("SELECT count(*)::int AS c FROM public.session_embedding_jobs")).rows[0].c;
+        const v3Embeds = (await c.query("SELECT count(*)::int AS c FROM public.session_model_embeddings")).rows[0].c;
+        const v3Dist = (await c.query("SELECT count(*)::int AS c FROM public.session_reference_distances")).rows[0].c;
+        return { models, vectors, centroids, v3Jobs, v3Embeds, v3Dist };
       });
-      if (counts.models !== 0 || counts.vectors !== 0 || counts.centroids !== 0) {
+      if (
+        counts.models !== 0 ||
+        counts.vectors !== 0 ||
+        counts.centroids !== 0 ||
+        counts.v3Jobs !== 0 ||
+        counts.v3Embeds !== 0 ||
+        counts.v3Dist !== 0
+      ) {
         throw new Error(`${role} leaked catalog rows: ${JSON.stringify(counts)}`);
       }
       let insertDenied = false;

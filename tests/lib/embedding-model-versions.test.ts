@@ -72,6 +72,8 @@ describe("embedding model versions", () => {
       FLOW_EMBEDDING_V22_MODEL_ID,
       FLOW_EMBEDDING_V1_MODEL_ID,
     ]);
+    expect(FLOW_EMBEDDING_PATH_MODEL_IDS).not.toContain("flowcfg-v3-skill-d96");
+    expect(FLOW_EMBEDDING_PATH_MODEL_IDS).not.toContain("flowcfg-v3-aiuse-d96");
   });
 
   it("serves the default model's vector and keeps the v1 vector beside it", () => {

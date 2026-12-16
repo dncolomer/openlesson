@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { drainRegionSimulationJobs } from "@/lib/regions/region-simulation-jobs";
 import { drainOutboundWebhooks } from "@/lib/signed-launch/webhook";
+import { drainSessionV3EmbeddingJobs } from "@/lib/session-v3-embedding-jobs";
 import { regionSimulationCronSecret } from "@/lib/regions/region-simulation-flags";
 
 export const runtime = "nodejs";
@@ -25,7 +26,14 @@ async function drain(req: NextRequest) {
   if (!authorized(req)) return jsonError(401, "Unauthorized");
   const ids = await drainRegionSimulationJobs();
   const webhooks = await drainOutboundWebhooks();
-  return NextResponse.json({ ok: true, ticked: ids.length, jobIds: ids, webhooks });
+  const embeddingJobs = await drainSessionV3EmbeddingJobs();
+  return NextResponse.json({
+    ok: true,
+    ticked: ids.length,
+    jobIds: ids,
+    webhooks,
+    embeddingJobs,
+  });
 }
 
 export async function GET(req: NextRequest) {

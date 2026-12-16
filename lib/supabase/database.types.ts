@@ -1066,6 +1066,156 @@ export type Database = {
         };
         Relationships: [];
       };
+      session_embedding_jobs: {
+        Row: {
+          id: string;
+          owner_user_id: string | null;
+          session_embedding_id: string;
+          flow_id: string | null;
+          run_id: string | null;
+          region_id: string | null;
+          embedding_model_id: string;
+          status: string;
+          catalog_problem_id: string | null;
+          flow_snapshot: Json | null;
+          region_snapshot: Json | null;
+          session_raw: Json;
+          problem_snapshot: Json | null;
+          uncertainty_tree: Json | null;
+          reference_embeddings_sent: Json | null;
+          reference_embeddings_returned: Json | null;
+          embed_request: Json | null;
+          embed_response: Json | null;
+          distance_request: Json | null;
+          distance_response: Json | null;
+          distance_status: string | null;
+          error: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_user_id?: string | null;
+          session_embedding_id: string;
+          flow_id?: string | null;
+          run_id?: string | null;
+          region_id?: string | null;
+          embedding_model_id: string;
+          status?: string;
+          catalog_problem_id?: string | null;
+          flow_snapshot?: Json | null;
+          region_snapshot?: Json | null;
+          session_raw: Json;
+          problem_snapshot?: Json | null;
+          uncertainty_tree?: Json | null;
+          reference_embeddings_sent?: Json | null;
+          reference_embeddings_returned?: Json | null;
+          embed_request?: Json | null;
+          embed_response?: Json | null;
+          distance_request?: Json | null;
+          distance_response?: Json | null;
+          distance_status?: string | null;
+          error?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          owner_user_id?: string | null;
+          session_embedding_id?: string;
+          flow_id?: string | null;
+          run_id?: string | null;
+          region_id?: string | null;
+          embedding_model_id?: string;
+          status?: string;
+          catalog_problem_id?: string | null;
+          flow_snapshot?: Json | null;
+          region_snapshot?: Json | null;
+          session_raw?: Json;
+          problem_snapshot?: Json | null;
+          uncertainty_tree?: Json | null;
+          reference_embeddings_sent?: Json | null;
+          reference_embeddings_returned?: Json | null;
+          embed_request?: Json | null;
+          embed_response?: Json | null;
+          distance_request?: Json | null;
+          distance_response?: Json | null;
+          distance_status?: string | null;
+          error?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      session_model_embeddings: {
+        Row: {
+          id: string;
+          job_id: string | null;
+          session_embedding_id: string | null;
+          embedding_model_id: string;
+          model_version: string | null;
+          dim: number;
+          vector: Json;
+          taxonomies: Json | null;
+          host_response: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          job_id?: string | null;
+          session_embedding_id?: string | null;
+          embedding_model_id: string;
+          model_version?: string | null;
+          dim: number;
+          vector: Json;
+          taxonomies?: Json | null;
+          host_response: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          job_id?: string | null;
+          session_embedding_id?: string | null;
+          embedding_model_id?: string;
+          model_version?: string | null;
+          dim?: number;
+          vector?: Json;
+          taxonomies?: Json | null;
+          host_response?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      session_reference_distances: {
+        Row: {
+          id: string;
+          job_id: string | null;
+          session_embedding_id: string | null;
+          embedding_model_id: string;
+          catalog_problem_id: string;
+          result: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          job_id?: string | null;
+          session_embedding_id?: string | null;
+          embedding_model_id: string;
+          catalog_problem_id: string;
+          result: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          job_id?: string | null;
+          session_embedding_id?: string | null;
+          embedding_model_id?: string;
+          catalog_problem_id?: string;
+          result?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       session_embeddings: {
         Row: {
           id: string;
@@ -1222,6 +1372,7 @@ export type Database = {
           organization_id: string | null;
           protocol_setting_id: string | null;
           require_study_code: boolean;
+          embeddings_problem_id: string | null;
         };
         Insert: {
           id?: string;
@@ -1246,6 +1397,7 @@ export type Database = {
           organization_id?: string | null;
           protocol_setting_id?: string | null;
           require_study_code?: boolean;
+          embeddings_problem_id?: string | null;
         };
         Update: {
           id?: string;
@@ -1270,6 +1422,7 @@ export type Database = {
           organization_id?: string | null;
           protocol_setting_id?: string | null;
           require_study_code?: boolean;
+          embeddings_problem_id?: string | null;
         };
         Relationships: [];
       };

@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { mockDrain } = vi.hoisted(() => ({
+const { mockDrain, mockEmbedDrain } = vi.hoisted(() => ({
   mockDrain: vi.fn(),
+  mockEmbedDrain: vi.fn(async () => [] as string[]),
 }));
 
 vi.mock("@/lib/regions/region-simulation-jobs", () => ({
   drainRegionSimulationJobs: mockDrain,
+}));
+
+vi.mock("@/lib/session-v3-embedding-jobs", () => ({
+  drainSessionV3EmbeddingJobs: mockEmbedDrain,
 }));
 
 import { GET, POST } from "@/app/api/cron/region-simulation-drain/route";
@@ -16,6 +21,8 @@ describe("/api/cron/region-simulation-drain", () => {
 
   beforeEach(() => {
     mockDrain.mockReset();
+    mockEmbedDrain.mockReset();
+    mockEmbedDrain.mockResolvedValue([]);
     process.env.CRON_SECRET = "super-secret-cron-token-123";
   });
 
@@ -52,7 +59,13 @@ describe("/api/cron/region-simulation-drain", () => {
     const res = await GET(req);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ ok: true, ticked: 2, jobIds: ["job-1", "job-2"], webhooks: 0 });
+    expect(body).toEqual({
+      ok: true,
+      ticked: 2,
+      jobIds: ["job-1", "job-2"],
+      webhooks: 0,
+      embeddingJobs: [],
+    });
     expect(mockDrain).toHaveBeenCalledTimes(1);
   });
 });

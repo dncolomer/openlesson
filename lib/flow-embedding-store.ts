@@ -21,6 +21,10 @@ import {
   type FlowEmbeddingChannelVectors,
 } from "@/lib/flow-embedding";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
+import {
+  enqueueAndRunV3EmbeddingJobs,
+  resetSessionV3EmbeddingJobs,
+} from "@/lib/session-v3-embedding-jobs";
 import { isPowCatalogRejectedError } from "@/lib/pow-catalog";
 import { resolveEmbeddingsBearerForPersist } from "@/lib/embeddings/org-keys";
 import { normalizeFlowLinkLabel } from "@/lib/protocols/flow-links";
@@ -94,6 +98,7 @@ export function resetFlowEmbeddingStore(backend: "unknown" | "memory" = "unknown
   const store = storeGlobal();
   store.memory = [];
   store.backend = backend;
+  resetSessionV3EmbeddingJobs(backend === "memory" ? "memory" : "unknown");
 }
 
 const supabaseConfigured = isSupabaseAdminConfigured;
@@ -345,6 +350,18 @@ export async function persistCompletedFlowEmbedding(
   };
   const written = await writeFlowEmbeddingRow(stored);
   if ((await resolveBackend()) === "supabase") await saveExtraModelVectors(written.id, extra);
+  try {
+    await enqueueAndRunV3EmbeddingJobs({
+      stored: written,
+      apiKey: orgKey,
+      timeoutMs: embedTimeoutMs,
+    });
+  } catch (error) {
+    console.warn(
+      "[flow-embedding-store] v3 embedding jobs failed:",
+      error instanceof Error ? error.message : error,
+    );
+  }
   return withFlowEmbeddingModelVectors(written, extra);
 }
 

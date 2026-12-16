@@ -88,6 +88,7 @@ const guides = [
   "docs/CONCEPTS.md",
   "docs/CHANGELOG-integrators.md",
   "docs/EMBEDDINGS_API.md",
+  "docs/STORAGE.md",
   "public/coding-agents.md",
   "app/docs/proof-of-work-api/page.tsx",
   "app/docs/proof-of-work-api/layout.tsx",

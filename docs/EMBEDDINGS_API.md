@@ -1,6 +1,6 @@
 # Uncertain Systems embeddings host
 
-See `/skill.md` (Embeddings host). App MCP at `POST /api/mcp` does not proxy these routes.
+See `/skill.md` (Embeddings host). App MCP at `POST /api/mcp` does not proxy these routes. What Uncertain Systems stores vs this host: [`docs/STORAGE.md`](./STORAGE.md).
 
 ## Embeddings host
 

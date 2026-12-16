@@ -8,7 +8,6 @@ import { VerificationFlowRunner } from "@/components/VerificationFlowRunner";
 import { audienceFromSession } from "@/lib/audience/session";
 import {
   parseProductAudience,
-  teacherTabLabel,
   termsFor,
 } from "@/lib/audience/terminology";
 import { sampleLtiActivityResults } from "@/lib/lti/activity-results-fixture";
@@ -71,10 +70,9 @@ describe("audience terminology", () => {
     expect(signed.user).toBe("user");
     expect(signed.reviewer).toBe("reviewer");
     expect(signed.canvasNeedCodeBody).not.toMatch(/university/i);
-    expect(teacherTabLabel("lti", "learners")).toBe("Learners");
-    expect(teacherTabLabel("signed", "learners")).toBe("Users");
-    expect(teacherTabLabel("signed", "drift")).toBe("Group drift");
-    expect(teacherTabLabel("signed", "approaches")).toBe("Skills");
+    expect(lti.learnersTab).toBe("Learners");
+    expect(signed.learnersTab).toBe("Users");
+    expect(signed.howWorkDevelops).toBe("Skills");
     expect(signed.howWorkDevelopsHint).toMatch(/Skills/);
     expect(signed.individualPathsHint).toMatch(/Skills/);
     expect(`${signed.classMapBody} ${signed.classMapEmpty}`).not.toMatch(/\bland/i);

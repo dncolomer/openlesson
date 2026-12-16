@@ -169,7 +169,7 @@ export const POW_API_PAGE: SeoProductPageConfig = {
     {
       title: "Agentic integrations",
       description:
-        "Agents submit proof of work over REST or MCP, read performance and schema tools, and participate in the loop — not just call a fixed scoring endpoint. Built for orchestrators that need to act on gaps.",
+        "Agents submit proof of work over REST or MCP, read performance and schema tools, and participate in the loop. Built for orchestrators that need to act on gaps.",
     },
     {
       title: "Gradual learning world model",
@@ -197,7 +197,7 @@ export const POW_API_PAGE: SeoProductPageConfig = {
     {
       question: "What do I actually send?",
       answer:
-        "Artifacts and traces: documents, recordings, tool logs, session exports, screen captures — anything that proves work happened. The API scores, ranks gaps, and feeds the model that drives what gets asked for next.",
+        "Artifacts and traces: documents, recordings, tool logs, session exports, screen captures. Anything that proves work happened. The API ranks gaps and feeds the model that drives what gets asked for next.",
     },
     {
       question: "How does this relate to session?",
@@ -222,7 +222,7 @@ export const TAP_PAGE: SeoProductPageConfig = {
   eyebrow: "Think Aloud Protocol",
   h1: "Verify hard skills with live human reasoning.",
   intro:
-    "Send a link. Candidates or learners talk through their thinking while they work. You get scored evidence of what they understand — signal that polished deliverables and AI-assisted output cannot fake.",
+    "Send a link. Candidates or learners talk through their thinking while they work. You get evidence of what they understand, signal that polished deliverables and AI-assisted output cannot fake.",
   metaTitle: "Think Aloud Protocol | Hard Skill & Human Verification",
   metaDescription:
     "One interface for knowledge verification protocols. Live think-aloud sessions with Socratic probes for hard skill verification and human judgment checks inside your workspace.",
@@ -243,7 +243,7 @@ export const TAP_PAGE: SeoProductPageConfig = {
     {
       title: "Certification gates",
       description:
-        "Issue shareable links per role or practice block. Score markers with rationale auditors can review.",
+        "Issue shareable links per role or practice block. Markers with rationale auditors can review.",
     },
     {
       title: "High-stakes handoffs",
@@ -259,13 +259,13 @@ export const TAP_PAGE: SeoProductPageConfig = {
   highlights: [
     "Shareable URLs scoped to a workspace or block",
     "Think-aloud traces plus targeted Socratic follow-ups",
-    "Marker scores and auditable gap reports",
+    "Markers and auditable gap reports",
   ],
   faqs: [
     {
       question: "When should I use session instead of the API?",
       answer:
-        "Use session when you need live human cognition under probe. Use the Proof-of-Work API when you already have artifacts or traces to score asynchronously.",
+        "Use session when you need live human cognition under probe. Use the Proof-of-Work API when you already have artifacts or traces to read asynchronously.",
     },
     {
       question: "Can candidates use their own tools?",
@@ -275,7 +275,7 @@ export const TAP_PAGE: SeoProductPageConfig = {
   ],
   closingTitle: "Trust the thinking, not the slide deck.",
   closingBody:
-    "Book a demo to see Think Aloud Protocol links, scoring, and reviewer workflows end to end.",
+    "Book a demo to see Think Aloud Protocol links and reviewer workflows end to end.",
 };
 
 export const ILE_PAGE: SeoProductPageConfig = {

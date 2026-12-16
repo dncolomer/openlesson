@@ -172,6 +172,9 @@ describe("three readings view", () => {
     expect(read("components/readings/three-readings-view.tsx")).not.toMatch(/reference solutions?/i);
     expect(read("lib/readings/stored-session-readings.ts")).toContain("Never computes tree-mismatch");
     expect(read("lib/lti/activity-results-load.ts")).toContain("storedReadingsBySessionEmbeddingId");
+    expect(read("lib/lti/activity-results-load.ts")).not.toContain("classDriftSeriesFromObservations");
+    expect(read("lib/lti/activity-results-load.ts")).not.toContain("ROOKMERE_CLASS_DRIFT_SERIES");
+    expect(read("lib/lti/activity-cohort.ts")).not.toContain("LTI_TEACHER_TABS");
     expect(read("lib/demo/public-region.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("proxy.ts")).toContain('"/demo/"');
     expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).toContain("redirect");

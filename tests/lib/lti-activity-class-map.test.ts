@@ -13,7 +13,6 @@ import {
   LTI_CLASS_MAP_UNLINKED_MARKER,
   pickLtiActivityClassMap,
 } from "@/lib/lti/activity-class-map";
-import { LTI_TEACHER_TABS } from "@/lib/lti/activity-cohort";
 import { ROOKMERE_ORGANIZATION_ID } from "@/lib/demo/rookmere-brand";
 import {
   planRookmereClassMapCleanup,
@@ -95,7 +94,6 @@ describe("lti one class map per activity", () => {
     expect(picker).toContain("Record your reference solve");
     expect(picker).toContain("three readings: Reference");
     expect(picker).not.toContain('value="region"');
-    expect(LTI_TEACHER_TABS.find((tab) => tab.id === "map")?.label).toBe("Class map");
     const results = renderToStaticMarkup(
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
@@ -103,6 +101,7 @@ describe("lti one class map per activity", () => {
     expect(results).toContain("Distance to the reference embeddings");
     expect(results).toContain("Uncertainty reduction");
     expect(results).toContain("Skills");
+    expect(results).not.toContain("Class drift");
     expect(results).not.toMatch(/reference solutions/i);
   });
 });

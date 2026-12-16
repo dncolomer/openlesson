@@ -1,5 +1,4 @@
 import { emptyLtiActivityCohort, distanceHistogram, type LtiActivityResultsModel } from "@/lib/lti/activity-results";
-import { ROOKMERE_CLASS_DRIFT_SERIES } from "@/lib/demo/rookmere-class-drift";
 
 export function sampleLtiActivityResults(): LtiActivityResultsModel {
   const learners = [
@@ -101,8 +100,6 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
       ...emptyLtiActivityCohort(),
       learnerCount: learners.length,
       dataState: "ready",
-      classDrift: ROOKMERE_CLASS_DRIFT_SERIES,
-      classDriftSource: "observed",
     },
     learnerSessions: {
       "lti:https://school.example:ada": [

@@ -31,10 +31,10 @@ import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
   clampSamplesPerStrategy,
+  collectRegionSimulationStrategies,
   defaultRegionSimulationStrategies,
   isSimulatedEmbedding,
   simulatedSampleCountsByStrategy,
-  parseSimulationStrategiesWithRecovered,
   protocolIdsFromRequestBody,
   REGION_SIMULATION_DEFAULT_SAMPLES,
   REGION_SIMULATION_MAX_SAMPLES,
@@ -581,15 +581,12 @@ export async function simulateAgentKnowledgeRegion(
   } catch {
     embeddings = [];
   }
-  const recovered = parseSimulationStrategiesWithRecovered({
-    embeddings,
-  });
-  const strategies =
-    parsed.aiUseCatalogIds.length && !recovered.length
-      ? []
-      : recovered.length
-        ? recovered
-        : defaultRegionSimulationStrategies();
+  const recovered = collectRegionSimulationStrategies(embeddings);
+  const strategies = parsed.aiUseCatalogIds.length
+    ? []
+    : recovered.length
+      ? recovered
+      : defaultRegionSimulationStrategies();
   const admin = createAdminClient();
   const { data: siblings } = await admin
     .from("knowledge_regions")

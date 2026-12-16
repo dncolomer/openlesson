@@ -690,7 +690,7 @@ describe("region simulation", () => {
     expect(ids).toEqual(["flow-a"]);
     const route = read("lib/pow-api/agent-knowledge-region-management.ts");
     expect(route).toContain("regionSimulationFlowIds");
-    expect(route).toContain("parseSimulationStrategiesWithRecovered");
+    expect(route).toContain("collectRegionSimulationStrategies");
     expect(route).not.toContain("listVerificationFlowsForOwnerUserId");
     expect(route).not.toContain("listSolveFlowsForOwnerUserId");
   });

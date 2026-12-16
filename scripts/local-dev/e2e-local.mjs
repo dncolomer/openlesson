@@ -779,13 +779,28 @@ async function main() {
     await assertStep("8. Region simulation (host job, cron drain + AI-use USD cap)", async () => {
       const unauth = await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST" });
       if (unauth.status !== 401) throw new Error(`Expected 401 unauth cron, got ${unauth.status}`);
-      const enq = await jsonFetch(`${BASE}/api/v3/knowledge-regions`, {
+      const rejected = await jsonFetch(`${BASE}/api/v3/knowledge-regions`, {
         method: "POST",
         headers: bearerHeaders,
         body: JSON.stringify({
           name: "E2E Region",
           protocolIds: [protocolId],
           strategyIds: ["exploit-heavy"],
+          samplesPerStrategy: 3,
+        }),
+      });
+      const rejectedMessage = String(rejected.json?.error?.message || rejected.json?.message || "");
+      if (rejected.status !== 400 || !rejectedMessage.includes("strategy_ids")) {
+        throw new Error(
+          `Expected 400 for strategyIds, got ${rejected.status} ${JSON.stringify(rejected.json).slice(0, 240)}`,
+        );
+      }
+      const enq = await jsonFetch(`${BASE}/api/v3/knowledge-regions`, {
+        method: "POST",
+        headers: bearerHeaders,
+        body: JSON.stringify({
+          name: "E2E Region",
+          protocolIds: [protocolId],
           samplesPerStrategy: 3,
         }),
       });
@@ -805,7 +820,7 @@ async function main() {
       const enqAi = await jsonFetch(`${BASE}/api/v3/knowledge-regions/${regionId}/simulation`, {
         method: "POST",
         headers: bearerHeaders,
-        body: JSON.stringify({ strategyIds: [], aiUseCatalogIds: ["gpt-mini-hints"], samplesPerAiUse: 3 }),
+        body: JSON.stringify({ aiUseCatalogIds: ["gpt-mini-hints"], samplesPerAiUse: 3 }),
       });
       const aiJobId = enqAi.json?.job_id || enqAi.json?.jobId;
       await jsonFetch(`${BASE}/api/cron/region-simulation-drain`, { method: "POST", headers: { Authorization: "Bearer test-cron-secret-12345" } });

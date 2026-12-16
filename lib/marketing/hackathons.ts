@@ -24,7 +24,7 @@ export const AYCL_HACKATHONS = [
     location: "Zurich, Switzerland",
     status: "Past event" as const,
     description:
-      "A hands-on day on probabilistic and thermodynamic computing — Energy-Based Models, THRML, lectures, team builds, and demos. Winners and lifetime packages coming soon.",
+      "A hands-on day on probabilistic and thermodynamic computing: Energy-Based Models, THRML, lectures, team builds, and demos. Winners and lifetime packages coming soon.",
     href: "/community-events/probabilistic-computing",
     image:
       "https://cdn.sanity.io/images/otrk6k1t/production/7ef4d9c0fcf06719cb7ddd7ebdb20b02a2355793-1736x1284.webp?auto=format&fit=max&q=75&w=868",

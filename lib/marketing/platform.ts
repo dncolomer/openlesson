@@ -82,7 +82,7 @@ export const PLATFORM_LAYERS = {
 export const PLATFORM_CORE = {
   eyebrow: "KNOWLEDGE REGIONS",
   title: "A knowledge region holds proof of work for three professor readings.",
-  p1: "Every session writes to the same v3 proof-of-work embeddings catalog. Professors then use three readings of that catalog: Reference (closeness to the reference solution), Skills (from the skills embeddings model), and AI use (from the AI-use embeddings model).",
+  p1: "Every session writes to the same v3 proof-of-work embeddings catalog. Professors then use three class-level readings of that catalog: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
   p2: "Use a region as the target for an Embeddable Knowledge Verification Protocol. Build it privately for your team or institution without exposing internal APIs, strategy documents, or proprietary material.",
   scienceHref: SCIENCE_HUB_PATH,
   scienceLabel: "Read the science",
@@ -242,21 +242,21 @@ export const PLATFORM_OUTCOMES = {
     {
       eyebrow: "REFERENCE",
       name: "Reference",
-      body: "Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction.",
+      body: "Distance to the reference embeddings, and Uncertainty reduction.",
       href: `${USE_CASES_PATH}#university-education`,
       hrefLabel: "Reference",
     },
     {
       eyebrow: "SKILLS",
       name: "Skills",
-      body: "From the skills embeddings model. Aligned to known taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus.",
+      body: "Recognised taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus.",
       href: `${USE_CASES_PATH}#university-class-as-a-whole`,
       hrefLabel: "Skills",
     },
     {
       eyebrow: "AI USE",
       name: "AI use",
-      body: "From the AI-use embeddings model. For example full outsourcing, a recall helper, or an operational helper.",
+      body: "How AI was used, when it entered the work, and how the class treated AI output. For example full outsourcing, a recall helper, or an operational helper.",
       href: `${USE_CASES_PATH}#ai-use`,
       hrefLabel: "AI use",
     },

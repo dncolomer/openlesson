@@ -59,7 +59,7 @@ export const UNCERTAINTY_MODEL_EXAMPLE = {
       n: "07",
       title: "Put it together",
       kicker: "Sick positives + all positives",
-      body: "9 true positives plus 49.5 false positives is 58.5 positive tests. Then P(sick | +) is 9 / 58.5, about 15 in 100 — far below the 90% many people expect from the detection rate alone.",
+      body: "9 true positives plus 49.5 false positives is 58.5 positive tests. Then P(sick | +) is 9 / 58.5, about 15 in 100, far below the 90% many people expect from the detection rate alone.",
     },
   ],
   setAsideEyebrow: "SET ASIDE",

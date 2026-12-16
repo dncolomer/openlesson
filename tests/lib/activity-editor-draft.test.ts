@@ -160,7 +160,7 @@ describe("activity editor copy", () => {
     const html = renderToStaticMarkup(createElement(ActivityEditor));
     expect(html).toContain("Starting board (optional)");
     expect(html).toContain("data-activity-prepare-canvas");
-    expect(html).toContain("Record your reference solution");
+    expect(html).toContain("Record your reference solve");
     expect(html).not.toContain("data-lti-reference-canvas");
     expect(html).not.toContain("Start on the canvas");
     expect(html).not.toMatch(/openlesson/i);

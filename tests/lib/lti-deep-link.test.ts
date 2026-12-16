@@ -262,7 +262,7 @@ describe("lti deep link picker", () => {
     expect(html).not.toContain("data-lti-simulate-class");
     expect(html).not.toContain("Add a simulated class");
     expect(html).not.toContain("Mix of approaches");
-    expect(html).toContain("Record your reference solution");
+    expect(html).toContain("Record your reference solve");
     expect(html).not.toContain("Start on the canvas");
     expect(html).not.toContain("data-lti-reference-canvas");
     expect(html).toContain("Class view");

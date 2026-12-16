@@ -76,6 +76,11 @@ describe("Proof-of-Work Embeddings API page (/embeddings)", () => {
     expect(text).not.toMatch(/\b(unlock|seamless|empower|revolutionize|leverage|landed)\b/i);
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
     expect(text).not.toContain("—");
+    expect(text).toContain("v3 proof-of-work embeddings");
+    expect(text).toContain("Reference (distance to the reference embeddings and Uncertainty reduction)");
+    expect(text).toContain("Skills");
+    expect(text).toContain("AI use");
+    expect(text).not.toMatch(/skills embeddings model|AI-use embeddings model/i);
     // Hard rule: never disclose model architecture, training data, or internal identifiers.
     expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
   });

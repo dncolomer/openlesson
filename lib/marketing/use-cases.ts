@@ -80,7 +80,7 @@ export const FEATURED_PROFESSORS_USE_CASE: UseCaseVideoItem = {
   hint: "walkthrough",
   title: "Three Ways to See How Your Students Work",
   summary:
-    "One v3 proof-of-work embeddings catalog, read three ways: Reference (closeness to the reference solution), Skills, and AI use.",
+    "One v3 proof-of-work embeddings catalog, read three ways at class level: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
   videoId: PROFESSORS_VALUE_STREAMS_VIDEO_ID,
   videoEmbedUrl: PROFESSORS_VALUE_STREAMS_VIDEO_EMBED_URL,
   videoWatchUrl: PROFESSORS_VALUE_STREAMS_VIDEO_HREF,
@@ -161,7 +161,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       },
       {
         label: "What the teacher sees",
-        body: "Afterwards, you can see how a student approached the problem and where they got stuck. Across a large cohort, aggregated metrics and outliers surface which students need attention first.",
+        body: "Afterwards, you can see the class on three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
       },
       {
         label: "How it fits",
@@ -228,7 +228,7 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
       },
       {
         label: "What the teacher sees",
-        body: "Afterwards, the teacher can see how each student worked through the problem, in a simple proof-of-work catalog made for K-12, and an optional teacher view shows where the class is on the breakdown tree the teacher set.",
+        body: "Afterwards, the teacher can see the class on three readings of the v3 proof-of-work embeddings catalog, and a read-only uncertainty tree generated from the reference.",
       },
       {
         label: "How it fits",

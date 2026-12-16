@@ -16,7 +16,7 @@ export const COMMUNITY_EVENTS_COPY = {
   eyebrow: "Projects & Community",
   title: "Community Events",
   lead:
-    "In-person and online events where curious people learn frontier knowledge by doing — lectures, mentors, teams, and demos on ideas that are still taking shape.",
+    "In-person and online events where curious people learn frontier knowledge by doing: lectures, mentors, teams, and demos on ideas that are still taking shape.",
   directoryEyebrow: "ON THIS PAGE",
   directoryTitle: "Past and upcoming.",
   directoryLead: "Open an event from the list.",

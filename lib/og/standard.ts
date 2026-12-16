@@ -70,7 +70,7 @@ export const UNSYS_STANDARD_SHARE: UnsysStandardShare = {
 };
 
 export function standardShareAlt(): string {
-  return `${UNSYS_STANDARD_SHARE.brand} — ${UNSYS_STANDARD_SHARE.title}`;
+  return `${UNSYS_STANDARD_SHARE.brand}: ${UNSYS_STANDARD_SHARE.title}`;
 }
 
 /** Image descriptors for Next Metadata openGraph.images. */

@@ -18,7 +18,7 @@ export const EMBEDDINGS_PRODUCT_COPY = {
   eyebrow: "PROOF-OF-WORK EMBEDDINGS API",
   title: "Embed how someone works, not just what they submit.",
   lead: "Most tools only see a final answer. They miss how a person got there.",
-  body: "The Proof-of-Work Embeddings API turns how someone works through a problem, their process trace, into v3 proof-of-work embeddings you can compare across a cohort. Professors use that catalog for three readings: Reference, Skills, and AI use. It sits beside your existing assessment workflow instead of replacing it.",
+  body: "The Proof-of-Work Embeddings API turns how someone works through a problem, their process trace, into v3 proof-of-work embeddings you can compare across a cohort. Professors use that catalog for three class-level readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use. It sits beside your existing assessment workflow instead of replacing it.",
   primaryCta: "Request an API key",
   primaryHref: EMBEDDINGS_API_KEY_MAILTO,
   secondaryCta: "See pricing",
@@ -117,7 +117,7 @@ Content-Type: application/json
     items: [
       "See simulated learner sessions Uncertain Systems prepared for a flow you designed",
       "See where simulated learners are likely to get stuck or branch off",
-      "Read Skills from the skills embeddings model before you use the problem",
+      "Read the Skills reading before you use the problem",
       "Compare real sessions on Reference, Skills, and AI use",
       "Prototype assessments without any real student data",
     ],

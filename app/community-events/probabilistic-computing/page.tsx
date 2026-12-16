@@ -19,7 +19,7 @@ const standardSocial = standardShareSocialMetadata({
 export const metadata: Metadata = {
   title: "Probabilistic Computing Hackathon · ETH Zurich",
   description:
-    "Past event: a 1-day hackathon at ETH Zurich on probabilistic and thermodynamic computing — Energy-Based Models, THRML, lectures, team builds, and demos. Hosted with Extropic and EFCL.",
+    "Past event: a 1-day hackathon at ETH Zurich on probabilistic and thermodynamic computing: Energy-Based Models, THRML, lectures, team builds, and demos. Hosted with Extropic and EFCL.",
   alternates: {
     canonical: "https://uncertain.systems/community-events/probabilistic-computing",
   },
@@ -37,7 +37,7 @@ const AGENDA = [
   {
     time: "12:30",
     title: "Lecture",
-    body: "Intro to probabilistic computing — theory and practice.",
+    body: "Intro to probabilistic computing: theory and practice.",
   },
   {
     time: "14:00",
@@ -70,7 +70,7 @@ const WINNING_PROJECTS = [
   {
     place: "1st",
     prize: "$1,500",
-    title: "Winning project — placeholder",
+    title: "Winning project: placeholder",
     team: "Team name TBD",
     description:
       "Short write-up of the winning build will go here: problem, approach, and what made it stand out.",
@@ -78,7 +78,7 @@ const WINNING_PROJECTS = [
   {
     place: "2nd",
     prize: "$1,000",
-    title: "Runner-up project — placeholder",
+    title: "Runner-up project: placeholder",
     team: "Team name TBD",
     description:
       "Placeholder for the second-place project. Link to demos, repos, and write-ups once published.",
@@ -86,7 +86,7 @@ const WINNING_PROJECTS = [
   {
     place: "3rd",
     prize: "$500",
-    title: "Third-place project — placeholder",
+    title: "Third-place project: placeholder",
     team: "Team name TBD",
     description:
       "Placeholder for the third-place project. Lifetime access packages below will unpack the ideas behind the winners.",
@@ -99,14 +99,14 @@ const LIFETIME_PACKAGES = [
     badge: "1st place · Coming soon",
     title: "Lifetime access: winning project deep-dive",
     description:
-      "A curated learning environment built around the 1st-place project — concepts, practice paths, and the stack the team used. Pay once, fork yours for life.",
+      "A curated learning environment built around the 1st-place project: concepts, practice paths, and the stack the team used. Pay once, fork yours for life.",
   },
   {
     id: "winner-2",
     badge: "2nd place · Coming soon",
     title: "Lifetime access: runner-up project deep-dive",
     description:
-      "Placeholder package so you can study the 2nd-place approach end-to-end — theory, implementation notes, and follow-on experiments.",
+      "Placeholder package so you can study the 2nd-place approach end-to-end: theory, implementation notes, and follow-on experiments.",
   },
   {
     id: "winner-3",
@@ -193,7 +193,7 @@ export default function ProbabilisticComputingHackathonPage() {
         <p>Build with probabilistic and thermodynamic computing.</p>
         <p>
           A hands-on day for learning Energy-Based Models, the THRML framework, and emerging
-          computing paradigms designed for the next generation of AI systems — theory, guided
+          computing paradigms designed for the next generation of AI systems: theory, guided
           practice, and a team-based hackathon.
         </p>
       </MarketingDirectoryHero>
@@ -294,7 +294,7 @@ export default function ProbabilisticComputingHackathonPage() {
               Winning projects
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#9aa3b0]">
-              $3,000 prize pool — 1st $1,500 · 2nd $1,000 · 3rd $500. Project write-ups and demos
+              $3,000 prize pool: 1st $1,500 · 2nd $1,000 · 3rd $500. Project write-ups and demos
               will be filled in here; placeholders for now.
             </p>
           </div>
@@ -336,7 +336,7 @@ export default function ProbabilisticComputingHackathonPage() {
               Lifetime access packages
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#9aa3b0]">
-              We will ship All-You-Can-Learn packages built around the winning projects — so anyone
+              We will ship All-You-Can-Learn packages built around the winning projects, so anyone
               can understand how they worked, not just watch a demo. Placeholders until the packages
               are live.
             </p>
@@ -428,7 +428,7 @@ export default function ProbabilisticComputingHackathonPage() {
                 <div>
                   <p className="text-xs font-medium text-[#e8eaee]">Key technology</p>
                   <p className="mt-1 text-sm leading-relaxed text-[#9aa3b0]">
-                    Thermodynamic Sampling Units, the XTR-0 / X0 platform, and THRML — an
+                    Thermodynamic Sampling Units, the XTR-0 / X0 platform, and THRML: an
                     open-source Python library for thermodynamic algorithms and TSU simulation.
                   </p>
                 </div>
@@ -449,8 +449,8 @@ export default function ProbabilisticComputingHackathonPage() {
               </p>
               <h2 className="mt-3 text-xl font-medium text-[#e8eaee]">About Uncertain Systems</h2>
               <p className="mt-3 text-sm leading-relaxed text-[#9aa3b0]">
-                Uncertain Systems accelerates technical education around emerging computing paradigms
-                — clear lessons, hands-on projects, and public learning infrastructure.
+                Uncertain Systems accelerates technical education around emerging computing paradigms:
+                clear lessons, hands-on projects, and public learning infrastructure.
               </p>
               <div className="mt-5 space-y-4">
                 <div>
@@ -518,7 +518,7 @@ export default function ProbabilisticComputingHackathonPage() {
               </p>
               <p className="mt-4 flex items-start gap-2 text-sm text-[#9aa3b0]">
                 <MapPin size={14} className="mt-0.5 shrink-0 text-[#7a838f]" />
-                Andreasstrasse 5, 8050 Zurich, Switzerland — Room S15
+                Andreasstrasse 5, 8050 Zurich, Switzerland: Room S15
               </p>
             </div>
             <div className="shrink-0 space-y-3">

@@ -147,6 +147,11 @@ describe("use cases page", () => {
     expect(text).not.toMatch(/\b(cheat|cheating|proctor|proctoring)\b/i);
     expect(text).not.toMatch(/\u2014/);
     expect(text).not.toMatch(/flowcfg|96-d|genModel|projectedPolicy|channel_vectors|transformer|neural|trained on|training data/i);
+    expect(text).toContain("v3 proof-of-work embeddings");
+    expect(text).toContain("distance to the reference embeddings");
+    expect(text).toContain("Uncertainty reduction");
+    expect(text).not.toMatch(/closeness to the reference/i);
+    expect(text).not.toMatch(/skills embeddings model|AI-use embeddings model/i);
   });
 
   it("ships a sample case study PDF and a slide deck PDF for every use case", () => {

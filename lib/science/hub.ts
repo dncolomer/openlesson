@@ -50,21 +50,21 @@ export const SCIENCE_HUB_COPY = {
   unsysP1:
     "Our uncertainty model is the reference the system uses to read behaviour. Actions on the canvas and transcribed speech are projected onto its hidden states; each step is travel along a priced edge.",
   unsysP2:
-    "The system can generate and simulate the model for a problem, or a lecturer or expert can adapt it.",
+    "Uncertain Systems generates the uncertainty tree from the reference. Professors can view it. They cannot build or edit it.",
   unsysCallout:
-    "No LLM-as-judge: behaviour is read against an explicit model you can inspect and adapt.",
+    "No LLM-as-judge: behaviour is read against an explicit model you can inspect.",
   unsysP3:
     "LLM grading is unreliable and hard to explain. An explicit model is easier to explain and audit.",
   embeddingEyebrow: "EMBEDDING SPACE",
   embeddingTitle: "Why embedding space",
-  embeddingKicker: "Proof of work, three readings, one person's path",
+  embeddingKicker: "Proof of work, three class-level readings",
   embeddingImageSrc: "/science/embedding-space.webp",
   embeddingImageAlt:
-    "Pitch figure: one person's path through a knowledge region in embedding space, with step distances to a reference.",
+    "Pitch figure: class-level v3 proof-of-work embeddings in a knowledge region, with distance to the reference embeddings.",
   embeddingP1:
     "Proof of work is embedded so similar ways of reasoning sit near each other. A knowledge region holds that work around a topic you care about, ready for three professor readings of the same catalog.",
   embeddingP2:
-    "Over time you can read one person's path through that space: how they moved, how far they sat from the professor's uncertainty reference, how the work developed, and how they used AI. Distance is measured in the embedding; the figure is a 2D projection of it.",
+    "Professors then use three class-level readings of the v3 proof-of-work embeddings catalog: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use. Distance is measured in the embedding; the figure is a 2D projection of it.",
   embeddingCallout:
     "That is why embedding space is useful for proof-of-work analysis: a trail of work becomes something you can compare and follow.",
 } as const;

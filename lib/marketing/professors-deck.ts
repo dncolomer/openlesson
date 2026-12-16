@@ -21,27 +21,27 @@ export const PROFESSORS_DECK_SLIDES: readonly UseCaseDeckSlide[] = [
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-04.webp`,
-    alt: "Slide 4 of 12. Three readings of the map: distance to your reference, a level map, and an AI-use map.",
+    alt: "Slide 4 of 12. Three class-level readings: Reference, Skills, and AI use.",
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-05.webp`,
-    alt: "Slide 5 of 12. The reference reading: how far each student's work sits from your own reference solution.",
+    alt: "Slide 5 of 12. The Reference reading: distance to the reference embeddings, and Uncertainty reduction.",
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-06.webp`,
-    alt: "Slide 6 of 12. The reference reading in practice: see the class, who needs attention, and which problems to revisit.",
+    alt: "Slide 6 of 12. The Reference reading in practice: see the class on distance to the reference embeddings and Uncertainty reduction.",
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-07.webp`,
-    alt: "Slide 7 of 12. How the work develops: a shared level map, with earlier levels on the outer rings.",
+    alt: "Slide 7 of 12. The Skills reading: a shared level view, with earlier levels on the outer rings.",
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-08.webp`,
-    alt: "Slide 8 of 12. How the work develops in practice: follow the class by level through the course.",
+    alt: "Slide 8 of 12. The Skills reading in practice: follow the class by level through the course.",
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-09.webp`,
-    alt: "Slide 9 of 12. How the learner used AI while solving, not only whether they used it.",
+    alt: "Slide 9 of 12. The AI use reading: how the class used AI while solving, not only whether they used it.",
   },
   {
     src: `${PROFESSORS_DECK_DIR}/page-10.webp`,

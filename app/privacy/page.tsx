@@ -65,9 +65,9 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-semibold text-neutral-200 mb-3">{t('privacy.thirdPartyHeading')}</h2>
             <p className="mb-3">{t('privacy.thirdPartyIntro')}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong className="text-neutral-300">Supabase</strong> — {t('privacy.thirdPartySupabase')}</li>
-              <li><strong className="text-neutral-300">xAI</strong> — {t('privacy.thirdPartyXai')}</li>
-              <li><strong className="text-neutral-300">Vercel</strong> — {t('privacy.thirdPartyVercel')}</li>
+              <li><strong className="text-neutral-300">Supabase</strong>: {t('privacy.thirdPartySupabase')}</li>
+              <li><strong className="text-neutral-300">xAI</strong>: {t('privacy.thirdPartyXai')}</li>
+              <li><strong className="text-neutral-300">Vercel</strong>: {t('privacy.thirdPartyVercel')}</li>
             </ul>
             <p className="mt-3">{t('privacy.noSellData')}</p>
           </section>

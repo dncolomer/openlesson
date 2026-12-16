@@ -113,7 +113,7 @@ const LTI: ProductTerms = {
     "Optionally solve once on the canvas. If you skip it, Uncertain Systems generates a reference. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated class",
   simulatedGroupHint:
-    "This helps you when assessing the group or individual students: you can compare them with simulated students. Simulated students are always labelled and never mixed into real results.",
+    "Simulated students are always labelled and never mixed into real results. They sit on the same class view: Reference, Skills, and AI use.",
   groupSize: "Class size",
   referenceHint:
     "Solve once on the canvas. That work becomes the reference. If you skip it, Uncertain Systems generates one.",
@@ -181,7 +181,7 @@ const LTI: ProductTerms = {
     `${people} learners · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Class drift: weekly distance from the class trajectory",
   classMedian: "Class median trajectory",
-  approachesGrouped: "Skills from the skills embeddings model",
+  approachesGrouped: "Skills",
   distanceFromTrajectory: "Distance from the class trajectory",
   pathDistanceHint:
     "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
@@ -215,7 +215,7 @@ const SIGNED: ProductTerms = {
     "Optionally solve once on the canvas. If you skip it, Uncertain Systems generates a reference. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated group",
   simulatedGroupHint:
-    "This helps you when assessing the group or individual users: you can compare them with simulated users. Simulated users are always labelled and never mixed into real results.",
+    "Simulated users are always labelled and never mixed into real results. They sit on the same group view: Reference, Skills, and AI use.",
   groupSize: "Group size",
   referenceHint:
     "Solve once on the canvas. That work becomes the reference. If you skip it, Uncertain Systems generates one.",
@@ -283,7 +283,7 @@ const SIGNED: ProductTerms = {
     `${people} users · ${weeks} weeks · ${flagged} sustained above ${percentile}th · ${recovered} recovered`,
   driftAria: "Group drift: weekly distance from the typical path",
   classMedian: "Group median trajectory",
-  approachesGrouped: "Skills from the skills embeddings model",
+  approachesGrouped: "Skills",
   distanceFromTrajectory: "Distance from the typical path",
   pathDistanceHint:
     "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",

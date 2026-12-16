@@ -13,7 +13,6 @@ import {
   mintEmbeddingsApiKey,
 } from "@/lib/embeddings/org-keys";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
-import { FLOW_EMBEDDING_MODEL_ID } from "@/lib/flow-embedding";
 
 const ROOT = join(__dirname, "../..");
 const FIXTURE_RAW = {
@@ -134,8 +133,8 @@ describe("org embeddings keys", () => {
     expect(String((init.headers as Record<string, string>).Authorization)).toBe(
       "Bearer emb_org_test_key",
     );
-    const body = JSON.parse(String(init.body)) as { model: string };
-    expect(body.model).toBe(FLOW_EMBEDDING_MODEL_ID);
+    const body = JSON.parse(String(init.body)) as { model?: string };
+    expect(body.model).toBeUndefined();
   });
 
   it("operator provision CLI covers create, keys, and companion commands", () => {

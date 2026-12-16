@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
+  FLOW_EMBEDDING_PATH_MODEL_IDS,
   FLOW_EMBEDDING_V1_MODEL_ID,
   FLOW_EMBEDDING_V21_MODEL_ID,
+  FLOW_EMBEDDING_V22_MODEL_ID,
 } from "@/lib/flow-embedding";
 import { withFlowEmbeddingModelVectors, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import {
@@ -61,9 +63,15 @@ function embedding(id: string, vectors: Partial<Record<string, number[]>>, ident
 describe("embedding model versions", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("defaults to the learned v2.1 Path model and keeps v1 selectable", () => {
+  it("defaults to the learned v2.1 Path model and allowlists v2.2 without promoting it", () => {
     expect(FLOW_EMBEDDING_MODEL_ID).toBe("flowcfg-v2.1-learned-d96");
     expect(FLOW_EMBEDDING_V1_MODEL_ID).toBe("flowcfg-v1-d96");
+    expect(FLOW_EMBEDDING_V22_MODEL_ID).toBe("flowcfg-v2.2-learned-d96");
+    expect(FLOW_EMBEDDING_PATH_MODEL_IDS).toEqual([
+      FLOW_EMBEDDING_V21_MODEL_ID,
+      FLOW_EMBEDDING_V22_MODEL_ID,
+      FLOW_EMBEDDING_V1_MODEL_ID,
+    ]);
   });
 
   it("serves the default model's vector and keeps the v1 vector beside it", () => {
@@ -170,8 +178,9 @@ describe("embedding model versions", () => {
     // Default-model fields only include rows that have a v2.1 vector.
     expect(payload.observations.map((row) => row.id)).toEqual(["o1"]);
     expect(payload.observations[0]?.cluster_distances[0]?.l2).toBeCloseTo(Math.SQRT2, 6);
-    const [v21, v1] = payload.model_versions ?? [];
+    const [v21, v22, v1] = payload.model_versions ?? [];
     expect(v21).toMatchObject({ model_id: FLOW_EMBEDDING_V21_MODEL_ID, is_default: true });
+    expect(v22).toMatchObject({ model_id: FLOW_EMBEDDING_V22_MODEL_ID, is_default: false });
     expect(v1).toMatchObject({ model_id: FLOW_EMBEDDING_V1_MODEL_ID, is_default: false });
     expect(v1?.observations.map((row) => row.id)).toEqual(["o1", "o22"]);
     expect(v1?.observations[0]?.cluster_distances[0]?.l2).toBeCloseTo(0, 6);

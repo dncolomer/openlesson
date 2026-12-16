@@ -14,7 +14,6 @@ import {
   type FlowPowRow,
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
-  FLOW_EMBEDDING_PATH_MODEL_IDS,
   FLOW_EMBEDDING_V1_MODEL_ID,
   isFlowEmbeddingPathModelId,
   type FlowEmbeddingPathModelId,
@@ -203,17 +202,17 @@ async function saveExtraModelVectors(
   sessionEmbeddingId: string,
   vectors: FlowEmbeddingModelVectors,
 ): Promise<void> {
-  const rows = FLOW_EMBEDDING_PATH_MODEL_IDS.flatMap((modelId) => {
-    const vector = vectors[modelId];
-    return vector
-      ? [{
-          session_embedding_id: sessionEmbeddingId,
-          embedding_model_id: modelId,
-          dim: FLOW_EMBEDDING_DIM,
-          vector: vector as unknown as Json,
-        }]
-      : [];
-  });
+  const rows = (Object.entries(vectors) as Array<[FlowEmbeddingPathModelId, number[] | undefined]>).flatMap(
+    ([modelId, vector]) =>
+      isFlowEmbeddingPathModelId(modelId) && vector
+        ? [{
+            session_embedding_id: sessionEmbeddingId,
+            embedding_model_id: modelId,
+            dim: FLOW_EMBEDDING_DIM,
+            vector: vector as unknown as Json,
+          }]
+        : [],
+  );
   if (!rows.length) return;
   const { error } = await createAdminClient()
     .from("session_embedding_vectors")
@@ -314,7 +313,6 @@ export async function persistCompletedFlowEmbedding(
     }),
     requestFlowcfgEmbeddings(raw, {
       apiKey: orgKey,
-      model: FLOW_EMBEDDING_MODEL_ID,
       timeoutMs: embedTimeoutMs,
     }).catch((error) => {
       if (isPowCatalogRejectedError(error)) throw error;

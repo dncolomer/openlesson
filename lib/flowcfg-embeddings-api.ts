@@ -13,9 +13,11 @@ import {
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
   isFlowEmbeddingPathModelId,
+  isFlowEmbeddingV3ModelId,
   parseFlowEmbeddingChannelVectors,
   type FlowEmbeddingChannelVectors,
   type FlowEmbeddingPathModelId,
+  type FlowEmbeddingV3ModelId,
 } from "@/lib/flow-embedding";
 import {
   POW_CATALOG_REVISION,
@@ -72,12 +74,16 @@ function asRaw(input: FlowEmbeddingRaw | unknown): FlowEmbeddingRaw {
   throw new Error("flowcfg embeddings: recoverable raw is required");
 }
 
-function embedRequestBody(raw: FlowEmbeddingRaw) {
+export function flowcfgEmbedRawBody(raw: FlowEmbeddingRaw) {
   return {
     genModel: raw.genModel,
     projectedPolicy: raw.projectedPolicy,
     pow: raw.pow,
   };
+}
+
+function embedRequestBody(raw: FlowEmbeddingRaw) {
+  return flowcfgEmbedRawBody(raw);
 }
 
 export type RequestFlowcfgEmbeddingsOptions = {
@@ -155,6 +161,92 @@ export async function requestFlowcfgEmbeddings(
     );
   }
   return { embedding, channel_vectors, model: reported };
+}
+
+export type FlowcfgV3EmbeddingsResult = {
+  embedding: number[];
+  model: FlowEmbeddingV3ModelId;
+  model_version: string | null;
+  taxonomies: unknown;
+  host_response: Record<string, unknown>;
+};
+
+export type RequestV3FlowcfgEmbeddingOptions = {
+  model: FlowEmbeddingV3ModelId;
+  apiKey?: string | null;
+  timeoutMs?: number;
+};
+
+export async function requestV3FlowcfgEmbedding(
+  rawInput: FlowEmbeddingRaw | unknown,
+  options: RequestV3FlowcfgEmbeddingOptions,
+): Promise<FlowcfgV3EmbeddingsResult> {
+  const raw = asRaw(rawInput);
+  const requested = options.model;
+  if (!isFlowEmbeddingV3ModelId(requested)) {
+    throw new Error(`flowcfg embeddings: v3 model '${String(requested)}' is not selectable`);
+  }
+  const { origin, key } = requireHost(options);
+  const timeoutMs = Number(options.timeoutMs);
+  const body: Record<string, unknown> = {
+    model: requested,
+    pow_catalog_version: POW_CATALOG_VERSION,
+    pow_catalog_revision: POW_CATALOG_REVISION,
+    raw: embedRequestBody(raw),
+  };
+  const response = await fetch(`${origin}/v1/embed`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? { signal: AbortSignal.timeout(timeoutMs) }
+      : {}),
+  }).catch((error) => {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`flowcfg embeddings: timed out after ${timeoutMs}ms`);
+    }
+    throw error;
+  });
+  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  if (payload && (payload.object !== undefined || payload.data !== undefined)) {
+    throw new Error("flowcfg embeddings: OpenAI envelope is not supported");
+  }
+  if (!response.ok) {
+    const message = hostErrorMessage(payload, response.status, "flowcfg embeddings");
+    if (response.status === 422) {
+      console.error(
+        `[flowcfg-embeddings] PoW catalog refused (HTTP 422) catalog=${POW_CATALOG_VERSION}: ${message}`,
+      );
+      throw new PowCatalogRejectedError(message);
+    }
+    throw new Error(message);
+  }
+  const embedding = Array.isArray(payload?.embedding)
+    ? payload.embedding.filter((n): n is number => typeof n === "number" && Number.isFinite(n))
+    : [];
+  if (embedding.length !== FLOW_EMBEDDING_DIM) {
+    throw new Error(`flowcfg embeddings: expected ${FLOW_EMBEDDING_DIM}-d Path vector`);
+  }
+  const reported = typeof payload?.model === "string" ? payload.model.trim() : "";
+  if (!isFlowEmbeddingV3ModelId(reported)) {
+    throw new Error(
+      `flowcfg embeddings: host answered with model '${reported || "(missing)"}'`,
+    );
+  }
+  const modelVersion =
+    typeof payload?.model_version === "string" && payload.model_version.trim()
+      ? payload.model_version.trim()
+      : null;
+  return {
+    embedding,
+    model: reported,
+    model_version: modelVersion,
+    taxonomies: payload?.taxonomies ?? null,
+    host_response: payload ?? {},
+  };
 }
 
 export const FLOWCFG_UNCERTAINTY_MODELS_PATH = "/v1/uncertainty-models";
@@ -282,4 +374,134 @@ export async function getFlowcfgUncertaintyModel(
   );
   const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   return parseUncertaintyModelPayload(payload, response.status, response.ok);
+}
+
+export const FLOWCFG_PROBLEMS_PATH = "/v1/problems";
+
+export type FlowcfgCatalogProblem = {
+  id: string;
+  slug?: string;
+  title?: string;
+  statement?: string;
+  references: unknown[];
+  host_response: Record<string, unknown>;
+};
+
+export async function getFlowcfgCatalogProblem(
+  problemId: string,
+  options?: { apiKey?: string | null; timeoutMs?: number },
+): Promise<
+  { ok: true; problem: FlowcfgCatalogProblem } | { ok: false; status: number; payload: unknown }
+> {
+  const id = optionalText(problemId);
+  if (!id) return { ok: false, status: 400, payload: { error: { message: "problem id is required" } } };
+  const { origin, key } = requireHost(options);
+  const timeoutMs = Number(options?.timeoutMs);
+  const response = await fetch(`${origin}${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(id)}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${key}` },
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? { signal: AbortSignal.timeout(timeoutMs) }
+      : {}),
+  }).catch((error) => {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`flowcfg catalog problem: timed out after ${timeoutMs}ms`);
+    }
+    throw error;
+  });
+  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!response.ok || !payload) {
+    return { ok: false, status: response.status, payload };
+  }
+  const returnedId = optionalText(payload.id) ?? id;
+  const references = Array.isArray(payload.references) ? payload.references : [];
+  return {
+    ok: true,
+    problem: {
+      id: returnedId,
+      slug: optionalText(payload.slug),
+      title: optionalText(payload.title),
+      statement: optionalText(payload.statement),
+      references,
+      host_response: payload,
+    },
+  };
+}
+
+export type FlowcfgProblemDistanceRequest = {
+  problemId: string;
+  model: string;
+  raw: FlowEmbeddingRaw;
+  /** Uncertainty tree the app sent so the host can fill `uncertainty_tree` on the response. */
+  uncertainty_tree?: unknown;
+  embedding?: number[];
+  apiKey?: string | null;
+  timeoutMs?: number;
+};
+
+export type FlowcfgProblemDistanceOk = {
+  ok: true;
+  status: number;
+  result: Record<string, unknown>;
+  request: Record<string, unknown>;
+};
+
+export type FlowcfgProblemDistanceFail = {
+  ok: false;
+  status: number;
+  unavailable: boolean;
+  payload: unknown;
+  request: Record<string, unknown>;
+};
+
+/** POST /v1/problems/{id}/distance. Stores the host JSON; does not compute distance. */
+export async function postFlowcfgProblemDistance(
+  input: FlowcfgProblemDistanceRequest,
+): Promise<FlowcfgProblemDistanceOk | FlowcfgProblemDistanceFail> {
+  const problemId = optionalText(input.problemId);
+  const raw = asRaw(input.raw);
+  const { origin, key } = requireHost(input);
+  const timeoutMs = Number(input.timeoutMs);
+  const body: Record<string, unknown> = {
+    model: input.model,
+    pow_catalog_version: POW_CATALOG_VERSION,
+    pow_catalog_revision: POW_CATALOG_REVISION,
+    raw: embedRequestBody(raw),
+  };
+  if (input.uncertainty_tree != null) body.uncertainty_tree = input.uncertainty_tree;
+  if (Array.isArray(input.embedding)) body.embedding = input.embedding;
+  const request = { path: `${FLOWCFG_PROBLEMS_PATH}/${problemId || ""}/distance`, body };
+  if (!problemId) {
+    return { ok: false, status: 400, unavailable: true, payload: { error: { message: "problem id is required" } }, request };
+  }
+  const response = await fetch(
+    `${origin}${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(problemId)}/distance`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+        ? { signal: AbortSignal.timeout(timeoutMs) }
+        : {}),
+    },
+  ).catch((error) => {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`flowcfg problem distance: timed out after ${timeoutMs}ms`);
+    }
+    throw error;
+  });
+  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!response.ok || !payload) {
+    return {
+      ok: false,
+      status: response.status,
+      unavailable: response.status === 404 || response.status === 405 || response.status === 501,
+      payload,
+      request,
+    };
+  }
+  return { ok: true, status: response.status, result: payload, request };
 }

@@ -43,6 +43,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "20261128120000_baseline.sql",
       "20261214120000_integration_interfaces.sql",
       "20261216120000_proof_of_work_payload.sql",
+      "20261216180000_session_v3_embedding_jobs.sql",
     ]);
   });
 
@@ -340,5 +341,43 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     );
     expect(baseline).toContain("payload jsonb");
     expect(baseline).toMatch(/xai_file_id text,?$/m);
+  });
+
+  it("ships additive v3 embedding jobs, per-model embeddings, and stored host distances", () => {
+    const migrationPath = join(
+      ROOT,
+      "supabase/migrations/20261216180000_session_v3_embedding_jobs.sql",
+    );
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261216180000_session_v3_embedding_jobs.sql",
+    );
+    expect(existsSync(migrationPath)).toBe(true);
+    expect(existsSync(upgradePath)).toBe(true);
+    for (const sqlPath of [migrationPath, upgradePath]) {
+      const sql = readFileSync(sqlPath, "utf8");
+      expect(sql).toContain("BEGIN;");
+      expect(sql).toContain("COMMIT;");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_problem_id text");
+      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.session_embedding_jobs");
+      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.session_model_embeddings");
+      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.session_reference_distances");
+      expect(sql).toContain("flowcfg-v3-skill-d96");
+      expect(sql).toContain("flowcfg-v3-aiuse-d96");
+      expect(sql).toContain("uncertainty_tree");
+      expect(sql).toContain("reference_embeddings_sent");
+      expect(sql).toContain("reference_embeddings_returned");
+      expect(sql).toContain("problem_snapshot");
+      expect(sql).not.toMatch(/\bDROP TABLE\b|\bDROP COLUMN\b|\bTRUNCATE\b|^\s*RENAME\b/m);
+      expect(sql.toLowerCase()).not.toContain("reference solutions");
+    }
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("CREATE TABLE IF NOT EXISTS public.session_embedding_jobs");
+    expect(baseline).toContain("embeddings_problem_id text");
+    expect(baseline).toContain("session_model_embeddings");
+    expect(baseline).toContain("session_reference_distances");
   });
 });

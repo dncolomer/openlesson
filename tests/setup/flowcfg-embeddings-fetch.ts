@@ -141,6 +141,20 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       model,
     });
   }
+  const problemsBase = `${origin}/v1/problems`;
+  if (url === problemsBase || url.startsWith(`${problemsBase}/`)) {
+    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    if (url.endsWith("/distance") && method === "POST") {
+      return Response.json(
+        { error: { message: "Problem not found.", code: "not_found" } },
+        { status: 404 },
+      );
+    }
+    return Response.json(
+      { error: { message: "Problem not found.", code: "not_found" } },
+      { status: 404 },
+    );
+  }
   if (url !== embedUrl && !url.startsWith(`${embedUrl}?`)) {
     return originalFetch(input as RequestInfo, init);
   }
@@ -169,9 +183,11 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
   }
   const model = parsed.model || FLOW_EMBEDDING_MODEL_ID;
   const encoded = stubHostEmbedding(parsed.raw, model);
+  const v3 = typeof model === "string" && model.startsWith("flowcfg-v3-");
   return Response.json({
     model,
     embedding: encoded.embedding,
     channel_vectors: encoded.channel_vectors,
+    ...(v3 ? { model_version: "d96", taxonomies: [] } : {}),
   });
 };

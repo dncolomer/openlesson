@@ -21,6 +21,8 @@ import {
   knowledgeRegionUnsysDistance,
   presentKnowledgeRegionPointDistances,
 } from "@/lib/regions/knowledge-region-figure";
+import { storedServiceDistanceFromUnknown } from "@/lib/readings/service-distance";
+import { storedTaxonomiesFromUnknown } from "@/lib/readings/stored-taxonomies";
 
 function shortPublicId(value: string): string {
   let hash = 2166136261;
@@ -143,6 +145,7 @@ export function presentVisualRegionDetails(
       regions: details.regions,
       precomputed: sample.clusterDistances,
     });
+    const storedTaxonomies = storedTaxonomiesFromUnknown(sample);
     return {
       id: sample.id,
       identity,
@@ -164,6 +167,11 @@ export function presentVisualRegionDetails(
         distance: row.distance,
         group: row.kind,
       })),
+      distanceResult: sample.distanceResult ?? storedServiceDistanceFromUnknown(sample),
+      taxonomies: sample.taxonomies?.length ? sample.taxonomies : storedTaxonomies.workDevelops,
+      aiUseTaxonomies: sample.aiUseTaxonomies?.length
+        ? sample.aiUseTaxonomies
+        : storedTaxonomies.aiUse,
       embedding: stub,
     };
   });

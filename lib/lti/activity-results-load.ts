@@ -25,6 +25,12 @@ import {
 import { ltiSubjectFromIdentity } from "@/lib/lti/identity";
 import { deliveryNoteFromMetadata } from "@/lib/sessions/delivery-status";
 import { unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
+import { storedServiceDistanceFromUnknown } from "@/lib/readings/service-distance";
+import {
+  overlayStoredReadingsOnRegion,
+  storedReadingsBySessionEmbeddingId,
+} from "@/lib/readings/stored-session-readings";
+import { storedTaxonomiesFromUnknown } from "@/lib/readings/stored-taxonomies";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
 import { ltiInstructorResultsPath, ltiLearnerPreviewPath, type LtiLaunchSession } from "@/lib/lti/session";
@@ -217,6 +223,18 @@ export async function loadLtiActivityResults(input: {
     if (note && identity && !deliveryNotes.has(identity)) deliveryNotes.set(identity, note);
   }
 
+  const latestStoredByIdentity = new Map<string, (typeof stored)[number]>();
+  for (const row of stored) {
+    const identity = text(row.identity);
+    if (!identity) continue;
+    const previous = latestStoredByIdentity.get(identity);
+    if (!previous || String(row.created_at || "") >= String(previous.created_at || "")) {
+      latestStoredByIdentity.set(identity, row);
+    }
+  }
+
+  const storedReadings = await storedReadingsBySessionEmbeddingId(stored.map((row) => row.id));
+
   const learners = presentLtiActivityLearners({
     issuer: session.issuer,
     organizationId: session.organizationId,
@@ -227,10 +245,20 @@ export async function loadLtiActivityResults(input: {
     instructorIdentities,
     rosterNames,
     rosterEmails,
-  }).map((learner) => ({
-    ...learner,
-    deliveryNote: deliveryNotes.get(learner.identity) || null,
-  }));
+  }).map((learner) => {
+    const embedding = latestStoredByIdentity.get(learner.identity);
+    const fromJobs = embedding ? storedReadings.get(embedding.id) : undefined;
+    const taxonomies = storedTaxonomiesFromUnknown(embedding);
+    return {
+      ...learner,
+      deliveryNote: deliveryNotes.get(learner.identity) || null,
+      distanceResult: fromJobs?.distanceResult ?? storedServiceDistanceFromUnknown(embedding),
+      taxonomies: fromJobs?.taxonomies.length ? fromJobs.taxonomies : taxonomies.workDevelops,
+      aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
+        ? fromJobs.aiUseTaxonomies
+        : taxonomies.aiUse,
+    };
+  });
 
   const vectorById = new Map(
     stored.map((row) => [text(row.id), Array.isArray(row.vector) ? row.vector : null] as const),
@@ -282,7 +310,7 @@ export async function loadLtiActivityResults(input: {
     });
     if (presented) {
       details = presentLtiTeacherRegionDetails({
-        details: presented,
+        details: overlayStoredReadingsOnRegion(presented, storedReadings),
         regionPath: ltiInstructorResultsPath(token),
         issuer: session.issuer,
         organizationId: session.organizationId,

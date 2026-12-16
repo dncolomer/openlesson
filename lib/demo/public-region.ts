@@ -6,6 +6,7 @@
 import { ROOKMERE_ORGANIZATION_ID } from "@/lib/demo/rookmere-brand";
 import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { overlayStoredReadingsOnRegion, storedReadingsBySessionEmbeddingId } from "@/lib/readings/stored-session-readings";
 import { presentKnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
 import type { KnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
@@ -94,5 +95,6 @@ export async function loadPublicRegionDetails(
     flowNames,
   });
   if (!details) return null;
-  return presentPublicRegionDetails(details, slug);
+  const readings = await storedReadingsBySessionEmbeddingId(embeddings.map((item) => item.id));
+  return presentPublicRegionDetails(overlayStoredReadingsOnRegion(details, readings), slug);
 }

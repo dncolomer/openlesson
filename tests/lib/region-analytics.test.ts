@@ -211,10 +211,13 @@ describe("public demo region analytics", () => {
   it("keeps demo copy free of forbidden product terms", () => {
     const files = [
       "lib/demo/region-analytics.ts",
+      "lib/demo/canvas-demo.ts",
+      "lib/readings/three-readings.ts",
+      "lib/readings/service-distance.ts",
       "components/demo/public-region-demo-dashboard.tsx",
-      "components/demo/demo-overview.tsx",
-      "components/demo/demo-ai-use.tsx",
-      "components/demo/demo-learner-paths.tsx",
+      "components/readings/three-readings-view.tsx",
+      "app/demo/canvas/page.tsx",
+      "app/demo/canvas/canvas-demo-client.tsx",
     ];
     const forbidden = [
       /\bopenlesson\b/i,

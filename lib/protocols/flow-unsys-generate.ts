@@ -89,7 +89,7 @@ export async function generateFlowUnsysSeedFromBody(
   body: Record<string, unknown>,
 ): Promise<AuthorUnsysModelSeed | null> {
   const existing = parseFlowUnsysSeed(
-    unsysSeedFromRequestBody(body) ?? body.answers_model_seed ?? body.answersModelSeed,
+    unsysSeedFromRequestBody(body) ?? body.unsys_model_seed ?? body.unsysModelSeed,
   );
   const generate =
     body.generate_unsys === true ||

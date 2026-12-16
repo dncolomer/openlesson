@@ -30,7 +30,7 @@ Organization
     Protocol  (verify_flows)
       public_token → /v/{token}
       The Protocol Challenge (stored topic)
-      Unsys seed (answers_model_seed)
+      Unsys seed (unsys_model_seed)
       duration, channels, artifacts, opening canvas
         Session  (sessions, kind = verify)
           identity, private_token_hash
@@ -73,7 +73,7 @@ Org-level live-board style (colors, still, logo). A protocol may pin a setting o
 
 ### Unsys (uncertainty model)
 
-A hidden-state tree the author seeds (`answers_model_seed`) and the session copies into `sessions.field_model`. Public science copy says **uncertainty model**. Authoring chrome still says Unsys. Distance is a walk on this tree against recorded work.
+A hidden-state tree the author seeds (`unsys_model_seed`) and the session copies into `sessions.field_model`. Public science copy says **uncertainty model**. Authoring chrome still says Unsys. Distance is a walk on this tree against recorded work.
 
 ### Session
 

@@ -44,6 +44,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "20261214120000_integration_interfaces.sql",
       "20261216120000_proof_of_work_payload.sql",
       "20261216180000_session_v3_embedding_jobs.sql",
+      "20261216200000_rename_unsys_model_seed.sql",
     ]);
   });
 
@@ -379,5 +380,34 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(baseline).toContain("embeddings_problem_id text");
     expect(baseline).toContain("session_model_embeddings");
     expect(baseline).toContain("session_reference_distances");
+  });
+
+  it("ships an idempotent rename of verify_flows.answers_model_seed to unsys_model_seed", () => {
+    const migrationPath = join(
+      ROOT,
+      "supabase/migrations/20261216200000_rename_unsys_model_seed.sql",
+    );
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261216200000_rename_unsys_model_seed.sql",
+    );
+    expect(existsSync(migrationPath)).toBe(true);
+    expect(existsSync(upgradePath)).toBe(true);
+    for (const sqlPath of [migrationPath, upgradePath]) {
+      const sql = readFileSync(sqlPath, "utf8");
+      expect(sql).toContain("BEGIN;");
+      expect(sql).toContain("COMMIT;");
+      expect(sql).toContain("RENAME COLUMN answers_model_seed TO unsys_model_seed");
+      expect(sql).toContain("column_name = 'answers_model_seed'");
+      expect(sql).toContain("column_name = 'unsys_model_seed'");
+      expect(sql).toContain("COMMENT ON COLUMN public.verify_flows.unsys_model_seed");
+    }
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("unsys_model_seed jsonb");
+    expect(baseline).toContain("COMMENT ON COLUMN public.verify_flows.unsys_model_seed");
+    expect(baseline).not.toContain("answers_model_seed");
   });
 });

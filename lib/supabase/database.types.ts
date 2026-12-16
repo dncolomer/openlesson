@@ -1363,7 +1363,7 @@ export type Database = {
           archived_at: string | null;
           artifacts: Json;
           exact_problem_on_canvas: boolean;
-          answers_model_seed: Json | null;
+          unsys_model_seed: Json | null;
           commands: Json | null;
           enforced_channels: Json | null;
           opening_canvas_scene: Json | null;
@@ -1388,7 +1388,7 @@ export type Database = {
           archived_at?: string | null;
           artifacts?: Json;
           exact_problem_on_canvas?: boolean;
-          answers_model_seed?: Json | null;
+          unsys_model_seed?: Json | null;
           commands?: Json | null;
           enforced_channels?: Json | null;
           opening_canvas_scene?: Json | null;
@@ -1413,7 +1413,7 @@ export type Database = {
           archived_at?: string | null;
           artifacts?: Json;
           exact_problem_on_canvas?: boolean;
-          answers_model_seed?: Json | null;
+          unsys_model_seed?: Json | null;
           commands?: Json | null;
           enforced_channels?: Json | null;
           opening_canvas_scene?: Json | null;

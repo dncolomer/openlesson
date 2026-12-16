@@ -37,7 +37,7 @@ describe("agent API docs catalog", () => {
     expect(AGENT_API_SCHEMAS.map((schema) => schema.id)).toEqual(
       expect.arrayContaining([
         "enforced_channels",
-        "answers_model_seed",
+        "unsys_model_seed",
         "custom_strategies",
         "simulation_job",
         "knowledge_region",
@@ -68,7 +68,7 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain("error.code");
     expect(skill).not.toContain("api_plan_required");
     expect(skill).not.toContain("Dashboard Integrations");
-    expect(skill).toContain("answers_model_seed");
+    expect(skill).toContain("unsys_model_seed");
     expect(skill).toContain("file_id");
     expect(skill).not.toContain("xai_file_id");
     expect(skill).toContain("## Interpreting result fields");

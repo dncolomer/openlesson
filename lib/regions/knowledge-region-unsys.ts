@@ -328,10 +328,10 @@ async function loadFlowUnsysSeed(
   if (!flowId) return null;
   const { data } = await supabase
     .from(FLOW_TABLE)
-    .select("answers_model_seed")
+    .select("unsys_model_seed")
     .eq("id", flowId)
     .maybeSingle();
-  return studentSessionModelFromAuthorSeed(data?.answers_model_seed) ?? hydrateSessionBranchModel(data?.answers_model_seed);
+  return studentSessionModelFromAuthorSeed(data?.unsys_model_seed) ?? hydrateSessionBranchModel(data?.unsys_model_seed);
 }
 
 export async function loadKnowledgeRegionUncertaintyModel(input: {

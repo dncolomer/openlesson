@@ -59,7 +59,7 @@ export type ProtocolDraft = {
   exactProblemOnCanvas: boolean;
   openingCanvasScene: IleWorkCanvasScene | null;
   generateProblemOnOpen: boolean;
-  answersModelSeed: AuthorUnsysModelSeed | null;
+  unsysModelSeed: AuthorUnsysModelSeed | null;
   /** Optional Extended Commands. Missing or empty behaves as today. */
   commands: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
@@ -267,7 +267,7 @@ export function emptyProtocolDraft(): ProtocolDraft {
     exactProblemOnCanvas: false,
     openingCanvasScene: null,
     generateProblemOnOpen: false,
-    answersModelSeed: null,
+    unsysModelSeed: null,
     commands: null,
     enforcedChannels: parseFlowEnforcedChannels(null),
     protocolSettingId: null,
@@ -373,7 +373,7 @@ export type AcceptedProtocolPublish =
       exactProblemOnCanvas: boolean;
       openingCanvasScene: IleWorkCanvasScene | null;
       generateProblemOnOpen: boolean;
-      answersModelSeed: AuthorUnsysModelSeed | null;
+      unsysModelSeed: AuthorUnsysModelSeed | null;
       commands: ProblemCommandsConfig | null;
       enforcedChannels: FlowEnforcedChannels;
       protocolSettingId: string | null;
@@ -431,7 +431,7 @@ export function acceptProtocolPublish(
       openingCanvasScene: null,
     }) &&
     parseExactProblemOnCanvas(draft.exactProblemOnCanvas);
-  const answersModelSeed = parseFlowUnsysSeed(draft.answersModelSeed);
+  const unsysModelSeed = parseFlowUnsysSeed(draft.unsysModelSeed);
   const commands = parseProblemCommandsConfig(
     (draft as ProtocolDraft).commands,
     { strict: false },
@@ -448,7 +448,7 @@ export function acceptProtocolPublish(
     exactProblemOnCanvas,
     openingCanvasScene: persistScene,
     generateProblemOnOpen: persistGenerate,
-    answersModelSeed,
+    unsysModelSeed,
     commands: serializeProblemCommandsConfig(commands)
       ? commands
       : null,

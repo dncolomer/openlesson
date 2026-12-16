@@ -26,8 +26,8 @@ const WRAPPER_KEYS = [
 ] as const;
 
 export const UNSYS_SEED_BODY_KEYS = [
-  "answers_model_seed",
-  "answersModelSeed",
+  "unsys_model_seed",
+  "unsysModelSeed",
   "uncertainty_model",
   "uncertaintyModel",
   "unsys_model",

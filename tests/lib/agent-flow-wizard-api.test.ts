@@ -42,7 +42,7 @@ describe("public flow create/update matches the dashboard wizard", () => {
       expect(properties).toHaveProperty("opening_canvas_scene");
       expect(properties).toHaveProperty("professor_trace");
       expect(properties).toHaveProperty("catalog_problem_id");
-      expect(properties).toHaveProperty("answers_model_seed");
+      expect(properties).toHaveProperty("unsys_model_seed");
       expect(properties).toHaveProperty("uncertainty_model");
       expect(properties).toHaveProperty("generate_unsys");
       expect(properties).toHaveProperty("enforced_channels");
@@ -89,14 +89,14 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(src).toContain("acceptProtocolPublish");
     expect(src).toContain("exactProblemOnCanvas: accepted.exactProblemOnCanvas");
     expect(src).toContain("generateProblemOnOpen: accepted.generateProblemOnOpen");
-    expect(src).toContain("answersModelSeed: accepted.answersModelSeed");
+    expect(src).toContain("unsysModelSeed: accepted.unsysModelSeed");
     expect(src).toContain("enforcedChannels: accepted.enforcedChannels");
     expect(src).toContain("requireStudyCode: accepted.requireStudyCode");
     expect(src).toContain("resolveFlowArtifactsFromBody");
     expect(src).toContain("assertNoTreeAuthorship");
     expect(src).toContain("exact_problem_on_canvas");
     expect(src).toContain("enforced_channels");
-    expect(src).toContain("answers_model_seed");
+    expect(src).toContain("unsys_model_seed");
   });
 
   it("publish still zeros Calibration channels and exact-problem", () => {
@@ -191,7 +191,7 @@ describe("public flow create/update matches the dashboard wizard", () => {
     const passed = await generateFlowUnsysSeedFromBody({
       kind: "solve",
       topic: "Decode a distance-5 chain",
-      answers_model_seed: seed,
+      unsys_model_seed: seed,
     });
     expect(passed?.model.rootId).toBe(seed.model.rootId);
   });

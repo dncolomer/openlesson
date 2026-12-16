@@ -66,7 +66,7 @@ describe("uncertainty tree view", () => {
     expect(html).toContain("data-uncertainty-tree-empty");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(BANNED);
-    expect(html).not.toContain("answers_model_seed");
+    expect(html).not.toContain("unsys_model_seed");
     expect(html).not.toContain("generate_unsys");
     expect(html).not.toMatch(/full privacy/i);
     expect(html).not.toContain("—");
@@ -74,10 +74,10 @@ describe("uncertainty tree view", () => {
     expect(editor).toContain("UncertaintyTreePanel");
     expect(editor).toContain("View tree");
     expect(editor).toContain("data-uncertainty-tree-view-open");
-    expect(editor).not.toContain("ensureProtocolAnswersModelSeed");
+    expect(editor).not.toContain("ensureProtocolUnsysModelSeed");
     expect(editor).not.toContain("requestFlowcfgUncertaintyModel");
     expect(editor).not.toContain("generate_protocol_unsys_seed");
-    expect(editor).not.toContain("answersModelSeed");
+    expect(editor).not.toContain("unsysModelSeed");
     const panel = readFileSync("components/uncertainty-tree/uncertainty-tree-panel.tsx", "utf8");
     expect(panel).toContain("uncertaintyTreeApiPath");
     expect(panel).not.toMatch(/method:\s*["']POST["']/);
@@ -102,6 +102,6 @@ describe("uncertainty tree view", () => {
     expect(route).not.toContain("export async function POST");
     expect(route).toContain("getFlowcfgProblemUncertaintyTree");
     expect(route).not.toContain("requestFlowcfgUncertaintyModel");
-    expect(readFileSync("lib/lti/deep-link-author.ts", "utf8")).toContain("answersModelSeed: null");
+    expect(readFileSync("lib/lti/deep-link-author.ts", "utf8")).toContain("unsysModelSeed: null");
   });
 });

@@ -1,11 +1,11 @@
 /**
  * Verification session start: prepares the session branch field for a protocol.
- * Uses the protocol's author seed (`verify_flows.answers_model_seed`) when
+ * Uses the protocol's author seed (`verify_flows.unsys_model_seed`) when
  * present; otherwise asks the embeddings host for a tree.
  */
 import { after, NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
+import { ensureProtocolUnsysModelSeed } from "@/lib/protocols/ensure-unsys-model-seed";
 import { guardSessionRoute } from "@/lib/api/require-auth";
 import { entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { exactProblemOpeningWork } from "@/lib/session-opening-work";
@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
         const flow = await getVerificationFlowByToken(tokened.token);
         if (flow) {
           flowId = String(flow.id || "");
-          flowSeed = flow.answersModelSeed ?? null;
+          flowSeed = flow.unsysModelSeed ?? null;
           generateContext = {
             kind: "verification",
             problem: flow.topic,
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
         if (flowId && !flowSeed) {
           const verify = await getVerificationFlowById(flowId);
           if (verify) {
-            flowSeed = verify.answersModelSeed ?? null;
+            flowSeed = verify.unsysModelSeed ?? null;
             generateContext = {
               kind: "verification",
               problem: verify.topic,
@@ -227,7 +227,7 @@ export async function POST(request: NextRequest) {
 
     if (flowId) {
       after(() => {
-        void ensureProtocolAnswersModelSeed(flowId);
+        void ensureProtocolUnsysModelSeed(flowId);
       });
       return NextResponse.json({ preparing: true }, { status: 202 });
     }
@@ -244,9 +244,9 @@ export async function POST(request: NextRequest) {
           const supabase = createAdminClient();
           await supabase
             .from("verify_flows")
-            .update({ answers_model_seed: serializeFlowUnsysSeed(seed) as Json })
+            .update({ unsys_model_seed: serializeFlowUnsysSeed(seed) as Json })
             .eq("id", flowId)
-            .is("answers_model_seed", null);
+            .is("unsys_model_seed", null);
         }
       } catch {
         /* Cache write is best-effort; the session still receives the tree. */

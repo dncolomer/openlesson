@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import type { FlowKind } from "@/lib/flow-embedding";
 import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
 import { hydrateSessionBranchModel, type SessionBranchModel } from "@/lib/session-branch-model";
-import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
+import { ensureProtocolUnsysModelSeed } from "@/lib/protocols/ensure-unsys-model-seed";
 import { productFlowEmbeddingKind, type ProductFlowKind } from "@/lib/product-flow";
 import {
   aiUseIdentityLabel,
@@ -280,7 +280,7 @@ export function regionSimulationHostJobRequest(job: RegionSimulationJobRow) {
         name: flow.name,
         problems,
         referenceModel: regionSimulationReferenceModel(
-          flow?.answersModelSeed,
+          flow?.unsysModelSeed,
           problems[0] || flow.name,
         ),
       };
@@ -574,9 +574,9 @@ export async function tickRegionSimulationJob(jobId: string): Promise<TickResult
     if (!state.host_job_id) {
       const planFlows = Array.isArray(job.plan.flows) ? job.plan.flows : [];
       for (const flow of planFlows) {
-        if (hasUsableSimulationSeed(flow.answersModelSeed)) continue;
-        const generated = await ensureProtocolAnswersModelSeed(flow.id);
-        if (generated) flow.answersModelSeed = generated;
+        if (hasUsableSimulationSeed(flow.unsysModelSeed)) continue;
+        const generated = await ensureProtocolUnsysModelSeed(flow.id);
+        if (generated) flow.unsysModelSeed = generated;
       }
       job.plan = { ...job.plan, flows: planFlows };
       // Idempotent on the host by our job id, so a lost response cannot start a second job.

@@ -111,13 +111,13 @@ describe("generic uncertainty model tree spec", () => {
       ...emptyProductFlowDraft("solve"),
       name: "Custom field flow",
       topic: "Custom field",
-      answersModelSeed: parseFlowUnsysSeed(spec),
+      unsysModelSeed: parseFlowUnsysSeed(spec),
     });
     expect(accepted.ok).toBe(true);
     if (!accepted.ok) return;
-    expect(accepted.answersModelSeed?.model.branches.some((row) => row.id === "s1")).toBe(true);
+    expect(accepted.unsysModelSeed?.model.branches.some((row) => row.id === "s1")).toBe(true);
     expect(
-      accepted.answersModelSeed?.model.branches
+      accepted.unsysModelSeed?.model.branches
         .find((row) => row.id === "root")
         ?.edges.some((edge) => edge.toId === "s1" && edge.price === 15),
     ).toBe(true);
@@ -126,9 +126,9 @@ describe("generic uncertainty model tree spec", () => {
   it("MCP create_protocol rejects a custom tree spec", () => {
     const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_protocol");
     const properties = create?.inputSchema.properties ?? {};
-    expect(properties).toHaveProperty("answers_model_seed");
+    expect(properties).toHaveProperty("unsys_model_seed");
     expect(properties).toHaveProperty("uncertainty_model");
-    const seedDoc = JSON.stringify(properties.answers_model_seed || {});
+    const seedDoc = JSON.stringify(properties.unsys_model_seed || {});
     expect(seedDoc).toContain("Rejected");
     expect(seedDoc).toContain("nodes");
     expect(seedDoc).toContain("weight");

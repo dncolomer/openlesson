@@ -17,9 +17,9 @@ vi.mock("next/server", async (importOriginal) => {
   return { ...actual, after: mockAfter };
 });
 
-vi.mock("@/lib/protocols/ensure-answers-model-seed", () => ({
-  ensureProtocolAnswersModelSeed: mockEnsureSeed,
-  protocolHasAnswersModelSeed: vi.fn(() => false),
+vi.mock("@/lib/protocols/ensure-unsys-model-seed", () => ({
+  ensureProtocolUnsysModelSeed: mockEnsureSeed,
+  protocolHasUnsysModelSeed: vi.fn(() => false),
 }));
 
 vi.mock("@/lib/protocols/verification-flow-repository", () => ({
@@ -94,7 +94,7 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
       exactProblemOnCanvas: true,
       openingCanvasScene: null,
       generateProblemOnOpen: false,
-      answersModelSeed: { model: seedModel },
+      unsysModelSeed: { model: seedModel },
     });
     const req = new NextRequest("http://localhost/api/verify/session/branch-model", {
       method: "POST",
@@ -122,7 +122,7 @@ describe("/api/verify/session/branch-model and /api/verify/session/policy-infer"
       exactProblemOnCanvas: true,
       openingCanvasScene: null,
       generateProblemOnOpen: false,
-      answersModelSeed: null,
+      unsysModelSeed: null,
     });
 
     const req = new NextRequest("http://localhost/api/verify/session/branch-model", {

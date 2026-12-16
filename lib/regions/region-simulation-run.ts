@@ -56,7 +56,7 @@ export type RegionSimulationFlowInput = {
   id: string;
   name: string;
   problems: readonly string[];
-  answersModelSeed?: unknown;
+  unsysModelSeed?: unknown;
 };
 
 export type RegionSimulationClusterResult = {

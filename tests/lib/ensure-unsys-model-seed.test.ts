@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { resetVerificationFlowRepository } from "@/lib/protocols/verification-flow-repository";
 import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
-import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
+import { ensureProtocolUnsysModelSeed } from "@/lib/protocols/ensure-unsys-model-seed";
 
 vi.mock("@/lib/session-branch-model-generate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/session-branch-model-generate")>();
@@ -47,7 +47,7 @@ vi.mock("@/lib/session-branch-model-generate", async (importOriginal) => {
   };
 });
 
-describe("ensureProtocolAnswersModelSeed", () => {
+describe("ensureProtocolUnsysModelSeed", () => {
   it("generates and stores a seed for a newly published protocol", async () => {
     resetVerificationFlowRepository();
     const created = await createLtiAuthoredProtocol({
@@ -58,11 +58,11 @@ describe("ensureProtocolAnswersModelSeed", () => {
     });
     expect(created.ok).toBe(true);
     if (!created.ok) return;
-    expect(created.flow.answersModelSeed).toBeNull();
-    const seed = await ensureProtocolAnswersModelSeed(created.flow.id);
+    expect(created.flow.unsysModelSeed).toBeNull();
+    const seed = await ensureProtocolUnsysModelSeed(created.flow.id);
     expect(seed?.model.rootId).toBe("root");
     expect(seed?.model.branches.length).toBeGreaterThan(0);
-    const again = await ensureProtocolAnswersModelSeed(created.flow.id);
+    const again = await ensureProtocolUnsysModelSeed(created.flow.id);
     expect(again?.model.rootId).toBe("root");
   });
 });

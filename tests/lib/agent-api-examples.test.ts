@@ -72,7 +72,7 @@ describe("agent API endpoint examples", () => {
     expect(html).toContain('data-docs-tab-labels="code"');
     expect(html).toContain('data-docs-tab="knowledge_region_options"');
     expect(html).toContain('data-docs-tab="knowledge_region_create"');
-    expect(html).toContain('data-docs-tab="answers_model_seed"');
+    expect(html).toContain('data-docs-tab="unsys_model_seed"');
     expect(html).toContain("data-strategy-catalog");
     const schemaCatalog = html.slice(
       html.indexOf('data-docs-tabs="schema-catalog"'),
@@ -96,7 +96,7 @@ describe("agent API endpoint examples", () => {
     expect(html).toContain("custom_strategies");
     expect(html).toContain("HTTP 400");
     expect(html).toContain("organization_id_required");
-    expect(html).toContain("answers_model_seed");
+    expect(html).toContain("unsys_model_seed");
     expect(html).toContain("/api/v3/protocols/{protocol_id}/url");
     expect((html.match(/data-endpoint-index-family=/g) || []).length).toBe(2);
     expect((html.match(/<details /g) || []).length).toBe(AGENT_TOOL_SURFACE.length);

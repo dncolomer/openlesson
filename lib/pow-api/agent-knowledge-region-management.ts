@@ -284,7 +284,7 @@ async function ownedSimulationFlow(
     id: flow.id,
     name: flow.name,
     problems: problemsForSimulationFlow(flow),
-    answersModelSeed: flow.answersModelSeed ?? null,
+    unsysModelSeed: flow.unsysModelSeed ?? null,
   };
 }
 

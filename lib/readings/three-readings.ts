@@ -50,6 +50,43 @@ export type ThreeReadingsPerson = {
   aiUse: TaxonomyFamilyView[];
 };
 
+export type ClassTypeCount = {
+  id: string;
+  label: string;
+  count: number;
+};
+
+export type ClassFamilySummary = {
+  id: string;
+  label: string;
+  types: ClassTypeCount[];
+  storedCount: number;
+  uncertainCount: number;
+};
+
+export type ClassReferenceSummary = {
+  sessionCount: number;
+  storedDistanceCount: number;
+  readyCount: number;
+  uncertainCount: number;
+  emptyCount: number;
+  medianDistance: number | null;
+  professorCount: number;
+  generatedCount: number;
+  treeStoredCount: number;
+  medianTreeDistance: number | null;
+  medianTreeExcess: number | null;
+  medianTreeSteps: number | null;
+};
+
+export type ThreeReadingsClassView = {
+  reference: ClassReferenceSummary;
+  workDevelops: ClassFamilySummary[];
+  aiUse: ClassFamilySummary[];
+};
+
+export const V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE = "v3 proof-of-work embeddings";
+
 export type ThreeReadingsModel = {
   title: string;
   subtitle: string | null;
@@ -57,6 +94,8 @@ export type ThreeReadingsModel = {
   people: ThreeReadingsPerson[];
   selectedId: string | null;
   simulated: boolean;
+  engineName: typeof V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE;
+  classView: ThreeReadingsClassView;
 };
 
 const FAMILY_LABELS: Record<string, string> = {
@@ -85,7 +124,7 @@ const TYPE_LABELS: Record<string, string> = {
   evaluate: "Evaluate",
   create: "Create",
   recall: "Recall helper",
-  skills_and_concepts: "Skills and concepts",
+  skills_and_concepts: "Concepts",
   strategic_thinking: "Strategic thinking",
   extended_thinking: "Extended thinking",
   novice: "Novice",
@@ -200,6 +239,107 @@ export function presentPersonReadings(input: {
   };
 }
 
+function median(values: number[]): number | null {
+  const sorted = values.filter((value) => Number.isFinite(value)).slice().sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return sorted[mid] ?? null;
+  const high = sorted[mid];
+  const low = sorted[mid - 1];
+  if (high == null || low == null) return null;
+  return (low + high) / 2;
+}
+
+function summarizeFamilies(
+  people: ThreeReadingsPerson[],
+  key: "workDevelops" | "aiUse",
+  defaults: readonly string[],
+): ClassFamilySummary[] {
+  const ids = [...defaults];
+  for (const person of people) {
+    for (const family of person[key]) {
+      if (!ids.includes(family.id)) ids.push(family.id);
+    }
+  }
+  return ids.map((id) => {
+    const counts = new Map<string, ClassTypeCount>();
+    let storedCount = 0;
+    let uncertainCount = 0;
+    let label = humanize(id);
+    for (const person of people) {
+      const family = person[key].find((row) => row.id === id);
+      if (!family) continue;
+      label = family.label;
+      if (!family.nearest) {
+        uncertainCount += 1;
+        continue;
+      }
+      storedCount += 1;
+      if (family.uncertain) uncertainCount += 1;
+      const existing = counts.get(family.nearest.id);
+      if (existing) existing.count += 1;
+      else {
+        counts.set(family.nearest.id, {
+          id: family.nearest.id,
+          label: family.nearest.label,
+          count: 1,
+        });
+      }
+    }
+    return {
+      id,
+      label,
+      types: [...counts.values()].sort(
+        (a, b) => b.count - a.count || a.label.localeCompare(b.label) || a.id.localeCompare(b.id),
+      ),
+      storedCount,
+      uncertainCount,
+    };
+  });
+}
+
+export function presentClassView(people: ThreeReadingsPerson[]): ThreeReadingsClassView {
+  const distances = people.map((row) => row.distance);
+  const stored = distances.filter((row) => row.value != null);
+  const trees = distances
+    .map((row) => row.uncertaintyTree)
+    .filter((row): row is NonNullable<typeof row> => Boolean(row));
+  return {
+    reference: {
+      sessionCount: people.length,
+      storedDistanceCount: stored.length,
+      readyCount: distances.filter((row) => row.status === "ready").length,
+      uncertainCount: distances.filter((row) => row.status === "uncertain").length,
+      emptyCount: distances.filter((row) => row.status === "empty").length,
+      medianDistance: median(stored.map((row) => row.value as number)),
+      professorCount: distances.filter((row) => row.source === "professor").length,
+      generatedCount: distances.filter((row) =>
+        row.references.some((item) => item.referenceSource === "generated"),
+      ).length,
+      treeStoredCount: trees.length,
+      medianTreeDistance: median(trees.map((row) => row.distance)),
+      medianTreeExcess: median(
+        trees.map((row) => row.excess).filter((value): value is number => value != null),
+      ),
+      medianTreeSteps: median(
+        trees.map((row) => row.steps).filter((value): value is number => value != null),
+      ),
+    },
+    workDevelops: summarizeFamilies(people, "workDevelops", DEFAULT_WORK),
+    aiUse: summarizeFamilies(people, "aiUse", DEFAULT_AI),
+  };
+}
+
+function withClassView(
+  model: Omit<ThreeReadingsModel, "engineName" | "classView">,
+): ThreeReadingsModel {
+  return {
+    ...model,
+    engineName: V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE,
+    classView: presentClassView(model.people),
+  };
+}
+
 function isReadingsSample(sample: KnowledgeRegionDetailsSample): boolean {
   if (sample.pointKind === "ai_use") return false;
   return (
@@ -257,14 +397,14 @@ export function presentThreeReadingsFromRegion(
     people[0]?.id ??
     null;
   const name = String(details.name || "").trim();
-  return {
+  return withClassView({
     title: name && !/rookmere/i.test(name) ? name : "Three readings",
     subtitle: null,
     previewHref: null,
     people,
     selectedId: selected,
     simulated: details.samples.some((sample) => sample.origin === "simulated"),
-  };
+  });
 }
 
 export function presentThreeReadingsFromLti(
@@ -292,19 +432,37 @@ export function presentThreeReadingsFromLti(
         row.displayName === wanted ||
         row.id.endsWith(`:${wanted}`),
     )?.id ?? people[0]?.id ?? null;
-  return {
+  return withClassView({
     title: String(model.protocolName || "").trim() || "Three readings",
     subtitle: null,
     previewHref: model.previewHref || null,
     people,
     selectedId: selected,
     simulated: false,
-  };
+  });
+}
+
+export function classDistanceStatusCopy(summary: ClassReferenceSummary): string {
+  if (summary.storedDistanceCount === 0) {
+    return "No stored distance to the reference embeddings yet.";
+  }
+  if (summary.readyCount === 0 && summary.uncertainCount > 0) {
+    return "Distance is stored against a generated reference embedding until a professor reference embedding replaces it.";
+  }
+  if (summary.professorCount > 0) {
+    return "Stored distance to the reference embeddings.";
+  }
+  return "Stored distance to the average of the reference embeddings.";
+}
+
+export function classUncertaintyTreeStatusCopy(summary: ClassReferenceSummary): string {
+  if (summary.treeStoredCount === 0) return "No stored Uncertainty reduction yet.";
+  return "Stored Uncertainty reduction compared with the expected path.";
 }
 
 export function distanceStatusCopy(reading: DistanceReading): string {
   if (reading.status === "empty") {
-    return "No stored distance to reference embeddings yet for this session.";
+    return "No stored distance to the reference embeddings yet.";
   }
   if (reading.status === "uncertain") {
     return "Distance is stored against a generated reference embedding until a professor reference embedding replaces it.";
@@ -316,8 +474,8 @@ export function distanceStatusCopy(reading: DistanceReading): string {
 }
 
 export function uncertaintyTreeStatusCopy(reading: DistanceReading): string {
-  if (!reading.uncertaintyTree) return "No stored uncertainty reduction yet for this session.";
-  return "Stored uncertainty reduction compared with the expected path.";
+  if (!reading.uncertaintyTree) return "No stored Uncertainty reduction yet.";
+  return "Stored Uncertainty reduction compared with the expected path.";
 }
 
 export function taxonomyStatusCopy(family: TaxonomyFamilyView): string {

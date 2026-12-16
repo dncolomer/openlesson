@@ -13,7 +13,6 @@ export function PublicRegionDemoDashboard({
   theme,
   selectedIdentityKey,
   onThemeChange,
-  onSelectLearner,
 }: {
   details: KnowledgeRegionDetails;
   activeTab?: DemoTabId;
@@ -23,7 +22,7 @@ export function PublicRegionDemoDashboard({
   onSelectTab?: (tab: DemoTabId) => void;
   onThemeChange: (next: RegionDemoTheme) => void;
   onAiUseThresholdChange?: (next: number) => void;
-  onSelectLearner: (identityKey: string) => void;
+  onSelectLearner?: (identityKey: string) => void;
   onOpenPolarAiUseMap?: () => void;
   onOpenLearnerOnMap?: (identityKey: string) => void;
   regionMapSlot?: ReactNode;
@@ -93,7 +92,7 @@ export function PublicRegionDemoDashboard({
       </header>
 
       <div className="mx-auto flex min-h-0 min-w-0 w-full max-w-[1440px] flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5 md:overflow-auto">
-        <ThreeReadingsView model={model} onSelectPerson={onSelectLearner} />
+        <ThreeReadingsView model={model} />
       </div>
     </div>
   );

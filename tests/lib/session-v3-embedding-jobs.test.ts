@@ -76,16 +76,22 @@ describe("v3 embedding jobs", () => {
     );
     expect(embeddings).toHaveLength(2);
     expect(embeddings.every((row) => row.vector.length === FLOW_EMBEDDING_DIM)).toBe(true);
-    expect(jobs.every((job) => job.distance_status === "unavailable")).toBe(true);
+    expect(jobs.every((job) => job.distance_status === "skipped")).toBe(true);
     expect(listMemorySessionV3Distances()).toHaveLength(0);
   });
 
   it("stores the host distance JSON including uncertainty_tree and does not invent a local distance", async () => {
     const originalFetch = globalThis.fetch;
+    const distanceUrls: string[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/v1/problems/") && url.endsWith("/distance")) {
-        const body = JSON.parse(String(init?.body || "{}")) as { model?: string };
+        distanceUrls.push(url);
+        const body = JSON.parse(String(init?.body || "{}")) as {
+          model?: string;
+          uncertainty_tree?: unknown;
+        };
+        expect(body.uncertainty_tree).toBeUndefined();
         return Response.json({
           problem_id: "prob-v3",
           model: body.model,
@@ -117,6 +123,7 @@ describe("v3 embedding jobs", () => {
       ownerUserId: "owner-v3-dist",
       flowKind: "verify",
       flowId: "flow-v3-dist",
+      embeddingsProblemId: "prob-v3",
       raw: RAW,
     });
     const jobs = listMemorySessionV3EmbeddingJobs().filter(
@@ -132,6 +139,8 @@ describe("v3 embedding jobs", () => {
     );
     expect(distances).toHaveLength(2);
     expect(distances.every((row) => row.result.uncertainty_tree)).toBeTruthy();
+    expect(distanceUrls.every((url) => url.includes("/v1/problems/prob-v3/distance"))).toBe(true);
+    expect(distanceUrls.some((url) => url.includes("flow-v3-dist"))).toBe(false);
     expect(readFileSync(join(ROOT, "lib/session-v3-embedding-jobs.ts"), "utf8")).not.toContain(
       "treeMismatch",
     );

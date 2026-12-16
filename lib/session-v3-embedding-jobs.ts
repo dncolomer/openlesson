@@ -1,12 +1,10 @@
 /**
- * Two v3 embedding jobs per session (how the work develops, how the learner
- * used AI). Stores problems, uncertainty trees, per-model embeddings,
- * reference embeddings sent and returned, and host distance JSON.
+ * Two v3 embedding jobs per session (Skills and AI use). Stores host
+ * embeddings, reference distances, and tree mismatch. The app never
+ * computes those values.
  */
 
-import { studentSessionModelFromAuthorSeed } from "@/lib/author-unsys-model";
 import {
-  compactFlowGenModel,
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_V3_MODEL_IDS,
   isFlowEmbeddingV3ModelId,
@@ -24,7 +22,6 @@ import {
   returnedReferenceEmbeddings,
 } from "@/lib/flowcfg-embeddings-distance";
 import { POW_CATALOG_REVISION, POW_CATALOG_VERSION } from "@/lib/pow-catalog";
-import { hydrateSessionBranchModel } from "@/lib/session-branch-model";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { Json, TableInsert } from "@/lib/supabase/database.types";
 
@@ -97,6 +94,7 @@ type JobsGlobal = {
   embeddings: SessionV3ModelEmbeddingRow[];
   distances: SessionV3ReferenceDistanceRow[];
   backend: "unknown" | "supabase" | "memory";
+  embeddingsProblemIds: Record<string, string>;
 };
 
 const JOBS_GLOBAL = "__unsysSessionV3EmbeddingJobs";
@@ -104,7 +102,16 @@ const JOBS_GLOBAL = "__unsysSessionV3EmbeddingJobs";
 function jobsGlobal(): JobsGlobal {
   const scope = globalThis as typeof globalThis & { [JOBS_GLOBAL]?: JobsGlobal };
   if (!scope[JOBS_GLOBAL]) {
-    scope[JOBS_GLOBAL] = { jobs: [], embeddings: [], distances: [], backend: "unknown" };
+    scope[JOBS_GLOBAL] = {
+      jobs: [],
+      embeddings: [],
+      distances: [],
+      backend: "unknown",
+      embeddingsProblemIds: {},
+    };
+  }
+  if (!scope[JOBS_GLOBAL].embeddingsProblemIds) {
+    scope[JOBS_GLOBAL].embeddingsProblemIds = {};
   }
   return scope[JOBS_GLOBAL];
 }
@@ -114,7 +121,22 @@ export function resetSessionV3EmbeddingJobs(backend: "unknown" | "memory" = "unk
   store.jobs = [];
   store.embeddings = [];
   store.distances = [];
+  store.embeddingsProblemIds = {};
   store.backend = backend;
+}
+
+/** Test/memory helper: host catalog id for a flow, never the local flow row id. */
+export function rememberEmbeddingsProblemId(flowId: string, problemId: string): void {
+  const flow = text(flowId);
+  const problem = text(problemId);
+  if (!flow || !problem) return;
+  jobsGlobal().embeddingsProblemIds[flow] = problem;
+}
+
+function rememberedEmbeddingsProblemId(flowId: string | null): string | null {
+  const flow = text(flowId);
+  if (!flow) return null;
+  return text(jobsGlobal().embeddingsProblemIds[flow]) || null;
 }
 
 const supabaseConfigured = isSupabaseAdminConfigured;
@@ -154,41 +176,33 @@ function asJson(value: unknown): Json {
   return value as Json;
 }
 
-function professorUncertaintyTree(seed: unknown): ReturnType<typeof compactFlowGenModel> | null {
-  const model = studentSessionModelFromAuthorSeed(seed) ?? hydrateSessionBranchModel(seed);
-  if (!model) return null;
-  return compactFlowGenModel(model);
-}
-
 async function loadFlowAndRegion(flowId: string | null): Promise<{
   catalogProblemId: string | null;
   flowSnapshot: Record<string, unknown> | null;
   regionSnapshot: Record<string, unknown> | null;
   regionId: string | null;
-  professorTree: ReturnType<typeof compactFlowGenModel> | null;
   organizationId: string | null;
 }> {
   const id = text(flowId);
   const empty = {
-    catalogProblemId: null as string | null,
+    catalogProblemId: rememberedEmbeddingsProblemId(id),
     flowSnapshot: null as Record<string, unknown> | null,
     regionSnapshot: null as Record<string, unknown> | null,
     regionId: null as string | null,
-    professorTree: null as ReturnType<typeof compactFlowGenModel> | null,
     organizationId: null as string | null,
   };
   if (!id || !supabaseConfigured()) {
-    return { ...empty, catalogProblemId: id || null };
+    return empty;
   }
   const supabase = createAdminClient();
   const { data: flow } = await supabase
     .from("verify_flows")
-    .select("id, name, topic, owner_user_id, organization_id, embeddings_problem_id, answers_model_seed")
+    .select("id, name, topic, owner_user_id, organization_id, embeddings_problem_id")
     .eq("id", id)
     .maybeSingle();
   const flowRow = (flow ?? null) as Record<string, unknown> | null;
   const catalogProblemId =
-    text(flowRow?.embeddings_problem_id) || text(flowRow?.id) || id;
+    text(flowRow?.embeddings_problem_id) || rememberedEmbeddingsProblemId(id);
   const { data: regions } = await supabase
     .from("knowledge_regions")
     .select("id, name, description, verify_flow_id, embedding_model_id, organization_id, subject_count")
@@ -201,7 +215,6 @@ async function loadFlowAndRegion(flowId: string | null): Promise<{
     flowSnapshot: flowRow,
     regionSnapshot: regionRow,
     regionId: text(regionRow?.id) || null,
-    professorTree: professorUncertaintyTree(flowRow?.answers_model_seed),
     organizationId: text(flowRow?.organization_id) || null,
   };
 }
@@ -227,13 +240,11 @@ function queuedJob(input: {
     session_raw: input.stored.raw,
     problem_snapshot: null,
     uncertainty_tree: {
-      professor: input.snapshots.professorTree,
       session: input.stored.raw.genModel,
       returned: null,
     },
     reference_embeddings_sent: {
       catalog_problem_id: input.snapshots.catalogProblemId,
-      uncertainty_tree: input.snapshots.professorTree,
       session_raw: flowcfgEmbedRawBody(input.stored.raw),
     },
     reference_embeddings_returned: null,
@@ -477,7 +488,6 @@ export async function runSessionV3EmbeddingJob(
       pow_catalog_version: POW_CATALOG_VERSION,
       pow_catalog_revision: POW_CATALOG_REVISION,
       raw: flowcfgEmbedRawBody(next.session_raw),
-      uncertainty_tree: next.uncertainty_tree?.professor ?? next.uncertainty_tree,
     };
     next.embed_request = embedRequest;
     const encoded = await requestV3FlowcfgEmbedding(next.session_raw, {
@@ -526,7 +536,6 @@ export async function runSessionV3EmbeddingJob(
       problemId: next.catalog_problem_id || problemId,
       model: next.embedding_model_id,
       raw: next.session_raw,
-      uncertainty_tree: next.uncertainty_tree?.professor ?? next.session_raw.genModel,
       embedding: encoded.embedding,
       apiKey: options?.apiKey,
       timeoutMs: options?.timeoutMs,

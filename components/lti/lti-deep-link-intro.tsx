@@ -14,6 +14,7 @@ import {
   parseDeepLinkHandoffMessage,
 } from "@/lib/lti/handoff-protocol";
 import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
+import { PUBLIC_CANVAS_DEMO_HREF } from "@/lib/demo/canvas-demo";
 
 type Waiting = {
   handoffId: string;
@@ -196,7 +197,17 @@ export function LtiDeepLinkIntro() {
                 each attempt develops and how the class is doing as a whole.
               </p>
               <p className="mt-2">
-                More at{" "}
+                A simulated three readings view is at{" "}
+                <a
+                  className="underline underline-offset-2"
+                  href={PUBLIC_CANVAS_DEMO_HREF}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lti-canvas-demo=""
+                >
+                  {PUBLIC_CANVAS_DEMO_HREF.replace("https://", "")}
+                </a>
+                . More at{" "}
                 <a
                   className="underline underline-offset-2"
                   href="https://www.uncertain.systems"

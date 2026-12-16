@@ -4,6 +4,8 @@ import type {
   LtiLearnerSession,
   LtiLearnerTimelinePoint,
 } from "@/lib/lti/activity-cohort";
+import type { StoredServiceDistanceResult } from "@/lib/readings/service-distance";
+import type { StoredTaxonomyReading } from "@/lib/readings/stored-taxonomies";
 
 export type LtiActivityCluster = {
   id: string;
@@ -39,6 +41,10 @@ export type LtiActivityLearnerRow = {
   nearestClusterName: string | null;
   lastActivityAt: string | null;
   deliveryNote?: string | null;
+  /** Stored copy of POST /v1/problems/{id}/distance. Never computed in the app. */
+  distanceResult?: StoredServiceDistanceResult | null;
+  taxonomies?: StoredTaxonomyReading[] | null;
+  aiUseTaxonomies?: StoredTaxonomyReading[] | null;
 };
 
 export type LtiActivityHistogramBin = {

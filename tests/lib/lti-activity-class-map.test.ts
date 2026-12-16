@@ -97,7 +97,9 @@ describe("lti one class map per activity", () => {
     const results = renderToStaticMarkup(
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
-    expect(results).toContain("Class map");
+    expect(results).toContain("Three readings");
+    expect(results).toContain("Reference embeddings");
+    expect(results).not.toMatch(/reference solutions/i);
   });
 });
 

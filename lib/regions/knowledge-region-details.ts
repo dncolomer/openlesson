@@ -23,6 +23,14 @@ import {
 import type { ClassDriftSeries } from "@/lib/demo/class-drift";
 import { dashboardKnowledgeRegionHref } from "@/lib/dashboard-knowledge-regions";
 import {
+  storedServiceDistanceFromUnknown,
+  type StoredServiceDistanceResult,
+} from "@/lib/readings/service-distance";
+import {
+  storedTaxonomiesFromUnknown,
+  type StoredTaxonomyReading,
+} from "@/lib/readings/stored-taxonomies";
+import {
   aiUseIdentityLabel,
   explorationStrategyById,
   isAiUseClusterDescription,
@@ -62,6 +70,10 @@ export type KnowledgeRegionDetailsSample = {
   nearestAiUseLabel?: string | null;
   /** Precomputed L2 distances to cluster centres; numbers only, no embeddings. */
   clusterDistances?: KnowledgeRegionSampleClusterDistance[];
+  /** Stored copy of POST /v1/problems/{id}/distance. Never computed in the app. */
+  distanceResult?: StoredServiceDistanceResult | null;
+  taxonomies?: StoredTaxonomyReading[] | null;
+  aiUseTaxonomies?: StoredTaxonomyReading[] | null;
 };
 
 export type KnowledgeRegionVisualProjection = {
@@ -369,6 +381,7 @@ export function presentKnowledgeRegionDetails(input: {
     cluster: KnowledgeRegionDetailsCluster | null,
   ): void {
     const origin = studioEmbeddingOrigin(embedding);
+    const taxonomies = storedTaxonomiesFromUnknown(embedding);
     samples.push({
       id: embedding.id,
       identity: embedding.identity ?? null,
@@ -388,6 +401,9 @@ export function presentKnowledgeRegionDetails(input: {
       strategyId: cluster?.strategyId ?? null,
       strategyName: cluster?.strategyName ?? null,
       embedding,
+      distanceResult: storedServiceDistanceFromUnknown(embedding),
+      taxonomies: taxonomies.workDevelops,
+      aiUseTaxonomies: taxonomies.aiUse,
     });
     embeddings.push(embedding);
     const flowId = text(embedding.flow_id);

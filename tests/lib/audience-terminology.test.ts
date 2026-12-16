@@ -134,8 +134,9 @@ describe("audience terminology", () => {
         createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
       ),
     );
-    expect(overview).toContain("Group overview");
+    expect(overview).toContain("Three readings");
     expect(overview).toContain("Preview as a user");
     expect(overview).not.toContain("Class overview");
+    expect(overview).not.toMatch(/reference solutions/i);
   });
 });

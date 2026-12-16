@@ -294,6 +294,9 @@ describe("lti deep link intro", () => {
     expect(html).toContain("Each activity is a verification flow");
     expect(html).toContain("how the class is doing as a whole");
     expect(html).toContain('href="https://www.uncertain.systems"');
+    expect(html).toContain('href="https://www.uncertain.systems/demo/canvas"');
+    expect(html).toContain("data-lti-canvas-demo");
+    expect(html).toContain("three readings");
     expect(html).toContain('target="_blank"');
     expect(html).toContain("data-lti-uncertain-systems-site");
     expect(html.indexOf("Open the editor in a new page")).toBeLessThan(

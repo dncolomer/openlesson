@@ -275,11 +275,12 @@ describe("LTI teacher results copy", () => {
         }),
       );
     expect(html).toContain("Uncertain Systems");
-    expect(html).toContain("Class overview");
+    expect(html).toContain("Three readings");
     expect(html).toContain("Preview as a learner");
-    expect(html).toContain("data-lti-teacher-tabs");
-    expect(html).toContain("data-lti-learners-panel");
-    expect(html).toContain("data-lti-open-learner");
+    expect(html).toContain("data-three-readings");
+    expect(html).toContain("data-three-readings-open-person");
+    expect(html).toContain("Reference embeddings");
+    expect(html).not.toMatch(/reference solutions/i);
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
   });

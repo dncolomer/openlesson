@@ -13,6 +13,29 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
       nearestClusterId: "c-exploit",
       nearestClusterName: "Exploit-heavy",
       lastActivityAt: "2026-11-30T18:04:00.000Z",
+      distanceResult: {
+        problem_id: "limits",
+        model: "flowcfg-v2.2-learned-d96",
+        model_version: null,
+        distances: [
+          {
+            reference_id: "ref-professor",
+            reference_source: "professor",
+            distance: 0.42,
+            cosine_similarity: 0.58,
+            l2_distance: 0.92,
+          },
+        ],
+        average: { distance: 0.42, cosine_similarity: 0.58, l2_distance: 0.92 },
+        uncertainty_tree: {
+          distance: 0.61,
+          excess: 1.22,
+          steps: 2,
+          sequence: ["root", "leaf"],
+          cheapest_step_frac: 0.7,
+          unique_frac: 1,
+        },
+      },
     },
     {
       identity: "lti:https://school.example:bev",
@@ -24,6 +47,22 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
       nearestClusterId: "c-balanced",
       nearestClusterName: "Balanced",
       lastActivityAt: "2026-12-01T09:12:00.000Z",
+      distanceResult: {
+        problem_id: "limits",
+        model: "flowcfg-v2.2-learned-d96",
+        model_version: null,
+        distances: [
+          {
+            reference_id: "ref-generated",
+            reference_source: "generated",
+            distance: 1.84,
+            cosine_similarity: null,
+            l2_distance: null,
+          },
+        ],
+        average: { distance: 1.84, cosine_similarity: null, l2_distance: null },
+        uncertainty_tree: null,
+      },
     },
     {
       identity: "lti:https://school.example:cam",

@@ -1,0 +1,159 @@
+import { createElement } from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { LtiActivityResultsView } from "@/components/lti/lti-activity-results";
+import { ThreeReadingsView } from "@/components/readings/three-readings-view";
+import { presentCanvasDemoReadings, PUBLIC_CANVAS_DEMO_PATH } from "@/lib/demo/canvas-demo";
+import { sampleLtiActivityResults } from "@/lib/lti/activity-results-fixture";
+import {
+  looksLikeTreeWalk,
+  productDistanceReading,
+  storedServiceDistanceFromUnknown,
+} from "@/lib/readings/service-distance";
+import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+
+const ROOT = join(__dirname, "../..");
+const BANNED = /\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
+
+function read(rel: string): string {
+  return readFileSync(join(ROOT, rel), "utf8");
+}
+
+describe("stored service distances", () => {
+  it("ignores app-side tree-mismatch and projectedPolicy.distance", () => {
+    expect(
+      storedServiceDistanceFromUnknown({
+        projectedPolicy: { distance: 9.9, sequence: ["root"], steps: 1, excess: 2 },
+      }),
+    ).toBeNull();
+    expect(
+      looksLikeTreeWalk({
+        distance: 9.9,
+        sequence: ["root"],
+        steps: 1,
+        excess: 2,
+      }),
+    ).toBe(true);
+    const treeOnly = storedServiceDistanceFromUnknown({
+      uncertainty_tree: {
+        distance: 0.4,
+        excess: 0.8,
+        steps: 2,
+        sequence: ["root", "leaf"],
+        learned: false,
+      },
+    });
+    expect(treeOnly?.distances).toEqual([]);
+    expect(treeOnly?.uncertainty_tree?.distance).toBe(0.4);
+    expect(productDistanceReading(treeOnly).value).toBeNull();
+    expect(productDistanceReading(treeOnly).uncertaintyTree?.distance).toBe(0.4);
+  });
+
+  it("prefers a professor reference embedding over the average", () => {
+    const parsed = storedServiceDistanceFromUnknown({
+      distance_result: {
+        problem_id: "p1",
+        model: "flowcfg-v2.2-learned-d96",
+        distances: [
+          {
+            reference_id: "gen",
+            reference_source: "generated",
+            distance: 0.1,
+            cosine_similarity: 0.9,
+            l2_distance: 0.4,
+          },
+          {
+            reference_id: "prof",
+            reference_source: "professor",
+            distance: 0.33,
+            cosine_similarity: 0.67,
+            l2_distance: 0.8,
+          },
+        ],
+        average: { distance: 0.2, cosine_similarity: 0.8, l2_distance: 0.6 },
+        uncertainty_tree: { distance: 1.1, excess: 2, steps: 2, sequence: ["a", "b"] },
+      },
+    });
+    const reading = productDistanceReading(parsed);
+    expect(reading.value).toBe(0.33);
+    expect(reading.source).toBe("professor");
+    expect(reading.status).toBe("ready");
+    expect(reading.references).toHaveLength(2);
+    expect(reading.average?.distance).toBe(0.2);
+    expect(reading.uncertaintyTree?.distance).toBe(1.1);
+  });
+
+  it("marks generated-only reference embeddings as uncertain", () => {
+    const reading = productDistanceReading(
+      storedServiceDistanceFromUnknown({
+        distanceResult: {
+          distances: [
+            {
+              reference_id: "g",
+              reference_source: "generated",
+              distance: 0.5,
+              cosine_similarity: 0.5,
+              l2_distance: 1,
+            },
+          ],
+          average: { distance: 0.5, cosine_similarity: 0.5, l2_distance: 1 },
+        },
+      }),
+    );
+    expect(reading.status).toBe("uncertain");
+    expect(reading.source).toBe("average");
+    expect(reading.value).toBe(0.5);
+  });
+});
+
+describe("three readings view", () => {
+  it("renders stored reference embeddings and uncertainty tree, never solutions copy", () => {
+    const html = renderToStaticMarkup(
+      createElement(ThreeReadingsView, { model: presentCanvasDemoReadings() }),
+    );
+    expect(html).toContain("data-three-readings");
+    expect(html).toContain("Reference embeddings");
+    expect(html).toContain("Uncertainty tree");
+    expect(html).toContain("Professor reference embedding");
+    expect(html).toContain("data-three-readings-simulated");
+    expect(html).toContain("Simulated");
+    expect(html).toContain("How the work develops");
+    expect(html).toContain("How the learner used AI");
+    expect(html).toContain("Not yet");
+    expect(html).not.toMatch(/reference solutions/i);
+    expect(html).not.toMatch(/tree-mismatch/i);
+    expect(html).not.toMatch(/projectedPolicy/i);
+    expect(html).not.toMatch(/openlesson/i);
+    expect(html).not.toMatch(BANNED);
+    expect(html).not.toContain("\u2014");
+  });
+
+  it("uses stored LTI service distances for product readings", () => {
+    const model = presentThreeReadingsFromLti(sampleLtiActivityResults(), "ada");
+    const ada = model.people.find((row) => row.displayName === "Ada Lovelace");
+    expect(ada?.distance.value).toBe(0.42);
+    expect(ada?.distance.source).toBe("professor");
+    expect(ada?.distance.uncertaintyTree?.distance).toBe(0.61);
+    const bev = model.people.find((row) => row.displayName.includes("bev"));
+    expect(bev?.distance.status).toBe("uncertain");
+    const html = renderToStaticMarkup(
+      createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
+    );
+    expect(html).toContain("0.4200");
+    expect(html).toContain("data-three-readings-reference-embeddings");
+    expect(html).toContain("data-three-readings-uncertainty-tree");
+  });
+
+  it("ships an always-working Canvas demo path", () => {
+    expect(PUBLIC_CANVAS_DEMO_PATH).toBe("/demo/canvas");
+    expect(read("app/demo/canvas/page.tsx")).toContain("presentCanvasDemoReadings");
+    expect(read("app/demo/canvas/page.tsx")).toContain("index: false");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("/demo/canvas");
+    expect(read("lib/readings/service-distance.ts")).toContain("Never compute tree-mismatch");
+    expect(read("lib/readings/service-distance.ts")).not.toMatch(/reference solutions/i);
+    expect(read("components/readings/three-readings-view.tsx")).not.toMatch(/reference solutions/i);
+    expect(read("proxy.ts")).toContain('"/demo/"');
+  });
+});

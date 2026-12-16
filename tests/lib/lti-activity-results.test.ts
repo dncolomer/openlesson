@@ -315,10 +315,13 @@ describe("LTI activity results copy", () => {
       renderToStaticMarkup(createElement(LtiActivityResultsForbidden));
     expect(html).toContain("Uncertain Systems");
     expect(html).toContain("Preview as a learner");
-    expect(html).toContain("Class overview");
-    expect(html).toContain("data-lti-teacher-tabs");
-    expect(html).toContain("Class map");
-    expect(html).toContain("data-lti-learners-panel");
+    expect(html).toContain("Three readings");
+    expect(html).toContain("data-three-readings");
+    expect(html).toContain("Reference embeddings");
+    expect(html).toContain("Uncertainty tree");
+    expect(html).toContain("How the work develops");
+    expect(html).toContain("How the learner used AI");
+    expect(html).not.toMatch(/reference solutions/i);
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
     expect(readFileSync(join(__dirname, "../../app/layout.tsx"), "utf8")).not.toMatch(/openlesson/i);

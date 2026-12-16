@@ -308,7 +308,7 @@ export function teacherTabLabel(
   if (id === "overview") return "Overview";
   if (id === "learners") return t.learnersTab;
   if (id === "drift") return t.driftTab;
-  if (id === "approaches") return "Approaches";
+  if (id === "approaches") return t.howWorkDevelops;
   if (id === "ai_use") return "AI use";
   if (id === "paths") return t.pathsTab;
   return t.mapTab;

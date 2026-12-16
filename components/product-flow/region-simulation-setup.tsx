@@ -16,8 +16,6 @@ import {
 import { ProductSurface } from "@/components/product-flow/product-surface";
 import {
   FLOW_FORM_INPUT,
-  FLOW_FORM_TEXTAREA,
-  FLOW_GHOST_BTN,
   FLOW_PRIMARY_BTN,
   FLOW_SECONDARY_BTN,
   PRODUCT_CREATE_SHELL,
@@ -29,23 +27,16 @@ import {
 import { dashboardTabForProductSurface } from "@/lib/dashboard-nav";
 import {
   DASHBOARD_REGION_SIMULATION_PATH,
+  EXPLORATION_STRATEGY_IDS,
   matchSimulationProtocols,
-  nextRegionSimulationWizardStep,
-  parseCustomExplorationStrategy,
-  previousRegionSimulationWizardStep,
   REGION_SIMULATION_DEFAULT_SAMPLES,
   REGION_SIMULATION_FINISHED_WITHOUT_REGION,
   REGION_SIMULATION_FLOW_MATCH_LIMIT,
-  REGION_SIMULATION_MAX_SAMPLES,
-  REGION_SIMULATION_MIN_SAMPLES,
-  REGION_SIMULATION_WIZARD_STEPS,
   regionIdFromSimulationJobPayload,
-  regionSimulationWizardCanAdvance,
   regionSimulationProgressOverall,
   splitRegionSimulationNdjson,
   type ExplorationStrategyId,
   type RegionSimulationProgress,
-  type RegionSimulationWizardStep,
 } from "@/lib/regions/region-simulation";
 import {
   clampSamplesPerAiUse,
@@ -90,26 +81,65 @@ function toggleId<T extends string>(current: readonly T[], id: T): T[] {
   return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
 }
 
-function wizardHeading(step: RegionSimulationWizardStep): string {
-  if (step === "name") return "Name this knowledge region";
-  if (step === "protocols") return "Pick protocols";
-  if (step === "explore") return "Choose exploration strategies";
-  if (step === "ai-use") return "Add AI-use models";
-  return "Run the simulation";
+const REGION_SETUP_WIZARD_STEPS = ["name", "protocols", "ai-use", "run"] as const;
+type RegionSetupWizardStep = (typeof REGION_SETUP_WIZARD_STEPS)[number];
+
+function nextSetupWizardStep(step: RegionSetupWizardStep): RegionSetupWizardStep {
+  const index = REGION_SETUP_WIZARD_STEPS.indexOf(step);
+  return REGION_SETUP_WIZARD_STEPS[Math.min(index + 1, REGION_SETUP_WIZARD_STEPS.length - 1)]!;
 }
 
-function wizardDescription(step: RegionSimulationWizardStep): string {
+function previousSetupWizardStep(step: RegionSetupWizardStep): RegionSetupWizardStep {
+  const index = REGION_SETUP_WIZARD_STEPS.indexOf(step);
+  return REGION_SETUP_WIZARD_STEPS[Math.max(index - 1, 0)]!;
+}
+
+function setupWizardCanAdvance(
+  step: RegionSetupWizardStep,
+  draft: { name: string; protocolIds: readonly string[] },
+): boolean {
+  const name = String(draft.name || "").trim();
+  if (step === "name") return Boolean(name);
+  if (step === "protocols") return draft.protocolIds.length > 0;
+  if (step === "ai-use") return true;
+  return Boolean(name) && draft.protocolIds.length > 0;
+}
+
+function wizardHeading(step: RegionSetupWizardStep): string {
+  if (step === "name") return "Name this knowledge region";
+  if (step === "protocols") return "Pick protocols";
+  if (step === "ai-use") return "Add AI-use models";
+  return "Generate simulated data";
+}
+
+function wizardDescription(step: RegionSetupWizardStep): string {
   if (step === "name") return "A short name for this knowledge region.";
   if (step === "protocols") {
     return `Required. Search and pick the ${PROTOCOL_LABEL.toLowerCase()}s that supply the problems the agents will solve.`;
   }
-  if (step === "explore") {
-    return "Exploration strategies describe how agents searched the problem, not a person's ability or worth. Add a custom strategy to use its prompt as the agent instructions.";
-  }
   if (step === "ai-use") {
     return "Optional. None are selected by default. Picking a model uses a single seed protocol.";
   }
-  return `Review the setup, then run. Agents solve the selected ${PROTOCOL_LABEL.toLowerCase()} problems and the result is an annotated region.`;
+  return `Review the setup, then generate simulated data that Uncertain Systems prepares from its curated set. Agents solve the selected ${PROTOCOL_LABEL.toLowerCase()} problems and the result is an annotated region.`;
+}
+
+function displaySimulationProgress(progress: RegionSimulationProgress[]) {
+  const exploration = progress.filter((row) => row.family !== "ai_use");
+  const aiUse = progress.filter((row) => row.family === "ai_use");
+  const rows: Array<{ key: string; label: string; done: number; total: number }> = [];
+  if (exploration.length) {
+    const overall = regionSimulationProgressOverall(exploration);
+    rows.push({ key: "simulated", label: "Simulated", done: overall.done, total: overall.total });
+  }
+  for (const row of aiUse) {
+    rows.push({
+      key: row.strategyId,
+      label: row.strategyName,
+      done: row.done,
+      total: row.total,
+    });
+  }
+  return rows;
 }
 
 async function readSimulationStream(
@@ -161,16 +191,16 @@ export function RegionSimulationSetup({
   detailsBasePath?: string;
 }) {
   const router = useRouter();
-  const [step, setStep] = useState<RegionSimulationWizardStep>("name");
+  const [step, setStep] = useState<RegionSetupWizardStep>("name");
   const productLabel = PROTOCOL_LABEL;
   const [flows, setFlows] = useState<SetupFlow[]>([]);
   const [strategies, setStrategies] = useState<SetupStrategy[]>([]);
   const [name, setName] = useState("");
   const [protocolIds, setProtocolIds] = useState<string[]>([]);
   const [protocolQuery, setProtocolQuery] = useState("");
-  const [strategyIds, setStrategyIds] = useState<ExplorationStrategyId[]>([]);
-  const [customName, setCustomName] = useState("");
-  const [customInstructions, setCustomInstructions] = useState("");
+  const [strategyIds, setStrategyIds] = useState<ExplorationStrategyId[]>([
+    ...EXPLORATION_STRATEGY_IDS,
+  ]);
   const [samplesPerStrategy, setSamplesPerStrategy] = useState(REGION_SIMULATION_DEFAULT_SAMPLES);
   const [includeHumanData, setIncludeHumanData] = useState(false);
   const [aiUseCatalog, setAiUseCatalog] = useState<SetupAiUse[]>([]);
@@ -202,15 +232,19 @@ export function RegionSimulationSetup({
           })),
         );
         setStrategies(
-          listedStrategies.map((strategy: SetupStrategy) => ({
-            id: strategy.id,
-            name: strategy.name,
-            description: strategy.description,
-          })),
+          listedStrategies
+            .filter((strategy: SetupStrategy) =>
+              EXPLORATION_STRATEGY_IDS.includes(
+                strategy.id as (typeof EXPLORATION_STRATEGY_IDS)[number],
+              ),
+            )
+            .map((strategy: SetupStrategy) => ({
+              id: strategy.id,
+              name: strategy.name,
+              description: strategy.description,
+            })),
         );
-        setStrategyIds(
-          listedStrategies.map((strategy: SetupStrategy) => strategy.id).filter(Boolean),
-        );
+        setStrategyIds([...EXPLORATION_STRATEGY_IDS]);
         const samples = Number(payload.defaultSamplesPerStrategy);
         if (Number.isFinite(samples)) setSamplesPerStrategy(samples);
         const catalog = Array.isArray(payload.aiUseCatalog) ? payload.aiUseCatalog : [];
@@ -248,8 +282,6 @@ export function RegionSimulationSetup({
       ),
     [protocolIds, protocolQuery, flows],
   );
-  const customStrategies = strategies.filter((strategy) => strategy.custom);
-  const catalogStrategies = strategies.filter((strategy) => !strategy.custom);
   const realSessionCount = selectedFlows.reduce((sum, flow) => sum + flow.realSessionCount, 0);
   const showHumanOption = realSessionCount > 0;
 
@@ -277,36 +309,6 @@ export function RegionSimulationSetup({
     setProtocolIds((current) => current.filter((item) => item !== id));
   }
 
-  function addCustomStrategy() {
-    const parsed = parseCustomExplorationStrategy({
-      name: customName,
-      instructions: customInstructions,
-    });
-    if (!parsed) return;
-    setStrategies((current) =>
-      current.some((row) => row.id === parsed.id)
-        ? current
-        : [
-            ...current,
-            {
-              id: parsed.id,
-              name: parsed.name,
-              description: parsed.description,
-              instructions: parsed.instructions,
-              custom: true,
-            },
-          ],
-    );
-    setStrategyIds((current) => (current.includes(parsed.id) ? current : [...current, parsed.id]));
-    setCustomName("");
-    setCustomInstructions("");
-  }
-
-  function removeCustomStrategy(id: ExplorationStrategyId) {
-    setStrategies((current) => current.filter((row) => row.id !== id));
-    setStrategyIds((current) => current.filter((item) => item !== id));
-  }
-
   async function run() {
     if (!name.trim() || !protocolIds.length || !strategyIds.length) return;
     setBusy(true);
@@ -332,14 +334,6 @@ export function RegionSimulationSetup({
           name: name.trim(),
           protocolIds,
           strategyIds,
-          customStrategies: customStrategies
-            .filter((strategy) => strategyIds.includes(strategy.id))
-            .map((strategy) => ({
-              id: strategy.id,
-              name: strategy.name,
-              instructions: strategy.instructions || "",
-              description: strategy.description,
-            })),
           samplesPerStrategy,
           includeHumanData: showHumanOption && includeHumanData,
           aiUseCatalogIds,
@@ -416,13 +410,17 @@ export function RegionSimulationSetup({
 
   const summary: RegionSimulationSummary | null = result?.summary ?? null;
   const clusters: RegionSimulationClusterResult[] = result?.clusters ?? [];
-  const canAdvance = regionSimulationWizardCanAdvance(step, {
-    name,
-    protocolIds,
-    strategyIds,
-  });
-  const selectedStrategies = strategies.filter((row) => strategyIds.includes(row.id));
+  const canAdvance = setupWizardCanAdvance(step, { name, protocolIds });
   const selectedAiUse = aiUseCatalog.filter((row) => aiUseCatalogIds.includes(row.id));
+  const explorationClusters = clusters.filter(
+    (cluster) => !aiUseCatalog.some((row) => row.id === cluster.strategyId),
+  );
+  const aiUseClusters = clusters.filter((cluster) =>
+    aiUseCatalog.some((row) => row.id === cluster.strategyId),
+  );
+  const simulatedSampleCount =
+    summary?.simulatedCount ||
+    explorationClusters.reduce((sum, cluster) => sum + cluster.sampleCount, 0);
 
   const actions = (
     <div className="flex flex-wrap gap-3 pt-2">
@@ -431,7 +429,7 @@ export function RegionSimulationSetup({
           type="button"
           className={FLOW_SECONDARY_BTN}
           disabled={busy}
-          onClick={() => setStep(previousRegionSimulationWizardStep(step))}
+          onClick={() => setStep(previousSetupWizardStep(step))}
         >
           Back
         </button>
@@ -452,13 +450,13 @@ export function RegionSimulationSetup({
           data-run-simulation=""
           className={FLOW_PRIMARY_BTN}
         >
-          {busy ? "Running simulation…" : "Run simulation"}
+          {busy ? "Generating simulated data…" : "Generate simulated data"}
         </button>
       ) : (
         <button
           type="button"
           disabled={busy || !canAdvance}
-          onClick={() => setStep(nextRegionSimulationWizardStep(step))}
+          onClick={() => setStep(nextSetupWizardStep(step))}
           className={FLOW_PRIMARY_BTN}
         >
           Continue
@@ -483,13 +481,13 @@ export function RegionSimulationSetup({
           backLabel="Back to knowledge regions"
           kicker={
             result ? undefined : (
-              <FlowWizardSteps steps={REGION_SIMULATION_WIZARD_STEPS} current={step} />
+              <FlowWizardSteps steps={REGION_SETUP_WIZARD_STEPS} current={step} />
             )
           }
           title={result ? result.parentName : wizardHeading(step)}
           description={
             result
-              ? `Simulated exploration styles on the selected ${productLabel.toLowerCase()} flows. They describe how agents searched, not a person's ability.`
+              ? `Simulated data Uncertain Systems prepared on the selected ${productLabel.toLowerCase()} flows. Readings are how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference.`
               : wizardDescription(step)
           }
         />
@@ -506,14 +504,10 @@ export function RegionSimulationSetup({
                 <dd className="mt-1 text-white">{summary.flows.map((flow) => flow.name).join(", ")}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">Strategies</dt>
-                <dd className="mt-1 text-white">{summary.strategies.map((row) => row.name).join(", ")}</dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
-                  Samples per strategy
-                </dt>
-                <dd className="mt-1 text-white">{summary.samplesPerStrategy}</dd>
+                <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">Simulated</dt>
+                <dd className="mt-1 text-white">
+                  {simulatedSampleCount || "Prepared by Uncertain Systems"}
+                </dd>
               </div>
               <div>
                 <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
@@ -523,14 +517,27 @@ export function RegionSimulationSetup({
               </div>
             </dl>
             <ul className="space-y-2" data-region-simulation-clusters="">
-              {clusters.map((cluster) => (
+              {explorationClusters.length || simulatedSampleCount ? (
+                <li
+                  className="border border-white/20 px-3 py-2 text-sm text-white"
+                  data-region-simulation-cluster="simulated"
+                >
+                  Simulated
+                  <span className="ml-2 text-neutral-500">
+                    {simulatedSampleCount ||
+                      explorationClusters.reduce((sum, cluster) => sum + cluster.sampleCount, 0)}{" "}
+                    samples
+                  </span>
+                </li>
+              ) : null}
+              {aiUseClusters.map((cluster) => (
                 <li
                   key={cluster.strategyId}
                   className="border border-white/20 px-3 py-2 text-sm text-white"
                   data-region-simulation-cluster={cluster.strategyId}
                 >
-                  {cluster.name}
-                  <span className="ml-2 text-neutral-500">{cluster.sampleCount} simulated</span>
+                  {cluster.strategyName || cluster.name}
+                  <span className="ml-2 text-neutral-500">{cluster.sampleCount} samples</span>
                 </li>
               ))}
             </ul>
@@ -634,113 +641,6 @@ export function RegionSimulationSetup({
               )
             ) : null}
 
-            {step === "explore" ? (
-              <>
-                <fieldset className="space-y-2" data-region-simulation-strategies="">
-                  <legend className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
-                    Exploration strategies
-                  </legend>
-                  {catalogStrategies.map((strategy) => (
-                    <label
-                      key={strategy.id}
-                      className="flex cursor-pointer items-start gap-3 border border-white/20 px-3 py-2 text-sm text-white"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={strategyIds.includes(strategy.id)}
-                        onChange={() => setStrategyIds(toggleId(strategyIds, strategy.id))}
-                        data-region-simulation-strategy={strategy.id}
-                      />
-                      <span>
-                        <span className="block">{strategy.name}</span>
-                        <span className="block text-xs text-neutral-400">{strategy.description}</span>
-                      </span>
-                    </label>
-                  ))}
-                  {customStrategies.map((strategy) => (
-                    <div
-                      key={strategy.id}
-                      className="flex items-start gap-3 border border-white/20 px-3 py-2 text-sm text-white"
-                      data-region-simulation-custom-strategy={strategy.id}
-                    >
-                      <label className="flex flex-1 cursor-pointer items-start gap-3">
-                        <input
-                          type="checkbox"
-                          checked={strategyIds.includes(strategy.id)}
-                          onChange={() => setStrategyIds(toggleId(strategyIds, strategy.id))}
-                          data-region-simulation-strategy={strategy.id}
-                        />
-                        <span>
-                          <span className="block">{strategy.name}</span>
-                          <span className="block text-xs text-neutral-400">
-                            {strategy.instructions || strategy.description}
-                          </span>
-                        </span>
-                      </label>
-                      <button
-                        type="button"
-                        className={FLOW_GHOST_BTN}
-                        data-region-simulation-remove-custom={strategy.id}
-                        onClick={() => removeCustomStrategy(strategy.id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                  <div className="space-y-2 border border-dashed border-white/20 px-3 py-3">
-                    <p className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
-                      Custom strategy
-                    </p>
-                    <input
-                      value={customName}
-                      onChange={(event) => setCustomName(event.target.value)}
-                      placeholder="Strategy name"
-                      data-region-simulation-custom-name=""
-                      className={FLOW_FORM_INPUT}
-                    />
-                    <textarea
-                      value={customInstructions}
-                      onChange={(event) => setCustomInstructions(event.target.value)}
-                      placeholder="Prompt for this exploration style"
-                      rows={3}
-                      data-region-simulation-custom-instructions=""
-                      className={FLOW_FORM_TEXTAREA}
-                    />
-                    <button
-                      type="button"
-                      disabled={!customName.trim() || !customInstructions.trim()}
-                      onClick={addCustomStrategy}
-                      data-region-simulation-add-custom=""
-                      className={FLOW_GHOST_BTN}
-                    >
-                      Add strategy
-                    </button>
-                  </div>
-                </fieldset>
-                <FlowField label="Samples per strategy">
-                  <input
-                    type="number"
-                    min={REGION_SIMULATION_MIN_SAMPLES}
-                    max={REGION_SIMULATION_MAX_SAMPLES}
-                    value={samplesPerStrategy}
-                    onChange={(event) =>
-                      setSamplesPerStrategy(
-                        Math.max(
-                          REGION_SIMULATION_MIN_SAMPLES,
-                          Math.min(
-                            REGION_SIMULATION_MAX_SAMPLES,
-                            Math.round(Number(event.target.value) || REGION_SIMULATION_DEFAULT_SAMPLES),
-                          ),
-                        ),
-                      )
-                    }
-                    data-region-simulation-samples
-                    className={FLOW_FORM_INPUT}
-                  />
-                </FlowField>
-              </>
-            ) : null}
-
             {step === "ai-use" ? (
               <fieldset className="space-y-2" data-region-simulation-ai-use="">
                 <legend className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
@@ -807,17 +707,9 @@ export function RegionSimulationSetup({
                   </div>
                   <div>
                     <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
-                      Strategies
+                      Simulated
                     </dt>
-                    <dd className="mt-1 text-white">
-                      {selectedStrategies.map((row) => row.name).join(", ") || "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
-                      Samples per strategy
-                    </dt>
-                    <dd className="mt-1 text-white">{samplesPerStrategy}</dd>
+                    <dd className="mt-1 text-white">Prepared by Uncertain Systems</dd>
                   </div>
                   <div>
                     <dt className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
@@ -870,19 +762,19 @@ export function RegionSimulationSetup({
                       );
                     })()}
                     <ul className="space-y-3">
-                      {progress.map((row) => {
+                      {displaySimulationProgress(progress).map((row) => {
                         const percent =
                           row.total > 0
                             ? Math.min(100, Math.round((row.done / row.total) * 100))
                             : 0;
                         return (
                           <li
-                            key={row.strategyId}
+                            key={row.key}
                             className="space-y-1.5"
-                            data-region-simulation-progress-row={row.strategyId}
+                            data-region-simulation-progress-row={row.key}
                           >
                             <div className="flex items-baseline justify-between gap-3 text-sm text-neutral-300">
-                              <span>{row.strategyName}</span>
+                              <span>{row.label}</span>
                               <span className="font-mono text-[10px] text-neutral-400">
                                 {row.done} / {row.total}
                               </span>

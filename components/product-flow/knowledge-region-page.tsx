@@ -29,11 +29,7 @@ import { KnowledgeRegionInspect } from "@/components/product-flow/knowledge-regi
 import { ProductSurface } from "@/components/product-flow/product-surface";
 import {
   FLOW_DANGER_BTN,
-  FLOW_FORM_INPUT,
   FLOW_FORM_LABEL,
-  FLOW_FORM_TEXTAREA,
-  FLOW_GHOST_BTN,
-  FLOW_PRIMARY_BTN,
   PRODUCT_CREATE_SHELL,
   FlowFormCard,
   FlowFormHeader,
@@ -116,35 +112,17 @@ import {
   type KnowledgeRegionUncertaintyModelRender,
 } from "@/lib/regions/knowledge-region-unsys-paths";
 import {
-  organizationIdJsonBody,
   withOrganizationId,
 } from "@/lib/organization/active-organization-client";
 import {
   DASHBOARD_KNOWLEDGE_REGIONS_PATH,
-  dashboardKnowledgeRegionSimulationPath,
 } from "@/lib/dashboard-knowledge-regions";
-import {
-  DASHBOARD_REGION_SIMULATION_JOBS_PATH,
-  EXPLORATION_STRATEGIES,
-  explorationStrategyFromSimulatedEmbedding,
-  parseCustomExplorationStrategy,
-  REGION_SIMULATION_DEFAULT_SAMPLES,
-  REGION_SIMULATION_MAX_SAMPLES,
-  REGION_SIMULATION_MIN_SAMPLES,
-  type ExplorationStrategyId,
-} from "@/lib/regions/region-simulation";
-import {
-  clampSamplesPerAiUse,
-  publicAiUseCatalog,
-  REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE,
-} from "@/lib/regions/region-simulation-ai-use-catalog";
 import {
   type KnowledgeRegionDetails,
   type KnowledgeRegionDetailsSample,
 } from "@/lib/regions/knowledge-region-details";
 import { PROTOCOL_LABEL, productRegionNewPath } from "@/lib/product-flow";
 import { parseLtiRosterNames } from "@/lib/lti/nrps";
-import { pollRegionSimulationJob } from "@/lib/regions/region-simulation-client";
 
 const FIGURE_SCREEN = {
   width: KNOWLEDGE_REGION_MAP_SIZE,
@@ -166,10 +144,6 @@ const POINT_KIND_IDS: readonly KnowledgeRegionPointKind[] = [
   "cohort",
   "analysis",
 ];
-
-function toggleId<T extends string>(current: readonly T[], id: T): T[] {
-  return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-}
 
 export function KnowledgeRegionPage({
   regionId,
@@ -341,15 +315,6 @@ export function KnowledgeRegionPage({
   const [runRecord, setRunRecord] = useState<StoredRecordView | null>(null);
   const [unsysModel, setUnsysModel] = useState<KnowledgeRegionUncertaintyModelRender | null>(null);
   const [rosterNames, setRosterNames] = useState<Record<string, string>>({});
-  const [addStrategyIds, setAddStrategyIds] = useState<ExplorationStrategyId[]>([]);
-  const [customName, setCustomName] = useState("");
-  const [customInstructions, setCustomInstructions] = useState("");
-  const [customStrategies, setCustomStrategies] = useState<
-    Array<{ id: ExplorationStrategyId; name: string; instructions: string }>
-  >([]);
-  const [addSamples, setAddSamples] = useState(REGION_SIMULATION_DEFAULT_SAMPLES);
-  const [addAiUseIds, setAddAiUseIds] = useState<string[]>([]);
-  const [addAiUseSamples, setAddAiUseSamples] = useState(REGION_SIMULATION_DEFAULT_SAMPLES_PER_AI_USE);
   const [aiUseThreshold, setAiUseThreshold] = useState(DEFAULT_AI_USE_THRESHOLD);
   const [simBusy, setSimBusy] = useState(false);
   const [simError, setSimError] = useState("");
@@ -1190,77 +1155,6 @@ export function KnowledgeRegionPage({
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  const simulationPath = dashboardKnowledgeRegionSimulationPath(regionId);
-  const catalogStrategyIds = new Set(EXPLORATION_STRATEGIES.map((row) => row.id));
-  const existingCustomStrategies = (details?.strategies ?? []).filter(
-    (row) => row.id && !catalogStrategyIds.has(row.id),
-  );
-  const recoveredCustomStrategies = (() => {
-    const seen = new Set<string>();
-    const out: Array<{ id: ExplorationStrategyId; name: string; instructions: string }> = [];
-    for (const sample of details?.samples ?? []) {
-      const strategy = explorationStrategyFromSimulatedEmbedding(sample.embedding);
-      if (!strategy || catalogStrategyIds.has(strategy.id) || seen.has(strategy.id)) continue;
-      if (!strategy.instructions) continue;
-      seen.add(strategy.id);
-      out.push({
-        id: strategy.id,
-        name: strategy.name,
-        instructions: strategy.instructions,
-      });
-    }
-    return out;
-  })();
-  function addCustomStrategy() {
-    const parsed = parseCustomExplorationStrategy({
-      name: customName,
-      instructions: customInstructions,
-    });
-    if (!parsed) return;
-    setCustomStrategies((current) =>
-      current.some((row) => row.id === parsed.id) ? current : [...current, parsed],
-    );
-    setAddStrategyIds((current) =>
-      current.includes(parsed.id) ? current : [...current, parsed.id],
-    );
-    setCustomName("");
-    setCustomInstructions("");
-  }
-
-  async function pollSimulationJob(jobId: string): Promise<Record<string, unknown>> {
-    return pollRegionSimulationJob({
-      jobId,
-      jobsPath: DASHBOARD_REGION_SIMULATION_JOBS_PATH,
-    });
-  }
-
-  async function mutateSimulation(body: Record<string, unknown>): Promise<void> {
-    setSimBusy(true);
-    setSimError("");
-    try {
-      const response = await fetch(withOrganizationId(simulationPath), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(organizationIdJsonBody(body)),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(errorMessageFromBody(payload, "Could not add simulated samples"));
-      }
-      if (payload.type === "jobs") {
-        const jobId = String(payload.jobId || payload.explorationJobId || "");
-        const done = jobId ? await pollSimulationJob(jobId) : payload;
-        const follow = String(done.followUpJobId || payload.aiUseJobId || "");
-        if (follow) await pollSimulationJob(follow);
-      }
-      loadDetails();
-    } catch (err) {
-      setSimError(err instanceof Error ? err.message : "Could not update simulated data");
-    } finally {
-      setSimBusy(false);
-    }
-  }
-
   async function trashRegion(): Promise<void> {
     if (
       typeof window !== "undefined" &&
@@ -1296,188 +1190,11 @@ export function KnowledgeRegionPage({
                       Simulated data
                     </p>
                     <p className="mt-1 text-sm text-neutral-400">
-                      Add another simulation round to this region, including a custom behaviour
-                      strategy. Simulated and human data stay on the flows if you trash the
-                      region.
+                      Simulated samples in this region are prepared by Uncertain Systems. Simulated
+                      and human data stay on the flows if you trash the region.
                     </p>
                   </div>
-                  <fieldset className="space-y-2" data-knowledge-region-add-strategies="">
-                    <legend className={FLOW_FORM_LABEL}>Add exploration strategies</legend>
-                    {EXPLORATION_STRATEGIES.map((strategy) => (
-                      <label
-                        key={strategy.id}
-                        className="flex cursor-pointer items-start gap-3 border border-white/20 px-3 py-2 text-sm text-white"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={addStrategyIds.includes(strategy.id)}
-                          onChange={() => setAddStrategyIds(toggleId(addStrategyIds, strategy.id))}
-                          data-knowledge-region-add-strategy={strategy.id}
-                        />
-                        <span>
-                          <span className="block">{strategy.name}</span>
-                          <span className="block text-xs text-neutral-400">{strategy.description}</span>
-                        </span>
-                      </label>
-                    ))}
-                    {existingCustomStrategies.map((strategy) => (
-                      <label
-                        key={strategy.id}
-                        className="flex cursor-pointer items-start gap-3 border border-white/20 px-3 py-2 text-sm text-white"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={addStrategyIds.includes(strategy.id)}
-                          onChange={() => setAddStrategyIds(toggleId(addStrategyIds, strategy.id))}
-                          data-knowledge-region-add-strategy={strategy.id}
-                        />
-                        <span>{strategy.name}</span>
-                      </label>
-                    ))}
-                    {customStrategies.map((strategy) => (
-                      <label
-                        key={strategy.id}
-                        className="flex cursor-pointer items-start gap-3 border border-white/20 px-3 py-2 text-sm text-white"
-                        data-knowledge-region-custom-strategy={strategy.id}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={addStrategyIds.includes(strategy.id)}
-                          onChange={() => setAddStrategyIds(toggleId(addStrategyIds, strategy.id))}
-                          data-knowledge-region-add-strategy={strategy.id}
-                        />
-                        <span>
-                          <span className="block">{strategy.name}</span>
-                          <span className="block text-xs text-neutral-400">{strategy.instructions}</span>
-                        </span>
-                      </label>
-                    ))}
-                    <div className="space-y-2 border border-dashed border-white/20 px-3 py-3">
-                      <p className="font-mono text-[10px] uppercase tracking-[2px] text-neutral-500">
-                        Custom strategy
-                      </p>
-                      <input
-                        value={customName}
-                        onChange={(event) => setCustomName(event.target.value)}
-                        placeholder="Strategy name"
-                        data-knowledge-region-custom-name=""
-                        className={FLOW_FORM_INPUT}
-                      />
-                      <textarea
-                        value={customInstructions}
-                        onChange={(event) => setCustomInstructions(event.target.value)}
-                        placeholder="Prompt for this exploration style"
-                        rows={3}
-                        data-knowledge-region-custom-instructions=""
-                        className={FLOW_FORM_TEXTAREA}
-                      />
-                      <button
-                        type="button"
-                        disabled={!customName.trim() || !customInstructions.trim()}
-                        onClick={addCustomStrategy}
-                        data-knowledge-region-add-custom=""
-                        className={FLOW_GHOST_BTN}
-                      >
-                        Add strategy
-                      </button>
-                    </div>
-                  </fieldset>
-                  <label className="block space-y-1">
-                    <span className={FLOW_FORM_LABEL}>Samples per strategy</span>
-                    <input
-                      type="number"
-                      min={REGION_SIMULATION_MIN_SAMPLES}
-                      max={REGION_SIMULATION_MAX_SAMPLES}
-                      value={addSamples}
-                      onChange={(event) =>
-                        setAddSamples(
-                          Math.max(
-                            REGION_SIMULATION_MIN_SAMPLES,
-                            Math.min(
-                              REGION_SIMULATION_MAX_SAMPLES,
-                              Math.round(
-                                Number(event.target.value) || REGION_SIMULATION_DEFAULT_SAMPLES,
-                              ),
-                            ),
-                          ),
-                        )
-                      }
-                      data-knowledge-region-add-samples=""
-                      className={FLOW_FORM_INPUT}
-                    />
-                  </label>
-                  <fieldset className="space-y-2" data-knowledge-region-add-ai-use="">
-                    <legend className={FLOW_FORM_LABEL}>AI-use models</legend>
-                    {publicAiUseCatalog().map((row) => (
-                      <label
-                        key={row.id}
-                        className="flex cursor-pointer items-start gap-3 border border-white/20 px-3 py-2 text-sm text-white"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={addAiUseIds.includes(row.id)}
-                          onChange={() => setAddAiUseIds(toggleId(addAiUseIds, row.id))}
-                          data-knowledge-region-add-ai-use={row.id}
-                        />
-                        <span>
-                          <span className="block">{row.displayName}</span>
-                          <span className="block text-xs text-neutral-400">
-                            {row.thinkingLabel} · training {row.training}
-                          </span>
-                        </span>
-                      </label>
-                    ))}
-                    <label className="block space-y-1">
-                      <span className={FLOW_FORM_LABEL}>Samples per AI-use model</span>
-                      <input
-                        type="number"
-                        min={3}
-                        max={12}
-                        value={addAiUseSamples}
-                        onChange={(event) =>
-                          setAddAiUseSamples(clampSamplesPerAiUse(event.target.value))
-                        }
-                        data-knowledge-region-add-ai-use-samples=""
-                        className={FLOW_FORM_INPUT}
-                      />
-                    </label>
-                  </fieldset>
-                  <button
-                    type="button"
-                    disabled={simBusy || (!addStrategyIds.length && !addAiUseIds.length)}
-                    data-knowledge-region-add-simulation=""
-                    className={FLOW_PRIMARY_BTN}
-                    onClick={() =>
-                      void mutateSimulation({
-                        strategyIds: addStrategyIds,
-                        customStrategies: [
-                          ...recoveredCustomStrategies,
-                          ...customStrategies,
-                        ].filter((row) => addStrategyIds.includes(row.id)),
-                        samplesPerStrategy: addSamples,
-                        aiUseCatalogIds: addAiUseIds,
-                        samplesPerAiUse: addAiUseSamples,
-                      })
-                    }
-                  >
-                    {simBusy ? "Updating simulation…" : "Add simulated samples"}
-                  </button>
                   {simError ? <p className="text-sm text-red-300">{simError}</p> : null}
-                  {details.clusters.length ? (
-                    <ul className="space-y-2" data-knowledge-region-edit-clusters="">
-                      {details.clusters.map((cluster) => (
-                        <li
-                          key={cluster.id}
-                          className="flex items-center justify-between gap-3 border border-white/15 px-3 py-2 text-sm text-white"
-                        >
-                          <span>
-                            {cluster.strategyName}
-                            <span className="ml-2 text-neutral-500">{cluster.sampleCount}</span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
                   <button
                     type="button"
                     disabled={simBusy}
@@ -2716,16 +2433,6 @@ export function KnowledgeRegionPage({
                           <dd className="mt-1 text-white">
                             {details.flows.map((flow) => flow.name).join(", ") || "—"}
                           </dd>
-                        </div>
-                        <div>
-                          <dt className={FLOW_FORM_LABEL}>Strategies</dt>
-                          <dd className="mt-1 text-white">
-                            {details.strategies.map((row) => row.name).join(", ") || "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className={FLOW_FORM_LABEL}>Samples per strategy</dt>
-                          <dd className="mt-1 text-white">{details.samplesPerStrategy || "—"}</dd>
                         </div>
                         <div>
                           <dt className={FLOW_FORM_LABEL}>Simulated samples</dt>

@@ -78,11 +78,11 @@ export function ProtocolApiEndpointIndex() {
                   ))}
                 </ul>
                 <p className="mt-2 text-xs text-neutral-500">
-                  Pass <code className="text-neutral-300">custom_strategies</code> as a prompt
-                  string, <code className="text-neutral-300">{`{ prompt }`}</code>, or{" "}
-                  <code className="text-neutral-300">{`{ name, prompt }`}</code>. Custom walks
-                  are included even when their generated ids are omitted from{" "}
-                  <code className="text-neutral-300">strategy_ids</code>.
+                  Product clients send these curated ids. Uncertain Systems prepares simulated
+                  data. <code className="text-neutral-300">custom_strategies</code> remains on
+                  the body as a legacy field ({" "}
+                  <code className="text-neutral-300">{`{ prompt }`}</code>
+                  ) and must not be used to let professors or users define behaviour.
                 </p>
               </div>
             ) : null}

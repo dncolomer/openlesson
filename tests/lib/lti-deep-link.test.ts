@@ -36,7 +36,7 @@ import { resetVerificationFlowRepository } from "@/lib/protocols/verification-fl
 import { convertToExcalidrawElements } from "@/lib/work-canvas/work-canvas";
 
 describe("lti deep linking", () => {
-  it("returns protocol, region, and create-region content items", () => {
+  it("returns only catalog-problem content items", () => {
     expect(
       deepLinkContentItem("https://uncertain.systems", {
         type: "protocol",
@@ -56,18 +56,17 @@ describe("lti deep linking", () => {
       label: "Ohm",
       resourceId: "tok",
       tag: LTI_AGS_TAG_PATH,
-      submissionReview: { label: "Class overview" },
+      submissionReview: { label: "Class view" },
     });
-    expect(
-      deepLinkContentItem("https://uncertain.systems", {
-        type: "region",
-        id: "kr-1",
-        name: "Class region",
-      }),
-    ).toMatchObject({ custom: { region_id: "kr-1" } });
-    expect(
-      deepLinkContentItem("https://uncertain.systems", { type: "create_region" }),
-    ).toMatchObject({ custom: { action: "create_region" } });
+    const item = deepLinkContentItem("https://uncertain.systems", {
+      type: "protocol",
+      id: "f1",
+      name: "Ohm",
+      publicToken: "tok",
+    });
+    expect(item.custom).toEqual({ flow_token: "tok" });
+    expect(item.custom).not.toHaveProperty("region_id");
+    expect(item.custom).not.toHaveProperty("action");
   });
 
   it("signs a Deep Linking response JWT", async () => {
@@ -78,7 +77,12 @@ describe("lti deep linking", () => {
       deploymentId: "dep-1",
       settings: { deep_link_return_url: "https://school.brightspace.com/d2l/lti/dl" },
       contentItems: [
-        deepLinkContentItem("https://uncertain.systems", { type: "create_region" }),
+        deepLinkContentItem("https://uncertain.systems", {
+          type: "protocol",
+          id: "f1",
+          name: "Ohm",
+          publicToken: "tok",
+        }),
       ],
       privateKey: await importLtiPrivateKey(key.privateJwk),
       kid: key.kid,
@@ -227,7 +231,7 @@ describe("lti deep link picker", () => {
   it("renders a create-activity form and reuse list", () => {
     const html = renderToStaticMarkup(createElement(LtiDeepLinkPicker));
     expect(html).toContain("Uncertain Systems");
-    expect(html).toContain("Create an activity");
+    expect(html).toContain("Pick or create a catalog problem");
     expect(html).toContain("Create a new activity");
     expect(html).toContain("Reuse one of your existing activities");
     expect(html).toContain("data-lti-start-options");
@@ -252,26 +256,25 @@ describe("lti deep link picker", () => {
     expect(html).toContain("Pick a ready problem from the catalog");
     expect(html).toContain("data-lti-public-catalog");
     expect(html).not.toContain("Coming soon");
-    expect(html).toContain("Prepare the canvas");
+    expect(html).toContain("Starting board (optional)");
     expect(html).toContain("data-activity-prepare-canvas");
-    expect(html).toContain("Comparison data");
-    expect(html).toContain("Give your class a starting point");
+    expect(html).toContain("Optional reference solve");
     expect(html).not.toContain("data-lti-simulate-class");
     expect(html).not.toContain("Add a simulated class");
     expect(html).not.toContain("Mix of approaches");
     expect(html).toContain("Record your reference solution");
     expect(html).not.toContain("Start on the canvas");
     expect(html).not.toContain("data-lti-reference-canvas");
-    expect(html).toContain("Class map");
+    expect(html).toContain("Class view");
     expect(html).toContain("Add to course");
     expect(html).not.toContain("data-lti-deep-link-protocols");
     expect(html).not.toContain("Loading your activities…");
     expect(html).not.toContain("No activities in this organization yet.");
     expect(html).not.toMatch(/>\s*Add\s*</);
     expect(html).toContain("data-lti-class-map");
-    expect(html).toContain("Record your reference solution to see it here alongside your students");
-    expect(html).toContain("This activity has one class map");
-    expect(html).toContain("Optionally record a reference on the canvas");
+    expect(html).toContain("The class view fills in as students work");
+    expect(html).toContain("three readings: Reference");
+    expect(html).toContain("Optionally solve once on the canvas");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).toContain("data-lti-class-map-empty");
     expect(html).not.toContain('value="region"');
@@ -290,13 +293,22 @@ describe("lti deep link intro", () => {
   it("explains the editor and opens a new page, without the cramped form", () => {
     const html = renderToStaticMarkup(createElement(LtiDeepLinkIntro));
     expect(html).toContain("Uncertain Systems");
-    expect(html).toContain("Create an activity");
+    expect(html).toContain("Add activity");
+    expect(html).toContain("Pick or create a catalog problem");
     expect(html).toContain("Open the editor in a new page");
     expect(html).toContain("data-lti-deep-link-intro");
     expect(html).toContain("data-lti-deep-link-about");
+    expect(html).toContain("data-lti-professor-journey");
     expect(html).toContain("Uncertain Systems is for class activities on a canvas");
-    expect(html).toContain("Each activity is a verification flow");
-    expect(html).toContain("how the class is doing as a whole");
+    expect(html).toContain("Moodle and Canvas LMS use the same steps");
+    expect(html).toContain("Get the problem ready");
+    expect(html).toContain("Read-only uncertainty tree");
+    expect(html).toContain("Students work on the canvas");
+    expect(html).toContain("Class view");
+    expect(html).toContain("distance to the reference embeddings");
+    expect(html).toContain("Uncertainty reduction");
+    expect(html).toContain("Skills");
+    expect(html).toContain("AI use");
     expect(html).toContain('href="https://www.uncertain.systems"');
     expect(html).toContain('href="https://www.uncertain.systems/demo/canvas"');
     expect(html).toContain("data-lti-canvas-demo");
@@ -306,14 +318,14 @@ describe("lti deep link intro", () => {
     expect(html.indexOf("Open the editor in a new page")).toBeLessThan(
       html.indexOf("Uncertain Systems is for class activities on a canvas"),
     );
-    expect(html).toContain("suggest tools for this problem");
-    expect(html).toContain("reuse one of your existing activities");
+    expect(html).not.toContain("verification flow");
+    expect(html).not.toContain("knowledge region");
     expect(html).toContain("max-w-full");
     expect(html).not.toContain("max-w-lg");
     expect(html).not.toContain("data-lti-deep-link-create-problem");
     expect(html).not.toContain("Extended Commands JSON");
     expect(html).not.toMatch(/openlesson/i);
-    expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
+    expect(html).not.toMatch(/\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
   });
 
   it("shows a close-tab message after the editor finishes", () => {

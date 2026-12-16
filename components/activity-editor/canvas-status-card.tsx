@@ -34,7 +34,7 @@ export function CanvasStatusCard({
 }) {
   const ready = canvasWorkIsReady(work);
   const status = canvasWorkStatusLabel(work, kind);
-  const title = kind === "board" ? "Prepare the canvas" : "Reference solution";
+  const title = kind === "board" ? "Starting board" : "Reference solution";
   return (
     <div
       className="space-y-3 border border-[var(--lti-border)] p-3"

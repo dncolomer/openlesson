@@ -1,10 +1,11 @@
 import { parseCustomClaim, textClaim } from "@/lib/lti/claims";
 import type { ProductFlowKind } from "@/lib/product-flow";
 
-export type LtiResourceTarget =
-  | { kind: "flow"; flowToken: string; flowKind?: ProductFlowKind }
-  | { kind: "region"; regionId: string }
-  | { kind: "create_region" };
+export type LtiResourceTarget = {
+  kind: "flow";
+  flowToken: string;
+  flowKind?: ProductFlowKind;
+};
 
 const FLOW_PATH = /^\/(s|v|c)\/([^/?#]+)/i;
 
@@ -52,12 +53,6 @@ export function ltiResourceTarget(input: {
   targetLinkUri?: unknown;
 }): LtiResourceTarget | null {
   const custom = parseCustomClaim(input.custom);
-  const action = customValue(custom, "action", "lti_action").toLowerCase();
-  if (action === "create_region" || action === "create-region") {
-    return { kind: "create_region" };
-  }
-  const regionId = customValue(custom, "region_id", "regionId");
-  if (regionId) return { kind: "region", regionId };
   const flowToken = customValue(custom, "flow_token", "flowToken", "public_token");
   if (flowToken) return { kind: "flow", flowToken };
   const fromUri = flowTokenFromTargetLinkUri(textClaim(input.targetLinkUri));

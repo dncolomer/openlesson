@@ -75,7 +75,7 @@ describe("lti one class map per activity", () => {
         contents: { simulatedClass: false, aiUse: false, referenceSolution: false, realStudents: false },
       }),
     );
-    expect(empty).toContain("see data here as students start working through the activity");
+    expect(empty).toContain("The class view fills in as students work");
     expect(empty).toContain("data-lti-class-map-empty");
     expect(empty).not.toMatch(/\bon the left\b/i);
     expect(empty).not.toMatch(/\bon the right\b/i);
@@ -90,10 +90,10 @@ describe("lti one class map per activity", () => {
     expect(filled).toContain("Real students:");
     expect(filled).toContain("none yet");
     const picker = renderToStaticMarkup(createElement(LtiDeepLinkPicker));
-    expect(picker).toContain("Optionally record a reference on the canvas");
+    expect(picker).toContain("Optionally solve once on the canvas");
     expect(picker).not.toContain("Add a simulated class first");
     expect(picker).toContain("Record your reference solution");
-    expect(picker).toContain("This activity has one class map");
+    expect(picker).toContain("three readings: Reference");
     expect(picker).not.toContain('value="region"');
     expect(LTI_TEACHER_TABS.find((tab) => tab.id === "map")?.label).toBe("Class map");
     const results = renderToStaticMarkup(

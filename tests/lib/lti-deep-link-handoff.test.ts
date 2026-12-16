@@ -148,7 +148,7 @@ describe("lti deep-link handoff store", () => {
       handoffId: "h-new",
       launchId: session.launchId,
       organizationId: session.organizationId,
-      item: { type: "create_region" },
+      item: { type: "protocol", id: "f1", name: "Ohm", publicToken: "tok" },
       session,
     });
     expect(done?.status).toBe("complete");
@@ -167,7 +167,7 @@ describe("lti deep-link handoff store", () => {
         handoffId: row.handoffId,
         launchId: "launch-1",
         organizationId: "org-1",
-        item: { type: "create_region" },
+        item: { type: "protocol", id: "f1", name: "Ohm", publicToken: "tok" },
       }),
     ).toBeNull();
   });

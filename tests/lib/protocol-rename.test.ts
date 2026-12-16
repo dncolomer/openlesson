@@ -218,8 +218,8 @@ describe("knowledge verification protocols only", () => {
     expect(read("lib/lti/catalog.ts")).toContain('type: "protocol"');
     expect(catalog).not.toContain("flows:");
     const launch = read("app/lti/launch/route.ts");
-    expect(launch).toContain("protocolPublicPathForSession");
-    expect(launch).toContain("protocolPath");
+    expect(launch).toContain("ltiPostLaunchPath");
     expect(launch).not.toContain("flowPublicPathForSession");
+    expect(read("lib/lti/session.ts")).toContain("protocolPublicPathForSession");
   });
 });

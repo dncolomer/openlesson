@@ -19,7 +19,7 @@ import {
 } from "@/lib/lti/unsys-score";
 
 /** Moodle Grade uses Submission Review when a line item declares this (same launch URL if url is omitted). */
-export const LTI_AGS_SUBMISSION_REVIEW = { label: "Class overview" } as const;
+export const LTI_AGS_SUBMISSION_REVIEW = { label: "Class view" } as const;
 
 export type LtiAgsLineItem = {
   id?: string;

@@ -85,7 +85,8 @@ describe("lti AGS feedback formatter", () => {
     expect(text).toContain("On track. This work sits on the class's typical path.");
     expect(text).toContain(`On track ${ltiAlignmentBar(100)} far off`);
     expect(text).toContain("[##########]");
-    expect(text).toContain("This is one path alignment score for this attempt, from 0 to 100.");
+    expect(text).toContain("This is how close this attempt sits to the class path, from 0 to 100.");
+    expect(text).not.toMatch(/\bscore\b/i);
     expect(text).toContain("Based on 1 attempt.");
     expect(text).not.toMatch(/Latest|Average/);
     expect(text).toContain("Uncertain Systems");

@@ -256,7 +256,7 @@ export async function saveLtiLaunch(session: LtiLaunchSession): Promise<LtiLaunc
     context_id: next.contextId,
     flow_token: next.flowToken || null,
     flow_kind: next.flowKind || null,
-    region_id: next.regionId || null,
+    region_id: null,
     resource_link_id: next.resourceLinkId,
     ags_endpoint: next.ags || null,
     nrps_endpoint: next.nrps || null,

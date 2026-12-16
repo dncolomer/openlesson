@@ -141,7 +141,7 @@ export async function resolveDeepLinkSelection(
     if (!created.ok) return created;
     item = created.item;
   }
-  if (!item) return { ok: false, status: 400, message: "Select a protocol or knowledge region" };
+  if (!item) return { ok: false, status: 400, message: "Select a catalog problem or create a new one" };
   if (item.type === "protocol") {
     const publicToken = item.publicToken;
     scheduleDeepLinkFollowUp(async () => {

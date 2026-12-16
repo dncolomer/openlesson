@@ -55,6 +55,10 @@ describe("lti surfaces", () => {
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("Open the editor in a new page");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("https://www.uncertain.systems");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-deep-link-about");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("data-lti-professor-journey");
+    expect(read("lib/lti/deep-link-select.ts")).not.toContain("knowledge region");
+    expect(read("lib/lti/deep-link.ts")).not.toContain("create_region");
+    expect(read("lib/lti/resource-link.ts")).not.toContain("create_region");
     expect(read("app/api/lti/deep-link/handoff/route.ts")).toContain("signDeepLinkHandoffToken");
     expect(read("app/api/lti/catalog/route.ts")).toContain("readLtiInstructorSession");
     expect(read("lib/lti/request-session.ts")).toContain("handoffTokenFromRequest");
@@ -69,8 +73,8 @@ describe("lti surfaces", () => {
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
     expect(read("app/api/lti/catalog/route.ts")).toContain("listReadyFlowcfgCatalogProblems");
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProblems");
-    expect(read("app/api/lti/catalog/route.ts")).toContain('eq("organization_id", session.organizationId)');
-    expect(read("app/api/lti/catalog/route.ts")).toContain("catalogRegionsForOrganization");
+    expect(read("app/api/lti/catalog/route.ts")).not.toContain("catalogRegionsForOrganization");
+    expect(read("app/api/lti/catalog/route.ts")).not.toContain("knowledge_regions");
     expect(existsSync(join(ROOT, "app/api/lti/catalog/problems/[id]/uncertainty-tree/route.ts"))).toBe(
       true,
     );
@@ -91,9 +95,11 @@ describe("lti surfaces", () => {
     expect(read("app/api/lti/knowledge-regions/[id]/route.ts")).toContain("regionInLaunchOrganization");
     expect(read("lib/lti/activity-results-load.ts")).toContain("protocolInLaunchOrganization");
     expect(read("app/lti/launch/route.ts")).toContain("launch.theme");
-    expect(read("app/lti/launch/route.ts")).toContain("ltiResourceLinkRedirectPath");
-    expect(read("app/lti/launch/route.ts")).toContain("protocolPublicPathForSession");
-    expect(read("app/lti/launch/route.ts")).toContain("LTI_MESSAGE_SUBMISSION_REVIEW");
+    expect(read("app/lti/launch/route.ts")).toContain("ltiPostLaunchPath");
+    expect(read("app/lti/launch/route.ts")).not.toContain("regionPathForSession");
+    expect(read("app/lti/launch/route.ts")).not.toContain("knowledge region");
+    expect(read("lib/lti/session.ts")).toContain("ltiPostLaunchPath");
+    expect(read("lib/lti/session.ts")).not.toContain("create_region");
     expect(existsSync(join(ROOT, "app/launch/[token]/route.ts"))).toBe(true);
     expect(existsSync(join(ROOT, "app/api/v3/launches/route.ts"))).toBe(true);
     expect(read("app/launch/[token]/route.ts")).toContain("consumeSignedLaunch");

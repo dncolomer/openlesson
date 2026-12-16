@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { LTI_MESSAGE_DEEP_LINKING, LTI_MESSAGE_SUBMISSION_REVIEW } from "@/lib/lti/claims";
 import { encodeLaunchCookie, launchCookieOptions } from "@/lib/lti/cookie";
 import { readLtiFormBody } from "@/lib/lti/form-body";
 import { verifyLtiIdToken } from "@/lib/lti/launch";
 import { fetchPlatformJwks } from "@/lib/lti/platform-jwks";
 import {
-  ltiResourceLinkRedirectPath,
-  protocolPublicPathForSession,
+  ltiPostLaunchPath,
   launchSessionFromTarget,
-  regionPathForSession,
   type LtiLaunchSession,
 } from "@/lib/lti/session";
 import { consumeOidcState, findLtiPlatform, saveLtiLaunch } from "@/lib/lti/store";
-import { LTI_DEEP_LINK_PATH } from "@/lib/lti/tool-urls";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
 import { organizationMemberIds } from "@/lib/lti/store";
@@ -93,34 +89,14 @@ export async function POST(req: NextRequest) {
     const token = await encodeLaunchCookie(session);
     const cookie = launchCookieOptions();
 
-    if (launch.messageType === LTI_MESSAGE_DEEP_LINKING) {
-      const response = NextResponse.redirect(new URL(LTI_DEEP_LINK_PATH, req.url), 302);
-      response.cookies.set(cookie.name, token, cookie);
-      return response;
-    }
-
-    const regionPath = regionPathForSession(session);
-    if (regionPath) {
-      const response = NextResponse.redirect(new URL(regionPath, req.url), 302);
-      response.cookies.set(cookie.name, token, cookie);
-      return response;
-    }
-
-    const protocolPath = protocolPublicPathForSession(session);
-    if (protocolPath) {
-      const href = ltiResourceLinkRedirectPath(session) || `${protocolPath}?lti=1`;
+    const href = ltiPostLaunchPath(session);
+    if (href) {
       const response = NextResponse.redirect(new URL(href, req.url), 302);
       response.cookies.set(cookie.name, token, cookie);
       return response;
     }
 
-    if (launch.instructor || launch.messageType === LTI_MESSAGE_SUBMISSION_REVIEW) {
-      const response = NextResponse.redirect(new URL(LTI_DEEP_LINK_PATH, req.url), 302);
-      response.cookies.set(cookie.name, token, cookie);
-      return response;
-    }
-
-    return jsonError(400, "No protocol or knowledge region on this launch");
+    return jsonError(400, "No protocol on this launch");
   } catch (error) {
     const message = error instanceof Error ? error.message : "LTI launch failed";
     return jsonError(500, message);

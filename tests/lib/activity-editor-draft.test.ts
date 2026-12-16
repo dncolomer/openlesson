@@ -158,7 +158,7 @@ describe("activity editor board save/load", () => {
 describe("activity editor copy", () => {
   it("offers prepare-the-canvas and compact status cards instead of an embedded board", () => {
     const html = renderToStaticMarkup(createElement(ActivityEditor));
-    expect(html).toContain("Prepare the canvas");
+    expect(html).toContain("Starting board (optional)");
     expect(html).toContain("data-activity-prepare-canvas");
     expect(html).toContain("Record your reference solution");
     expect(html).not.toContain("data-lti-reference-canvas");

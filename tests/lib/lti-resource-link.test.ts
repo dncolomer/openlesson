@@ -14,13 +14,14 @@ describe("ltiResourceTarget", () => {
     });
   });
 
-  it("reads region_id and create_region action", () => {
-    expect(ltiResourceTarget({ custom: { region_id: "reg-1" } })).toEqual({
-      kind: "region",
-      regionId: "reg-1",
-    });
-    expect(ltiResourceTarget({ custom: { action: "create_region" } })).toEqual({
-      kind: "create_region",
+  it("ignores region_id and create_region so launches stay on catalog problems", () => {
+    expect(ltiResourceTarget({ custom: { region_id: "reg-1" } })).toBeNull();
+    expect(ltiResourceTarget({ custom: { action: "create_region" } })).toBeNull();
+    expect(
+      ltiResourceTarget({ custom: { region_id: "reg-1", flow_token: "abc" } }),
+    ).toEqual({
+      kind: "flow",
+      flowToken: "abc",
     });
   });
 

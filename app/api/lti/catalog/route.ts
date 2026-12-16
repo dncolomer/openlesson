@@ -4,13 +4,11 @@ import { listReadyFlowcfgCatalogProblems } from "@/lib/flowcfg-embeddings-api";
 import {
   catalogHostProblemsForPicker,
   catalogProtocolsForOrganization,
-  catalogRegionsForOrganization,
 } from "@/lib/lti/catalog";
 import { readLtiInstructorSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId, organizationMemberIds } from "@/lib/lti/store";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { listVerificationFlowsForOwnerUserId } from "@/lib/protocols/verification-flow-repository";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -30,18 +28,10 @@ export async function GET(req: NextRequest) {
     const adminId = await organizationAdminUserId(session.organizationId);
     const ownerIds = members.length ? members : adminId ? [adminId] : [];
     const protocols = await protocolsForOwners(ownerIds, session.organizationId);
-    const { data: regions } = session.organizationId
-      ? await createAdminClient()
-          .from("knowledge_regions")
-          .select("id, name, owner_user_id, organization_id")
-          .eq("organization_id", session.organizationId)
-          .order("created_at", { ascending: false })
-      : { data: [] as Array<Record<string, unknown>> };
     const catalogProblems = catalogHostProblemsForPicker(await listReadyFlowcfgCatalogProblems());
     return NextResponse.json({
       protocols,
       catalogProblems,
-      regions: catalogRegionsForOrganization(regions || [], session.organizationId),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load LTI catalog";

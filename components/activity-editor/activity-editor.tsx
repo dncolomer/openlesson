@@ -374,7 +374,7 @@ export function ActivityEditor({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
         <div className="max-w-3xl">
           <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Create an activity</h1>
+          <h1 className="mt-2 font-serif text-2xl">Pick or create a catalog problem</h1>
           <p className="mt-1 text-sm text-[var(--lti-muted)]">
             {terms.editorIntro}
           </p>
@@ -453,7 +453,7 @@ export function ActivityEditor({
                 data-activity-prepare-canvas=""
                 onClick={() => setPrepareOpen((open) => !open)}
               >
-                <span className="text-sm leading-5">Prepare the canvas</span>
+                <span className="text-sm leading-5">Starting board (optional)</span>
                 <span className="text-xs leading-5 text-[var(--lti-muted)]">
                   {terms.prepareCanvasHint}
                 </span>

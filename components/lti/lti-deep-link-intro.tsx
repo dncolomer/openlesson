@@ -15,6 +15,10 @@ import {
 } from "@/lib/lti/handoff-protocol";
 import { OrganizationBrandingSettings } from "@/components/organization/branding-settings";
 import { PUBLIC_CANVAS_DEMO_HREF } from "@/lib/demo/canvas-demo";
+import {
+  PROFESSOR_JOURNEY_INTRO,
+  PROFESSOR_JOURNEY_STEPS,
+} from "@/lib/lti/professor-journey";
 
 type Waiting = {
   handoffId: string;
@@ -150,7 +154,7 @@ export function LtiDeepLinkIntro() {
       <div className="mx-auto flex w-full max-w-full flex-col gap-5">
         <div>
           <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Create an activity</h1>
+          <h1 className="mt-2 font-serif text-2xl">Add activity</h1>
         </div>
 
         {waiting ? (
@@ -187,48 +191,42 @@ export function LtiDeepLinkIntro() {
             >
               {busy ? "Opening…" : "Open the editor in a new page"}
             </button>
-            <div
-              className="mt-6 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]"
+            <p className="mt-4 text-sm leading-6 text-[var(--lti-muted)]">{PROFESSOR_JOURNEY_INTRO}</p>
+            <ol
+              className="mt-4 max-w-2xl list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--lti-muted)]"
+              data-lti-professor-journey=""
               data-lti-deep-link-about=""
             >
-              <p>
-                Uncertain Systems is for class activities on a canvas. Each activity is a
-                verification flow: students work through a problem on the board, and you see how
-                each attempt develops and how the class is doing as a whole.
-              </p>
-              <p className="mt-2">
-                A simulated three readings view is at{" "}
-                <a
-                  className="underline underline-offset-2"
-                  href={PUBLIC_CANVAS_DEMO_HREF}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  data-lti-canvas-demo=""
-                >
-                  {PUBLIC_CANVAS_DEMO_HREF.replace("https://", "")}
-                </a>
-                . More at{" "}
-                <a
-                  className="underline underline-offset-2"
-                  href="https://www.uncertain.systems"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  data-lti-uncertain-systems-site=""
-                >
-                  uncertain.systems
-                </a>
-                .
-              </p>
-            </div>
-            <p className="mt-5 text-sm leading-6 text-[var(--lti-muted)]">
-              Open a new page to create this activity. You will write what students solve, prepare
-              a starting board if you want one, and choose the tools they can use. You can record a
-              reference on the canvas.
-            </p>
-            <p className="mt-3 text-sm leading-6 text-[var(--lti-muted)]">
-              The editor can suggest tools for this problem. At the top you can pick a ready
-              problem from the catalog, reuse one of your existing activities, or prepare the
-              canvas.
+              {PROFESSOR_JOURNEY_STEPS.map((step) => (
+                <li key={step.id} data-lti-professor-journey-step={step.id}>
+                  <span className="text-[var(--lti-fg)]">{step.title}.</span> {step.body}
+                </li>
+              ))}
+            </ol>
+            <p
+              className="mt-6 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]"
+            >
+              A class view demo is at{" "}
+              <a
+                className="underline underline-offset-2"
+                href={PUBLIC_CANVAS_DEMO_HREF}
+                target="_blank"
+                rel="noreferrer noopener"
+                data-lti-canvas-demo=""
+              >
+                {PUBLIC_CANVAS_DEMO_HREF.replace("https://", "")}
+              </a>
+              . More at{" "}
+              <a
+                className="underline underline-offset-2"
+                href="https://www.uncertain.systems"
+                target="_blank"
+                rel="noreferrer noopener"
+                data-lti-uncertain-systems-site=""
+              >
+                uncertain.systems
+              </a>
+              .
             </p>
           </section>
         )}

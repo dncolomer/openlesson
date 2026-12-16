@@ -15,31 +15,12 @@ export type LtiDeepLinkCatalogProtocol = {
   publicToken: string;
 };
 
-export type LtiDeepLinkCatalogRegion = {
-  type: "region";
-  id: string;
-  name: string;
-};
-
-export type LtiDeepLinkCatalogItem =
-  | LtiDeepLinkCatalogProtocol
-  | LtiDeepLinkCatalogRegion
-  | { type: "create_region" };
+export type LtiDeepLinkCatalogItem = LtiDeepLinkCatalogProtocol;
 
 export function catalogItemFromFields(
   body: Record<string, string>,
 ): LtiDeepLinkCatalogItem | null {
   const type = String(body.type || "").trim();
-  if (type === "create_region") return { type: "create_region" };
-  if (type === "region") {
-    const id = String(body.id || "").trim();
-    if (!id) return null;
-    return {
-      type: "region",
-      id,
-      name: String(body.name || "Knowledge region"),
-    };
-  }
   if (type === "protocol") {
     const publicToken = String(body.publicToken || body.flow_token || "").trim();
     if (!publicToken) return null;
@@ -69,29 +50,13 @@ export function deepLinkContentItem(
 ): Record<string, unknown> {
   const base = String(origin || "").replace(/\/$/, "");
   const launch = `${base}${LTI_LAUNCH_PATH}`;
-  if (item.type === "protocol") {
-    return {
-      type: "ltiResourceLink",
-      title: item.name,
-      text: LTI_DEEP_LINK_ACTIVITY_TEXT,
-      url: launch,
-      custom: { flow_token: item.publicToken },
-      lineItem: protocolDeepLinkLineItem(item.name, item.publicToken),
-    };
-  }
-  if (item.type === "region") {
-    return {
-      type: "ltiResourceLink",
-      title: item.name,
-      url: launch,
-      custom: { region_id: item.id },
-    };
-  }
   return {
     type: "ltiResourceLink",
-    title: "Create knowledge region",
+    title: item.name,
+    text: LTI_DEEP_LINK_ACTIVITY_TEXT,
     url: launch,
-    custom: { action: "create_region" },
+    custom: { flow_token: item.publicToken },
+    lineItem: protocolDeepLinkLineItem(item.name, item.publicToken),
   };
 }
 

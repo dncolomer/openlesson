@@ -199,7 +199,7 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("data-lti-public-catalog");
     expect(html).not.toContain("Coming soon");
     expect(html).toContain("Reuse one of your existing activities");
-    expect(html).toContain("Prepare the canvas");
+    expect(html).toContain("Starting board (optional)");
     expect(html).toContain("https://www.uncertain.systems");
     expect(html).toContain("Uncertain Systems is for class activities on a canvas");
     expect(html).toContain("data-lti-start-options");
@@ -214,9 +214,9 @@ describe("lti activity editor copy", () => {
     expect(readFileSync("components/unsys-canvas/selected-tools-canvas-frame.tsx", "utf8")).toContain(
       "data-unsys-canvas-selected-tools-only",
     );
-    expect(html).toContain("Optionally record a reference on the canvas");
-    expect(html).toContain("see data here as students start working through the activity.");
-    expect(html).toContain("This activity has one class map");
+    expect(html).toContain("Optionally solve once on the canvas");
+    expect(html).toContain("The class view fills in as students work");
+    expect(html).toContain("three readings: Reference");
     expect(html).toContain("Record your reference solution");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).not.toContain("Mix of approaches");

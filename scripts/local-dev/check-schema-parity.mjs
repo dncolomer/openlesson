@@ -71,7 +71,7 @@ function main() {
 
   try {
     execSync(`diff -u "${f1}" "${f2}"`, { stdio: "inherit" });
-    console.log("OK: PostgreSQL 16 baseline vs upgrade parity verified (0 diff).");
+    console.log("OK: PostgreSQL baseline vs upgrade parity verified (0 diff).");
   } finally {
     for (const db of [dbClean, dbUpgraded]) {
       psql("postgres", `-c "DROP DATABASE IF EXISTS ${db};"`);

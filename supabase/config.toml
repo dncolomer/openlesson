@@ -1,5 +1,5 @@
 # Supabase CLI local development configuration.
-# Boots PostgreSQL 16 + GoTrue Auth + PostgREST + Storage from supabase/migrations/20261128120000_baseline.sql.
+# Boots PostgreSQL 17 + GoTrue Auth + PostgREST + Storage from supabase/migrations/20261128120000_baseline.sql.
 project_id = "openlesson-local"
 
 [api]
@@ -12,7 +12,7 @@ max_rows = 1000
 [db]
 port = 54322
 shadow_port = 54320
-major_version = 16
+major_version = 17
 
 [db.migrations]
 enabled = true

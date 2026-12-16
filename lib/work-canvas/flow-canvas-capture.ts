@@ -81,10 +81,15 @@ export class FlowCanvasCaptureClock {
   private snapshotCount = 0;
   private firstSnapshotTaken = false;
 
+  /** Any board event, including batched pan/zoom/hover/keystroke, starts the clock. */
+  noteBoardActivity(now = Date.now()): void {
+    if (this.firstActionAt == null) this.firstActionAt = now;
+  }
+
   note(actionCount: number, now = Date.now()): void {
     const n = Math.max(0, Math.floor(Number(actionCount) || 0));
     if (n <= 0) return;
-    if (this.firstActionAt == null) this.firstActionAt = now;
+    this.noteBoardActivity(now);
     this.actionCount += n;
   }
 
@@ -119,19 +124,16 @@ export class FlowCanvasCaptureClock {
   }
 
   shouldSkipHash(hash: string): boolean {
-    return Boolean(hash) && this.lastContentHash === hash;
+    return Boolean(hash) && this.snapshotCount > 0 && this.lastContentHash === hash;
   }
 
   markAttempt(hash: string, now = Date.now(), stored: boolean): void {
     this.lastSnapshotAt = now;
-    this.lastContentHash = hash;
     this.actionsAtLastSnapshot = this.actionCount;
-    if (stored) {
-      this.firstSnapshotTaken = true;
-      this.snapshotCount += 1;
-    } else if (!this.firstSnapshotTaken) {
-      this.firstSnapshotTaken = true;
-    }
+    if (!stored) return;
+    this.lastContentHash = hash;
+    this.firstSnapshotTaken = true;
+    this.snapshotCount += 1;
   }
 
   stats(): { actionCount: number; snapshotCount: number } {

@@ -80,6 +80,31 @@ describe("flow canvas snapshots", () => {
     expect(clock.shouldForceEnd()).toBe(true);
   });
 
+  it("counts batched board activity so pan/zoom/hover sessions still snapshot", () => {
+    const clock = new FlowCanvasCaptureClock();
+    const t0 = 2_000_000;
+    clock.noteBoardActivity(t0);
+    expect(clock.hasBoardActivity()).toBe(true);
+    expect(clock.shouldCapture(t0 + CANVAS_SNAPSHOT_FIRST_DELAY_MS - 1)).toBeNull();
+    expect(clock.shouldCapture(t0 + CANVAS_SNAPSHOT_FIRST_DELAY_MS)).toBe("first");
+    expect(clock.shouldForceEnd()).toBe(true);
+    expect(clock.shouldCapture(t0 + CANVAS_SNAPSHOT_FIRST_DELAY_MS + CANVAS_SNAPSHOT_PERIODIC_MS)).toBe(
+      "first",
+    );
+  });
+
+  it("does not hash-skip until a snapshot was stored", () => {
+    const clock = new FlowCanvasCaptureClock();
+    clock.note(1, 0);
+    expect(clock.shouldSkipHash("same")).toBe(false);
+    clock.markAttempt("same", CANVAS_SNAPSHOT_FIRST_DELAY_MS, false);
+    expect(clock.shouldSkipHash("same")).toBe(false);
+    expect(clock.hasFirstSnapshot()).toBe(false);
+    expect(clock.shouldForceEnd()).toBe(true);
+    clock.markAttempt("same", CANVAS_SNAPSHOT_FIRST_DELAY_MS + CANVAS_SNAPSHOT_MIN_INTERVAL_MS, true);
+    expect(clock.shouldSkipHash("same")).toBe(true);
+  });
+
   it("logs a counter when the tab dies before the first snapshot", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     logDiedBeforeFirstSnapshot({ sessionId: "sess-1", actionCount: 3 });
@@ -271,6 +296,15 @@ describe("flow canvas snapshots", () => {
     );
     expect(read("components/verify-session/verify-session-phases.tsx")).toContain("pagehide");
     expect(read("components/verify-session/verify-session-phases.tsx")).toContain("beaconTapWorkCanvasPow");
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
+      "if (batchedCount) snapshotClockRef.current.noteBoardActivity()",
+    );
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
+      "if (result.ok) clock.markAttempt(hash, Date.now(), true)",
+    );
+    expect(read("components/verify-session/verify-session-phases.tsx")).toContain(
+      "clock.markAttempt(hash, Date.now(), true);\n            return;",
+    );
     expect(read("components/product-flow/region-simulation-setup.tsx")).toContain(
       "data-region-simulation-progress-overall",
     );

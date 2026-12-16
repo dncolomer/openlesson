@@ -530,7 +530,6 @@ export function TapScorePhases(props: {
           trigger,
           contentHash: hash,
         });
-        clock.markAttempt(hash, Date.now(), true);
         emitSessionPowHudEvents([
           {
             toolName: "canvas",
@@ -551,19 +550,23 @@ export function TapScorePhases(props: {
             kind,
             item,
           });
-          if (sent) return;
+          if (sent) {
+            clock.markAttempt(hash, Date.now(), true);
+            return;
+          }
         }
-        trackPowUpload(
-          uploadTapWorkCanvasPow({
-            sessionId,
-            privateToken,
-            tapSessionId,
-            entryQueryParams,
-            practice: false,
-            kind,
-            item,
-          }),
-        );
+        const upload = uploadTapWorkCanvasPow({
+          sessionId,
+          privateToken,
+          tapSessionId,
+          entryQueryParams,
+          practice: false,
+          kind,
+          item,
+        });
+        trackPowUpload(upload);
+        const result = await upload;
+        if (result.ok) clock.markAttempt(hash, Date.now(), true);
       } finally {
         snapshotInFlightRef.current = false;
       }
@@ -653,12 +656,14 @@ export function TapScorePhases(props: {
       // Classified canvas events always upload under the active PoW model.
       // High-frequency events (pan/zoom/hover/keystroke_cadence) are batched.
       let discreteCount = 0;
+      let batchedCount = 0;
       for (const event of events) {
         if (isPowActionBatched(event.toolAction, DIGITAL_CANVAS_POW_MODEL_V1) && powBatcherRef.current) {
           powBatcherRef.current.enqueue({
             action: event.toolAction,
             metadata: { ...event.metadata, product: "tap", pow_model: DIGITAL_CANVAS_POW_MODEL_ID },
           });
+          batchedCount += 1;
           continue;
         }
         discreteCount += 1;
@@ -679,6 +684,7 @@ export function TapScorePhases(props: {
           }),
         );
       }
+      if (batchedCount) snapshotClockRef.current.noteBoardActivity();
       snapshotClockRef.current.note(discreteCount);
       const trigger = snapshotClockRef.current.shouldCapture();
       if (trigger) void captureBoardSnapshot(trigger);

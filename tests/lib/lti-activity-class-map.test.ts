@@ -99,7 +99,9 @@ describe("lti one class map per activity", () => {
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
     expect(results).toContain("Three readings");
-    expect(results).toContain("Reference embeddings");
+    expect(results).toContain("Distance to the reference embeddings");
+    expect(results).toContain("Uncertainty reduction");
+    expect(results).toContain("Skills");
     expect(results).not.toMatch(/reference solutions/i);
   });
 });

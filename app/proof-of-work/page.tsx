@@ -98,7 +98,7 @@ export default function ProofOfWorkPage() {
           title={`${model.name} v${model.version}`}
           directoryEyebrow="On this page"
           directoryTitle="Transparency catalog"
-          directoryLead="Generated directly from the live Uncertain Systems codebase so this page matches what the canvas records."
+          directoryLead="Generated from the vendored pow-v1 catalog snapshot so this page matches the events Uncertain Systems records."
           links={DIRECTORY_LINKS}
           marker="proof-of-work"
         >
@@ -178,10 +178,10 @@ export default function ProofOfWorkPage() {
               What is captured and when
             </h2>
             <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[#9aa3b0]">
-              This table is rendered directly from{" "}
-              <code className="font-mono text-[#e8eaee]">DIGITAL_CANVAS_POW_MODEL_V1</code>. Every
-              entry below reflects the exact event name, trigger, fields, and privacy boundary
-              enforced in the canvas interface.
+              This table is rendered from the vendored{" "}
+              <code className="font-mono text-[#e8eaee]">pow-v1</code> catalog snapshot. Every
+              entry below reflects the event name, trigger, fields, and privacy boundary
+              recorded for a verification session.
             </p>
           </div>
 

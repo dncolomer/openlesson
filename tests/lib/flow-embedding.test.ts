@@ -62,7 +62,13 @@ describe("public verification embedding PoW", () => {
         { type: "tool", tool_name: "session_policy", tool_action: "stale", timestamp_ms: 41 },
       ],
     });
-    expect(pow[0]).toMatchObject({ tool_name: "runner", payload: "worked the protocol" });
+    expect(pow[0]).toMatchObject({
+      type: "tool",
+      tool_name: "runner",
+      tool_action: "prompt",
+      timestamp_ms: 1,
+      payload: "worked the protocol",
+    });
     expect(pow.some((row) => row.tool_action === "draw_text")).toBe(true);
     expect(pow.filter((row) => row.tool_name === "session_policy")).toEqual([
       expect.objectContaining({ tool_action: "r1" }),

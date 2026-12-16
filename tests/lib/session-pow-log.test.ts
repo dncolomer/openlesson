@@ -31,9 +31,9 @@ describe("session-pow-log catalog alignment", () => {
   it("maps every catalog action and pipe-delimited tool_action variant 1-to-1", () => {
     for (const spec of DIGITAL_CANVAS_POW_MODEL_V1.actions) {
       const variants = powActionToolActionVariants(spec);
-      expect(variants.length).toBeGreaterThan(0);
+      const actions = variants.length ? variants : ["catalog-any"];
 
-      for (const variant of variants) {
+      for (const variant of actions) {
         const matched = findPowCatalogAction(
           { toolName: spec.toolName, toolAction: variant },
           DIGITAL_CANVAS_POW_MODEL_V1,
@@ -58,7 +58,6 @@ describe("session-pow-log catalog alignment", () => {
         toolName: "canvas",
         toolAction: id,
       })),
-      { toolName: "canvas", toolAction: "behavior_batch" },
       { toolName: "canvas", toolAction: "canvas_draw" },
       { toolName: "canvas", toolAction: "made_up_action" },
       { toolName: "other-tool", toolAction: "draw_text" },
@@ -101,12 +100,12 @@ describe("session-pow-log catalog alignment", () => {
     );
 
     expect(entries).toHaveLength(2);
-    expect(entries[0].catalogId).toBe("paste");
+    expect(entries[0].catalogId).toBe("canvas.paste");
     expect(entries[0].detail).toBe("text/plain · 24 chars");
     expect(formatSessionPowLogLine(entries[0])).not.toContain("SUPER_SECRET");
     expect(formatSessionPowLogLine(entries[0])).not.toContain("SHOULD_NOT_APPEAR");
 
-    expect(entries[1].catalogId).toBe("keystroke_cadence");
+    expect(entries[1].catalogId).toBe("canvas.keystroke_cadence");
     expect(entries[1].detail).toBe("14 keys · 1200ms · med 85ms · 2 del");
     expect(formatSessionPowLogLine(entries[1])).not.toContain("secret-password");
   });
@@ -121,11 +120,15 @@ describe("session-pow-log catalog alignment", () => {
       { at: 3_000, fromId: 0 },
     );
     const counts = mergeSessionPowLogCounts({}, first.entries);
-    expect(counts).toEqual({ draw_shape: 2, speech_segment: 1 });
+    expect(counts).toEqual({
+      "canvas.draw_rectangle": 1,
+      "canvas.draw_arrow": 1,
+      "speech-segment": 1,
+    });
 
     const trimmed = appendSessionPowLog([], first.entries, 2);
     expect(trimmed).toHaveLength(2);
-    expect(trimmed[1].catalogId).toBe("speech_segment");
+    expect(trimmed[1].catalogId).toBe("speech-segment");
     expect(trimmed[1].detail).toBe("stop · 1500ms");
   });
 

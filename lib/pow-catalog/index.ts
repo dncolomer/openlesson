@@ -4,8 +4,37 @@
  * that accepts it. `pow-v1` matches the events this app collects today.
  */
 
-export const POW_CATALOG_VERSION = "pow-v1" as const;
-export type PowCatalogVersion = typeof POW_CATALOG_VERSION;
+export {
+  BOARD_PROMPT_MAX_BYTES,
+  RUNNER_PROMPT_MAX_BYTES,
+} from "./constants";
+export {
+  POW_CATALOG_REVISION,
+  POW_CATALOG_VERSION,
+  POW_V1_SNAPSHOT,
+  listPowCatalogKinds,
+  matchPowCatalogKind,
+  type PowCatalogEventKind,
+  type PowCatalogSnapshot,
+  type PowCatalogVersion,
+} from "./snapshot";
+export {
+  POW_CATALOG_INVALID_CODE,
+  POW_CATALOG_INVALID_MESSAGE,
+  PowCatalogInvalidError,
+  assertPowCatalogIngest,
+  catalogProblemsForIngestRow,
+  isPowCatalogInvalidError,
+  type PowCatalogProblem,
+} from "./validate";
+export {
+  flowPowFromStoredProofRow,
+  runnerPromptCatalogRow,
+  storedProofToCatalogRow,
+  toCatalogRow,
+  toCatalogRows,
+  type CatalogPowRow,
+} from "./adapter";
 
 export const POW_CATALOG_REJECTED_CODE = "pow_catalog_rejected" as const;
 

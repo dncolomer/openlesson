@@ -4,7 +4,10 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { speechPowBodySchema } from "@/lib/schemas/verify-session";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session/verify-session-auth";
-import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
+import {
+  mapUploadWorkspaceProofOfWorkError,
+  uploadWorkspaceProofOfWork,
+} from "@/lib/pow-api/upload-proof-of-work";
 import { TAP_SPEECH_TOOL_NAME } from "@/lib/verify-session/verify-session-speech-pow";
 import {
   buildTutoringSpeechOutcome,
@@ -113,6 +116,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ speech: row, interruption: null }, { status: 201 });
   } catch (error) {
+    const mapped = mapUploadWorkspaceProofOfWorkError(error);
+    if (mapped.code === "pow_catalog_invalid") {
+      return jsonError(mapped.status, mapped.message, mapped.code, mapped.details);
+    }
     logger.error("verify.session.speech.error", { error });
     const message = error instanceof Error ? error.message : "Internal server error";
     return jsonError(500, message);

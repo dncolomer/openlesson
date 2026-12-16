@@ -46,6 +46,7 @@ export const KNOWN_ERROR_CODES = [
   "flow_embedding_not_found",
   "usage_limit_reached",
   "connect_required",
+  "pow_catalog_invalid",
 ] as const;
 
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];

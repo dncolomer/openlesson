@@ -14,6 +14,12 @@ import {
 } from "@/lib/usage-enforcement";
 import type { ErrorCode } from "./types";
 import { isUuid } from "@/lib/domain/types";
+import {
+  assertPowCatalogIngest,
+  isPowCatalogInvalidError,
+  POW_CATALOG_INVALID_CODE,
+  type PowCatalogProblem,
+} from "@/lib/pow-catalog";
 
 function formatDbError(context: string, error: { message?: string; code?: string; details?: string; hint?: string } | null) {
   if (!error) return context;
@@ -180,6 +186,12 @@ export async function uploadWorkspaceProofOfWork(
 
   const payload = parseProofOfWorkPayload(mimeType, fileBytes);
 
+  assertPowCatalogIngest({
+    type: evidenceType,
+    tool_name: input.tool_name || null,
+    tool_action: input.tool_action || null,
+  });
+
   const { row, error } = await insertWorkspaceProofOfWorkRow(supabase, {
     session_id: finalSessionId,
     proof_of_work_type: evidenceType,
@@ -257,6 +269,7 @@ export type UploadProofOfWorkHttpError = {
   status: number;
   code: ErrorCode;
   message: string;
+  details?: { problems?: readonly PowCatalogProblem[] };
 };
 
 /**
@@ -269,6 +282,14 @@ export function mapUploadWorkspaceProofOfWorkError(error: unknown): UploadProofO
       status: 402,
       code: "usage_limit_reached",
       message: error.message,
+    };
+  }
+  if (isPowCatalogInvalidError(error)) {
+    return {
+      status: 422,
+      code: POW_CATALOG_INVALID_CODE,
+      message: error.message,
+      details: { problems: error.problems },
     };
   }
 

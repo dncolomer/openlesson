@@ -34,7 +34,9 @@ function normalizeToken(value: unknown): string {
 }
 
 export function powActionToolActionVariants(spec: Pick<PowActionSpec, "toolAction">): string[] {
-  return spec.toolAction
+  const raw = spec.toolAction.trim();
+  if (!raw || raw === "(any)") return [];
+  return raw
     .split("|")
     .map((part) => normalizeToken(part))
     .filter(Boolean);
@@ -48,20 +50,25 @@ export function findPowCatalogAction(
   if (!toolAction) return null;
   const toolName = normalizeToken(input.toolName);
 
+  const matches = (spec: PowActionSpec) => {
+    const variants = powActionToolActionVariants(spec);
+    if (variants.includes(toolAction) || normalizeToken(spec.id) === toolAction) return true;
+    if (spec.toolAction === "(any)" && (!toolName || normalizeToken(spec.toolName) === toolName)) {
+      return true;
+    }
+    return false;
+  };
+
   if (toolName) {
     for (const spec of model.actions) {
       if (normalizeToken(spec.toolName) !== toolName) continue;
-      if (powActionToolActionVariants(spec).includes(toolAction) || normalizeToken(spec.id) === toolAction) {
-        return spec;
-      }
+      if (matches(spec)) return spec;
     }
     return null;
   }
 
   for (const spec of model.actions) {
-    if (powActionToolActionVariants(spec).includes(toolAction) || normalizeToken(spec.id) === toolAction) {
-      return spec;
-    }
+    if (matches(spec)) return spec;
   }
   return null;
 }

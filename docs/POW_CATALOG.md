@@ -2,7 +2,7 @@
 
 The private embeddings host validates PoW payloads against a versioned event
 catalog. This app’s current catalog is `pow-v1` (`POW_CATALOG_VERSION` in
-`lib/pow-catalog.ts`).
+`lib/pow-catalog/`).
 
 - Every encode (`POST /v1/embed`) and simulation job (`POST /simulate/jobs`)
   request includes `pow_catalog_version`.

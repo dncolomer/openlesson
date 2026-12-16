@@ -1,0 +1,2 @@
+export const RUNNER_PROMPT_MAX_BYTES = 8 * 1024;
+export const BOARD_PROMPT_MAX_BYTES = 8 * 1024;

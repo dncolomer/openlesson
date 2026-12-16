@@ -42,27 +42,28 @@ describe("Proof-of-Work Model registry & Digital Canvas v1 catalog", () => {
     const ids = DIGITAL_CANVAS_POW_MODEL_V1.actions.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const required of [
-      "draw_text",
-      "draw_freedraw",
-      "delete",
-      "erase",
-      "paste",
-      "undo",
-      "redo",
-      "keystroke_cadence",
-      "pan",
-      "zoom",
-      "hover",
-      "window_focus",
-      "window_blur",
-      "visibility_change",
-      "canvas_command",
-      "canvas_prompt",
-      "dictate",
-      "speech_segment",
-      "idle_heartbeat",
-      "session_chat",
-      "session_transcript",
+      "canvas.draw_text",
+      "canvas.draw_freedraw",
+      "canvas.delete",
+      "canvas.erase",
+      "canvas.paste",
+      "canvas.undo",
+      "canvas.redo",
+      "canvas.keystroke_cadence",
+      "canvas.pan",
+      "canvas.zoom",
+      "canvas.hover",
+      "canvas.window_focus",
+      "canvas.window_blur",
+      "canvas.visibility_change",
+      "canvas.draw",
+      "canvas.board_prompt",
+      "canvas.dictate",
+      "speech-segment",
+      "tap-idle-heartbeat",
+      "session-chat",
+      "transcript",
+      "runner.prompt",
     ]) {
       expect(ids).toContain(required);
     }
@@ -269,6 +270,7 @@ describe("Public /proof-of-work transparency page", () => {
     const pageSrc = read("app/proof-of-work/page.tsx");
     const catalogSrc = read("lib/pow-models/digital-canvas-v1.ts");
     expect(pageSrc).toContain("DIGITAL_CANVAS_POW_MODEL_V1");
+    expect(pageSrc).toContain("pow-v1");
 
     const combined = `${pageSrc}\n${catalogSrc}`;
     expect(combined).toContain("Uncertain Systems");

@@ -75,7 +75,7 @@ export function summarizePowLogDetail(
   const meta = metadata ?? {};
 
   switch (spec.id) {
-    case "paste": {
+    case "canvas.paste": {
       const types = Array.isArray(meta.content_types)
         ? meta.content_types.filter((t): t is string => typeof t === "string" && t.length > 0)
         : [];
@@ -90,7 +90,7 @@ export function summarizePowLogDetail(
       return parts.length ? clipText(parts.join(" · "), maxChars) : undefined;
     }
 
-    case "keystroke_cadence": {
+    case "canvas.keystroke_cadence": {
       const count = typeof meta.count === "number" ? meta.count : null;
       const durationMs = typeof meta.duration_ms === "number" ? meta.duration_ms : null;
       const medianIki = typeof meta.median_iki_ms === "number" ? meta.median_iki_ms : null;
@@ -103,7 +103,7 @@ export function summarizePowLogDetail(
       return parts.length ? clipText(parts.join(" · "), maxChars) : undefined;
     }
 
-    case "pan": {
+    case "canvas.pan": {
       const dx = typeof meta.dx === "number" ? Math.round(meta.dx) : null;
       const dy = typeof meta.dy === "number" ? Math.round(meta.dy) : null;
       if (dx != null && dy != null) {
@@ -112,60 +112,73 @@ export function summarizePowLogDetail(
       return undefined;
     }
 
-    case "zoom": {
+    case "canvas.zoom": {
       if (typeof meta.zoom === "number" && Number.isFinite(meta.zoom)) {
         return `${meta.zoom.toFixed(2)}x`;
       }
       return undefined;
     }
 
-    case "hover": {
+    case "canvas.hover": {
       const count = typeof meta.count === "number" ? meta.count : 0;
       return count > 0 ? `${count} el${count === 1 ? "" : "s"}` : "none";
     }
 
-    case "window_focus":
+    case "canvas.window_focus":
       return "focused";
 
-    case "window_blur":
+    case "canvas.window_blur":
       return "blurred";
 
-    case "visibility_change": {
+    case "canvas.visibility_change": {
       const state = typeof meta.visibility_state === "string" ? meta.visibility_state : "";
       return state || (meta.hidden === true ? "hidden" : "visible");
     }
 
-    case "canvas_command":
-    case "canvas_prompt":
-    case "dictate": {
+    case "canvas.focus":
+    case "canvas.next":
+    case "canvas.simplify":
+    case "canvas.breakdown":
+    case "canvas.concepts":
+    case "canvas.draw":
+    case "canvas.refactor":
+    case "canvas.expand_more":
+    case "canvas.board_prompt":
+    case "canvas.dictate": {
       const prompt = clipText(meta.prompt, maxChars);
       return prompt || undefined;
     }
 
-    case "canvas_document": {
+    case "canvas.canvas_document": {
       const count = typeof meta.action_count === "number" ? meta.action_count : null;
       return count != null ? `mermaid @${count}` : "mermaid";
     }
 
-    case "speech_segment": {
+    case "speech-segment": {
       const ev = typeof meta.event === "string" ? meta.event : action.replace(/^speech_/, "");
       const dur = typeof meta.segment_duration_ms === "number" ? meta.segment_duration_ms : null;
       return dur != null ? `${ev} · ${dur}ms` : ev || undefined;
     }
 
-    case "idle_heartbeat": {
+    case "tap-idle-heartbeat": {
       const ms = typeof meta.idle_duration_ms === "number" ? meta.idle_duration_ms : null;
       return ms != null ? `${Math.round(ms / 1000)}s idle` : undefined;
     }
 
-    case "session_transcript": {
+    case "transcript": {
       const quality = typeof meta.session_quality === "string" ? meta.session_quality : "";
       const secs = typeof meta.duration_seconds === "number" ? meta.duration_seconds : null;
       const parts = [quality, secs != null ? `${secs}s` : ""].filter(Boolean);
       return parts.length ? parts.join(" · ") : undefined;
     }
 
-    case "draw_shape": {
+    case "canvas.draw_rectangle":
+    case "canvas.draw_diamond":
+    case "canvas.draw_ellipse":
+    case "canvas.draw_arrow":
+    case "canvas.draw_line":
+    case "canvas.draw_image":
+    case "canvas.draw_frame": {
       const count = typeof meta.count === "number" ? meta.count : 1;
       const shape = action.replace(/^draw_/, "");
       return count > 1 ? `${shape} ×${count}` : shape;

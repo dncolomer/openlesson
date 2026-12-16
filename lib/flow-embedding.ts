@@ -6,7 +6,7 @@
 
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import { scorePolicySequence } from "@/lib/session-policy-score";
-import { isCanvasContentPowRow } from "@/lib/work-canvas/flow-canvas-capture";
+import { runnerPromptCatalogRow, toCatalogRows } from "@/lib/pow-catalog";
 
 /** Hand-coded Path model. Older rows and centroids were written with it and stay as they are. */
 export const FLOW_EMBEDDING_V1_MODEL_ID = "flowcfg-v1-d96" as const;
@@ -153,25 +153,7 @@ function compactGenModel(model: SessionBranchModel | null | undefined): FlowGenM
 }
 
 function compactPow(rows: readonly FlowPowRow[] | null | undefined): FlowPowRow[] {
-  const compacted = (rows ?? [])
-    .filter((row) => !isCanvasContentPowRow(row))
-    .map((row, index) => ({
-      type: textOf(row.type) || "tool",
-      tool_name: textOf(row.tool_name) || null,
-      tool_action: textOf(row.tool_action) || null,
-      timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : index + 1,
-      payload: textOf(row.payload) || null,
-      metadata:
-        row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
-          ? row.metadata
-          : null,
-    }));
-  compacted.sort(
-    (a, b) =>
-      (a.timestamp_ms ?? 0) - (b.timestamp_ms ?? 0) ||
-      textOf(a.tool_name).localeCompare(textOf(b.tool_name)),
-  );
-  return compacted;
+  return toCatalogRows(rows);
 }
 
 function compactPolicy(
@@ -232,13 +214,7 @@ export function buildPublicVerificationEmbeddingPow(input: {
   );
   const sequence = (input.sequence ?? []).filter((action) => String(action || "").trim());
   return [
-    {
-      type: input.source === "runner" ? "speech" : "tool",
-      tool_name: input.source,
-      timestamp_ms: 1,
-      payload: input.prompt,
-      metadata: studyMeta,
-    },
+    runnerPromptCatalogRow({ prompt: input.prompt, metadata: studyMeta }),
     ...stored,
     ...sequence.map((action, index) => ({
       type: "tool" as const,

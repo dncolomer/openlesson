@@ -4,7 +4,10 @@ import { jsonError } from "@/lib/api-error-envelope";
 import { parseJsonBody } from "@/lib/api/parse-body";
 import { canvasPowBodySchema } from "@/lib/schemas/verify-session";
 import { authContextFromTapAccess, resolveTapSessionAccess, tapProofSessionId } from "@/lib/verify-session/verify-session-auth";
-import { uploadWorkspaceProofOfWork } from "@/lib/pow-api/upload-proof-of-work";
+import {
+  mapUploadWorkspaceProofOfWorkError,
+  uploadWorkspaceProofOfWork,
+} from "@/lib/pow-api/upload-proof-of-work";
 import { stampSourceLinkMetadata, entryQueryParamsFromBody } from "@/lib/guest-link-access";
 import { isTapPracticeRequest, stampPoWPracticeFlag } from "@/lib/verify-session/verify-session-practice";
 import { billingWorkspaceFromTapAccess } from "@/lib/pow-api/billing-scope";
@@ -98,6 +101,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ canvas: row, interruption: null }, { status: 201 });
   } catch (error) {
+    const mapped = mapUploadWorkspaceProofOfWorkError(error);
+    if (mapped.code === "pow_catalog_invalid") {
+      return jsonError(mapped.status, mapped.message, mapped.code, mapped.details);
+    }
     logger.error("verify.session.canvas.error", { error });
     const message = error instanceof Error ? error.message : "Internal server error";
     return jsonError(500, message);

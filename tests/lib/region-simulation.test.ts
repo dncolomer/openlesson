@@ -305,7 +305,7 @@ describe("region simulation", () => {
     expect(setup).toContain("PRODUCT_CREATE_SHELL");
     expect(setup).toContain("FlowWizardSteps");
     expect(setup).toContain("data-region-simulation-wizard");
-    expect(setup).toContain("REGION_SIMULATION_WIZARD_STEPS");
+    expect(setup).toContain("REGION_SETUP_WIZARD_STEPS");
     expect(setup).toContain("sm:grid-cols-2");
     expect(setup).not.toContain("lg:grid-cols-2");
     expect(setup).not.toContain("max-w-3xl");
@@ -317,7 +317,7 @@ describe("region simulation", () => {
     expect(setup).toContain("data-region-simulation-review");
     expect(setup).toContain("data-region-simulation-result");
     expect(setup).toContain("Include data from real humans in these protocols");
-    expect(setup).toContain("Run simulation");
+    expect(setup).toContain("Generate simulated data");
     expect(setup).not.toContain("Run another simulation");
     expect(setup).toContain("Open details");
     expect(setup).toContain("data-open-region-details");
@@ -329,16 +329,17 @@ describe("region simulation", () => {
     expect(setup).toContain("regionSimulationProgressOverall");
     expect(setup).toContain("data-region-simulation-flow-search");
     expect(setup).toContain("data-region-simulation-flow-matches");
-    expect(setup).toContain("data-region-simulation-add-custom");
-    expect(setup).toContain("data-region-simulation-custom-name");
-    expect(setup).toContain("data-region-simulation-custom-instructions");
+    expect(setup).not.toContain("data-region-simulation-add-custom");
+    expect(setup).not.toContain("data-region-simulation-custom-name");
+    expect(setup).not.toContain("data-region-simulation-custom-instructions");
     expect(setup).toContain("data-region-simulation-ai-use");
     expect(setup).toContain("setAiUseCatalogIds([])");
     expect(setup).toContain("regionSimulationJobsPath");
     expect(setup).toContain("interpretRegionSimulationJobPayload");
     expect(setup).toContain("pollRegionSimulationJob");
     expect(setup).not.toContain("/api/dashboard/region-simulation/jobs");
-    expect(setup).toContain("customStrategies");
+    expect(setup).not.toContain("customStrategies");
+    expect(setup).toContain("EXPLORATION_STRATEGY_IDS");
     expect(setup).toContain("REGION_SIMULATION_FLOW_MATCH_LIMIT");
     expect(setup).not.toContain("kind=${kind}");
     const route = read("app/api/lti/region-simulation/route.ts");
@@ -795,19 +796,19 @@ describe("region simulation", () => {
       flowKind: "verify",
     });
     expect(after.filter((row) => row.identity === "Simulated · Cautious")).toHaveLength(6);
-    const detailsPage = read("components/product-flow/knowledge-region-page.tsx");
-    expect(detailsPage).toContain("explorationStrategyFromSimulatedEmbedding");
-    expect(detailsPage).toContain("recoveredCustomStrategies");
+    expect(read("lib/regions/region-simulation.ts")).toContain(
+      "parseSimulationStrategiesWithRecovered",
+    );
   });
 
-  it("exposes add simulated data on the region edit view", () => {
+  it("exposes trash on the region edit view without custom simulated behaviour", () => {
     const detailsPage = read("components/product-flow/knowledge-region-page.tsx");
     expect(detailsPage).toContain("data-knowledge-region-details");
     expect(detailsPage).toContain("data-knowledge-region-edit");
-    expect(detailsPage).toContain("data-knowledge-region-add-simulation");
-    expect(detailsPage).toContain("data-knowledge-region-add-custom");
-    expect(detailsPage).toContain("data-knowledge-region-custom-name");
-    expect(detailsPage).toContain("data-knowledge-region-custom-instructions");
+    expect(detailsPage).not.toContain("data-knowledge-region-add-simulation");
+    expect(detailsPage).not.toContain("data-knowledge-region-add-custom");
+    expect(detailsPage).not.toContain("data-knowledge-region-custom-name");
+    expect(detailsPage).not.toContain("data-knowledge-region-custom-instructions");
     expect(detailsPage).toContain("data-knowledge-region-trash");
     expect(detailsPage).not.toContain("data-knowledge-region-remove-simulated");
     expect(detailsPage).not.toContain("data-knowledge-region-remove-cluster");

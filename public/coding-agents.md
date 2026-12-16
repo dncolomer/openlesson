@@ -68,7 +68,7 @@ Launch URL: `GET /api/v3/protocols/{protocol_id}/url?organization_id=<uuid>`. Ad
 
 ## Knowledge Regions API
 
-Create uses the same options as `GET /api/v3/knowledge-regions/options`: name → protocols → exploration strategies → optional AI-use → run.
+Create uses `GET /api/v3/knowledge-regions/options`. Product clients send curated `strategy_ids`. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. `wizard_steps` still lists `explore` for compatibility; the product UI does not collect custom behaviour.
 
 | Method | Path | MCP |
 | :--- | :--- | :--- |
@@ -89,7 +89,7 @@ Create uses the same options as `GET /api/v3/knowledge-regions/options`: name �
 `GET /api/v3/knowledge-regions/options` returns:
 
 - `wizard_steps`: `name`, `protocols`, `explore`, `ai-use`, `run`
-- `strategies` — built-in exploration strategies (`exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`)
+- `strategies` — curated catalog ids Uncertain Systems controls (`exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`)
 - `protocols` — ids you may pass as `protocol_ids`
 - `ai_use_catalog` — ids you may pass as `ai_use_catalog_ids`
 - sample bounds for strategies and AI-use
@@ -100,17 +100,21 @@ Create uses the same options as `GET /api/v3/knowledge-regions/options`: name �
 {
   "name": "Limits cohort",
   "protocol_ids": ["vf_…"],
-  "strategy_ids": ["exploit-heavy", "balanced"],
+  "strategy_ids": [
+    "exploit-heavy",
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
+  ],
   "samples_per_strategy": 12,
   "include_human_data": true,
   "ai_use_catalog_ids": ["grok-low"],
-  "samples_per_ai_use": 6,
-  "custom_strategies": [
-    { "prompt": "Ask more questions before you commit to an answer." },
-    { "name": "Stay on substitution", "prompt": "Pick substitution and stay with it." }
-  ]
+  "samples_per_ai_use": 6
 }
 ```
+
+`custom_strategies` is a legacy/internal field still accepted for compatibility. Product clients omit it. Do not use it to let professors or users define simulated behaviour.
 
 Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` until `done` or `failed`. Then `get_knowledge_region`.
 
@@ -121,7 +125,7 @@ Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` un
 - `get_knowledge_region_candidate` — closed metrics for one person or simulated identity. Query `space=` (default `path`). Unsys distance (lower = closer to the Uncertain Systems reference uncertainty model; Path-model-independent). Path / pairwise L2 only within one `model_id`. Same fields for simulated runs and real learners. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
 - `get_knowledge_region_uncertainty_model` — reference tree plus mapped walk. Optional `run_id`.
 
-`PATCH` renames. `POST …/simulation` adds more strategy or AI-use samples. `DELETE` removes the parent and simulation children.
+`PATCH` renames. `POST …/simulation` adds more curated simulated samples or AI-use samples. `DELETE` removes the parent and simulation children. Professors read three readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Stored `clusters` / `cluster_distances` are internal catalog geometry.
 
 ## Agent loop
 

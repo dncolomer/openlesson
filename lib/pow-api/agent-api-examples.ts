@@ -3,6 +3,7 @@
  * Languages: curl, JavaScript (fetch), Python (requests).
  */
 
+import { EXPLORATION_STRATEGY_IDS } from "@/lib/regions/region-simulation";
 import type { AgentToolSurfaceEntry } from "./agent-tool-surface";
 
 export const AGENT_API_EXAMPLE_ORIGIN = "https://uncertain.systems";
@@ -161,12 +162,7 @@ function exampleQueryAndBody(name: string): {
         body: withOrgBody({
           name: "Linear systems region",
           protocol_ids: [AGENT_API_EXAMPLE_PROTOCOL_ID],
-          strategy_ids: ["exploit-heavy", "information-seeking"],
-          custom_strategies: [
-            {
-              prompt: "Ask more questions before you commit to an answer.",
-            },
-          ],
+          strategy_ids: [...EXPLORATION_STRATEGY_IDS],
           samples_per_strategy: 12,
         }),
       };
@@ -179,10 +175,7 @@ function exampleQueryAndBody(name: string): {
       return {
         query: withOrgQuery(),
         body: withOrgBody({
-          strategy_ids: ["novelty-seeking"],
-          custom_strategies: [
-            "Stay on substitution and do not switch methods.",
-          ],
+          strategy_ids: [...EXPLORATION_STRATEGY_IDS],
           samples_per_strategy: 12,
         }),
       };

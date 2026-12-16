@@ -52,11 +52,11 @@ Full spec: `docs/KNOWLEDGE_REGION_API.md`.
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_knowledge_regions` | List regions in the requested organization. Query `organization_id`. |
 | `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, exploration strategies, AI-use catalog, sample bounds. |
-| `POST` | `/` | `create_knowledge_region` | Create by running the simulation wizard (`name`, `protocol_ids`, `strategy_ids` from exploit-heavy / information-seeking / novelty-seeking / balanced / narrow-and-deep, optional `custom_strategies` as a prompt, `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`). |
+| `POST` | `/` | `create_knowledge_region` | Create a region (`name`, `protocol_ids`, curated `strategy_ids` from exploit-heavy / information-seeking / novelty-seeking / balanced / narrow-and-deep). Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. `custom_strategies` is legacy/internal; do not use it to define professor or user behaviour. |
 | `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Strategies, AI-use catalog, samples (no vectors). |
 | `PATCH` | `/{knowledge_region_id}` | `update_knowledge_region` | Rename. |
 | `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
-| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add exploration-strategy or AI-use samples. |
+| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more curated simulated samples or AI-use samples. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
 | `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. |
 | `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Unsys distance to the reference, path and pairwise L2. Query `space=` (`path` default). |

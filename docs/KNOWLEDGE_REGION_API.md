@@ -22,11 +22,11 @@ Authorization: Bearer <api_key>
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_knowledge_regions` | List regions in the requested organization. Query `organization_id`. |
 | `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, exploration strategies, AI-use catalog, sample bounds. |
-| `POST` | `/` | `create_knowledge_region` | Create by running the simulation wizard. |
+| `POST` | `/` | `create_knowledge_region` | Create a region. The client sends curated catalog `strategy_ids`. Uncertain Systems prepares simulated data. |
 | `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Read one region: strategies, AI-use catalog, samples (no vectors). |
 | `PATCH` | `/{knowledge_region_id}` | `update_knowledge_region` | Rename. |
 | `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
-| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add exploration-strategy or AI-use samples. |
+| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more simulated samples from the curated set, or AI-use samples. (Integrator/legacy; the product UI does not let professors define custom behaviour.) |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
 | `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. No person audio or video. |
 | `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Closed candidate metrics. Query `space=`. |
@@ -39,20 +39,20 @@ Matches `/regions/new`:
 - `organization_id` (required)
 - `name` (required)
 - `protocol_ids` (at least one)
-- `strategy_ids` (at least one built-in or custom)
-- `custom_strategies` optional prompt string, `{ prompt }`, or `{ name, prompt }` (`instructions` alias of `prompt`)
+- `strategy_ids` (at least one built-in catalog id). Product clients send the full curated set. Simulated data is prepared by Uncertain Systems.
+- `custom_strategies` **legacy / internal**. Still accepted for compatibility: prompt string, `{ prompt }`, or `{ name, prompt }` (`instructions` alias of `prompt`). Do not use this to let professors or users define behaviour. Product surfaces do not send it.
 - `samples_per_strategy` 3–48, default 12
 - `include_human_data` overlay real protocol sessions
 - `ai_use_catalog_ids` from options
 - `samples_per_ai_use` 3–12, default 6
 
-Built-in strategies: `exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`.
+Built-in catalog ids (curated set Uncertain Systems controls): `exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`.
 
 Jobs return HTTP `202` with `job_id`. Poll until `done` or `failed`. MCP cannot consume NDJSON; poll `GET /jobs/{job_id}` or wait for the sync JSON path.
 
 ## Retrieve
 
-`GET /{id}` returns strategies, AI-use catalog, samples (`run_id`, `identity`, strategy), and stored catalog fields. No vectors. Path model fields: see [Path model versions](#path-model-versions). Professors read three use cases from the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI.
+`GET /{id}` returns strategies, AI-use catalog, samples (`run_id`, `identity`, strategy), and stored catalog fields. No vectors. Path model fields: see [Path model versions](#path-model-versions). Professors read three readings from the same proof-of-work catalog: (1) how the learner used AI, (2) how the work develops against recognised taxonomies, (3) distance to the professor's reference. Stored `clusters` and related fields are internal catalog geometry, not a product reading.
 
 `GET /{id}/runs/{run_id}` hydrates the stored record for one sample. No person audio or video.
 

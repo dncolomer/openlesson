@@ -40,8 +40,8 @@ Organization
               canvas, speech, idle
             Embedding  (session_embeddings + session_embedding_vectors)
     Knowledge Region  (knowledge_regions)
-      centroid + strategy clusters
-      samples (human + simulated)
+      centroid + internal catalog geometry (legacy cluster rows)
+      samples (human + simulated prepared by Uncertain Systems)
       region_simulation_jobs
 ```
 
@@ -91,11 +91,11 @@ Derived 96-dim vectors from the hosted embeddings service, one per Path model: `
 
 ### Knowledge region
 
-A named cloud over those embeddings: parent row plus strategy cluster children. Wizard: protocols × exploration strategies (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, optional custom prompt) × optional AI-use catalog. Human samples can be included. List hides cluster children.
+A named cloud over those embeddings: parent row plus internal catalog-geometry children kept for compatibility. Wizard: protocols, then simulated data Uncertain Systems prepares from its curated set (built-in ids exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep), plus optional AI-use catalog. Professors and users do not define custom behaviour. Human samples can be included. List hides the internal catalog-geometry children.
 
 ### Candidate / Distance
 
-`get_knowledge_region_candidate` scores an identity against cluster centroids (L2, nearest, unsys steps). Not an IQ score or a job-performance claim.
+`get_knowledge_region_candidate` returns the three product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference (`unsys`). Stored `clusters` / `cluster_distances` fields are internal catalog geometry kept for compatibility, not a product reading. Not an IQ figure or a job-performance claim.
 
 ### Simulation jobs
 
@@ -114,7 +114,7 @@ LMS launch into a protocol or region. Platforms and context→region bindings ar
 ## User journeys
 
 **Author (dashboard)**  
-Create protocol → optional Unsys generate → copy `/v/{token}` → create knowledge region (simulate) → inspect clusters and candidates.
+Create protocol → optional Unsys generate → copy `/v/{token}` → create knowledge region (Uncertain Systems prepares simulated data) → inspect the three readings and candidates.
 
 **Learner**  
 Open `/v/{token}` → identify → timed canvas + speech → complete → embed.

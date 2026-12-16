@@ -11,7 +11,7 @@ Public agent families:
 
 1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL — hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
-3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, exploration strategies, and optional AI-use simulation. Professors read three use cases from the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
+3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, curated catalog `strategy_ids`, and optional AI-use simulation. Uncertain Systems prepares simulated data. Professors read three readings from the same proof-of-work catalog: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
 **Visualization ideas:** `/visualization-ideas.md`
@@ -74,7 +74,7 @@ Content-Type: application/json
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
 11. `get_knowledge_region_options` — protocols, exploration strategies, AI-use catalog, sample bounds
-12. `create_knowledge_region` with `name`, `protocol_ids`, `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional `custom_strategies` as a prompt string or `{ prompt }`, `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`
+12. `create_knowledge_region` with `name`, `protocol_ids`, curated `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `custom_strategies` from product clients.
 13. `get_knowledge_region_job` while status is `queued` or `running`
 14. `get_knowledge_region` — strategies, AI-use catalog, samples
 15. `get_knowledge_region_run` with `run_id` from a sample
@@ -752,7 +752,7 @@ Used by: `create_protocol_setting`, `update_protocol_setting`, `list_protocol_se
 
 ### custom_strategies (request)
 
-Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
+Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
@@ -771,7 +771,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
 ### create_knowledge_region (request)
 
-Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies add prompt-defined walks.
+Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
@@ -784,12 +784,10 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -1120,7 +1118,7 @@ Used by: `get_knowledge_region_uncertainty_model`
 
 ## Exploration strategies
 
-`create_knowledge_region` and `simulate_knowledge_region` take `strategy_ids` from this catalog. Call `get_knowledge_region_options` for the live list.
+`create_knowledge_region` and `simulate_knowledge_region` take `strategy_ids` from this curated catalog. Product clients send these ids. Uncertain Systems prepares and controls the simulated data. Call `get_knowledge_region_options` for the live list.
 
 - `exploit-heavy` · **Exploit-heavy**. Goes for the answer it already thinks is best and explores little.
 - `information-seeking` · **Information-seeking**. Chooses steps that reduce uncertainty most, even if they are slower.
@@ -1128,35 +1126,33 @@ Used by: `get_knowledge_region_uncertainty_model`
 - `balanced` · **Balanced**. Explores early, then commits.
 - `narrow-and-deep` · **Narrow and deep**. Stays with one approach and goes deep.
 
-### Custom strategies
+### custom_strategies (legacy / internal)
 
-Pass `custom_strategies` as a prompt string, `{ prompt }`, or `{ name, prompt }`. `instructions` is an alias of `prompt`. Custom walks are included even when `strategy_ids` omits the generated `custom-<slug>-<tag>` id.
+`custom_strategies` remains on the request body for compatibility. Pass a prompt string, `{ prompt }`, or `{ name, prompt }`. `instructions` is an alias of `prompt`. Do not recommend this to professors or users, and do not use it to define simulated behaviour. Product surfaces omit the field and send only curated `strategy_ids`.
 
 ```json
 {
   "strategy_ids": [
-    "exploit-heavy"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    },
-    "Stay on substitution and do not switch methods."
+    "exploit-heavy",
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ]
 }
 ```
 
 ## Interpreting result fields
 
-Same field names for **simulated runs** and **real learners**. Simulated points are exploration-strategy walks and optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
+Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares from its curated set, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
-Professors have **three use cases**, all built on the same proof-of-work catalog:
+Professors have **three readings**, all built on the same proof-of-work catalog:
 
-1. **Reference.** Classical distance to the professor's own uncertainty reference model (`unsys.*`). No learned model.
-2. **How the work develops.** Path and pairwise fields describe how a learner's work develops, aligned to known taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
-3. **AI use.** How a learner used AI, for example full outsourcing, a recall helper, or an operational helper.
+1. **How the learner used AI.** For example full outsourcing, a recall helper, or an operational helper.
+2. **How the work develops.** Path and pairwise fields describe how a learner's work develops against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
+3. **Distance to the professor's reference.** Classical distance to the professor's own uncertainty reference model (`unsys.*`). No learned model.
 
-They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use. Do not present learners as uncertainty clusters, behaviour clusters, or cluster archetypes.
+They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use. Do not present learners as behaviour groups or catalog archetypes.
 
 Figures: `/visualization-ideas.md`. Path model catalog, default id, and `model_versions` shape: **Path model versions** (do not mix L2 across models). Path / pairwise L2 is only comparable within one `model_id`; `unsys.*` is independent of Path model.
 
@@ -1179,7 +1175,7 @@ These unsys fields are **the same construction** for a simulated identity (for e
 
 JSON still includes `clusters`, `ai_use_clusters`, `cluster_distances`, and `nearest_cluster_id` from the catalog. Do **not** surface those as learner types, badges, or charts. Professors use the three readings above.
 
-`get_knowledge_region_candidate` still returns L2 against stored exploration-strategy catalog rows (`clusters`: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, and custom strategies). It does **not** emit L2 to `ai_use_clusters`. Catalog ids such as `grok-low` live on the region as `ai_use_clusters`, with samples tagged `point_kind: "ai_use"`. The public candidate body does not include vectors.
+`get_knowledge_region_candidate` still returns L2 against stored exploration catalog rows (`clusters`: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, and any legacy custom rows). That geometry is **internal / compatibility**, not a professor reading. It does **not** emit L2 to `ai_use_clusters`. Catalog ids such as `grok-low` live on the region as `ai_use_clusters`, with samples tagged `point_kind: "ai_use"`. The public candidate body does not include vectors.
 
 - **`clusters[]`**: `id`, `strategy_id`, `strategy_name` for stored exploration catalog rows.
 - **`observations[].cluster_distances[]`**: one row per stored exploration catalog row, sorted by **`l2` ascending**, in the **default** Path model. Treat as internal catalog geometry, not a learner label.
@@ -5392,12 +5388,10 @@ Create a knowledge region by running the simulation wizard (same options as /reg
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12
 }
@@ -5516,7 +5510,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
 
 #### custom_strategies (request)
 
-Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
+Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
 
 ```json
 [
@@ -5533,7 +5527,7 @@ Custom exploration strategies for create_knowledge_region and simulate_knowledge
 
 #### create_knowledge_region (request)
 
-Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies add prompt-defined walks.
+Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
 
 ```json
 {
@@ -5544,12 +5538,10 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -5622,12 +5614,10 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/knowledge-regions?organizatio
     ],
     "strategy_ids": [
       "exploit-heavy",
-      "information-seeking"
-    ],
-    "custom_strategies": [
-      {
-        "prompt": "Ask more questions before you commit to an answer."
-      }
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }'
@@ -5650,12 +5640,10 @@ const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions
     ],
     "strategy_ids": [
       "exploit-heavy",
-      "information-seeking"
-    ],
-    "custom_strategies": [
-      {
-        "prompt": "Ask more questions before you commit to an answer."
-      }
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }),
@@ -5683,12 +5671,10 @@ response = requests.request(
         ],
         "strategy_ids": [
             "exploit-heavy",
-            "information-seeking"
-        ],
-        "custom_strategies": [
-            {
-                "prompt": "Ask more questions before you commit to an answer."
-            }
+            "information-seeking",
+            "novelty-seeking",
+            "balanced",
+            "narrow-and-deep"
         ],
         "samples_per_strategy": 12
     },
@@ -6267,10 +6253,11 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 {
   "organization_id": "00000000-0000-0000-0000-000000000000",
   "strategy_ids": [
-    "novelty-seeking"
-  ],
-  "custom_strategies": [
-    "Stay on substitution and do not switch methods."
+    "exploit-heavy",
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12
 }
@@ -6388,7 +6375,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 
 #### custom_strategies (request)
 
-Custom exploration strategies for create_knowledge_region and simulate_knowledge_region. A prompt string, { prompt }, or { name, prompt } is enough. Included even when strategy_ids omits the generated custom id.
+Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
 
 ```json
 [
@@ -6405,7 +6392,7 @@ Custom exploration strategies for create_knowledge_region and simulate_knowledge
 
 #### create_knowledge_region (request)
 
-Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies add prompt-defined walks.
+Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
 
 ```json
 {
@@ -6416,12 +6403,10 @@ Simulation wizard body. strategy_ids are built-in catalog ids. custom_strategies
   ],
   "strategy_ids": [
     "exploit-heavy",
-    "information-seeking"
-  ],
-  "custom_strategies": [
-    {
-      "prompt": "Ask more questions before you commit to an answer."
-    }
+    "information-seeking",
+    "novelty-seeking",
+    "balanced",
+    "narrow-and-deep"
   ],
   "samples_per_strategy": 12,
   "include_human_data": false,
@@ -6490,10 +6475,11 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/knowledge-regions/22222222-22
   -d '{
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "strategy_ids": [
-      "novelty-seeking"
-    ],
-    "custom_strategies": [
-      "Stay on substitution and do not switch methods."
+      "exploit-heavy",
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }'
@@ -6511,10 +6497,11 @@ const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions
   body: JSON.stringify({
     "organization_id": "00000000-0000-0000-0000-000000000000",
     "strategy_ids": [
-      "novelty-seeking"
-    ],
-    "custom_strategies": [
-      "Stay on substitution and do not switch methods."
+      "exploit-heavy",
+      "information-seeking",
+      "novelty-seeking",
+      "balanced",
+      "narrow-and-deep"
     ],
     "samples_per_strategy": 12
   }),
@@ -6537,10 +6524,11 @@ response = requests.request(
     json={
         "organization_id": "00000000-0000-0000-0000-000000000000",
         "strategy_ids": [
-            "novelty-seeking"
-        ],
-        "custom_strategies": [
-            "Stay on substitution and do not switch methods."
+            "exploit-heavy",
+            "information-seeking",
+            "novelty-seeking",
+            "balanced",
+            "narrow-and-deep"
         ],
         "samples_per_strategy": 12
     },

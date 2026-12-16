@@ -12,7 +12,6 @@ import {
 import type { RegionDemoTheme } from "@/lib/demo/region-theme";
 import { KnowledgeRegionClassDrift } from "@/components/product-flow/knowledge-region-class-drift";
 import { DemoOverview } from "@/components/demo/demo-overview";
-import { DemoApproaches } from "@/components/demo/demo-approaches";
 import { DemoAiUse } from "@/components/demo/demo-ai-use";
 import { DemoLearnerPaths } from "@/components/demo/demo-learner-paths";
 
@@ -51,6 +50,7 @@ export function PublicRegionDemoDashboard({
   const tabs = useMemo(
     () =>
       DEMO_TABS.filter((tab) => {
+        if (tab.id === "approaches") return false;
         if (tab.id === "drift" && !details.classDrift) return false;
         if (tab.id === "ai_use" && !details.aiUseClusters?.length) return false;
         return true;
@@ -153,16 +153,6 @@ export function PublicRegionDemoDashboard({
           <div className="kr-card flex min-h-0 flex-1 flex-col overflow-hidden">
             <KnowledgeRegionClassDrift series={details.classDrift} theme={theme} />
           </div>
-        ) : activeTab === "approaches" ? (
-          <DemoApproaches
-            approaches={summary.approaches}
-            driftView={summary.driftView}
-            onSelectLearner={(identity) => {
-              onSelectLearner(identity);
-              onSelectTab("paths");
-            }}
-            onOpenMap={() => onSelectTab("map")}
-          />
         ) : activeTab === "ai_use" ? (
           <DemoAiUse
             summary={summary.aiUse}

@@ -97,7 +97,6 @@ import {
   knowledgeRegionIdentityOptions,
   knowledgeRegionSampleIdForIdentity,
   knowledgeRegionUnsysDistance,
-  knowledgeRegionVisibleIdsFromSelection,
   parseKnowledgeRegionFigureMode,
   parseKnowledgeRegionFigureSpace,
   parseKnowledgeRegionFigureTrack,
@@ -221,7 +220,7 @@ export function KnowledgeRegionPage({
   const [details, setDetails] = useState<KnowledgeRegionDetails | null>(initialDetails);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!initialDetails);
-  const [visibleClusterIds, setVisibleClusterIds] = useState<string[] | null>(null);
+  const visibleClusterIds: string[] | null = null;
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(() => {
     if (!initialIdentity || !initialDetails?.samples.length) return null;
     const points = initialDetails.samples.map((sample) => ({
@@ -397,11 +396,6 @@ export function KnowledgeRegionPage({
   useEffect(() => {
     return loadDetails();
   }, [loadDetails]);
-
-  const clusterIds = useMemo(
-    () => (details?.clusters ?? []).map((cluster) => cluster.id),
-    [details?.clusters],
-  );
 
   const samples = useMemo(() => {
     const listed = details?.samples ?? [];
@@ -1167,10 +1161,9 @@ export function KnowledgeRegionPage({
       const tabHotkeys: Record<string, DemoTabId> = {
         "1": "overview",
         "2": "drift",
-        "3": "approaches",
-        "4": "ai_use",
-        "5": "paths",
-        "6": "map",
+        "3": "ai_use",
+        "4": "paths",
+        "5": "map",
       };
       const hotkeyTab = tabHotkeys[event.key];
       if (hotkeyTab) {
@@ -1682,53 +1675,7 @@ export function KnowledgeRegionPage({
                       ) : null}
                     </g>
                     <g clipPath={`url(#kr-disk-${details.id})`}>
-                      {figure.sections.map((section) => {
-                        const sectionColor = themedClusterColor(section.clusterId, section.color);
-                        return (
-                          <path
-                            key={section.clusterId}
-                            d={section.path}
-                            fill={sectionColor}
-                            fillOpacity={figurePalette ? figurePalette.sectionFillOpacity : 0.16}
-                            stroke={sectionColor}
-                            strokeOpacity={figurePalette ? figurePalette.sectionStrokeOpacity : 0.55}
-                            strokeWidth={1}
-                            pointerEvents="none"
-                            data-knowledge-region-section={section.clusterId}
-                          />
-                        );
-                      })}
-                      {figure.contours.map((contour) => {
-                        const contourColor = themedClusterColor(contour.clusterId, contour.color);
-                        return (
-                          <path
-                            key={`${contour.clusterId}-${contour.level}`}
-                            d={contour.path}
-                            fill={contourColor}
-                            fillOpacity={
-                              figurePalette
-                                ? figurePalette.contourFillBase +
-                                  contour.level * figurePalette.contourFillStep
-                                : 0.07 + contour.level * 0.09
-                            }
-                            fillRule="nonzero"
-                            stroke={contourColor}
-                            strokeOpacity={
-                              figurePalette
-                                ? figurePalette.contourStrokeBase -
-                                  contour.level * figurePalette.contourStrokeStep
-                                : 0.55 - contour.level * 0.1
-                            }
-                            strokeWidth={1.05 - contour.level * 0.18}
-                            strokeLinejoin="round"
-                            strokeLinecap="round"
-                            pointerEvents="none"
-                            data-knowledge-region-contour={contour.clusterId}
-                            data-knowledge-region-contour-level={contour.level}
-                          />
-                        );
-                      })}
-                      {figure.rays.map((ray) => (
+                      {figure.rays.filter((ray) => ray.kind !== "strategy").map((ray) => (
                         <g
                           key={`${ray.kind}:${ray.clusterId}`}
                           data-knowledge-region-ray={ray.clusterId}
@@ -2035,28 +1982,6 @@ export function KnowledgeRegionPage({
                           </g>
                         );
                       })}
-                      {figure.centroids.map((centroid) => (
-                        <g
-                          key={centroid.id}
-                          data-knowledge-region-center={centroid.id}
-                          stroke={themedClusterColor(centroid.id, centroid.color, true)}
-                          strokeWidth={1.35}
-                          pointerEvents="none"
-                        >
-                          <line
-                            x1={centroid.x - 7}
-                            y1={centroid.y}
-                            x2={centroid.x + 7}
-                            y2={centroid.y}
-                          />
-                          <line
-                            x1={centroid.x}
-                            y1={centroid.y - 7}
-                            x2={centroid.x}
-                            y2={centroid.y + 7}
-                          />
-                        </g>
-                      ))}
                       {figure.focus ? (
                         <g pointerEvents="none">
                           {figurePalette ? (
@@ -2082,7 +2007,9 @@ export function KnowledgeRegionPage({
                       ) : null}
                     </g>
                     {overviewLabels
-                      ? figure.badges.map((badge) => {
+                      ? figure.badges
+                          .filter((badge) => badge.kind !== "cluster")
+                          .map((badge) => {
                           const badgeColor =
                             badge.kind === "focus"
                               ? figurePalette
@@ -2518,31 +2445,6 @@ export function KnowledgeRegionPage({
                           ? "grid grid-cols-1 gap-2.5 border-t border-[var(--kr-border)] pt-3 sm:grid-cols-2 md:grid-cols-1"
                           : "space-y-2"
                       }
-                    >
-                    <div data-knowledge-region-clusters="">
-                      <StudioMultiSelect
-                        label="Clusters"
-                        compact
-                        themed={standalone}
-                        showSearch={details.clusters.length > 6}
-                        options={details.clusters.map((cluster) => ({
-                          id: cluster.id,
-                          label: cluster.strategyName,
-                        }))}
-                        selected={visibleClusterIds ?? clusterIds}
-                        onChange={(ids) =>
-                          setVisibleClusterIds(
-                            knowledgeRegionVisibleIdsFromSelection(ids, clusterIds),
-                          )
-                        }
-                        emptyLabel="None"
-                        allLabel="All clusters"
-                        plural="clusters"
-                        searchPlaceholder="Search clusters"
-                        marker="data-knowledge-region-clusters"
-                      />
-                    </div>
-                    <div
                       data-knowledge-region-legend=""
                       data-knowledge-region-show-real={String(
                         visiblePointKinds.includes("cohort") ||
@@ -2576,7 +2478,6 @@ export function KnowledgeRegionPage({
                         plural="types"
                         marker="data-knowledge-region-legend"
                       />
-                    </div>
                     </div>
                     </div>
                     {selectedSample ? (
@@ -2638,49 +2539,6 @@ export function KnowledgeRegionPage({
                           className="min-h-0 space-y-2.5 overflow-y-auto"
                           data-knowledge-region-distance-list=""
                         >
-                        {pointDistances.strategy.length ? (
-                          <div data-knowledge-region-distance-group="strategy">
-                            <p
-                              className={
-                                standalone
-                                  ? "font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--kr-ink-muted)]"
-                                  : "text-[10px] uppercase tracking-wide text-neutral-500"
-                              }
-                            >
-                              Clusters
-                            </p>
-                            <ul
-                              className={
-                                standalone
-                                  ? "mt-1 space-y-1 font-mono text-[11px] tabular-nums"
-                                  : "mt-1 space-y-0.5 font-mono text-[11px]"
-                              }
-                            >
-                              {pointDistances.strategy.map((row) => (
-                                <li
-                                  key={`strategy:${row.clusterId}`}
-                                  className={
-                                    standalone
-                                      ? `flex justify-between gap-2 ${
-                                          row.nearest
-                                            ? "font-medium text-[var(--kr-ink)]"
-                                            : "text-[var(--kr-ink-secondary)]"
-                                        }`
-                                      : `flex justify-between gap-2 ${row.nearest ? "text-white" : "text-neutral-400"}`
-                                  }
-                                  data-knowledge-region-distance={row.clusterId}
-                                  data-knowledge-region-distance-nearest={String(row.nearest)}
-                                >
-                                  <span className="min-w-0 truncate">
-                                    {row.label}
-                                    {row.nearest ? " · nearest" : ""}
-                                  </span>
-                                  <span>{row.formatted}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ) : null}
                         {pointDistances.aiUse.length ? (
                           <div data-knowledge-region-distance-group="ai_use">
                             <p
@@ -2732,7 +2590,7 @@ export function KnowledgeRegionPage({
                                 : "text-[11px] text-neutral-500"
                             }
                           >
-                            No cluster distances for this point.
+                            No AI-use distances for this point.
                           </p>
                         ) : null}
                         </div>

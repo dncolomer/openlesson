@@ -24,7 +24,7 @@ Knowledge Regions are a separate family. REST: /api/v3/knowledge-regions.
 Call get_knowledge_region_options for wizard fields (protocols, exploration strategies, AI-use catalog, sample bounds), then create_knowledge_region with name, protocol_ids, strategy_ids (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional custom_strategies as a prompt string or { prompt } (name optional), samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use.
 List/read/rename/delete with list_knowledge_regions, get_knowledge_region, update_knowledge_region, delete_knowledge_region.
 Add more samples with simulate_knowledge_region. Poll create jobs with get_knowledge_region_job.
-Retrieve data with get_knowledge_region (clusters and samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model.
+Retrieve data with get_knowledge_region (strategies, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Professors read three use cases from the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI.
 
 Proof of work is recorded in the product UI.
 

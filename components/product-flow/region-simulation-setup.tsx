@@ -104,7 +104,7 @@ function wizardDescription(step: RegionSimulationWizardStep): string {
     return `Required. Search and pick the ${PROTOCOL_LABEL.toLowerCase()}s that supply the problems the agents will solve.`;
   }
   if (step === "explore") {
-    return "Clusters describe exploration styles, not a person's ability or worth. Add a custom strategy to use its prompt as the agent instructions.";
+    return "Exploration strategies describe how agents searched the problem, not a person's ability or worth. Add a custom strategy to use its prompt as the agent instructions.";
   }
   if (step === "ai-use") {
     return "Optional. None are selected by default. Picking a model uses a single seed protocol.";
@@ -489,7 +489,7 @@ export function RegionSimulationSetup({
           title={result ? result.parentName : wizardHeading(step)}
           description={
             result
-              ? `Simulated exploration styles on the selected ${productLabel.toLowerCase()} flows. Clusters describe how agents searched, not a person's ability.`
+              ? `Simulated exploration styles on the selected ${productLabel.toLowerCase()} flows. They describe how agents searched, not a person's ability.`
               : wizardDescription(step)
           }
         />

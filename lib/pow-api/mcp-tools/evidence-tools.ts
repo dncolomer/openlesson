@@ -627,7 +627,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   get_knowledge_region: {
-    description: `Read one knowledge region with clusters, strategies, AI-use clusters, and samples (no vectors). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
+    description: `Read one knowledge region with strategies, AI-use catalog, samples, and stored catalog fields (no vectors). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -651,7 +651,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   delete_knowledge_region: {
-    description: `Delete a knowledge region and its simulation clusters. REST: DELETE ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
+    description: `Delete a knowledge region and its simulation children. REST: DELETE ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -699,7 +699,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_candidate: {
-    description: `Render one candidate in a knowledge region (unsys distance, cluster L2, pairwise L2). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
+    description: `Render one candidate in a knowledge region (unsys distance to the reference, path and pairwise L2). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
     inputSchema: {
       type: "object",
       properties: {

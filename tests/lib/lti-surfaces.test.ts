@@ -71,6 +71,19 @@ describe("lti surfaces", () => {
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProblems");
     expect(read("app/api/lti/catalog/route.ts")).toContain('eq("organization_id", session.organizationId)');
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogRegionsForOrganization");
+    expect(existsSync(join(ROOT, "app/api/lti/catalog/problems/[id]/uncertainty-tree/route.ts"))).toBe(
+      true,
+    );
+    expect(read("app/api/lti/catalog/problems/[id]/uncertainty-tree/route.ts")).toContain(
+      "getFlowcfgProblemUncertaintyTree",
+    );
+    expect(read("app/api/lti/catalog/problems/[id]/uncertainty-tree/route.ts")).not.toContain(
+      "export async function POST",
+    );
+    expect(read("components/activity-editor/activity-editor.tsx")).toContain("UncertaintyTreePanel");
+    expect(read("components/uncertainty-tree/uncertainty-tree-view.tsx")).toContain(
+      "draggableNodes={false}",
+    );
     expect(read("app/api/lti/region-simulation/route.ts")).toContain("contentInLaunchOrganization");
     expect(read("app/api/lti/region-simulation/route.ts")).toContain(
       "organizationId: auth.session.organizationId",

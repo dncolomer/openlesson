@@ -6,6 +6,7 @@ import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-car
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiClassMapPanel } from "@/components/lti/lti-class-map-panel";
+import { UncertaintyTreePanel } from "@/components/uncertainty-tree/uncertainty-tree-panel";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import {
   LTI_BTN,
@@ -48,6 +49,7 @@ type CatalogProtocol = {
   name: string;
   challenge?: string;
   publicToken: string;
+  embeddingsProblemId?: string;
 };
 
 type CatalogHostProblem = {
@@ -125,6 +127,7 @@ export function ActivityEditor({
   const [catalogProblems, setCatalogProblems] = useState<CatalogHostProblem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [viewedProblemId, setViewedProblemId] = useState<string | null>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [reuseOpen, setReuseOpen] = useState(initialReuseOpen);
   const [prepareOpen, setPrepareOpen] = useState(
@@ -486,14 +489,28 @@ export function ActivityEditor({
                             <p className="truncate text-xs text-[var(--lti-muted)]">{problem.challenge}</p>
                           ) : null}
                         </div>
-                        <button
-                          type="submit"
-                          className={`${LTI_BTN_SECONDARY} w-full shrink-0 sm:w-auto`}
-                          disabled={busy}
-                          data-lti-catalog-select=""
-                        >
-                          Select
-                        </button>
+                        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+                          <button
+                            type="button"
+                            className={`${LTI_BTN_SECONDARY} w-full sm:w-auto`}
+                            data-uncertainty-tree-view-open=""
+                            onClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              setViewedProblemId(problem.id);
+                            }}
+                          >
+                            View tree
+                          </button>
+                          <button
+                            type="submit"
+                            className={`${LTI_BTN_SECONDARY} w-full sm:w-auto`}
+                            disabled={busy}
+                            data-lti-catalog-select=""
+                          >
+                            Select
+                          </button>
+                        </div>
                       </form>
                     ))}
                   </div>
@@ -507,6 +524,7 @@ export function ActivityEditor({
                   loading={catalogLoading}
                   selectedId={selectedActivityId}
                   onSelect={setSelectedActivityId}
+                  onViewTree={(problemId) => setViewedProblemId(problemId)}
                   busy={busy}
                   editor={editor}
                   embedded
@@ -597,6 +615,10 @@ export function ActivityEditor({
           </form>
 
           <div className="flex min-w-0 flex-col gap-5">
+            <UncertaintyTreePanel
+              problemId={viewedProblemId}
+              handoffToken={resolvedHandoff}
+            />
             <LtiClassMapPanel
               contents={{
                 ...classMapContents,

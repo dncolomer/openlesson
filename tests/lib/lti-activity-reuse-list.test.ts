@@ -66,6 +66,18 @@ describe("lti activity reuse list", () => {
     expect(html).toContain('title="A test is 99% accurate. What is P(disease | positive)?"');
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
+    expect(html).not.toContain("View tree");
+    const withTree = renderToStaticMarkup(
+      createElement(LtiActivityReuseList, {
+        activities: [{ ...ACTIVITIES[0]!, embeddingsProblemId: "rprob_1" }],
+        loading: false,
+        selectedId: "a1",
+        onSelect: () => undefined,
+        onViewTree: () => undefined,
+      }),
+    );
+    expect(withTree).toContain("View tree");
+    expect(withTree).toContain("data-uncertainty-tree-view-open");
   });
 
   it("shows the empty copy only after load finishes with no activities", () => {

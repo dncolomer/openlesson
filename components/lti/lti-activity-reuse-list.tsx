@@ -14,6 +14,7 @@ export type LtiReuseActivity = {
   name: string;
   challenge?: string;
   publicToken: string;
+  embeddingsProblemId?: string;
 };
 
 export type LtiActivityReuseListProps = {
@@ -21,6 +22,7 @@ export type LtiActivityReuseListProps = {
   loading?: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onViewTree?: (embeddingsProblemId: string) => void;
   busy?: boolean;
   editor?: boolean;
   embedded?: boolean;
@@ -37,6 +39,7 @@ export function LtiActivityReuseList({
   loading = false,
   selectedId,
   onSelect,
+  onViewTree,
   busy = false,
   editor = false,
   embedded = false,
@@ -116,6 +119,7 @@ export function LtiActivityReuseList({
           {activities.map((activity, index) => {
             const isSelected = selectedId === activity.id;
             const description = descriptionFor(activity);
+            const treeProblemId = String(activity.embeddingsProblemId || "").trim();
             const tabIndex =
               isSelected || (!selectedId && index === 0) ? 0 : -1;
             return (
@@ -169,6 +173,21 @@ export function LtiActivityReuseList({
                       </p>
                     </div>
                   </div>
+                  {treeProblemId && onViewTree ? (
+                    <button
+                      type="button"
+                      className={`${LTI_BTN_SECONDARY} w-full shrink-0 sm:w-auto`}
+                      data-uncertainty-tree-view-open=""
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onSelect(activity.id);
+                        onViewTree(treeProblemId);
+                      }}
+                    >
+                      View tree
+                    </button>
+                  ) : null}
                   <button
                     type="submit"
                     className={`${isSelected ? LTI_BTN : LTI_BTN_SECONDARY} w-full shrink-0 sm:ml-auto sm:w-auto`}

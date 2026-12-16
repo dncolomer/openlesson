@@ -50,7 +50,7 @@ export async function createLtiAuthoredProtocol(input: {
     generateProblemOnOpen: accepted.generateProblemOnOpen,
     durationMinutes: accepted.durationMinutes,
     actionCatalog: accepted.actionCatalog,
-    answersModelSeed: accepted.answersModelSeed,
+    answersModelSeed: null,
     commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
     protocolSettingId: accepted.protocolSettingId,

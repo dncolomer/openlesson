@@ -165,10 +165,12 @@ async function seedDemoData(env) {
         headers: { ...headers, Prefer: "return=minimal" },
         body: JSON.stringify({
           owner_user_id: devId,
-          name: "Sample Verification Protocol",
-          topic: "Explain gradient descent convergence and step-size stability from first principles.",
+          name: "PI-201 · P(sick | +)",
+          topic:
+            "1% of people have the disease. The test finds it 90% of the time when someone is sick, and gives a false positive 5% of the time when someone is healthy. If a person tests positive, what is P(sick | +)?",
           public_token: publicToken,
           duration_minutes: 10,
+          embeddings_problem_id: "rprob_mock_ready",
         }),
       });
       console.log(`[dev:local] Seeded sample protocol -> http://localhost:3000/v/${publicToken}`);

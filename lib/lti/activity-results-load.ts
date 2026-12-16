@@ -333,6 +333,7 @@ export async function loadLtiActivityResults(input: {
     model: {
       protocolName: flow.name || "Verify your learning",
       previewHref: ltiLearnerPreviewPath(token),
+      publicToken: token,
       learners,
       clusters,
       histogram: distanceHistogram(learners.map((row) => row.latestDistance)),

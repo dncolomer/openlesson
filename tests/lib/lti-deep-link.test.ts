@@ -311,7 +311,9 @@ describe("lti deep link intro", () => {
     expect(html).toContain("AI use");
     expect(html).toContain('href="https://www.uncertain.systems"');
     expect(html).toContain('href="https://www.uncertain.systems/demo/canvas"');
+    expect(html).toContain('href="https://www.uncertain.systems/demo/moodle"');
     expect(html).toContain("data-lti-canvas-demo");
+    expect(html).toContain("data-lti-moodle-demo");
     expect(html).toContain("three readings");
     expect(html).toContain('target="_blank"');
     expect(html).toContain("data-lti-uncertain-systems-site");

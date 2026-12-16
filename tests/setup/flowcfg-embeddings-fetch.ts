@@ -99,13 +99,14 @@ function seedStubCatalog() {
   if (stubCatalogProblems.has("rprob_stub_ready")) return;
   stubCatalogProblems.set("rprob_stub_ready", {
     id: "rprob_stub_ready",
-    slug: "medical-test-bayes",
-    title: "Medical test Bayes",
-    statement: "A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?",
+    slug: "pi-201-p-sick-given-positive",
+    title: "PI-201 · P(sick | +)",
+    statement:
+      "1% of people have the disease. The test finds it 90% of the time when someone is sick, and gives a false positive 5% of the time when someone is healthy. If a person tests positive, what is P(sick | +)?",
     references: [
-      { id: "rsol_stub_ready", reference_source: "generated", title: "Generated reference", created_at: Date.now() },
+      { id: "rsol_stub_ready", reference_source: "professor", title: "Professor reference", created_at: Date.now() },
     ],
-    tree: scriptedUncertaintyModel("Medical test Bayes"),
+    tree: scriptedUncertaintyModel("P(sick | +)"),
     labelled: [
       { learner_id: "sim_1", source: "simulated" },
       { learner_id: "sim_2", source: "simulated" },

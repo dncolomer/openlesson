@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { presentCanvasDemoReadings } from "@/lib/demo/canvas-demo";
-import { CanvasDemoClient } from "./canvas-demo-client";
+import { LmsJourneyDemo } from "@/components/demo/lms-journey-demo";
+import { demoJourneyTree, presentDemoJourneyReadings } from "@/lib/demo/lms-journey";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Three readings · Canvas demo · Uncertain Systems",
+    absolute: "Canvas LMS demo · Uncertain Systems",
   },
   robots: {
     index: false,
@@ -21,6 +21,6 @@ export const metadata: Metadata = {
 };
 
 export default function CanvasDemoPage() {
-  const model = presentCanvasDemoReadings();
-  return <CanvasDemoClient model={model} />;
+  const readings = presentDemoJourneyReadings({ lms: "canvas" });
+  return <LmsJourneyDemo lms="canvas" readings={readings} tree={demoJourneyTree()} />;
 }

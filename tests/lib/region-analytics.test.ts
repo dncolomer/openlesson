@@ -212,12 +212,14 @@ describe("public demo region analytics", () => {
     const files = [
       "lib/demo/region-analytics.ts",
       "lib/demo/canvas-demo.ts",
+      "lib/demo/lms-journey.ts",
       "lib/readings/three-readings.ts",
       "lib/readings/service-distance.ts",
       "components/demo/public-region-demo-dashboard.tsx",
+      "components/demo/lms-journey-demo.tsx",
       "components/readings/three-readings-view.tsx",
       "app/demo/canvas/page.tsx",
-      "app/demo/canvas/canvas-demo-client.tsx",
+      "app/demo/moodle/page.tsx",
     ];
     const forbidden = [
       /\bopenlesson\b/i,

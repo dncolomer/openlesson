@@ -155,9 +155,11 @@ describe("three readings view", () => {
 
   it("ships an always-working Canvas demo path", () => {
     expect(PUBLIC_CANVAS_DEMO_PATH).toBe("/demo/canvas");
-    expect(read("app/demo/canvas/page.tsx")).toContain("presentCanvasDemoReadings");
+    expect(read("app/demo/canvas/page.tsx")).toContain("presentDemoJourneyReadings");
     expect(read("app/demo/canvas/page.tsx")).toContain("index: false");
-    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("/demo/canvas");
+    expect(read("app/demo/moodle/page.tsx")).toContain("presentDemoJourneyReadings");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("PUBLIC_CANVAS_DEMO_HREF");
+    expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("PUBLIC_MOODLE_DEMO_HREF");
     expect(read("lib/readings/service-distance.ts")).toContain("Never compute tree-mismatch");
     expect(read("lib/readings/service-distance.ts")).not.toMatch(/reference solutions/i);
     expect(read("components/readings/three-readings-view.tsx")).not.toMatch(/reference solutions/i);

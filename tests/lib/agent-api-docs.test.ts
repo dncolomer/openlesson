@@ -5,6 +5,7 @@ import {
   AGENT_API_PUBLIC_ERRORS,
   AGENT_API_SCHEMAS,
   AGENT_API_STRATEGY_IDS,
+  agentApiEmbeddingsHostMarkdown,
   agentApiPathModelVersionsMarkdown,
   protocolApiSkillMarkdown,
 } from "@/lib/pow-api/agent-api-docs";
@@ -20,7 +21,7 @@ describe("agent API docs catalog", () => {
     const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_knowledge_region");
     const custom = JSON.stringify(create?.inputSchema.properties.custom_strategies || {});
     expect(custom).toContain("prompt");
-    expect(custom).toContain("Prompt-only");
+    expect(custom).toContain("Not a product input");
   });
 
   it("covers public errors and complex schemas used by the docs UI", () => {
@@ -73,7 +74,10 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain("## Interpreting result fields");
     expect(skill).toContain("/visualization-ideas.md");
     expect(skill).toContain("observations[].unsys.distance");
-    expect(skill).toContain("cluster_distances");
+    expect(skill).toContain("how the work develops");
+    expect(skill).not.toContain("cluster_distances");
+    expect(skill).not.toContain("nearest_cluster_id");
+    expect(skill).not.toContain("—");
     expect(skill).toContain("flowcfg-v2.1-learned-d96");
     expect(skill).toContain("only comparable within one");
     expect(skill).toContain("independent of Path model");
@@ -89,6 +93,27 @@ describe("agent API docs catalog", () => {
     expect(skill).toContain(pathModels);
     expect(readFileSync(join(ROOT, "docs/KNOWLEDGE_REGION_API.md"), "utf8")).toContain(
       pathModels,
+    );
+    const embeddingsHost = agentApiEmbeddingsHostMarkdown();
+    expect(embeddingsHost).toContain("## Embeddings host");
+    expect(embeddingsHost).toContain("/v1/problems/{id}/reference-embeddings");
+    expect(embeddingsHost).toContain("/v1/problems/{id}/references");
+    expect(embeddingsHost).toContain("/v1/problems/{id}/uncertainty-tree");
+    expect(embeddingsHost).toContain("reference_embeddings");
+    expect(embeddingsHost).toContain("uncertainty_tree");
+    expect(embeddingsHost).toContain("/v1/signals/tree-mismatch");
+    expect(embeddingsHost).toContain("/v1/uncertainty-models");
+    expect(embeddingsHost).toContain("not reference solutions");
+    expect(embeddingsHost).not.toContain("—");
+    expect(skill).toContain(embeddingsHost);
+    expect(readFileSync(join(ROOT, "docs/EMBEDDINGS_API.md"), "utf8")).toContain(
+      embeddingsHost,
+    );
+    expect(readFileSync(join(ROOT, "lib/pow-api/mcp-tools/helpers.ts"), "utf8")).toContain(
+      "reference-embeddings",
+    );
+    expect(readFileSync(join(ROOT, "README.md"), "utf8")).toContain(
+      "/v1/problems/{id}/reference-embeddings",
     );
   });
 

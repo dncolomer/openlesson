@@ -91,7 +91,7 @@ it. Encode and simulation-job requests send `pow_catalog_version`.
 A finished run writes:
 
 1. `sessions.result` (typed)
-2. `sessions.field_model` (hidden-state tree used at birth — required to retrain Path)
+2. `sessions.field_model` (hidden-state tree used at birth; required to retrain Path)
 3. `proof_of_work` rows (already written during the run)
 4. `session_embeddings` derived from (2) + (3) under a registry model id
 

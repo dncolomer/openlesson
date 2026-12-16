@@ -7,7 +7,7 @@ const standardSocial = standardShareSocialMetadata({
 
 export const metadata: Metadata = {
   title: "Proof-of-Work API Specification - Uncertain Systems",
-  description: "Comprehensive specification for the Uncertain Systems Proof-of-Work API — workspaces, evidence, and knowledge verification protocols sessions for Knowledge Verification.",
+  description: "Protocol API and Knowledge Regions API for Uncertain Systems: create protocols, prepare simulated data, and read three product readings.",
   openGraph: standardSocial.openGraph,
   twitter: standardSocial.twitter,
   robots: {

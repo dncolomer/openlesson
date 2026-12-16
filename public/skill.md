@@ -9,9 +9,9 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API** — `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL — hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
-3. **Knowledge Regions API** — `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes protocols, curated catalog `strategy_ids`, and optional AI-use simulation. Uncertain Systems prepares simulated data. Professors read three readings from the same proof-of-work catalog: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
+3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
 **Visualization ideas:** `/visualization-ideas.md`
@@ -63,20 +63,20 @@ Content-Type: application/json
 
 ## Checklist
 
-1. `list_protocols` — knowledge verification protocols owned by this key
+1. `list_protocols`: knowledge verification protocols owned by this key
 2. `upload_protocol_file` for Protocol Challenge context files (PDF, text, image)
 3. `generate_protocol_unsys_seed` from The Protocol Challenge and artifacts (or pass `answers_model_seed` / `generate_unsys` on create)
-4. `create_protocol` with `challenge`. Choose one Author source: `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open` — a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw). Also `enforced_channels`, `answers_model_seed`, `duration_minutes`. Do not send `kind`.
-5. `prepare_protocol_board` — return the `/prepare/{token}` URL to the user
+4. `create_protocol` with `challenge`. Choose one Author source: `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open`: a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw). Also `enforced_channels`, `answers_model_seed`, `duration_minutes`. Do not send `kind`.
+5. `prepare_protocol_board`: return the `/prepare/{token}` URL to the user
 6. `get_protocol`
-7. `get_protocol_url` — public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
+7. `get_protocol_url`: public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
 8. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
-11. `get_knowledge_region_options` — protocols, exploration strategies, AI-use catalog, sample bounds
-12. `create_knowledge_region` with `name`, `protocol_ids`, curated `strategy_ids` (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `custom_strategies` from product clients.
+11. `get_knowledge_region_options`: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds
+12. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `custom_strategies`.
 13. `get_knowledge_region_job` while status is `queued` or `running`
-14. `get_knowledge_region` — strategies, AI-use catalog, samples
+14. `get_knowledge_region`: protocols, AI-use catalog, samples
 15. `get_knowledge_region_run` with `run_id` from a sample
 16. `get_knowledge_region_candidate` with `knowledge_region_id` and `candidate_id` (optional `space`)
 17. `get_knowledge_region_uncertainty_model` for the hidden-state walk overlay
@@ -89,9 +89,9 @@ Uncertain Systems can store more than one Path model for the same session and th
 
 Current models:
 
-- `flowcfg-v2.1-learned-d96` — the default (`is_default: true`). Top-level distance fields use this model.
-- `flowcfg-v2.2-learned-d96` — stored when the embeddings host reports it. Not the default; do not mix with v2.1.
-- `flowcfg-v1-d96` — the earlier model, still stored for regions and sessions that have it.
+- `flowcfg-v2.1-learned-d96`: the default (`is_default: true`). Top-level distance fields use this model.
+- `flowcfg-v2.2-learned-d96`: stored when the embeddings host reports it. Not the default; do not mix with v2.1.
+- `flowcfg-v1-d96`: the earlier model, still stored for regions and sessions that have it.
 
 There is no query parameter to choose a model. The only distance query remains `space=` (this API reads Path only).
 
@@ -103,11 +103,77 @@ Existing field names are unchanged. A client that ignores unknown fields still p
 
 ### What is new or now default-model
 
-On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. On get, each stored catalog row (and AI-use catalog row) also includes `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid, same as the other geometry fields.
+On list, get, and rename, the region includes `embedding_model_id` and `model_versions[]`. Each entry has `model_id`, `is_default`, `dim`, `cosine_threshold`, `mean_radius`, and `subject_count`. The default model is first. Centroid vectors are not returned. Top-level `subject_count` follows the default model's centroid.
 
-On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise`, and each observation's stored catalog distances (`cluster_distances`, `nearest_cluster_id`), are computed in that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id`, `nearest_cluster_id`, and `cluster_distances` only (not `unsys`, `path`, or `pairwise`).
+On `get_knowledge_region_candidate`, `embedding_model_id` is the default Path model. Top-level `path` and `pairwise` use that model. `model_versions[]` repeats, for each stored Path model, `observations[]` with `id` only (not `unsys`, `path`, or `pairwise`).
 
-If you stored path, pairwise, or catalog distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.
+If you stored path or pairwise distances from before 2 December 2026, those were `flowcfg-v1-d96`. A fresh read now puts `flowcfg-v2.1-learned-d96` numbers in the top-level fields. To compare with earlier figures, use the `model_versions` entry whose `model_id` is `flowcfg-v1-d96`.
+
+## Embeddings host
+
+The embeddings host is a separate Bearer REST API. App MCP at `POST /api/mcp` does not proxy these routes. Authorize with `Authorization: Bearer` on the embeddings host origin. In the Uncertain Systems app that origin is `FLOWCFG_EMBEDDINGS_BASE_URL`.
+
+Call them **reference embeddings**, not reference solutions.
+
+### Reference embeddings
+
+| Method | Path | Notes |
+| :--- | :--- | :--- |
+| `POST` | `/v1/problems/{id}/reference-embeddings` | Add a professor reference embedding for the problem. |
+| `GET` | `/v1/problems/{id}/reference-embeddings` | List active reference embeddings for the problem. |
+| `POST` / `GET` | `/v1/problems/{id}/references` | Alias of `/reference-embeddings`. |
+
+`POST` body: `raw` (Path object) and optional `title`. A professor reference embedding replaces a generated one (`reference_source`: `professor` or `generated`). Rows are not deleted.
+
+`GET` returns the active reference embeddings (`id`, `reference_source`, `title`, `created_at`).
+
+### Uncertainty tree (problem-scoped)
+
+| Method | Path | Notes |
+| :--- | :--- | :--- |
+| `GET` | `/v1/problems/{id}/uncertainty-tree` | The problem's uncertainty tree. Generated if missing. |
+| `POST` | `/v1/problems/{id}/uncertainty-tree` | Store a tree for the problem, or generate one. |
+
+Still supported: `POST /v1/uncertainty-models` and `GET /v1/uncertainty-models/{id}` generate or read a hidden-state tree by id.
+
+### Distance
+
+`POST /v1/problems/{id}/distance`
+
+Body: `raw` (Path object) or `embedding`. Optional `model`. When sending `raw`, tag `pow_catalog_version`.
+
+Response sections:
+
+- `reference_embeddings`: distance of the session to each active reference embedding, and to the average of those reference embeddings.
+- `uncertainty_tree`: walk on the problem's uncertainty tree (`distance`, `excess`, `steps`).
+
+Omitted `model` on this host is `flowcfg-v2.2-learned-d96`. That is not the Uncertain Systems app Knowledge Regions default (`flowcfg-v2.1-learned-d96`). Do not mix numbers across models. Production Path default on the app remains `flowcfg-v2.1-learned-d96`.
+
+```json
+{
+  "problem_id": "prb_…",
+  "model": "flowcfg-v2.2-learned-d96",
+  "reference_embeddings": {
+    "distances": [
+      {
+        "reference_id": "ref_…",
+        "reference_source": "professor",
+        "distance": 0.12
+      }
+    ],
+    "average": { "distance": 0.12 }
+  },
+  "uncertainty_tree": {
+    "distance": 0.4,
+    "excess": 1.2,
+    "steps": 3
+  }
+}
+```
+
+### Tree mismatch
+
+`POST /v1/signals/tree-mismatch` remains supported. Body: `tree` plus `sequence` (or `projectedPolicy`). Response: `steps`, `excess`, `distance`, `sequence`, `cheapest_step_frac`, `unique_frac`.
 
 ## Error responses
 
@@ -752,26 +818,17 @@ Used by: `create_protocol_setting`, `update_protocol_setting`, `list_protocol_se
 
 ### custom_strategies (request)
 
-Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
+Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
 ```json
-[
-  {
-    "prompt": "Ask more questions before you commit to an answer."
-  },
-  {
-    "name": "Stay on substitution",
-    "prompt": "Pick substitution and stay with it."
-  },
-  "Stay on substitution and do not switch methods."
-]
+[]
 ```
 
 ### create_knowledge_region (request)
 
-Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
+Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.
 
 Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
@@ -798,7 +855,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`
 
 ### knowledge_region_options (response)
 
-Wizard options: protocols, built-in strategies, AI-use catalog, sample bounds.
+Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds.
 
 Used by: `get_knowledge_region_options`
 
@@ -882,7 +939,7 @@ Used by: `create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_
 
 ### knowledge_region (response)
 
-Region with strategies, AI-use catalog, samples, and stored catalog fields. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
+Region with protocols, AI-use catalog, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 Used by: `get_knowledge_region`, `list_knowledge_regions`
 
@@ -890,7 +947,7 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
 {
   "id": "22222222-2222-2222-2222-222222222222",
   "name": "Linear systems region",
-  "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
+  "description": "region-simulation: 1 flows · 12 samples · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
@@ -918,57 +975,20 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
       "name": "Linear systems"
     }
   ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy"
-    }
-  ],
   "samples_per_strategy": 12,
   "simulated_count": 12,
   "cohort_count": 0,
   "analysis_count": 0,
   "real_session_count": 0,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "name": "Linear systems region · Exploit-heavy",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy",
-      "sample_count": 12,
-      "model_versions": [
-        {
-          "model_id": "flowcfg-v2.1-learned-d96",
-          "is_default": true,
-          "dim": 96,
-          "cosine_threshold": 0.82,
-          "mean_radius": 0.21,
-          "subject_count": 12
-        },
-        {
-          "model_id": "flowcfg-v1-d96",
-          "is_default": false,
-          "dim": 96,
-          "cosine_threshold": 0.78,
-          "mean_radius": 0.25,
-          "subject_count": 12
-        }
-      ]
-    }
-  ],
-  "ai_use_clusters": [],
   "samples": [
     {
       "id": "emb_…",
-      "identity": "Simulated · Exploit-heavy",
+      "identity": "Simulated",
       "origin": "simulated",
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "source": "simulated",
-      "cluster_id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
+      "source": "simulated"
     }
   ]
 }
@@ -976,7 +996,7 @@ Used by: `get_knowledge_region`, `list_knowledge_regions`
 
 ### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named space (default path), computed in the default Path model. Unsys distance is classical distance to the professor's uncertainty reference. Path and pairwise L2 describe how the work develops. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
+Closed metrics for one candidate in a named space (default path), computed in the default Path model. Product readings: distance to the professor's reference (`unsys`), how the work develops (`path`, `pairwise`), and how the learner used AI. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
 
 Used by: `get_knowledge_region_candidate`
 
@@ -987,33 +1007,17 @@ Used by: `get_knowledge_region_candidate`
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
   "space": "path",
   "dim": 96,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
-    }
-  ],
   "observations": [
     {
       "id": "emb_…",
       "created_at": "2026-11-27T00:00:00.000Z",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "nearest_cluster_id": "cluster_…",
       "unsys": {
         "distance": 0.4,
         "excess": 0.1,
         "steps": 3
-      },
-      "cluster_distances": [
-        {
-          "cluster_id": "cluster_…",
-          "l2": 0.12,
-          "nearest": true,
-          "in_cluster": true
-        }
-      ]
+      }
     }
   ],
   "unsys": {
@@ -1042,16 +1046,7 @@ Used by: `get_knowledge_region_candidate`
       "is_default": true,
       "observations": [
         {
-          "id": "emb_…",
-          "nearest_cluster_id": "cluster_…",
-          "cluster_distances": [
-            {
-              "cluster_id": "cluster_…",
-              "l2": 0.12,
-              "nearest": true,
-              "in_cluster": true
-            }
-          ]
+          "id": "emb_…"
         }
       ]
     },
@@ -1060,16 +1055,7 @@ Used by: `get_knowledge_region_candidate`
       "is_default": false,
       "observations": [
         {
-          "id": "emb_…",
-          "nearest_cluster_id": "cluster_…",
-          "cluster_distances": [
-            {
-              "cluster_id": "cluster_…",
-              "l2": 0.19,
-              "nearest": true,
-              "in_cluster": true
-            }
-          ]
+          "id": "emb_…"
         }
       ]
     }
@@ -1116,9 +1102,9 @@ Used by: `get_knowledge_region_uncertainty_model`
 }
 ```
 
-## Exploration strategies
+## Simulation catalog
 
-`create_knowledge_region` and `simulate_knowledge_region` take `strategy_ids` from this curated catalog. Product clients send these ids. Uncertain Systems prepares and controls the simulated data. Call `get_knowledge_region_options` for the live list.
+`create_knowledge_region` and `simulate_knowledge_region` take `protocol_ids`. Uncertain Systems prepares simulated data. Optional `strategy_ids` are curated ids Uncertain Systems controls. Call `get_knowledge_region_options` for the live list. Do not send professor or user defined groups.
 
 - `exploit-heavy` · **Exploit-heavy**. Goes for the answer it already thinks is best and explores little.
 - `information-seeking` · **Information-seeking**. Chooses steps that reduce uncertainty most, even if they are slower.
@@ -1126,9 +1112,9 @@ Used by: `get_knowledge_region_uncertainty_model`
 - `balanced` · **Balanced**. Explores early, then commits.
 - `narrow-and-deep` · **Narrow and deep**. Stays with one approach and goes deep.
 
-### custom_strategies (legacy / internal)
+### custom_strategies
 
-`custom_strategies` remains on the request body for compatibility. Pass a prompt string, `{ prompt }`, or `{ name, prompt }`. `instructions` is an alias of `prompt`. Do not recommend this to professors or users, and do not use it to define simulated behaviour. Product surfaces omit the field and send only curated `strategy_ids`.
+Not a product input. Do not send `custom_strategies`, a prompt string, `{ prompt }`, or `{ name, prompt }`. Product clients omit the field.
 
 ```json
 {
@@ -1144,7 +1130,7 @@ Used by: `get_knowledge_region_uncertainty_model`
 
 ## Interpreting result fields
 
-Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares from its curated set, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
+Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
 Professors have **three readings**, all built on the same proof-of-work catalog:
 
@@ -1152,69 +1138,52 @@ Professors have **three readings**, all built on the same proof-of-work catalog:
 2. **How the work develops.** Path and pairwise fields describe how a learner's work develops against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
 3. **Distance to the professor's reference.** Classical distance to the professor's own uncertainty reference model (`unsys.*`). No learned model.
 
-They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use. Do not present learners as behaviour groups or catalog archetypes.
+They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
 
 Figures: `/visualization-ideas.md`. Path model catalog, default id, and `model_versions` shape: **Path model versions** (do not mix L2 across models). Path / pairwise L2 is only comparable within one `model_id`; `unsys.*` is independent of Path model.
 
-Do not infer how the Path representation is produced. Use the published numbers as distances in the named space and `model_id`.
+Do not infer how the Path representation is produced. Use the published numbers as distances in the named space and `model_id`. Ignore leftover keys that are not listed here.
 
-### What “closer” means
+### What "closer" means
 
-- **Uncertain Systems reference uncertainty model** — the authored hidden-state tree for the protocol (`answers_model_seed` / `uncertainty_model`). `get_knowledge_region_uncertainty_model` returns that tree as `reference` and the walk as `mapped.sequence` / `overlay.walk`.
-- **`observations[].unsys.distance`** — mean extra cost of the walk versus the cheapest outgoing edge at each step on that tree: `excess / max(1, steps)` when a projected policy exists. **Lower is closer** to the reference breakdown. `0` means every recorded step matched the cheapest prepared edge. The value is **≥ 0** and **not** clipped to `[0, 1]`; it grows with how much dearer the chosen edges were. `null` means that observation has no projected policy (do not treat null as zero).
-- **`observations[].unsys.excess`** — sum of (chosen edge price − cheapest outgoing price) over recorded steps. **≥ 0**. Same units as edge `price` on the tree.
-- **`observations[].unsys.steps`** — how many hidden states were taken on that walk. Integer **≥ 0**. Distance divides excess by `max(1, steps)`, so a one-step miss and a long slightly-dear walk can share a similar distance for different reasons. Read distance **with** excess and steps.
-- **`unsys.average`** — mean of finite `observations[].unsys.distance` values for this candidate. `null` when none are finite.
-- **`unsys.observation_count`** — number of observations in this payload (including those with `unsys.distance: null`).
-- **`unsys.scored_count`** — number of observations that have a finite `unsys.distance`. Compare `scored_count` to `observation_count` before averaging.
-- **`unsys.flows[]`** — the same unsys fields grouped by `flow_id` (protocol). Use when a region spans more than one protocol.
+- **Uncertain Systems reference uncertainty model**: the authored hidden-state tree for the protocol (`answers_model_seed` / `uncertainty_model`). `get_knowledge_region_uncertainty_model` returns that tree as `reference` and the walk as `mapped.sequence` / `overlay.walk`.
+- **`observations[].unsys.distance`**: mean extra cost of the walk versus the cheapest outgoing edge at each step on that tree: `excess / max(1, steps)` when a projected policy exists. **Lower is closer** to the reference breakdown. `0` means every recorded step matched the cheapest prepared edge. The value is **≥ 0** and **not** clipped to `[0, 1]`; it grows with how much dearer the chosen edges were. `null` means that observation has no projected policy (do not treat null as zero).
+- **`observations[].unsys.excess`**: sum of (chosen edge price − cheapest outgoing price) over recorded steps. **≥ 0**. Same units as edge `price` on the tree.
+- **`observations[].unsys.steps`**: how many hidden states were taken on that walk. Integer **≥ 0**. Distance divides excess by `max(1, steps)`, so a one-step miss and a long slightly-dear walk can share a similar distance for different reasons. Read distance **with** excess and steps.
+- **`unsys.average`**: mean of finite `observations[].unsys.distance` values for this candidate. `null` when none are finite.
+- **`unsys.observation_count`**: number of observations in this payload (including those with `unsys.distance: null`).
+- **`unsys.scored_count`**: number of observations that have a finite `unsys.distance`. Compare `scored_count` to `observation_count` before averaging.
+- **`unsys.flows[]`**: the same unsys fields grouped by `flow_id` (protocol). Use when a region spans more than one protocol.
 
-These unsys fields are **the same construction** for a simulated identity (for example `Simulated · Exploit-heavy`) and for a real `candidate_id`. A simulated exploit-heavy walk can sit far from the reference; a person can sit near it. Distance to the reference is the first professor use case. It is not an AI-use label.
-
-### Stored catalog fields (not a professor product)
-
-JSON still includes `clusters`, `ai_use_clusters`, `cluster_distances`, and `nearest_cluster_id` from the catalog. Do **not** surface those as learner types, badges, or charts. Professors use the three readings above.
-
-`get_knowledge_region_candidate` still returns L2 against stored exploration catalog rows (`clusters`: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep, and any legacy custom rows). That geometry is **internal / compatibility**, not a professor reading. It does **not** emit L2 to `ai_use_clusters`. Catalog ids such as `grok-low` live on the region as `ai_use_clusters`, with samples tagged `point_kind: "ai_use"`. The public candidate body does not include vectors.
-
-- **`clusters[]`**: `id`, `strategy_id`, `strategy_name` for stored exploration catalog rows.
-- **`observations[].cluster_distances[]`**: one row per stored exploration catalog row, sorted by **`l2` ascending**, in the **default** Path model. Treat as internal catalog geometry, not a learner label.
-  - **`l2`**: Euclidean L2 in the returned space (`space: "path"`, `dim` as published) for this `embedding_model_id`. Comparable **inside one region and one `model_id`**.
-  - **`nearest`**: `true` on the smallest `l2` (the first row after the sort).
-  - **`in_cluster`**: cosine-neighborhood flag on that catalog row.
-- **`observations[].nearest_cluster_id`**: id of the nearest catalog row, or `null`.
-- **`model_versions[]`**: same observation ids with `cluster_distances` / `nearest_cluster_id` under each stored `model_id`.
+These unsys fields are **the same construction** for a simulated identity and for a real `candidate_id`. A simulated walk can sit far from the reference; a person can sit near it. Distance to the reference is one of the three readings. It is not an AI-use label.
 
 ### Other candidate fields
 
-- **`knowledge_region_id`**, **`candidate_id`** — region and identity queried. `candidate_id` matches `samples[].identity` (real label or simulated label).
-- **`space`** — this client returns `"path"` even if you pass another `space` query. `dim` is published on the payload (96 for current Path models).
-- **`observations[].id`** — observation id (`emb_…`). **`created_at`** — timestamp; observations are ordered by time then id.
-- **`observations[].flow_id`** — protocol id. **`observations[].run_id`** — pass to `get_knowledge_region_run` and optional `run_id` on the uncertainty-model call.
-- **`path.segments[]`** — consecutive-in-time L2 (`from_id`, `to_id`, `l2`) between this candidate’s observations **in the default Path model**. Empty when fewer than two observations.
-- **`path.span`** — L2 from the first observation to the last, or `null`.
-- **`pairwise.observation_ids`** / **`pairwise.matrix`** — square L2 matrix among this candidate’s observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as path L2. Use path and pairwise for how the work develops.
+- **`knowledge_region_id`**, **`candidate_id`**: region and identity queried. `candidate_id` matches `samples[].identity` (real label or simulated label).
+- **`space`**: this client returns `"path"` even if you pass another `space` query. `dim` is published on the payload (96 for current Path models).
+- **`observations[].id`**: observation id (`emb_…`). **`created_at`**: timestamp; observations are ordered by time then id.
+- **`observations[].flow_id`**: protocol id. **`observations[].run_id`**: pass to `get_knowledge_region_run` and optional `run_id` on the uncertainty-model call.
+- **`path.segments[]`**: consecutive-in-time L2 (`from_id`, `to_id`, `l2`) between this candidate's observations **in the default Path model**. Empty when fewer than two observations.
+- **`path.span`**: L2 from the first observation to the last, or `null`.
+- **`pairwise.observation_ids`** / **`pairwise.matrix`**: square L2 matrix among this candidate's observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as path L2. Use path and pairwise for how the work develops.
 
-The candidate body is **closed**: no vectors, no other people’s points, no proof-of-work, no transcripts. Unknown `candidate_id` still returns HTTP 200 with empty `observations`.
+The candidate body is **closed**: no vectors, no other people's points, no proof-of-work, no transcripts. Unknown `candidate_id` still returns HTTP 200 with empty `observations`.
 
 ### Region list fields (`get_knowledge_region`)
 
 Use these to know **what** you are comparing, then load distances from `get_knowledge_region_candidate`.
 
-- **`embedding_model_id`** / **`model_versions`** — default Path model and per-model centroid stats. See **Path model versions**.
-- **`clusters`** — stored exploration-strategy catalog rows. `sample_count` is how many simulated exploration samples sit on that row. Do not present as learner types.
-- **`ai_use_clusters`** — optional AI-use catalog rows. `strategy_id` here is a catalog id (for example `grok-low`); `strategy_name` is the catalog display name. These are **not** in `cluster_distances`.
+- **`embedding_model_id`** / **`model_versions`**: default Path model and per-model centroid stats. See **Path model versions**.
 - **`samples[]`**
   - **`origin`**: `"simulated"` or `"human"`.
-  - **`point_kind`**: `"simulated"` (exploration strategy), `"ai_use"` (AI-use catalog), `"cohort"` (named reference people), `"analysis"` (other human overlay).
-  - **`cluster_id`**, **`strategy_id`**, **`strategy_name`**: filled for simulated exploration and AI-use samples; human samples typically have `cluster_id: null` on this list.
+  - **`point_kind`**: `"simulated"` (Uncertain Systems prepared walk), `"ai_use"` (AI-use catalog), `"cohort"` (named reference people), `"analysis"` (other human overlay).
   - **`run_id`**, **`flow_id`**, **`identity`**, **`source`**.
-- **`simulated_count`** — samples with `point_kind === "simulated"` (exploration, not AI-use).
-- **`cohort_count`** / **`analysis_count`** — human overlays by `point_kind`.
-- **`real_session_count`** — samples with `origin === "human"`.
-- **`samples_per_strategy`**, **`strategies`**, **`protocols`**, **`subject_count`**.
+- **`simulated_count`**: samples with `point_kind === "simulated"` (not AI-use).
+- **`cohort_count`** / **`analysis_count`**: human overlays by `point_kind`.
+- **`real_session_count`**: samples with `origin === "human"`.
+- **`samples_per_strategy`**, **`protocols`**, **`subject_count`**.
 
-No vectors on this payload. Do not treat stored catalog membership on the sample list as a substitute for `unsys.distance`.
+No vectors on this payload.
 
 ### Jobs, runs, uncertainty-model overlay
 
@@ -1226,11 +1195,10 @@ No vectors on this payload. Do not treat stored catalog membership on the sample
 
 ### Caveats (simulated and real)
 
-- Small `samples_per_strategy` (minimum 3) makes centroids jumpy; wait for the job `status: "done"` and prefer the region’s configured sample counts (default 12 exploration, 6 AI-use).
-- Custom strategies and catalog rows create extra stored catalog rows. A nearest catalog id is always nearest of **those that exist**.
+- Small `samples_per_strategy` (minimum 3) makes centroids jumpy; wait for the job `status: "done"` and prefer the region's configured sample counts (default 12 exploration, 6 AI-use).
 - `include_human_data` overlays real sessions on the same region; it does not change how unsys distance is defined.
 - Empty observations: the identity is unknown in this region, not a zero distance.
-- Do not convert L2 or unsys distance into a percentage, a grade, or an “AI probability.”
+- Do not convert L2 or unsys distance into a percentage, a grade, or an "AI probability."
 
 
 ## Endpoints
@@ -1403,9 +1371,9 @@ Create a knowledge verification protocol.
 
 Create a knowledge verification protocol. REST: POST /api/v3/protocols. Choose exactly one Author source.
 
-1. Written Protocol Challenge — send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
-2. From files — send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
-3. Prepared board — send opening_canvas_scene. Challenge may be empty; stored challenge falls back to board text then name. exact_problem_on_canvas and generate_problem_on_open are ignored.
+1. Written Protocol Challenge: send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
+2. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
+3. Prepared board: send opening_canvas_scene. Challenge may be empty; stored challenge falls back to board text then name. exact_problem_on_canvas and generate_problem_on_open are ignored.
 
 If more than one source is sent, the server keeps prepared board, then files with generate_problem_on_open, then written challenge. exact_problem_on_canvas is stored only with a written challenge.
 
@@ -2599,9 +2567,9 @@ Update a knowledge verification protocol.
 
 Update a knowledge verification protocol (same Author sources as create_protocol). REST: PATCH /api/v3/protocols/{protocol_id}. Choose exactly one Author source.
 
-1. Written Protocol Challenge — send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
-2. From files — send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
-3. Prepared board — send opening_canvas_scene. Challenge may be empty; stored challenge falls back to board text then name. exact_problem_on_canvas and generate_problem_on_open are ignored.
+1. Written Protocol Challenge: send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
+2. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
+3. Prepared board: send opening_canvas_scene. Challenge may be empty; stored challenge falls back to board text then name. exact_problem_on_canvas and generate_problem_on_open are ignored.
 
 If more than one source is sent, the server keeps prepared board, then files with generate_problem_on_open, then written challenge. exact_problem_on_canvas is stored only with a written challenge.
 
@@ -3590,7 +3558,7 @@ print(response.json())
 
 List named protocol canvas settings in the requested organization.
 
-List named protocol canvas settings. REST: GET /api/v3/protocol-settings. Paintable parts only — no prompt.
+List named protocol canvas settings. REST: GET /api/v3/protocol-settings. Paintable parts only. No prompt.
 
 **Query**
 
@@ -4980,13 +4948,13 @@ List knowledge regions in the active organization. REST: GET /api/v3/knowledge-r
 
 #### knowledge_region (response)
 
-Region with strategies, AI-use catalog, samples, and stored catalog fields. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
+Region with protocols, AI-use catalog, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
   "id": "22222222-2222-2222-2222-222222222222",
   "name": "Linear systems region",
-  "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
+  "description": "region-simulation: 1 flows · 12 samples · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
@@ -5014,57 +4982,20 @@ Region with strategies, AI-use catalog, samples, and stored catalog fields. No v
       "name": "Linear systems"
     }
   ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy"
-    }
-  ],
   "samples_per_strategy": 12,
   "simulated_count": 12,
   "cohort_count": 0,
   "analysis_count": 0,
   "real_session_count": 0,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "name": "Linear systems region · Exploit-heavy",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy",
-      "sample_count": 12,
-      "model_versions": [
-        {
-          "model_id": "flowcfg-v2.1-learned-d96",
-          "is_default": true,
-          "dim": 96,
-          "cosine_threshold": 0.82,
-          "mean_radius": 0.21,
-          "subject_count": 12
-        },
-        {
-          "model_id": "flowcfg-v1-d96",
-          "is_default": false,
-          "dim": 96,
-          "cosine_threshold": 0.78,
-          "mean_radius": 0.25,
-          "subject_count": 12
-        }
-      ]
-    }
-  ],
-  "ai_use_clusters": [],
   "samples": [
     {
       "id": "emb_…",
-      "identity": "Simulated · Exploit-heavy",
+      "identity": "Simulated",
       "origin": "simulated",
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "source": "simulated",
-      "cluster_id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
+      "source": "simulated"
     }
   ]
 }
@@ -5078,7 +5009,7 @@ Region with strategies, AI-use catalog, samples, and stored catalog fields. No v
     {
       "id": "22222222-2222-2222-2222-222222222222",
       "name": "Linear systems region",
-      "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
+      "description": "region-simulation: 1 flows · 12 samples · 0 real",
       "subject_count": 1,
       "created_at": "2026-11-27T00:00:00.000Z",
       "embedding_model_id": "flowcfg-v2.1-learned-d96",
@@ -5162,9 +5093,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Wizard options for creating a knowledge region: protocols, exploration strategies, AI-use catalog, and sample bounds.
+Wizard options for creating a knowledge region: protocols, Uncertain Systems simulation catalog, AI-use catalog, and sample bounds.
 
-Wizard options for knowledge-region create: protocols, exploration strategies, AI-use catalog, sample bounds. REST: GET /api/v3/knowledge-regions/options.
+Wizard options for knowledge-region create: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds. REST: GET /api/v3/knowledge-regions/options.
 
 **Query**
 
@@ -5196,7 +5127,7 @@ Wizard options for knowledge-region create: protocols, exploration strategies, A
 
 #### knowledge_region_options (response)
 
-Wizard options: protocols, built-in strategies, AI-use catalog, sample bounds.
+Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds.
 
 ```json
 {
@@ -5369,9 +5300,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 202
 
-Create a knowledge region by running the simulation wizard (protocols, exploration strategies, optional AI-use).
+Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog.
 
-Create a knowledge region by running the simulation wizard (same options as /regions/new). REST: POST /api/v3/knowledge-regions.
+Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. REST: POST /api/v3/knowledge-regions.
 
 **Query**
 
@@ -5402,12 +5333,12 @@ Create a knowledge region by running the simulation wizard (same options as /reg
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `name` (required, string · Knowledge region name.)
 - `protocol_ids` (optional, array · Protocol ids from get_knowledge_region_options. Alias protocolIds.)
-- `strategy_ids` (optional, array · Built-in exploration strategy ids: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Custom strategies from custom_strategies are included even when their generated ids are omitted here. Alias strategyIds.)
-- `custom_strategies` (optional, array · Custom exploration strategies. Pass a prompt string, { prompt }, or { name, prompt }. Included in the run even if strategy_ids omits the generated custom id. Alias customStrategies.)
+- `strategy_ids` (optional, array · Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds.)
+- `custom_strategies` (optional, array · Not a product input. Do not send professor or user defined groups. Alias customStrategies.)
 - `custom_strategies[].id` (optional, string)
-- `custom_strategies[].name` (optional, string · Optional display name. Derived from prompt when omitted.)
-- `custom_strategies[].instructions` (optional, string · Exploration prompt. Alias of prompt.)
-- `custom_strategies[].prompt` (optional, string · Exploration prompt. Enough on its own: { prompt } or a string item. Alias of instructions.)
+- `custom_strategies[].name` (optional, string · Not a product input. Do not send.)
+- `custom_strategies[].instructions` (optional, string · Not a product input. Do not send. Alias of prompt.)
+- `custom_strategies[].prompt` (optional, string · Not a product input. Do not send. Alias of instructions.)
 - `custom_strategies[].description` (optional, string)
 - `samples_per_strategy` (optional, integer · Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.)
 - `include_human_data` (optional, boolean · Overlay real protocol sessions on the simulated region. Alias includeHumanData.)
@@ -5440,7 +5371,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
       "items": {
         "type": "string"
       },
-      "description": "Built-in exploration strategy ids: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Custom strategies from custom_strategies are included even when their generated ids are omitted here. Alias strategyIds."
+      "description": "Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds."
     },
     "custom_strategies": {
       "type": "array",
@@ -5448,7 +5379,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
         "anyOf": [
           {
             "type": "string",
-            "description": "Prompt-only custom strategy. Name is derived from the prompt."
+            "description": "Not a product input. Do not send."
           },
           {
             "type": "object",
@@ -5458,15 +5389,15 @@ Create a knowledge region by running the simulation wizard (same options as /reg
               },
               "name": {
                 "type": "string",
-                "description": "Optional display name. Derived from prompt when omitted."
+                "description": "Not a product input. Do not send."
               },
               "instructions": {
                 "type": "string",
-                "description": "Exploration prompt. Alias of prompt."
+                "description": "Not a product input. Do not send. Alias of prompt."
               },
               "prompt": {
                 "type": "string",
-                "description": "Exploration prompt. Enough on its own: { prompt } or a string item. Alias of instructions."
+                "description": "Not a product input. Do not send. Alias of instructions."
               },
               "description": {
                 "type": "string"
@@ -5476,7 +5407,7 @@ Create a knowledge region by running the simulation wizard (same options as /reg
           }
         ]
       },
-      "description": "Custom exploration strategies. Pass a prompt string, { prompt }, or { name, prompt }. Included in the run even if strategy_ids omits the generated custom id. Alias customStrategies."
+      "description": "Not a product input. Do not send professor or user defined groups. Alias customStrategies."
     },
     "samples_per_strategy": {
       "type": "integer",
@@ -5510,24 +5441,15 @@ Create a knowledge region by running the simulation wizard (same options as /reg
 
 #### custom_strategies (request)
 
-Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
+Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.
 
 ```json
-[
-  {
-    "prompt": "Ask more questions before you commit to an answer."
-  },
-  {
-    "name": "Stay on substitution",
-    "prompt": "Pick substitution and stay with it."
-  },
-  "Stay on substitution and do not switch methods."
-]
+[]
 ```
 
 #### create_knowledge_region (request)
 
-Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
+Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.
 
 ```json
 {
@@ -5691,9 +5613,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Read one knowledge region: strategies, AI-use catalog, samples, and stored catalog fields (no vectors).
+Read one knowledge region: protocols, AI-use catalog, and samples (no vectors).
 
-Read one knowledge region with strategies, AI-use catalog, samples, and stored catalog fields (no vectors). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}.
+Read one knowledge region with protocols, AI-use catalog, and samples (no vectors). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}.
 
 **Path parameters**
 
@@ -5734,13 +5656,13 @@ Read one knowledge region with strategies, AI-use catalog, samples, and stored c
 
 #### knowledge_region (response)
 
-Region with strategies, AI-use catalog, samples, and stored catalog fields. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
+Region with protocols, AI-use catalog, and samples. No vectors. `model_versions` lists the region's centroid stats per Path model (default first, `is_default: true`); the other fields use the default model. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
   "id": "22222222-2222-2222-2222-222222222222",
   "name": "Linear systems region",
-  "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
+  "description": "region-simulation: 1 flows · 12 samples · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
@@ -5768,57 +5690,20 @@ Region with strategies, AI-use catalog, samples, and stored catalog fields. No v
       "name": "Linear systems"
     }
   ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy"
-    }
-  ],
   "samples_per_strategy": 12,
   "simulated_count": 12,
   "cohort_count": 0,
   "analysis_count": 0,
   "real_session_count": 0,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "name": "Linear systems region · Exploit-heavy",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy",
-      "sample_count": 12,
-      "model_versions": [
-        {
-          "model_id": "flowcfg-v2.1-learned-d96",
-          "is_default": true,
-          "dim": 96,
-          "cosine_threshold": 0.82,
-          "mean_radius": 0.21,
-          "subject_count": 12
-        },
-        {
-          "model_id": "flowcfg-v1-d96",
-          "is_default": false,
-          "dim": 96,
-          "cosine_threshold": 0.78,
-          "mean_radius": 0.25,
-          "subject_count": 12
-        }
-      ]
-    }
-  ],
-  "ai_use_clusters": [],
   "samples": [
     {
       "id": "emb_…",
-      "identity": "Simulated · Exploit-heavy",
+      "identity": "Simulated",
       "origin": "simulated",
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "source": "simulated",
-      "cluster_id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
+      "source": "simulated"
     }
   ]
 }
@@ -5830,7 +5715,7 @@ Region with strategies, AI-use catalog, samples, and stored catalog fields. No v
 {
   "id": "22222222-2222-2222-2222-222222222222",
   "name": "Linear systems region",
-  "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
+  "description": "region-simulation: 1 flows · 12 samples · 0 real",
   "created_at": "2026-11-27T00:00:00.000Z",
   "subject_count": 1,
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
@@ -5858,57 +5743,20 @@ Region with strategies, AI-use catalog, samples, and stored catalog fields. No v
       "name": "Linear systems"
     }
   ],
-  "strategies": [
-    {
-      "id": "exploit-heavy",
-      "name": "Exploit-heavy"
-    }
-  ],
   "samples_per_strategy": 12,
   "simulated_count": 12,
   "cohort_count": 0,
   "analysis_count": 0,
   "real_session_count": 0,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "name": "Linear systems region · Exploit-heavy",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy",
-      "sample_count": 12,
-      "model_versions": [
-        {
-          "model_id": "flowcfg-v2.1-learned-d96",
-          "is_default": true,
-          "dim": 96,
-          "cosine_threshold": 0.82,
-          "mean_radius": 0.21,
-          "subject_count": 12
-        },
-        {
-          "model_id": "flowcfg-v1-d96",
-          "is_default": false,
-          "dim": 96,
-          "cosine_threshold": 0.78,
-          "mean_radius": 0.25,
-          "subject_count": 12
-        }
-      ]
-    }
-  ],
-  "ai_use_clusters": [],
   "samples": [
     {
       "id": "emb_…",
-      "identity": "Simulated · Exploit-heavy",
+      "identity": "Simulated",
       "origin": "simulated",
       "point_kind": "simulated",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "source": "simulated",
-      "cluster_id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
+      "source": "simulated"
     }
   ]
 }
@@ -6031,7 +5879,7 @@ Rename a knowledge region. REST: PATCH /api/v3/knowledge-regions/{knowledge_regi
 {
   "id": "22222222-2222-2222-2222-222222222222",
   "name": "Linear systems region",
-  "description": "region-simulation: 1 flows · Exploit-heavy · 12/strategy · 0 real",
+  "description": "region-simulation: 1 flows · 12 samples · 0 real",
   "subject_count": 1,
   "created_at": "2026-11-27T00:00:00.000Z",
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
@@ -6235,9 +6083,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 202
 
-Add exploration-strategy or AI-use samples to an existing knowledge region.
+Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region.
 
-Add exploration-strategy or AI-use samples to an existing knowledge region. REST: POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation.
+Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region. REST: POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation.
 
 **Path parameters**
 
@@ -6268,12 +6116,12 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `knowledge_region_id` (required, string)
 - `protocol_ids` (optional, array · Protocol ids from get_knowledge_region_options. Alias protocolIds.)
-- `strategy_ids` (optional, array · Built-in exploration strategy ids: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Custom strategies from custom_strategies are included even when their generated ids are omitted here. Alias strategyIds.)
-- `custom_strategies` (optional, array · Custom exploration strategies. Pass a prompt string, { prompt }, or { name, prompt }. Included in the run even if strategy_ids omits the generated custom id. Alias customStrategies.)
+- `strategy_ids` (optional, array · Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds.)
+- `custom_strategies` (optional, array · Not a product input. Do not send professor or user defined groups. Alias customStrategies.)
 - `custom_strategies[].id` (optional, string)
-- `custom_strategies[].name` (optional, string · Optional display name. Derived from prompt when omitted.)
-- `custom_strategies[].instructions` (optional, string · Exploration prompt. Alias of prompt.)
-- `custom_strategies[].prompt` (optional, string · Exploration prompt. Enough on its own: { prompt } or a string item. Alias of instructions.)
+- `custom_strategies[].name` (optional, string · Not a product input. Do not send.)
+- `custom_strategies[].instructions` (optional, string · Not a product input. Do not send. Alias of prompt.)
+- `custom_strategies[].prompt` (optional, string · Not a product input. Do not send. Alias of instructions.)
 - `custom_strategies[].description` (optional, string)
 - `samples_per_strategy` (optional, integer · Samples per exploration strategy (3–48, default 12). Alias samplesPerStrategy.)
 - `include_human_data` (optional, boolean · Overlay real protocol sessions on the simulated region. Alias includeHumanData.)
@@ -6305,7 +6153,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
       "items": {
         "type": "string"
       },
-      "description": "Built-in exploration strategy ids: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Custom strategies from custom_strategies are included even when their generated ids are omitted here. Alias strategyIds."
+      "description": "Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds."
     },
     "custom_strategies": {
       "type": "array",
@@ -6313,7 +6161,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
         "anyOf": [
           {
             "type": "string",
-            "description": "Prompt-only custom strategy. Name is derived from the prompt."
+            "description": "Not a product input. Do not send."
           },
           {
             "type": "object",
@@ -6323,15 +6171,15 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
               },
               "name": {
                 "type": "string",
-                "description": "Optional display name. Derived from prompt when omitted."
+                "description": "Not a product input. Do not send."
               },
               "instructions": {
                 "type": "string",
-                "description": "Exploration prompt. Alias of prompt."
+                "description": "Not a product input. Do not send. Alias of prompt."
               },
               "prompt": {
                 "type": "string",
-                "description": "Exploration prompt. Enough on its own: { prompt } or a string item. Alias of instructions."
+                "description": "Not a product input. Do not send. Alias of instructions."
               },
               "description": {
                 "type": "string"
@@ -6341,7 +6189,7 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
           }
         ]
       },
-      "description": "Custom exploration strategies. Pass a prompt string, { prompt }, or { name, prompt }. Included in the run even if strategy_ids omits the generated custom id. Alias customStrategies."
+      "description": "Not a product input. Do not send professor or user defined groups. Alias customStrategies."
     },
     "samples_per_strategy": {
       "type": "integer",
@@ -6375,24 +6223,15 @@ Add exploration-strategy or AI-use samples to an existing knowledge region. REST
 
 #### custom_strategies (request)
 
-Legacy/internal field for create_knowledge_region and simulate_knowledge_region. Still accepted for compatibility: a prompt string, { prompt }, or { name, prompt }. Product clients do not send this. Professors and users must not define simulated behaviour. Included even when strategy_ids omits the generated custom id.
+Not a product input. Do not send professor or user defined groups on create_knowledge_region or simulate_knowledge_region.
 
 ```json
-[
-  {
-    "prompt": "Ask more questions before you commit to an answer."
-  },
-  {
-    "name": "Stay on substitution",
-    "prompt": "Pick substitution and stay with it."
-  },
-  "Stay on substitution and do not switch methods."
-]
+[]
 ```
 
 #### create_knowledge_region (request)
 
-Create body. Send curated catalog strategy_ids. Uncertain Systems prepares simulated data. custom_strategies is legacy/internal; do not use it to define professor or user behaviour.
+Create body. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send custom_strategies.
 
 ```json
 {
@@ -6733,7 +6572,7 @@ Retrieve stored proof-of-work for one sample run (no person audio or video). RES
 {
   "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
   "run_id": "44444444-4444-4444-4444-444444444444",
-  "identity": "Simulated · Exploit-heavy",
+  "identity": "Simulated",
   "protocol_id": "11111111-1111-1111-1111-111111111111"
 }
 ```
@@ -6796,9 +6635,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Render metrics for one candidate in a knowledge region: unsys distance to the reference, path and pairwise L2.
+Three product readings for one candidate: distance to the professor's reference, how the work develops, and how the learner used AI.
 
-Render one candidate in a knowledge region (unsys distance to the reference, path and pairwise L2). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}.
+Three product readings for one candidate: distance to the professor's reference (unsys), how the work develops (path and pairwise), and how the learner used AI. REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}.
 
 **Path parameters**
 
@@ -6815,7 +6654,7 @@ Render one candidate in a knowledge region (unsys distance to the reference, pat
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `knowledge_region_id` (required, string)
 - `candidate_id` (required, string)
-- `space` (optional, string · Embedding space. Path only; distances use the default Path model (flowcfg-v2.1-learned-d96), and `model_versions` repeats them per stored model.)
+- `space` (optional, string · Embedding space. Path only. Top-level path and pairwise use the default Path model (flowcfg-v2.1-learned-d96). model_versions repeats observations per stored model.)
 
 **Input JSON Schema**
 
@@ -6835,7 +6674,7 @@ Render one candidate in a knowledge region (unsys distance to the reference, pat
     },
     "space": {
       "type": "string",
-      "description": "Embedding space. Path only; distances use the default Path model (flowcfg-v2.1-learned-d96), and `model_versions` repeats them per stored model."
+      "description": "Embedding space. Path only. Top-level path and pairwise use the default Path model (flowcfg-v2.1-learned-d96). model_versions repeats observations per stored model."
     }
   },
   "required": [
@@ -6851,7 +6690,7 @@ Render one candidate in a knowledge region (unsys distance to the reference, pat
 
 #### knowledge_region_candidate (response)
 
-Closed metrics for one candidate in a named space (default path), computed in the default Path model. Unsys distance is classical distance to the professor's uncertainty reference. Path and pairwise L2 describe how the work develops. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
+Closed metrics for one candidate in a named space (default path), computed in the default Path model. Product readings: distance to the professor's reference (`unsys`), how the work develops (`path`, `pairwise`), and how the learner used AI. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
 
 ```json
 {
@@ -6860,33 +6699,17 @@ Closed metrics for one candidate in a named space (default path), computed in th
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
   "space": "path",
   "dim": 96,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
-    }
-  ],
   "observations": [
     {
       "id": "emb_…",
       "created_at": "2026-11-27T00:00:00.000Z",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "nearest_cluster_id": "cluster_…",
       "unsys": {
         "distance": 0.4,
         "excess": 0.1,
         "steps": 3
-      },
-      "cluster_distances": [
-        {
-          "cluster_id": "cluster_…",
-          "l2": 0.12,
-          "nearest": true,
-          "in_cluster": true
-        }
-      ]
+      }
     }
   ],
   "unsys": {
@@ -6915,16 +6738,7 @@ Closed metrics for one candidate in a named space (default path), computed in th
       "is_default": true,
       "observations": [
         {
-          "id": "emb_…",
-          "nearest_cluster_id": "cluster_…",
-          "cluster_distances": [
-            {
-              "cluster_id": "cluster_…",
-              "l2": 0.12,
-              "nearest": true,
-              "in_cluster": true
-            }
-          ]
+          "id": "emb_…"
         }
       ]
     },
@@ -6933,16 +6747,7 @@ Closed metrics for one candidate in a named space (default path), computed in th
       "is_default": false,
       "observations": [
         {
-          "id": "emb_…",
-          "nearest_cluster_id": "cluster_…",
-          "cluster_distances": [
-            {
-              "cluster_id": "cluster_…",
-              "l2": 0.19,
-              "nearest": true,
-              "in_cluster": true
-            }
-          ]
+          "id": "emb_…"
         }
       ]
     }
@@ -6959,33 +6764,17 @@ Closed metrics for one candidate in a named space (default path), computed in th
   "embedding_model_id": "flowcfg-v2.1-learned-d96",
   "space": "path",
   "dim": 96,
-  "clusters": [
-    {
-      "id": "cluster_…",
-      "strategy_id": "exploit-heavy",
-      "strategy_name": "Exploit-heavy"
-    }
-  ],
   "observations": [
     {
       "id": "emb_…",
       "created_at": "2026-11-27T00:00:00.000Z",
       "flow_id": "11111111-1111-1111-1111-111111111111",
       "run_id": "44444444-4444-4444-4444-444444444444",
-      "nearest_cluster_id": "cluster_…",
       "unsys": {
         "distance": 0.4,
         "excess": 0.1,
         "steps": 3
-      },
-      "cluster_distances": [
-        {
-          "cluster_id": "cluster_…",
-          "l2": 0.12,
-          "nearest": true,
-          "in_cluster": true
-        }
-      ]
+      }
     }
   ],
   "unsys": {
@@ -7014,16 +6803,7 @@ Closed metrics for one candidate in a named space (default path), computed in th
       "is_default": true,
       "observations": [
         {
-          "id": "emb_…",
-          "nearest_cluster_id": "cluster_…",
-          "cluster_distances": [
-            {
-              "cluster_id": "cluster_…",
-              "l2": 0.12,
-              "nearest": true,
-              "in_cluster": true
-            }
-          ]
+          "id": "emb_…"
         }
       ]
     },
@@ -7032,16 +6812,7 @@ Closed metrics for one candidate in a named space (default path), computed in th
       "is_default": false,
       "observations": [
         {
-          "id": "emb_…",
-          "nearest_cluster_id": "cluster_…",
-          "cluster_distances": [
-            {
-              "cluster_id": "cluster_…",
-              "l2": 0.19,
-              "nearest": true,
-              "in_cluster": true
-            }
-          ]
+          "id": "emb_…"
         }
       ]
     }

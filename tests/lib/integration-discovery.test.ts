@@ -19,6 +19,8 @@ describe("integration-discovery", () => {
     const scope = buildMcpResourceContent("uncertain-systems://integration-scope", "https://uncertain.systems");
     expect(scope).toContain("Uncertain Systems");
     expect(scope).toContain("REST");
+    expect(scope).toContain("/v1/problems/{id}/reference-embeddings");
+    expect(scope).toContain("not reference solutions");
 
     const loop = buildMcpResourceContent("uncertain-systems://proof-of-work-loop", "https://uncertain.systems");
     expect(loop).toContain("create_protocol");

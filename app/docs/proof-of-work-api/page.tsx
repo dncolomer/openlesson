@@ -57,7 +57,7 @@ Content-Type: application/json`}</pre>
           <h2 className="text-lg font-medium text-white">What you can create</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-neutral-400">
             <li>
-              <strong className="font-medium text-neutral-200">Protocols</strong> — knowledge
+              <strong className="font-medium text-neutral-200">Protocols</strong>: knowledge
               verification protocols at{" "}
               <code className="text-neutral-300">/api/v3/protocols</code>. MCP tools{" "}
               <code className="text-neutral-300">list_protocols</code>,{" "}
@@ -72,12 +72,28 @@ Content-Type: application/json`}</pre>
               board. Do not send <code className="text-neutral-300">kind</code>.
             </li>
             <li>
-              <strong className="font-medium text-neutral-200">Knowledge regions</strong> — separate
+              <strong className="font-medium text-neutral-200">Knowledge regions</strong>: separate
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
-              takes protocols, curated catalog strategy ids, and optional AI-use simulation.
-              Uncertain Systems prepares simulated data. Retrieve samples, stored runs, candidate
-              metrics (how the learner used AI, how the work develops against recognised taxonomies,
-              distance to the professor&apos;s reference), and the uncertainty-model walk.
+              takes protocol ids and optional AI-use catalog ids. Uncertain Systems prepares
+              simulated data. Retrieve samples, stored runs, candidate metrics (how the learner used
+              AI, how the work develops against recognised taxonomies, distance to the
+              professor&apos;s reference), and the uncertainty-model walk.
+            </li>
+            <li>
+              <strong className="font-medium text-neutral-200">Embeddings host</strong>: separate
+              Bearer REST (not MCP). Call them{" "}
+              <code className="text-neutral-300">reference embeddings</code>, not reference
+              solutions.{" "}
+              <code className="text-neutral-300">POST</code>/<code className="text-neutral-300">GET</code>{" "}
+              <code className="text-neutral-300">/v1/problems/{"{id}"}/reference-embeddings</code>{" "}
+              (alias <code className="text-neutral-300">/references</code>).{" "}
+              <code className="text-neutral-300">GET</code>/<code className="text-neutral-300">POST</code>{" "}
+              <code className="text-neutral-300">/v1/problems/{"{id}"}/uncertainty-tree</code>.{" "}
+              Distance response sections{" "}
+              <code className="text-neutral-300">reference_embeddings</code> and{" "}
+              <code className="text-neutral-300">uncertainty_tree</code>. Still supported:{" "}
+              <code className="text-neutral-300">/v1/signals/tree-mismatch</code>,{" "}
+              <code className="text-neutral-300">/v1/uncertainty-models</code>.
             </li>
           </ul>
           <p className="mt-4 text-sm text-neutral-400">

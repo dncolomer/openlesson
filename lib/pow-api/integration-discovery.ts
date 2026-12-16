@@ -3,11 +3,11 @@ import { KNOWLEDGE_REGION_API_BASE, PROTOCOL_API_BASE } from "@/lib/api/agent-ap
 export const UNCERTAIN_SYSTEMS_SCOPE = {
   product: "Uncertain Systems",
   mission:
-    "Verify learning and measure readiness-to-perform using real product proof of work — not quizzes in isolation.",
+    "Verify learning using real product proof of work, not quizzes in isolation.",
   pillars: [
-    "Protocol management — create, list, update, and delete knowledge verification protocols",
-    "Knowledge Regions — create, list, update, delete, simulate, and retrieve candidate/run data",
-    "Proof of work is recorded in the product UI — not a public agent session loop",
+    "Protocol management: create, list, update, and delete knowledge verification protocols",
+    "Knowledge Regions: create, list, update, delete, simulate, and retrieve candidate/run data",
+    "Proof of work is recorded in the product UI, not a public agent session loop",
   ],
   workspace_model:
     "Knowledge verification protocols and knowledge regions are independent families. Agents create and update those objects; learners record proof of work in the product UI.",
@@ -17,6 +17,7 @@ export const UNCERTAIN_SYSTEMS_SCOPE = {
     api_reference: "/skill.md",
     coding_agents: "/coding-agents.md",
     human_guide: "/docs/proof-of-work-api",
+    embeddings_host: "/docs/EMBEDDINGS_API.md",
   },
 } as const;
 
@@ -50,7 +51,7 @@ export function buildIntegrationSurfaces(baseUrl: string): IntegrationSurfaceRef
       auth: "Authorization: Bearer <api_key>",
       entrypoint: buildMcpEndpointPattern(baseUrl),
       when_to_use:
-        "Cursor, Claude Desktop, Grok, and other MCP clients — full parity with REST for protocol management.",
+        "Cursor, Claude Desktop, Grok, and other MCP clients. Full parity with REST for protocol management.",
     },
   ];
 }
@@ -92,6 +93,8 @@ ${UNCERTAIN_SYSTEMS_SCOPE.integrator_model}
 - **MCP:** \`${buildMcpEndpointPattern(baseUrl)}\` with Bearer API key and JSON-RPC tools/list
 
 Docs: ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.api_reference} · ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.coding_agents} · ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.human_guide}
+
+Embeddings host (separate Bearer REST, not MCP): reference embeddings at POST/GET /v1/problems/{id}/reference-embeddings (alias /references); GET/POST /v1/problems/{id}/uncertainty-tree; distance sections reference_embeddings and uncertainty_tree. Still supported: /v1/signals/tree-mismatch, /v1/uncertainty-models. Call them reference embeddings, not reference solutions.
 `;
   }
 
@@ -101,13 +104,14 @@ Docs: ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.api_reference} · ${base}${UNCERTAIN
 ChatGPT, Claude, coding agents, or any MCP client authorizes with a Bearer key and manages knowledge verification protocols and knowledge regions. Proof of work is recorded in the product UI.
 
 ## Recommended loop
-1. **list_protocols** — existing knowledge verification protocols
-2. **create_protocol** / POST ${PROTOCOL_API_BASE} — send challenge (The Protocol Challenge). Do not send kind.
+1. **list_protocols**: existing knowledge verification protocols
+2. **create_protocol** / POST ${PROTOCOL_API_BASE}: send challenge (The Protocol Challenge). Do not send kind.
 3. **get_protocol** / GET ${PROTOCOL_API_BASE}/{protocol_id}
 4. **update_protocol** / PATCH ${PROTOCOL_API_BASE}/{protocol_id}
 5. **get_knowledge_region_options** / GET ${KNOWLEDGE_REGION_API_BASE}/options
-6. **create_knowledge_region** / POST ${KNOWLEDGE_REGION_API_BASE}
+6. **create_knowledge_region** / POST ${KNOWLEDGE_REGION_API_BASE} (protocol_ids; Uncertain Systems prepares simulated data)
 7. **get_knowledge_region** / GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}
+8. **get_knowledge_region_candidate**: distance to the professor's reference, how the work develops, how the learner used AI
 
 ## Quick orientation
 Call **list_protocols** for knowledge verification protocols owned by this key. Call **list_knowledge_regions** for regions.

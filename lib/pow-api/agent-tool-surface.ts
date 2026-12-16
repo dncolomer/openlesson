@@ -264,7 +264,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:read",
     summary:
-      "Wizard options for creating a knowledge region: protocols, exploration strategies, AI-use catalog, and sample bounds.",
+      "Wizard options for creating a knowledge region: protocols, Uncertain Systems simulation catalog, AI-use catalog, and sample bounds.",
     rest: {
       method: "GET",
       path: KNOWLEDGE_REGION_OPTIONS_API_PATH,
@@ -275,7 +275,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:write",
     summary:
-      "Create a knowledge region by running the simulation wizard (protocols, exploration strategies, optional AI-use).",
+      "Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog.",
     rest: {
       method: "POST",
       path: KNOWLEDGE_REGION_API_BASE,
@@ -285,7 +285,7 @@ export const AGENT_TOOL_SURFACE = [
     name: "get_knowledge_region",
     family: "knowledge_region",
     scope: "knowledge-regions:read",
-    summary: "Read one knowledge region: strategies, AI-use catalog, samples, and stored catalog fields (no vectors).",
+    summary: "Read one knowledge region: protocols, AI-use catalog, and samples (no vectors).",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}`,
@@ -316,7 +316,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:write",
     summary:
-      "Add exploration-strategy or AI-use samples to an existing knowledge region.",
+      "Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region.",
     rest: {
       method: "POST",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/simulation`,
@@ -348,7 +348,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:read",
     summary:
-      "Render metrics for one candidate in a knowledge region: unsys distance to the reference, path and pairwise L2.",
+      "Three product readings for one candidate: distance to the professor's reference, how the work develops, and how the learner used AI.",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}`,

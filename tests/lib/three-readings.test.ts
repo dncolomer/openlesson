@@ -12,7 +12,12 @@ import {
   productDistanceReading,
   storedServiceDistanceFromUnknown,
 } from "@/lib/readings/service-distance";
-import { presentClassView, presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+import {
+  coerceNoAiUse,
+  presentClassView,
+  presentPersonReadings,
+  presentThreeReadingsFromLti,
+} from "@/lib/readings/three-readings";
 
 const ROOT = join(__dirname, "../..");
 const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
@@ -198,5 +203,59 @@ describe("three readings view", () => {
       }),
     );
     expect(emptyHtml).toContain("Not yet");
+  });
+
+  it("reports no AI helper across Reading 3 when critique is none", () => {
+    const person = presentPersonReadings({
+      id: "s1",
+      displayName: "Learner",
+      aiUseTaxonomies: [
+        {
+          id: "content",
+          types: [
+            { id: "recall", score: 0.4, confidence: 0.3, uncertain: true },
+            { id: "operate", score: 0.2, confidence: 0.2, uncertain: true },
+          ],
+        },
+        {
+          id: "agency",
+          types: [
+            { id: "mid", score: 0.5, confidence: 0.3, uncertain: true },
+            { id: "pre", score: 0.2, confidence: 0.2, uncertain: true },
+          ],
+        },
+        {
+          id: "critique",
+          types: [
+            { id: "none", score: 0.8, confidence: 0.7, uncertain: false },
+            { id: "skim", score: 0.1, confidence: 0.2, uncertain: true },
+          ],
+        },
+      ],
+    });
+    expect(person.aiUse.map((row) => row.nearest?.id)).toEqual(["none", "none", "none"]);
+    expect(person.aiUse.every((row) => row.uncertain === false)).toBe(true);
+    const classView = presentClassView([person, person, person]);
+    expect(classView.aiUse.every((row) => row.types.every((type) => type.id === "none"))).toBe(true);
+    expect(classView.aiUse.every((row) => row.uncertainCount === 0)).toBe(true);
+    const coerced = coerceNoAiUse(person.aiUse);
+    expect(coerced.find((row) => row.id === "content")?.nearest?.label).toBe("No AI helper");
+  });
+
+  it("does not list an uncertain skill type as the class reading", () => {
+    const person = presentPersonReadings({
+      id: "s1",
+      displayName: "Learner",
+      taxonomies: [
+        {
+          id: "solo",
+          types: [{ id: "relational", score: 0.3, confidence: 0.2, uncertain: true }],
+        },
+      ],
+    });
+    const classView = presentClassView([person, person, person]);
+    const solo = classView.workDevelops.find((row) => row.id === "solo");
+    expect(solo?.types).toEqual([]);
+    expect(solo?.uncertainCount).toBe(3);
   });
 });

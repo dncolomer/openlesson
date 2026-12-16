@@ -39,4 +39,20 @@ describe("professor reference Path raw", () => {
     expect(raw?.pow.some((row) => row.tool_action === "canvas_document")).toBe(true);
     expect(parseProfessorPathRaw(JSON.stringify(raw))?.genModel.rootId).toBe("root");
   });
+
+  it("includes a live TAP action stream when one was recorded", () => {
+    const raw = professorPathRawFromCanvas({
+      title: "Medical test Bayes",
+      scene: scene([el("text", "t1", { text: "PPV" })]),
+      actions: [
+        {
+          toolName: "canvas",
+          toolAction: "draw_text",
+          metadata: { via: "excalidraw", element_ids: ["t1"] },
+        },
+      ],
+    });
+    expect(raw?.pow.some((row) => row.tool_action === "draw_text")).toBe(true);
+    expect(raw?.pow.some((row) => row.tool_action === "canvas_document")).toBe(true);
+  });
 });

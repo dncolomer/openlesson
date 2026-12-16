@@ -250,8 +250,10 @@ export function withIleWorkCanvasGridAppState(
     next.gridSize = ILE_WORK_CANVAS_DEFAULT_GRID_SIZE;
   }
   const chromeStroke = String(chrome?.currentItemStrokeColor || "").trim();
-  if (typeof next.currentItemStrokeColor !== "string" || !String(next.currentItemStrokeColor).trim()) {
-    next.currentItemStrokeColor = chromeStroke || ILE_WORK_CANVAS_STROKE_COLOR;
+  if (chromeStroke) {
+    next.currentItemStrokeColor = chromeStroke;
+  } else if (typeof next.currentItemStrokeColor !== "string" || !String(next.currentItemStrokeColor).trim()) {
+    next.currentItemStrokeColor = ILE_WORK_CANVAS_STROKE_COLOR;
   }
   const chromeBackground = String(chrome?.viewBackgroundColor || "").trim();
   if (chromeBackground) next.viewBackgroundColor = chromeBackground;

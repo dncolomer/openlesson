@@ -211,6 +211,39 @@ function fillFamilies(
   return ordered;
 }
 
+const NO_AI_TYPE: TaxonomyTypeView = {
+  id: "none",
+  label: TYPE_LABELS.none,
+  score: 1,
+  confidence: 1,
+  uncertain: false,
+};
+
+function hasNoAiHelper(families: readonly TaxonomyFamilyView[]): boolean {
+  const critique = families.find((row) => row.id === "critique");
+  return critique?.nearest?.id === "none";
+}
+
+/** Critique "No AI helper" wins over leftover content/agency argmax (recall / mid). */
+export function coerceNoAiUse(families: TaxonomyFamilyView[]): TaxonomyFamilyView[] {
+  if (!hasNoAiHelper(families)) return families;
+  return families.map((family) => {
+    if (family.id === "critique") {
+      return { ...family, uncertain: false, nearest: family.nearest ? { ...family.nearest, uncertain: false } : NO_AI_TYPE };
+    }
+    return {
+      ...family,
+      nearest: { ...NO_AI_TYPE },
+      types: family.types.some((row) => row.id === "none")
+        ? family.types.map((row) =>
+            row.id === "none" ? { ...row, uncertain: false, score: row.score ?? 1 } : row,
+          )
+        : [{ ...NO_AI_TYPE }, ...family.types],
+      uncertain: false,
+    };
+  });
+}
+
 export function presentPersonReadings(input: {
   id: string;
   displayName: string;
@@ -235,7 +268,7 @@ export function presentPersonReadings(input: {
     sessionCount: input.sessionCount ?? 0,
     distance: productDistanceReading(distance),
     workDevelops: fillFamilies(work, DEFAULT_WORK),
-    aiUse: fillFamilies(ai, DEFAULT_AI),
+    aiUse: coerceNoAiUse(fillFamilies(ai, DEFAULT_AI)),
   };
 }
 
@@ -275,7 +308,10 @@ function summarizeFamilies(
         continue;
       }
       storedCount += 1;
-      if (family.uncertain) uncertainCount += 1;
+      if (family.uncertain) {
+        uncertainCount += 1;
+        continue;
+      }
       const existing = counts.get(family.nearest.id);
       if (existing) existing.count += 1;
       else {

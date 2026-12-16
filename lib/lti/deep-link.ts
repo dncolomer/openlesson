@@ -5,17 +5,21 @@ import { LTI_AGS_SUBMISSION_REVIEW } from "@/lib/lti/ags";
 import { LTI_ACTIVITY_SCORE_MAXIMUM, LTI_AGS_TAG_PATH } from "@/lib/lti/unsys-score";
 import { LTI_LAUNCH_PATH } from "@/lib/lti/tool-urls";
 
-/** LMS activity subtitle / description. */
-export const LTI_DEEP_LINK_ACTIVITY_TEXT = "Verify your learning";
-
 export type LtiDeepLinkCatalogProtocol = {
   type: "protocol";
   id: string;
   name: string;
   publicToken: string;
+  text?: string;
 };
 
 export type LtiDeepLinkCatalogItem = LtiDeepLinkCatalogProtocol;
+
+export function deepLinkActivityText(item: { name?: string; text?: string }): string {
+  const description = String(item.text || "").trim();
+  if (description) return description;
+  return String(item.name || "").trim() || "Class activity";
+}
 
 export function catalogItemFromFields(
   body: Record<string, string>,
@@ -24,11 +28,13 @@ export function catalogItemFromFields(
   if (type === "protocol") {
     const publicToken = String(body.publicToken || body.flow_token || "").trim();
     if (!publicToken) return null;
+    const text = String(body.problem || body.note || body.text || "").trim();
     return {
       type: "protocol",
       id: String(body.id || publicToken),
       name: String(body.name || "Protocol"),
       publicToken,
+      ...(text ? { text } : {}),
     };
   }
   return null;
@@ -53,7 +59,7 @@ export function deepLinkContentItem(
   return {
     type: "ltiResourceLink",
     title: item.name,
-    text: LTI_DEEP_LINK_ACTIVITY_TEXT,
+    text: deepLinkActivityText(item),
     url: launch,
     custom: { flow_token: item.publicToken },
     lineItem: protocolDeepLinkLineItem(item.name, item.publicToken),

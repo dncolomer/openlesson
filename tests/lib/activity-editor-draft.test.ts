@@ -1,4 +1,6 @@
 import { createElement } from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ActivityEditor } from "@/components/activity-editor/activity-editor";
@@ -129,6 +131,13 @@ describe("activity editor board save/load", () => {
         reference: {
           status: "saved",
           scene: referenceScene,
+          actions: [
+            {
+              toolName: "canvas",
+              toolAction: "draw_arrow",
+              metadata: { via: "excalidraw", element_ids: ["a1"] },
+            },
+          ],
           itemCount: 1,
           elapsedSeconds: 240,
           durationMinutes: 10,
@@ -143,6 +152,9 @@ describe("activity editor board save/load", () => {
     expect(publish.referenceRaw).toBeTruthy();
     const raw = JSON.parse(publish.referenceRaw);
     expect(raw.genModel.rootId).toBe("root");
+    expect(raw.pow.some((row: { tool_action?: string }) => row.tool_action === "draw_arrow")).toBe(
+      true,
+    );
     expect(raw.pow.some((row: { tool_action?: string }) => row.tool_action === "canvas_document")).toBe(
       true,
     );
@@ -152,6 +164,15 @@ describe("activity editor board save/load", () => {
     expect(activityEditorPath("tok")).toBe("/author/tok");
     expect(activityEditorBoardPath("tok")).toBe("/author/tok/board");
     expect(activityEditorReferencePath("tok")).toBe("/author/tok/reference");
+  });
+
+  it("records live TAP actions on the reference canvas and themes ink", () => {
+    const page = readFileSync(join(__dirname, "../../components/activity-editor/canvas-work-page.tsx"), "utf8");
+    expect(page).toContain("onEvent");
+    expect(page).toContain("actionsRef");
+    expect(page).toContain("unsysCanvasInkChrome");
+    expect(page).toContain("UnsysCanvasPowAdapter");
+    expect(page).toContain("actions: kind === \"reference\" ? actionsRef.current : []");
   });
 });
 

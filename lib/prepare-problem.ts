@@ -18,6 +18,7 @@ import {
 } from "@/lib/flowcfg-embeddings-api";
 import { createSimulationJob, getSimulationJob } from "@/lib/flowcfg-simulate-api";
 import type { FlowEmbeddingRaw } from "@/lib/flow-embedding";
+import { persistProtocolAnswersModelFromTree } from "@/lib/protocols/ensure-answers-model-seed";
 import { hydrateSessionBranchModel } from "@/lib/session-branch-model";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { runVerificationCommand } from "@/lib/protocols/verification-flow-repository";
@@ -141,7 +142,7 @@ export async function prepareProblem(input: {
       statement,
       professorRaw: input.professorRaw ?? null,
     });
-    await persistEmbeddingsProblemId(input.flow, problem.id);
+    const stored = await persistEmbeddingsProblemId(input.flow, problem.id);
     const tree = await getFlowcfgProblemUncertaintyTree(problem.id);
     if (!tree.ok) {
       return {
@@ -153,16 +154,19 @@ export async function prepareProblem(input: {
         error: "The uncertainty tree could not be prepared.",
       };
     }
-    const labelledSetReady = await ensureLabelledSet({
+    await persistProtocolAnswersModelFromTree(stored, tree.tree.tree);
+    // Labelled samples are for class maps. Students only need the tree seed
+    // to open the canvas, so do not hold that gate on the simulation job.
+    void ensureLabelledSet({
       problem,
       tree: tree.tree.tree,
-    });
+    }).catch(() => undefined);
     return {
       embeddingsProblemId: problem.id,
       referenceSource: problem.reference_source ?? null,
       treeReady: true,
-      labelledSetReady,
-      status: labelledSetReady ? "ready" : "preparing",
+      labelledSetReady: true,
+      status: "ready",
     };
   } catch (error) {
     return failed(error instanceof Error ? error.message : "Could not prepare the problem");

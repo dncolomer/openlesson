@@ -12,7 +12,10 @@ import {
   IleWorkCanvasPowCollector,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
+import {
+  sessionSidebarStyleToUnsysCanvasStyle,
+  unsysCanvasInkChrome,
+} from "@/lib/unsys-canvas/unsys-canvas-style";
 import { unsysCanvasInitialScene } from "@/lib/unsys-canvas/unsys-canvas-opening-scene";
 import {
   UnsysCanvasPowAdapter,
@@ -114,6 +117,13 @@ describe("SessionSidebarStyle → UnsysCanvas style", () => {
     expect(themed.canvas.background).toBe(lightPalette.canvas.background);
     expect(themed.tokens.background).toBe(lightPalette.tokens.background);
     expect(sessionSidebarStyleToUnsysCanvasStyle(null, "dark").theme).toBe("dark");
+  });
+
+  it("stores dark ink in light mode and inverted ink in dark mode", () => {
+    const light = unsysCanvasInkChrome(unsysCanvasStyleForTheme("light").canvas, "light");
+    const dark = unsysCanvasInkChrome(unsysCanvasStyleForTheme("dark").canvas, "dark");
+    expect(light.currentItemStrokeColor).toMatch(/^#[0-4]/);
+    expect(dark.currentItemStrokeColor).toMatch(/^#[0-4]/);
   });
 });
 
@@ -363,7 +373,7 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle");
     expect(host).toContain("unsysCanvasLearnOnlyHostCommands");
     expect(host).toContain("sessionSidebarStyleToUnsysCanvasStyle(sidebarStyle, appearance)");
-    expect(host).toContain("unsysCanvasBoardExcalidrawChrome");
+    expect(host).toContain("unsysCanvasInkChrome");
     expect(host).not.toContain("hostedLightBoardSceneNeedsAdapt");
     expect(host).not.toContain("adaptHostedLightBoardScene");
     expect(host).not.toContain("installHostedLightBoardGridPatch");

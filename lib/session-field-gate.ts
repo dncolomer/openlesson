@@ -29,7 +29,8 @@ export function sessionActionPricesVisible(mode: SessionMarkMode | string | null
 const FIELD_LOAD_STAGES = [
   { at: 0, label: "Preparing your problem." },
   { at: 8_000, label: "Still preparing your problem." },
-  { at: 45_000, label: "This can take a few minutes." },
+  { at: 45_000, label: "The uncertainty tree is still being prepared." },
+  { at: 120_000, label: "Still working. New problems can take a few minutes the first time." },
 ] as const;
 
 /** Progress while the single field request is in flight. Ready is 100. Failed names the refusal. */
@@ -50,6 +51,6 @@ export function sessionFieldLoadProgress(input: {
   for (const stage of FIELD_LOAD_STAGES) {
     if (elapsed >= stage.at) label = stage.label;
   }
-  const percent = Math.min(92, Math.round((elapsed / 180_000) * 92));
+  const percent = Math.min(92, Math.round((elapsed / 420_000) * 92));
   return { percent, label };
 }

@@ -9,7 +9,6 @@ import type {
   UnsysCanvasScene,
 } from "unsys-canvas";
 import {
-  unsysCanvasBoardExcalidrawChrome,
   type UnsysCanvasBoardEditPolicy,
   type UnsysCanvasCommandBridge,
   type UnsysCanvasHandle,
@@ -34,7 +33,10 @@ import {
   unsysCanvasHistoryFromKeyboardEvent,
 } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
 import { useHostedAppearance } from "@/components/hosted-appearance-shell";
-import { sessionSidebarStyleToUnsysCanvasStyle } from "@/lib/unsys-canvas/unsys-canvas-style";
+import {
+  sessionSidebarStyleToUnsysCanvasStyle,
+  unsysCanvasInkChrome,
+} from "@/lib/unsys-canvas/unsys-canvas-style";
 import { SESSION_DATA_CARD_REM } from "@/lib/session-sidebar";
 import {
   sessionSidebarStyleCssVars,
@@ -297,13 +299,20 @@ export function UnsysCanvasHost({
       y: 0,
     });
   }, [commandActor]);
+  const inkChrome = useMemo(
+    () => unsysCanvasInkChrome(packageStyle.canvas, appearance),
+    [appearance, packageStyle],
+  );
   const openedScene = useMemo(() => {
-    return openCanvasScene(
-      initialScene,
-      true,
-      unsysCanvasBoardExcalidrawChrome(packageStyle.canvas, appearance),
-    );
-  }, [appearance, initialScene, packageStyle]);
+    return openCanvasScene(initialScene, true, inkChrome);
+  }, [inkChrome, initialScene]);
+  const inkThemeRef = useRef(appearance);
+
+  useEffect(() => {
+    if (inkThemeRef.current === appearance) return;
+    inkThemeRef.current = appearance;
+    applyHostScene(openCanvasScene(sceneRef.current, false, inkChrome));
+  }, [appearance, applyHostScene, inkChrome]);
 
   const canvas = (
       <UnsysCanvas

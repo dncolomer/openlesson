@@ -665,10 +665,11 @@ CREATE TABLE public.proof_of_work (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     session_id uuid,
     proof_of_work_type text NOT NULL,
-    file_name text NOT NULL,
-    mime_type text NOT NULL,
-    file_size integer,
-    xai_file_id text NOT NULL,
+    file_name text DEFAULT ''::text NOT NULL,
+    mime_type text DEFAULT 'application/json'::text NOT NULL,
+    file_size integer DEFAULT 0,
+    xai_file_id text,
+    payload jsonb,
     timestamp_ms bigint DEFAULT ((EXTRACT(epoch FROM now()) * (1000)::numeric))::bigint NOT NULL,
     chunk_index integer DEFAULT 0 NOT NULL,
     metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -695,7 +696,11 @@ CREATE TABLE public.proof_of_work (
 -- Name: TABLE proof_of_work; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.proof_of_work IS 'Raw evidence corpus. Each row points at an xAI file. Product code must not delete rows or files. Embeddings are derived from this table.';
+COMMENT ON TABLE public.proof_of_work IS 'Raw evidence corpus. payload jsonb holds the row body (text or JSON). xai_file_id is optional leftover from file storage. Product code must not delete rows. Embeddings are derived from this table.';
+
+COMMENT ON COLUMN public.proof_of_work.payload IS 'Inline proof-of-work body (JSON or text). List queries must omit this column.';
+
+COMMENT ON COLUMN public.proof_of_work.xai_file_id IS 'Optional leftover BlobStore id. New proof-of-work rows leave this null. Protocol Challenge files are not stored here.';
 
 
 --

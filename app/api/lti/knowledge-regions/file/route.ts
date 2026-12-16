@@ -1,14 +1,11 @@
 /**
- * LTI proxy for a proof-of-work BlobStore file shown in Stored record.
- * Person audio/video is refused. Image and JSON bytes stream through.
+ * LTI proxy for a leftover proof-of-work BlobStore file, or inline payload jsonb.
+ * Person audio/video is refused. New rows are served from proof_of_work.payload.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
 import { requireLtiOrgOwner } from "@/lib/lti/launch-auth";
-import {
-  getOrgScopedFileContentResponse,
-  organizationIdFromSession,
-} from "@/lib/organization/org-xai-files";
+import { payloadColumnToText } from "@/lib/flow-embedding-pow-hydrate";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -20,15 +17,17 @@ export async function GET(req: NextRequest) {
     if ("error" in auth) return auth.error;
 
     const fileId = (req.nextUrl.searchParams.get("fileId") || "").trim();
-    if (!fileId) return jsonError(400, "fileId required");
+    const rowId = (req.nextUrl.searchParams.get("id") || "").trim();
+    if (!fileId && !rowId) return jsonError(400, "fileId required");
 
     const admin = createAdminClient();
-    const { data: row } = await admin
+    let query = admin
       .from("proof_of_work")
-      .select("session_id, user_id, organization_id, mime_type, proof_of_work_type")
-      .eq("xai_file_id", fileId)
-      .limit(1)
-      .maybeSingle();
+      .select("id, session_id, user_id, organization_id, mime_type, proof_of_work_type, payload, xai_file_id")
+      .limit(1);
+    if (rowId) query = query.eq("id", rowId);
+    else query = query.eq("xai_file_id", fileId);
+    const { data: row } = await query.maybeSingle();
     if (!row) return jsonError(404, "File not found");
 
     const mime =
@@ -51,20 +50,14 @@ export async function GET(req: NextRequest) {
     }
     if (!allowed) return jsonError(403, "Forbidden");
 
-    const organizationId =
-      auth.organizationId ||
-      rowOrg ||
-      (await organizationIdFromSession(
-        admin,
-        typeof row.session_id === "string" ? row.session_id : null,
-      ));
-    const upstream = await getOrgScopedFileContentResponse(fileId, organizationId);
-    if (mime && !upstream.headers.get("content-type")) {
-      const headers = new Headers(upstream.headers);
-      headers.set("content-type", mime);
-      return new NextResponse(upstream.body, { status: upstream.status, headers });
-    }
-    return upstream;
+    const body = payloadColumnToText(row.payload);
+    if (body == null) return jsonError(404, "File not found");
+    return new NextResponse(body, {
+      status: 200,
+      headers: {
+        "content-type": mime && mime.startsWith("text/") ? mime : "application/json; charset=utf-8",
+      },
+    });
   } catch {
     return jsonError(500, "Could not load stored file");
   }

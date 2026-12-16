@@ -142,12 +142,12 @@ describe("session corpus re-embed", () => {
     expect(r1.vector).not.toEqual(r2.vector);
   });
 
-  it("backup script reads proof of work and xAI file ids, not stored vectors as the corpus", () => {
+  it("backup script reads proof of work payload inline, not stored vectors as the corpus", () => {
     const src = readFileSync(join(__dirname, "../../scripts/backup-session-corpus.ts"), "utf8");
     expect(src).toContain("proof_of_work");
-    expect(src).toContain("xai_file_id");
-    expect(src).toContain("--download-files");
-    expect(src).toContain("getBlobStore");
+    expect(src).toContain("payload");
+    expect(src).not.toContain("--download-files");
+    expect(src).not.toContain("getBlobStore");
     const pkg = readFileSync(join(__dirname, "../../package.json"), "utf8");
     expect(pkg).toContain("corpus:backup");
     expect(pkg).toContain("corpus:reembed");

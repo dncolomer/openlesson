@@ -42,12 +42,12 @@ describe("upload PoW usage-limit → 402 mapping (REST catch path)", () => {
 
   it("does not map ordinary validation errors to 402", () => {
     const mapped = mapUploadWorkspaceProofOfWorkError(
-      new Error("type must be one of: tool, screen, screenshot, video"),
+      new Error("type must be one of: tool"),
     );
     expect(mapped).toEqual({
       status: 400,
       code: "validation_error",
-      message: "type must be one of: tool, screen, screenshot, video",
+      message: "type must be one of: tool",
     });
   });
 

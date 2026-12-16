@@ -111,7 +111,8 @@ export function storedRecordFileKind(row: StoredRecordPowRow): StoredRecordFileK
 }
 
 export function shouldHydrateStoredRecordFile(row: StoredRecordPowRow): boolean {
-  if (!text(row.xai_file_id)) return false;
+  const hasInline = row.raw_payload != null;
+  if (!hasInline && !text(row.xai_file_id)) return false;
   if (isPersonMediaRow(row)) return false;
   const mime = mimeOf(row);
   if (mime.startsWith("image/") || mime.startsWith("audio/") || mime.startsWith("video/")) {
@@ -259,6 +260,16 @@ function ingestBody(
   }
 }
 
+function inlineStoredRecordBody(row: StoredRecordPowRow): string | null {
+  if (row.raw_payload == null) return null;
+  if (typeof row.raw_payload === "string") return row.raw_payload;
+  try {
+    return JSON.stringify(row.raw_payload);
+  } catch {
+    return null;
+  }
+}
+
 export async function loadStoredRecordBodies(
   rows: readonly StoredRecordPowRow[],
   getText: (fileId: string) => Promise<string | null>,
@@ -269,7 +280,14 @@ export async function loadStoredRecordBodies(
     .slice(0, RECORD_HYDRATE_MAX_FILES);
   const bodies: Record<string, string> = {};
   await Promise.all(
-    ranked.map(async (row) => {
+    ranked.map(async (row, index) => {
+      const inline = inlineStoredRecordBody(row);
+      if (inline) {
+        if (inline.length > RECORD_HYDRATE_MAX_BYTES) return;
+        const key = text(row.xai_file_id) || `payload:${index}`;
+        bodies[key] = inline;
+        return;
+      }
       const id = text(row.xai_file_id);
       if (!id) return;
       try {
@@ -299,7 +317,12 @@ export function presentStoredRecord(input: {
   for (const row of input.rows) {
     const kind = storedRecordFileKind(row);
     const id = text(row.xai_file_id) || null;
-    const hydratedText = id ? bodies[id] : undefined;
+    const inline = inlineStoredRecordBody(row);
+    const hydratedText = inline && inline.length <= RECORD_HYDRATE_MAX_BYTES
+      ? inline
+      : id
+        ? bodies[id]
+        : undefined;
     const hydrated = typeof hydratedText === "string" && hydratedText.length > 0;
     const meta = row.metadata && typeof row.metadata === "object" ? row.metadata : null;
     const schema = text(meta?.schema) || null;
@@ -313,7 +336,7 @@ export function presentStoredRecord(input: {
       tool_name: text(row.tool_name) || null,
       tool_action: text(row.tool_action) || null,
       timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : null,
-      file_name: text(row.payload) || text((row as { file_name?: string }).file_name) || null,
+      file_name: text((row as { file_name?: string }).file_name) || text(row.payload) || null,
       mime_type: mimeOf(row) || null,
       xai_file_id: id,
       file_size: Number.isFinite(Number(row.file_size)) ? Number(row.file_size) : null,

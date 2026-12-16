@@ -1,5 +1,6 @@
 /**
- * Owner-only withdrawal: delete stored traces, files, and embeddings by study code.
+ * Owner-only withdrawal: delete stored traces, leftover files, and embeddings by study code.
+ * New proof-of-work rows have no BlobStore file (payload jsonb).
  */
 
 import { getBlobStore } from "@/lib/ai/blob-store";

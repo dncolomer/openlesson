@@ -837,7 +837,8 @@ export type Database = {
           file_name: string;
           mime_type: string;
           file_size: number | null;
-          xai_file_id: string;
+          xai_file_id: string | null;
+          payload: Json | null;
           timestamp_ms: number;
           chunk_index: number;
           metadata: Json;
@@ -859,10 +860,11 @@ export type Database = {
           id?: string;
           session_id?: string | null;
           proof_of_work_type: string;
-          file_name: string;
-          mime_type: string;
+          file_name?: string;
+          mime_type?: string;
           file_size?: number | null;
-          xai_file_id: string;
+          xai_file_id?: string | null;
+          payload?: Json | null;
           timestamp_ms?: number;
           chunk_index?: number;
           metadata?: Json;
@@ -887,7 +889,8 @@ export type Database = {
           file_name?: string;
           mime_type?: string;
           file_size?: number | null;
-          xai_file_id?: string;
+          xai_file_id?: string | null;
+          payload?: Json | null;
           timestamp_ms?: number;
           chunk_index?: number;
           metadata?: Json;

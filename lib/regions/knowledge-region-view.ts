@@ -499,9 +499,9 @@ export function flowPowFromWorkspaceRow(row: {
   xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
-  payload?: string | null;
+  payload?: unknown;
 }): FlowPowRow {
-  return flowPowFromStoredProofRow(row, row.payload);
+  return flowPowFromStoredProofRow(row);
 }
 
 export function mergeStudioInspectPow(

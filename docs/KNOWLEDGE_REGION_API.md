@@ -69,6 +69,7 @@ Uncertain Systems can store more than one Path model for the same session and th
 Current models:
 
 - `flowcfg-v2.1-learned-d96` — the default (`is_default: true`). Top-level distance fields use this model.
+- `flowcfg-v2.2-learned-d96` — stored when the embeddings host reports it. Not the default; do not mix with v2.1.
 - `flowcfg-v1-d96` — the earlier model, still stored for regions and sessions that have it.
 
 There is no query parameter to choose a model. The only distance query remains `space=` (this API reads Path only).

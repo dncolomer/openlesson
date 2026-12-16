@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FLOW_EMBEDDING_DIM, FLOW_EMBEDDING_MODEL_ID, FLOW_EMBEDDING_V1_MODEL_ID } from "@/lib/flow-embedding";
+import {
+  FLOW_EMBEDDING_DIM,
+  FLOW_EMBEDDING_MODEL_ID,
+  FLOW_EMBEDDING_V1_MODEL_ID,
+  FLOW_EMBEDDING_V21_MODEL_ID,
+  FLOW_EMBEDDING_V22_MODEL_ID,
+} from "@/lib/flow-embedding";
 import { encodeFlowRaw } from "@/lib/flow-embedding-encode";
 import { persistCompletedFlowEmbedding, resetFlowEmbeddingStore } from "@/lib/flow-embedding-store";
 import {
@@ -138,10 +144,10 @@ describe("flowcfg embeddings persist client", () => {
     expect(body.pow_catalog_revision).toBe(2);
     const models = fetchSpy.mock.calls
       .filter(([input]) => String(input).includes("/v1/embed"))
-      .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model: string }).model)
+      .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model?: string }).model)
       .sort();
-    // Parent row keeps the hand-coded vector; the default model's vector is stored beside it.
-    expect(models).toEqual([FLOW_EMBEDDING_V1_MODEL_ID, FLOW_EMBEDDING_MODEL_ID].sort());
+    // Parent row keeps the hand-coded vector; the learned encode omits model so the host reports it.
+    expect(models).toEqual([FLOW_EMBEDDING_V1_MODEL_ID, undefined].sort());
     expect(body.input).toBeUndefined();
     expect(body.space).toBeUndefined();
     expect(body.channel).toBeUndefined();
@@ -163,6 +169,43 @@ describe("flowcfg embeddings persist client", () => {
     const result = await requestFlowcfgEmbeddings(FIXTURE_RAW);
     expect(result.model).toBe(FLOW_EMBEDDING_MODEL_ID);
     expect(result.embedding).toEqual(local.vector);
+  });
+
+  it("requestFlowcfgEmbeddings omits model and accepts a host-reported v2.2 id", async () => {
+    const local = await encodeFlowRaw(FIXTURE_RAW);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      const parsed = JSON.parse(String(init?.body)) as { model?: string };
+      expect(parsed.model).toBeUndefined();
+      return Response.json({
+        model: FLOW_EMBEDDING_V22_MODEL_ID,
+        embedding: local.vector,
+        channel_vectors: { path: local.vector },
+      });
+    });
+    const result = await requestFlowcfgEmbeddings(FIXTURE_RAW);
+    expect(result.model).toBe(FLOW_EMBEDDING_V22_MODEL_ID);
+    expect(result.embedding).toEqual(local.vector);
+    fetchSpy.mockRestore();
+  });
+
+  it("requestFlowcfgEmbeddings still accepts v2.1 when the host echoes a pinned request", async () => {
+    const local = await encodeFlowRaw(FIXTURE_RAW, { model: FLOW_EMBEDDING_V21_MODEL_ID });
+    const result = await requestFlowcfgEmbeddings(FIXTURE_RAW, { model: FLOW_EMBEDDING_V21_MODEL_ID });
+    expect(result.model).toBe(FLOW_EMBEDDING_V21_MODEL_ID);
+    expect(result.embedding).toEqual(local.vector);
+  });
+
+  it("requestFlowcfgEmbeddings rejects an unknown host model id", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        model: "flowcfg-not-a-path-model",
+        embedding: Array.from({ length: FLOW_EMBEDDING_DIM }, () => 0),
+        channel_vectors: { path: Array.from({ length: FLOW_EMBEDDING_DIM }, () => 0) },
+      }),
+    );
+    await expect(requestFlowcfgEmbeddings(FIXTURE_RAW)).rejects.toThrow(
+      /host answered with model 'flowcfg-not-a-path-model'/,
+    );
   });
 
   it("requestFlowcfgEmbeddings tags every encode with pow-v1", async () => {

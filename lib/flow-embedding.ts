@@ -10,12 +10,18 @@ import { runnerPromptCatalogRow, toCatalogRows } from "@/lib/pow-catalog";
 
 /** Hand-coded Path model. Older rows and centroids were written with it and stay as they are. */
 export const FLOW_EMBEDDING_V1_MODEL_ID = "flowcfg-v1-d96" as const;
-/** Learned Path model served by default on the host. */
+/** Learned Path model served by default on the host today. */
 export const FLOW_EMBEDDING_V21_MODEL_ID = "flowcfg-v2.1-learned-d96" as const;
-/** Default Path model: vectors are only compared within this model id. */
+/** Learned Path model the host reports for pow_catalog_revision 2 after snapshots enter the embedding. */
+export const FLOW_EMBEDDING_V22_MODEL_ID = "flowcfg-v2.2-learned-d96" as const;
+/** Default Path model for comparisons: still v2.1 until the host is promoted. */
 export const FLOW_EMBEDDING_MODEL_ID = FLOW_EMBEDDING_V21_MODEL_ID;
 /** Path models stored per row and per region, default first. */
-export const FLOW_EMBEDDING_PATH_MODEL_IDS = [FLOW_EMBEDDING_V21_MODEL_ID, FLOW_EMBEDDING_V1_MODEL_ID] as const;
+export const FLOW_EMBEDDING_PATH_MODEL_IDS = [
+  FLOW_EMBEDDING_V21_MODEL_ID,
+  FLOW_EMBEDDING_V22_MODEL_ID,
+  FLOW_EMBEDDING_V1_MODEL_ID,
+] as const;
 export type FlowEmbeddingPathModelId = (typeof FLOW_EMBEDDING_PATH_MODEL_IDS)[number];
 
 export function isFlowEmbeddingPathModelId(value: unknown): value is FlowEmbeddingPathModelId {

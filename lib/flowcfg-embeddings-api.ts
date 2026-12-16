@@ -2,8 +2,9 @@
  * HTTP client for the private flowcfg embeddings host.
  * Custom POST /v1/embed with Bearer auth and structured Path raw.
  * Paid POST /v1/uncertainty-models (same Bearer) returns a SessionBranchModel tree.
- * Requests the default Path model unless a Path model id is given; the result
- * carries the model id the host reports. Multimodal encode is not an app offering.
+ * Omits `model` unless a Path model id is given so the host picks the live
+ * learned id; the result stores the id the host reports. Multimodal encode
+ * is not an app offering.
  */
 
 import {
@@ -82,7 +83,7 @@ function embedRequestBody(raw: FlowEmbeddingRaw) {
 export type RequestFlowcfgEmbeddingsOptions = {
   /** Org `emb_` key when present. Falls back to `FLOWCFG_EMBEDDINGS_API_KEY`. */
   apiKey?: string | null;
-  /** Path model to request. Defaults to the app's default Path model. */
+  /** Path model to request. Omit so the host reports the live learned id. */
   model?: FlowEmbeddingPathModelId;
   /** Abort the host request after this many milliseconds. */
   timeoutMs?: number;
@@ -93,21 +94,22 @@ export async function requestFlowcfgEmbeddings(
   options?: RequestFlowcfgEmbeddingsOptions,
 ): Promise<FlowcfgEmbeddingsResult> {
   const raw = asRaw(rawInput);
-  const requested = options?.model ?? FLOWCFG_EMBEDDINGS_MODEL;
+  const requested = options?.model;
   const { origin, key } = requireHost(options);
   const timeoutMs = Number(options?.timeoutMs);
+  const body: Record<string, unknown> = {
+    pow_catalog_version: POW_CATALOG_VERSION,
+    pow_catalog_revision: POW_CATALOG_REVISION,
+    raw: embedRequestBody(raw),
+  };
+  if (requested) body.model = requested;
   const response = await fetch(`${origin}/v1/embed`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model: requested,
-      pow_catalog_version: POW_CATALOG_VERSION,
-      pow_catalog_revision: POW_CATALOG_REVISION,
-      raw: embedRequestBody(raw),
-    }),
+    body: JSON.stringify(body),
     ...(Number.isFinite(timeoutMs) && timeoutMs > 0
       ? { signal: AbortSignal.timeout(timeoutMs) }
       : {}),
@@ -146,9 +148,11 @@ export async function requestFlowcfgEmbeddings(
   }
   const channel_vectors =
     parseFlowEmbeddingChannelVectors(payload?.channel_vectors) ?? { path: embedding };
-  const reported = typeof payload?.model === "string" ? payload.model.trim() : requested;
-  if (reported !== requested || !isFlowEmbeddingPathModelId(reported)) {
-    throw new Error(`flowcfg embeddings: host answered with model '${reported}', expected '${requested}'`);
+  const reported = typeof payload?.model === "string" ? payload.model.trim() : "";
+  if (!isFlowEmbeddingPathModelId(reported)) {
+    throw new Error(
+      `flowcfg embeddings: host answered with model '${reported || "(missing)"}'`,
+    );
   }
   return { embedding, channel_vectors, model: reported };
 }

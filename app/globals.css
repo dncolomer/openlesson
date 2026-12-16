@@ -11,6 +11,7 @@
 @import "./lti-theme.css";
 @import "./demo-region-theme.css";
 @import "./hosted-appearance.css";
+@import "../components/uncertainty-tree/uncertainty-tree-flow.css";
 
 body {
   background: var(--background);

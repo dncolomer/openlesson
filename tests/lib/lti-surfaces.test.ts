@@ -91,7 +91,10 @@ describe("lti surfaces", () => {
     );
     expect(read("components/activity-editor/activity-editor.tsx")).toContain("UncertaintyTreePanel");
     expect(read("components/uncertainty-tree/uncertainty-tree-view.tsx")).toContain(
-      "draggableNodes={false}",
+      "data-uncertainty-tree-readonly",
+    );
+    expect(read("components/uncertainty-tree/uncertainty-tree-flow.tsx")).toContain(
+      "nodesDraggable={false}",
     );
     expect(read("app/api/lti/region-simulation/route.ts")).toContain("contentInLaunchOrganization");
     expect(read("app/api/lti/region-simulation/route.ts")).toContain(

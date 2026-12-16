@@ -45,11 +45,13 @@
     "corpus:harness": "vite-node --config vitest.config.ts scripts/flow-embedding-harness.ts"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
     "@excalidraw/excalidraw": "0.18.0-c0a0ca3",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.95.3",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^2.0.0",
+    "@xyflow/react": "^13.1.0",
     "clsx": "^2.1.1",
     "jose": "^6.2.18",
     "katex": "^0.16.33",

@@ -1,27 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { ProtocolUnsysSeedGraph } from "@/components/ProtocolUnsysSeedGraph";
+import { useMemo, useState } from "react";
+import {
+  UncertaintyTreeDetail,
+  UncertaintyTreeDetailHint,
+  UncertaintyTreeFlow,
+} from "@/components/uncertainty-tree/uncertainty-tree-flow";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 
 /**
- * Professor view of the service-generated tree. Pan and zoom only.
+ * Professor view of the service-generated tree. Pan, zoom, and inspect only.
  * Nodes are not draggable and nothing is saved.
  */
 export function UncertaintyTreeView({ model }: { model: SessionBranchModel }) {
-  const [focusId, setFocusId] = useState(model.focusId || model.rootId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = useMemo(
+    () => model.branches.find((branch) => branch.id === selectedId) ?? null,
+    [model.branches, selectedId],
+  );
+
   return (
     <div
-      className="relative h-72 w-full overflow-hidden border border-[var(--lti-border)] bg-[var(--lti-input-bg)]"
+      className="flex min-h-[30rem] h-[min(74vh,40rem)] w-full overflow-hidden border border-[var(--lti-border,var(--kr-border))] bg-[var(--lti-input-bg,var(--kr-bg))]"
       data-uncertainty-tree-view=""
       data-uncertainty-tree-readonly=""
+      data-uncertainty-tree-flow=""
     >
-      <ProtocolUnsysSeedGraph
-        model={model}
-        focusId={focusId}
-        draggableNodes={false}
-        onSelect={setFocusId}
-      />
+      <div className="relative h-full min-h-0 min-w-0 flex-1">
+        <UncertaintyTreeFlow model={model} selectedId={selectedId} onSelect={setSelectedId} />
+        {selected ? null : <UncertaintyTreeDetailHint />}
+      </div>
+      {selected ? (
+        <UncertaintyTreeDetail branch={selected} onClose={() => setSelectedId(null)} />
+      ) : null}
     </div>
   );
 }

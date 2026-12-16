@@ -8,6 +8,20 @@ The embeddings host is a separate Bearer REST API. App MCP at `POST /api/mcp` do
 
 Call them **reference embeddings**, not reference solutions.
 
+This host is the **v3 proof-of-work embeddings** engine.
+
+### Catalog problems
+
+| Method | Path | Notes |
+| :--- | :--- | :--- |
+| `POST` | `/v1/problems` | Create a problem. Optional Path `raw` from a professor canvas solve is the reference (`reference_source` professor). Omit `raw` so the host generates one (`generated`). Platform key. |
+| `GET` | `/v1/problems` | List problems and their active reference embeddings. |
+| `GET` | `/v1/problems/{id}` | One problem. Generates a reference if none exists. |
+| `GET` | `/v1/catalog/problems` | Published catalog. Ready rows include a labelled simulated set (`dataset`). |
+| `GET` | `/v1/catalog/problems/{id}/dataset` | Labelled simulated records for a published problem. |
+
+The Uncertain Systems app prepares a problem by composing these routes (ensure reference, `GET` the uncertainty tree, attach or confirm a small labelled set). There is no host `prepare-problem` route. The app never `POST`s a professor-authored tree.
+
 ### Reference embeddings
 
 | Method | Path | Notes |
@@ -24,8 +38,7 @@ Call them **reference embeddings**, not reference solutions.
 
 | Method | Path | Notes |
 | :--- | :--- | :--- |
-| `GET` | `/v1/problems/{id}/uncertainty-tree` | The problem's uncertainty tree. Generated if missing. |
-| `POST` | `/v1/problems/{id}/uncertainty-tree` | Store a tree for the problem, or generate one. |
+| `GET` | `/v1/problems/{id}/uncertainty-tree` | The problem's uncertainty tree. Generated if missing. Professors view this tree; they do not build or edit it. |
 
 Still supported: `POST /v1/uncertainty-models` and `GET /v1/uncertainty-models/{id}` generate or read a hidden-state tree by id.
 

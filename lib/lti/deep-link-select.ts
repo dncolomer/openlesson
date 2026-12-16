@@ -1,14 +1,16 @@
 import { after } from "next/server";
 import { termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import { activityEditorPublishBody, canvasWorkIsReady } from "@/lib/activity-editor/draft";
+import { parseProfessorPathRaw } from "@/lib/activity-editor/reference-trace";
 import { getActivityEditorDraftByRaw } from "@/lib/activity-editor/draft-store";
 import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
 import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map-persist";
 import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
 import { catalogItemFromFields, type LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
-import { createFlowLink } from "@/lib/protocols/flow-links";
-import { ensureProtocolAnswersModelSeed } from "@/lib/protocols/ensure-answers-model-seed";
+import { getFlowcfgCatalogProblem } from "@/lib/flowcfg-embeddings-api";
+import { prepareProblem } from "@/lib/prepare-problem";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
+import { createFlowLink } from "@/lib/protocols/flow-links";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { organizationAdminUserId } from "@/lib/lti/store";
 
@@ -59,6 +61,57 @@ async function bodyWithEditorDraft(body: Record<string, string>): Promise<Record
   return merged;
 }
 
+async function createProtocolFromFields(input: {
+  fields: Record<string, string>;
+  organizationId: string;
+  audience?: ProductAudience | null;
+  embeddingsProblemId?: string | null;
+  title?: string;
+  problem?: string;
+}): Promise<DeepLinkSelectResult> {
+  const ownerUserId = await organizationAdminUserId(input.organizationId);
+  if (!ownerUserId) return { ok: false, status: 400, message: "Organization has no owner" };
+  const comparison = parseActivityComparisonFields(input.fields);
+  const created = await createLtiAuthoredProtocol({
+    ownerUserId,
+    organizationId: input.organizationId,
+    title: String(input.title ?? input.fields.name ?? "").trim(),
+    problem: String(input.problem ?? input.fields.problem ?? "").trim(),
+    note: String(input.fields.note || "").trim(),
+    commands: input.fields.commands || undefined,
+    durationMinutes: comparison.durationMinutes,
+    openingCanvasScene: input.fields.openingCanvasScene,
+    embeddingsProblemId: input.embeddingsProblemId,
+  });
+  if (!created.ok) {
+    const message =
+      created.reason === "name_required"
+        ? "Title is required"
+        : created.reason === "challenge_required"
+          ? termsFor(input.audience).challengeRequired
+          : "Could not create the problem";
+    return { ok: false, status: 400, message };
+  }
+  const professorRaw = parseProfessorPathRaw(input.fields.referenceRaw);
+  const flow = created.flow;
+  scheduleDeepLinkFollowUp(() =>
+    prepareProblem({
+      flow,
+      embeddingsProblemId: input.embeddingsProblemId,
+      professorRaw,
+    }),
+  );
+  return {
+    ok: true,
+    item: {
+      type: "protocol",
+      id: created.flow.id,
+      name: created.flow.name,
+      publicToken: created.flow.publicToken,
+    },
+  };
+}
+
 export async function resolveDeepLinkSelection(
   body: Record<string, string>,
   organizationId: string,
@@ -66,37 +119,27 @@ export async function resolveDeepLinkSelection(
 ): Promise<DeepLinkSelectResult> {
   const fields = await bodyWithEditorDraft(body);
   let item = catalogItemFromFields(fields);
-  if (!item && String(fields.type || "").trim() === "create_protocol") {
-    const ownerUserId = await organizationAdminUserId(organizationId);
-    if (!ownerUserId) return { ok: false, status: 400, message: "Organization has no owner" };
-    const comparison = parseActivityComparisonFields(fields);
-    const created = await createLtiAuthoredProtocol({
-      ownerUserId,
+  const type = String(fields.type || "").trim();
+  if (!item && type === "catalog_problem") {
+    const embeddingsProblemId = String(fields.embeddingsProblemId || fields.id || "").trim();
+    if (!embeddingsProblemId) return { ok: false, status: 400, message: "Select a catalog problem" };
+    const fetched = await getFlowcfgCatalogProblem(embeddingsProblemId);
+    if (!fetched.ok) return { ok: false, status: 400, message: "Catalog problem was not found" };
+    const created = await createProtocolFromFields({
+      fields,
       organizationId,
-      title: String(fields.name || "").trim(),
-      problem: String(fields.problem || "").trim(),
-      note: String(fields.note || "").trim(),
-      commands: fields.commands || undefined,
-      durationMinutes: comparison.durationMinutes,
-      openingCanvasScene: fields.openingCanvasScene,
+      audience,
+      embeddingsProblemId,
+      title: fetched.problem.title || String(fields.name || "").trim(),
+      problem: fetched.problem.statement || String(fields.problem || "").trim(),
     });
-    if (!created.ok) {
-      const message =
-        created.reason === "name_required"
-          ? "Title is required"
-          : created.reason === "challenge_required"
-            ? termsFor(audience).challengeRequired
-            : "Could not create the problem";
-      return { ok: false, status: 400, message };
-    }
-    item = {
-      type: "protocol",
-      id: created.flow.id,
-      name: created.flow.name,
-      publicToken: created.flow.publicToken,
-    };
-    const seedFlowId = created.flow.id;
-    scheduleDeepLinkFollowUp(() => ensureProtocolAnswersModelSeed(seedFlowId));
+    if (!created.ok) return created;
+    item = created.item;
+  }
+  if (!item && type === "create_protocol") {
+    const created = await createProtocolFromFields({ fields, organizationId, audience });
+    if (!created.ok) return created;
+    item = created.item;
   }
   if (!item) return { ok: false, status: 400, message: "Select a protocol or knowledge region" };
   if (item.type === "protocol") {
@@ -105,6 +148,12 @@ export async function resolveDeepLinkSelection(
       const ownerUserId = await organizationAdminUserId(organizationId);
       const flow = await getVerificationFlowByToken(publicToken);
       if (!ownerUserId || !flow) return;
+      if (flow.embeddingsProblemId) {
+        await prepareProblem({
+          flow,
+          embeddingsProblemId: flow.embeddingsProblemId,
+        });
+      }
       await attachActivityClassMap({
         body: fields,
         ownerUserId,

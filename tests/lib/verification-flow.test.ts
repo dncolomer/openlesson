@@ -33,6 +33,17 @@ describe("verification flow owner_user_id", () => {
     if (!created.ok || !created.flow) return;
     expect(created.flow.ownerUserId).toBe("user-1");
     expect(created.flow.publicToken).toBe("owner-token");
+    expect(created.flow.embeddingsProblemId ?? null).toBeNull();
+
+    const withHost = applyVerificationCommand(created.state, {
+      type: "update",
+      ownerUserId: "user-1",
+      flowId: created.flow.id,
+      embeddingsProblemId: "rprob_abc",
+    });
+    expect(withHost.ok).toBe(true);
+    if (!withHost.ok) return;
+    expect(withHost.flow?.embeddingsProblemId).toBe("rprob_abc");
 
     const hijack = applyVerificationCommand(created.state, {
       type: "update",

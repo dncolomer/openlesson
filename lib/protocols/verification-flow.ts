@@ -71,6 +71,8 @@ export type VerificationFlow = {
   /** 4, 8, or 16 actions on the unsys model. */
   actionCatalog: LearningModelSize;
   answersModelSeed?: AuthorUnsysModelSeed | null;
+  /** Host catalog problem id. Column already exists on verify_flows. */
+  embeddingsProblemId?: string | null;
   commands?: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
   /** Named protocol setting. Null uses the organization default at run time. */
@@ -550,6 +552,16 @@ function commandOwnsFlow(
   return Boolean(owner) && String(flow.ownerUserId || "").trim() === owner;
 }
 
+function nextEmbeddingsProblemId(
+  current: string | null | undefined,
+  incoming: unknown,
+): string | null {
+  if (incoming === undefined) return current ?? null;
+  if (incoming == null) return null;
+  const id = String(incoming).trim();
+  return id || null;
+}
+
 export type VerificationCommand =
   | {
       type: "create";
@@ -566,6 +578,7 @@ export type VerificationCommand =
       durationMinutes?: number;
       actionCatalog?: number;
       answersModelSeed?: unknown;
+      embeddingsProblemId?: string | null;
       commands?: unknown;
       enforcedChannels?: unknown;
       protocolSettingId?: string | null;
@@ -588,6 +601,7 @@ export type VerificationCommand =
       durationMinutes?: number;
       actionCatalog?: number;
       answersModelSeed?: unknown;
+      embeddingsProblemId?: string | null;
       commands?: unknown;
       enforcedChannels?: unknown;
       protocolSettingId?: string | null;
@@ -672,6 +686,7 @@ export function applyVerificationCommand(
       durationMinutes: flowCountdownMinutes(command.durationMinutes),
       actionCatalog: parseLearningModelSize(command.actionCatalog),
       answersModelSeed: nextFlowUnsysSeed(null, command.answersModelSeed),
+      embeddingsProblemId: nextEmbeddingsProblemId(null, command.embeddingsProblemId),
       commands: commands.commands,
       enforcedChannels: parseFlowEnforcedChannels(command.enforcedChannels),
       protocolSettingId: parseProtocolSettingId(command.protocolSettingId),
@@ -729,6 +744,10 @@ export function applyVerificationCommand(
           ? parseLearningModelSize(current.actionCatalog)
           : parseLearningModelSize(command.actionCatalog),
       answersModelSeed: nextFlowUnsysSeed(current.answersModelSeed, command.answersModelSeed),
+      embeddingsProblemId: nextEmbeddingsProblemId(
+        current.embeddingsProblemId,
+        command.embeddingsProblemId,
+      ),
       commands: commands.commands,
       enforcedChannels: nextFlowEnforcedChannels(
         current.enforcedChannels,

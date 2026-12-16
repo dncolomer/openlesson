@@ -21,6 +21,7 @@ export async function createLtiAuthoredProtocol(input: {
   commands?: unknown;
   durationMinutes?: number | null;
   openingCanvasScene?: unknown;
+  embeddingsProblemId?: string | null;
 }): Promise<{ ok: true; flow: VerificationFlow } | { ok: false; reason: string }> {
   const ownerUserId = String(input.ownerUserId || "").trim();
   const organizationId = String(input.organizationId || "").trim();
@@ -54,6 +55,7 @@ export async function createLtiAuthoredProtocol(input: {
     enforcedChannels: accepted.enforcedChannels,
     protocolSettingId: accepted.protocolSettingId,
     requireStudyCode: accepted.requireStudyCode,
+    embeddingsProblemId: input.embeddingsProblemId,
   });
   if (!created.ok || !created.flow) {
     return { ok: false, reason: created.ok ? "create_failed" : created.reason };

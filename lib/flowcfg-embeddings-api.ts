@@ -377,6 +377,9 @@ export async function getFlowcfgUncertaintyModel(
 }
 
 export const FLOWCFG_PROBLEMS_PATH = "/v1/problems";
+export const FLOWCFG_CATALOG_PROBLEMS_PATH = "/v1/catalog/problems";
+
+export type FlowcfgReferenceSource = "professor" | "generated";
 
 export type FlowcfgCatalogProblem = {
   id: string;
@@ -384,8 +387,135 @@ export type FlowcfgCatalogProblem = {
   title?: string;
   statement?: string;
   references: unknown[];
+  reference_source?: FlowcfgReferenceSource;
+  reference_count?: number;
   host_response: Record<string, unknown>;
 };
+
+export type FlowcfgReadyCatalogProblem = {
+  id: string;
+  slug?: string;
+  title: string;
+  statement: string;
+  reference_count: number;
+  labelled_count: number;
+  has_tree: boolean;
+};
+
+export type CreateFlowcfgCatalogProblemInput = {
+  title: string;
+  statement: string;
+  slug?: string;
+  /** Path raw from an optional professor canvas solve. Omit so the host generates a reference. */
+  raw?: FlowEmbeddingRaw | unknown;
+  apiKey?: string | null;
+  timeoutMs?: number;
+};
+
+export type FlowcfgProblemUncertaintyTree = {
+  id: string;
+  problem_id: string;
+  tree_source: "generated" | "professor";
+  tree: unknown;
+  host_response: Record<string, unknown>;
+};
+
+export type FlowcfgCatalogDatasetPage = {
+  problem_id: string;
+  total: number;
+  records: unknown[];
+  host_response: Record<string, unknown>;
+};
+
+function parseReferenceSource(value: unknown): FlowcfgReferenceSource | undefined {
+  return value === "professor" || value === "generated" ? value : undefined;
+}
+
+function parseReferenceList(payload: Record<string, unknown> | null): unknown[] {
+  if (!payload) return [];
+  if (Array.isArray(payload.reference_embeddings)) return payload.reference_embeddings;
+  if (Array.isArray(payload.references)) return payload.references;
+  return [];
+}
+
+function firstReferenceSource(references: unknown[]): FlowcfgReferenceSource | undefined {
+  for (const row of references) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+    const source = parseReferenceSource((row as { reference_source?: unknown }).reference_source);
+    if (source) return source;
+  }
+  return undefined;
+}
+
+function labelledCountFromDataset(dataset: unknown): number {
+  if (typeof dataset === "number" && Number.isFinite(dataset)) return Math.max(0, Math.round(dataset));
+  if (!dataset || typeof dataset !== "object" || Array.isArray(dataset)) return 0;
+  const rec = dataset as Record<string, unknown>;
+  const counts = rec.counts;
+  if (typeof counts === "number" && Number.isFinite(counts)) return Math.max(0, Math.round(counts));
+  if (counts && typeof counts === "object" && !Array.isArray(counts)) {
+    const inner = counts as Record<string, unknown>;
+    const total = Number(inner.total ?? inner.simulated ?? inner.records ?? inner.count);
+    if (Number.isFinite(total) && total > 0) return Math.round(total);
+    let sum = 0;
+    for (const value of Object.values(inner)) {
+      const n = Number(value);
+      if (Number.isFinite(n)) sum += n;
+    }
+    if (sum > 0) return Math.round(sum);
+  }
+  const total = Number(rec.total ?? rec.record_count);
+  return Number.isFinite(total) && total > 0 ? Math.round(total) : 0;
+}
+
+function catalogProblemFromPayload(
+  payload: Record<string, unknown>,
+  fallbackId?: string,
+): FlowcfgCatalogProblem {
+  const references = parseReferenceList(payload);
+  const id = optionalText(payload.id) ?? fallbackId ?? "";
+  const referenceCount = Number(payload.reference_count);
+  return {
+    id,
+    slug: optionalText(payload.slug),
+    title: optionalText(payload.title),
+    statement: optionalText(payload.statement),
+    references,
+    reference_source: firstReferenceSource(references) ?? parseReferenceSource(payload.reference_source),
+    reference_count: Number.isFinite(referenceCount) ? Math.max(0, Math.round(referenceCount)) : references.length,
+    host_response: payload,
+  };
+}
+
+async function hostJson(
+  path: string,
+  init: {
+    method: "GET" | "POST";
+    body?: unknown;
+    apiKey?: string | null;
+    timeoutMs?: number;
+    label: string;
+  },
+): Promise<{ ok: boolean; status: number; payload: Record<string, unknown> | null }> {
+  const { origin, key } = requireHost({ apiKey: init.apiKey });
+  const timeoutMs = Number(init.timeoutMs);
+  const response = await fetch(`${origin}${path}`, {
+    method: init.method,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0 ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
+  }).catch((error) => {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`${init.label}: timed out after ${timeoutMs}ms`);
+    }
+    throw error;
+  });
+  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  return { ok: response.ok, status: response.status, payload };
+}
 
 export async function getFlowcfgCatalogProblem(
   problemId: string,
@@ -413,19 +543,202 @@ export async function getFlowcfgCatalogProblem(
   if (!response.ok || !payload) {
     return { ok: false, status: response.status, payload };
   }
-  const returnedId = optionalText(payload.id) ?? id;
-  const references = Array.isArray(payload.references) ? payload.references : [];
+  const problem = catalogProblemFromPayload(payload, id);
+  if (!problem.id) return { ok: false, status: response.status, payload };
+  return { ok: true, problem };
+}
+
+export async function listFlowcfgProblems(
+  options?: { apiKey?: string | null; timeoutMs?: number },
+): Promise<FlowcfgCatalogProblem[]> {
+  const { ok, payload } = await hostJson(FLOWCFG_PROBLEMS_PATH, {
+    method: "GET",
+    apiKey: options?.apiKey,
+    timeoutMs: options?.timeoutMs,
+    label: "flowcfg catalog problems",
+  });
+  if (!ok || !payload) return [];
+  const rows = Array.isArray(payload.problems) ? payload.problems : [];
+  return rows
+    .filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && !Array.isArray(row))
+    .map((row) => catalogProblemFromPayload(row))
+    .filter((row) => row.id);
+}
+
+export async function createFlowcfgCatalogProblem(
+  input: CreateFlowcfgCatalogProblemInput,
+): Promise<FlowcfgCatalogProblem> {
+  const title = optionalText(input.title);
+  const statement = optionalText(input.statement);
+  if (!title) throw new Error("A title is required.");
+  if (!statement) throw new Error("A problem is required.");
+  const body: Record<string, unknown> = { title, statement };
+  const slug = optionalText(input.slug);
+  if (slug) body.slug = slug;
+  if (input.raw !== undefined) {
+    body.raw = flowcfgEmbedRawBody(asRaw(input.raw));
+  }
+  const { ok, status, payload } = await hostJson(FLOWCFG_PROBLEMS_PATH, {
+    method: "POST",
+    body,
+    apiKey: input.apiKey,
+    timeoutMs: input.timeoutMs,
+    label: "flowcfg create problem",
+  });
+  if (!ok || !payload) {
+    throw new Error(hostErrorMessage(payload, status, "flowcfg create problem"));
+  }
+  const problem = catalogProblemFromPayload(payload);
+  if (!problem.id) throw new Error("flowcfg create problem: missing id");
+  return problem;
+}
+
+export async function postFlowcfgReferenceEmbedding(input: {
+  problemId: string;
+  raw: FlowEmbeddingRaw | unknown;
+  title?: string;
+  apiKey?: string | null;
+  timeoutMs?: number;
+}): Promise<FlowcfgCatalogProblem> {
+  const problemId = optionalText(input.problemId);
+  if (!problemId) throw new Error("problem id is required");
+  const body: Record<string, unknown> = { raw: flowcfgEmbedRawBody(asRaw(input.raw)) };
+  const title = optionalText(input.title);
+  if (title) body.title = title;
+  const { ok, status, payload } = await hostJson(
+    `${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(problemId)}/reference-embeddings`,
+    {
+      method: "POST",
+      body,
+      apiKey: input.apiKey,
+      timeoutMs: input.timeoutMs,
+      label: "flowcfg reference embeddings",
+    },
+  );
+  if (!ok || !payload) {
+    throw new Error(hostErrorMessage(payload, status, "flowcfg reference embeddings"));
+  }
+  return catalogProblemFromPayload(payload, problemId);
+}
+
+export async function getFlowcfgProblemUncertaintyTree(
+  problemId: string,
+  options?: { apiKey?: string | null; timeoutMs?: number },
+): Promise<
+  | { ok: true; tree: FlowcfgProblemUncertaintyTree }
+  | { ok: false; status: number; payload: unknown }
+> {
+  const id = optionalText(problemId);
+  if (!id) return { ok: false, status: 400, payload: { error: { message: "problem id is required" } } };
+  const { ok, status, payload } = await hostJson(
+    `${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(id)}/uncertainty-tree`,
+    {
+      method: "GET",
+      apiKey: options?.apiKey,
+      timeoutMs: options?.timeoutMs,
+      label: "flowcfg uncertainty tree",
+    },
+  );
+  if (!ok || !payload) return { ok: false, status, payload };
+  const treeId = optionalText(payload.id) ?? `tree_${id}`;
+  const source = payload.tree_source === "professor" ? "professor" : "generated";
   return {
     ok: true,
-    problem: {
-      id: returnedId,
-      slug: optionalText(payload.slug),
-      title: optionalText(payload.title),
-      statement: optionalText(payload.statement),
-      references,
+    tree: {
+      id: treeId,
+      problem_id: optionalText(payload.problem_id) ?? id,
+      tree_source: source,
+      tree: payload.tree ?? payload.model ?? payload,
       host_response: payload,
     },
   };
+}
+
+export async function listFlowcfgPublishedCatalogProblems(
+  options?: { apiKey?: string | null; timeoutMs?: number },
+): Promise<Array<FlowcfgCatalogProblem & { labelled_count: number }>> {
+  const { ok, payload } = await hostJson(FLOWCFG_CATALOG_PROBLEMS_PATH, {
+    method: "GET",
+    apiKey: options?.apiKey,
+    timeoutMs: options?.timeoutMs,
+    label: "flowcfg published catalog",
+  });
+  if (!ok || !payload) return [];
+  const rows = Array.isArray(payload.problems) ? payload.problems : [];
+  return rows
+    .filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && !Array.isArray(row))
+    .map((row) => ({
+      ...catalogProblemFromPayload(row),
+      labelled_count: labelledCountFromDataset(row.dataset),
+    }))
+    .filter((row) => row.id);
+}
+
+export async function getFlowcfgCatalogDataset(
+  problemId: string,
+  options?: { apiKey?: string | null; timeoutMs?: number },
+): Promise<
+  { ok: true; dataset: FlowcfgCatalogDatasetPage } | { ok: false; status: number; payload: unknown }
+> {
+  const id = optionalText(problemId);
+  if (!id) return { ok: false, status: 400, payload: { error: { message: "problem id is required" } } };
+  const { ok, status, payload } = await hostJson(
+    `${FLOWCFG_CATALOG_PROBLEMS_PATH}/${encodeURIComponent(id)}/dataset`,
+    {
+      method: "GET",
+      apiKey: options?.apiKey,
+      timeoutMs: options?.timeoutMs,
+      label: "flowcfg catalog dataset",
+    },
+  );
+  if (!ok || !payload) return { ok: false, status, payload };
+  const records = Array.isArray(payload.records) ? payload.records : [];
+  const total = Number(payload.total);
+  return {
+    ok: true,
+    dataset: {
+      problem_id: optionalText(payload.problem_id) ?? id,
+      total: Number.isFinite(total) ? Math.max(0, Math.round(total)) : records.length,
+      records,
+      host_response: payload,
+    },
+  };
+}
+
+export async function listReadyFlowcfgCatalogProblems(
+  options?: { apiKey?: string | null; timeoutMs?: number },
+): Promise<FlowcfgReadyCatalogProblem[]> {
+  if (!flowcfgEmbeddingsConfigured() && !optionalText(options?.apiKey)) return [];
+  try {
+    const [published, problems] = await Promise.all([
+      listFlowcfgPublishedCatalogProblems(options),
+      listFlowcfgProblems(options),
+    ]);
+    const byKey = new Map<string, FlowcfgCatalogProblem>();
+    for (const row of problems) {
+      byKey.set(row.id, row);
+      if (row.slug) byKey.set(row.slug, row);
+    }
+    const ready: FlowcfgReadyCatalogProblem[] = [];
+    for (const row of published) {
+      if (row.labelled_count <= 0) continue;
+      const matched = byKey.get(row.id) || (row.slug ? byKey.get(row.slug) : undefined) || row;
+      const referenceCount = matched.reference_count ?? matched.references.length;
+      if (referenceCount <= 0) continue;
+      ready.push({
+        id: row.id,
+        slug: row.slug ?? matched.slug,
+        title: row.title || matched.title || row.id,
+        statement: row.statement || matched.statement || "",
+        reference_count: referenceCount,
+        labelled_count: row.labelled_count,
+        has_tree: true,
+      });
+    }
+    return ready;
+  } catch {
+    return [];
+  }
 }
 
 export type FlowcfgProblemDistanceRequest = {

@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { catalogProtocolsForOrganization, catalogRegionsForOrganization } from "@/lib/lti/catalog";
+import { listReadyFlowcfgCatalogProblems } from "@/lib/flowcfg-embeddings-api";
+import {
+  catalogHostProblemsForPicker,
+  catalogProtocolsForOrganization,
+  catalogRegionsForOrganization,
+} from "@/lib/lti/catalog";
 import { readLtiInstructorSession } from "@/lib/lti/request-session";
 import { organizationAdminUserId, organizationMemberIds } from "@/lib/lti/store";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
@@ -32,8 +37,10 @@ export async function GET(req: NextRequest) {
           .eq("organization_id", session.organizationId)
           .order("created_at", { ascending: false })
       : { data: [] as Array<Record<string, unknown>> };
+    const catalogProblems = catalogHostProblemsForPicker(await listReadyFlowcfgCatalogProblems());
     return NextResponse.json({
       protocols,
+      catalogProblems,
       regions: catalogRegionsForOrganization(regions || [], session.organizationId),
     });
   } catch (error) {

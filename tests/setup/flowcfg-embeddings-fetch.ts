@@ -82,6 +82,61 @@ function scriptedUncertaintyModel(problem: string) {
 
 const storedUncertaintyModels = new Map<string, ReturnType<typeof scriptedUncertaintyModel>>();
 
+type StubCatalogProblem = {
+  id: string;
+  slug: string;
+  title: string;
+  statement: string;
+  references: Array<{ id: string; reference_source: "professor" | "generated"; title: string; created_at: number }>;
+  tree: ReturnType<typeof scriptedUncertaintyModel> | null;
+  labelled: Array<Record<string, unknown>>;
+  published: boolean;
+};
+
+const stubCatalogProblems = new Map<string, StubCatalogProblem>();
+
+function seedStubCatalog() {
+  if (stubCatalogProblems.has("rprob_stub_ready")) return;
+  stubCatalogProblems.set("rprob_stub_ready", {
+    id: "rprob_stub_ready",
+    slug: "medical-test-bayes",
+    title: "Medical test Bayes",
+    statement: "A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?",
+    references: [
+      { id: "rsol_stub_ready", reference_source: "generated", title: "Generated reference", created_at: Date.now() },
+    ],
+    tree: scriptedUncertaintyModel("Medical test Bayes"),
+    labelled: [
+      { learner_id: "sim_1", source: "simulated" },
+      { learner_id: "sim_2", source: "simulated" },
+      { learner_id: "sim_3", source: "simulated" },
+    ],
+    published: true,
+  });
+}
+
+function stubProblemSummary(row: StubCatalogProblem) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    statement: row.statement,
+    reference_count: row.references.length,
+    has_professor_reference: row.references.some((item) => item.reference_source === "professor"),
+    reference_embeddings: row.references,
+    references: row.references,
+  };
+}
+
+function slugifyStub(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
 function uncertaintyEnvelope(problem: string, cached = false) {
   const model = scriptedUncertaintyModel(problem);
   const id = `um_${createHash("sha256").update(problem).digest("hex").slice(0, 16)}`;
@@ -142,32 +197,169 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
     });
   }
   const problemsBase = `${origin}/v1/problems`;
-  if (url === problemsBase || url.startsWith(`${problemsBase}/`)) {
-    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
-    if (url.endsWith("/distance") && method === "POST") {
-      return Response.json(
-        { error: { message: "Problem not found.", code: "not_found" } },
-        { status: 404 },
-      );
-    }
-    return Response.json(
-      { error: { message: "Problem not found.", code: "not_found" } },
-      { status: 404 },
-    );
-  }
-  if (url !== embedUrl && !url.startsWith(`${embedUrl}?`)) {
-    return originalFetch(input as RequestInfo, init);
-  }
+  const catalogBase = `${origin}/v1/catalog/problems`;
   const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
-  if (method !== "POST") {
-    return Response.json({ error: { message: "Only POST is supported.", code: "method_not_allowed" } }, { status: 405 });
-  }
   const rawBody =
     typeof init?.body === "string"
       ? init.body
       : input instanceof Request
         ? await input.clone().text()
         : "";
+  if (url === catalogBase || url.startsWith(`${catalogBase}/`) || url === problemsBase || url.startsWith(`${problemsBase}/`)) {
+    seedStubCatalog();
+    if (url === catalogBase && method === "GET") {
+      const problems = [...stubCatalogProblems.values()]
+        .filter((row) => row.published)
+        .map((row) => ({
+          ...stubProblemSummary(row),
+          dataset: { counts: { simulated: row.labelled.length, total: row.labelled.length } },
+        }));
+      return Response.json({ problems, next_cursor: null, has_more: false });
+    }
+    const datasetMatch = url.match(new RegExp(`^${catalogBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)/dataset`));
+    if (datasetMatch && method === "GET") {
+      const row = stubCatalogProblems.get(decodeURIComponent(datasetMatch[1] || ""));
+      if (!row || !row.published) {
+        return Response.json({ error: { message: "Catalog problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      return Response.json({ problem_id: row.id, total: row.labelled.length, records: row.labelled });
+    }
+    if (url === problemsBase && method === "GET") {
+      return Response.json({ problems: [...stubCatalogProblems.values()].map(stubProblemSummary) });
+    }
+    if (url === problemsBase && method === "POST") {
+      const parsed = JSON.parse(rawBody || "{}") as {
+        title?: string;
+        statement?: string;
+        problem?: string;
+        slug?: string;
+        raw?: unknown;
+      };
+      const title = String(parsed.title || "").trim();
+      const statement = String(parsed.statement || parsed.problem || "").trim();
+      if (!title) return Response.json({ error: { message: "title is required." } }, { status: 400 });
+      if (!statement) return Response.json({ error: { message: "statement is required." } }, { status: 400 });
+      const slug = slugifyStub(parsed.slug || title);
+      const id = `rprob_${createHash("sha256").update(slug).digest("hex").slice(0, 10)}`;
+      const source = parsed.raw ? "professor" : "generated";
+      const row: StubCatalogProblem = {
+        id,
+        slug,
+        title,
+        statement,
+        references: [
+          {
+            id: `rsol_${id}`,
+            reference_source: source,
+            title: source === "professor" ? "Professor reference" : "Generated reference",
+            created_at: Date.now(),
+          },
+        ],
+        tree: null,
+        labelled: [],
+        published: false,
+      };
+      stubCatalogProblems.set(id, row);
+      return Response.json(stubProblemSummary(row));
+    }
+    const treeMatch = url.match(new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)/uncertainty-tree`));
+    if (treeMatch && method === "GET") {
+      const row = stubCatalogProblems.get(decodeURIComponent(treeMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      if (!row.tree) row.tree = scriptedUncertaintyModel(row.statement || row.title);
+      return Response.json({
+        id: `utree_${row.id}`,
+        problem_id: row.id,
+        tree_source: "generated",
+        tree: row.tree,
+        created_at: Date.now(),
+      });
+    }
+    const distanceMatch = url.endsWith("/distance") && method === "POST";
+    if (distanceMatch) {
+      const id = decodeURIComponent(url.slice(problemsBase.length + 1).replace(/\/distance$/, ""));
+      const row = stubCatalogProblems.get(id);
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      return Response.json({
+        problem_id: row.id,
+        model: "flowcfg-v3-skill-d96",
+        reference_embeddings: {
+          distances: row.references.map((item) => ({
+            reference_id: item.id,
+            reference_source: item.reference_source,
+            distance: 0.12,
+          })),
+          average: { distance: 0.12 },
+        },
+        uncertainty_tree: { distance: 0.4, excess: 1.2, steps: 3, signal: "tree-mismatch" },
+      });
+    }
+    const refMatch = url.match(
+      new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)/(?:reference-embeddings|references)$`),
+    );
+    if (refMatch) {
+      const row = stubCatalogProblems.get(decodeURIComponent(refMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      if (method === "POST") {
+        const parsed = JSON.parse(rawBody || "{}") as { raw?: unknown; title?: string };
+        if (!parsed.raw) {
+          return Response.json(
+            { error: { message: "raw must be one recoverable Path object (genModel, projectedPolicy, pow)." } },
+            { status: 400 },
+          );
+        }
+        row.references = [
+          {
+            id: `rsol_${row.id}_prof`,
+            reference_source: "professor",
+            title: String(parsed.title || "Professor reference"),
+            created_at: Date.now(),
+          },
+        ];
+      }
+      return Response.json(stubProblemSummary(row));
+    }
+    const getMatch = url.match(new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)$`));
+    if (getMatch && method === "GET") {
+      const row = stubCatalogProblems.get(decodeURIComponent(getMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      return Response.json(stubProblemSummary(row));
+    }
+    return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+  }
+  const simulateJobs = `${origin}/simulate/jobs`;
+  if (url === simulateJobs && method === "POST") {
+    const parsed = JSON.parse(rawBody || "{}") as { idempotency_key?: string };
+    const id = `wrun_${createHash("sha256").update(String(parsed.idempotency_key || Date.now())).digest("hex").slice(0, 8)}`;
+    return Response.json({ id, duplicate: false }, { status: 202 });
+  }
+  const simulateGet = url.match(new RegExp(`^${simulateJobs.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/?]+)`));
+  if (simulateGet && method === "GET") {
+    return Response.json({
+      id: decodeURIComponent(simulateGet[1] || ""),
+      status: "completed",
+      progress: { done: 3, total: 3, samples_written: 3, spend_usd: 0, max_usd: 1, capped: false, groups: [] },
+      samples: [{ run_id: "s1", identity: "sim_1" }],
+      next_cursor: 1,
+      has_more: false,
+      result: { sample_count: 1 },
+      error: null,
+    });
+  }
+  if (url !== embedUrl && !url.startsWith(`${embedUrl}?`)) {
+    return originalFetch(input as RequestInfo, init);
+  }
+  if (method !== "POST") {
+    return Response.json({ error: { message: "Only POST is supported.", code: "method_not_allowed" } }, { status: 405 });
+  }
   const parsed = JSON.parse(rawBody) as { model?: string; raw?: unknown; input?: unknown };
   if (parsed.input !== undefined) {
     return Response.json(

@@ -249,12 +249,14 @@ describe("lti deep link picker", () => {
     expect(html).toContain("data-lti-power-tool=\"concepts\"");
     expect(html).toContain("data-lti-power-tool=\"suggest-insight\"");
     expect(html).toContain("Answer box");
-    expect(html).toContain("Pick an existing task from a public catalog");
-    expect(html).toContain("Coming soon");
+    expect(html).toContain("Pick a ready problem from the catalog");
+    expect(html).toContain("data-lti-public-catalog");
+    expect(html).not.toContain("Coming soon");
     expect(html).toContain("Prepare the canvas");
     expect(html).toContain("data-activity-prepare-canvas");
     expect(html).toContain("Comparison data");
     expect(html).toContain("Give your class a starting point");
+    expect(html).not.toContain("data-lti-simulate-class");
     expect(html).not.toContain("Add a simulated class");
     expect(html).not.toContain("Mix of approaches");
     expect(html).toContain("Record your reference solution");
@@ -269,6 +271,7 @@ describe("lti deep link picker", () => {
     expect(html).toContain("data-lti-class-map");
     expect(html).toContain("Record your reference solution to see it here alongside your students");
     expect(html).toContain("This activity has one class map");
+    expect(html).toContain("Optionally record a reference on the canvas");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).toContain("data-lti-class-map-empty");
     expect(html).not.toContain('value="region"');

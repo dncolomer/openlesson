@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "University of Rookmere · Class overview — Uncertain Systems",
+    absolute: "University of Rookmere · Class overview · Uncertain Systems",
   },
   robots: {
     index: false,

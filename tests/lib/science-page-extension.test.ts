@@ -73,5 +73,12 @@ describe("science page drops the long vision chapters", () => {
     expect(text).not.toMatch(/\u2014/);
     expect(text).not.toMatch(/thinking stays yours/i);
     expect(text).not.toMatch(/\blanded\b/i);
+    expect(text).toContain("v3 proof-of-work embeddings");
+    expect(text).toContain("Reference (distance to the reference embeddings and Uncertainty reduction)");
+    expect(text).toContain("Skills");
+    expect(text).toContain("AI use");
+    expect(text).toContain("They cannot build or edit it");
+    expect(text).not.toMatch(/one person's path/i);
+    expect(text).not.toMatch(/skills embeddings model/i);
   });
 });

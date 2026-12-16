@@ -170,7 +170,7 @@ export function ActivityCanvasWorkPage({
   );
 
   const terms = useTerms();
-  const heading = kind === "board" ? "Prepare the starting board" : "Record your reference solution";
+  const heading = kind === "board" ? "Prepare the starting board" : "Record your reference solve";
   const kicker = kind === "board" ? terms.boardKicker : terms.referenceKicker;
 
   if (done) {

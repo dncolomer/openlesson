@@ -83,6 +83,10 @@ describe("audience terminology", () => {
     expect(JSON.stringify(signed)).not.toMatch(/full privacy/i);
     expect(JSON.stringify(signed)).not.toContain("\u2014");
     expect(JSON.stringify(lti)).not.toContain("\u2014");
+    expect(JSON.stringify(lti)).not.toMatch(/skills embeddings model/i);
+    expect(JSON.stringify(lti)).toContain("Reference (distance to the reference embeddings and Uncertainty reduction)");
+    expect(JSON.stringify(signed)).not.toMatch(/individual users/i);
+    expect(JSON.stringify(lti)).not.toMatch(/individual students/i);
   });
 
   it("stores user on the wire and accepts candidate as an alias", () => {

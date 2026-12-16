@@ -73,7 +73,7 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <p className={LABEL}>Reading 1</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Reference</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction.
+          Distance to the reference embeddings, and Uncertainty reduction.
         </p>
 
         <div className="mt-6" data-three-readings-reference-embeddings="">

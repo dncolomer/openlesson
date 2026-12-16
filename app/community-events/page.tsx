@@ -20,7 +20,7 @@ const standardSocial = standardShareSocialMetadata({
 export const metadata: Metadata = {
   title: "Community Events · Projects & Community",
   description:
-    "In-person and online community events where curious people learn frontier knowledge by doing — lectures, mentors, teams, and demos.",
+    "In-person and online community events where curious people learn frontier knowledge by doing: lectures, mentors, teams, and demos.",
   alternates: {
     canonical: "https://uncertain.systems/community-events",
   },

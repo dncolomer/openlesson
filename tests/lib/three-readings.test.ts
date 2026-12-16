@@ -116,7 +116,7 @@ describe("three readings view", () => {
     expect(html).toContain("data-three-readings");
     expect(html).toContain("data-three-readings-class");
     expect(html).toContain("Reference");
-    expect(html).toContain("Closeness to the reference solution");
+    expect(html).toContain("Distance to the reference embeddings, and Uncertainty reduction.");
     expect(html).toContain("Distance to the reference embeddings");
     expect(html).toContain("Uncertainty reduction");
     expect(html).toContain("v3 proof-of-work embeddings");
@@ -127,7 +127,9 @@ describe("three readings view", () => {
     expect(html).toContain("Concepts");
     expect(html).not.toContain("data-three-readings-open-person");
     expect(html).not.toContain("Ada (simulated)");
-    expect(html).not.toMatch(/reference solutions/i);
+    expect(html).not.toMatch(/reference solutions?/i);
+    expect(html).not.toMatch(/closeness to the reference/i);
+    expect(html).not.toMatch(/skills embeddings model/i);
     expect(html).not.toMatch(/tree-mismatch/i);
     expect(html).not.toMatch(/projectedPolicy/i);
     expect(html).not.toMatch(/openlesson/i);
@@ -162,7 +164,7 @@ describe("three readings view", () => {
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("PUBLIC_MOODLE_DEMO_HREF");
     expect(read("lib/readings/service-distance.ts")).toContain("Never compute tree-mismatch");
     expect(read("lib/readings/service-distance.ts")).not.toMatch(/reference solutions/i);
-    expect(read("components/readings/three-readings-view.tsx")).not.toMatch(/reference solutions/i);
+    expect(read("components/readings/three-readings-view.tsx")).not.toMatch(/reference solutions?/i);
     expect(read("lib/readings/stored-session-readings.ts")).toContain("Never computes tree-mismatch");
     expect(read("lib/lti/activity-results-load.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("lib/demo/public-region.ts")).toContain("storedReadingsBySessionEmbeddingId");

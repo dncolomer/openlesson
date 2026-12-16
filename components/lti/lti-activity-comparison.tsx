@@ -78,7 +78,7 @@ export function LtiActivityComparison({
             aria-hidden="true"
           />
           <span className="min-w-0">
-            <span className="block text-sm">Record your reference solution</span>
+            <span className="block text-sm">Record your reference solve</span>
             <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
               {terms.referenceHint}
             </span>

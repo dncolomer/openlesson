@@ -92,7 +92,7 @@ describe("lti one class map per activity", () => {
     const picker = renderToStaticMarkup(createElement(LtiDeepLinkPicker));
     expect(picker).toContain("Optionally solve once on the canvas");
     expect(picker).not.toContain("Add a simulated class first");
-    expect(picker).toContain("Record your reference solution");
+    expect(picker).toContain("Record your reference solve");
     expect(picker).toContain("three readings: Reference");
     expect(picker).not.toContain('value="region"');
     expect(LTI_TEACHER_TABS.find((tab) => tab.id === "map")?.label).toBe("Class map");

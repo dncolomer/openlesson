@@ -217,7 +217,7 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("Optionally solve once on the canvas");
     expect(html).toContain("The class view fills in as students work");
     expect(html).toContain("three readings: Reference");
-    expect(html).toContain("Record your reference solution");
+    expect(html).toContain("Record your reference solve");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).not.toContain("Mix of approaches");
     expect(html).not.toMatch(/\bon the left\b/i);

@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "Beispiel-Fallstudie (PDF)",
-    "slideDeckPdf": "Folienpräsentation (PDF)"
+    "slideDeckPdf": "Folienpräsentation (PDF)",
+    "downloadPdf": "PDF herunterladen",
+    "previousSlide": "Vorherige Folie",
+    "nextSlide": "Nächste Folie",
+    "slidePage": "{current} / {total}",
+    "professorsDeckLabel": "Folien: Drei Wege, die Arbeit Ihrer Studierenden zu sehen"
   },
   "footer": {
     "product": "Produkt",

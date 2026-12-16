@@ -9,7 +9,7 @@ import {
 import { UseCasesGallery } from "@/components/marketing/UseCasesGallery";
 import { TrackedCtaLink } from "@/components/TrackedCtaLink";
 import {
-  FEATURED_USE_CASE,
+  FEATURED_USE_CASES,
   USE_CASES,
   USE_CASES_COPY,
   USE_CASES_DIRECTORY,
@@ -69,7 +69,7 @@ export default function UseCasesPage() {
           ))}
         </MarketingDirectoryHero>
 
-        <UseCasesGallery featured={FEATURED_USE_CASE} items={USE_CASES} />
+        <UseCasesGallery featured={FEATURED_USE_CASES} items={USE_CASES} />
 
         <section
           id="start"

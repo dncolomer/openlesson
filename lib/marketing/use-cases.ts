@@ -6,6 +6,10 @@ import {
   HARNESS_PRICING_PATH,
   USE_CASES_PATH,
 } from "@/lib/marketing/paths";
+import {
+  PROFESSORS_DECK_SLIDES,
+  type UseCaseDeckSlide,
+} from "@/lib/marketing/professors-deck";
 import type { ThesisDeepLink } from "@/lib/science/hub";
 
 export { USE_CASES_PATH };
@@ -36,6 +40,7 @@ export type UseCaseVideoItem = {
   readonly thumbnailSrc?: string;
   readonly caseStudyPdf?: string;
   readonly deckPdf?: string;
+  readonly deckSlides?: readonly UseCaseDeckSlide[];
   readonly details: readonly UseCaseDetail[];
 };
 
@@ -61,6 +66,35 @@ export const FEATURED_USE_CASE: UseCaseVideoItem = {
   deckPdf: "/use-cases/embeddings-proof-of-work-deck.pdf",
   details: [],
 };
+
+export const PROFESSORS_VALUE_STREAMS_VIDEO_ID = "ZngvgNzFNPY" as const;
+export const PROFESSORS_VALUE_STREAMS_VIDEO_HREF =
+  `https://youtu.be/${PROFESSORS_VALUE_STREAMS_VIDEO_ID}` as const;
+export const PROFESSORS_VALUE_STREAMS_VIDEO_EMBED_URL =
+  `https://www.youtube-nocookie.com/embed/${PROFESSORS_VALUE_STREAMS_VIDEO_ID}` as const;
+
+export const FEATURED_PROFESSORS_USE_CASE: UseCaseVideoItem = {
+  id: "professors-value-streams",
+  eyebrow: "FOR PROFESSORS",
+  directoryLabel: "Three readings for professors",
+  hint: "walkthrough",
+  title: "Three Ways to See How Your Students Work",
+  summary:
+    "One proof-of-work catalog, read three ways: the reference model (how far a student's work sits from a reference solution path), how the work develops, and how the learner used AI.",
+  videoId: PROFESSORS_VALUE_STREAMS_VIDEO_ID,
+  videoEmbedUrl: PROFESSORS_VALUE_STREAMS_VIDEO_EMBED_URL,
+  videoWatchUrl: PROFESSORS_VALUE_STREAMS_VIDEO_HREF,
+  videoTitle: "Three Ways to See How Your Students Work",
+  thumbnailSrc: "/use-cases/professors-value-streams-thumb.jpg",
+  deckPdf: "/use-cases/professors-value-streams-deck.pdf",
+  deckSlides: PROFESSORS_DECK_SLIDES,
+  details: [],
+};
+
+export const FEATURED_USE_CASES: readonly UseCaseVideoItem[] = [
+  FEATURED_PROFESSORS_USE_CASE,
+  FEATURED_USE_CASE,
+];
 
 function pdfsForUseCase(id: string): { readonly caseStudyPdf: string; readonly deckPdf: string } {
   return {
@@ -88,6 +122,8 @@ export const USE_CASES_COPY = {
   featuredLabel: "Featured",
   caseStudyPdfLabel: "Sample case study (PDF)",
   deckPdfLabel: "Slide deck (PDF)",
+  downloadPdfLabel: "Download PDF",
+  professorsDeckLabel: "Three ways to see how your students work slides",
   links: [
     { href: HARNESS_PRICING_PATH, label: "Pricing" },
     { href: EMBEDDINGS_API_PATH, label: "Proof-of-Work Embeddings API" },
@@ -334,11 +370,11 @@ export const USE_CASES: readonly UseCaseVideoItem[] = [
 ] as const;
 
 export const USE_CASES_DIRECTORY: readonly ThesisDeepLink[] = [
-  {
-    href: `#${FEATURED_USE_CASE.id}`,
-    label: FEATURED_USE_CASE.directoryLabel,
-    hint: FEATURED_USE_CASE.hint,
-  },
+  ...FEATURED_USE_CASES.map((item) => ({
+    href: `#${item.id}`,
+    label: item.directoryLabel,
+    hint: item.hint,
+  })),
   ...USE_CASES.map((item) => ({
     href: `#${item.id}`,
     label: item.directoryLabel,
@@ -352,12 +388,17 @@ export function getUseCasesCopyText(): string {
     USE_CASES_COPY.eyebrow,
     USE_CASES_COPY.title,
     ...USE_CASES_COPY.lead,
-    FEATURED_USE_CASE.eyebrow,
-    FEATURED_USE_CASE.directoryLabel,
-    FEATURED_USE_CASE.title,
-    FEATURED_USE_CASE.summary,
-    FEATURED_USE_CASE.videoTitle,
+    ...FEATURED_USE_CASES.flatMap((item) => [
+      item.eyebrow,
+      item.directoryLabel,
+      item.title,
+      item.summary,
+      item.videoTitle,
+      ...(item.deckSlides ?? []).map((slide) => slide.alt),
+    ]),
     USE_CASES_COPY.featuredLabel,
+    USE_CASES_COPY.downloadPdfLabel,
+    USE_CASES_COPY.professorsDeckLabel,
     ...USE_CASES.flatMap((item) => [
       item.eyebrow,
       item.directoryLabel,

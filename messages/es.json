@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "Caso de estudio de ejemplo (PDF)",
-    "slideDeckPdf": "Presentación (PDF)"
+    "slideDeckPdf": "Presentación (PDF)",
+    "downloadPdf": "Descargar PDF",
+    "previousSlide": "Diapositiva anterior",
+    "nextSlide": "Diapositiva siguiente",
+    "slidePage": "{current} / {total}",
+    "professorsDeckLabel": "Diapositivas: tres formas de ver el trabajo de tus estudiantes"
   },
   "footer": {
     "product": "Producto",

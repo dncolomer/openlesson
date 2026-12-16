@@ -55,7 +55,7 @@ const FILE_UPLOAD_ITEM_SCHEMA = {
 const ENFORCED_CHANNELS_SCHEMA = {
   type: "object",
   description:
-    "Channels the run requires (audio, muse, video, screenshots).",
+    "Channels the run requires (audio).",
   properties: Object.fromEntries(FLOW_CHANNEL_IDS.map((id) => [id, { type: "boolean" }])),
   additionalProperties: false,
 };

@@ -243,7 +243,7 @@ export function consumeIlePowUnits(
 ): IlePowTypeCounts {
   const consume = emptyIlePowTypeCounts();
   let left = Math.max(0, Math.floor(Number(units) || 0));
-  const order: Array<keyof IlePowTypeCounts> = ["tool", "screen", "eeg", "video"];
+  const order: Array<keyof IlePowTypeCounts> = ["tool"];
   for (const type of order) {
     if (left <= 0) break;
     const take = Math.min(Math.max(0, available[type]), left);
@@ -259,9 +259,6 @@ export function applyIlePowSpend(
 ): IlePowTypeCounts {
   return {
     tool: spent.tool + consume.tool,
-    screen: spent.screen + consume.screen,
-    video: spent.video + consume.video,
-    eeg: spent.eeg + consume.eeg,
   };
 }
 

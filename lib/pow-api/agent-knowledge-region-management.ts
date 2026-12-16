@@ -31,7 +31,7 @@ import {
 import { isMissingOrganizationIdColumn } from "@/lib/organization/membership";
 import {
   getOrgScopedFileContentResponse,
-  organizationIdFromUser,
+  organizationIdForUser,
 } from "@/lib/organization/org-xai-files";
 import { flowOwnedByUser, productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
@@ -814,7 +814,7 @@ export async function getAgentKnowledgeRegionRun(input: {
   const orgId =
     text(input.organizationId) ||
     text(region.organization_id) ||
-    (await organizationIdFromUser(admin, owner));
+    (await organizationIdForUser(admin, owner));
   const bodies = await loadStoredRecordBodies(pow, async (fileId) => {
     const upstream = await getOrgScopedFileContentResponse(fileId, orgId);
     if (!upstream.ok) return null;

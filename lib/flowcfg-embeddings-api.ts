@@ -12,10 +12,10 @@ import {
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
   isFlowEmbeddingPathModelId,
+  parseFlowEmbeddingChannelVectors,
+  type FlowEmbeddingChannelVectors,
   type FlowEmbeddingPathModelId,
 } from "@/lib/flow-embedding";
-import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
-import { parseFlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
 import {
   POW_CATALOG_VERSION,
   PowCatalogRejectedError,

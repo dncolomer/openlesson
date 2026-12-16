@@ -62,7 +62,6 @@ import {
   parseFlowCanvasCapture,
   type FlowCanvasCapture,
 } from "@/lib/work-canvas/flow-canvas-capture";
-import type { FlowChannelLive } from "@/lib/protocols/flow-channel-purity";
 import { coerceSpokenLocale, type SpokenLocale } from "@/lib/tutoring-languages";
 import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 import type { PowParticipantIdentity } from "@/lib/session-participant-identity";
@@ -125,7 +124,6 @@ export function TapScorePhases(props: {
   audioEnforced?: boolean;
   enforcedChannels?: FlowEnforcedChannels;
   canvasCapture?: FlowCanvasCapture;
-  onChannelLive?: (live: FlowChannelLive) => void;
   getLiveTranscript?: () => string;
   onDictateActive?: (active: boolean) => void;
   policyRef?: MutableRefObject<SessionPolicySnapshot>;
@@ -276,7 +274,6 @@ export function TapScorePhases(props: {
     audioEnforced = false,
     enforcedChannels,
     canvasCapture: canvasCaptureProp,
-    onChannelLive,
     getLiveTranscript,
     onDictateActive,
   } = props;
@@ -926,7 +923,6 @@ export function TapScorePhases(props: {
                       <TapSessionSignals
                         captureAudio={audioEnforced}
                         enforcedChannels={enforcedChannels}
-                        onLiveChange={onChannelLive}
                       />
                     </div>
                   ),

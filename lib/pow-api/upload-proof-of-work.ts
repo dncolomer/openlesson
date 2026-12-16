@@ -93,7 +93,6 @@ export interface UploadWorkspaceProofOfWorkInput {
   tool_name?: string;
   tool_action?: string;
   metadata?: Record<string, unknown>;
-  band_powers?: Record<string, number> | null;
   device_name?: string | null;
   sample_count?: number | null;
   pow_model_version?: string | null;
@@ -206,7 +205,6 @@ export async function uploadWorkspaceProofOfWork(
     metadata,
     tool_name: input.tool_name || null,
     tool_action: input.tool_action || null,
-    band_powers: input.band_powers ?? null,
     device_name: input.device_name ?? null,
     sample_count: input.sample_count ?? null,
     // Guest PoW must not inherit the workspace owner user_id — that collapses

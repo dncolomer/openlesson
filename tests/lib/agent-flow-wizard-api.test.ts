@@ -105,16 +105,13 @@ describe("public flow create/update matches the dashboard wizard", () => {
       name: "Priors",
       topic: "State the noise model",
       exactProblemOnCanvas: true,
-      enforcedChannels: { audio: true, muse: true, video: true, screenshots: true },
+      enforcedChannels: { audio: true },
     });
     expect(accepted.ok).toBe(true);
     if (!accepted.ok) return;
     expect(accepted.exactProblemOnCanvas).toBe(true);
     expect(accepted.enforcedChannels).toEqual({
       audio: true,
-      muse: true,
-      screenshots: true,
-      video: true,
     });
   });
 

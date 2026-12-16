@@ -39,7 +39,6 @@ export default function LegalPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>{t('legal.platformDescItem1')}</li>
               <li>{t('legal.platformDescItem2')}</li>
-              <li>{t('legal.platformDescItem3')}</li>
               <li>{t('legal.platformDescItem4')}</li>
               <li>{t('legal.platformDescItem5')}</li>
             </ul>
@@ -80,7 +79,6 @@ export default function LegalPage() {
             <ul className="list-disc pl-5 space-y-1 mt-3">
               <li>{t('legal.aiDisclaimerItem1')}</li>
               <li>{t('legal.aiDisclaimerItem2')}</li>
-              <li>{t('legal.aiDisclaimerItem3')}</li>
               <li>{t('legal.aiDisclaimerItem4')}</li>
             </ul>
           </section>
@@ -94,7 +92,6 @@ export default function LegalPage() {
               <li>{t('legal.liabilityItem1')}</li>
               <li>{t('legal.liabilityItem2')}</li>
               <li>{t('legal.liabilityItem3')}</li>
-              <li>{t('legal.liabilityItem4')}</li>
             </ul>
           </section>
 

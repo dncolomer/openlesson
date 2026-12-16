@@ -16,7 +16,7 @@ import {
   type FlowKind,
   type FlowPowRow,
 } from "@/lib/flow-embedding";
-import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
+import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding";
 import type { StoredRecordView } from "@/lib/behavior-record";
 import { flowPowFromStoredProofRow } from "@/lib/flow-embedding-pow-hydrate";
 import {

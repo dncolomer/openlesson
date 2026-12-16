@@ -1,4 +1,4 @@
-import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 
 export const BEHAVIOR_SCHEMA = "behavior-v0" as const;
 export const BEHAVIOR_TOOL_NAME = "behavior";
@@ -20,7 +20,6 @@ export const BEHAVIOR_STREAMS = [
   "focus",
   "unsys",
   "speech",
-  "facial",
   "screen_hash",
 ] as const;
 

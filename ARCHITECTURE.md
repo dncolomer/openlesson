@@ -11,7 +11,7 @@ Product ontology (what is live vs leftover TypeScript names): [`docs/CONCEPTS.md
 | Subsystem | Routes / Entry Points | Core Modules |
 |---|---|---|
 | **Protocols** | `/v/[token]`, `/prepare/[token]`, `/preview/[token]`, `/api/v3/protocols/*`, `/api/v3/protocol-settings/*` | `lib/product-flow.ts`, `lib/protocols/*`, `lib/flow-unsys-seed.ts`, `lib/author-unsys-model.ts` |
-| **Live session & PoW** | `/v/[token]`, `/verify/session/[token]`, `/api/verification-flow/public/[token]/*`, `/api/verify/session/*`, `/api/session/proof-of-work` | `components/verify-session/*`, `lib/verify-session/*`, `lib/work-canvas/*`, `lib/pow-api/upload-proof-of-work.ts`, `lib/muse-athena.ts` |
+| **Live session & PoW** | `/v/[token]`, `/verify/session/[token]`, `/api/verification-flow/public/[token]/*`, `/api/verify/session/*` | `components/verify-session/*`, `lib/verify-session/*`, `lib/work-canvas/*`, `lib/pow-api/upload-proof-of-work.ts` |
 | **Remote embeddings** | `/api/session/embed`, `/api/verification-flow/public/[token]/results` | `lib/flow-embedding.ts`, `lib/flow-embedding-store.ts` (`FLOWCFG_EMBEDDINGS_BASE_URL/v1/embed`) |
 | **Knowledge regions & simulations** | `/api/v3/knowledge-regions/*`, `/api/cron/region-simulation-drain`, `/api/lti/*` | `lib/regions/*`, `lib/flowcfg-simulate-api.ts` |
 | **Public v3 REST + MCP + OAuth** | `/api/v3/*`, `/api/mcp`, `/api/oauth/*`, `/.well-known/oauth-*` | `lib/pow-api/auth.ts`, `lib/pow-api/scopes.ts`, `lib/pow-api/agent-tool-surface.ts`, `lib/pow-api/mcp-tools/*`, `lib/pow-api/mcp-oauth/*` |

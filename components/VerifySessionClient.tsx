@@ -69,13 +69,8 @@ import {
   type FlowCanvasCapture,
 } from "@/lib/work-canvas/flow-canvas-capture";
 import {
-  anySensorChannelEnforced,
-  emptyFlowChannelLive,
-  enforcedSensorChannelsMissing,
   flowEnforcedChannelsKey,
   sessionPurityArmed,
-  shouldPenalizeEnforcedChannelIdle,
-  type FlowChannelLive,
 } from "@/lib/protocols/flow-channel-purity";
 import { errorMessageFromBody } from "@/lib/api-error-envelope";
 import { TapScorePhases } from "@/components/verify-session/verify-session-phases";
@@ -309,8 +304,6 @@ export function TapScoreClient({
   const autoStashInFlightRef = useRef(false);
   const contextStashInFlightRef = useRef(false);
   const lastSpeechActivityAtRef = useRef(Date.now());
-  const lastSensorOkAtRef = useRef(Date.now());
-  const channelLiveRef = useRef<FlowChannelLive>(emptyFlowChannelLive());
   const crystallizableTextRef = useRef("");
 
   useEffect(() => {
@@ -643,7 +636,6 @@ export function TapScoreClient({
     isSendingRef.current = isSending;
     if (isSending) {
       lastSpeechActivityAtRef.current = Date.now();
-      lastSensorOkAtRef.current = Date.now();
       setTranscriptSilenceMs(0);
       autoStashInFlightRef.current = false;
     }
@@ -659,7 +651,6 @@ export function TapScoreClient({
 
     const liveEnteredAt = Date.now();
     lastSpeechActivityAtRef.current = liveEnteredAt;
-    lastSensorOkAtRef.current = liveEnteredAt;
     canvasLoadingRef.current = true;
     setTranscriptSilenceMs(0);
 
@@ -668,7 +659,6 @@ export function TapScoreClient({
       const channels = enforcedChannelsRef.current;
       if (isWithinTapPurityGrace(liveEnteredAt)) {
         lastSpeechActivityAtRef.current = Date.now();
-        lastSensorOkAtRef.current = Date.now();
         setTranscriptSilenceMs(0);
         return;
       }
@@ -679,32 +669,9 @@ export function TapScoreClient({
         imDoneAnsweringBusy: imDoneBusyRef.current,
       })) {
         lastSpeechActivityAtRef.current = Date.now();
-        lastSensorOkAtRef.current = Date.now();
         setTranscriptSilenceMs(0);
         autoStashInFlightRef.current = false;
         return;
-      }
-      if (anySensorChannelEnforced(channels)) {
-        const missing = enforcedSensorChannelsMissing(
-          channels,
-          channelLiveRef.current,
-        );
-        if (missing.length === 0) {
-          lastSensorOkAtRef.current = Date.now();
-        } else if (
-          shouldPenalizeEnforcedChannelIdle(
-            Date.now() - lastSensorOkAtRef.current,
-            missing.length,
-            TAP_SILENCE_AUTO_STASH_MS,
-          ) &&
-          !autoStashInFlightRef.current
-        ) {
-          autoStashInFlightRef.current = true;
-          applyPurityHit();
-          lastSensorOkAtRef.current = Date.now();
-          autoStashInFlightRef.current = false;
-          return;
-        }
       }
       if (!channels.audio) return;
       const silenceMs = Date.now() - lastSpeechActivityAtRef.current;
@@ -888,7 +855,6 @@ export function TapScoreClient({
   const holdSilenceForWait = useCallback((waiting: boolean) => {
     if (!waiting) return;
     lastSpeechActivityAtRef.current = Date.now();
-    lastSensorOkAtRef.current = Date.now();
     setTranscriptSilenceMs(0);
     autoStashInFlightRef.current = false;
   }, []);
@@ -962,9 +928,6 @@ export function TapScoreClient({
       audioEnforced={enforcedChannels.audio}
       enforcedChannels={enforcedChannels}
       canvasCapture={canvasCapture}
-      onChannelLive={(live) => {
-        channelLiveRef.current = live;
-      }}
       getLiveTranscript={tapThoughtSpeech.getFormingText}
       onDictateActive={setDictateActive}
       policyRef={policyRef}

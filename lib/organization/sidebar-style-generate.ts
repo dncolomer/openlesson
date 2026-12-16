@@ -55,7 +55,7 @@ const TOKEN_SCHEMA: JsonSchema = {
 
 const SYSTEM = `You style a 16rem-wide left session sidebar and the Excalidraw work board beside it.
 Return CSS colors only (hex or rgb/rgba) plus zenMode. Keep MAGI: sharp corners, high contrast, readable type.
-background and panel fill every chrome surface on that rail: topic card, Commands/Help tabs, command tiles, and the Data console (Audio / EEG / Video / Screen tabs, standby screen, Enable).
+background and panel fill every chrome surface on that rail: topic card, Commands/Help tabs, command tiles, and the Data console (Audio tab, standby, Enable).
 Do not leave Data as pure black unless the prompt asks for black.
 border is hairline. text is labels. muted is secondary and unselected tabs.
 accent is selected tabs and the Exit/End bar. overlay tints the topic-card photograph.

@@ -1,4 +1,4 @@
-import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 import { DIGITAL_CANVAS_POW_MODEL_V1 } from "./digital-canvas-v1";
 import type { PowModelDefinition } from "./types";
 

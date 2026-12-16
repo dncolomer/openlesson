@@ -34,9 +34,6 @@ export const ILE_GATHER_SESSION_PERSIST_SELECT = "id, metadata" as const;
 /** Minimum available typed PoW. Video is never required (may be 0). */
 export const ILE_GATHER_MIN_COUNTS: IlePowTypeCounts = {
   tool: 2,
-  screen: 0,
-  video: 0,
-  eeg: 0,
 };
 
 /** Need a bit more than the tool floor so gather costs real work. */
@@ -45,9 +42,6 @@ export const ILE_GATHER_MIN_TOTAL = 3;
 /** Base spend when a gather is allowed. Extra types spend 1 of the richest leftover. */
 export const ILE_GATHER_CONSUME: IlePowTypeCounts = {
   tool: 2,
-  screen: 0,
-  video: 0,
-  eeg: 0,
 };
 
 export const ILE_GATHER_RATE_LIMIT_MS = 90_000;
@@ -73,7 +67,7 @@ export const ILE_GATHER_FORAGE_POLICY =
   "Epistemic foraging: search for online resources at the edge of current work — information that reduces uncertainty about what the learner is doing, rather than chasing scores or repeating the same material.";
 
 export const ILE_GATHER_INSUFFICIENT_POW_WARNING =
-  "Not enough Proof of Work to gather resources. Work more PoW first — speak, use tools, capture screen or EEG — or forage manually inside the chapter tool as usual.";
+  "Not enough Proof of Work to gather resources. Work more PoW first: speak, use tools, or forage manually inside the chapter tool as usual.";
 
 export const ILE_GATHER_RATE_LIMIT_WARNING =
   "Gather resources was just used. Wait before foraging again, or forage manually inside the chapter tool as usual.";
@@ -134,9 +128,6 @@ export function availableIlePowCounts(
 ): IlePowTypeCounts {
   return {
     tool: Math.max(0, total.tool - spent.tool),
-    screen: Math.max(0, total.screen - spent.screen),
-    video: Math.max(0, total.video - spent.video),
-    eeg: Math.max(0, total.eeg - spent.eeg),
   };
 }
 
@@ -175,8 +166,7 @@ export function ileGatherRateLimited(input: {
 }
 
 /**
- * Spend: always the configured tool amount (when available), plus one extra
- * unit of the richest leftover non-required type (screen / eeg / video).
+ * Spend: always the configured tool amount (when available).
  */
 export function computeIleGatherConsume(
   available: IlePowTypeCounts,
@@ -185,16 +175,6 @@ export function computeIleGatherConsume(
   const base = ilePowGatherConsumeBase(expense);
   const consume = emptyIlePowTypeCounts();
   consume.tool = Math.min(base.tool, Math.max(0, available.tool));
-  const extras: Array<{ type: "screen" | "eeg" | "video"; leftover: number }> = [
-    { type: "screen", leftover: Math.max(0, available.screen - base.screen) },
-    { type: "eeg", leftover: Math.max(0, available.eeg - base.eeg) },
-    { type: "video", leftover: Math.max(0, available.video - base.video) },
-  ];
-  extras.sort((a, b) => b.leftover - a.leftover);
-  const richest = extras[0];
-  if (richest && richest.leftover > 0) {
-    consume[richest.type] += 1;
-  }
   return consume;
 }
 
@@ -290,9 +270,6 @@ export function applyIleGatherSpend(
 ): IlePowTypeCounts {
   return {
     tool: spent.tool + consume.tool,
-    screen: spent.screen + consume.screen,
-    video: spent.video + consume.video,
-    eeg: spent.eeg + consume.eeg,
   };
 }
 
@@ -353,7 +330,7 @@ export function ileGatherForageUserPrompt(input: IleGatherForageInput): string {
     .join("\n");
   return `Block: ${input.blockId}
 Chapter (${input.chapterId}): ${input.chapterDescription || "(untitled)"}
-Proof of Work counts: tool=${input.powCounts.tool} screen=${input.powCounts.screen} video=${input.powCounts.video} eeg=${input.powCounts.eeg}
+Proof of Work counts: tool=${input.powCounts.tool}
 Policy: ${input.policy}
 ${baseline ? `Recent PoW baseline:\n${baseline}` : "Recent PoW baseline: (none)"}${modifier}
 

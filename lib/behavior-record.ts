@@ -23,8 +23,6 @@ export type StoredRecordFileKind =
   | "behavior_chunk"
   | "rollup"
   | "screen"
-  | "facial"
-  | "eeg"
   | "transcript"
   | "canvas"
   | "document"
@@ -105,8 +103,6 @@ export function storedRecordFileKind(row: StoredRecordPowRow): StoredRecordFileK
   if (tool === BEHAVIOR_TOOL_NAME && action === BEHAVIOR_ROLLUP_ACTION) return "rollup";
   if (tool === BEHAVIOR_TOOL_NAME) return "behavior_chunk";
   if (type === "screen") return "screen";
-  if (tool === "facial") return "facial";
-  if (type === "eeg") return "eeg";
   if (tool === "transcript" || tool === "speech-segment" || tool === "tap-speech-segment") {
     return "transcript";
   }
@@ -136,8 +132,7 @@ export function shouldHydrateStoredRecordFile(row: StoredRecordPowRow): boolean 
 export function storedRecordHydratePriority(row: StoredRecordPowRow): number {
   const kind = storedRecordFileKind(row);
   if (kind === "behavior_chunk" || kind === "rollup") return 0;
-  if (kind === "facial" || kind === "transcript") return 1;
-  if (kind === "eeg") return 2;
+  if (kind === "transcript") return 1;
   return 3;
 }
 
@@ -248,7 +243,7 @@ function ingestBody(
   textBody: string,
 ): { samples: StoredRecordSample[]; rollup: Record<string, unknown> | null } {
   const kind = storedRecordFileKind(row);
-  const fallback = kind === "facial" ? "facial" : kind === "eeg" ? "eeg" : kind === "transcript" ? "speech" : text(row.tool_name) || "tool";
+  const fallback = kind === "transcript" ? "speech" : text(row.tool_name) || "tool";
   if (looksLikeJsonl(textBody) || kind === "behavior_chunk") {
     const jsonl = parseBehaviorJsonl(textBody);
     if (jsonl.length) return { samples: jsonl.map(toStoredSample), rollup: null };

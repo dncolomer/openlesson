@@ -65,7 +65,7 @@ describe("upgrade leftovers are gone", () => {
 
 
   it("cookie-auth mint remains; private embed and headless session ingest are gone", () => {
-    expect(existsSync(join(ROOT, "app/api/session/proof-of-work/route.ts"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/api/session/proof-of-work/route.ts"))).toBe(false);
     expect(existsSync(join(ROOT, "app/api/session/embed/route.ts"))).toBe(false);
     expect(
       existsSync(

@@ -16,7 +16,6 @@
   "ignoreDependencies": [
     "@excalidraw/excalidraw",
     "tailwindcss",
-    "@types/web-bluetooth",
     "@types/katex",
     "husky",
     "sharp",

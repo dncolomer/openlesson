@@ -26,7 +26,7 @@ A **session** is one person, one protocol run (`sessions`, `kind = verify`).
 The moat is the **raw corpus**:
 
 - every proof-of-work row (action, tool name, metadata, timestamps)
-- the xAI File bytes those rows point at (transcripts, screens, video, EEG, JSON)
+- the xAI File bytes those rows point at (transcripts, screens, video, JSON)
 - the hidden-state tree used for that run (`field_model`)
 - the typed session result (Distance on Verify)
 - embeddings as **derived** artifacts, versioned per family, rebuildable
@@ -81,7 +81,7 @@ Canonical TypeScript lives in `lib/core-data-model.ts` (`SESSION_KINDS` is
 `lib/session-corpus.ts`. A few constants still name dropped `workspaces` /
 `blocks` tables; they are not live schema.
 
-Proof-of-work types stay `tool` | `screen` | `video` | `eeg`. Binaries live on
+Proof-of-work types stay `tool` | `screen` | `video`. Binaries live on
 xAI Files (`xai_file_id`). The database stores the pointer and the action
 metadata. `proof_of_work.pow_catalog_version` (default `pow-v1`) is the
 embeddings-host event catalog the row was collected under. Changing PoW event

@@ -1,14 +1,9 @@
 import {
-  buildGatedIleEegUploadItem,
-  buildIleEegUploadItem,
   hashIlePowContent,
   ILE_EVIDENCE_THRESHOLDS,
-  isCountableIleEegChunk,
-  isCountableIleEegPow,
-  scoreIleEegChunk,
   type IleBufferedToolEvent,
   type IleProofOfWorkUploadItem,
-} from "@/lib/session-evidence-buffer";
+} from "@/lib/session-pow-item";
 import {
   isRetiredIleWorkToolName,
   mapExcalidrawToolToIlePow,
@@ -20,22 +15,10 @@ import {
 
 export { buildIleWorkCanvasActionUploadItem, mapExcalidrawToolToCanvasPow };
 
-export {
-  ILE_EVIDENCE_THRESHOLDS,
-  hashIlePowContent,
-  buildIleEegUploadItem,
-  buildGatedIleEegUploadItem,
-  isCountableIleEegChunk,
-  isCountableIleEegPow,
-  scoreIleEegChunk,
-};
+export { ILE_EVIDENCE_THRESHOLDS, hashIlePowContent };
 
 /** Debounce canvas snapshot uploads so rapid edits do not flood the PoW API. */
 export const ILE_POW_DEBOUNCE_MS = 4_000;
-
-export function totalIleEegSamples(channels: Record<string, number[]>): number {
-  return Object.values(channels).reduce((sum, samples) => sum + samples.length, 0);
-}
 
 export function buildIleToolEventUploadItem(
   sessionId: string,
@@ -103,64 +86,7 @@ export function buildIleExcalidrawToolUploadItem(
   );
 }
 
-export function buildIleNotebookUploadItem(sessionId: string, content: string, timestampMs = Date.now()) {
-  return {
-    kind: "tool" as const,
-    mimeType: "application/json",
-    fileName: `ile-notebook-${timestampMs}.json`,
-    payload: JSON.stringify({
-      session_id: sessionId,
-      content,
-      timestamp_ms: timestampMs,
-    }),
-    timestampMs,
-    toolName: "notebook",
-    toolAction: "notebook_edit",
-    metadata: { char_count: content.length },
-  } satisfies IleProofOfWorkUploadItem;
-}
-
-export function buildIleFacialUploadItem(
-  sessionId: string,
-  data: unknown[],
-  timestampMs = Date.now(),
-): IleProofOfWorkUploadItem {
-  return {
-    kind: "tool",
-    mimeType: "application/json",
-    fileName: `ile-facial-${timestampMs}.json`,
-    payload: JSON.stringify({ session_id: sessionId, timestamp_ms: timestampMs, data }),
-    timestampMs,
-    toolName: "facial",
-    toolAction: "facial_batch",
-    metadata: {
-      point_count: data.length,
-      absent: data.length > 0 && data.every((point) => facialPointAbsent(point)),
-    },
-  };
-}
-
-function facialPointAbsent(point: unknown): boolean {
-  if (!point || typeof point !== "object") return true;
-  return (point as { facePresent?: unknown }).facePresent === false;
-}
-
 export function meetsCanvasUploadThreshold(length: number, force = false) {
   const min = force ? 20 : ILE_EVIDENCE_THRESHOLDS.canvasMinChars;
   return length >= min;
-}
-
-export function meetsNotebookUploadThreshold(length: number, force = false) {
-  const min = force ? 8 : ILE_EVIDENCE_THRESHOLDS.notebookMinChars;
-  return length >= min;
-}
-
-export function meetsFacialUploadThreshold(count: number, force = false) {
-  const min = force ? 1 : ILE_EVIDENCE_THRESHOLDS.facialMinPoints;
-  return count >= min;
-}
-
-export function meetsEegUploadThreshold(sampleCount: number, force = false) {
-  const min = force ? 16 : ILE_EVIDENCE_THRESHOLDS.eegMinTotalSamples;
-  return sampleCount >= min;
 }

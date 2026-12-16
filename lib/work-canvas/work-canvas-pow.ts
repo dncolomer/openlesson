@@ -13,7 +13,7 @@ import {
   ileWorkCanvasPointerBusy,
   ileWorkCanvasZoomValue,
 } from "@/lib/work-canvas/work-canvas-chrome";
-import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 import { DIGITAL_CANVAS_POW_MODEL_ID } from "@/lib/pow-models/digital-canvas-v1";
 import type { KeystrokeCadenceBurst } from "@/lib/pow-models/keystroke-cadence";
 

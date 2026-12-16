@@ -10,8 +10,6 @@ import {
   envelopeBehaviorSample,
   quantizeCoord,
 } from "@/lib/behavior-capture";
-import { proofOfWorkTypeForSensor, sensorPowInsertPayload } from "@/lib/session-sensor-pow";
-
 const ROOT = join(__dirname, "../..");
 
 describe("behavior sample envelope", () => {
@@ -84,21 +82,6 @@ describe("buildBehaviorUploadItem", () => {
     expect(item.metadata?.schema).toBe(BEHAVIOR_SCHEMA);
     expect(item.metadata?.stream).toBe("hover");
     expect(item.fileName).toBe("hover-sess-1-10-0.jsonl");
-  });
-});
-
-describe("learner person A/V ban", () => {
-  it("refuses sensor audio → stored video", () => {
-    expect(() => proofOfWorkTypeForSensor("audio")).toThrow(PERSON_MEDIA_REFUSED);
-    expect(() =>
-      sensorPowInsertPayload({
-        sessionId: "s1",
-        userId: "u1",
-        kind: "audio",
-        xaiFileId: "file-1",
-        mimeType: "audio/webm",
-      }),
-    ).toThrow(PERSON_MEDIA_REFUSED);
   });
 });
 

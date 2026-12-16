@@ -43,12 +43,12 @@ import {
   ileWorkCanvasElementContentFingerprint,
   type IleWorkCanvasPowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
-import { textToBase64 } from "@/lib/session-proof-of-work-client";
+import { textToBase64 } from "@/lib/session-pow-item";
 import {
   tapSessionRuntimePaths,
   type TapProductKind,
 } from "@/lib/verify-session/verify-session-runtime";
-import type { IleProofOfWorkUploadItem } from "@/lib/session-evidence-buffer";
+import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 
 export {
   applyIleXaiReplyToWorkCanvas as applyTapXaiReplyToWorkCanvas,

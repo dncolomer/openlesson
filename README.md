@@ -68,7 +68,7 @@ Separate Bearer REST API at `FLOWCFG_EMBEDDINGS_BASE_URL`. App MCP at `POST /api
 | Method | Path |
 | :--- | :--- |
 | `POST` / `GET` | `/v1/problems/{id}/reference-embeddings` (alias `/references`) |
-| `GET` / `POST` | `/v1/problems/{id}/uncertainty-tree` |
+| `GET` | `/v1/problems/{id}/uncertainty-tree` |
 | `POST` | `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`) |
 | `POST` | `/v1/signals/tree-mismatch` (supported) |
 | `POST` / `GET` | `/v1/uncertainty-models` and `/v1/uncertainty-models/{id}` (supported) |

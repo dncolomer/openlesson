@@ -195,10 +195,13 @@ describe("API ↔ MCP surface contract (shipped code)", () => {
   it("MCP public tools are protocol and knowledge-region management", () => {
     const mcpNames = new Set<string>(MCP_EVIDENCE_TOOLS.map((t) => t.name));
     for (const name of [
+      "list_catalog_problems",
       "list_protocols",
       "create_protocol",
       "upload_protocol_file",
-      "generate_protocol_unsys_seed",
+      "prepare_problem",
+      "get_protocol_uncertainty_tree",
+      "get_protocol_class_readings",
       "get_protocol",
       "get_protocol_url",
       "update_protocol",
@@ -211,9 +214,6 @@ describe("API ↔ MCP surface contract (shipped code)", () => {
       "delete_knowledge_region",
       "simulate_knowledge_region",
       "get_knowledge_region_job",
-      "get_knowledge_region_run",
-      "get_knowledge_region_candidate",
-      "get_knowledge_region_uncertainty_model",
     ] as const) {
       expect(mcpNames.has(name)).toBe(true);
     }

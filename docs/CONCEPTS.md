@@ -93,9 +93,9 @@ Derived 96-dim vectors from the hosted embeddings service, one per Path model: `
 
 A named cloud over those embeddings. Wizard: protocols, then simulated data Uncertain Systems prepares, plus optional AI-use catalog. Professors and users do not send defined groups. Human samples can be included.
 
-### Candidate / Distance
+### Class readings
 
-`get_knowledge_region_candidate` returns the three product readings from v3 proof-of-work embeddings: Reference, Skills, and AI use. Ignore leftover keys. Not an IQ figure or a job-performance claim.
+`get_protocol_class_readings` returns the three product readings from v3 proof-of-work embeddings: Reference, Skills, and AI use. Ignore leftover keys. Not an IQ figure or a job-performance claim. Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journey.
 
 ### Simulation jobs
 
@@ -114,13 +114,13 @@ LMS launch into a protocol or region. Platforms and context→region bindings ar
 ## User journeys
 
 **Author (dashboard)**  
-Create protocol → optional Unsys generate → copy `/v/{token}` → create knowledge region (Uncertain Systems prepares simulated data) → inspect the three readings and candidates.
+Catalog pick or create (optional professor canvas trace) → prepare-problem → view the service-generated tree → copy `/v/{token}` → students on canvas → class-level three readings. Optional knowledge region for a labelled simulated set.
 
 **Learner**  
 Open `/v/{token}` → identify → timed canvas + speech → complete → embed.
 
 **Agent**  
-`list_protocols` → `create_protocol` → `get_protocol_url` → `create_knowledge_region` → poll job → `get_knowledge_region` / `get_knowledge_region_candidate`.
+`list_catalog_problems` → `create_protocol` → `prepare_problem` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`.
 
 ---
 

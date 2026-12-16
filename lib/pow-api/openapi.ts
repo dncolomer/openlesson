@@ -1,5 +1,11 @@
-import { AGENT_TOOL_SURFACE } from "@/lib/pow-api/agent-tool-surface";
-import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
+import {
+  AGENT_COMPAT_REST_SURFACE,
+  AGENT_TOOL_SURFACE,
+} from "@/lib/pow-api/agent-tool-surface";
+import {
+  MCP_COMPAT_EVIDENCE_TOOLS,
+  MCP_EVIDENCE_TOOLS,
+} from "@/lib/pow-api/mcp-tools/evidence-tools";
 
 type OpenApiOperation = {
   operationId: string;
@@ -13,10 +19,13 @@ type OpenApiOperation = {
 
 export function buildV3OpenApiSpec(origin = "https://uncertain.systems") {
   const base = origin.replace(/\/+$/, "");
-  const mcpByName = new Map(MCP_EVIDENCE_TOOLS.map((t) => [t.name, t]));
+  const mcpByName = new Map(
+    [...MCP_EVIDENCE_TOOLS, ...MCP_COMPAT_EVIDENCE_TOOLS].map((t) => [t.name, t]),
+  );
   const paths: Record<string, Record<string, OpenApiOperation>> = {};
 
-  for (const entry of AGENT_TOOL_SURFACE) {
+  const surface = [...AGENT_TOOL_SURFACE, ...AGENT_COMPAT_REST_SURFACE];
+  for (const entry of surface) {
     const restPath = entry.rest.path;
     const method = entry.rest.method.toLowerCase();
     const mcp = mcpByName.get(entry.name);
@@ -173,7 +182,7 @@ export function buildV3OpenApiSpec(origin = "https://uncertain.systems") {
       title: "Uncertain Systems Verification API (v3)",
       version: "3.0.0",
       description:
-        "Canonical REST API for Embeddable Knowledge Verification Protocols and Knowledge Regions (full parity with POST /api/mcp).",
+        "Uncertain Systems public agent API. Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level three readings (Reference, Skills, AI use). Engine: v3 proof-of-work embeddings. MCP at POST /api/mcp matches the journey tools.",
     },
     servers: [{ url: base }],
     paths,

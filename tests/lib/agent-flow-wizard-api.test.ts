@@ -40,6 +40,8 @@ describe("public flow create/update matches the dashboard wizard", () => {
       expect(properties).toHaveProperty("exact_problem_on_canvas");
       expect(properties).toHaveProperty("generate_problem_on_open");
       expect(properties).toHaveProperty("opening_canvas_scene");
+      expect(properties).toHaveProperty("professor_trace");
+      expect(properties).toHaveProperty("catalog_problem_id");
       expect(properties).toHaveProperty("answers_model_seed");
       expect(properties).toHaveProperty("uncertainty_model");
       expect(properties).toHaveProperty("generate_unsys");
@@ -63,7 +65,8 @@ describe("public flow create/update matches the dashboard wizard", () => {
   it("MCP and REST expose file upload and Unsys generate twins", () => {
     const names = AGENT_TOOL_SURFACE.map((tool) => tool.name);
     expect(names).toContain("upload_protocol_file");
-    expect(names).toContain("generate_protocol_unsys_seed");
+    expect(names).toContain("prepare_problem");
+    expect(names).not.toContain("generate_protocol_unsys_seed");
     expect(FLOW_FILES_API_PATH).toBe("/api/v3/protocols/files");
     expect(FLOW_UNSYS_SEED_API_PATH).toBe("/api/v3/protocols/unsys-seed");
     expect(existsSync(join(ROOT, "app/api/v3/protocols/files/route.ts"))).toBe(true);
@@ -90,7 +93,7 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(src).toContain("enforcedChannels: accepted.enforcedChannels");
     expect(src).toContain("requireStudyCode: accepted.requireStudyCode");
     expect(src).toContain("resolveFlowArtifactsFromBody");
-    expect(src).toContain("generateFlowUnsysSeedFromBody");
+    expect(src).toContain("assertNoTreeAuthorship");
     expect(src).toContain("exact_problem_on_canvas");
     expect(src).toContain("enforced_channels");
     expect(src).toContain("answers_model_seed");

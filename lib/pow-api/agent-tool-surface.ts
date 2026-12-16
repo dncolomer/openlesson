@@ -1,12 +1,13 @@
 /**
  * Single inventory of public agent tools (MCP tools/list + REST twins).
- * Families: Embeddable Knowledge Verification Protocols and
- * Knowledge Regions (CRUD, wizard simulation, candidate render).
- * Learning Maps, workspaces, Helios map tools, headless proof-of-work,
- * Snapshot, and Stash are not public.
+ * Professor journey: catalog pick or create, prepare-problem, view-only
+ * uncertainty tree, class-level three readings. Knowledge Regions remain
+ * for labelled simulated sets. Learning Maps, workspaces, Helios map tools,
+ * headless proof-of-work, Snapshot, and Stash are not public.
  */
 
 import {
+  CATALOG_PROBLEMS_API_PATH,
   FLOW_FILES_API_PATH,
   FLOW_UNSYS_SEED_API_PATH,
   KNOWLEDGE_REGION_API_BASE,
@@ -14,7 +15,10 @@ import {
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
   ACCOUNT_API_BASE,
   PROTOCOL_API_BASE,
+  PROTOCOL_CLASS_READINGS_API_PATH,
+  PROTOCOL_PREPARE_PROBLEM_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
+  PROTOCOL_UNCERTAINTY_TREE_API_PATH,
   type PublicAgentApiFamily,
 } from "@/lib/api/agent-api-paths";
 import type { ApiKeyScope } from "./types";
@@ -31,6 +35,17 @@ export type AgentToolSurfaceEntry = {
 /** Canonical agent protocol ops — every entry has REST + MCP parity. */
 export const AGENT_TOOL_SURFACE = [
   {
+    name: "list_catalog_problems",
+    family: "protocol",
+    scope: "protocols:read",
+    summary:
+      "List ready catalog problems (reference embeddings, uncertainty tree, small labelled set).",
+    rest: {
+      method: "GET",
+      path: CATALOG_PROBLEMS_API_PATH,
+    },
+  },
+  {
     name: "list_protocols",
     family: "protocol",
     scope: "protocols:read",
@@ -44,7 +59,8 @@ export const AGENT_TOOL_SURFACE = [
     name: "create_protocol",
     family: "protocol",
     scope: "protocols:write",
-    summary: "Create a knowledge verification protocol.",
+    summary:
+      "Pick a ready catalog problem or create a new one. Optional professor canvas trace. Then prepare-problem.",
     rest: {
       method: "POST",
       path: PROTOCOL_API_BASE,
@@ -59,17 +75,6 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "POST",
       path: FLOW_FILES_API_PATH,
-    },
-  },
-  {
-    name: "generate_protocol_unsys_seed",
-    family: "protocol",
-    scope: "protocols:write",
-    summary:
-      "Generate the Unsys model for a protocol from The Protocol Challenge, artifacts, and optional guidance.",
-    rest: {
-      method: "POST",
-      path: FLOW_UNSYS_SEED_API_PATH,
     },
   },
   {
@@ -127,7 +132,7 @@ export const AGENT_TOOL_SURFACE = [
     name: "create_protocol_link",
     family: "protocol",
     scope: "protocols:write",
-    summary: "Mint an extra labeled public URL for a protocol.",
+    summary: "Mint an extra labeled public URL for a protocol. The label is stored on the session.",
     rest: {
       method: "POST",
       path: `${PROTOCOL_API_BASE}/{protocol_id}/links`,
@@ -144,11 +149,44 @@ export const AGENT_TOOL_SURFACE = [
     },
   },
   {
+    name: "prepare_problem",
+    family: "protocol",
+    scope: "protocols:write",
+    summary:
+      "Ready a protocol: reference embeddings, service-generated uncertainty tree, and a small labelled set.",
+    rest: {
+      method: "POST",
+      path: PROTOCOL_PREPARE_PROBLEM_API_PATH,
+    },
+  },
+  {
+    name: "get_protocol_uncertainty_tree",
+    family: "protocol",
+    scope: "protocols:read",
+    summary:
+      "View the service-generated uncertainty tree for a protocol. Professors do not build or edit it.",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_UNCERTAINTY_TREE_API_PATH,
+    },
+  },
+  {
+    name: "get_protocol_class_readings",
+    family: "protocol",
+    scope: "protocols:read",
+    summary:
+      "Class-level three readings from stored service fields: Reference, Skills, and AI use. Engine: v3 proof-of-work embeddings.",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_CLASS_READINGS_API_PATH,
+    },
+  },
+  {
     name: "prepare_protocol_board",
     family: "protocol",
     scope: "protocols:write",
     summary:
-      "Mint a /prepare/{token} URL so a human can draw the protocol starting board in the verification interface.",
+      "Mint a /prepare/{token} URL so a human can draw an optional starting board. This is not prepare-problem.",
     rest: {
       method: "POST",
       path: `${PROTOCOL_API_BASE}/{protocol_id}/prepare-board`,
@@ -285,7 +323,8 @@ export const AGENT_TOOL_SURFACE = [
     name: "get_knowledge_region",
     family: "knowledge_region",
     scope: "knowledge-regions:read",
-    summary: "Read one knowledge region: protocols, AI-use catalog, and samples (no vectors).",
+    summary:
+      "Read one knowledge region: protocols, AI-use catalog, and samples (no vectors, no clusters).",
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}`,
@@ -330,39 +369,6 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: `${KNOWLEDGE_REGION_JOBS_API_PATH}/{job_id}`,
-    },
-  },
-  {
-    name: "get_knowledge_region_run",
-    family: "knowledge_region",
-    scope: "knowledge-regions:read",
-    summary:
-      "Retrieve stored proof-of-work for one sample run in a knowledge region (no person audio or video).",
-    rest: {
-      method: "GET",
-      path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/runs/{run_id}`,
-    },
-  },
-  {
-    name: "get_knowledge_region_candidate",
-    family: "knowledge_region",
-    scope: "knowledge-regions:read",
-    summary:
-      "Three product readings for one candidate: Reference, Skills, and AI use.",
-    rest: {
-      method: "GET",
-      path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}`,
-    },
-  },
-  {
-    name: "get_knowledge_region_uncertainty_model",
-    family: "knowledge_region",
-    scope: "knowledge-regions:read",
-    summary:
-      "Overlay one candidate walk on the region’s reference uncertainty model.",
-    rest: {
-      method: "GET",
-      path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`,
     },
   },
   {
@@ -433,6 +439,57 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "PATCH",
       path: "/api/v3/pow/keys/{id}/scopes",
+    },
+  },
+] as const satisfies readonly AgentToolSurfaceEntry[];
+
+/**
+ * Leftover REST twins still on disk for the sweep. Documented in OpenAPI so
+ * every /api/v3 route is covered. Not MCP tools and not the professor journey.
+ */
+export const AGENT_COMPAT_REST_SURFACE = [
+  {
+    name: "generate_protocol_unsys_seed",
+    family: "protocol",
+    scope: "protocols:write",
+    summary:
+      "Not on the professor journey. The uncertainty tree is generated by the service. Use get_protocol_uncertainty_tree to view it.",
+    rest: {
+      method: "POST" as const,
+      path: FLOW_UNSYS_SEED_API_PATH,
+    },
+  },
+  {
+    name: "get_knowledge_region_run",
+    family: "knowledge_region",
+    scope: "knowledge-regions:read",
+    summary:
+      "Not on the professor journey. Class-level readings are get_protocol_class_readings.",
+    rest: {
+      method: "GET" as const,
+      path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/runs/{run_id}`,
+    },
+  },
+  {
+    name: "get_knowledge_region_candidate",
+    family: "knowledge_region",
+    scope: "knowledge-regions:read",
+    summary:
+      "Not on the professor journey. Class-level readings are get_protocol_class_readings (Reference, Skills, AI use).",
+    rest: {
+      method: "GET" as const,
+      path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}`,
+    },
+  },
+  {
+    name: "get_knowledge_region_uncertainty_model",
+    family: "knowledge_region",
+    scope: "knowledge-regions:read",
+    summary:
+      "Not on the professor journey. View the service-generated tree with get_protocol_uncertainty_tree.",
+    rest: {
+      method: "GET" as const,
+      path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`,
     },
   },
 ] as const satisfies readonly AgentToolSurfaceEntry[];

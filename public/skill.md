@@ -1,6 +1,6 @@
 ---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp).
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/catalog/problems, /api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp). Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level three readings.
 ---
 
 # Uncertain Systems Protocol API skill
@@ -9,9 +9,9 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/unsys-seed`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Create with `create_protocol` using one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Protocols are independent. Do not send `kind`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or create with one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`answers_model_seed`). `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
-3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`, `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
+3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
 **Visualization ideas:** `/visualization-ideas.md`
@@ -55,33 +55,33 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_protocols`, `create_protocol`, `upload_protocol_file`, `generate_protocol_unsys_seed`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, `get_knowledge_region_uncertainty_model`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
+`list_catalog_problems`, `list_protocols`, `create_protocol`, `upload_protocol_file`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
-**Partner agents:** `list_protocols`, then `upload_protocol_file` (optional) → `generate_protocol_unsys_seed` (optional) → `create_protocol` → `prepare_protocol_board` (hand the URL to a human) → `get_protocol` → `get_protocol_url` → `update_protocol`. Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Render a learner with `get_knowledge_region_candidate`.
+**Partner agents:** `list_catalog_problems`, then `upload_protocol_file` (optional) → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
 
 ---
 
 ## Checklist
 
-1. `list_protocols`: knowledge verification protocols owned by this key
-2. `upload_protocol_file` for Protocol Challenge context files (PDF, text, image)
-3. `generate_protocol_unsys_seed` from The Protocol Challenge and artifacts (or pass `answers_model_seed` / `generate_unsys` on create)
-4. `create_protocol` with `challenge`. Choose one Author source: `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open`: a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw). Also `enforced_channels`, `answers_model_seed`, `duration_minutes`. Do not send `kind`.
-5. `prepare_protocol_board`: return the `/prepare/{token}` URL to the user
-6. `get_protocol`
-7. `get_protocol_url`: public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
-8. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
-9. `update_protocol`
-10. `delete_protocol` when a protocol should be removed
-11. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds
-12. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
-13. `get_knowledge_region_job` while status is `queued` or `running`
-14. `get_knowledge_region`: protocols, AI-use catalog, samples
-15. `get_knowledge_region_run` with `run_id` from a sample
-16. `get_knowledge_region_candidate` with `knowledge_region_id` and `candidate_id` (optional `space`)
-17. `get_knowledge_region_uncertainty_model` for the hidden-state walk overlay
+1. `list_catalog_problems`: ready catalog problems (reference embeddings, uncertainty tree, small labelled set)
+2. `list_protocols`: knowledge verification protocols owned by this key
+3. `upload_protocol_file` for Protocol Challenge context files (PDF, text, image)
+4. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open`: a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `professor_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `answers_model_seed` / `generate_unsys`.
+5. `prepare_problem`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
+6. `get_protocol_uncertainty_tree`: view the service-generated tree. Professors do not build or edit it.
+7. `get_protocol`
+8. `get_protocol_url`: public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
+9. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
+10. `update_protocol`
+11. `delete_protocol` when a protocol should be removed
+12. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
+13. `get_protocol_class_readings`: class-level Reference, Skills, and AI use
+14. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
+15. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
+16. `get_knowledge_region_job` while status is `queued` or `running`
+17. `get_knowledge_region`: protocols, AI-use catalog, samples
 
-Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog.
+Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog. Leftover REST `generate_protocol_unsys_seed`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, and `get_knowledge_region_uncertainty_model` are not on the professor MCP journey.
 
 ## Path model versions
 
@@ -688,9 +688,9 @@ Used by: `create_protocol`, `update_protocol`
 
 ### answers_model_seed (request)
 
-Uncertainty model. Canonical { model } with priced parent→child edges, or nested { title, children, weight }. Aliases uncertainty_model, unsys_model. JSON string accepted.
+Rejected on create_protocol / update_protocol. The uncertainty tree is generated by the service. Professors view it with get_protocol_uncertainty_tree.
 
-Used by: `create_protocol`, `update_protocol`, `generate_protocol_unsys_seed`
+Used by: `create_protocol`, `update_protocol`
 
 ```json
 {
@@ -738,7 +738,7 @@ Used by: `create_protocol`, `update_protocol`
 
 From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data.
 
-Used by: `create_protocol`, `update_protocol`, `generate_protocol_unsys_seed`
+Used by: `create_protocol`, `update_protocol`
 
 ```json
 [
@@ -770,7 +770,8 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "exact_problem_on_canvas": true,
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
-  "answers_model_seed": null,
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
   "enforced_channels": {
     "audio": true
   },
@@ -780,6 +781,68 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "protocol_setting_id": null,
   "created_at": "2026-11-27T00:00:00.000Z",
   "updated_at": "2026-11-27T00:00:00.000Z"
+}
+```
+
+### catalog_problem (response)
+
+A ready catalog problem: reference embeddings, a service-generated uncertainty tree, and a small labelled set.
+
+Used by: `list_catalog_problems`
+
+```json
+{
+  "id": "prb_…",
+  "title": "Linear systems",
+  "statement": "Solve Ax = b",
+  "slug": "linear-systems",
+  "ready": true,
+  "reference_count": 1,
+  "labelled_count": 6,
+  "has_tree": true
+}
+```
+
+### prepare_problem (response)
+
+Prepare-problem result. Reference embeddings, the service-generated uncertainty tree, and a small labelled set are ready when status is ready.
+
+Used by: `prepare_problem`, `create_protocol`
+
+```json
+{
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
+  "tree_ready": true,
+  "labelled_set_ready": true,
+  "status": "ready"
+}
+```
+
+### class_readings (response)
+
+Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use.
+
+Used by: `get_protocol_class_readings`
+
+```json
+{
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "engine": "v3 proof-of-work embeddings",
+  "readings": {
+    "reference": {
+      "name": "Reference",
+      "description": "Distance to the reference embeddings and Uncertainty reduction."
+    },
+    "skills": {
+      "name": "Skills",
+      "families": []
+    },
+    "ai_use": {
+      "name": "AI use",
+      "families": []
+    }
+  }
 }
 ```
 
@@ -1099,13 +1162,15 @@ These ids name how Uncertain Systems generates simulated traces. They are not re
 
 ## Interpreting result fields
 
+The professor journey uses **class-level** readings from `get_protocol_class_readings`. The app stores service embeddings, reference distances, and tree mismatch. It does not compute them. Engine: **v3 proof-of-work embeddings**.
+
 Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
-The engine is **v3 proof-of-work embeddings**. Professors have **three readings**:
+Professors have **three readings**:
 
-1. **Reference.** Closeness to the reference solution. Two metrics: distance to the reference embeddings, and Uncertainty reduction (`unsys.*`): how efficiently the student reduces uncertainty compared with the expected path, from active inference.
-2. **Skills.** From the skills embeddings model. Path and pairwise fields against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
-3. **AI use.** From the AI-use embeddings model. For example full outsourcing, a recall helper, or an operational helper.
+1. **Reference.** Distance to the reference embeddings, and Uncertainty reduction (`unsys.*`): how efficiently the student reduces uncertainty compared with the expected path, from active inference.
+2. **Skills.** Path and pairwise fields against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
+3. **AI use.** For example full outsourcing, a recall helper, or an operational helper.
 
 They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
 
@@ -1113,34 +1178,36 @@ Figures: `/visualization-ideas.md`. Path model catalog, default id, and `model_v
 
 Do not infer how the Path representation is produced. Use the published numbers as distances in the named space and `model_id`. Ignore leftover keys that are not listed here.
 
+Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journey. Prefer `get_protocol_class_readings`.
+
 ### What "closer" means
 
-- **Uncertain Systems reference uncertainty model**: the authored hidden-state tree for the protocol (`answers_model_seed` / `uncertainty_model`). `get_knowledge_region_uncertainty_model` returns that tree as `reference` and the walk as `mapped.sequence` / `overlay.walk`.
+- **Uncertain Systems reference uncertainty model**: the service-generated hidden-state tree for the protocol. Professors view it with `get_protocol_uncertainty_tree`. Do not send `answers_model_seed` / `uncertainty_model`. Leftover REST `get_knowledge_region_uncertainty_model` returns that tree as `reference` and a walk as `mapped.sequence` / `overlay.walk`.
 - **`observations[].unsys.distance`**: mean extra cost of the walk versus the cheapest outgoing edge at each step on that tree: `excess / max(1, steps)` when a projected policy exists. **Lower is closer** to the reference breakdown. `0` means every recorded step matched the cheapest prepared edge. The value is **≥ 0** and **not** clipped to `[0, 1]`; it grows with how much dearer the chosen edges were. `null` means that observation has no projected policy (do not treat null as zero).
 - **`observations[].unsys.excess`**: sum of (chosen edge price − cheapest outgoing price) over recorded steps. **≥ 0**. Same units as edge `price` on the tree.
 - **`observations[].unsys.steps`**: how many hidden states were taken on that walk. Integer **≥ 0**. Distance divides excess by `max(1, steps)`, so a one-step miss and a long slightly-dear walk can share a similar distance for different reasons. Read distance **with** excess and steps.
-- **`unsys.average`**: mean of finite `observations[].unsys.distance` values for this candidate. `null` when none are finite.
+- **`unsys.average`**: mean of finite `observations[].unsys.distance` values for this class or leftover candidate payload. `null` when none are finite.
 - **`unsys.observation_count`**: number of observations in this payload (including those with `unsys.distance: null`).
 - **`unsys.scored_count`**: number of observations that have a finite `unsys.distance`. Compare `scored_count` to `observation_count` before averaging.
 - **`unsys.flows[]`**: the same unsys fields grouped by `flow_id` (protocol). Use when a region spans more than one protocol.
 
-These unsys fields are **the same construction** for a simulated identity and for a real `candidate_id`. A simulated walk can sit far from the expected path; a person can sit near it. Uncertainty reduction is one of the two Reference metrics. It is not an AI-use label.
+These unsys fields are **the same construction** for a simulated identity and for a real learner. A simulated walk can sit far from the expected path; a person can sit near it. Uncertainty reduction is one of the two Reference metrics. It is not an AI-use label.
 
-### Other candidate fields
+### Other leftover candidate fields
 
-- **`knowledge_region_id`**, **`candidate_id`**: region and identity queried. `candidate_id` matches `samples[].identity` (real label or simulated label).
+- **`knowledge_region_id`**, **`candidate_id`**: region and identity queried on leftover REST. `candidate_id` matches `samples[].identity` (real label or simulated label).
 - **`space`**: this client returns `"path"` even if you pass another `space` query. `dim` is published on the payload (96 for current Path models).
 - **`observations[].id`**: observation id (`emb_…`). **`created_at`**: timestamp; observations are ordered by time then id.
-- **`observations[].flow_id`**: protocol id. **`observations[].run_id`**: pass to `get_knowledge_region_run` and optional `run_id` on the uncertainty-model call.
-- **`path.segments[]`**: consecutive-in-time L2 (`from_id`, `to_id`, `l2`) between this candidate's observations **in the default Path model**. Empty when fewer than two observations.
+- **`observations[].flow_id`**: protocol id. **`observations[].run_id`**: leftover `get_knowledge_region_run` and optional `run_id` on the leftover uncertainty-model call.
+- **`path.segments[]`**: consecutive-in-time L2 (`from_id`, `to_id`, `l2`) between observations **in the default Path model**. Empty when fewer than two observations.
 - **`path.span`**: L2 from the first observation to the last, or `null`.
-- **`pairwise.observation_ids`** / **`pairwise.matrix`**: square L2 matrix among this candidate's observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as path L2. Use path and pairwise for Skills.
+- **`pairwise.observation_ids`** / **`pairwise.matrix`**: square L2 matrix among observations; diagonal is `0`. Missing geometry becomes `0` (not a signal). Same model-id rule as path L2. Use path and pairwise for Skills.
 
-The candidate body is **closed**: no vectors, no other people's points, no proof-of-work, no transcripts. Unknown `candidate_id` still returns HTTP 200 with empty `observations`.
+The leftover candidate body is **closed**: no vectors, no other people's points, no proof-of-work, no transcripts. Unknown `candidate_id` still returns HTTP 200 with empty `observations`.
 
 ### Region list fields (`get_knowledge_region`)
 
-Use these to know **what** you are comparing, then load distances from `get_knowledge_region_candidate`.
+Use these to know **what** you are comparing. Class-level distances come from `get_protocol_class_readings`.
 
 - **`embedding_model_id`** / **`model_versions`**: default Path model and per-model centroid stats. See **Path model versions**.
 - **`samples[]`**
@@ -1152,15 +1219,15 @@ Use these to know **what** you are comparing, then load distances from `get_know
 - **`real_session_count`**: samples with `origin === "human"`.
 - **`samples_per_strategy`**, **`protocols`**, **`subject_count`**.
 
-No vectors on this payload.
+No vectors on this payload. No clusters.
 
-### Jobs, runs, uncertainty-model overlay
+### Jobs, leftover runs, uncertainty-model overlay
 
 **`simulation_job`** (`create_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`): `type: "job"`; `family` `"exploration"` or `"ai_use"`; `status` one of `"queued"`, `"running"`, `"done"`, `"failed"`; `plan_cursor` / `plan_length` progress; `cost_usd`; `error`. Create/simulate enqueue **one** job to poll until `done` or `failed` (the host runs the samples as a single job). `follow_up_job_id` may still be present when a follow-on family is chained. Do not read region details until the job you care about is `done`.
 
-**`get_knowledge_region_run`** (actual body): `knowledge_region_id`, `run_id`, `pow` (indexed proof-of-work rows), `transcripts`, `speech`, `record` (`sample_count`, `shown_count`, `truncated`, `streams`, `files`, `rollup`). No person audio or video. Use to **see the work**; do not replace unsys distance with a transcript keyword hunt.
+Leftover **`get_knowledge_region_run`** (actual body): `knowledge_region_id`, `run_id`, `pow` (indexed proof-of-work rows), `transcripts`, `speech`, `record` (`sample_count`, `shown_count`, `truncated`, `streams`, `files`, `rollup`). No person audio or video. Use to **see the work**; do not replace unsys distance with a transcript keyword hunt.
 
-**`uncertainty_model`**: `reference` (tree: `root_id`, `hidden_states` with `parent_id`, titles, priced `edges`); `mapped.sequence` / `mapped.hidden_states` (walk as stored); `overlay.walk` and overlay hidden states (`visited`, `sequence`). Optional query `run_id`. This is the qualitative companion to `unsys.distance`: which hidden states were taken, not only how dear they were.
+Leftover **`uncertainty_model`**: `reference` (tree: `root_id`, `hidden_states` with `parent_id`, titles, priced `edges`); `mapped.sequence` / `mapped.hidden_states` (walk as stored); `overlay.walk` and overlay hidden states (`visited`, `sequence`). Optional query `run_id`. This is the qualitative companion to `unsys.distance`: which hidden states were taken, not only how dear they were. Professors view the tree with `get_protocol_uncertainty_tree`.
 
 ### Caveats (simulated and real)
 
@@ -1173,6 +1240,131 @@ No vectors on this payload.
 ## Endpoints
 
 Each public tool has REST and MCP parity. REST bodies are snake_case. MCP arguments match the REST fields plus `organization_id`. Examples are curl, JavaScript (`fetch`), and Python (`requests`).
+
+### list_catalog_problems
+
+- **MCP:** `list_catalog_problems`
+- **REST:** `GET /api/v3/catalog/problems`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List ready catalog problems (reference embeddings, uncertainty tree, small labelled set).
+
+List ready catalog problems. Each row already has reference embeddings, a service-generated uncertainty tree, and a small labelled set. REST: GET /api/v3/catalog/problems.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Schemas**
+
+#### catalog_problem (response)
+
+A ready catalog problem: reference embeddings, a service-generated uncertainty tree, and a small labelled set.
+
+```json
+{
+  "id": "prb_…",
+  "title": "Linear systems",
+  "statement": "Solve Ax = b",
+  "slug": "linear-systems",
+  "ready": true,
+  "reference_count": 1,
+  "labelled_count": 6,
+  "has_tree": true
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "problems": [
+    {
+      "id": "prb_…",
+      "title": "Linear systems",
+      "statement": "Solve Ax = b",
+      "slug": "linear-systems",
+      "ready": true,
+      "reference_count": 1,
+      "labelled_count": 6,
+      "has_tree": true
+    }
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/catalog/problems?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/catalog/problems?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/catalog/problems?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
 
 ### list_protocols
 
@@ -1233,7 +1425,8 @@ Presented knowledge verification protocol.
   "exact_problem_on_canvas": true,
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
-  "answers_model_seed": null,
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
   "enforced_channels": {
     "audio": true
   },
@@ -1264,7 +1457,8 @@ Presented knowledge verification protocol.
       "exact_problem_on_canvas": true,
       "generate_problem_on_open": false,
       "opening_canvas_scene": null,
-      "answers_model_seed": null,
+      "embeddings_problem_id": "prb_…",
+      "reference_source": "generated",
       "enforced_channels": {
         "audio": true
       },
@@ -1336,15 +1530,18 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 201
 
-Create a knowledge verification protocol.
+Pick a ready catalog problem or create a new one. Optional professor canvas trace. Then prepare-problem.
 
-Create a knowledge verification protocol. REST: POST /api/v3/protocols. Choose exactly one Author source.
+Pick a ready catalog problem or create a new one. Optional professor_trace from one canvas solve. Then prepare-problem. Do not send a tree. REST: POST /api/v3/protocols. Pick a ready catalog problem or create a new one.
 
-1. Written Protocol Challenge: send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
-2. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
-3. Prepared board: send opening_canvas_scene. Challenge may be empty; stored challenge falls back to board text then name. exact_problem_on_canvas and generate_problem_on_open are ignored.
+1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
+2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
+3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
+4. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open).
 
-If more than one source is sent, the server keeps prepared board, then files with generate_problem_on_open, then written challenge. exact_problem_on_canvas is stored only with a written challenge.
+After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
+
+Do not send answers_model_seed, uncertainty_model, unsys_model, or generate_unsys. The uncertainty tree is always generated by the service. Professors can view it with get_protocol_uncertainty_tree.
 
 Do not send kind. Create and list reject solve, calibration, calibrate, learn, mapping, and map.
 
@@ -1388,14 +1585,19 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `files[].data` (required, string · Base64 file bytes.)
 - `exact_problem_on_canvas` (optional, boolean · Written Protocol Challenge source only (written problem source only). Puts challenge on the Work canvas as written. Ignored when artifacts are the challenge source or with opening_canvas_scene. Default false.)
 - `generate_problem_on_open` (optional, boolean · From files source. Implied true when artifacts are the challenge: a new statement is generated when a learner opens. Challenge may be empty. Ignored when opening_canvas_scene is set.)
-- `opening_canvas_scene` (optional, object · Prepared board source. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas.)
-- `answers_model_seed` (optional, object | string · Custom uncertainty model for this protocol. Canonical { model } with priced parent→child edges, or a generic tree spec: nested { title, children, weight }, or { nodes, edges } with weight/price. JSON string accepted. Same as uncertainty_model.)
-- `uncertainty_model` (optional, object | string · Alias of answers_model_seed. Generic tree with weights (nodes/edges or nested children) or serialized JSON.)
-- `unsys_model` (optional, object | string · Alias of answers_model_seed.)
-- `generate_unsys` (optional, boolean · Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted.)
-- `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
+- `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve.)
+- `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
+- `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
+- `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
+- `reference_trace` (optional, object · Alias of professor_trace.)
+- `raw` (optional, object · Alias of professor_trace.)
+- `answers_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
+- `uncertainty_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
+- `unsys_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
+- `generate_unsys` (optional, boolean · Rejected. The uncertainty tree is generated by the service.)
+- `unsys_guidance` (optional, string · Rejected. Do not send a tree.)
+- `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace. Omit or empty for today's protocol.)
 - `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
-- `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
 - `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
@@ -1506,44 +1708,55 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "opening_canvas_scene": {
       "type": "object",
-      "description": "Prepared board source. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas."
+      "description": "Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve."
+    },
+    "catalog_problem_id": {
+      "type": "string",
+      "description": "Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id."
+    },
+    "embeddings_problem_id": {
+      "type": "string",
+      "description": "Alias of catalog_problem_id."
+    },
+    "professor_trace": {
+      "type": "object",
+      "description": "Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
+    },
+    "reference_trace": {
+      "type": "object",
+      "description": "Alias of professor_trace."
+    },
+    "raw": {
+      "type": "object",
+      "description": "Alias of professor_trace."
     },
     "answers_model_seed": {
-      "type": [
-        "object",
-        "string"
-      ],
-      "description": "Custom uncertainty model for this protocol. Canonical { model } with priced parent→child edges, or a generic tree spec: nested { title, children, weight }, or { nodes, edges } with weight/price. JSON string accepted. Same as uncertainty_model."
+      "type": "object",
+      "description": "Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree."
     },
     "uncertainty_model": {
-      "type": [
-        "object",
-        "string"
-      ],
-      "description": "Alias of answers_model_seed. Generic tree with weights (nodes/edges or nested children) or serialized JSON."
+      "type": "object",
+      "description": "Rejected alias of answers_model_seed. Do not send a tree."
     },
     "unsys_model": {
-      "type": [
-        "object",
-        "string"
-      ],
-      "description": "Alias of answers_model_seed."
+      "type": "object",
+      "description": "Rejected alias of answers_model_seed. Do not send a tree."
     },
     "generate_unsys": {
       "type": "boolean",
-      "description": "Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted."
+      "description": "Rejected. The uncertainty tree is generated by the service."
+    },
+    "unsys_guidance": {
+      "type": "string",
+      "description": "Rejected. Do not send a tree."
     },
     "commands": {
       "type": "object",
-      "description": "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol."
+      "description": "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace. Omit or empty for today's protocol."
     },
     "side_panel": {
       "type": "object",
       "description": "Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel."
-    },
-    "unsys_guidance": {
-      "type": "string",
-      "description": "Optional prompt used when generate_unsys is true."
     },
     "enforced_channels": {
       "type": "object",
@@ -1586,7 +1799,7 @@ Channels the protocol run requires. Default is none (board-only). Set a flag to 
 
 #### answers_model_seed (request)
 
-Uncertainty model. Canonical { model } with priced parent→child edges, or nested { title, children, weight }. Aliases uncertainty_model, unsys_model. JSON string accepted.
+Rejected on create_protocol / update_protocol. The uncertainty tree is generated by the service. Professors view it with get_protocol_uncertainty_tree.
 
 ```json
 {
@@ -1660,7 +1873,8 @@ Presented knowledge verification protocol.
   "exact_problem_on_canvas": true,
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
-  "answers_model_seed": null,
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
   "enforced_channels": {
     "audio": true
   },
@@ -1670,6 +1884,20 @@ Presented knowledge verification protocol.
   "protocol_setting_id": null,
   "created_at": "2026-11-27T00:00:00.000Z",
   "updated_at": "2026-11-27T00:00:00.000Z"
+}
+```
+
+#### prepare_problem (response)
+
+Prepare-problem result. Reference embeddings, the service-generated uncertainty tree, and a small labelled set are ready when status is ready.
+
+```json
+{
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
+  "tree_ready": true,
+  "labelled_set_ready": true,
+  "status": "ready"
 }
 ```
 
@@ -1690,7 +1918,8 @@ Presented knowledge verification protocol.
     "exact_problem_on_canvas": true,
     "generate_problem_on_open": false,
     "opening_canvas_scene": null,
-    "answers_model_seed": null,
+    "embeddings_problem_id": "prb_…",
+    "reference_source": "generated",
     "enforced_channels": {
       "audio": true
     },
@@ -1930,299 +2159,6 @@ response = requests.request(
 print(response.json())
 ```
 
-### generate_protocol_unsys_seed
-
-- **MCP:** `generate_protocol_unsys_seed`
-- **REST:** `POST /api/v3/protocols/unsys-seed`
-- **Family:** Protocol API
-- **Scope:** `protocols:write`
-- **Auth:** `Authorization: Bearer <api_key>`
-- **Success:** HTTP 200
-
-Generate the Unsys model for a protocol from The Protocol Challenge, artifacts, and optional guidance.
-
-Generate the Unsys model from The Protocol Challenge, artifacts, and optional guidance (wizard model step). REST: POST /api/v3/protocols/unsys-seed. Pass answers_model_seed into create_protocol / update_protocol.
-
-**Query**
-
-- `organization_id` (required; also JSON body or `X-Organization-Id`)
-
-**JSON body**
-
-```json
-{
-  "organization_id": "00000000-0000-0000-0000-000000000000",
-  "name": "Linear systems",
-  "challenge": "Solve Ax = b"
-}
-```
-
-**MCP / REST arguments**
-
-- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
-- `name` (optional, string)
-- `challenge` (optional, string)
-- `topic` (optional, string · Alias of challenge.)
-- `goal` (optional, string · Alias of challenge.)
-- `problem` (optional, string · Alias of challenge.)
-- `artifacts` (optional, array)
-- `artifacts[].name` (optional, string)
-- `artifacts[].mime_type` (optional, string)
-- `artifacts[].file_id` (optional, string · Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store.)
-- `artifacts[].data` (optional, string · Base64 file bytes. Uploaded then attached as context.)
-- `guidance` (optional, string)
-- `prompt` (optional, string)
-- `unsys_guidance` (optional, string)
-- `parent_id` (optional, string)
-- `seed_model` (optional, object)
-- `model` (optional, object)
-
-**Input JSON Schema**
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "organization_id": {
-      "type": "string",
-      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
-    },
-    "name": {
-      "type": "string"
-    },
-    "challenge": {
-      "type": "string"
-    },
-    "topic": {
-      "type": "string",
-      "description": "Alias of challenge."
-    },
-    "goal": {
-      "type": "string",
-      "description": "Alias of challenge."
-    },
-    "problem": {
-      "type": "string",
-      "description": "Alias of challenge."
-    },
-    "artifacts": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "mime_type": {
-            "type": "string"
-          },
-          "file_id": {
-            "type": "string",
-            "description": "Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store."
-          },
-          "data": {
-            "type": "string",
-            "description": "Base64 file bytes. Uploaded then attached as context."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    "guidance": {
-      "type": "string"
-    },
-    "prompt": {
-      "type": "string"
-    },
-    "unsys_guidance": {
-      "type": "string"
-    },
-    "parent_id": {
-      "type": "string"
-    },
-    "seed_model": {
-      "type": "object"
-    },
-    "model": {
-      "type": "object"
-    }
-  },
-  "additionalProperties": false,
-  "required": [
-    "organization_id"
-  ]
-}
-```
-
-**Schemas**
-
-#### answers_model_seed (request)
-
-Uncertainty model. Canonical { model } with priced parent→child edges, or nested { title, children, weight }. Aliases uncertainty_model, unsys_model. JSON string accepted.
-
-```json
-{
-  "model": {
-    "rootId": "linear-systems",
-    "branches": [
-      {
-        "id": "linear-systems",
-        "title": "Linear systems",
-        "parentId": null,
-        "observation": "Ax = b",
-        "children": [
-          {
-            "id": "row-reduce",
-            "title": "Row reduce",
-            "weight": 0.3
-          },
-          {
-            "id": "inverse",
-            "title": "Inverse",
-            "weight": 0.8
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-#### artifacts (request)
-
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data.
-
-```json
-[
-  {
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "file_id": "file_…"
-  }
-]
-```
-
-**Response** (HTTP 200)
-
-```json
-{
-  "model": {
-    "model": {
-      "rootId": "linear-systems",
-      "branches": [
-        {
-          "id": "linear-systems",
-          "title": "Linear systems",
-          "parentId": null,
-          "observation": "Ax = b",
-          "children": [
-            {
-              "id": "row-reduce",
-              "title": "Row reduce",
-              "weight": 0.3
-            },
-            {
-              "id": "inverse",
-              "title": "Inverse",
-              "weight": 0.8
-            }
-          ]
-        }
-      ]
-    }
-  },
-  "answers_model_seed": {
-    "model": {
-      "rootId": "linear-systems",
-      "branches": [
-        {
-          "id": "linear-systems",
-          "title": "Linear systems",
-          "parentId": null,
-          "observation": "Ax = b",
-          "children": [
-            {
-              "id": "row-reduce",
-              "title": "Row reduce",
-              "weight": 0.3
-            },
-            {
-              "id": "inverse",
-              "title": "Inverse",
-              "weight": 0.8
-            }
-          ]
-        }
-      ]
-    }
-  }
-}
-```
-
-**Errors**
-
-- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
-- `key_revoked` · HTTP 401 · Key is inactive.
-- `key_expired` · HTTP 401 · Key past expires_at.
-- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
-- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
-- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
-- `validation_error` · HTTP 400 · Write bodies that fail authoring or wizard validation.
-
-**Examples**
-
-#### curl
-
-```bash
-curl -sS -X POST 'https://uncertain.systems/api/v3/protocols/unsys-seed?organization_id=00000000-0000-0000-0000-000000000000' \
-  -H 'Authorization: Bearer sk_…' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "organization_id": "00000000-0000-0000-0000-000000000000",
-    "name": "Linear systems",
-    "challenge": "Solve Ax = b"
-  }'
-```
-
-#### JavaScript
-
-```javascript
-const response = await fetch("https://uncertain.systems/api/v3/protocols/unsys-seed?organization_id=00000000-0000-0000-0000-000000000000", {
-  method: "POST",
-  headers: {
-    Authorization: "Bearer sk_…",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    "organization_id": "00000000-0000-0000-0000-000000000000",
-    "name": "Linear systems",
-    "challenge": "Solve Ax = b"
-  }),
-});
-const data = await response.json();
-```
-
-#### Python
-
-```python
-import requests
-
-response = requests.request(
-    "POST",
-    "https://uncertain.systems/api/v3/protocols/unsys-seed?organization_id=00000000-0000-0000-0000-000000000000",
-    headers={
-        "Authorization": "Bearer sk_…",
-        "Content-Type": "application/json",
-    },
-    json={
-        "organization_id": "00000000-0000-0000-0000-000000000000",
-        "name": "Linear systems",
-        "challenge": "Solve Ax = b"
-    },
-)
-print(response.json())
-```
-
 ### get_protocol
 
 - **MCP:** `get_protocol`
@@ -2291,7 +2227,8 @@ Presented knowledge verification protocol.
   "exact_problem_on_canvas": true,
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
-  "answers_model_seed": null,
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
   "enforced_channels": {
     "audio": true
   },
@@ -2321,7 +2258,8 @@ Presented knowledge verification protocol.
     "exact_problem_on_canvas": true,
     "generate_problem_on_open": false,
     "opening_canvas_scene": null,
-    "answers_model_seed": null,
+    "embeddings_problem_id": "prb_…",
+    "reference_source": "generated",
     "enforced_channels": {
       "audio": true
     },
@@ -2534,13 +2472,16 @@ print(response.json())
 
 Update a knowledge verification protocol.
 
-Update a knowledge verification protocol (same Author sources as create_protocol). REST: PATCH /api/v3/protocols/{protocol_id}. Choose exactly one Author source.
+Update a knowledge verification protocol (same fields as create_protocol). Do not send a tree. REST: PATCH /api/v3/protocols/{protocol_id}. Pick a ready catalog problem or create a new one.
 
-1. Written Protocol Challenge: send challenge (aliases topic, problem, goal). May set exact_problem_on_canvas so that text opens on the Work canvas as written. Artifacts may ride along as Unsys context. Do not set generate_problem_on_open or opening_canvas_scene.
-2. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open). Challenge may be empty; stored challenge falls back to name. The board stays empty. exact_problem_on_canvas is ignored.
-3. Prepared board: send opening_canvas_scene. Challenge may be empty; stored challenge falls back to board text then name. exact_problem_on_canvas and generate_problem_on_open are ignored.
+1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
+2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
+3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
+4. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open).
 
-If more than one source is sent, the server keeps prepared board, then files with generate_problem_on_open, then written challenge. exact_problem_on_canvas is stored only with a written challenge.
+After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
+
+Do not send answers_model_seed, uncertainty_model, unsys_model, or generate_unsys. The uncertainty tree is always generated by the service. Professors can view it with get_protocol_uncertainty_tree.
 
 Do not send kind. Create and list reject solve, calibration, calibrate, learn, mapping, and map.
 
@@ -2584,14 +2525,19 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `files[].data` (required, string · Base64 file bytes.)
 - `exact_problem_on_canvas` (optional, boolean · Written Protocol Challenge source only (written problem source only). Puts challenge on the Work canvas as written. Ignored when artifacts are the challenge source or with opening_canvas_scene. Default false.)
 - `generate_problem_on_open` (optional, boolean · From files source. Implied true when artifacts are the challenge: a new statement is generated when a learner opens. Challenge may be empty. Ignored when opening_canvas_scene is set.)
-- `opening_canvas_scene` (optional, object · Prepared board source. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas.)
-- `answers_model_seed` (optional, object | string · Custom uncertainty model for this protocol. Canonical { model } with priced parent→child edges, or a generic tree spec: nested { title, children, weight }, or { nodes, edges } with weight/price. JSON string accepted. Same as uncertainty_model.)
-- `uncertainty_model` (optional, object | string · Alias of answers_model_seed. Generic tree with weights (nodes/edges or nested children) or serialized JSON.)
-- `unsys_model` (optional, object | string · Alias of answers_model_seed.)
-- `generate_unsys` (optional, boolean · Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted.)
-- `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
+- `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve.)
+- `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
+- `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
+- `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
+- `reference_trace` (optional, object · Alias of professor_trace.)
+- `raw` (optional, object · Alias of professor_trace.)
+- `answers_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
+- `uncertainty_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
+- `unsys_model` (optional, object · Rejected alias of answers_model_seed. Do not send a tree.)
+- `generate_unsys` (optional, boolean · Rejected. The uncertainty tree is generated by the service.)
+- `unsys_guidance` (optional, string · Rejected. Do not send a tree.)
+- `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace. Omit or empty for today's protocol.)
 - `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
-- `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
 - `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
@@ -2705,44 +2651,55 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "opening_canvas_scene": {
       "type": "object",
-      "description": "Prepared board source. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas."
+      "description": "Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve."
+    },
+    "catalog_problem_id": {
+      "type": "string",
+      "description": "Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id."
+    },
+    "embeddings_problem_id": {
+      "type": "string",
+      "description": "Alias of catalog_problem_id."
+    },
+    "professor_trace": {
+      "type": "object",
+      "description": "Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
+    },
+    "reference_trace": {
+      "type": "object",
+      "description": "Alias of professor_trace."
+    },
+    "raw": {
+      "type": "object",
+      "description": "Alias of professor_trace."
     },
     "answers_model_seed": {
-      "type": [
-        "object",
-        "string"
-      ],
-      "description": "Custom uncertainty model for this protocol. Canonical { model } with priced parent→child edges, or a generic tree spec: nested { title, children, weight }, or { nodes, edges } with weight/price. JSON string accepted. Same as uncertainty_model."
+      "type": "object",
+      "description": "Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree."
     },
     "uncertainty_model": {
-      "type": [
-        "object",
-        "string"
-      ],
-      "description": "Alias of answers_model_seed. Generic tree with weights (nodes/edges or nested children) or serialized JSON."
+      "type": "object",
+      "description": "Rejected alias of answers_model_seed. Do not send a tree."
     },
     "unsys_model": {
-      "type": [
-        "object",
-        "string"
-      ],
-      "description": "Alias of answers_model_seed."
+      "type": "object",
+      "description": "Rejected alias of answers_model_seed. Do not send a tree."
     },
     "generate_unsys": {
       "type": "boolean",
-      "description": "Generate an Unsys seed from The Protocol Challenge and artifacts when answers_model_seed is omitted."
+      "description": "Rejected. The uncertainty tree is generated by the service."
+    },
+    "unsys_guidance": {
+      "type": "string",
+      "description": "Rejected. Do not send a tree."
     },
     "commands": {
       "type": "object",
-      "description": "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol."
+      "description": "Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace. Omit or empty for today's protocol."
     },
     "side_panel": {
       "type": "object",
       "description": "Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel."
-    },
-    "unsys_guidance": {
-      "type": "string",
-      "description": "Optional prompt used when generate_unsys is true."
     },
     "enforced_channels": {
       "type": "object",
@@ -2786,7 +2743,7 @@ Channels the protocol run requires. Default is none (board-only). Set a flag to 
 
 #### answers_model_seed (request)
 
-Uncertainty model. Canonical { model } with priced parent→child edges, or nested { title, children, weight }. Aliases uncertainty_model, unsys_model. JSON string accepted.
+Rejected on create_protocol / update_protocol. The uncertainty tree is generated by the service. Professors view it with get_protocol_uncertainty_tree.
 
 ```json
 {
@@ -2860,7 +2817,8 @@ Presented knowledge verification protocol.
   "exact_problem_on_canvas": true,
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
-  "answers_model_seed": null,
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
   "enforced_channels": {
     "audio": true
   },
@@ -2890,7 +2848,8 @@ Presented knowledge verification protocol.
     "exact_problem_on_canvas": true,
     "generate_problem_on_open": false,
     "opening_canvas_scene": null,
-    "answers_model_seed": null,
+    "embeddings_problem_id": "prb_…",
+    "reference_source": "generated",
     "enforced_channels": {
       "audio": true
     },
@@ -3177,9 +3136,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Mint an extra labeled public URL for a protocol.
+Mint an extra labeled public URL for a protocol. The label is stored on the session.
 
-Mint an extra labeled public URL. The label stamps session metadata and embeddings. REST: POST /api/v3/protocols/{protocol_id}/links.
+Mint an extra labeled public URL. The label is stored on the session. REST: POST /api/v3/protocols/{protocol_id}/links.
 
 **Path parameters**
 
@@ -3194,7 +3153,7 @@ Mint an extra labeled public URL. The label stamps session metadata and embeddin
 ```json
 {
   "organization_id": "00000000-0000-0000-0000-000000000000",
-  "label": "cohort-a"
+  "label": "section-a"
 }
 ```
 
@@ -3202,7 +3161,7 @@ Mint an extra labeled public URL. The label stamps session metadata and embeddin
 
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `protocol_id` (required, string)
-- `label` (optional, string · Cohort label on this public URL.)
+- `label` (optional, string · Label on this public URL.)
 
 **Input JSON Schema**
 
@@ -3219,7 +3178,7 @@ Mint an extra labeled public URL. The label stamps session metadata and embeddin
     },
     "label": {
       "type": "string",
-      "description": "Cohort label on this public URL."
+      "description": "Label on this public URL."
     }
   },
   "required": [
@@ -3249,7 +3208,7 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-
   -H 'Content-Type: application/json' \
   -d '{
     "organization_id": "00000000-0000-0000-0000-000000000000",
-    "label": "cohort-a"
+    "label": "section-a"
   }'
 ```
 
@@ -3264,7 +3223,7 @@ const response = await fetch("https://uncertain.systems/api/v3/protocols/1111111
   },
   body: JSON.stringify({
     "organization_id": "00000000-0000-0000-0000-000000000000",
-    "label": "cohort-a"
+    "label": "section-a"
   }),
 });
 const data = await response.json();
@@ -3284,7 +3243,7 @@ response = requests.request(
     },
     json={
         "organization_id": "00000000-0000-0000-0000-000000000000",
-        "label": "cohort-a"
+        "label": "section-a"
     },
 )
 print(response.json())
@@ -3392,6 +3351,447 @@ response = requests.request(
 print(response.json())
 ```
 
+### prepare_problem
+
+- **MCP:** `prepare_problem`
+- **REST:** `POST /api/v3/protocols/{protocol_id}/prepare-problem`
+- **Family:** Protocol API
+- **Scope:** `protocols:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Ready a protocol: reference embeddings, service-generated uncertainty tree, and a small labelled set.
+
+Ready the protocol: ensure reference embeddings, GET the service-generated uncertainty tree, and confirm a small labelled set. The problem is not student-ready until this completes. REST: POST /api/v3/protocols/{protocol_id}/prepare-problem.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**JSON body**
+
+```json
+{
+  "organization_id": "00000000-0000-0000-0000-000000000000"
+}
+```
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `catalog_problem_id` (optional, string · Optional ready catalog problem id if not already stored on the protocol.)
+- `professor_trace` (optional, object · Optional Path object from one professor canvas solve.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "catalog_problem_id": {
+      "type": "string",
+      "description": "Optional ready catalog problem id if not already stored on the protocol."
+    },
+    "professor_trace": {
+      "type": "object",
+      "description": "Optional Path object from one professor canvas solve."
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### prepare_problem (response)
+
+Prepare-problem result. Reference embeddings, the service-generated uncertainty tree, and a small labelled set are ready when status is ready.
+
+```json
+{
+  "embeddings_problem_id": "prb_…",
+  "reference_source": "generated",
+  "tree_ready": true,
+  "labelled_set_ready": true,
+  "status": "ready"
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "prepare_problem": {
+    "embeddings_problem_id": "prb_…",
+    "reference_source": "generated",
+    "tree_ready": true,
+    "labelled_set_ready": true,
+    "status": "ready"
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
+- `validation_error` · HTTP 400 · Write bodies that fail authoring or wizard validation.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X POST 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/prepare-problem?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "organization_id": "00000000-0000-0000-0000-000000000000"
+  }'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/prepare-problem?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "organization_id": "00000000-0000-0000-0000-000000000000"
+  }),
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/prepare-problem?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+    json={
+        "organization_id": "00000000-0000-0000-0000-000000000000"
+    },
+)
+print(response.json())
+```
+
+### get_protocol_uncertainty_tree
+
+- **MCP:** `get_protocol_uncertainty_tree`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+View the service-generated uncertainty tree for a protocol. Professors do not build or edit it.
+
+View the service-generated uncertainty tree. Professors do not build or edit it. REST: GET /api/v3/protocols/{protocol_id}/uncertainty-tree.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "embeddings_problem_id": "prb_…",
+  "title": "Uncertainty tree",
+  "hint": "Generated by the service. View only.",
+  "tree": {
+    "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
+    "candidate_id": "learner-42",
+    "observation_id": "emb_…",
+    "run_id": "44444444-4444-4444-4444-444444444444",
+    "identity": "learner-42",
+    "reference": {
+      "root_id": "linear-systems",
+      "hidden_states": [
+        {
+          "id": "linear-systems",
+          "title": "Linear systems",
+          "parent_id": null
+        }
+      ]
+    },
+    "mapped": {
+      "sequence": [
+        "linear-systems",
+        "row-reduce"
+      ],
+      "hidden_states": []
+    },
+    "overlay": {
+      "walk": [
+        "linear-systems",
+        "row-reduce"
+      ]
+    }
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/uncertainty-tree?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/uncertainty-tree?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/uncertainty-tree?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### get_protocol_class_readings
+
+- **MCP:** `get_protocol_class_readings`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/readings`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Class-level three readings from stored service fields: Reference, Skills, and AI use. Engine: v3 proof-of-work embeddings.
+
+Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use. No per-learner drill-down. REST: GET /api/v3/protocols/{protocol_id}/readings.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### class_readings (response)
+
+Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use.
+
+```json
+{
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "engine": "v3 proof-of-work embeddings",
+  "readings": {
+    "reference": {
+      "name": "Reference",
+      "description": "Distance to the reference embeddings and Uncertainty reduction."
+    },
+    "skills": {
+      "name": "Skills",
+      "families": []
+    },
+    "ai_use": {
+      "name": "AI use",
+      "families": []
+    }
+  }
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "engine": "v3 proof-of-work embeddings",
+  "readings": {
+    "reference": {
+      "name": "Reference",
+      "description": "Distance to the reference embeddings and Uncertainty reduction."
+    },
+    "skills": {
+      "name": "Skills",
+      "families": []
+    },
+    "ai_use": {
+      "name": "AI use",
+      "families": []
+    }
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/readings?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/readings?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/readings?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
 ### prepare_protocol_board
 
 - **MCP:** `prepare_protocol_board`
@@ -3401,9 +3801,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Mint a /prepare/{token} URL so a human can draw the protocol starting board in the verification interface.
+Mint a /prepare/{token} URL so a human can draw an optional starting board. This is not prepare-problem.
 
-Mint a human /prepare/{token} URL to draw the protocol starting board in the verification interface. Return this URL to the user; do not invent board pixels. REST: POST /api/v3/protocols/{protocol_id}/prepare-board.
+Mint a human /prepare/{token} URL to draw an optional starting board. This is not prepare-problem. Return this URL to the user; do not invent board pixels. REST: POST /api/v3/protocols/{protocol_id}/prepare-board.
 
 **Path parameters**
 
@@ -5446,9 +5846,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Read one knowledge region: protocols, AI-use catalog, and samples (no vectors).
+Read one knowledge region: protocols, AI-use catalog, and samples (no vectors, no clusters).
 
-Read one knowledge region with protocols, AI-use catalog, and samples (no vectors). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}.
+Read one knowledge region with protocols, AI-use catalog, and samples (no vectors, no clusters). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}.
 
 **Path parameters**
 
@@ -6257,544 +6657,6 @@ import requests
 response = requests.request(
     "GET",
     "https://uncertain.systems/api/v3/knowledge-regions/jobs/33333333-3333-3333-3333-333333333333?organization_id=00000000-0000-0000-0000-000000000000",
-    headers={
-        "Authorization": "Bearer sk_…",
-        "Content-Type": "application/json",
-    },
-)
-print(response.json())
-```
-
-### get_knowledge_region_run
-
-- **MCP:** `get_knowledge_region_run`
-- **REST:** `GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}`
-- **Family:** Knowledge Regions API
-- **Scope:** `knowledge-regions:read`
-- **Auth:** `Authorization: Bearer <api_key>`
-- **Success:** HTTP 200
-
-Retrieve stored proof-of-work for one sample run in a knowledge region (no person audio or video).
-
-Retrieve stored proof-of-work for one sample run (no person audio or video). REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/runs/{run_id}.
-
-**Path parameters**
-
-- `knowledge_region_id` (string, required)
-- `run_id` (string, required)
-
-**Query**
-
-- `organization_id` (required; also JSON body or `X-Organization-Id`)
-
-**MCP / REST arguments**
-
-- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
-- `knowledge_region_id` (required, string)
-- `run_id` (required, string)
-
-**Input JSON Schema**
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "organization_id": {
-      "type": "string",
-      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
-    },
-    "knowledge_region_id": {
-      "type": "string"
-    },
-    "run_id": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "organization_id",
-    "knowledge_region_id",
-    "run_id"
-  ],
-  "additionalProperties": false
-}
-```
-
-**Response** (HTTP 200)
-
-```json
-{
-  "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
-  "run_id": "44444444-4444-4444-4444-444444444444",
-  "identity": "Simulated",
-  "protocol_id": "11111111-1111-1111-1111-111111111111"
-}
-```
-
-**Errors**
-
-- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
-- `key_revoked` · HTTP 401 · Key is inactive.
-- `key_expired` · HTTP 401 · Key past expires_at.
-- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
-- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
-- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
-- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
-
-**Examples**
-
-#### curl
-
-```bash
-curl -sS -X GET 'https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/runs/44444444-4444-4444-4444-444444444444?organization_id=00000000-0000-0000-0000-000000000000' \
-  -H 'Authorization: Bearer sk_…' \
-  -H 'Content-Type: application/json'
-```
-
-#### JavaScript
-
-```javascript
-const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/runs/44444444-4444-4444-4444-444444444444?organization_id=00000000-0000-0000-0000-000000000000", {
-  method: "GET",
-  headers: {
-    Authorization: "Bearer sk_…",
-    "Content-Type": "application/json",
-  },
-});
-const data = await response.json();
-```
-
-#### Python
-
-```python
-import requests
-
-response = requests.request(
-    "GET",
-    "https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/runs/44444444-4444-4444-4444-444444444444?organization_id=00000000-0000-0000-0000-000000000000",
-    headers={
-        "Authorization": "Bearer sk_…",
-        "Content-Type": "application/json",
-    },
-)
-print(response.json())
-```
-
-### get_knowledge_region_candidate
-
-- **MCP:** `get_knowledge_region_candidate`
-- **REST:** `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}`
-- **Family:** Knowledge Regions API
-- **Scope:** `knowledge-regions:read`
-- **Auth:** `Authorization: Bearer <api_key>`
-- **Success:** HTTP 200
-
-Three product readings for one candidate: Reference, Skills, and AI use.
-
-Three product readings for one candidate: Reference (distance to the reference embeddings, and Uncertainty reduction via unsys), Skills (path and pairwise), and AI use. REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}.
-
-**Path parameters**
-
-- `knowledge_region_id` (string, required)
-- `candidate_id` (string, required)
-
-**Query**
-
-- `organization_id` (required; also JSON body or `X-Organization-Id`)
-- `space`
-
-**MCP / REST arguments**
-
-- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
-- `knowledge_region_id` (required, string)
-- `candidate_id` (required, string)
-- `space` (optional, string · Embedding space. Path only. Top-level path and pairwise use the default Path model (flowcfg-v2.1-learned-d96). model_versions repeats observations per stored model.)
-
-**Input JSON Schema**
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "organization_id": {
-      "type": "string",
-      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
-    },
-    "knowledge_region_id": {
-      "type": "string"
-    },
-    "candidate_id": {
-      "type": "string"
-    },
-    "space": {
-      "type": "string",
-      "description": "Embedding space. Path only. Top-level path and pairwise use the default Path model (flowcfg-v2.1-learned-d96). model_versions repeats observations per stored model."
-    }
-  },
-  "required": [
-    "organization_id",
-    "knowledge_region_id",
-    "candidate_id"
-  ],
-  "additionalProperties": false
-}
-```
-
-**Schemas**
-
-#### knowledge_region_candidate (response)
-
-Closed metrics for one candidate in a named space (default path), computed in the default Path model. Engine: v3 proof-of-work embeddings. Product readings: Reference (distance to the reference embeddings, and Uncertainty reduction via `unsys`), Skills (`path`, `pairwise`), and AI use. Same field names for simulated runs and real learners. See Interpreting result fields and /visualization-ideas.md.
-
-```json
-{
-  "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
-  "candidate_id": "learner-42",
-  "embedding_model_id": "flowcfg-v2.1-learned-d96",
-  "space": "path",
-  "dim": 96,
-  "observations": [
-    {
-      "id": "emb_…",
-      "created_at": "2026-11-27T00:00:00.000Z",
-      "flow_id": "11111111-1111-1111-1111-111111111111",
-      "run_id": "44444444-4444-4444-4444-444444444444",
-      "unsys": {
-        "distance": 0.4,
-        "excess": 0.1,
-        "steps": 3
-      }
-    }
-  ],
-  "unsys": {
-    "average": 0.4,
-    "observation_count": 1,
-    "scored_count": 1,
-    "flows": []
-  },
-  "path": {
-    "segments": [],
-    "span": null
-  },
-  "pairwise": {
-    "observation_ids": [
-      "emb_…"
-    ],
-    "matrix": [
-      [
-        0
-      ]
-    ]
-  },
-  "model_versions": [
-    {
-      "model_id": "flowcfg-v2.1-learned-d96",
-      "is_default": true,
-      "observations": [
-        {
-          "id": "emb_…"
-        }
-      ]
-    },
-    {
-      "model_id": "flowcfg-v1-d96",
-      "is_default": false,
-      "observations": [
-        {
-          "id": "emb_…"
-        }
-      ]
-    }
-  ]
-}
-```
-
-**Response** (HTTP 200)
-
-```json
-{
-  "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
-  "candidate_id": "learner-42",
-  "embedding_model_id": "flowcfg-v2.1-learned-d96",
-  "space": "path",
-  "dim": 96,
-  "observations": [
-    {
-      "id": "emb_…",
-      "created_at": "2026-11-27T00:00:00.000Z",
-      "flow_id": "11111111-1111-1111-1111-111111111111",
-      "run_id": "44444444-4444-4444-4444-444444444444",
-      "unsys": {
-        "distance": 0.4,
-        "excess": 0.1,
-        "steps": 3
-      }
-    }
-  ],
-  "unsys": {
-    "average": 0.4,
-    "observation_count": 1,
-    "scored_count": 1,
-    "flows": []
-  },
-  "path": {
-    "segments": [],
-    "span": null
-  },
-  "pairwise": {
-    "observation_ids": [
-      "emb_…"
-    ],
-    "matrix": [
-      [
-        0
-      ]
-    ]
-  },
-  "model_versions": [
-    {
-      "model_id": "flowcfg-v2.1-learned-d96",
-      "is_default": true,
-      "observations": [
-        {
-          "id": "emb_…"
-        }
-      ]
-    },
-    {
-      "model_id": "flowcfg-v1-d96",
-      "is_default": false,
-      "observations": [
-        {
-          "id": "emb_…"
-        }
-      ]
-    }
-  ]
-}
-```
-
-**Errors**
-
-- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
-- `key_revoked` · HTTP 401 · Key is inactive.
-- `key_expired` · HTTP 401 · Key past expires_at.
-- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
-- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
-- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
-- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
-
-**Examples**
-
-#### curl
-
-```bash
-curl -sS -X GET 'https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42?organization_id=00000000-0000-0000-0000-000000000000&space=path' \
-  -H 'Authorization: Bearer sk_…' \
-  -H 'Content-Type: application/json'
-```
-
-#### JavaScript
-
-```javascript
-const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42?organization_id=00000000-0000-0000-0000-000000000000&space=path", {
-  method: "GET",
-  headers: {
-    Authorization: "Bearer sk_…",
-    "Content-Type": "application/json",
-  },
-});
-const data = await response.json();
-```
-
-#### Python
-
-```python
-import requests
-
-response = requests.request(
-    "GET",
-    "https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42?organization_id=00000000-0000-0000-0000-000000000000&space=path",
-    headers={
-        "Authorization": "Bearer sk_…",
-        "Content-Type": "application/json",
-    },
-)
-print(response.json())
-```
-
-### get_knowledge_region_uncertainty_model
-
-- **MCP:** `get_knowledge_region_uncertainty_model`
-- **REST:** `GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model`
-- **Family:** Knowledge Regions API
-- **Scope:** `knowledge-regions:read`
-- **Auth:** `Authorization: Bearer <api_key>`
-- **Success:** HTTP 200
-
-Overlay one candidate walk on the region’s reference uncertainty model.
-
-Overlay one candidate walk on the region’s reference uncertainty model. REST: GET /api/v3/knowledge-regions/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model.
-
-**Path parameters**
-
-- `knowledge_region_id` (string, required)
-- `candidate_id` (string, required)
-
-**Query**
-
-- `organization_id` (required; also JSON body or `X-Organization-Id`)
-
-**MCP / REST arguments**
-
-- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
-- `knowledge_region_id` (required, string)
-- `candidate_id` (required, string)
-- `run_id` (optional, string)
-
-**Input JSON Schema**
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "organization_id": {
-      "type": "string",
-      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
-    },
-    "knowledge_region_id": {
-      "type": "string"
-    },
-    "candidate_id": {
-      "type": "string"
-    },
-    "run_id": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "organization_id",
-    "knowledge_region_id",
-    "candidate_id"
-  ],
-  "additionalProperties": false
-}
-```
-
-**Schemas**
-
-#### uncertainty_model (response)
-
-Reference Uncertain Systems uncertainty model (hidden-state tree) plus the candidate walk overlay. See Interpreting result fields.
-
-```json
-{
-  "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
-  "candidate_id": "learner-42",
-  "observation_id": "emb_…",
-  "run_id": "44444444-4444-4444-4444-444444444444",
-  "identity": "learner-42",
-  "reference": {
-    "root_id": "linear-systems",
-    "hidden_states": [
-      {
-        "id": "linear-systems",
-        "title": "Linear systems",
-        "parent_id": null
-      }
-    ]
-  },
-  "mapped": {
-    "sequence": [
-      "linear-systems",
-      "row-reduce"
-    ],
-    "hidden_states": []
-  },
-  "overlay": {
-    "walk": [
-      "linear-systems",
-      "row-reduce"
-    ]
-  }
-}
-```
-
-**Response** (HTTP 200)
-
-```json
-{
-  "knowledge_region_id": "22222222-2222-2222-2222-222222222222",
-  "candidate_id": "learner-42",
-  "observation_id": "emb_…",
-  "run_id": "44444444-4444-4444-4444-444444444444",
-  "identity": "learner-42",
-  "reference": {
-    "root_id": "linear-systems",
-    "hidden_states": [
-      {
-        "id": "linear-systems",
-        "title": "Linear systems",
-        "parent_id": null
-      }
-    ]
-  },
-  "mapped": {
-    "sequence": [
-      "linear-systems",
-      "row-reduce"
-    ],
-    "hidden_states": []
-  },
-  "overlay": {
-    "walk": [
-      "linear-systems",
-      "row-reduce"
-    ]
-  }
-}
-```
-
-**Errors**
-
-- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
-- `key_revoked` · HTTP 401 · Key is inactive.
-- `key_expired` · HTTP 401 · Key past expires_at.
-- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
-- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
-- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
-- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
-
-**Examples**
-
-#### curl
-
-```bash
-curl -sS -X GET 'https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42/uncertainty-model?organization_id=00000000-0000-0000-0000-000000000000' \
-  -H 'Authorization: Bearer sk_…' \
-  -H 'Content-Type: application/json'
-```
-
-#### JavaScript
-
-```javascript
-const response = await fetch("https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42/uncertainty-model?organization_id=00000000-0000-0000-0000-000000000000", {
-  method: "GET",
-  headers: {
-    Authorization: "Bearer sk_…",
-    "Content-Type": "application/json",
-  },
-});
-const data = await response.json();
-```
-
-#### Python
-
-```python
-import requests
-
-response = requests.request(
-    "GET",
-    "https://uncertain.systems/api/v3/knowledge-regions/22222222-2222-2222-2222-222222222222/candidates/learner-42/uncertainty-model?organization_id=00000000-0000-0000-0000-000000000000",
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",

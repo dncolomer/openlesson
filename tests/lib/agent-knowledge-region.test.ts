@@ -58,9 +58,6 @@ const KR_TOOLS = [
   "delete_knowledge_region",
   "simulate_knowledge_region",
   "get_knowledge_region_job",
-  "get_knowledge_region_run",
-  "get_knowledge_region_candidate",
-  "get_knowledge_region_uncertainty_model",
 ] as const;
 
 describe("public Knowledge Regions agent API", () => {

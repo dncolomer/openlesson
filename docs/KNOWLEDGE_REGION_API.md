@@ -6,7 +6,7 @@ See `/docs/proof-of-work-api`, `/skill.md`, `/coding-agents.md`, and `docs/EMBED
 
 Agents use Bearer `/api/v3/knowledge-regions` (options at `/api/v3/knowledge-regions/options`).
 
-**MCP (`POST /api/mcp`)** has 100% tool ↔ REST parity. Public bodies are **snake_case**. Bearer access is a valid active key plus org membership.
+**MCP (`POST /api/mcp`)** has REST parity for the professor journey tools. Leftover run/candidate/uncertainty-model routes remain on REST. Public bodies are **snake_case**. Bearer access is a valid active key plus org membership. Class-level readings: `get_protocol_class_readings`.
 
 Every call requires **`organization_id`** (query, JSON body, or header `X-Organization-Id`; MCP argument). Missing → `400` `organization_id_required`. The request org must be one the caller belongs to.
 
@@ -28,9 +28,9 @@ Authorization: Bearer <api_key>
 | `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
 | `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more Uncertain Systems simulated samples, or AI-use samples. `strategy_ids` and `custom_strategies` return 400. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
-| `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. No person audio or video. |
-| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Closed candidate metrics. Query `space=`. |
-| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | `get_knowledge_region_uncertainty_model` | Reference tree plus mapped walk. Query `run_id=`. |
+| `GET` | `/{knowledge_region_id}/runs/{run_id}` | leftover REST `get_knowledge_region_run` | Stored record for one sample. No person audio or video. Not on the professor MCP journey. |
+| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | leftover REST `get_knowledge_region_candidate` | Leftover per-learner payload. Query `space=`. Class-level readings are `get_protocol_class_readings`. |
+| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | leftover REST `get_knowledge_region_uncertainty_model` | Leftover walk overlay. Query `run_id=`. View the tree with `get_protocol_uncertainty_tree`. |
 
 ## Create body (wizard)
 

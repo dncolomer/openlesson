@@ -35,21 +35,22 @@ import {
 import { parseRequireStudyCode } from "@/lib/study-code";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
-import {
-  flowUnsysSeedFromModel,
-  serializeFlowUnsysSeed,
-} from "@/lib/flow-unsys-seed";
-import {
-  generateFlowUnsysSeedFromBody,
-  runProductFlowUnsysGenerate,
-} from "@/lib/protocols/flow-unsys-generate";
+import { serializeFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import {
   CommandConfigError,
   parseProblemCommandsConfig,
   serializeProblemCommandsConfig,
   type ProblemCommandsConfig,
 } from "@/lib/extended-commands";
-import { requestHasUnsysSeed } from "@/lib/unsys-tree-spec";
+import {
+  assertNoTreeAuthorship,
+  catalogProblemIdFromBody,
+  catalogTitleAndStatement,
+  prepareAgentProtocol,
+  professorTraceFromBody,
+  TREE_AUTHORSHIP_REJECTED,
+  type PresentedPrepareProblem,
+} from "./agent-protocol-journey";
 import {
   parseProtocolLaunchIdentity,
   verificationFlowLaunchPath,
@@ -84,6 +85,9 @@ export type PresentedAgentProtocol = {
   organization_id: string | null;
   protocol_setting_id: string | null;
   require_study_code: boolean;
+  embeddings_problem_id: string | null;
+  reference_source?: "professor" | "generated" | null;
+  prepare_problem?: PresentedPrepareProblem;
   created_at: string;
   updated_at: string;
 };
@@ -179,6 +183,7 @@ export function presentAgentProtocol(flow: {
   openingCanvasScene?: unknown;
   protocolSettingId?: string | null;
   requireStudyCode?: boolean;
+  embeddingsProblemId?: string | null;
   publicToken: string;
   ownerUserId?: string;
   organizationId?: string;
@@ -201,6 +206,7 @@ export function presentAgentProtocol(flow: {
     organization_id: presentWorkspaceId(flow.organizationId),
     protocol_setting_id: parseProtocolSettingId(flow.protocolSettingId),
     require_study_code: flow.requireStudyCode === true,
+    embeddings_problem_id: String(flow.embeddingsProblemId || "").trim() || null,
     created_at: flow.createdAt,
     updated_at: flow.updatedAt,
   };
@@ -256,13 +262,6 @@ function commandsFromBody(
     if (error instanceof CommandConfigError) throw new Error(error.message);
     throw error;
   }
-}
-
-function wantsGenerateUnsys(body: Record<string, unknown>): boolean {
-  const raw = body.generate_unsys ?? body.generateUnsys;
-  if (raw === true || raw === 1) return true;
-  if (typeof raw === "string") return raw.trim().toLowerCase() === "true";
-  return false;
 }
 
 export function parseAgentFlowKind(value: unknown): null {
@@ -389,16 +388,10 @@ export async function uploadAgentFlowFile(
 }
 
 export async function generateAgentFlowUnsysSeed(
-  body: Record<string, unknown>,
+  _body: Record<string, unknown>,
 ): Promise<{ model: unknown; answers_model_seed: Record<string, unknown> | null }> {
-  const result = await runProductFlowUnsysGenerate(body);
-  if (!result.ok) throw new Error(result.error);
-  return {
-    model: result.model,
-    answers_model_seed: serializeFlowUnsysSeed(
-      flowUnsysSeedFromModel(result.model, result.embeddingsModelId),
-    ),
-  };
+  void _body;
+  throw new Error(TREE_AUTHORSHIP_REJECTED);
 }
 
 export async function createAgentProtocol(
@@ -408,22 +401,18 @@ export async function createAgentProtocol(
   organizationId: string,
 ): Promise<PresentedAgentProtocol> {
   assertNoRetiredKind(body);
+  assertNoTreeAuthorship(body);
   const owner = ownerUserId(auth);
-  const name = String(body.name || "").trim();
-  const challenge = protocolChallengeFromUnknown(body);
+  const catalogProblemId = catalogProblemIdFromBody(body);
+  const catalog = catalogProblemId ? await catalogTitleAndStatement(catalogProblemId) : null;
+  const name = String(body.name || catalog?.title || "").trim();
+  const challenge = protocolChallengeFromUnknown(body) || catalog?.statement || "";
   const artifacts = await resolveFlowArtifactsFromBody({
     artifacts: body.artifacts,
     files: body.files,
     userId: owner,
   });
-  const answersModelSeed = await generateFlowUnsysSeedFromBody({
-    ...body,
-    artifacts,
-    problem: challenge || name,
-    topic: challenge || name,
-    challenge: challenge || name,
-    name,
-  });
+  const answersModelSeed = null;
   const draft = {
     ...emptyProtocolDraft(),
     name,
@@ -483,11 +472,26 @@ export async function createAgentProtocol(
     enforcedChannels: accepted.enforcedChannels,
     protocolSettingId,
     requireStudyCode: accepted.requireStudyCode,
+    embeddingsProblemId: catalog?.id ?? null,
   });
   if (!created.ok || !created.flow) {
     throw new Error(created.ok ? "create_failed" : created.reason);
   }
-  return presentAgentProtocol(created.flow);
+  const prepared = await prepareAgentProtocol({
+    protocol: presentAgentProtocol(created.flow),
+    catalogProblemId: catalog?.id ?? null,
+    professorRaw: professorTraceFromBody(body),
+  });
+  const presented = presentAgentProtocol({
+    ...created.flow,
+    embeddingsProblemId: prepared.embeddings_problem_id ?? created.flow.embeddingsProblemId,
+  });
+  return {
+    ...presented,
+    embeddings_problem_id: prepared.embeddings_problem_id,
+    reference_source: prepared.reference_source,
+    prepare_problem: prepared,
+  };
 }
 
 export async function createAgentFlow(
@@ -507,6 +511,7 @@ export async function updateAgentProtocol(
   organizationId: string,
 ): Promise<PresentedAgentProtocol> {
   assertNoRetiredKind(body);
+  assertNoTreeAuthorship(body);
   const owner = ownerUserId(auth);
   const existing = await getAgentProtocol(workspaceId, protocolId, owner, organizationId);
   if (!existing) throw new Error("Protocol not found.");
@@ -542,17 +547,7 @@ export async function updateAgentProtocol(
       : parseFlowOpeningCanvasScene(
           body.opening_canvas_scene ?? body.openingCanvasScene,
         );
-  const answersModelSeed =
-    !requestHasUnsysSeed(body) && !wantsGenerateUnsys(body)
-      ? undefined
-      : await generateFlowUnsysSeedFromBody({
-          ...body,
-          artifacts: artifacts ?? existing.artifacts,
-          problem: challenge || existing.challenge || existing.name,
-          topic: challenge || existing.challenge || existing.name,
-          challenge: challenge || existing.challenge || existing.name,
-          name: name || existing.name,
-        });
+  const answersModelSeed = undefined;
   const enforcedChannels =
     body.enforced_channels === undefined && body.enforcedChannels === undefined
       ? undefined

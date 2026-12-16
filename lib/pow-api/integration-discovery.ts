@@ -6,7 +6,7 @@ export const UNCERTAIN_SYSTEMS_SCOPE = {
     "Verify learning using real product proof of work, not quizzes in isolation.",
   pillars: [
     "Protocol management: create, list, update, and delete knowledge verification protocols",
-    "Knowledge Regions: create, list, update, delete, simulate, and retrieve candidate/run data",
+    "Knowledge Regions: create, list, update, delete, and simulate labelled sets. Class-level readings: Reference, Skills, AI use",
     "Proof of work is recorded in the product UI, not a public agent session loop",
   ],
   workspace_model:
@@ -94,7 +94,7 @@ ${UNCERTAIN_SYSTEMS_SCOPE.integrator_model}
 
 Docs: ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.api_reference} · ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.coding_agents} · ${base}${UNCERTAIN_SYSTEMS_SCOPE.docs.human_guide}
 
-Embeddings host (separate Bearer REST, not MCP): reference embeddings at POST/GET /v1/problems/{id}/reference-embeddings (alias /references); GET/POST /v1/problems/{id}/uncertainty-tree; distance sections reference_embeddings and uncertainty_tree. Still supported: /v1/signals/tree-mismatch, /v1/uncertainty-models. Call them reference embeddings, not reference solutions.
+Embeddings host (separate Bearer REST, not MCP): reference embeddings at POST/GET /v1/problems/{id}/reference-embeddings (alias /references); GET /v1/problems/{id}/uncertainty-tree; distance sections reference_embeddings and uncertainty_tree. Still supported: /v1/signals/tree-mismatch, /v1/uncertainty-models. Call them reference embeddings, not reference solutions.
 `;
   }
 
@@ -104,14 +104,15 @@ Embeddings host (separate Bearer REST, not MCP): reference embeddings at POST/GE
 ChatGPT, Claude, coding agents, or any MCP client authorizes with a Bearer key and manages knowledge verification protocols and knowledge regions. Proof of work is recorded in the product UI.
 
 ## Recommended loop
-1. **list_protocols**: existing knowledge verification protocols
-2. **create_protocol** / POST ${PROTOCOL_API_BASE}: send challenge (The Protocol Challenge). Do not send kind.
-3. **get_protocol** / GET ${PROTOCOL_API_BASE}/{protocol_id}
-4. **update_protocol** / PATCH ${PROTOCOL_API_BASE}/{protocol_id}
-5. **get_knowledge_region_options** / GET ${KNOWLEDGE_REGION_API_BASE}/options
-6. **create_knowledge_region** / POST ${KNOWLEDGE_REGION_API_BASE} (protocol_ids; Uncertain Systems prepares simulated data)
-7. **get_knowledge_region** / GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}
-8. **get_knowledge_region_candidate**: Reference, Skills, AI use
+1. **list_catalog_problems**: ready catalog problems
+2. **create_protocol** / POST ${PROTOCOL_API_BASE}: pick catalog_problem_id or send challenge (The Protocol Challenge). Optional professor_trace. Do not send kind. Do not send a tree.
+3. **prepare_problem** / POST ${PROTOCOL_API_BASE}/{protocol_id}/prepare-problem
+4. **get_protocol_uncertainty_tree** / GET ${PROTOCOL_API_BASE}/{protocol_id}/uncertainty-tree
+5. **get_protocol** / GET ${PROTOCOL_API_BASE}/{protocol_id}
+6. **update_protocol** / PATCH ${PROTOCOL_API_BASE}/{protocol_id}
+7. **get_protocol_url** / GET ${PROTOCOL_API_BASE}/{protocol_id}/url
+8. **get_protocol_class_readings** / GET ${PROTOCOL_API_BASE}/{protocol_id}/readings: Reference, Skills, AI use
+9. Optional labelled set: **get_knowledge_region_options** → **create_knowledge_region** → **get_knowledge_region**
 
 ## Quick orientation
 Call **list_protocols** for knowledge verification protocols owned by this key. Call **list_knowledge_regions** for regions.

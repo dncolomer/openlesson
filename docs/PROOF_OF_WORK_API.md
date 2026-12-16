@@ -4,8 +4,8 @@ See `/docs/proof-of-work-api`, `/skill.md`, and `/coding-agents.md`.
 
 Public families:
 
-- **Protocol API (`/api/v3/protocols`)** — create, list, update, and delete **knowledge verification protocols**.
-- **Knowledge Regions API (`/api/v3/knowledge-regions`)** — CRUD, simulation wizard (exploration strategies and AI-use), jobs, stored runs, candidate render, uncertainty-model walk.
+- **Protocol API (`/api/v3/protocols`)**: create, list, update, and delete **knowledge verification protocols**.
+- **Knowledge Regions API (`/api/v3/knowledge-regions`)**: CRUD, simulation (Uncertain Systems prepares data; optional AI-use), jobs, stored runs, candidate render, uncertainty-model walk.
 
 Headless proof-of-work (`/api/v3/pow` sessions, upload, end, embeddings, schema), Snapshot, and Stash are not public agent APIs. Proof of work is recorded in the product UI (knowledge verification protocols).
 
@@ -51,15 +51,15 @@ Full spec: `docs/KNOWLEDGE_REGION_API.md`.
 | Method | Path | MCP tool | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_knowledge_regions` | List regions in the requested organization. Query `organization_id`. |
-| `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, exploration strategies, AI-use catalog, sample bounds. |
-| `POST` | `/` | `create_knowledge_region` | Create a region (`name`, `protocol_ids`, curated `strategy_ids` from exploit-heavy / information-seeking / novelty-seeking / balanced / narrow-and-deep). Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. `custom_strategies` is legacy/internal; do not use it to define professor or user behaviour. |
-| `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Strategies, AI-use catalog, samples (no vectors). |
+| `GET` | `/options` | `get_knowledge_region_options` | Wizard options: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds. |
+| `POST` | `/` | `create_knowledge_region` | Create a region (`name`, `protocol_ids`). Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `custom_strategies`. |
+| `GET` | `/{knowledge_region_id}` | `get_knowledge_region` | Protocols, AI-use catalog, samples (no vectors). |
 | `PATCH` | `/{knowledge_region_id}` | `update_knowledge_region` | Rename. |
 | `DELETE` | `/{knowledge_region_id}` | `delete_knowledge_region` | Delete parent and simulation children. |
-| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more curated simulated samples or AI-use samples. |
+| `POST` | `/{knowledge_region_id}/simulation` | `simulate_knowledge_region` | Add more Uncertain Systems simulated samples or AI-use samples. |
 | `GET` | `/jobs/{job_id}` | `get_knowledge_region_job` | Poll a simulation job. |
 | `GET` | `/{knowledge_region_id}/runs/{run_id}` | `get_knowledge_region_run` | Stored record for one sample. |
-| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Unsys distance to the reference, path and pairwise L2. Query `space=` (`path` default). |
+| `GET` | `/{knowledge_region_id}/candidates/{candidate_id}` | `get_knowledge_region_candidate` | Three product readings: distance to the professor's reference, how the work develops, how the learner used AI. Query `space=` (`path` default). |
 | `GET` | `/{knowledge_region_id}/candidates/{candidate_id}/uncertainty-model` | `get_knowledge_region_uncertainty_model` | Reference tree plus mapped walk. Query `run_id=`. |
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog.

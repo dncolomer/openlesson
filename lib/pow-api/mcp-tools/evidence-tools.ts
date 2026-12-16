@@ -1,5 +1,5 @@
 /**
- * MCP tools/list catalog — 1:1 with AGENT_TOOL_SURFACE (protocol + knowledge-region management).
+ * MCP tools/list catalog: 1:1 with AGENT_TOOL_SURFACE (protocol + knowledge-region management).
  */
 
 import { AGENT_TOOL_SURFACE } from "../agent-tool-surface";
@@ -205,13 +205,12 @@ const CUSTOM_STRATEGY_SCHEMA = {
     id: { type: "string" },
     name: {
       type: "string",
-      description: "Optional display name. Derived from prompt when omitted.",
+      description: "Not a product input. Do not send.",
     },
-    instructions: { type: "string", description: "Exploration prompt. Alias of prompt." },
+    instructions: { type: "string", description: "Not a product input. Do not send. Alias of prompt." },
     prompt: {
       type: "string",
-      description:
-        "Exploration prompt. Enough on its own: { prompt } or a string item. Alias of instructions.",
+      description: "Not a product input. Do not send. Alias of instructions.",
     },
     description: { type: "string" },
   },
@@ -222,7 +221,7 @@ const CUSTOM_STRATEGY_ITEM_SCHEMA = {
   anyOf: [
     {
       type: "string",
-      description: "Prompt-only custom strategy. Name is derived from the prompt.",
+      description: "Not a product input. Do not send.",
     },
     CUSTOM_STRATEGY_SCHEMA,
   ],
@@ -239,14 +238,14 @@ const KNOWLEDGE_REGION_SIMULATION_PROPERTIES = {
     type: "array",
     items: { type: "string" },
     description:
-      "Built-in exploration strategy ids: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Custom strategies from custom_strategies are included even when their generated ids are omitted here. Alias strategyIds.",
+      "Curated ids Uncertain Systems uses when it prepares simulated data: exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep. Do not send professor or user defined groups. Alias strategyIds.",
   },
   strategyIds: { type: "array", items: { type: "string" } },
   custom_strategies: {
     type: "array",
     items: CUSTOM_STRATEGY_ITEM_SCHEMA,
     description:
-      "Custom exploration strategies. Pass a prompt string, { prompt }, or { name, prompt }. Included in the run even if strategy_ids omits the generated custom id. Alias customStrategies.",
+      "Not a product input. Do not send professor or user defined groups. Alias customStrategies.",
   },
   customStrategies: { type: "array", items: CUSTOM_STRATEGY_ITEM_SCHEMA },
   samples_per_strategy: {
@@ -476,7 +475,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   list_protocol_settings: {
-    description: `List named protocol canvas settings. REST: GET ${PROTOCOL_SETTINGS_API_BASE}. Paintable parts only — no prompt.`,
+    description: `List named protocol canvas settings. REST: GET ${PROTOCOL_SETTINGS_API_BASE}. Paintable parts only. No prompt.`,
     inputSchema: {
       type: "object",
       properties: {},
@@ -606,7 +605,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_options: {
-    description: `Wizard options for knowledge-region create: protocols, exploration strategies, AI-use catalog, sample bounds. REST: GET ${KNOWLEDGE_REGION_OPTIONS_API_PATH}.`,
+    description: `Wizard options for knowledge-region create: protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds. REST: GET ${KNOWLEDGE_REGION_OPTIONS_API_PATH}.`,
     inputSchema: {
       type: "object",
       properties: {},
@@ -615,7 +614,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   create_knowledge_region: {
-    description: `Create a knowledge region by running the simulation wizard (same options as /regions/new). REST: POST ${KNOWLEDGE_REGION_API_BASE}.`,
+    description: `Create a knowledge region. Send protocol_ids. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. REST: POST ${KNOWLEDGE_REGION_API_BASE}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -627,7 +626,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   get_knowledge_region: {
-    description: `Read one knowledge region with strategies, AI-use catalog, samples, and stored catalog fields (no vectors). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
+    description: `Read one knowledge region with protocols, AI-use catalog, and samples (no vectors). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -662,7 +661,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   simulate_knowledge_region: {
-    description: `Add exploration-strategy or AI-use samples to an existing knowledge region. REST: POST ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/simulation.`,
+    description: `Add Uncertain Systems simulated samples or AI-use samples to an existing knowledge region. REST: POST ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/simulation.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -699,7 +698,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_candidate: {
-    description: `Render one candidate in a knowledge region (unsys distance to the reference, path and pairwise L2). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
+    description: `Three product readings for one candidate: distance to the professor's reference (unsys), how the work develops (path and pairwise), and how the learner used AI. REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -707,7 +706,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         candidate_id: { type: "string" },
         space: {
           type: "string",
-          description: "Embedding space. Path only; distances use the default Path model (flowcfg-v2.1-learned-d96), and `model_versions` repeats them per stored model.",
+          description: "Embedding space. Path only. Top-level path and pairwise use the default Path model (flowcfg-v2.1-learned-d96). model_versions repeats observations per stored model.",
         },
       },
       required: ["knowledge_region_id", "candidate_id"],

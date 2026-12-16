@@ -1,14 +1,14 @@
-# Uncertain Systems — coding agents
+# Uncertain Systems: coding agents
 
-The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (distance to the uncertainty reference, how the work develops, how the learner used AI). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`.
+The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (distance to the professor's reference, how the work develops, how the learner used AI). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`.
 
 ## What you can do
 
 Three public families, 1:1 REST ↔ MCP:
 
-1. **Protocol API** (`/api/v3/protocols`) — create, list, update, delete knowledge verification protocols. One Author source (`challenge`, files, or `opening_canvas_scene`), Unsys seed, enforced channels, labeled links, prepare-board URL.
-2. **Protocol settings** (`/api/v3/protocol-settings`) — named canvas looks from paintable parts. Do not send `prompt`. Mint `/preview/{token}` for a human.
-3. **Knowledge Regions API** (`/api/v3/knowledge-regions`) — full CRUD plus options (protocols, exploration strategies, AI-use simulation) and retrieve (details, jobs, stored runs, candidate render, uncertainty-model walk).
+1. **Protocol API** (`/api/v3/protocols`): create, list, update, delete knowledge verification protocols. One Author source (`challenge`, files, or `opening_canvas_scene`), Unsys seed, enforced channels, labeled links, prepare-board URL.
+2. **Protocol settings** (`/api/v3/protocol-settings`): named canvas looks from paintable parts. Do not send `prompt`. Mint `/preview/{token}` for a human.
+3. **Knowledge Regions API** (`/api/v3/knowledge-regions`): full CRUD plus options (protocols, Uncertain Systems simulation catalog, AI-use simulation) and retrieve (details, jobs, stored runs, candidate render, uncertainty-model walk).
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Do not send `kind` on protocols. Bodies are **snake_case**.
 
@@ -68,7 +68,7 @@ Launch URL: `GET /api/v3/protocols/{protocol_id}/url?organization_id=<uuid>`. Ad
 
 ## Knowledge Regions API
 
-Create uses `GET /api/v3/knowledge-regions/options`. Product clients send curated `strategy_ids`. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. `wizard_steps` still lists `explore` for compatibility; the product UI does not collect custom behaviour.
+Create uses `GET /api/v3/knowledge-regions/options`. Send `protocol_ids`. Uncertain Systems prepares simulated data. Optional AI-use catalog ids. Do not send `custom_strategies`.
 
 | Method | Path | MCP |
 | :--- | :--- | :--- |
@@ -89,10 +89,10 @@ Create uses `GET /api/v3/knowledge-regions/options`. Product clients send curate
 `GET /api/v3/knowledge-regions/options` returns:
 
 - `wizard_steps`: `name`, `protocols`, `explore`, `ai-use`, `run`
-- `strategies` — curated catalog ids Uncertain Systems controls (`exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`)
-- `protocols` — ids you may pass as `protocol_ids`
-- `ai_use_catalog` — ids you may pass as `ai_use_catalog_ids`
-- sample bounds for strategies and AI-use
+- `strategies`: curated catalog ids Uncertain Systems controls (`exploit-heavy`, `information-seeking`, `novelty-seeking`, `balanced`, `narrow-and-deep`)
+- `protocols`: ids you may pass as `protocol_ids`
+- `ai_use_catalog`: ids you may pass as `ai_use_catalog_ids`
+- sample bounds for simulation and AI-use
 
 ### Create
 
@@ -114,18 +114,16 @@ Create uses `GET /api/v3/knowledge-regions/options`. Product clients send curate
 }
 ```
 
-`custom_strategies` is a legacy/internal field still accepted for compatibility. Product clients omit it. Do not use it to let professors or users define simulated behaviour.
-
 Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` until `done` or `failed`. Then `get_knowledge_region`.
 
 ### Retrieve
 
-- `get_knowledge_region` — strategies, AI-use catalog, samples (`run_id`, `identity`, strategy), `embedding_model_id` (default `flowcfg-v2.1-learned-d96`) and `model_versions`. No vectors.
-- `get_knowledge_region_run` — stored record for one sample (`run_id`). No person audio or video.
-- `get_knowledge_region_candidate` — closed metrics for one person or simulated identity. Query `space=` (default `path`). Unsys distance (lower = closer to the Uncertain Systems reference uncertainty model; Path-model-independent). Path / pairwise L2 only within one `model_id`. Same fields for simulated runs and real learners. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
-- `get_knowledge_region_uncertainty_model` — reference tree plus mapped walk. Optional `run_id`.
+- `get_knowledge_region`: protocols, AI-use catalog, samples (`run_id`, `identity`), `embedding_model_id` (default `flowcfg-v2.1-learned-d96`) and `model_versions`. No vectors.
+- `get_knowledge_region_run`: stored record for one sample (`run_id`). No person audio or video.
+- `get_knowledge_region_candidate`: closed metrics for one person or simulated identity. Query `space=` (default `path`). Three readings: distance to the professor's reference (`unsys`, lower is closer; Path-model-independent), how the work develops (`path` / `pairwise` L2 only within one `model_id`), and how the learner used AI. Same fields for simulated runs and real learners. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
+- `get_knowledge_region_uncertainty_model`: reference tree plus mapped walk. Optional `run_id`.
 
-`PATCH` renames. `POST …/simulation` adds more curated simulated samples or AI-use samples. `DELETE` removes the parent and simulation children. Professors read three readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference. Stored `clusters` / `cluster_distances` are internal catalog geometry.
+`PATCH` renames. `POST …/simulation` adds more Uncertain Systems simulated samples or AI-use samples. `DELETE` removes the parent and simulation children.
 
 ## Agent loop
 

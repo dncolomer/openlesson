@@ -1,4 +1,4 @@
-# Concepts — Uncertain Systems
+# Concepts: Uncertain Systems
 
 What the current codebase actually is. Product names first, then storage, then leftover TypeScript that is not a product.
 
@@ -10,8 +10,8 @@ Uncertain Systems is a **human learning harness** for **Embeddable Knowledge Ver
 
 Two owner objects:
 
-1. **Protocol** — The Protocol Challenge plus how a session is run.
-2. **Knowledge Region** — a reference cloud of Path embeddings for those protocols.
+1. **Protocol**: The Protocol Challenge plus how a session is run.
+2. **Knowledge Region**: a reference cloud of Path embeddings for those protocols.
 
 A **session** is one person, one protocol run. **Proof of work** is the timestamped corpus of that run. **Embeddings** are derived from that corpus. **Distance** is how a candidate sits relative to a region.
 
@@ -40,7 +40,7 @@ Organization
               canvas, speech, idle
             Embedding  (session_embeddings + session_embedding_vectors)
     Knowledge Region  (knowledge_regions)
-      centroid + internal catalog geometry (legacy cluster rows)
+      centroid + samples Uncertain Systems prepares
       samples (human + simulated prepared by Uncertain Systems)
       region_simulation_jobs
 ```
@@ -87,15 +87,15 @@ The event vocabulary sent to the embeddings host is versioned (`pow_catalog_vers
 
 ### Path embedding
 
-Derived 96-dim vectors from the hosted embeddings service, one per Path model: `flowcfg-v2.1-learned-d96` (default, in `session_embedding_vectors`) and `flowcfg-v1-d96` (hand-coded, kept on the `session_embeddings` row). Vectors are only compared within one model. Region centroids follow the same split (`knowledge_regions` row + `knowledge_region_centroids`). Rebuildable. Unique per `(owner_user_id, run_id)`.
+Derived 96-dim vectors from the hosted embeddings service, one per Path model: `flowcfg-v2.1-learned-d96` (default) and `flowcfg-v1-d96`. Vectors are only compared within one model. Region centroids follow the same split. Rebuildable. Unique per `(owner_user_id, run_id)`.
 
 ### Knowledge region
 
-A named cloud over those embeddings: parent row plus internal catalog-geometry children kept for compatibility. Wizard: protocols, then simulated data Uncertain Systems prepares from its curated set (built-in ids exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep), plus optional AI-use catalog. Professors and users do not define custom behaviour. Human samples can be included. List hides the internal catalog-geometry children.
+A named cloud over those embeddings. Wizard: protocols, then simulated data Uncertain Systems prepares, plus optional AI-use catalog. Professors and users do not send defined groups. Human samples can be included.
 
 ### Candidate / Distance
 
-`get_knowledge_region_candidate` returns the three product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference (`unsys`). Stored `clusters` / `cluster_distances` fields are internal catalog geometry kept for compatibility, not a product reading. Not an IQ figure or a job-performance claim.
+`get_knowledge_region_candidate` returns the three product readings: how the learner used AI, how the work develops against recognised taxonomies, and distance to the professor's reference (`unsys`). Ignore leftover keys. Not an IQ figure or a job-performance claim.
 
 ### Simulation jobs
 

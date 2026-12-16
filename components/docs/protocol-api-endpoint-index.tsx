@@ -65,7 +65,7 @@ export function ProtocolApiEndpointIndex() {
             </p>
             {family === "knowledge_region" ? (
               <div className="mt-3 border border-white/20 bg-black p-3" data-strategy-catalog="">
-                <p className={labelClass}>Exploration strategy ids</p>
+                <p className={labelClass}>Uncertain Systems simulation catalog</p>
                 <ul className="mt-2 space-y-1 text-sm text-neutral-400">
                   {AGENT_API_STRATEGY_CATALOG.map((strategy) => (
                     <li key={strategy.id}>
@@ -78,11 +78,11 @@ export function ProtocolApiEndpointIndex() {
                   ))}
                 </ul>
                 <p className="mt-2 text-xs text-neutral-500">
-                  Product clients send these curated ids. Uncertain Systems prepares simulated
-                  data. <code className="text-neutral-300">custom_strategies</code> remains on
-                  the body as a legacy field ({" "}
+                  Uncertain Systems prepares simulated data from this catalog. Do not send{" "}
+                  <code className="text-neutral-300">custom_strategies</code> or professor or user
+                  defined groups ({" "}
                   <code className="text-neutral-300">{`{ prompt }`}</code>
-                  ) and must not be used to let professors or users define behaviour.
+                  ).
                 </p>
               </div>
             ) : null}

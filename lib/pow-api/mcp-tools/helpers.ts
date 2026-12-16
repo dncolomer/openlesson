@@ -6,7 +6,7 @@ export const MCP_PROOF_OF_WORK_PROTOCOL_VERSION = "2025-03-26";
 export const MCP_PROOF_OF_WORK_SERVER_NAME = "uncertain-systems";
 export const MCP_PROOF_OF_WORK_SERVER_VERSION = "1.3.0";
 
-export const MCP_PROOF_OF_WORK_SERVER_INSTRUCTIONS = `Uncertain Systems public agent MCP — knowledge verification protocols and knowledge regions with REST parity.
+export const MCP_PROOF_OF_WORK_SERVER_INSTRUCTIONS = `Uncertain Systems public agent MCP: knowledge verification protocols and knowledge regions with REST parity.
 
 Every tool requires organization_id (the org to target; users belong to multiple orgs). REST: query organization_id, JSON body, or header X-Organization-Id.
 
@@ -21,10 +21,10 @@ Mint prepare_protocol_board and return the /prepare/{token} URL to a human so th
 Protocol settings: list_protocol_settings, create_protocol_setting, get_protocol_setting, update_protocol_setting, delete_protocol_setting, upload_protocol_setting_asset, preview_protocol_setting. Style/preset/stills are accepted and stored, then ignored on hosted screens. Canvas logo: get_account, update_account.
 
 Knowledge Regions are a separate family. REST: /api/v3/knowledge-regions.
-Call get_knowledge_region_options for wizard fields (protocols, exploration strategies, AI-use catalog, sample bounds), then create_knowledge_region with name, protocol_ids, strategy_ids (exploit-heavy, information-seeking, novelty-seeking, balanced, narrow-and-deep). Optional custom_strategies as a prompt string or { prompt } (name optional), samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use.
+Call get_knowledge_region_options for wizard fields (protocols, Uncertain Systems simulation catalog, AI-use catalog, sample bounds), then create_knowledge_region with name and protocol_ids. Uncertain Systems prepares simulated data. Optional samples_per_strategy, include_human_data, ai_use_catalog_ids, samples_per_ai_use. Do not send custom_strategies or professor/user-defined groups.
 List/read/rename/delete with list_knowledge_regions, get_knowledge_region, update_knowledge_region, delete_knowledge_region.
 Add more samples with simulate_knowledge_region. Poll create jobs with get_knowledge_region_job.
-Retrieve data with get_knowledge_region (strategies, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Professors read three use cases from the same proof-of-work catalog: distance to the uncertainty reference, how the work develops, and how the learner used AI.
+Retrieve data with get_knowledge_region (protocols, AI-use catalog, samples), get_knowledge_region_run (stored record), get_knowledge_region_candidate, and get_knowledge_region_uncertainty_model. Product readings: distance to the professor's reference, how the work develops, and how the learner used AI.
 
 Proof of work is recorded in the product UI.
 

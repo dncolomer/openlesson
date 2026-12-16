@@ -83,6 +83,13 @@ for (const file of walkRoutes(v3Root)) {
 const guides = [
   "docs/integrations/non-lti/SKILL.md",
   "docs/integrations/lti/SKILL.md",
+  "docs/PROOF_OF_WORK_API.md",
+  "docs/KNOWLEDGE_REGION_API.md",
+  "docs/CONCEPTS.md",
+  "docs/CHANGELOG-integrators.md",
+  "public/coding-agents.md",
+  "app/docs/proof-of-work-api/page.tsx",
+  "app/docs/proof-of-work-api/layout.tsx",
 ];
 for (const guide of guides) {
   const full = path.join(ROOT, guide);
@@ -111,6 +118,15 @@ if (/stored as candidate|alias of `candidate`|reports `candidate`/i.test(nonLti)
 const ltiGuide = fs.readFileSync(path.join(ROOT, "docs/integrations/lti/SKILL.md"), "utf8");
 for (const phrase of ["/lti/launch", "path_alignment", "/author/", "/results/"]) {
   if (!ltiGuide.includes(phrase)) errors.push(`LTI guide missing: ${phrase}`);
+}
+
+if (/openlesson/i.test(skillMd)) errors.push("public/skill.md says openlesson");
+if (skillMd.includes("—")) errors.push("public/skill.md contains an em dash");
+if (!skillMd.includes("how the work develops")) {
+  errors.push("public/skill.md missing: how the work develops");
+}
+if (skillMd.includes("cluster_distances") || skillMd.includes("nearest_cluster_id")) {
+  errors.push("public/skill.md still frames cluster fields as product");
 }
 
 if (errors.length > 0) {

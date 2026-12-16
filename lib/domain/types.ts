@@ -220,7 +220,6 @@ export interface Session {
   metadata: {
     observerMode?: ObserverMode;
     frequency?: Frequency;
-    eegSummary?: Record<string, number> | null;
     whiteboardData?: string | null;
     notebookData?: string | null;
     tutoringLanguage?: string;
@@ -299,57 +298,6 @@ export function getSessionStats(session: Session) {
   };
 }
 
-export interface FacialDataPoint {
-  timestamp: number;
-  facePresent: boolean;
-  
-  // Raw low-level indicators
-  eyeOpennessLeft: number;
-  eyeOpennessRight: number;
-  gazeOffsetX: number;
-  gazeOffsetY: number;
-  mouthOpenness: number;
-  mouthCornerLeft: number;
-  mouthCornerRight: number;
-  eyebrowLeftInner: number;
-  eyebrowLeftOuter: number;
-  eyebrowRightInner: number;
-  eyebrowRightOuter: number;
-  noseTipY: number;
-  faceWidth: number;
-  faceHeight: number;
-  pupilLeftX: number;
-  pupilLeftY: number;
-  pupilRightX: number;
-  pupilRightY: number;
-  lipCornerLeftX: number;
-  lipCornerLeftY: number;
-  lipCornerRightX: number;
-  lipCornerRightY: number;
-  upperLipY: number;
-  lowerLipY: number;
-  
-  // Head pose
-  headPitch: number;
-  headYaw: number;
-  headRoll: number;
-  
-  // Derived states
-  gazeDirection: "at_camera" | "away" | "unknown";
-  headPose: { pitch: number; yaw: number; roll: number };
-  mouthState: "open" | "closed";
-  faceDistance: "optimal" | "too_close" | "too_far";
-  
-  // Inferred high-level indicators
-  emotion: "neutral" | "happy" | "confused" | "frustrated" | "surprised" | "bored" | "thinking";
-  attentionLevel: "high" | "medium" | "low";
-  confusionScore: number;
-  frustrationScore: number;
-  engagementScore: number;
-  processingScore: number;
-  smileScore: number;
-}
-
 export interface LogToolUsageResult {
   /** True only if BOTH the storage upload and the DB insert succeeded. */
   success: boolean;
@@ -359,16 +307,6 @@ export interface LogToolUsageResult {
   insertOk: boolean;
   /** Primary error message, if any. */
   error?: string;
-}
-
-export interface SessionScreenshot {
-  id: string;
-  sessionId: string;
-  userId: string;
-  timestamp: number;
-  /** xAI file ID for the screenshot blob */
-  xaiFileId: string;
-  createdAt: string;
 }
 
 export interface RecentAudioChunk {
@@ -395,22 +333,6 @@ export interface RecentToolEvent {
   toolName: string;
   toolAction: string;
   xaiFileId: string;
-}
-
-export interface RecentFacialData {
-  id: string;
-  sessionId: string;
-  timestamp: number;
-  xaiFileId: string;
-}
-
-export interface RecentEEGData {
-  id: string;
-  sessionId: string;
-  timestamp: number;
-  xaiFileId: string;
-  chunkIndex: number;
-  bandPowers?: { delta: number; theta: number; alpha: number; beta: number; gamma: number } | null;
 }
 
 export interface UserCalibration {

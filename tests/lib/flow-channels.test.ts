@@ -34,9 +34,6 @@ describe("flow enforced channels", () => {
   it("defaults to no required channel for null or missing values", async () => {
     expect(DEFAULT_FLOW_ENFORCED_CHANNELS).toEqual({
       audio: false,
-      muse: false,
-      video: false,
-      screenshots: false,
     });
     expect(parseFlowEnforcedChannels(null)).toEqual(DEFAULT_FLOW_ENFORCED_CHANNELS);
     expect(parseFlowEnforcedChannels(undefined)).toEqual(DEFAULT_FLOW_ENFORCED_CHANNELS);
@@ -47,7 +44,7 @@ describe("flow enforced channels", () => {
   });
 
   it("keeps the current value when a PATCH omits channels", async () => {
-    const current = parseFlowEnforcedChannels({ audio: false, muse: true });
+    const current = parseFlowEnforcedChannels({ audio: false });
     expect(nextFlowEnforcedChannels(current, undefined)).toEqual(current);
     expect(nextFlowEnforcedChannels(current, { audio: true }).audio).toBe(true);
   });
@@ -59,12 +56,9 @@ describe("flow enforced channels", () => {
     );
     expect(stamped.enforcedChannels).toEqual({
       audio: false,
-      muse: false,
-      video: false,
-      screenshots: false,
     });
-    expect(FLOW_CHANNEL_IDS).toEqual(["audio", "muse", "video", "screenshots"]);
-    expect(FLOW_CHANNEL_LABELS.muse).toBe("Muse (EEG)");
+    expect(FLOW_CHANNEL_IDS).toEqual(["audio"]);
+    expect(FLOW_CHANNEL_LABELS.audio).toBe("Audio");
   });
 
   it("inserts a channels step between model and publish", async () => {

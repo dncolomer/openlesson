@@ -7,13 +7,12 @@
  */
 import { createHash } from "node:crypto";
 import {
-  collectFlowPowTranscripts,
   FLOW_EMBEDDING_DIM,
   FLOW_EMBEDDING_MODEL_ID,
   recoverFlowEmbeddingRaw,
+  type FlowEmbeddingChannelVectors,
 } from "@/lib/flow-embedding";
 import { l2Normalize } from "@/lib/knowledge-config/math";
-import type { FlowEmbeddingChannelVectors } from "@/lib/flow-embedding-space";
 
 process.env.FLOWCFG_EMBEDDINGS_BASE_URL ||= "http://flowcfg-embeddings.test";
 process.env.FLOWCFG_EMBEDDINGS_API_KEY ||= "sk-test-flowcfg";
@@ -43,24 +42,6 @@ function stubHostEmbedding(rawInput: unknown, model: string): {
     })}`,
   );
   const channel_vectors: FlowEmbeddingChannelVectors = { path };
-  const pow = recovered?.pow ?? [];
-  const transcripts = collectFlowPowTranscripts(pow);
-  if (transcripts.length) channel_vectors.audio = unitFromSeed(`audio:${JSON.stringify(transcripts)}`);
-  const typedSeed = (type: string) =>
-    JSON.stringify(
-      pow
-        .filter((row) => String(row.type || "").toLowerCase() === type)
-        .map((row) => row.payload ?? ""),
-    );
-  if (pow.some((row) => String(row.type || "").toLowerCase() === "eeg")) {
-    channel_vectors.eeg = unitFromSeed(`eeg:${typedSeed("eeg")}`);
-  }
-  if (pow.some((row) => String(row.type || "").toLowerCase() === "video")) {
-    channel_vectors.video = unitFromSeed(`video:${typedSeed("video")}`);
-  }
-  if (pow.some((row) => String(row.type || "").toLowerCase() === "screen")) {
-    channel_vectors.screen = unitFromSeed(`screen:${typedSeed("screen")}`);
-  }
   return { embedding: path, channel_vectors };
 }
 

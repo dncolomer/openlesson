@@ -32,7 +32,6 @@ import {
 import {
   buildIleCanvasUploadItem,
   buildIleExcalidrawToolUploadItem,
-  buildIleNotebookUploadItem,
   buildIleToolEventUploadItem,
 } from "@/lib/session-realtime-pow";
 import {
@@ -308,7 +307,6 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     expect(buildIleWorkCanvasActionUploadItem("s", { toolName: "grokipedia", toolAction: "open" })).toBeNull();
     expect(buildIleWorkCanvasActionUploadItem("s", { toolName: "dantes", toolAction: "open" })).toBeNull();
     expect(buildIleExcalidrawToolUploadItem("s", { activeTool: "notebook" })).toBeNull();
-    expect(buildIleNotebookUploadItem("s", "notes").toolName).toBe("notebook");
 
     const collector = new IleWorkCanvasPowCollector();
     collector.reset(base);

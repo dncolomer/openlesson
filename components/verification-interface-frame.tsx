@@ -165,9 +165,6 @@ function VerificationInterfaceFrameInner({
   const dataSlot = (
     <SessionDataCard
       audioEnabled={false}
-      museEnabled={false}
-      videoEnabled={false}
-      screenEnabled={false}
     />
   );
   const actionSlot =

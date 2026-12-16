@@ -5,18 +5,14 @@
 import {
   normalizeProofOfWorkType,
 } from "@/lib/pow-api/proof-of-work";
-import { isExcludedFromSnapshotPoW } from "@/lib/pow-api/pow-quality";
 import { ILE_TRACE_TOOL_NAME } from "@/lib/session-thought-traces";
 import { TAP_TRACE_TOOL_NAME } from "@/lib/verify-session/verify-session-traces";
 
-export const ILE_POW_COUNTER_TYPES = ["tool", "screen", "video", "eeg"] as const;
+export const ILE_POW_COUNTER_TYPES = ["tool"] as const;
 export type IlePowCounterType = (typeof ILE_POW_COUNTER_TYPES)[number];
 
 export const ILE_POW_DISPLAY_COUNTER_TYPES = [
   "tool",
-  "screen",
-  "video",
-  "eeg",
   "thoughts",
 ] as const;
 export type IlePowDisplayCounterType = (typeof ILE_POW_DISPLAY_COUNTER_TYPES)[number];
@@ -66,9 +62,6 @@ export type IlePowSessionLedger = {
 
 export const ILE_POW_COUNTER_LABELS: Record<IlePowDisplayCounterType, string> = {
   tool: "Tools",
-  screen: "Screen",
-  video: "Video",
-  eeg: "EEG",
   thoughts: "Thoughts",
 };
 
@@ -122,11 +115,11 @@ export function isIleSpokenThoughtArtifact(
 }
 
 export function emptyIlePowTypeCounts(): IlePowTypeCounts {
-  return { tool: 0, screen: 0, video: 0, eeg: 0 };
+  return { tool: 0 };
 }
 
 export function emptyIlePowDisplayCounts(): IlePowDisplayCounts {
-  return { tool: 0, screen: 0, video: 0, eeg: 0, thoughts: 0 };
+  return { tool: 0, thoughts: 0 };
 }
 
 /** Pending work not yet sent via End turn (stashed thoughts, forming speech, dirty canvas). */
@@ -138,16 +131,13 @@ export function countIleUnsubmittedPowDisplay(input: {
   const thoughts = Math.max(0, Math.floor(Number(input.unflaggedThoughtCount) || 0));
   return {
     tool: Number(Boolean(input.canvasDirty)),
-    screen: 0,
-    video: 0,
-    eeg: 0,
     thoughts: thoughts + (input.formingThought ? 1 : 0),
   };
 }
 
 export function resolveIlePowCounterType(value: unknown): IlePowCounterType | null {
   const normalized = normalizeProofOfWorkType(value);
-  if (normalized) return normalized;
+  if (normalized === "tool") return "tool";
   if (typeof value !== "string") return null;
   const raw = value.trim().toLowerCase();
   if (raw === "traces" || raw === "trace" || raw === "tool_event" || raw === "tool-events") {
@@ -188,7 +178,6 @@ export function countIlePowByType(
     if (isIleSpokenThoughtArtifact(item)) continue;
     const type = artifactType(item);
     if (!type) continue;
-    if (type === "eeg" && isExcludedFromSnapshotPoW(item.metadata)) continue;
     counts[type] += 1;
   }
   return counts;
@@ -201,9 +190,6 @@ export function toIlePowDisplayCounts(
 ): IlePowDisplayCounts {
   return {
     tool: typed.tool,
-    screen: typed.screen,
-    video: typed.video,
-    eeg: typed.eeg,
     thoughts:
       typeof thoughts === "number" && Number.isFinite(thoughts)
         ? Math.max(0, Math.floor(thoughts))
@@ -218,7 +204,7 @@ export function countIlePowDisplayByType(
 }
 
 export function ilePowCounterTotal(counts: IlePowTypeCounts): number {
-  return counts.tool + counts.screen + counts.video + counts.eeg;
+  return counts.tool;
 }
 
 export function emptyIlePowSessionLedger(): IlePowSessionLedger {
@@ -266,7 +252,6 @@ function addTypedCount(
   if (isIleSpokenThoughtArtifact(item)) return typed;
   const type = artifactType(item);
   if (!type) return typed;
-  if (type === "eeg" && isExcludedFromSnapshotPoW(item.metadata)) return typed;
   return { ...typed, [type]: typed[type] + 1 };
 }
 

@@ -179,7 +179,6 @@ describe("session page wiring (static)", () => {
       "app/api/verify/session/speech/route.ts",
       "app/api/verify/session/idle/route.ts",
       "app/api/verify/session/complete/route.ts",
-      "app/api/session/proof-of-work/route.ts",
     ]) {
       const src = readFileSync(join(root, rel), "utf8");
       expect(src, rel).toContain("stampSourceLinkMetadata");

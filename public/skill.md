@@ -596,16 +596,13 @@ if not response.ok:
 
 ### enforced_channels (request)
 
-Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio.
 
 Used by: `create_protocol`, `update_protocol`
 
 ```json
 {
-  "audio": true,
-  "muse": false,
-  "video": false,
-  "screenshots": false
+  "audio": true
 }
 ```
 
@@ -708,10 +705,7 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   },
   "canvas_capture": {
     "enabled": false,
@@ -1326,10 +1320,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   },
   "canvas_capture": {
     "enabled": false,
@@ -1364,10 +1355,7 @@ Presented knowledge verification protocol.
       "opening_canvas_scene": null,
       "answers_model_seed": null,
       "enforced_channels": {
-        "audio": true,
-        "muse": false,
-        "video": false,
-        "screenshots": false
+        "audio": true
       },
       "canvas_capture": {
         "enabled": false,
@@ -1466,10 +1454,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
   "challenge": "Solve Ax = b",
   "exact_problem_on_canvas": true,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   }
 }
 ```
@@ -1504,11 +1489,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
 - `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
 - `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
-- `enforced_channels` (optional, object · Channels the run requires (audio, muse, video, screenshots).)
+- `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
-- `enforced_channels.muse` (optional, boolean)
-- `enforced_channels.video` (optional, boolean)
-- `enforced_channels.screenshots` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
 - `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
 - `canvas_capture.enabled` (optional, boolean)
@@ -1660,18 +1642,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "enforced_channels": {
       "type": "object",
-      "description": "Channels the run requires (audio, muse, video, screenshots).",
+      "description": "Channels the run requires (audio).",
       "properties": {
         "audio": {
-          "type": "boolean"
-        },
-        "muse": {
-          "type": "boolean"
-        },
-        "video": {
-          "type": "boolean"
-        },
-        "screenshots": {
           "type": "boolean"
         }
       },
@@ -1708,14 +1681,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 #### enforced_channels (request)
 
-Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio.
 
 ```json
 {
-  "audio": true,
-  "muse": false,
-  "video": false,
-  "screenshots": false
+  "audio": true
 }
 ```
 
@@ -1808,10 +1778,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   },
   "canvas_capture": {
     "enabled": false,
@@ -1845,10 +1812,7 @@ Presented knowledge verification protocol.
     "opening_canvas_scene": null,
     "answers_model_seed": null,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     },
     "canvas_capture": {
       "enabled": false,
@@ -1888,10 +1852,7 @@ curl -sS -X POST 'https://uncertain.systems/api/v3/protocols?organization_id=000
     "challenge": "Solve Ax = b",
     "exact_problem_on_canvas": true,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     }
   }'
 ```
@@ -1911,10 +1872,7 @@ const response = await fetch("https://uncertain.systems/api/v3/protocols?organiz
     "challenge": "Solve Ax = b",
     "exact_problem_on_canvas": true,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     }
   }),
 });
@@ -1939,10 +1897,7 @@ response = requests.request(
         "challenge": "Solve Ax = b",
         "exact_problem_on_canvas": true,
         "enforced_channels": {
-            "audio": true,
-            "muse": false,
-            "video": false,
-            "screenshots": false
+            "audio": true
         }
     },
 )
@@ -2462,10 +2417,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   },
   "canvas_capture": {
     "enabled": false,
@@ -2499,10 +2451,7 @@ Presented knowledge verification protocol.
     "opening_canvas_scene": null,
     "answers_model_seed": null,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     },
     "canvas_capture": {
       "enabled": false,
@@ -2775,11 +2724,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `commands` (optional, object · Optional Extended Commands for the canvas side panel. Typed fields, Run, and an output log. Recorded on the private trace; never graded. Omit or empty for today's protocol.)
 - `side_panel` (optional, object · Optional command side-panel tabs { tabs: [{ id, label }] }. Alias sidePanel.)
 - `unsys_guidance` (optional, string · Optional prompt used when generate_unsys is true.)
-- `enforced_channels` (optional, object · Channels the run requires (audio, muse, video, screenshots).)
+- `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
-- `enforced_channels.muse` (optional, boolean)
-- `enforced_channels.video` (optional, boolean)
-- `enforced_channels.screenshots` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
 - `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
 - `canvas_capture.enabled` (optional, boolean)
@@ -2934,18 +2880,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "enforced_channels": {
       "type": "object",
-      "description": "Channels the run requires (audio, muse, video, screenshots).",
+      "description": "Channels the run requires (audio).",
       "properties": {
         "audio": {
-          "type": "boolean"
-        },
-        "muse": {
-          "type": "boolean"
-        },
-        "video": {
-          "type": "boolean"
-        },
-        "screenshots": {
           "type": "boolean"
         }
       },
@@ -2983,14 +2920,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 #### enforced_channels (request)
 
-Channels the protocol run requires. Default is none (board-only). Set a flag to require audio, Muse, video, or screenshots.
+Channels the protocol run requires. Default is none (board-only). Set a flag to require audio.
 
 ```json
 {
-  "audio": true,
-  "muse": false,
-  "video": false,
-  "screenshots": false
+  "audio": true
 }
 ```
 
@@ -3083,10 +3017,7 @@ Presented knowledge verification protocol.
   "opening_canvas_scene": null,
   "answers_model_seed": null,
   "enforced_channels": {
-    "audio": true,
-    "muse": false,
-    "video": false,
-    "screenshots": false
+    "audio": true
   },
   "canvas_capture": {
     "enabled": false,
@@ -3120,10 +3051,7 @@ Presented knowledge verification protocol.
     "opening_canvas_scene": null,
     "answers_model_seed": null,
     "enforced_channels": {
-      "audio": true,
-      "muse": false,
-      "video": false,
-      "screenshots": false
+      "audio": true
     },
     "canvas_capture": {
       "enabled": false,

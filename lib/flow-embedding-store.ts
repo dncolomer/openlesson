@@ -18,14 +18,12 @@ import {
   FLOW_EMBEDDING_V1_MODEL_ID,
   isFlowEmbeddingPathModelId,
   type FlowEmbeddingPathModelId,
+  parseFlowEmbeddingChannelVectors,
+  type FlowEmbeddingChannelVectors,
 } from "@/lib/flow-embedding";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
 import { isPowCatalogRejectedError } from "@/lib/pow-catalog";
 import { resolveEmbeddingsBearerForPersist } from "@/lib/embeddings/org-keys";
-import {
-  parseFlowEmbeddingChannelVectors,
-  type FlowEmbeddingChannelVectors,
-} from "@/lib/flow-embedding-space";
 import { normalizeFlowLinkLabel } from "@/lib/protocols/flow-links";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import { normalizeStudyCode } from "@/lib/study-code";

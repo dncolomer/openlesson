@@ -167,7 +167,7 @@ describe("knowledge region candidate render", () => {
     const empty = presentKnowledgeRegionCandidate({
       knowledgeRegionId: "parent",
       candidateId: "nobody",
-      space: "path+eeg+audio",
+      space: "path+audio",
       parent,
       clusters,
       embeddings: [],

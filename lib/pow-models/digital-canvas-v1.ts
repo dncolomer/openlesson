@@ -539,7 +539,7 @@ export const DIGITAL_CANVAS_POW_MODEL_V1: PowModelDefinition = {
         "Keystroke cadence records burst counts, timing intervals, and Backspace/Delete counts — never which letters or keys were pressed.",
     },
     {
-      label: "No raw stroke coordinates or pixel screenshots by default",
+      label: "No raw stroke coordinates or pixel captures by default",
       detail:
         "Canvas edit events record element IDs, types, and counts. Full board Mermaid text snapshots are off by default and only enabled when a protocol explicitly turns on Canvas Capture.",
     },

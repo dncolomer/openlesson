@@ -37,7 +37,7 @@ Organization
           field_model (hidden-state tree at birth)
           result (Distance / answers)
             Proof of work  (proof_of_work)
-              canvas, speech, idle, thought-trace, optional EEG
+              canvas, speech, idle, thought-trace
             Embedding  (session_embeddings + session_embedding_vectors)
     Knowledge Region  (knowledge_regions)
       centroid + strategy clusters
@@ -81,7 +81,7 @@ One row in `sessions`. Schema check is `kind = 'verify'` only. Identity, guest o
 
 ### Proof of work
 
-Rows on `proof_of_work` (`tool` | `screen` | `video` | `eeg`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat, thought-trace. Optional Muse EEG.
+Rows on `proof_of_work` (`tool` | `screen` | `video`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat, thought-trace.
 
 The event vocabulary sent to the embeddings host is versioned (`pow_catalog_version`, currently `pow-v1`). Changing PoW event kinds or fields means a new catalog version plus a Path model that accepts it. Requests include the tag; unknown versions or events that do not match the catalog are refused (HTTP 422).
 

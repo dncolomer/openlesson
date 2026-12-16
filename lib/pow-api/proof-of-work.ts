@@ -5,7 +5,7 @@ import type { AuthContext } from "./types";
 export const POW_MODEL_VERSION = "pow-model-v1" as const;
 export type PowModelVersion = typeof POW_MODEL_VERSION;
 
-export const WORKSPACE_PROOF_OF_WORK_TYPES = ["tool", "screen", "video", "eeg"] as const;
+export const WORKSPACE_PROOF_OF_WORK_TYPES = ["tool", "screen", "video"] as const;
 export type WorkspaceProofOfWorkType = (typeof WORKSPACE_PROOF_OF_WORK_TYPES)[number];
 
 /** Wire types accepted on upload (stored types + aliases). `speech` is not in this list. */
@@ -13,34 +13,28 @@ export const WORKSPACE_PROOF_OF_WORK_WIRE_TYPES = [
   "tool",
   "screen",
   "screenshot",
-  "screenshots",
   "video",
-  "eeg",
 ] as const;
 export type WorkspaceProofOfWorkWireType = (typeof WORKSPACE_PROOF_OF_WORK_WIRE_TYPES)[number];
 
-/** Input aliases (e.g. screenshot → screen) for upload clients — not a legacy table path. */
+/** Input aliases (e.g. screenshot → screen) for upload clients. */
 const TYPE_ALIASES: Record<string, WorkspaceProofOfWorkType> = {
   tool: "tool",
   screen: "screen",
   screenshot: "screen",
-  screenshots: "screen",
   video: "video",
-  eeg: "eeg",
 };
 
 export const PROOF_OF_WORK_MIME_BY_TYPE: Record<WorkspaceProofOfWorkType, readonly string[]> = {
   tool: ["application/json", "text/plain", "text/markdown", "text/x-markdown"],
   screen: ["image/png", "image/jpeg", "image/jpg", "image/webp"],
   video: ["video/mp4", "video/webm", "video/quicktime"],
-  eeg: ["application/json", "text/plain"],
 };
 
 const MIME_BY_TYPE: Record<WorkspaceProofOfWorkType, Set<string>> = {
   tool: new Set(PROOF_OF_WORK_MIME_BY_TYPE.tool),
   screen: new Set(PROOF_OF_WORK_MIME_BY_TYPE.screen),
   video: new Set(PROOF_OF_WORK_MIME_BY_TYPE.video),
-  eeg: new Set(PROOF_OF_WORK_MIME_BY_TYPE.eeg),
 };
 
 export const MAX_WORKSPACE_PROOF_OF_WORK_BYTES = 10 * 1024 * 1024;
@@ -155,8 +149,6 @@ export function defaultProofOfWorkFileName(type: WorkspaceProofOfWorkType, provi
       return "screenshot.png";
     case "video":
       return "capture.mp4";
-    case "eeg":
-      return "eeg-chunk.json";
   }
 }
 
@@ -177,7 +169,6 @@ export interface WorkspaceProofOfWorkRow {
   metadata: Record<string, unknown>;
   tool_name: string | null;
   tool_action: string | null;
-  band_powers: Record<string, number> | null;
   device_name: string | null;
   sample_count: number | null;
   created_at: string;

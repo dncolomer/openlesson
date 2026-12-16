@@ -1,15 +1,11 @@
 /**
  * Recoverable Path raw. Encoding lives only on the private
- * flowcfg-embeddings host. OpenLesson packs raw and persists the Path
- * `embedding`. Extra-channel fusion lives on the host multimodal model.
+ * flowcfg-embeddings host. The app packs raw and persists the Path
+ * `embedding`.
  */
 
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import { scorePolicySequence } from "@/lib/session-policy-score";
-import {
-  parseFlowEmbeddingChannelVectors,
-  type FlowEmbeddingChannelVectors,
-} from "@/lib/flow-embedding-space";
 import { isCanvasContentPowRow } from "@/lib/work-canvas/flow-canvas-capture";
 
 /** Hand-coded Path model. Older rows and centroids were written with it and stay as they are. */
@@ -25,7 +21,6 @@ export type FlowEmbeddingPathModelId = (typeof FLOW_EMBEDDING_PATH_MODEL_IDS)[nu
 export function isFlowEmbeddingPathModelId(value: unknown): value is FlowEmbeddingPathModelId {
   return (FLOW_EMBEDDING_PATH_MODEL_IDS as readonly unknown[]).includes(value);
 }
-export const FLOW_EMBEDDING_MULTIMODAL_MODEL_ID = "flowcfg-mm-v1-d96" as const;
 export const FLOW_EMBEDDING_PATH_TEXT_MODEL_ID = "flowcfg-pathtext-v1-d96" as const;
 export const FLOW_EMBEDDING_DIM = 96 as const;
 export const FLOW_EMBEDDING_CHANNELS = ["path"] as const;
@@ -76,6 +71,10 @@ export type FlowEmbeddingRaw = {
   genModel: FlowGenModelRaw;
   projectedPolicy: FlowProjectedPolicyRaw | null;
   pow: FlowPowRow[];
+};
+
+export type FlowEmbeddingChannelVectors = {
+  path: number[];
 };
 
 export type FlowEmbeddingRecord = {
@@ -405,6 +404,18 @@ export function isFlowEmbeddingVector(value: unknown): value is number[] {
     value.length === FLOW_EMBEDDING_DIM &&
     value.every((n) => typeof n === "number" && Number.isFinite(n))
   );
+}
+
+export function parseFlowEmbeddingChannelVectors(
+  value: unknown,
+): FlowEmbeddingChannelVectors | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const path = Array.isArray(record.path)
+    ? record.path.filter((n): n is number => typeof n === "number" && Number.isFinite(n))
+    : [];
+  if (!isFlowEmbeddingVector(path)) return null;
+  return { path };
 }
 
 function storedChannelVectors(record: {

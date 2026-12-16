@@ -843,7 +843,6 @@ export type Database = {
           metadata: Json;
           tool_name: string | null;
           tool_action: string | null;
-          band_powers: Json | null;
           device_name: string | null;
           sample_count: number | null;
           user_id: string | null;
@@ -869,7 +868,6 @@ export type Database = {
           metadata?: Json;
           tool_name?: string | null;
           tool_action?: string | null;
-          band_powers?: Json | null;
           device_name?: string | null;
           sample_count?: number | null;
           user_id?: string | null;
@@ -895,7 +893,6 @@ export type Database = {
           metadata?: Json;
           tool_name?: string | null;
           tool_action?: string | null;
-          band_powers?: Json | null;
           device_name?: string | null;
           sample_count?: number | null;
           user_id?: string | null;

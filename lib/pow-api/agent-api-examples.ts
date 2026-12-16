@@ -89,9 +89,6 @@ function exampleQueryAndBody(name: string): {
           exact_problem_on_canvas: true,
           enforced_channels: {
             audio: true,
-            muse: false,
-            video: false,
-            screenshots: false,
           },
         }),
       };

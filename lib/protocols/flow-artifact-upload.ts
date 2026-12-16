@@ -6,7 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  organizationIdFromUser,
+  organizationIdForUser,
   uploadOrgScopedXaiFile,
 } from "@/lib/organization/org-xai-files";
 import {
@@ -46,7 +46,7 @@ export async function uploadFlowArtifactBytes(
     throw new Error("File is too large (10 MB).");
   }
   const supabase = input.supabase ?? createAdminClient();
-  const organizationId = await organizationIdFromUser(supabase, input.userId);
+  const organizationId = await organizationIdForUser(supabase, input.userId);
 
   const uploaded = await uploadOrgScopedXaiFile(fileName, mimeType, data, {
     organizationId,

@@ -127,21 +127,11 @@ export function sessionSidebarHasSection(
 }
 
 /**
- * How many Data streams are live. Audio counts as one. EEG, screen, and webcam
- * add one each while that capture is on. The sidebar shows them as tabs, not tiles.
+ * How many Data streams are live. Audio is the only remaining stream.
  * The live transcript overlay is retired; speech still lands through Dictate.
  */
-export function ileSidebarSignalCount(input: {
-  eegStreaming: boolean;
-  screenCapturing: boolean;
-  webcamEnabled: boolean;
-}): number {
-  return (
-    1 +
-    (input.eegStreaming ? 1 : 0) +
-    (input.screenCapturing ? 1 : 0) +
-    (input.webcamEnabled ? 1 : 0)
-  );
+export function ileSidebarSignalCount(_input?: { audioLive?: boolean }): number {
+  return 1;
 }
 
 /**

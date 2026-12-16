@@ -9,6 +9,7 @@ import {
 } from "@/lib/flowcfg-embeddings-api";
 import {
   isPowCatalogRejectedError,
+  POW_CATALOG_REVISION,
   POW_CATALOG_VERSION,
   PowCatalogRejectedError,
 } from "@/lib/pow-catalog";
@@ -126,12 +127,15 @@ describe("flowcfg embeddings persist client", () => {
     const body = JSON.parse(String(init.body)) as {
       model: string;
       pow_catalog_version?: string;
+      pow_catalog_revision?: number;
       raw: { flowKind?: unknown; genModel?: { rootId?: string } };
       input?: unknown;
       space?: unknown;
       channel?: unknown;
     };
     expect(body.pow_catalog_version).toBe(POW_CATALOG_VERSION);
+    expect(body.pow_catalog_revision).toBe(POW_CATALOG_REVISION);
+    expect(body.pow_catalog_revision).toBe(2);
     const models = fetchSpy.mock.calls
       .filter(([input]) => String(input).includes("/v1/embed"))
       .map(([, req]) => (JSON.parse(String((req as RequestInit).body)) as { model: string }).model)
@@ -167,8 +171,10 @@ describe("flowcfg embeddings persist client", () => {
     const call = fetchSpy.mock.calls.find(([input]) => String(input).includes("/v1/embed"));
     const body = JSON.parse(String((call![1] as RequestInit).body)) as {
       pow_catalog_version: string;
+      pow_catalog_revision: number;
     };
     expect(body.pow_catalog_version).toBe("pow-v1");
+    expect(body.pow_catalog_revision).toBe(2);
     expect(POW_CATALOG_VERSION).toBe("pow-v1");
   });
 

@@ -58,9 +58,9 @@ import {
 } from "@/lib/pow-models";
 import {
   buildCanvasMermaidDocumentUploadItem,
+  canvasSnapshotContentHash,
   FlowCanvasCaptureClock,
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
+  logDiedBeforeFirstSnapshot,
 } from "@/lib/work-canvas/flow-canvas-capture";
 import { coerceSpokenLocale, type SpokenLocale } from "@/lib/tutoring-languages";
 import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
@@ -81,6 +81,7 @@ import {
   tapHeliosCanvasBusy,
   tapWorkCanvasBoardId,
   tapWorkCanvasShouldAcceptSceneUpdate,
+  beaconTapWorkCanvasPow,
   uploadTapWorkCanvasPow,
 } from "@/lib/verify-session/verify-session-canvas";
 import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
@@ -123,7 +124,6 @@ export function TapScorePhases(props: {
   restrictBuiltinCatalog?: boolean;
   audioEnforced?: boolean;
   enforcedChannels?: FlowEnforcedChannels;
-  canvasCapture?: FlowCanvasCapture;
   getLiveTranscript?: () => string;
   onDictateActive?: (active: boolean) => void;
   policyRef?: MutableRefObject<SessionPolicySnapshot>;
@@ -263,7 +263,6 @@ export function TapScorePhases(props: {
     onImDoneBusyChange,
     audioEnforced = false,
     enforcedChannels,
-    canvasCapture: canvasCaptureProp,
     getLiveTranscript,
     onDictateActive,
   } = props;
@@ -474,8 +473,8 @@ export function TapScorePhases(props: {
     syncScene,
   ]);
 
-  const canvasCaptureClockRef = useRef(new FlowCanvasCaptureClock());
-  canvasCaptureClockRef.current.setCapture(parseFlowCanvasCapture(canvasCaptureProp));
+  const snapshotClockRef = useRef(new FlowCanvasCaptureClock());
+  const snapshotInFlightRef = useRef(false);
 
   const uploadPowContextRef = useRef({
     sessionId,
@@ -503,8 +502,88 @@ export function TapScorePhases(props: {
     });
   }, []);
 
+  const captureBoardSnapshot = useCallback(
+    async (trigger: "first" | "periodic" | "end", options?: { beacon?: boolean }) => {
+      const sessionKey = String(tapSessionId || sessionId || "").trim();
+      if (!sessionKey) return;
+      const clock = snapshotClockRef.current;
+      if (trigger !== "end" && snapshotInFlightRef.current) return;
+      if (trigger === "end") {
+        if (!clock.shouldForceEnd()) return;
+      } else if (clock.shouldCapture() !== trigger) {
+        return;
+      }
+      snapshotInFlightRef.current = true;
+      try {
+        const stats = clock.stats();
+        const draft = buildCanvasMermaidDocumentUploadItem(sessionKey, sceneRef.current, {
+          actionCount: stats.actionCount,
+          trigger,
+        });
+        const hash = await canvasSnapshotContentHash(draft.payload);
+        if (clock.shouldSkipHash(hash)) {
+          clock.markAttempt(hash, Date.now(), false);
+          return;
+        }
+        const item = buildCanvasMermaidDocumentUploadItem(sessionKey, sceneRef.current, {
+          actionCount: stats.actionCount,
+          trigger,
+          contentHash: hash,
+        });
+        emitSessionPowHudEvents([
+          {
+            toolName: "canvas",
+            toolAction: "canvas_document",
+            metadata: {
+              action_count: stats.actionCount,
+              trigger,
+            },
+          },
+        ]);
+        if (options?.beacon) {
+          const sent = beaconTapWorkCanvasPow({
+            sessionId,
+            privateToken,
+            tapSessionId,
+            entryQueryParams,
+            practice: false,
+            kind,
+            item,
+          });
+          if (sent) {
+            clock.markAttempt(hash, Date.now(), true);
+            return;
+          }
+        }
+        const upload = uploadTapWorkCanvasPow({
+          sessionId,
+          privateToken,
+          tapSessionId,
+          entryQueryParams,
+          practice: false,
+          kind,
+          item,
+        });
+        trackPowUpload(upload);
+        const result = await upload;
+        if (result.ok) clock.markAttempt(hash, Date.now(), true);
+      } finally {
+        snapshotInFlightRef.current = false;
+      }
+    },
+    [
+      entryQueryParams,
+      kind,
+      privateToken,
+      sessionId,
+      tapSessionId,
+      trackPowUpload,
+    ],
+  );
+
   if (flushPendingPowRef) {
     flushPendingPowRef.current = async () => {
+      await captureBoardSnapshot("end");
       powBatcherRef.current?.flush();
       const pending = [...pendingPowUploadsRef.current];
       if (pending.length) await Promise.allSettled(pending);
@@ -541,20 +620,34 @@ export function TapScorePhases(props: {
       if (document.visibilityState === "hidden") batcher.flush();
     };
     const flushOnPageHide = () => {
+      const clock = snapshotClockRef.current;
+      if (clock.hasBoardActivity() && !clock.hasFirstSnapshot()) {
+        logDiedBeforeFirstSnapshot({
+          sessionId: activeBatchSessionKey,
+          actionCount: clock.stats().actionCount,
+        });
+      }
+      void captureBoardSnapshot("end", { beacon: true });
       batcher.flush();
+    };
+    const tickSnapshots = () => {
+      const trigger = snapshotClockRef.current.shouldCapture();
+      if (trigger) void captureBoardSnapshot(trigger);
     };
     document.addEventListener("visibilitychange", flushOnHide);
     window.addEventListener("pagehide", flushOnPageHide);
+    const interval = window.setInterval(tickSnapshots, 1000);
 
     return () => {
       document.removeEventListener("visibilitychange", flushOnHide);
       window.removeEventListener("pagehide", flushOnPageHide);
+      window.clearInterval(interval);
       batcher.dispose();
       if (powBatcherRef.current === batcher) {
         powBatcherRef.current = null;
       }
     };
-  }, [phase, activeBatchSessionKey, trackPowUpload]);
+  }, [phase, activeBatchSessionKey, trackPowUpload, captureBoardSnapshot]);
 
   const handleCanvasPowActions = useCallback(
     (events: IleWorkCanvasPowEvent[]) => {
@@ -563,12 +656,14 @@ export function TapScorePhases(props: {
       // Classified canvas events always upload under the active PoW model.
       // High-frequency events (pan/zoom/hover/keystroke_cadence) are batched.
       let discreteCount = 0;
+      let batchedCount = 0;
       for (const event of events) {
         if (isPowActionBatched(event.toolAction, DIGITAL_CANVAS_POW_MODEL_V1) && powBatcherRef.current) {
           powBatcherRef.current.enqueue({
             action: event.toolAction,
             metadata: { ...event.metadata, product: "tap", pow_model: DIGITAL_CANVAS_POW_MODEL_ID },
           });
+          batchedCount += 1;
           continue;
         }
         discreteCount += 1;
@@ -589,35 +684,13 @@ export function TapScorePhases(props: {
           }),
         );
       }
-      const clock = canvasCaptureClockRef.current;
-      if (!clock.note(discreteCount)) return;
-      const stats = clock.stats();
-      const documentItem = buildCanvasMermaidDocumentUploadItem(
-        sessionKey,
-        sceneRef.current,
-        stats,
-      );
-      emitSessionPowHudEvents([
-        {
-          toolName: "canvas",
-          toolAction: "canvas_document",
-          metadata: {
-            action_count: stats.actionCount,
-            every_actions: stats.everyActions,
-          },
-        },
-      ]);
-      void uploadTapWorkCanvasPow({
-        sessionId,
-        privateToken,
-        tapSessionId,
-        entryQueryParams,
-        practice: false,
-        kind,
-        item: documentItem,
-      });
+      if (batchedCount) snapshotClockRef.current.noteBoardActivity();
+      snapshotClockRef.current.note(discreteCount);
+      const trigger = snapshotClockRef.current.shouldCapture();
+      if (trigger) void captureBoardSnapshot(trigger);
     },
     [
+      captureBoardSnapshot,
       entryQueryParams,
       kind,
       privateToken,

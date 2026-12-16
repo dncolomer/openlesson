@@ -363,4 +363,28 @@ export async function uploadTapWorkCanvasPow(input: {
   }
 }
 
+/** pagehide flush: send the end snapshot without waiting for a response. */
+export function beaconTapWorkCanvasPow(input: {
+  sessionId?: string;
+  privateToken?: string;
+  tapSessionId?: string | null;
+  entryQueryParams?: Record<string, string | string[]>;
+  practice?: boolean;
+  kind?: TapProductKind;
+  item: IleProofOfWorkUploadItem;
+}): boolean {
+  if (typeof navigator === "undefined" || typeof navigator.sendBeacon !== "function") {
+    return false;
+  }
+  const sessionKey = String(input.tapSessionId || input.sessionId || "").trim();
+  if (!sessionKey) return false;
+  const canvasPath = tapSessionRuntimePaths(input.kind).canvas;
+  try {
+    const body = JSON.stringify(buildTapWorkCanvasPowPostBody(input));
+    return navigator.sendBeacon(canvasPath, new Blob([body], { type: "application/json" }));
+  } catch {
+    return false;
+  }
+}
+
 

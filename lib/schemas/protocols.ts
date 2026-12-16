@@ -27,7 +27,6 @@ export const createProtocolBodySchema = z
     side_panel: z.unknown().optional(),
     enforcedChannels: z.unknown().optional(),
     enforced_channels: z.unknown().optional(),
-    canvasCapture: z.unknown().optional(),
     canvas_capture: z.unknown().optional(),
     protocolSettingId: z.string().nullable().optional(),
     protocol_setting_id: z.string().nullable().optional(),

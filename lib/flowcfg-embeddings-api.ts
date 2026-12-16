@@ -17,6 +17,7 @@ import {
   type FlowEmbeddingPathModelId,
 } from "@/lib/flow-embedding";
 import {
+  POW_CATALOG_REVISION,
   POW_CATALOG_VERSION,
   PowCatalogRejectedError,
 } from "@/lib/pow-catalog";
@@ -104,6 +105,7 @@ export async function requestFlowcfgEmbeddings(
     body: JSON.stringify({
       model: requested,
       pow_catalog_version: POW_CATALOG_VERSION,
+      pow_catalog_revision: POW_CATALOG_REVISION,
       raw: embedRequestBody(raw),
     }),
     ...(Number.isFinite(timeoutMs) && timeoutMs > 0

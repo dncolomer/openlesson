@@ -144,14 +144,6 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     tools: ["create_protocol", "update_protocol"],
   },
   {
-    id: "canvas_capture",
-    title: "canvas_capture",
-    kind: "request",
-    summary: "Store mermaid documents of the Work canvas every N actions. Default off.",
-    example: { enabled: true, every_actions: 8 },
-    tools: ["create_protocol", "update_protocol"],
-  },
-  {
     id: "answers_model_seed",
     title: "answers_model_seed",
     kind: "request",
@@ -211,7 +203,6 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       opening_canvas_scene: null,
       answers_model_seed: null,
       enforced_channels: { audio: true },
-      canvas_capture: { enabled: false, everyActions: 8 },
     public_token: "vf_…",
     owner_user_id: "user_…",
       organization_id: AGENT_API_EXAMPLE_ORG_ID,

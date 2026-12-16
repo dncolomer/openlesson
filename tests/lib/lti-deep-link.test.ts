@@ -174,7 +174,6 @@ describe("lti authored protocol", () => {
     expect(created.flow.topic).toContain("Write the steps you take.");
     expect(created.flow.publicToken).toBeTruthy();
     expect(created.flow.enforcedChannels).toEqual(OPTIONAL_FLOW_ENFORCED_CHANNELS);
-    expect(created.flow.canvasCapture.enabled).toBe(false);
     expect(created.flow.artifacts).toEqual([]);
     expect(created.flow.answersModelSeed).toBeNull();
   });

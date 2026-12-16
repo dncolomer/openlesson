@@ -35,11 +35,6 @@ import {
   serializeFlowEnforcedChannels,
   withEnforcedChannelsMetadata,
 } from "@/lib/flow-channels";
-import {
-  parseFlowCanvasCapture,
-  serializeFlowCanvasCapture,
-  withCanvasCaptureMetadata,
-} from "@/lib/work-canvas/flow-canvas-capture";
 import { parseFlowArtifacts, serializeFlowArtifacts } from "@/lib/protocols/flow-artifacts";
 import { parseFlowUnsysSeed, serializeFlowUnsysSeed } from "@/lib/flow-unsys-seed";
 import {
@@ -143,7 +138,6 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
     answersModelSeed: parseFlowUnsysSeed(row.answers_model_seed),
     commands: parseProblemCommandsConfig(row.commands, { strict: false }),
     enforcedChannels: parseFlowEnforcedChannels(row.enforced_channels),
-    canvasCapture: parseFlowCanvasCapture(row.canvas_capture),
     protocolSettingId: parseProtocolSettingId(row.protocol_setting_id),
     requireStudyCode: parseRequireStudyCode(row.require_study_code),
     publicToken: String(row.public_token || ""),
@@ -241,7 +235,6 @@ async function persistCommand(
       answers_model_seed: serializeFlowUnsysSeed(value.flow.answersModelSeed),
       commands: serializeProblemCommandsConfig(value.flow.commands),
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
-      canvas_capture: serializeFlowCanvasCapture(value.flow.canvasCapture),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
       require_study_code: Boolean(value.flow.requireStudyCode),
       public_token: value.flow.publicToken,
@@ -265,7 +258,6 @@ async function persistCommand(
       answers_model_seed: serializeFlowUnsysSeed(value.flow.answersModelSeed),
       commands: serializeProblemCommandsConfig(value.flow.commands),
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
-      canvas_capture: serializeFlowCanvasCapture(value.flow.canvasCapture),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
       require_study_code: Boolean(value.flow.requireStudyCode),
       updated_at: value.flow.updatedAt,
@@ -313,24 +305,21 @@ async function persistCommand(
           answers: [],
         },
         metadata: withStudyCodeMetadata(
-          withCanvasCaptureMetadata(
-            withEnforcedChannelsMetadata(
-              withFlowLinkMetadata(
-                {
-                  ...(mapped?.exactProblemOnCanvas ? { exactProblemOnCanvas: true } : {}),
-                  ...(mapped?.openingCanvasScene
-                    ? { openingCanvasScene: mapped.openingCanvasScene }
-                    : {}),
-                  ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
-                },
-                {
-                  id: command.flowLinkId,
-                  label: command.flowLinkLabel,
-                },
-              ),
-              parseFlowEnforcedChannels(mapped?.enforcedChannels),
+          withEnforcedChannelsMetadata(
+            withFlowLinkMetadata(
+              {
+                ...(mapped?.exactProblemOnCanvas ? { exactProblemOnCanvas: true } : {}),
+                ...(mapped?.openingCanvasScene
+                  ? { openingCanvasScene: mapped.openingCanvasScene }
+                  : {}),
+                ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
+              },
+              {
+                id: command.flowLinkId,
+                label: command.flowLinkLabel,
+              },
             ),
-            parseFlowCanvasCapture(mapped?.canvasCapture),
+            parseFlowEnforcedChannels(mapped?.enforcedChannels),
           ),
           command.studyCode || command.identity,
         ) as unknown as Json,

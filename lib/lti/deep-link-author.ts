@@ -52,7 +52,6 @@ export async function createLtiAuthoredProtocol(input: {
     answersModelSeed: accepted.answersModelSeed,
     commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
-    canvasCapture: accepted.canvasCapture,
     protocolSettingId: accepted.protocolSettingId,
     requireStudyCode: accepted.requireStudyCode,
   });

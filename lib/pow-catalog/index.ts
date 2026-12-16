@@ -6,6 +6,8 @@
 
 export {
   BOARD_PROMPT_MAX_BYTES,
+  CANVAS_SNAPSHOT_EMBED_BUDGET_BYTES,
+  CANVAS_SNAPSHOT_PAYLOAD_MAX_BYTES,
   RUNNER_PROMPT_MAX_BYTES,
 } from "./constants";
 export {
@@ -28,6 +30,7 @@ export {
   type PowCatalogProblem,
 } from "./validate";
 export {
+  applyCanvasSnapshotEmbedBudget,
   flowPowFromStoredProofRow,
   runnerPromptCatalogRow,
   storedProofToCatalogRow,

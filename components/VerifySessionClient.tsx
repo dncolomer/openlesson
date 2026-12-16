@@ -62,10 +62,6 @@ import {
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
 import {
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
-import {
   flowEnforcedChannelsKey,
   sessionPurityArmed,
 } from "@/lib/protocols/flow-channel-purity";
@@ -120,7 +116,6 @@ interface TapScoreClientProps {
   restrictBuiltinCatalog?: boolean;
   flowName?: string | null;
   enforcedChannels?: FlowEnforcedChannels | null;
-  canvasCapture?: FlowCanvasCapture | null;
   protocolStill?: string | null;
   aestheticUrls?: readonly string[] | null;
 }
@@ -156,12 +151,10 @@ export function TapScoreClient({
   restrictBuiltinCatalog = false,
   flowName = null,
   enforcedChannels: enforcedChannelsProp = null,
-  canvasCapture: canvasCaptureProp = null,
   protocolStill = null,
   aestheticUrls = null,
 }: TapScoreClientProps) {
   const enforcedChannels = parseFlowEnforcedChannels(enforcedChannelsProp);
-  const canvasCapture = parseFlowCanvasCapture(canvasCaptureProp);
   const enforcedChannelsKey = flowEnforcedChannelsKey(enforcedChannels);
   const enforcedChannelsRef = useRef(enforcedChannels);
   enforcedChannelsRef.current = enforcedChannels;
@@ -871,7 +864,6 @@ export function TapScoreClient({
       restrictBuiltinCatalog={restrictBuiltinCatalog}
       audioEnforced={enforcedChannels.audio}
       enforcedChannels={enforcedChannels}
-      canvasCapture={canvasCapture}
       getLiveTranscript={tapThoughtSpeech.getFormingText}
       onDictateActive={setDictateActive}
       policyRef={policyRef}

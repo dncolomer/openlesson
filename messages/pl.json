@@ -14,7 +14,12 @@
   },
   "useCasesPage": {
     "sampleCaseStudyPdf": "Przykładowe studium przypadku (PDF)",
-    "slideDeckPdf": "Prezentacja (PDF)"
+    "slideDeckPdf": "Prezentacja (PDF)",
+    "downloadPdf": "Pobierz PDF",
+    "previousSlide": "Poprzedni slajd",
+    "nextSlide": "Następny slajd",
+    "slidePage": "{current} / {total}",
+    "professorsDeckLabel": "Slajdy: trzy sposoby, by zobaczyć pracę studentów"
   },
   "footer": {
     "product": "Produkt",

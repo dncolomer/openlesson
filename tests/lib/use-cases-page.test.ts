@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAIN_NAV_PRODUCT_LINKS, USE_CASES_NAV_LINK } from "@/lib/marketing/nav";
 import { EMBEDDINGS_API_PATH, ENTERPRISE_SETUP_MAILTO, USE_CASES_PATH } from "@/lib/marketing/paths";
+import { PROFESSORS_DECK_SLIDES } from "@/lib/marketing/professors-deck";
 import {
   ASSESSMENT_DECK_VIDEO_EMBED_URL,
   ASSESSMENT_DECK_VIDEO_HREF,
@@ -14,8 +15,13 @@ import {
   EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL,
   EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF,
   EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID,
+  FEATURED_PROFESSORS_USE_CASE,
   FEATURED_USE_CASE,
+  FEATURED_USE_CASES,
   LEARNER_SIMULATION_HREF,
+  PROFESSORS_VALUE_STREAMS_VIDEO_EMBED_URL,
+  PROFESSORS_VALUE_STREAMS_VIDEO_HREF,
+  PROFESSORS_VALUE_STREAMS_VIDEO_ID,
   USE_CASES,
   USE_CASES_COPY,
   USE_CASES_DIRECTORY,
@@ -112,6 +118,7 @@ describe("use cases page", () => {
       expect(existsSync(join(ROOT, "public", src!.replace(/^\//, "")))).toBe(true);
     }
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
+      "#professors-value-streams",
       "#embeddings-proof-of-work",
       "#university-education",
       "#university-class-as-a-whole",
@@ -260,8 +267,8 @@ describe("use cases page", () => {
   it("places a featured embeddings-for-proof-of-work card above the gallery", () => {
     const page = read("app/use-cases/page.tsx");
     const gallery = read("components/marketing/UseCasesGallery.tsx");
-    expect(page).toContain("FEATURED_USE_CASE");
-    expect(page).toContain("featured={FEATURED_USE_CASE}");
+    expect(page).toContain("FEATURED_USE_CASES");
+    expect(page).toContain("featured={FEATURED_USE_CASES}");
     expect(gallery).toContain("data-use-case-featured");
     expect(gallery).toContain("USE_CASES_COPY.featuredLabel");
     expect(gallery).toContain("item.thumbnailSrc");
@@ -286,6 +293,79 @@ describe("use cases page", () => {
     expect(existsSync(join(ROOT, "public/use-cases/embeddings-proof-of-work-deck.pdf"))).toBe(true);
     expect(existsSync(join(ROOT, "public/use-cases/embeddings-proof-of-work-thumb.png"))).toBe(true);
     expect(USE_CASES.map((item) => item.id)).not.toContain("embeddings-proof-of-work");
-    expect(USE_CASES_DIRECTORY[0]?.href).toBe("#embeddings-proof-of-work");
+    expect(USE_CASES_DIRECTORY.map((item) => item.href)).toContain("#embeddings-proof-of-work");
+  });
+
+  it("places a featured professors card with the value-streams video and deck", () => {
+    const page = read("app/use-cases/page.tsx");
+    const gallery = read("components/marketing/UseCasesGallery.tsx");
+    const viewer = read("components/marketing/UseCaseDeckViewer.tsx");
+    expect(page).toContain("featured={FEATURED_USE_CASES}");
+    expect(gallery).toContain("data-use-case-featured");
+    expect(gallery).toContain("data-use-case-featured-media");
+    expect(gallery).toContain("UseCaseDeckViewer");
+    expect(viewer).toContain("lg:grid-cols-2");
+    expect(viewer).toContain("lg:col-span-2");
+    expect(viewer).toContain("data-use-case-deck");
+    expect(viewer).toContain("ArrowLeft");
+    expect(viewer).toContain("ArrowRight");
+    expect(viewer).toContain("onTouchStart");
+    expect(viewer).toContain('loading={slideIndex === 0 ? "eager" : "lazy"}');
+    expect(viewer).not.toMatch(/pdfjs|PDF\.js|react-pdf/i);
+    expect(gallery).not.toMatch(/pdfjs|PDF\.js|react-pdf/i);
+
+    expect(FEATURED_USE_CASES.map((item) => item.id)).toEqual([
+      "professors-value-streams",
+      "embeddings-proof-of-work",
+    ]);
+    expect(FEATURED_PROFESSORS_USE_CASE.id).toBe("professors-value-streams");
+    expect(FEATURED_PROFESSORS_USE_CASE.title).toBe("Three Ways to See How Your Students Work");
+    expect(FEATURED_PROFESSORS_USE_CASE.videoTitle).toBe("Three Ways to See How Your Students Work");
+    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("reference model");
+    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("how the work develops");
+    expect(FEATURED_PROFESSORS_USE_CASE.summary).toContain("how the learner used AI");
+    expect(
+      [
+        FEATURED_PROFESSORS_USE_CASE.summary,
+        FEATURED_PROFESSORS_USE_CASE.title,
+        USE_CASES_COPY.professorsDeckLabel,
+        ...PROFESSORS_DECK_SLIDES.map((slide) => slide.alt),
+      ].join("\n"),
+    ).not.toMatch(/\b(cluster|clusters|approach|approaches|skill|skills|scoring|profiling)\b/i);
+    expect(FEATURED_PROFESSORS_USE_CASE.hint).toBe("walkthrough");
+    expect(FEATURED_PROFESSORS_USE_CASE.videoId).toBe(PROFESSORS_VALUE_STREAMS_VIDEO_ID);
+    expect(PROFESSORS_VALUE_STREAMS_VIDEO_ID).toBe("ZngvgNzFNPY");
+    expect(FEATURED_PROFESSORS_USE_CASE.videoEmbedUrl).toBe(PROFESSORS_VALUE_STREAMS_VIDEO_EMBED_URL);
+    expect(FEATURED_PROFESSORS_USE_CASE.videoWatchUrl).toBe(PROFESSORS_VALUE_STREAMS_VIDEO_HREF);
+    expect(FEATURED_PROFESSORS_USE_CASE.videoEmbedUrl).toBe(
+      "https://www.youtube-nocookie.com/embed/ZngvgNzFNPY",
+    );
+    expect(FEATURED_PROFESSORS_USE_CASE.caseStudyPdf).toBeUndefined();
+    expect(FEATURED_PROFESSORS_USE_CASE.deckPdf).toBe("/use-cases/professors-value-streams-deck.pdf");
+    expect(FEATURED_PROFESSORS_USE_CASE.thumbnailSrc).toBe(
+      "/use-cases/professors-value-streams-thumb.jpg",
+    );
+    expect(FEATURED_PROFESSORS_USE_CASE.deckSlides).toEqual(PROFESSORS_DECK_SLIDES);
+    expect(FEATURED_PROFESSORS_USE_CASE.details).toEqual([]);
+    expect(PROFESSORS_DECK_SLIDES).toHaveLength(12);
+    expect(USE_CASES_COPY.downloadPdfLabel).toBe("Download PDF");
+    expect(USE_CASES.every((item) => item.deckSlides === undefined)).toBe(true);
+    expect(USE_CASES.map((item) => item.id)).not.toContain("professors-value-streams");
+    expect(existsSync(join(ROOT, "public/use-cases/professors-value-streams-deck.pdf"))).toBe(true);
+    expect(existsSync(join(ROOT, "public/use-cases/professors-value-streams-thumb.jpg"))).toBe(true);
+
+    for (const [i, slide] of PROFESSORS_DECK_SLIDES.entries()) {
+      expect(slide.src).toBe(`/use-cases/professors-deck/page-${String(i + 1).padStart(2, "0")}.webp`);
+      expect(existsSync(join(ROOT, "public", slide.src.replace(/^\//, "")))).toBe(true);
+      expect(slide.alt.length).toBeGreaterThan(12);
+    }
+
+    const en = JSON.parse(read("messages/en.json")) as {
+      useCasesPage: { downloadPdf: string; slidePage: string; professorsDeckLabel: string };
+    };
+    expect(en.useCasesPage.downloadPdf).toBe("Download PDF");
+    expect(en.useCasesPage.slidePage).toBe("{current} / {total}");
+    expect(en.useCasesPage.professorsDeckLabel).toBe(USE_CASES_COPY.professorsDeckLabel);
+    expect(USE_CASES_DIRECTORY[0]?.href).toBe("#professors-value-streams");
   });
 });

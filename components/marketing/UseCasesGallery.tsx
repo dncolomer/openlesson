@@ -5,11 +5,14 @@ import { createPortal } from "react-dom";
 import { ExternalLink, Play, X } from "lucide-react";
 import { MARKETING_SHELL } from "@/lib/marketing/shell";
 import { useI18n } from "@/lib/i18n";
+import { UseCaseDeckViewer } from "@/components/marketing/UseCaseDeckViewer";
 import {
   USE_CASES_COPY,
   youtubeThumbnailUrl,
   type UseCaseVideoItem,
 } from "@/lib/marketing/use-cases";
+
+const EMPTY_FEATURED: readonly UseCaseVideoItem[] = [];
 
 const PDF_LINK_CLASS =
   "font-mono text-[11px] text-[#9aa3b0] underline decoration-neutral-500/40 underline-offset-4 transition hover:text-[#7fa6d6] hover:decoration-[#7fa6d6]";
@@ -92,19 +95,131 @@ function UseCaseThumbButton({
   );
 }
 
+function FeaturedUseCaseCard({
+  item,
+  onOpen,
+}: {
+  item: UseCaseVideoItem;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  const showDeck = Boolean(item.deckSlides && item.deckPdf);
+  const deckLabel =
+    item.id === "professors-value-streams"
+      ? t("useCasesPage.professorsDeckLabel")
+      : t("useCasesPage.slideDeckPdf");
+  return (
+    <section
+      id={item.id}
+      data-use-case={item.id}
+      data-use-case-featured
+      aria-labelledby={`use-case-${item.id}-heading`}
+      className="arch-plate mb-5 flex flex-col overflow-hidden border-[#7fa6d6]/55 bg-[#12151b] shadow-[inset_0_1px_0_rgba(127,166,214,0.18)] transition hover:border-[#9bbbe2]/70"
+    >
+      <div className="flex items-center justify-between border-b border-[#7fa6d6]/20 bg-[#0f141c] px-4 py-2">
+        <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7fa6d6]">
+          <span className="border border-[#7fa6d6]/45 bg-[#7fa6d6]/10 px-1.5 py-0.5 text-[9px] tracking-[0.18em] text-[#9bbbe2]">
+            {USE_CASES_COPY.featuredLabel}
+          </span>
+          {item.eyebrow}
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7a838f]">
+          {item.hint}
+        </span>
+      </div>
+
+      {showDeck ? (
+        <div className="border-b border-[#e8eaee]/10" data-use-case-featured-media>
+          <UseCaseDeckViewer
+            slides={item.deckSlides!}
+            pdfHref={item.deckPdf!}
+            label={deckLabel}
+          >
+            <UseCaseThumbButton
+              item={item}
+              onOpen={onOpen}
+              className="border-b border-[#e8eaee]/10 lg:border-b-0 lg:border-r"
+            />
+          </UseCaseDeckViewer>
+        </div>
+      ) : (
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <UseCaseThumbButton
+            item={item}
+            onOpen={onOpen}
+            className="lg:border-b-0 lg:border-r lg:border-[#e8eaee]/10"
+          />
+          <FeaturedUseCaseCopy item={item} onOpen={onOpen} showPdfLinks />
+        </div>
+      )}
+
+      {showDeck ? <FeaturedUseCaseCopy item={item} onOpen={onOpen} /> : null}
+    </section>
+  );
+}
+
+function FeaturedUseCaseCopy({
+  item,
+  onOpen,
+  showPdfLinks = false,
+}: {
+  item: UseCaseVideoItem;
+  onOpen: (id: string) => void;
+  showPdfLinks?: boolean;
+}) {
+  return (
+    <div className="flex flex-1 flex-col justify-between p-5 sm:p-7 lg:p-8">
+      <div>
+        {showPdfLinks ? (
+          <UseCasePdfLinks
+            item={item}
+            className="mb-4 border-b border-neutral-700/50 pb-3.5"
+          />
+        ) : null}
+        <h2
+          id={`use-case-${item.id}-heading`}
+          className="text-2xl font-medium leading-snug tracking-[-0.02em] text-[#e8eaee] sm:text-[1.65rem]"
+        >
+          <button
+            type="button"
+            onClick={() => onOpen(item.id)}
+            className="text-left transition hover:text-[#9bbbe2]"
+          >
+            {item.title}
+          </button>
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-[1.7] text-[#9aa3b0] sm:text-[15px]">
+          {item.summary}
+        </p>
+      </div>
+
+      <div className="mt-6 border-t border-[#e8eaee]/12 pt-3.5">
+        <button
+          type="button"
+          onClick={() => onOpen(item.id)}
+          className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
+        >
+          Open walkthrough
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function UseCasesGallery({
   featured,
   items,
 }: {
-  featured?: UseCaseVideoItem;
+  featured?: readonly UseCaseVideoItem[];
   items: readonly UseCaseVideoItem[];
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
+  const featuredItems = featured ?? EMPTY_FEATURED;
   const allItems = useMemo(
-    () => (featured ? [featured, ...items] : [...items]),
-    [featured, items],
+    () => [...featuredItems, ...items],
+    [featuredItems, items],
   );
   const openItem = allItems.find((item) => item.id === openId) ?? null;
 
@@ -145,67 +260,9 @@ export function UseCasesGallery({
   return (
     <div data-use-cases-list>
       <div className={`${MARKETING_SHELL} border-t border-[#e8eaee]/10 py-10 sm:py-12`}>
-        {featured ? (
-          <section
-            id={featured.id}
-            data-use-case={featured.id}
-            data-use-case-featured
-            aria-labelledby={`use-case-${featured.id}-heading`}
-            className="arch-plate mb-5 flex flex-col overflow-hidden border-[#7fa6d6]/55 bg-[#12151b] shadow-[inset_0_1px_0_rgba(127,166,214,0.18)] transition hover:border-[#9bbbe2]/70 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
-          >
-            <div className="flex items-center justify-between border-b border-[#7fa6d6]/20 bg-[#0f141c] px-4 py-2 lg:col-span-2">
-              <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7fa6d6]">
-                <span className="border border-[#7fa6d6]/45 bg-[#7fa6d6]/10 px-1.5 py-0.5 text-[9px] tracking-[0.18em] text-[#9bbbe2]">
-                  {USE_CASES_COPY.featuredLabel}
-                </span>
-                {featured.eyebrow}
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7a838f]">
-                {featured.hint}
-              </span>
-            </div>
-
-            <UseCaseThumbButton
-              item={featured}
-              onOpen={openCard}
-              className="lg:border-b-0 lg:border-r lg:border-[#e8eaee]/10"
-            />
-
-            <div className="flex flex-1 flex-col justify-between p-5 sm:p-7 lg:p-8">
-              <div>
-                <UseCasePdfLinks
-                  item={featured}
-                  className="mb-4 border-b border-neutral-700/50 pb-3.5"
-                />
-                <h2
-                  id={`use-case-${featured.id}-heading`}
-                  className="text-2xl font-medium leading-snug tracking-[-0.02em] text-[#e8eaee] sm:text-[1.65rem]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => openCard(featured.id)}
-                    className="text-left transition hover:text-[#9bbbe2]"
-                  >
-                    {featured.title}
-                  </button>
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-[1.7] text-[#9aa3b0] sm:text-[15px]">
-                  {featured.summary}
-                </p>
-              </div>
-
-              <div className="mt-6 border-t border-[#e8eaee]/12 pt-3.5">
-                <button
-                  type="button"
-                  onClick={() => openCard(featured.id)}
-                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e8eaee] underline decoration-[#e8eaee]/35 underline-offset-4 transition hover:text-[#9bbbe2] hover:decoration-[#9bbbe2]"
-                >
-                  Open walkthrough
-                </button>
-              </div>
-            </div>
-          </section>
-        ) : null}
+        {featuredItems.map((item) => (
+          <FeaturedUseCaseCard key={item.id} item={item} onOpen={openCard} />
+        ))}
 
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item, index) => (

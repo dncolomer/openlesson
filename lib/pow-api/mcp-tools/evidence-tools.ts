@@ -149,14 +149,8 @@ const PROTOCOL_WRITE_PROPERTIES = {
   },
   canvas_capture: {
     type: "object",
-    description:
-      "Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.",
-    properties: {
-      enabled: { type: "boolean" },
-      every_actions: { type: "integer", minimum: 2, maximum: 48 },
-      everyActions: { type: "integer", minimum: 2, maximum: 48 },
-    },
-    additionalProperties: false,
+    description: "Ignored. Board Mermaid snapshots are always recorded.",
+    additionalProperties: true,
   },
 } as const;
 

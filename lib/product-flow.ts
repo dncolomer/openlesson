@@ -28,11 +28,6 @@ import {
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
 import {
-  DEFAULT_FLOW_CANVAS_CAPTURE,
-  serializeFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
-import {
   flowOpeningCanvasHasContent,
   parseFlowOpeningCanvasScene,
   productFlowPublishTopicFromOpeningCanvas,
@@ -68,7 +63,6 @@ export type ProtocolDraft = {
   /** Optional Extended Commands. Missing or empty behaves as today. */
   commands: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
-  canvasCapture: FlowCanvasCapture;
   /** Null follows the organization default at run time. */
   protocolSettingId: string | null;
   requireStudyCode: boolean;
@@ -276,7 +270,6 @@ export function emptyProtocolDraft(): ProtocolDraft {
     answersModelSeed: null,
     commands: null,
     enforcedChannels: parseFlowEnforcedChannels(null),
-    canvasCapture: { ...DEFAULT_FLOW_CANVAS_CAPTURE },
     protocolSettingId: null,
     requireStudyCode: false,
   };
@@ -383,7 +376,6 @@ export type AcceptedProtocolPublish =
       answersModelSeed: AuthorUnsysModelSeed | null;
       commands: ProblemCommandsConfig | null;
       enforcedChannels: FlowEnforcedChannels;
-      canvasCapture: FlowCanvasCapture;
       protocolSettingId: string | null;
       requireStudyCode: boolean;
     }
@@ -445,7 +437,6 @@ export function acceptProtocolPublish(
     { strict: false },
   );
   const enforcedChannels = serializeFlowEnforcedChannels(draft.enforcedChannels);
-  const canvasCapture = serializeFlowCanvasCapture(draft.canvasCapture);
   return {
     ok: true,
     name,
@@ -462,7 +453,6 @@ export function acceptProtocolPublish(
       ? commands
       : null,
     enforcedChannels,
-    canvasCapture,
     protocolSettingId: parseProtocolSettingId(
       (draft as ProtocolDraft).protocolSettingId,
     ),

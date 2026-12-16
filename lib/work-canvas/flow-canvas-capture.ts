@@ -1,169 +1,184 @@
 /**
- * Optional Work-canvas content capture for knowledge verification protocols.
- * Default off: classified canvas actions still record as PoW, but the board
- * itself is not snapshotted. When on, a mermaid markdown document is stored
- * every N canvas actions as a BlobStore document. It never enters embeddings.
+ * Mandatory Work-canvas Mermaid snapshots. Always on: cadence plus a forced
+ * snapshot at session end. Encoded with the rest of the session PoW.
  */
 
 import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas-scene";
-import { ileWorkCanvasMermaidDocument } from "@/lib/work-canvas/work-canvas-mermaid";
+import {
+  ileWorkCanvasMermaidSnapshot,
+  utf8ByteLength,
+  utf8Truncate,
+} from "@/lib/work-canvas/work-canvas-mermaid";
+import {
+  CANVAS_SNAPSHOT_EMBED_BUDGET_BYTES,
+  CANVAS_SNAPSHOT_FIRST_DELAY_MS,
+  CANVAS_SNAPSHOT_MAX_PER_SESSION,
+  CANVAS_SNAPSHOT_MIN_INTERVAL_MS,
+  CANVAS_SNAPSHOT_PAYLOAD_MAX_BYTES,
+  CANVAS_SNAPSHOT_PERIODIC_ACTIONS,
+  CANVAS_SNAPSHOT_PERIODIC_MS,
+} from "@/lib/pow-catalog/constants";
 
-export const FLOW_CANVAS_CAPTURE_EVERY_MIN = 2;
-export const FLOW_CANVAS_CAPTURE_EVERY_MAX = 48;
-export const FLOW_CANVAS_CAPTURE_EVERY_DEFAULT = 8;
+export {
+  CANVAS_SNAPSHOT_EMBED_BUDGET_BYTES,
+  CANVAS_SNAPSHOT_FIRST_DELAY_MS,
+  CANVAS_SNAPSHOT_MAX_PER_SESSION,
+  CANVAS_SNAPSHOT_MIN_INTERVAL_MS,
+  CANVAS_SNAPSHOT_PAYLOAD_MAX_BYTES,
+  CANVAS_SNAPSHOT_PERIODIC_ACTIONS,
+  CANVAS_SNAPSHOT_PERIODIC_MS,
+};
 
 export const CANVAS_DOCUMENT_TOOL_NAME = "canvas" as const;
 export const CANVAS_DOCUMENT_TOOL_ACTION = "canvas_document" as const;
-export const CANVAS_DOCUMENT_MIME = "text/markdown";
+export const CANVAS_DOCUMENT_MIME = "text/plain";
 export const CANVAS_DOCUMENT_SCHEMA = "canvas-mermaid-v1";
+export const DIED_BEFORE_FIRST_SNAPSHOT_LOG = "[canvas-snapshot] died_before_first_snapshot";
 
-export type FlowCanvasCapture = {
-  enabled: boolean;
-  everyActions: number;
-};
+export type CanvasSnapshotTrigger = "first" | "periodic" | "end";
 
-export const DEFAULT_FLOW_CANVAS_CAPTURE: FlowCanvasCapture = {
-  enabled: false,
-  everyActions: FLOW_CANVAS_CAPTURE_EVERY_DEFAULT,
-};
+let diedBeforeFirstSnapshotCount = 0;
 
-export function flowAuthorShowsCanvasCapture(_kind?: string | null): boolean {
-  return true;
+export function getDiedBeforeFirstSnapshotCount(): number {
+  return diedBeforeFirstSnapshotCount;
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
+export function resetDiedBeforeFirstSnapshotCount(): void {
+  diedBeforeFirstSnapshotCount = 0;
 }
 
-function parseFlag(value: unknown, fallback: boolean): boolean {
-  if (value === true || value === 1) return true;
-  if (value === false || value === 0) return false;
-  if (typeof value === "string") {
-    const text = value.trim().toLowerCase();
-    if (text === "true" || text === "1" || text === "yes") return true;
-    if (text === "false" || text === "0" || text === "no") return false;
-  }
-  return fallback;
+export function logDiedBeforeFirstSnapshot(fields?: {
+  sessionId?: string;
+  actionCount?: number;
+}): void {
+  diedBeforeFirstSnapshotCount += 1;
+  console.warn(DIED_BEFORE_FIRST_SNAPSHOT_LOG, {
+    count: diedBeforeFirstSnapshotCount,
+    session_id: fields?.sessionId ?? null,
+    action_count: fields?.actionCount ?? 0,
+  });
 }
 
-export function parseCanvasCaptureEveryActions(value: unknown): number {
-  const n = typeof value === "string" && value.trim() ? Number(value) : Number(value);
-  if (!Number.isFinite(n)) return FLOW_CANVAS_CAPTURE_EVERY_DEFAULT;
-  return Math.min(
-    FLOW_CANVAS_CAPTURE_EVERY_MAX,
-    Math.max(FLOW_CANVAS_CAPTURE_EVERY_MIN, Math.round(n)),
-  );
-}
-
-export function parseFlowCanvasCapture(raw: unknown): FlowCanvasCapture {
-  const record = asRecord(raw);
-  if (!record) return { ...DEFAULT_FLOW_CANVAS_CAPTURE };
-  return {
-    enabled: parseFlag(record.enabled, DEFAULT_FLOW_CANVAS_CAPTURE.enabled),
-    everyActions: parseCanvasCaptureEveryActions(
-      record.everyActions ?? record.every_actions,
-    ),
-  };
-}
-
-export function serializeFlowCanvasCapture(
-  value: FlowCanvasCapture | null | undefined,
-): FlowCanvasCapture {
-  return parseFlowCanvasCapture(value);
-}
-
-export function nextFlowCanvasCapture(
-  current: unknown,
-  incoming: unknown,
-): FlowCanvasCapture {
-  if (incoming === undefined) return parseFlowCanvasCapture(current);
-  return parseFlowCanvasCapture(incoming);
-}
-
-/** Session claim stamp. Missing metadata keeps capture off. */
-export function sessionCanvasCapture(metadata: unknown): FlowCanvasCapture {
-  const record = asRecord(metadata);
-  if (!record) return { ...DEFAULT_FLOW_CANVAS_CAPTURE };
-  const raw = record.canvasCapture ?? record.canvas_capture;
-  if (raw == null) return { ...DEFAULT_FLOW_CANVAS_CAPTURE };
-  return parseFlowCanvasCapture(raw);
-}
-
-export function withCanvasCaptureMetadata(
-  metadata: Record<string, unknown>,
-  capture: FlowCanvasCapture,
-): Record<string, unknown> {
-  return {
-    ...metadata,
-    canvasCapture: serializeFlowCanvasCapture(capture),
-  };
-}
-
-export function isCanvasContentPowRow(row: {
+export function isCanvasDocumentPowRow(row: {
   tool_name?: string | null;
   tool_action?: string | null;
-  mime_type?: string | null;
-  type?: string | null;
 }): boolean {
-  const action = String(row.tool_action || "").trim().toLowerCase();
-  const name = String(row.tool_name || "").trim().toLowerCase();
-  const mime = String(row.mime_type || "").trim().toLowerCase();
-  if (action === "canvas_draw" || action === CANVAS_DOCUMENT_TOOL_ACTION) return true;
-  if (name === CANVAS_DOCUMENT_TOOL_NAME && mime.startsWith("text/markdown")) return true;
-  return false;
+  return String(row.tool_action || "").trim().toLowerCase() === CANVAS_DOCUMENT_TOOL_ACTION;
+}
+
+export async function canvasSnapshotContentHash(payload: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export class FlowCanvasCaptureClock {
-  private count = 0;
-  private capture: FlowCanvasCapture = { ...DEFAULT_FLOW_CANVAS_CAPTURE };
+  private actionCount = 0;
+  private actionsAtLastSnapshot = 0;
+  private firstActionAt: number | null = null;
+  private lastSnapshotAt: number | null = null;
+  private lastContentHash: string | null = null;
+  private snapshotCount = 0;
+  private firstSnapshotTaken = false;
 
-  setCapture(next: FlowCanvasCapture | null | undefined) {
-    this.capture = parseFlowCanvasCapture(next);
-  }
-
-  get enabled(): boolean {
-    return this.capture.enabled;
-  }
-
-  note(actionCount: number): boolean {
+  note(actionCount: number, now = Date.now()): void {
     const n = Math.max(0, Math.floor(Number(actionCount) || 0));
-    if (!this.capture.enabled || n <= 0) return false;
-    const prev = this.count;
-    this.count += n;
-    const every = this.capture.everyActions;
-    return Math.floor(this.count / every) > Math.floor(prev / every);
+    if (n <= 0) return;
+    if (this.firstActionAt == null) this.firstActionAt = now;
+    this.actionCount += n;
   }
 
-  stats(): { actionCount: number; everyActions: number } {
-    return { actionCount: this.count, everyActions: this.capture.everyActions };
+  hasBoardActivity(): boolean {
+    return this.firstActionAt != null;
+  }
+
+  hasFirstSnapshot(): boolean {
+    return this.firstSnapshotTaken;
+  }
+
+  shouldCapture(now = Date.now()): CanvasSnapshotTrigger | null {
+    if (this.firstActionAt == null) return null;
+    if (this.snapshotCount >= CANVAS_SNAPSHOT_MAX_PER_SESSION) return null;
+    if (this.lastSnapshotAt != null && now - this.lastSnapshotAt < CANVAS_SNAPSHOT_MIN_INTERVAL_MS) {
+      return null;
+    }
+    if (!this.firstSnapshotTaken) {
+      return now - this.firstActionAt >= CANVAS_SNAPSHOT_FIRST_DELAY_MS ? "first" : null;
+    }
+    const actionsSince = this.actionCount - this.actionsAtLastSnapshot;
+    const elapsed = now - (this.lastSnapshotAt ?? this.firstActionAt);
+    if (actionsSince >= CANVAS_SNAPSHOT_PERIODIC_ACTIONS || elapsed >= CANVAS_SNAPSHOT_PERIODIC_MS) {
+      return "periodic";
+    }
+    return null;
+  }
+
+  shouldForceEnd(): boolean {
+    if (this.firstActionAt == null) return false;
+    return this.snapshotCount < CANVAS_SNAPSHOT_MAX_PER_SESSION;
+  }
+
+  shouldSkipHash(hash: string): boolean {
+    return Boolean(hash) && this.lastContentHash === hash;
+  }
+
+  markAttempt(hash: string, now = Date.now(), stored: boolean): void {
+    this.lastSnapshotAt = now;
+    this.lastContentHash = hash;
+    this.actionsAtLastSnapshot = this.actionCount;
+    if (stored) {
+      this.firstSnapshotTaken = true;
+      this.snapshotCount += 1;
+    } else if (!this.firstSnapshotTaken) {
+      this.firstSnapshotTaken = true;
+    }
+  }
+
+  stats(): { actionCount: number; snapshotCount: number } {
+    return { actionCount: this.actionCount, snapshotCount: this.snapshotCount };
   }
 }
 
 export function buildCanvasMermaidDocumentUploadItem(
   sessionId: string,
   scene: IleWorkCanvasScene | null | undefined,
-  input?: { actionCount?: number; everyActions?: number; timestampMs?: number },
+  input?: {
+    actionCount?: number;
+    trigger?: CanvasSnapshotTrigger;
+    timestampMs?: number;
+    contentHash?: string;
+  },
 ): IleProofOfWorkUploadItem {
   const timestampMs = input?.timestampMs ?? Date.now();
   const actionCount = Math.max(0, Math.floor(Number(input?.actionCount) || 0));
-  const everyActions = parseCanvasCaptureEveryActions(input?.everyActions);
-  const markdown = ileWorkCanvasMermaidDocument(scene, { actionCount, everyActions });
+  const trigger: CanvasSnapshotTrigger = input?.trigger ?? "periodic";
+  const snapshot = ileWorkCanvasMermaidSnapshot(scene);
+  const capped = utf8Truncate(snapshot.payload, CANVAS_SNAPSHOT_PAYLOAD_MAX_BYTES);
+  const truncated = snapshot.truncated || capped !== snapshot.payload;
+  const payload = capped.startsWith("flowchart") ? capped : `flowchart TB\n  empty["empty board"]`;
   return {
     kind: "tool",
     mimeType: CANVAS_DOCUMENT_MIME,
-    fileName: `canvas-document-${timestampMs}.md`,
-    payload: markdown,
+    fileName: `canvas-document-${timestampMs}.mmd`,
+    payload,
     timestampMs,
     toolName: CANVAS_DOCUMENT_TOOL_NAME,
     toolAction: CANVAS_DOCUMENT_TOOL_ACTION,
     metadata: {
       schema: CANVAS_DOCUMENT_SCHEMA,
       format: "mermaid",
+      trigger,
       action_count: actionCount,
-      every_actions: everyActions,
+      element_count: snapshot.elementCount,
+      node_count: snapshot.nodeCount,
+      edge_count: snapshot.edgeCount,
+      truncated,
+      ...(input?.contentHash ? { content_hash: input.contentHash } : {}),
       session_id: sessionId,
     },
   };
+}
+
+export function canvasSnapshotPayloadBytes(payload: string | null | undefined): number {
+  return utf8ByteLength(String(payload || ""));
 }

@@ -108,8 +108,12 @@ describe("session corpus re-embed", () => {
     );
     const call = fetchSpy.mock.calls.find(([input]) => String(input).includes("/v1/embed"));
     expect(call).toBeTruthy();
-    const body = JSON.parse(String((call![1] as RequestInit).body)) as { pow_catalog_version: string };
+    const body = JSON.parse(String((call![1] as RequestInit).body)) as {
+      pow_catalog_version: string;
+      pow_catalog_revision?: number;
+    };
     expect(body.pow_catalog_version).toBe(POW_CATALOG_VERSION);
+    expect(body.pow_catalog_revision).toBe(2);
     fetchSpy.mockRestore();
   });
 

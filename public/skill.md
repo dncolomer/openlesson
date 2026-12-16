@@ -606,19 +606,6 @@ Used by: `create_protocol`, `update_protocol`
 }
 ```
 
-### canvas_capture (request)
-
-Store mermaid documents of the Work canvas every N actions. Default off.
-
-Used by: `create_protocol`, `update_protocol`
-
-```json
-{
-  "enabled": true,
-  "every_actions": 8
-}
-```
-
 ### answers_model_seed (request)
 
 Uncertainty model. Canonical { model } with priced parent→child edges, or nested { title, children, weight }. Aliases uncertainty_model, unsys_model. JSON string accepted.
@@ -706,10 +693,6 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "answers_model_seed": null,
   "enforced_channels": {
     "audio": true
-  },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
   },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
@@ -1322,10 +1305,6 @@ Presented knowledge verification protocol.
   "enforced_channels": {
     "audio": true
   },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
-  },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
@@ -1356,10 +1335,6 @@ Presented knowledge verification protocol.
       "answers_model_seed": null,
       "enforced_channels": {
         "audio": true
-      },
-      "canvas_capture": {
-        "enabled": false,
-        "everyActions": 8
       },
       "public_token": "vf_…",
       "owner_user_id": "user_…",
@@ -1492,9 +1467,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
-- `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
-- `canvas_capture.enabled` (optional, boolean)
-- `canvas_capture.every_actions` (optional, integer, min 2, max 48)
+- `canvas_capture` (optional, object · Ignored. Board Mermaid snapshots are always recorded.)
 
 **Input JSON Schema**
 
@@ -1656,18 +1629,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "canvas_capture": {
       "type": "object",
-      "description": "Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "every_actions": {
-          "type": "integer",
-          "minimum": 2,
-          "maximum": 48
-        }
-      },
-      "additionalProperties": false
+      "description": "Ignored. Board Mermaid snapshots are always recorded.",
+      "additionalProperties": true
     }
   },
   "additionalProperties": false,
@@ -1686,17 +1649,6 @@ Channels the protocol run requires. Default is none (board-only). Set a flag to 
 ```json
 {
   "audio": true
-}
-```
-
-#### canvas_capture (request)
-
-Store mermaid documents of the Work canvas every N actions. Default off.
-
-```json
-{
-  "enabled": true,
-  "every_actions": 8
 }
 ```
 
@@ -1780,10 +1732,6 @@ Presented knowledge verification protocol.
   "enforced_channels": {
     "audio": true
   },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
-  },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
@@ -1813,10 +1761,6 @@ Presented knowledge verification protocol.
     "answers_model_seed": null,
     "enforced_channels": {
       "audio": true
-    },
-    "canvas_capture": {
-      "enabled": false,
-      "everyActions": 8
     },
     "public_token": "vf_…",
     "owner_user_id": "user_…",
@@ -2419,10 +2363,6 @@ Presented knowledge verification protocol.
   "enforced_channels": {
     "audio": true
   },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
-  },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
@@ -2452,10 +2392,6 @@ Presented knowledge verification protocol.
     "answers_model_seed": null,
     "enforced_channels": {
       "audio": true
-    },
-    "canvas_capture": {
-      "enabled": false,
-      "everyActions": 8
     },
     "public_token": "vf_…",
     "owner_user_id": "user_…",
@@ -2727,9 +2663,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `enforced_channels` (optional, object · Channels the run requires (audio).)
 - `enforced_channels.audio` (optional, boolean)
 - `protocol_setting_id` (optional, string · Named protocol canvas setting from GET /api/v3/protocol-settings. Omit or pass empty/default to use the organization default.)
-- `canvas_capture` (optional, object · Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.)
-- `canvas_capture.enabled` (optional, boolean)
-- `canvas_capture.every_actions` (optional, integer, min 2, max 48)
+- `canvas_capture` (optional, object · Ignored. Board Mermaid snapshots are always recorded.)
 
 **Input JSON Schema**
 
@@ -2894,18 +2828,8 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "canvas_capture": {
       "type": "object",
-      "description": "Store mermaid documents of the Work canvas every N actions. Default off. Documents land on the stored record, never in the embedding.",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "every_actions": {
-          "type": "integer",
-          "minimum": 2,
-          "maximum": 48
-        }
-      },
-      "additionalProperties": false
+      "description": "Ignored. Board Mermaid snapshots are always recorded.",
+      "additionalProperties": true
     }
   },
   "required": [
@@ -2925,17 +2849,6 @@ Channels the protocol run requires. Default is none (board-only). Set a flag to 
 ```json
 {
   "audio": true
-}
-```
-
-#### canvas_capture (request)
-
-Store mermaid documents of the Work canvas every N actions. Default off.
-
-```json
-{
-  "enabled": true,
-  "every_actions": 8
 }
 ```
 
@@ -3019,10 +2932,6 @@ Presented knowledge verification protocol.
   "enforced_channels": {
     "audio": true
   },
-  "canvas_capture": {
-    "enabled": false,
-    "everyActions": 8
-  },
   "public_token": "vf_…",
   "owner_user_id": "user_…",
   "organization_id": "00000000-0000-0000-0000-000000000000",
@@ -3052,10 +2961,6 @@ Presented knowledge verification protocol.
     "answers_model_seed": null,
     "enforced_channels": {
       "audio": true
-    },
-    "canvas_capture": {
-      "enabled": false,
-      "everyActions": 8
     },
     "public_token": "vf_…",
     "owner_user_id": "user_…",

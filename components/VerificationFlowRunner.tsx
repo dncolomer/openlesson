@@ -15,11 +15,6 @@ import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
-import {
-  DEFAULT_FLOW_CANVAS_CAPTURE,
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
@@ -64,9 +59,6 @@ export function VerificationFlowRunner({
   const [durationMinutes, setDurationMinutes] = useState(15);
   const [enforcedChannels, setEnforcedChannels] = useState<FlowEnforcedChannels>(
     DEFAULT_FLOW_ENFORCED_CHANNELS,
-  );
-  const [canvasCapture, setCanvasCapture] = useState<FlowCanvasCapture>(
-    DEFAULT_FLOW_CANVAS_CAPTURE,
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -126,7 +118,6 @@ export function VerificationFlowRunner({
       setCommandsConfig(parseProblemCommandsConfig(payload.commands, { strict: false }));
       setDurationMinutes(flowCountdownMinutes(payload.durationMinutes));
       setEnforcedChannels(parseFlowEnforcedChannels(payload.enforcedChannels));
-      setCanvasCapture(parseFlowCanvasCapture(payload.canvasCapture));
       setLogoUrl(
         typeof payload.logoUrl === "string" && payload.logoUrl.trim()
           ? payload.logoUrl.trim()
@@ -226,7 +217,6 @@ export function VerificationFlowRunner({
               flowName={flowName}
               canvasProblem={topic}
               enforcedChannels={enforcedChannels}
-              canvasCapture={canvasCapture}
               initialMinutes={durationMinutes}
               lockDuration
               onLocalProof={storeProof}

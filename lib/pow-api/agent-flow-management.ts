@@ -32,10 +32,6 @@ import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
 } from "@/lib/flow-channels";
-import {
-  parseFlowCanvasCapture,
-  type FlowCanvasCapture,
-} from "@/lib/work-canvas/flow-canvas-capture";
 import { parseRequireStudyCode } from "@/lib/study-code";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
@@ -82,7 +78,6 @@ export type PresentedAgentProtocol = {
   answers_model_seed: Record<string, unknown> | null;
   commands: Record<string, unknown> | null;
   enforced_channels: FlowEnforcedChannels;
-  canvas_capture: FlowCanvasCapture;
   activity_id: string;
   public_token: string;
   owner_user_id: string | null;
@@ -135,7 +130,6 @@ function presentWizardFields(flow: {
   answersModelSeed?: unknown;
   commands?: unknown;
   enforcedChannels?: unknown;
-  canvasCapture?: unknown;
 }): Pick<
   PresentedAgentProtocol,
   | "authoring_source"
@@ -145,7 +139,6 @@ function presentWizardFields(flow: {
   | "answers_model_seed"
   | "commands"
   | "enforced_channels"
-  | "canvas_capture"
 > {
   const artifacts = parseFlowArtifacts(flow.artifacts);
   const openingCanvasScene = parseFlowOpeningCanvasScene(flow.openingCanvasScene);
@@ -167,7 +160,6 @@ function presentWizardFields(flow: {
       parseProblemCommandsConfig(flow.commands, { strict: false }),
     ),
     enforced_channels: parseFlowEnforcedChannels(flow.enforcedChannels),
-    canvas_capture: parseFlowCanvasCapture(flow.canvasCapture),
   };
 }
 
@@ -184,7 +176,6 @@ export function presentAgentProtocol(flow: {
   answersModelSeed?: unknown;
   commands?: unknown;
   enforcedChannels?: unknown;
-  canvasCapture?: unknown;
   openingCanvasScene?: unknown;
   protocolSettingId?: string | null;
   requireStudyCode?: boolean;
@@ -454,7 +445,6 @@ export async function createAgentProtocol(
     enforcedChannels: parseFlowEnforcedChannels(
       body.enforced_channels ?? body.enforcedChannels,
     ),
-    canvasCapture: parseFlowCanvasCapture(body.canvas_capture ?? body.canvasCapture),
     protocolSettingId: parseProtocolSettingId(
       body.protocol_setting_id ?? body.protocolSettingId,
     ),
@@ -491,7 +481,6 @@ export async function createAgentProtocol(
     answersModelSeed: accepted.answersModelSeed,
     commands: accepted.commands,
     enforcedChannels: accepted.enforcedChannels,
-    canvasCapture: accepted.canvasCapture,
     protocolSettingId,
     requireStudyCode: accepted.requireStudyCode,
   });
@@ -568,10 +557,6 @@ export async function updateAgentProtocol(
     body.enforced_channels === undefined && body.enforcedChannels === undefined
       ? undefined
       : parseFlowEnforcedChannels(body.enforced_channels ?? body.enforcedChannels);
-  const canvasCapture =
-    body.canvas_capture === undefined && body.canvasCapture === undefined
-      ? undefined
-      : parseFlowCanvasCapture(body.canvas_capture ?? body.canvasCapture);
   const protocolSettingIdRaw =
     body.protocol_setting_id === undefined && body.protocolSettingId === undefined
       ? undefined
@@ -605,7 +590,6 @@ export async function updateAgentProtocol(
     answersModelSeed,
     commands: commandsFromBody(body),
     enforcedChannels,
-    canvasCapture,
     protocolSettingId,
     requireStudyCode:
       body.require_study_code === undefined && body.requireStudyCode === undefined

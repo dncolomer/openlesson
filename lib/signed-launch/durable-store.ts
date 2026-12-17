@@ -63,6 +63,41 @@ export function resetDurableIntegrationStore(): void {
   events.clear();
 }
 
+export function deleteDurableRecordsForExternalUser(input: {
+  organizationId: string;
+  externalUserId: string;
+  identities: readonly string[];
+}): { signedLaunchTokens: number; webhookEvents: number } {
+  const organizationId = String(input.organizationId || "").trim();
+  const externalUserId = String(input.externalUserId || "").trim();
+  let signedLaunchTokens = 0;
+  for (const [jti, row] of [...records.entries()]) {
+    if (row.organizationId === organizationId && row.externalUserId === externalUserId) {
+      records.delete(jti);
+      signedLaunchTokens += 1;
+    }
+  }
+  let webhookEvents = 0;
+  for (const [key, row] of [...events.entries()]) {
+    if (row.organizationId && row.organizationId !== organizationId) continue;
+    let matches = false;
+    try {
+      const parsed = JSON.parse(row.body) as Record<string, unknown>;
+      const external = String(parsed.external_user_id || parsed.externalUserId || "").trim();
+      const identity = String(parsed.identity || "").trim();
+      matches =
+        (Boolean(external) && external === externalUserId) ||
+        (Boolean(identity) && input.identities.includes(identity));
+    } catch {
+      matches = false;
+    }
+    if (!matches) continue;
+    events.delete(key);
+    webhookEvents += 1;
+  }
+  return { signedLaunchTokens, webhookEvents };
+}
+
 export function durableDatabaseEnabled(): boolean {
   if (process.env.NODE_ENV === "test" && process.env.SIGNED_LAUNCH_USE_DB !== "1") return false;
   return isSupabaseAdminConfigured();

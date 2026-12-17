@@ -44,6 +44,15 @@ export function resetInvokeSessions(): void {
   memorySessions().clear();
 }
 
+export function forgetInvokeSessionsForIdentity(identity: string): void {
+  const target = String(identity || "").trim();
+  if (!target) return;
+  const store = memorySessions();
+  for (const [key, session] of [...store.entries()]) {
+    if (session.identity === target) store.delete(key);
+  }
+}
+
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }

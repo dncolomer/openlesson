@@ -82,7 +82,7 @@ describe("public demo region theme toggle and resolution", () => {
   });
 
   it("wires the theme toggle, URL params, and scoped CSS into leftover standalone region chrome", () => {
-    expect(read("app/demo/region/[slug]/page.tsx")).toContain('redirect("/demo/canvas")');
+    expect(read("app/demo/region/[slug]/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(read("app/demo/region/[slug]/page.tsx")).not.toContain("parseRegionDemoTheme");
 
     const visual = read("components/product-flow/knowledge-region-page.tsx");

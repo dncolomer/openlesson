@@ -1,11 +1,10 @@
-import { redirect } from "next/navigation";
+import { HostedPersonResultsPage } from "@/components/lti/hosted-results-pages";
 
-/** Individual drill-down is retired. Old LMS links open the class view. */
-export default async function PersonResultsPage({
+export default async function SignedPersonResultsPage({
   params,
 }: {
   params: Promise<{ token: string; externalUserId: string }>;
 }) {
-  const { token } = await params;
-  redirect(`/results/${encodeURIComponent(token)}`);
+  const { token, externalUserId } = await params;
+  return <HostedPersonResultsPage token={token} externalUserId={externalUserId} door="signed" />;
 }

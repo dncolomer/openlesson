@@ -1,26 +1,7 @@
-import type { Metadata } from "next";
-import { LmsJourneyDemo } from "@/components/demo/lms-journey-demo";
-import { demoJourneyTree, presentDemoJourneyReadings } from "@/lib/demo/lms-journey";
+import { redirect } from "next/navigation";
+import { PUBLIC_DEMO_HUB_PATH } from "@/lib/demo/demo-hub";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: {
-    absolute: "Canvas LMS demo · Uncertain Systems",
-  },
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
-  },
-};
-
-export default function CanvasDemoPage() {
-  const readings = presentDemoJourneyReadings({ lms: "canvas" });
-  return <LmsJourneyDemo lms="canvas" readings={readings} tree={demoJourneyTree()} />;
+/** Retired Canvas LMS film page. Hub is /demo. */
+export default function CanvasDemoRedirectPage() {
+  redirect(PUBLIC_DEMO_HUB_PATH);
 }

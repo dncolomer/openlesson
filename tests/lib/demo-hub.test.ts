@@ -1,0 +1,86 @@
+import { createElement } from "react";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { DemoHub } from "@/components/demo/demo-hub";
+import { LmsJourneyDemo } from "@/components/demo/lms-journey-demo";
+import { presentHostedResultsDemoGroup } from "@/lib/demo/hosted-results-demo";
+import {
+  PUBLIC_DEMO_HUB_PATH,
+  PUBLIC_DEMO_MOODLE_PATH,
+  PUBLIC_DEMO_RESULTS_PATH,
+  PUBLIC_DEMO_WORK_PATH,
+} from "@/lib/demo/demo-hub";
+import { demoJourneyTree, presentDemoJourneyReadings } from "@/lib/demo/lms-journey";
+import { demoWorkOpeningScene } from "@/lib/demo/demo-work-scene";
+
+const ROOT = join(__dirname, "../..");
+const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
+
+function read(rel: string): string {
+  return readFileSync(join(ROOT, rel), "utf8");
+}
+
+describe("presentation demo hub", () => {
+  it("is the one public demo place with canvas and results launches", () => {
+    expect(PUBLIC_DEMO_HUB_PATH).toBe("/demo");
+    expect(PUBLIC_DEMO_WORK_PATH).toBe("/demo/work");
+    expect(PUBLIC_DEMO_RESULTS_PATH).toBe("/demo/results");
+    expect(PUBLIC_DEMO_MOODLE_PATH).toBe("/demo/moodle");
+    expect(read("app/demo/page.tsx")).toContain("DemoHub");
+    expect(read("app/demo/work/page.tsx")).toContain("DemoWorkCanvas");
+    expect(read("app/demo/work/page.tsx")).not.toContain("verification-flow/public");
+    expect(read("app/demo/canvas/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
+    expect(read("next.config.ts")).toContain('source: "/demo/canvas"');
+    expect(read("next.config.ts")).toContain('destination: "/demo"');
+    expect(read("proxy.ts")).toContain('pathname === "/demo"');
+    expect(demoWorkOpeningScene().elements.length).toBeGreaterThan(0);
+  });
+
+  it("renders hub, Moodle walkthrough, and does not use banned copy", () => {
+    const hub = renderToStaticMarkup(createElement(DemoHub));
+    expect(hub).toContain("data-demo-hub");
+    expect(hub).toContain("data-demo-hub-launch-canvas");
+    expect(hub).toContain("data-demo-hub-launch-results");
+    expect(hub).toContain(PUBLIC_DEMO_WORK_PATH);
+    expect(hub).toContain(PUBLIC_DEMO_RESULTS_PATH);
+    expect(hub).toContain(PUBLIC_DEMO_MOODLE_PATH);
+    expect(hub).toContain("Demo data");
+    expect(hub).not.toMatch(/openlesson/i);
+    expect(hub).not.toMatch(BANNED);
+    expect(hub).not.toContain("\u2014");
+
+    const moodle = renderToStaticMarkup(
+      createElement(LmsJourneyDemo, {
+        lms: "moodle",
+        readings: presentDemoJourneyReadings({ lms: "moodle" }),
+        tree: demoJourneyTree(),
+        resultsModel: presentHostedResultsDemoGroup("lti"),
+      }),
+    );
+    expect(moodle).toContain("data-demo-moodle");
+    expect(moodle).toContain("You do not log in on this Uncertain Systems page");
+    expect(moodle).toContain('data-lms-journey-step="class-view"');
+    expect(moodle).toContain(PUBLIC_DEMO_HUB_PATH);
+    expect(moodle).not.toMatch(/openlesson/i);
+    expect(moodle).not.toMatch(BANNED);
+
+    const dir = "/opt/cursor/artifacts";
+    mkdirSync(dir, { recursive: true });
+    const shell = (title: string, body: string) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<style>
+  body{margin:0;background:#111113;color:#e4e4e7;font-family:ui-sans-serif,system-ui,sans-serif}
+  [data-public-knowledge-region-shell],[data-demo-hub]{min-height:100vh;background:#111113;color:#e4e4e7;
+    --kr-bg:#111113;--kr-ink:#e4e4e7;--kr-ink-secondary:#a1a1aa;--kr-ink-muted:#71717a;
+    --kr-border:rgba(255,255,255,.25);--kr-border-strong:rgba(255,255,255,.4);
+    --kr-surface:#18181b;--kr-accent-fg:#111113;--kr-bar-track:rgba(255,255,255,.08);--kr-bar-fill:#60a5fa}
+  .kr-card{background:#18181b;padding:1.5rem;margin-top:1rem;border:1px solid rgba(255,255,255,.2)}
+  a{color:#e4e4e7}
+</style></head>
+<body>${body}</body></html>`;
+    writeFileSync(`${dir}/demo-hub.html`, shell("Demo hub", hub));
+    writeFileSync(`${dir}/demo-moodle.html`, shell("Moodle demo", moodle));
+  });
+});

@@ -50,6 +50,9 @@ Authorization: Bearer sk_…
 | `POST` | `/api/v3/protocols/{protocol_id}/prepare-problem` | `prepare_problem` |
 | `GET` | `/api/v3/protocols/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` |
 | `GET` | `/api/v3/protocols/{protocol_id}/readings` | `get_protocol_class_readings` |
+| `GET` | `/api/v3/protocols/{protocol_id}/people` | `list_protocol_people` |
+| `GET` | `/api/v3/protocols/{protocol_id}/people/{external_user_id}` | `get_protocol_person` |
+| `GET` | `/api/v3/protocols/{protocol_id}/simulation` | `get_protocol_simulation` |
 | `POST` | `/api/v3/protocols/{protocol_id}/prepare-board` | `prepare_protocol_board` |
 
 Create example:
@@ -139,4 +142,5 @@ Separate Bearer REST. MCP does not proxy these routes. Call them **reference emb
 1. `list_catalog_problems` / `create_protocol` (optional `professor_trace`) / `prepare_problem` / `get_protocol_uncertainty_tree` / `get_protocol_url`
 2. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
 3. `get_protocol_class_readings`
-4. Optional labelled set: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`
+4. `list_protocol_people` / `get_protocol_person` / `get_protocol_simulation` / `get_launch_result` for activity-scoped reads
+5. Optional labelled set create: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`

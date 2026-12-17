@@ -24,6 +24,7 @@ import {
   type ThreeReadingsClassView,
 } from "@/lib/readings/three-readings";
 import { storedReadingsBySessionEmbeddingId } from "@/lib/readings/stored-session-readings";
+import { presentProtocolReadingsPeople } from "@/lib/pow-api/agent-protocol-results";
 import { requestHasUnsysSeed } from "@/lib/unsys-tree-spec";
 import {
   presentUncertaintyTreeView,
@@ -36,6 +37,7 @@ import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repos
 export type JourneyProtocol = {
   id: string;
   embeddings_problem_id?: string | null;
+  organization_id?: string | null;
 };
 
 export const TREE_AUTHORSHIP_REJECTED =
@@ -63,6 +65,7 @@ export type PresentedPrepareProblem = {
 
 export type PresentedProtocolClassReadings = {
   protocol_id: string;
+  activity_id: string;
   engine: typeof V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE;
   readings: {
     reference: ThreeReadingsClassView["reference"] & {
@@ -78,6 +81,7 @@ export type PresentedProtocolClassReadings = {
       families: ThreeReadingsClassView["aiUse"];
     };
   };
+  people: Awaited<ReturnType<typeof presentProtocolReadingsPeople>>;
 };
 
 function text(value: unknown): string {
@@ -194,6 +198,7 @@ export async function getAgentProtocolUncertaintyTree(input: {
 export async function getAgentProtocolClassReadings(input: {
   protocol: JourneyProtocol;
   ownerUserId: string;
+  organizationId?: string;
 }): Promise<PresentedProtocolClassReadings> {
   const embeddings = await listFlowEmbeddingsForOwner({
     ownerUserId: input.ownerUserId,
@@ -215,8 +220,13 @@ export async function getAgentProtocolClassReadings(input: {
     });
   });
   const classView = presentClassView(people);
+  const organizationId = text(input.organizationId || input.protocol.organization_id);
+  const personRows = organizationId
+    ? await presentProtocolReadingsPeople({ embeddings, organizationId })
+    : [];
   return {
     protocol_id: input.protocol.id,
+    activity_id: input.protocol.id,
     engine: V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE,
     readings: {
       reference: {
@@ -234,6 +244,7 @@ export async function getAgentProtocolClassReadings(input: {
         families: classView.aiUse,
       },
     },
+    people: personRows,
   };
 }
 

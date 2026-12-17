@@ -1,20 +1,15 @@
-import { FLOW_EMBEDDING_PATH_TEXT_MODEL_ID } from "@/lib/flow-embedding";
-import { pickLtiActivityClassMap } from "@/lib/lti/activity-class-map";
-import { withRegionModelCentroids } from "@/lib/regions/region-model-centroids";
-import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
+import { listFlowEmbeddingsForOwner, type StoredFlowEmbedding } from "@/lib/flow-embedding-store";
 import {
   groupLtiLearnerSessions,
   groupLtiLearnerTimelines,
-  presentLtiTeacherRegionDetails,
 } from "@/lib/lti/activity-cohort";
 import {
   distanceHistogram,
   emptyLtiActivityCohort,
   ltiIdentityMatchesIssuer,
-  nearestClusterIdFromDistances,
   presentLtiActivityLearners,
-  type LtiActivityCluster,
   type LtiActivityObservation,
+  type LtiActivityPersonResultsModel,
   type LtiActivityResultsModel,
   type LtiActivitySessionRow,
 } from "@/lib/lti/activity-results";
@@ -22,53 +17,86 @@ import { ltiSubjectFromIdentity } from "@/lib/lti/identity";
 import { deliveryNoteFromMetadata } from "@/lib/sessions/delivery-status";
 import { unsysDistanceFromEmbeddingRaw } from "@/lib/lti/unsys-score";
 import { storedServiceDistanceFromUnknown } from "@/lib/readings/service-distance";
-import {
-  overlayStoredReadingsOnRegion,
-  storedReadingsBySessionEmbeddingId,
-} from "@/lib/readings/stored-session-readings";
+import { storedReadingsBySessionEmbeddingId } from "@/lib/readings/stored-session-readings";
 import { storedTaxonomiesFromUnknown } from "@/lib/readings/stored-taxonomies";
+import { presentPersonReadings } from "@/lib/readings/three-readings";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
-import { ltiInstructorResultsPath, ltiLearnerPreviewPath, type LtiLaunchSession } from "@/lib/lti/session";
+import {
+  hostedResultsGroupPath,
+  ltiLaunchOpensClassOverview,
+  ltiLearnerPreviewPath,
+  type HostedResultsDoor,
+  type LtiLaunchSession,
+} from "@/lib/lti/session";
 import { listLtiLaunchesForFlow, organizationMemberIds } from "@/lib/lti/store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
-import { presentKnowledgeRegionCandidate } from "@/lib/regions/knowledge-region-candidate";
-import {
-  isRegionSimulationClusterRow,
-  presentKnowledgeRegionClusters,
-  presentKnowledgeRegionDetails,
-  type KnowledgeRegionDetailsRow,
-} from "@/lib/regions/knowledge-region-details";
-import type { DataStudioEmbeddingRow } from "@/lib/regions/knowledge-region-view";
+import { isSimulatedEmbedding } from "@/lib/regions/region-simulation";
+import { isSignedLaunchSession } from "@/lib/signed-launch/session";
+import { externalUserIdFromStoredIdentity } from "@/lib/signed-launch/person-identity";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
 import { commandCohortTable, commandReviewRows } from "@/lib/extended-commands/review";
 import { listCommandTracesForSessions } from "@/lib/extended-commands/trace";
 
-const REGION_SELECT =
-  "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
-
 export type LoadLtiActivityResultsResult =
   | { ok: true; model: LtiActivityResultsModel }
+  | { ok: false; status: 401 | 403 | 404; message: string };
+
+export type LoadLtiActivityPersonResultsResult =
+  | { ok: true; model: LtiActivityPersonResultsModel }
   | { ok: false; status: 401 | 403 | 404; message: string };
 
 function text(value: unknown): string {
   return String(value || "").trim();
 }
 
-export async function loadLtiActivityResults(input: {
+function authorizeHostedResults(
+  session: LtiLaunchSession | null,
+  door: HostedResultsDoor,
+): Extract<LoadLtiActivityResultsResult, { ok: false }> | null {
+  if (!session) return { ok: false, status: 401, message: "No launch session" };
+  if (door === "signed") {
+    if (session.signedLaunch?.role !== "reviewer") {
+      return { ok: false, status: 403, message: "Reviewer launch required" };
+    }
+    return null;
+  }
+  if (isSignedLaunchSession(session)) {
+    return { ok: false, status: 403, message: "Instructor launch required" };
+  }
+  if (!session.instructor && !ltiLaunchOpensClassOverview(session)) {
+    return { ok: false, status: 403, message: "Instructor launch required" };
+  }
+  return null;
+}
+
+function matchesPerson(
+  identity: string,
+  wanted: string,
+  session: LtiLaunchSession,
+): boolean {
+  const stored = text(identity);
+  if (!stored || !wanted) return false;
+  if (externalUserIdFromStoredIdentity(stored, session.organizationId) === wanted) return true;
+  if (ltiSubjectFromIdentity(stored, session.issuer) === wanted) return true;
+  return stored === wanted;
+}
+
+async function loadHostedActivityContext(input: {
   session: LtiLaunchSession | null;
   token: string;
-}): Promise<LoadLtiActivityResultsResult> {
-  const session = input.session;
-  if (!session) return { ok: false, status: 401, message: "No LTI launch" };
-  if (!session.instructor) return { ok: false, status: 403, message: "Instructor launch required" };
+  door: HostedResultsDoor;
+}) {
+  const blocked = authorizeHostedResults(input.session, input.door);
+  if (blocked) return blocked;
+  const session = input.session!;
   const token = text(input.token);
-  if (!token) return { ok: false, status: 404, message: "Protocol not found" };
+  if (!token) return { ok: false as const, status: 404 as const, message: "Protocol not found" };
 
   const flow = await getVerificationFlowByToken(token);
-  if (!flow) return { ok: false, status: 404, message: "Protocol not found" };
+  if (!flow) return { ok: false as const, status: 404 as const, message: "Protocol not found" };
   const members = await organizationMemberIds(session.organizationId);
   if (
     !protocolInLaunchOrganization(flow, {
@@ -76,7 +104,7 @@ export async function loadLtiActivityResults(input: {
       memberIds: members,
     })
   ) {
-    return { ok: false, status: 403, message: "Protocol is not in this organization" };
+    return { ok: false as const, status: 403 as const, message: "Protocol is not in this organization" };
   }
 
   const ownerUserId = text(flow.ownerUserId);
@@ -108,37 +136,6 @@ export async function loadLtiActivityResults(input: {
     endedAt: text(row.ended_at) || null,
   }));
 
-  let parent: KnowledgeRegionDetailsRow | null = null;
-  let clusterRows: KnowledgeRegionDetailsRow[] = [];
-  if (ownerUserId && admin) {
-    const { data: regionRows } = await admin
-      .from("knowledge_regions")
-      .select(REGION_SELECT)
-      .eq("verify_flow_id", flow.id)
-      .eq("owner_user_id", ownerUserId);
-    const candidates = (await withRegionModelCentroids(regionRows || [])).filter((row) => {
-      if (text(row.embedding_model_id) === FLOW_EMBEDDING_PATH_TEXT_MODEL_ID) return false;
-      return !isRegionSimulationClusterRow(row);
-    });
-    const picked = pickLtiActivityClassMap(candidates);
-    parent = (picked as KnowledgeRegionDetailsRow | undefined) ?? null;
-    if (parent) {
-      const { data: siblings } = await admin
-        .from("knowledge_regions")
-        .select(REGION_SELECT)
-        .eq("owner_user_id", ownerUserId);
-      clusterRows = (await withRegionModelCentroids(siblings || [])) as KnowledgeRegionDetailsRow[];
-    }
-  }
-
-  const clusters: LtiActivityCluster[] = parent
-    ? presentKnowledgeRegionClusters(parent, clusterRows).map((cluster) => ({
-        id: cluster.id,
-        strategyName: cluster.strategyName,
-        sampleCount: cluster.sampleCount,
-      }))
-    : [];
-
   const stored = ownerUserId
     ? await listFlowEmbeddingsForOwner({
         ownerUserId,
@@ -148,49 +145,16 @@ export async function loadLtiActivityResults(input: {
     : [];
 
   const observations: LtiActivityObservation[] = [];
-  const observationIdentities = [
-    ...new Set(
-      stored
-        .map((row) => text(row.identity))
-        .filter((identity) => ltiIdentityMatchesIssuer(identity, session.issuer))
-        .concat(launchIdentities, sessions.map((row) => row.identity)),
-    ),
-  ];
-  if (parent) {
-    for (const identity of observationIdentities) {
-      const payload = presentKnowledgeRegionCandidate({
-        knowledgeRegionId: text(parent.id),
-        candidateId: identity,
-        space: "path",
-        parent,
-        clusters: clusterRows,
-        embeddings: stored,
-      });
-      for (const observation of payload.observations) {
-        if (text(observation.flow_id) && text(observation.flow_id) !== flow.id) continue;
-        observations.push({
-          id: observation.id,
-          identity,
-          createdAt: observation.created_at,
-          unsysDistance: observation.unsys.distance,
-          nearestClusterId:
-            observation.nearest_cluster_id ||
-            nearestClusterIdFromDistances(observation.cluster_distances),
-        });
-      }
-    }
-  } else {
-    for (const embedding of stored) {
-      const identity = text(embedding.identity);
-      if (!ltiIdentityMatchesIssuer(identity, session.issuer)) continue;
-      observations.push({
-        id: embedding.id,
-        identity,
-        createdAt: embedding.created_at,
-        unsysDistance: unsysDistanceFromEmbeddingRaw(embedding.raw),
-        nearestClusterId: null,
-      });
-    }
+  for (const embedding of stored) {
+    const identity = text(embedding.identity);
+    if (!ltiIdentityMatchesIssuer(identity, session.issuer)) continue;
+    observations.push({
+      id: embedding.id,
+      identity,
+      createdAt: embedding.created_at,
+      unsysDistance: unsysDistanceFromEmbeddingRaw(embedding.raw),
+      nearestClusterId: null,
+    });
   }
 
   const identities = [...new Set([...launchIdentities, ...sessions.map((row) => row.identity)])];
@@ -219,7 +183,7 @@ export async function loadLtiActivityResults(input: {
     if (note && identity && !deliveryNotes.has(identity)) deliveryNotes.set(identity, note);
   }
 
-  const latestStoredByIdentity = new Map<string, (typeof stored)[number]>();
+  const latestStoredByIdentity = new Map<string, StoredFlowEmbedding>();
   for (const row of stored) {
     const identity = text(row.identity);
     if (!identity) continue;
@@ -237,7 +201,7 @@ export async function loadLtiActivityResults(input: {
     identities,
     sessions,
     observations,
-    clusters,
+    clusters: [],
     instructorIdentities,
     rosterNames,
     rosterEmails,
@@ -256,41 +220,6 @@ export async function loadLtiActivityResults(input: {
     };
   });
 
-  let details = null;
-  if (parent) {
-    const embeddings: DataStudioEmbeddingRow[] = stored.map((item) => ({
-      id: item.id,
-      owner_user_id: item.owner_user_id,
-      flow_kind: item.flow_kind,
-      flow_id: item.flow_id,
-      run_id: item.run_id,
-      identity: item.identity,
-      vector: item.vector,
-      raw: item.raw,
-      embedding_model_id: item.embedding_model_id,
-      created_at: item.created_at,
-      source: item.source,
-      link_label: item.link_label,
-    }));
-    const presented = presentKnowledgeRegionDetails({
-      parent,
-      clusters: clusterRows,
-      embeddings,
-    });
-    if (presented) {
-      details = presentLtiTeacherRegionDetails({
-        details: overlayStoredReadingsOnRegion(presented, storedReadings),
-        regionPath: ltiInstructorResultsPath(token),
-        issuer: session.issuer,
-        organizationId: session.organizationId,
-        instructorIdentities,
-        learners,
-        classDrift: null,
-      });
-    }
-  }
-
-  const learnerIds = learners.map((row) => row.identity);
   const commandConfig = parseProblemCommandsConfig(flow.commands, { strict: false });
   const commandInvocations = commandReviewRows(
     listCommandTracesForSessions(sessionRows || []),
@@ -298,24 +227,116 @@ export async function loadLtiActivityResults(input: {
   );
 
   return {
+    ok: true as const,
+    session,
+    token,
+    flow,
+    stored,
+    storedReadings,
+    sessions,
+    observations,
+    learners,
+    commandInvocations,
+  };
+}
+
+export async function loadLtiActivityResults(input: {
+  session: LtiLaunchSession | null;
+  token: string;
+  door?: HostedResultsDoor;
+}): Promise<LoadLtiActivityResultsResult> {
+  const door = input.door ?? "lti";
+  const loaded = await loadHostedActivityContext({ ...input, door });
+  if (!loaded.ok) return loaded;
+  const learnerIds = loaded.learners.map((row) => row.identity);
+  return {
     ok: true,
     model: {
-      protocolName: flow.name || "Class activity",
-      previewHref: ltiLearnerPreviewPath(token),
-      publicToken: token,
-      learners,
-      clusters,
-      histogram: distanceHistogram(learners.map((row) => row.latestDistance)),
+      protocolName: loaded.flow.name || "Class activity",
+      previewHref: ltiLearnerPreviewPath(loaded.token),
+      publicToken: loaded.token,
+      resultsBasePath: hostedResultsGroupPath(loaded.token, door),
+      door,
+      learners: loaded.learners,
+      clusters: [],
+      histogram: distanceHistogram(loaded.learners.map((row) => row.latestDistance)),
       cohort: {
         ...emptyLtiActivityCohort(),
-        learnerCount: learners.length,
-        dataState: learners.length > 0 ? "ready" : "empty",
-        details,
+        learnerCount: loaded.learners.length,
+        dataState: loaded.learners.length > 0 ? "ready" : "empty",
+        details: null,
       },
-      learnerSessions: groupLtiLearnerSessions(sessions, learnerIds),
-      learnerTimelines: groupLtiLearnerTimelines(observations, learnerIds),
-      commandInvocations,
-      commandCohort: commandCohortTable(commandInvocations),
+      learnerSessions: groupLtiLearnerSessions(loaded.sessions, learnerIds),
+      learnerTimelines: groupLtiLearnerTimelines(loaded.observations, learnerIds),
+      commandInvocations: loaded.commandInvocations,
+      commandCohort: commandCohortTable(loaded.commandInvocations),
+    },
+  };
+}
+
+export async function loadLtiActivityPersonResults(input: {
+  session: LtiLaunchSession | null;
+  token: string;
+  externalUserId: string;
+  door: HostedResultsDoor;
+}): Promise<LoadLtiActivityPersonResultsResult> {
+  const loaded = await loadHostedActivityContext(input);
+  if (!loaded.ok) return loaded;
+  const wanted = text(decodeURIComponent(input.externalUserId));
+  if (!wanted) return { ok: false, status: 404, message: "Person not found" };
+
+  const personEmbeddings = loaded.stored
+    .filter((row) => matchesPerson(text(row.identity), wanted, loaded.session))
+    .slice()
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const learner = loaded.learners.find(
+    (row) =>
+      row.lmsUserId === wanted ||
+      matchesPerson(row.identity, wanted, loaded.session),
+  );
+  if (!personEmbeddings.length && !learner) {
+    return { ok: false, status: 404, message: "Person not found" };
+  }
+
+  const identity = text(learner?.identity || personEmbeddings[0]?.identity);
+  const displayName = learner?.displayName || identity || wanted;
+  const runs = personEmbeddings.map((row) => {
+    const fromJobs = loaded.storedReadings.get(row.id);
+    const taxonomies = storedTaxonomiesFromUnknown(row);
+    const origin: "human" | "simulated" = isSimulatedEmbedding(row) ? "simulated" : "human";
+    return {
+      runId: row.run_id,
+      embeddingId: row.id,
+      createdAt: row.created_at,
+      origin,
+      person: presentPersonReadings({
+        id: row.id,
+        displayName,
+        origin,
+        lastActivityAt: row.created_at,
+        sessionCount: 1,
+        stored: row,
+        distanceResult: fromJobs?.distanceResult ?? storedServiceDistanceFromUnknown(row),
+        taxonomies: fromJobs?.taxonomies.length ? fromJobs.taxonomies : taxonomies.workDevelops,
+        aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
+          ? fromJobs.aiUseTaxonomies
+          : taxonomies.aiUse,
+      }),
+    };
+  });
+
+  return {
+    ok: true,
+    model: {
+      protocolName: loaded.flow.name || "Class activity",
+      previewHref: ltiLearnerPreviewPath(loaded.token),
+      publicToken: loaded.token,
+      resultsBasePath: hostedResultsGroupPath(loaded.token, input.door),
+      door: input.door,
+      externalUserId: wanted,
+      identity,
+      displayName,
+      runs,
     },
   };
 }

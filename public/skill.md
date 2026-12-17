@@ -9,7 +9,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). Do not send `artifacts`, `files`, or `generate_problem_on_open`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET /api/v3/protocols/{protocol_id}/people`, `GET /api/v3/protocols/{protocol_id}/people/{external_user_id}`, `GET /api/v3/protocols/{protocol_id}/simulation`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). Do not send `artifacts`, `files`, or `generate_problem_on_open`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
 3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
@@ -55,9 +55,9 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `delete_person`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
+`list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `list_protocol_people`, `get_protocol_person`, `get_protocol_simulation`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `delete_person`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
-**Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
+**Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. After a signed launch, `activity.completed` is a completion signal only; pull `get_launch_result` (all runs), `get_protocol_class_readings`, `list_protocol_people`, `get_protocol_person`, and `get_protocol_simulation` on that activity. Regions remain for creating labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
 
 ---
 
@@ -74,11 +74,15 @@ Content-Type: application/json
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
 11. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
-12. `get_protocol_class_readings`: class-level Reference, Skills, and AI use
-13. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
-14. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
-16. `get_knowledge_region_job` while status is `queued` or `running`
-17. `get_knowledge_region`: protocols, AI-use catalog, samples
+12. `get_protocol_class_readings`: class-level Reference, Skills, and AI use, plus per-person stored readings
+13. `list_protocol_people`: external_user_id values with completions on that activity
+14. `get_protocol_person`: all runs for one external_user_id, with stored Reference, Skills, and AI use
+15. `get_protocol_simulation`: simulated samples stored on that activity, with the same reading fields
+16. `get_launch_result`: one person's runs on that activity (all completions)
+17. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
+18. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
+19. `get_knowledge_region_job` while status is `queued` or `running`
+20. `get_knowledge_region`: protocols, AI-use catalog, samples
 
 Do not call `start_session`, `upload_proof_of_work`, or `end_session`. Those tools are not on the public catalog. Leftover REST `generate_protocol_unsys_seed`, `get_knowledge_region_run`, `get_knowledge_region_candidate`, and `get_knowledge_region_uncertainty_model` are not on the professor MCP journey.
 
@@ -810,6 +814,7 @@ Used by: `get_protocol_class_readings`
 ```json
 {
   "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "activity_id": "11111111-1111-1111-1111-111111111111",
   "engine": "v3 proof-of-work embeddings",
   "readings": {
     "reference": {
@@ -824,7 +829,166 @@ Used by: `get_protocol_class_readings`
       "name": "AI use",
       "families": []
     }
-  }
+  },
+  "people": [
+    {
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "origin": "human",
+      "run_count": 2,
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.42,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
+}
+```
+
+### launch_result (response)
+
+Completions for one person on one activity. result is the latest; runs lists every completion, newest first.
+
+Used by: `get_launch_result`
+
+```json
+{
+  "result": {
+    "activity_id": "11111111-1111-1111-1111-111111111111",
+    "public_token": "pub_…",
+    "external_user_id": "cand_9",
+    "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+    "path_alignment": 82.5,
+    "feedback_text": "On track. This work sits on the class's typical path.",
+    "created_at": "2026-12-14T18:22:01.000Z"
+  },
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "public_token": "pub_…",
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "origin": "human",
+      "path_alignment": 82.5,
+      "created_at": "2026-12-14T18:22:01.000Z"
+    }
+  ]
+}
+```
+
+### protocol_people (response)
+
+External user ids with completions on one activity or protocol. run_count is every completion, not only the latest.
+
+Used by: `list_protocol_people`
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "external_user_ids": [
+    "cand_9"
+  ],
+  "people": [
+    {
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "run_count": 2
+    }
+  ]
+}
+```
+
+### protocol_person (response)
+
+Every completion for one external_user_id on one activity, with stored Reference, Skills, and AI use.
+
+Used by: `get_protocol_person`
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "external_user_id": "cand_9",
+  "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "origin": "human",
+      "created_at": "2026-12-14T18:22:01.000Z",
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.42,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
+}
+```
+
+### protocol_simulation (response)
+
+Simulated samples stored on one activity or protocol. Same sample fields as a knowledge region, without creating a region.
+
+Used by: `get_protocol_simulation`
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "sample_count": 1,
+  "samples": [
+    {
+      "id": "emb_…",
+      "identity": "Simulated",
+      "origin": "simulated",
+      "point_kind": "simulated",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "flow_id": "11111111-1111-1111-1111-111111111111",
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "source": "simulated",
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.51,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
 }
 ```
 
@@ -3328,9 +3492,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Class-level three readings from stored service fields: Reference, Skills, and AI use. Engine: v3 proof-of-work embeddings.
+Class-level three readings from stored service fields: Reference, Skills, and AI use, plus per-person stored readings. Engine: v3 proof-of-work embeddings.
 
-Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use. No per-learner drill-down. REST: GET /api/v3/protocols/{protocol_id}/readings.
+Class-level three readings from stored service fields, plus per-person rows. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use. REST: GET /api/v3/protocols/{protocol_id}/readings.
 
 **Path parameters**
 
@@ -3376,6 +3540,7 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
 ```json
 {
   "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "activity_id": "11111111-1111-1111-1111-111111111111",
   "engine": "v3 proof-of-work embeddings",
   "readings": {
     "reference": {
@@ -3390,7 +3555,30 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
       "name": "AI use",
       "families": []
     }
-  }
+  },
+  "people": [
+    {
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "origin": "human",
+      "run_count": 2,
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.42,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
 }
 ```
 
@@ -3399,6 +3587,7 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
 ```json
 {
   "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "activity_id": "11111111-1111-1111-1111-111111111111",
   "engine": "v3 proof-of-work embeddings",
   "readings": {
     "reference": {
@@ -3413,7 +3602,30 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
       "name": "AI use",
       "families": []
     }
-  }
+  },
+  "people": [
+    {
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "origin": "human",
+      "run_count": 2,
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.42,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
 }
 ```
 
@@ -3458,6 +3670,527 @@ import requests
 response = requests.request(
     "GET",
     "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/readings?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### list_protocol_people
+
+- **MCP:** `list_protocol_people`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/people`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List external user ids with completions on one activity or protocol. All runs, not only the latest.
+
+List external_user_id values with completions on one activity or protocol. REST: GET /api/v3/protocols/{protocol_id}/people. Alias GET /api/v3/activities/{activity_id}/people.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `activity_id` (optional, string · Alias of protocol_id.)
+- `flow_id` (optional, string · Alias of protocol_id.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "activity_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    },
+    "flow_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol_people (response)
+
+External user ids with completions on one activity or protocol. run_count is every completion, not only the latest.
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "external_user_ids": [
+    "cand_9"
+  ],
+  "people": [
+    {
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "run_count": 2
+    }
+  ]
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "external_user_ids": [
+    "cand_9"
+  ],
+  "people": [
+    {
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "run_count": 2
+    }
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/people?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/people?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/people?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### get_protocol_person
+
+- **MCP:** `get_protocol_person`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/people/{external_user_id}`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use readings.
+
+All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use. Not only the latest run. REST: GET /api/v3/protocols/{protocol_id}/people/{external_user_id}. Alias GET /api/v3/activities/{activity_id}/people/{external_user_id}.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+- `external_user_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `activity_id` (optional, string · Alias of protocol_id.)
+- `flow_id` (optional, string · Alias of protocol_id.)
+- `external_user_id` (required, string)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "activity_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    },
+    "flow_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    },
+    "external_user_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id",
+    "external_user_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol_person (response)
+
+Every completion for one external_user_id on one activity, with stored Reference, Skills, and AI use.
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "external_user_id": "cand_9",
+  "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "origin": "human",
+      "created_at": "2026-12-14T18:22:01.000Z",
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.42,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "external_user_id": "cand_9",
+  "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "origin": "human",
+      "created_at": "2026-12-14T18:22:01.000Z",
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.42,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/people/cand_9?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/people/cand_9?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/people/cand_9?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### get_protocol_simulation
+
+- **MCP:** `get_protocol_simulation`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/simulation`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Read simulated samples stored on one activity or protocol. Does not require a knowledge region.
+
+Read simulated samples stored on one activity or protocol. Does not require a knowledge region. REST: GET /api/v3/protocols/{protocol_id}/simulation. Alias GET /api/v3/activities/{activity_id}/simulation.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `activity_id` (optional, string · Alias of protocol_id.)
+- `flow_id` (optional, string · Alias of protocol_id.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "activity_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    },
+    "flow_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol_simulation (response)
+
+Simulated samples stored on one activity or protocol. Same sample fields as a knowledge region, without creating a region.
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "sample_count": 1,
+  "samples": [
+    {
+      "id": "emb_…",
+      "identity": "Simulated",
+      "origin": "simulated",
+      "point_kind": "simulated",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "flow_id": "11111111-1111-1111-1111-111111111111",
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "source": "simulated",
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.51,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "sample_count": 1,
+  "samples": [
+    {
+      "id": "emb_…",
+      "identity": "Simulated",
+      "origin": "simulated",
+      "point_kind": "simulated",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "flow_id": "11111111-1111-1111-1111-111111111111",
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "source": "simulated",
+      "readings": {
+        "reference": {
+          "name": "Reference",
+          "value": 0.51,
+          "status": "ready"
+        },
+        "skills": {
+          "name": "Skills",
+          "families": []
+        },
+        "ai_use": {
+          "name": "AI use",
+          "families": []
+        }
+      }
+    }
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+- `not_found` · HTTP 404 · Unknown protocol_id, knowledge_region_id, job_id, run_id, or candidate_id.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/simulation?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/simulation?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/simulation?organization_id=00000000-0000-0000-0000-000000000000",
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",
@@ -6585,9 +7318,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Read the latest completion for an activity and external user.
+Read completions for an activity and external user. result is the latest; runs lists every completion.
 
-Read the latest completion. REST: GET /api/v3/launches/results.
+Read completions for one person on one activity. result is the latest; runs lists every completion. REST: GET /api/v3/launches/results.
 
 **Query**
 
@@ -6599,6 +7332,8 @@ Read the latest completion. REST: GET /api/v3/launches/results.
 
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `activity_id` (required, string)
+- `protocol_id` (optional, string · Alias of activity_id.)
+- `flow_id` (optional, string · Alias of activity_id.)
 - `external_user_id` (required, string)
 
 **Input JSON Schema**
@@ -6614,6 +7349,14 @@ Read the latest completion. REST: GET /api/v3/launches/results.
     "activity_id": {
       "type": "string"
     },
+    "protocol_id": {
+      "type": "string",
+      "description": "Alias of activity_id."
+    },
+    "flow_id": {
+      "type": "string",
+      "description": "Alias of activity_id."
+    },
     "external_user_id": {
       "type": "string"
     }
@@ -6624,6 +7367,68 @@ Read the latest completion. REST: GET /api/v3/launches/results.
     "external_user_id"
   ],
   "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### launch_result (response)
+
+Completions for one person on one activity. result is the latest; runs lists every completion, newest first.
+
+```json
+{
+  "result": {
+    "activity_id": "11111111-1111-1111-1111-111111111111",
+    "public_token": "pub_…",
+    "external_user_id": "cand_9",
+    "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+    "path_alignment": 82.5,
+    "feedback_text": "On track. This work sits on the class's typical path.",
+    "created_at": "2026-12-14T18:22:01.000Z"
+  },
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "public_token": "pub_…",
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "origin": "human",
+      "path_alignment": 82.5,
+      "created_at": "2026-12-14T18:22:01.000Z"
+    }
+  ]
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "result": {
+    "activity_id": "11111111-1111-1111-1111-111111111111",
+    "public_token": "pub_…",
+    "external_user_id": "cand_9",
+    "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+    "path_alignment": 82.5,
+    "feedback_text": "On track. This work sits on the class's typical path.",
+    "created_at": "2026-12-14T18:22:01.000Z"
+  },
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "11111111-1111-1111-1111-111111111111",
+      "public_token": "pub_…",
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      "origin": "human",
+      "path_alignment": 82.5,
+      "created_at": "2026-12-14T18:22:01.000Z"
+    }
+  ]
 }
 ```
 

@@ -111,8 +111,11 @@ ChatGPT, Claude, coding agents, or any MCP client authorizes with a Bearer key a
 5. **get_protocol** / GET ${PROTOCOL_API_BASE}/{protocol_id}
 6. **update_protocol** / PATCH ${PROTOCOL_API_BASE}/{protocol_id}
 7. **get_protocol_url** / GET ${PROTOCOL_API_BASE}/{protocol_id}/url
-8. **get_protocol_class_readings** / GET ${PROTOCOL_API_BASE}/{protocol_id}/readings: Reference, Skills, AI use
-9. Optional labelled set: **get_knowledge_region_options** → **create_knowledge_region** → **get_knowledge_region**
+8. **get_protocol_class_readings** / GET ${PROTOCOL_API_BASE}/{protocol_id}/readings: Reference, Skills, AI use, plus per-person stored readings
+9. **list_protocol_people** / GET ${PROTOCOL_API_BASE}/{protocol_id}/people: external_user_id values
+10. **get_protocol_person** / GET ${PROTOCOL_API_BASE}/{protocol_id}/people/{external_user_id}: all runs with stored readings
+11. **get_protocol_simulation** / GET ${PROTOCOL_API_BASE}/{protocol_id}/simulation: simulated samples on that activity
+11. Optional labelled set create: **get_knowledge_region_options** → **create_knowledge_region** → **get_knowledge_region**
 
 ## Quick orientation
 Call **list_protocols** for knowledge verification protocols owned by this key. Call **list_knowledge_regions** for regions.

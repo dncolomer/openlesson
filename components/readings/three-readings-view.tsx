@@ -1,46 +1,18 @@
 "use client";
 
+import { DistanceHistogram, FamilyDistribution } from "@/components/readings/readings-charts";
 import {
   classDistanceStatusCopy,
   classUncertaintyTreeStatusCopy,
   formatStoredDistance,
-  type ClassFamilySummary,
   type ThreeReadingsModel,
 } from "@/lib/readings/three-readings";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]";
 const CARD = "kr-card rounded-none p-5 sm:p-6";
 
-function sessionLine(count: number): string {
-  return count === 1 ? "1 session" : `${count} sessions`;
-}
-
-function FamilyBlock({ family }: { family: ClassFamilySummary }) {
-  return (
-    <div className="border-t border-[var(--kr-border)] py-3 first:border-t-0 first:pt-0" data-three-readings-family={family.id}>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-medium text-[var(--kr-ink)]">{family.label}</p>
-        <p className="text-sm text-[var(--kr-ink-secondary)]">
-          {family.storedCount === 0 ? "Not yet" : sessionLine(family.storedCount)}
-        </p>
-      </div>
-      {family.types.length === 0 ? (
-        <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">Not yet</p>
-      ) : (
-        <ul className="mt-2 space-y-1 text-sm text-[var(--kr-ink-secondary)]">
-          {family.types.map((row) => (
-            <li key={row.id} className="flex justify-between gap-3" data-three-readings-type={row.id}>
-              <span>{row.label}</span>
-              <span className="font-mono text-[var(--kr-ink)]">{row.count}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {family.uncertainCount > 0 ? (
-        <p className="mt-1 text-xs text-[var(--kr-ink-muted)]">Uncertain · {family.uncertainCount}</p>
-      ) : null}
-    </div>
-  );
+function peopleLine(count: number): string {
+  return count === 1 ? "1 person" : `${count} people`;
 }
 
 export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
@@ -55,7 +27,7 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.subtitle}</p>
         ) : null}
         <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-          {sessionLine(reference.sessionCount)}. Engine: {model.engineName}.
+          {peopleLine(reference.sessionCount)}. Engine: {model.engineName}.
         </p>
         {model.simulated ? (
           <p className="mt-2 text-xs text-[var(--kr-ink-muted)]" data-three-readings-simulated="">
@@ -85,9 +57,10 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
           <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
             Class median of stored distances.
             {reference.storedDistanceCount > 0
-              ? ` ${sessionLine(reference.storedDistanceCount)} have a stored distance.`
+              ? ` ${peopleLine(reference.storedDistanceCount)} have a stored distance.`
               : ""}
           </p>
+          <DistanceHistogram values={model.people.map((row) => row.distance.value)} />
           {reference.uncertainCount > 0 && reference.readyCount === 0 ? (
             <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Uncertain</p>
           ) : null}
@@ -130,11 +103,11 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <p className={LABEL}>Reading 2</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Skills</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          Recognised taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus.
+          Recognised taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus. Bars show how many people sit in each type.
         </p>
         <div className="mt-4">
           {classView.workDevelops.map((family) => (
-            <FamilyBlock key={family.id} family={family} />
+            <FamilyDistribution key={family.id} family={family} />
           ))}
         </div>
       </section>
@@ -143,11 +116,11 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <p className={LABEL}>Reading 3</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">AI use</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          How AI was used, when it entered the work, and how the learner treated AI output.
+          How AI was used, when it entered the work, and how the learner treated AI output. Bars show how many people sit in each type.
         </p>
         <div className="mt-4">
           {classView.aiUse.map((family) => (
-            <FamilyBlock key={family.id} family={family} />
+            <FamilyDistribution key={family.id} family={family} />
           ))}
         </div>
       </section>

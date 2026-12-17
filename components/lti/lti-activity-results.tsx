@@ -5,10 +5,10 @@ import { useTerms } from "@/components/audience/audience-provider";
 import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { ThreeReadingsView } from "@/components/readings/three-readings-view";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
+import { RESULTS_DEMO_TOKEN } from "@/lib/demo/hosted-results-demo";
 import { overlayDemoJourneyReadings } from "@/lib/demo/lms-journey";
 import { PersonRunsView } from "@/components/readings/person-runs-view";
-import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
-import { hostedResultsPersonPath } from "@/lib/lti/session";
+import { formatStoredDistance, presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
 import type { LtiActivityPersonResultsModel } from "@/lib/lti/activity-results";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
@@ -55,10 +55,15 @@ export function LtiActivityResultsView({
   const terms = useTerms();
   const titleId = useId();
   const { appearance: theme } = useHostedAppearance();
-  const readings = useMemo(
-    () => overlayDemoJourneyReadings(model.publicToken, presentThreeReadingsFromLti(model)),
-    [model],
-  );
+  const readings = useMemo(() => {
+    const live = overlayDemoJourneyReadings(model.publicToken, presentThreeReadingsFromLti(model));
+    if (model.publicToken !== RESULTS_DEMO_TOKEN) return live;
+    return {
+      ...live,
+      simulated: true,
+      subtitle: live.subtitle || "Demo data. Labelled simulated class.",
+    };
+  }, [model]);
 
   return (
     <main
@@ -81,14 +86,16 @@ export function LtiActivityResultsView({
               inline
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
-              href={model.previewHref}
-            >
-              {terms.previewAsUser}
-            </a>
-          </div>
+          {model.previewHref ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
+                href={model.previewHref}
+              >
+                {terms.previewAsUser}
+              </a>
+            </div>
+          ) : null}
         </header>
 
         <div className="mt-5 min-h-0 flex-1">
@@ -105,11 +112,7 @@ export function LtiActivityResultsView({
               {model.learners.map((learner) => {
                 const href =
                   model.resultsBasePath && learner.lmsUserId
-                    ? hostedResultsPersonPath(
-                        model.publicToken || "",
-                        learner.lmsUserId,
-                        model.door || "lti",
-                      )
+                    ? `${model.resultsBasePath}/people/${encodeURIComponent(learner.lmsUserId)}`
                     : "";
                 return (
                   <li key={learner.identity} className="py-3 first:pt-0">
@@ -126,6 +129,8 @@ export function LtiActivityResultsView({
                     )}
                     <p className="mt-1 text-xs text-[var(--kr-ink-muted)]">
                       {learner.sessionCount === 1 ? "1 session" : `${learner.sessionCount} sessions`}
+                      {" · "}
+                      Reference {formatStoredDistance(learner.latestDistance)}
                     </p>
                   </li>
                 );
@@ -210,12 +215,14 @@ export function LtiActivityPersonResultsView({
             >
               Group readings
             </a>
-            <a
-              className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
-              href={model.previewHref}
-            >
-              {terms.previewAsUser}
-            </a>
+            {model.previewHref ? (
+              <a
+                className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
+                href={model.previewHref}
+              >
+                {terms.previewAsUser}
+              </a>
+            ) : null}
           </div>
         </header>
         <div className="mt-5 min-h-0 flex-1">

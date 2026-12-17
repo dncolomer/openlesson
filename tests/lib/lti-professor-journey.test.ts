@@ -133,11 +133,11 @@ describe("professor journey in Moodle and Canvas LMS", () => {
     expect(read("app/lti/regions/new/page.tsx")).toContain('redirect("/lti/deep-link")');
     expect(read("app/regions/[id]/page.tsx")).toContain('redirect("/")');
     expect(read("app/regions/new/page.tsx")).toContain('redirect("/")');
-    expect(read("app/demo/region/[slug]/page.tsx")).toContain('redirect("/demo/canvas")');
+    expect(read("app/demo/region/[slug]/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(read("app/demo/region/[slug]/page.tsx")).not.toContain("KnowledgeRegionPage");
     expect(read("next.config.ts")).toContain('source: "/regions/:path*"');
     expect(read("next.config.ts")).toContain('source: "/demo/region/:path*"');
-    expect(read("next.config.ts")).toContain('destination: "/demo/canvas"');
+    expect(read("next.config.ts")).toContain('destination: "/demo"');
     const knip = read("knip.json");
     expect(knip).toContain("components/product-flow/knowledge-region-page.tsx");
     expect(knip).toContain("components/product-flow/region-simulation-setup.tsx");

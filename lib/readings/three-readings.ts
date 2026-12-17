@@ -110,6 +110,16 @@ const FAMILY_LABELS: Record<string, string> = {
   critique: "How the learner treated AI output",
 };
 
+export const TAXONOMY_TYPE_ORDER: Record<string, readonly string[]> = {
+  solo: ["prestructural", "unistructural", "multistructural", "relational", "extended_abstract"],
+  bloom: ["remember", "understand", "apply", "analyse", "evaluate", "create"],
+  dok: ["recall", "skills_and_concepts", "strategic_thinking", "extended_thinking"],
+  dreyfus: ["novice", "advanced_beginner", "competent", "proficient", "expert"],
+  content: ["none", "recall", "operate", "outsource"],
+  agency: ["none", "pre", "mid", "post"],
+  critique: ["none", "skim", "verify", "reconstruct"],
+};
+
 const TYPE_LABELS: Record<string, string> = {
   prestructural: "Prestructural",
   unistructural: "Unistructural",
@@ -161,6 +171,26 @@ function typeView(row: StoredTypeReading): TaxonomyTypeView {
     confidence: row.confidence,
     uncertain: row.uncertain || row.score == null,
   };
+}
+
+export function taxonomyTypeLabel(id: string): string {
+  return humanize(id);
+}
+
+export function orderedFamilyTypeCounts(family: ClassFamilySummary): ClassTypeCount[] {
+  const byId = new Map(family.types.map((row) => [row.id, row]));
+  const order = TAXONOMY_TYPE_ORDER[family.id];
+  if (!order) {
+    return family.types.slice();
+  }
+  const rows: ClassTypeCount[] = order.map((id) => {
+    const existing = byId.get(id);
+    return existing ?? { id, label: humanize(id), count: 0 };
+  });
+  for (const row of family.types) {
+    if (!order.includes(row.id)) rows.push(row);
+  }
+  return rows;
 }
 
 export function presentTaxonomyFamily(row: StoredTaxonomyReading): TaxonomyFamilyView {

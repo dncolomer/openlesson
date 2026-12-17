@@ -99,7 +99,8 @@ export async function proxy(request: NextRequest) {
     "/preview/",
     "/demo/",
   ];
-  const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
+  const isPublicRoute =
+    pathname === "/demo" || publicRoutes.some((route) => pathname.startsWith(route));
 
   if (isPublicRoute) {
     return withFrameAncestors(supabaseResponse, ancestors);

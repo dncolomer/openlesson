@@ -24,7 +24,7 @@ Moodle and Canvas LMS share this LTI 1.3 stack. Launches never open knowledge-re
 | Instructor or Submission Review | `/lti/results/{token}` (class view: Reference, Skills, AI use). One person: `/lti/results/{token}/people/{external_user_id}` |
 | Resource link with no protocol | Instructors return to `/lti/deep-link`. Learners get 400. |
 
-`/v/{token}` and `/editor/{draft}` still render the same pages. LTI results stay on `/lti/results/{token}`. Signed reviewers use `/results/{token}`. Leftover `/lti/regions/*` opens Add activity. Leftover `/regions/*` opens `/`. Leftover `/demo/region/*` opens `/demo/canvas`.
+`/v/{token}` and `/editor/{draft}` still render the same pages. LTI results stay on `/lti/results/{token}`. Signed reviewers use `/results/{token}`. Leftover `/lti/regions/*` opens Add activity. Leftover `/regions/*` opens `/`. Leftover `/demo/region/*` and `/demo/canvas` open `/demo`. Presentation hub: `/demo` (canvas launch, visual results, Moodle walkthrough).
 
 Professor steps in both LMS: Add activity → pick or create a catalog problem (optional reference solve) → get the problem ready → read-only uncertainty tree → students on the canvas → class view.
 
@@ -42,8 +42,11 @@ Always-working walkthroughs (seeded catalog problem, read-only tree, three label
 
 | LMS | Path |
 | --- | --- |
-| Always-on Moodle | `/demo/moodle` |
-| Canvas LMS sandbox | `/demo/canvas` |
+| Presentation hub | `/demo` |
+| Always-on Moodle walkthrough | `/demo/moodle` |
+| Canvas with the PI-201 problem | `/demo/work` |
+| Visual class results | `/demo/results` |
+| Retired Canvas LMS film (`/demo/canvas`) | Redirects to `/demo` |
 
 Hosted Moodle: `https://unsys-moodle-demo.up.railway.app` (University of Rookmere PI-201, plus Universidade Aberta). The local Canvas LMS sandbox lives in the `canvas-lms-sandbox` repository.
 

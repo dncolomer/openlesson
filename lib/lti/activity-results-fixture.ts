@@ -35,6 +35,17 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
           unique_frac: 1,
         },
       },
+      taxonomies: [
+        { id: "solo", types: [{ id: "relational", score: 0.8, confidence: 0.7, uncertain: false }] },
+        { id: "bloom", types: [{ id: "analyse", score: 0.7, confidence: 0.6, uncertain: false }] },
+        { id: "dok", types: [{ id: "strategic_thinking", score: 0.6, confidence: 0.5, uncertain: false }] },
+        { id: "dreyfus", types: [{ id: "competent", score: 0.55, confidence: 0.5, uncertain: false }] },
+      ],
+      aiUseTaxonomies: [
+        { id: "content", types: [{ id: "operate", score: 0.7, confidence: 0.6, uncertain: false }] },
+        { id: "agency", types: [{ id: "mid", score: 0.6, confidence: 0.5, uncertain: false }] },
+        { id: "critique", types: [{ id: "verify", score: 0.5, confidence: 0.5, uncertain: false }] },
+      ],
     },
     {
       identity: "lti:https://school.example:bev",
@@ -62,6 +73,17 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
         average: { distance: 1.84, cosine_similarity: null, l2_distance: null },
         uncertainty_tree: null,
       },
+      taxonomies: [
+        { id: "solo", types: [{ id: "multistructural", score: 0.7, confidence: 0.6, uncertain: false }] },
+        { id: "bloom", types: [{ id: "apply", score: 0.65, confidence: 0.6, uncertain: false }] },
+        { id: "dok", types: [{ id: "skills_and_concepts", score: 0.6, confidence: 0.5, uncertain: false }] },
+        { id: "dreyfus", types: [{ id: "advanced_beginner", score: 0.5, confidence: 0.5, uncertain: false }] },
+      ],
+      aiUseTaxonomies: [
+        { id: "content", types: [{ id: "outsource", score: 0.7, confidence: 0.6, uncertain: false }] },
+        { id: "agency", types: [{ id: "pre", score: 0.6, confidence: 0.5, uncertain: false }] },
+        { id: "critique", types: [{ id: "skim", score: 0.55, confidence: 0.5, uncertain: false }] },
+      ],
     },
     {
       identity: "lti:https://school.example:cam",

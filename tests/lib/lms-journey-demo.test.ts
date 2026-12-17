@@ -111,8 +111,8 @@ describe("LMS professor-journey demos", () => {
 
   it("ships Moodle and Canvas demo pages and does not write production databases", () => {
     expect(PUBLIC_MOODLE_DEMO_PATH).toBe("/demo/moodle");
-    expect(read("app/demo/moodle/page.tsx")).toContain("index: false");
-    expect(read("app/demo/canvas/page.tsx")).toContain("LmsJourneyDemo");
+    expect(read("app/demo/moodle/page.tsx")).toContain("LmsJourneyDemo");
+    expect(read("app/demo/canvas/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(read("docs/integrations/lti/SKILL.md")).toContain("/demo/moodle");
     expect(read("docs/integrations/lti/SKILL.md")).toContain("/demo/canvas");
     expect(read("docs/integrations/lti/SKILL.md")).toContain("does not edit Railway settings");

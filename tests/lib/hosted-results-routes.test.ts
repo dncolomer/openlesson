@@ -47,6 +47,8 @@ describe("hosted results doors", () => {
     const group = sampleLtiActivityResults();
     const groupHtml = renderToStaticMarkup(createElement(LtiActivityResultsView, { model: group }));
     expect(groupHtml).toContain("data-hosted-results-people");
+    expect(groupHtml).toContain("data-readings-distance-histogram");
+    expect(groupHtml).toContain("data-readings-family-chart");
     expect(groupHtml).toContain("/lti/results/sample-token/people/ada");
     expect(groupHtml).toContain("/lti/results/sample-token/people/bev");
     expect(groupHtml).not.toContain("data-three-readings-open-person");

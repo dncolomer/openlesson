@@ -1,9 +1,13 @@
 "use client";
 
 import {
+  DistanceMeter,
+  FamilyTypeTrack,
+  RunDistanceSparkline,
+} from "@/components/readings/readings-charts";
+import {
   distanceStatusCopy,
   formatStoredDistance,
-  taxonomyStatusCopy,
   uncertaintyTreeStatusCopy,
   type ThreeReadingsPerson,
 } from "@/lib/readings/three-readings";
@@ -26,9 +30,7 @@ function PersonReadings({ person }: { person: ThreeReadingsPerson }) {
         <p className={LABEL}>Reading 1</p>
         <h3 className="mt-2 text-base text-[var(--kr-ink)]">Reference</h3>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{distanceStatusCopy(person.distance)}</p>
-        <p className="mt-3 font-mono text-2xl text-[var(--kr-ink)]">
-          {formatStoredDistance(person.distance.value)}
-        </p>
+        <DistanceMeter value={person.distance.value} />
         <p className="mt-3 text-sm text-[var(--kr-ink-secondary)]">
           {uncertaintyTreeStatusCopy(person.distance)}
         </p>
@@ -56,26 +58,20 @@ function PersonReadings({ person }: { person: ThreeReadingsPerson }) {
       <section data-person-run-skills="">
         <p className={LABEL}>Reading 2</p>
         <h3 className="mt-2 text-base text-[var(--kr-ink)]">Skills</h3>
-        <ul className="mt-3 space-y-2 text-sm">
+        <div className="mt-1">
           {person.workDevelops.map((family) => (
-            <li key={family.id} className="flex justify-between gap-3">
-              <span>{family.label}</span>
-              <span className="text-[var(--kr-ink-secondary)]">{taxonomyStatusCopy(family)}</span>
-            </li>
+            <FamilyTypeTrack key={family.id} family={family} />
           ))}
-        </ul>
+        </div>
       </section>
       <section data-person-run-ai="">
         <p className={LABEL}>Reading 3</p>
         <h3 className="mt-2 text-base text-[var(--kr-ink)]">AI use</h3>
-        <ul className="mt-3 space-y-2 text-sm">
+        <div className="mt-1">
           {person.aiUse.map((family) => (
-            <li key={family.id} className="flex justify-between gap-3">
-              <span>{family.label}</span>
-              <span className="text-[var(--kr-ink-secondary)]">{taxonomyStatusCopy(family)}</span>
-            </li>
+            <FamilyTypeTrack key={family.id} family={family} />
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   );
@@ -97,6 +93,13 @@ export function PersonRunsView({
   }
   return (
     <div className="flex flex-col gap-6" data-person-runs="">
+      <section className={CARD} data-person-runs-overview="">
+        <p className={LABEL}>Runs</p>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">
+          {runs.length === 1 ? "1 stored run" : `${runs.length} stored runs`} for {displayName}
+        </h2>
+        <RunDistanceSparkline values={runs.map((run) => run.person.distance.value)} />
+      </section>
       {runs.map((run) => (
         <article
           key={run.embeddingId}

@@ -157,14 +157,15 @@ describe("three readings view", () => {
     expect(html).toContain("v3 proof-of-work embeddings");
     expect(html).toContain("data-three-readings-reference-embeddings");
     expect(html).toContain("data-three-readings-uncertainty-tree");
+    expect(html).toContain("data-readings-distance-histogram");
     expect(html).not.toContain("data-three-readings-open-person");
     expect(html).toContain("data-hosted-results-open-person");
   });
 
   it("ships an always-working Canvas demo path", () => {
     expect(PUBLIC_CANVAS_DEMO_PATH).toBe("/demo/canvas");
-    expect(read("app/demo/canvas/page.tsx")).toContain("presentDemoJourneyReadings");
-    expect(read("app/demo/canvas/page.tsx")).toContain("index: false");
+    expect(read("app/demo/canvas/page.tsx")).toContain('redirect(PUBLIC_DEMO_HUB_PATH)');
+    expect(read("app/demo/page.tsx")).toContain("DemoHub");
     expect(read("app/demo/moodle/page.tsx")).toContain("presentDemoJourneyReadings");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("PUBLIC_CANVAS_DEMO_HREF");
     expect(read("components/lti/lti-deep-link-intro.tsx")).toContain("PUBLIC_MOODLE_DEMO_HREF");

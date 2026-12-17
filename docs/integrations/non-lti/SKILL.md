@@ -307,6 +307,41 @@ Third-party cookie blocking can still break framed sessions in some browsers. Pr
 
 ---
 
+## Delete a person's data
+
+`DELETE /api/v3/people?organization_id=…&external_user_id=…`
+
+Scope: `launches:write`. Removes that person's Uncertain Systems **app** rows in **this organization only**, across every activity. Identity is your `external_user_id`. Signed launches store it as `lti:https://signed.uncertain.systems/{organizationId}:{external_user_id}`. If this organization also has LTI platforms, LMS launches whose `sub` is the same id are included. Another organization's rows are never touched.
+
+Deleted in the app database: `sessions` (including an in-progress run), `proof_of_work`, `session_embeddings` (and cascaded `session_embedding_vectors`, `session_embedding_jobs`, `session_model_embeddings`, `session_reference_distances`), `signed_launch_tokens`, matching `outbound_webhook_events`, and matching `lti_launches`. Activities, organization settings, and other people's rows stay.
+
+Not called: the embeddings service, BlobStore, or leftover xAI file ids on old proof-of-work rows. Those external objects are not deleted.
+
+Unknown `external_user_id` and a second call both return HTTP `200` with zero counts (idempotent). Missing or invalid API key is `401`. A key bound to a different organization is `403`. Missing `external_user_id` is `400`.
+
+```json
+{
+  "deleted": true,
+  "external_user_id": "cand_9",
+  "identity": "lti:https://signed.uncertain.systems/11111111-1111-4111-8111-111111111111:cand_9",
+  "identities": [
+    "lti:https://signed.uncertain.systems/11111111-1111-4111-8111-111111111111:cand_9"
+  ],
+  "counts": {
+    "sessions": 1,
+    "proof_of_work": 4,
+    "session_embeddings": 1,
+    "signed_launch_tokens": 2,
+    "outbound_webhook_events": 1,
+    "lti_launches": 0
+  }
+}
+```
+
+`POST /api/v3/launches`, `GET /api/v3/launches/results`, and the `activity.completed` webhook are unchanged.
+
+---
+
 ## Errors
 
 | Status | When |
@@ -314,7 +349,7 @@ Third-party cookie blocking can still break framed sessions in some browsers. Pr
 | `401` | Missing or invalid API key |
 | `403` | Key is for a different organization, or `organization_id` is not allowed |
 | `400` `organization_id_required` | No org on the request |
-| `400` | Bad `role`, missing `external_user_id` / `external_context_id`, missing `activity_id` for user/reviewer, missing `return_url` for author/user, or blocked `webhook_url` |
+| `400` | Bad `role`, missing `external_user_id` / `external_context_id`, missing `activity_id` for user/reviewer, missing `return_url` for author/user, blocked `webhook_url`, or missing `external_user_id` on delete |
 | `404` | `activity_id` is not in the organization, or pull has no completion yet |
 | `410` | Launch URL expired or already used |
 | `429` | API key rate limit |

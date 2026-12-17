@@ -10,6 +10,7 @@ import {
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
   ACCOUNT_API_BASE,
+  PEOPLE_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_CLASS_READINGS_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
@@ -738,6 +739,21 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true },
+  },
+  delete_person: {
+    description:
+      `Permanently delete one person's Uncertain Systems app data in this organization (sessions, traces, completions, launch records). App database only. REST: DELETE ${PEOPLE_API_BASE}.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        external_user_id: {
+          type: "string",
+          description: "Stable id in your system. Same value used on signed launches.",
+        },
+      },
+      required: ["external_user_id"],
+      additionalProperties: false,
+    },
   },
   list_api_keys: {
     description: "List organization API keys. REST: GET /api/v3/pow/keys.",

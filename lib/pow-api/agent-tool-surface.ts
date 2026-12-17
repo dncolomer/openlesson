@@ -13,6 +13,7 @@ import {
   KNOWLEDGE_REGION_JOBS_API_PATH,
   KNOWLEDGE_REGION_OPTIONS_API_PATH,
   ACCOUNT_API_BASE,
+  PEOPLE_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_CLASS_READINGS_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
@@ -387,6 +388,17 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: "/api/v3/launches/results",
+    },
+  },
+  {
+    name: "delete_person",
+    family: "protocol",
+    scope: "launches:write",
+    summary:
+      "Permanently delete one person's Uncertain Systems app data in this organization, across every activity, keyed by external_user_id.",
+    rest: {
+      method: "DELETE",
+      path: PEOPLE_API_BASE,
     },
   },
   {

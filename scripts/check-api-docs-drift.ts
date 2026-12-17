@@ -106,6 +106,7 @@ for (const guide of guides) {
 const nonLti = fs.readFileSync(path.join(ROOT, "docs/integrations/non-lti/SKILL.md"), "utf8");
 for (const phrase of [
   "POST /api/v3/launches",
+  "DELETE /api/v3/people",
   "/api/v3/activities",
   "Minimum `60`",
   "spaces or commas",

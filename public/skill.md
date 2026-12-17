@@ -55,7 +55,7 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
+`list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `delete_person`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
 **Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
 
@@ -6592,6 +6592,8 @@ Read the latest completion. REST: GET /api/v3/launches/results.
 **Query**
 
 - `organization_id` (required; also JSON body or `X-Organization-Id`)
+- `activity_id`
+- `external_user_id`
 
 **MCP / REST arguments**
 
@@ -6639,7 +6641,7 @@ Read the latest completion. REST: GET /api/v3/launches/results.
 #### curl
 
 ```bash
-curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000' \
+curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9' \
   -H 'Authorization: Bearer sk_…' \
   -H 'Content-Type: application/json'
 ```
@@ -6647,7 +6649,7 @@ curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_
 #### JavaScript
 
 ```javascript
-const response = await fetch("https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000", {
+const response = await fetch("https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9", {
   method: "GET",
   headers: {
     Authorization: "Bearer sk_…",
@@ -6664,7 +6666,122 @@ import requests
 
 response = requests.request(
     "GET",
-    "https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000",
+    "https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### delete_person
+
+- **MCP:** `delete_person`
+- **REST:** `DELETE /api/v3/people`
+- **Family:** Protocol API
+- **Scope:** `launches:write`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+Permanently delete one person's Uncertain Systems app data in this organization, across every activity, keyed by external_user_id.
+
+Permanently delete one person's Uncertain Systems app data in this organization (sessions, traces, completions, launch records). App database only. REST: DELETE /api/v3/people.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+- `external_user_id`
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `external_user_id` (required, string · Stable id in your system. Same value used on signed launches.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "external_user_id": {
+      "type": "string",
+      "description": "Stable id in your system. Same value used on signed launches."
+    }
+  },
+  "required": [
+    "organization_id",
+    "external_user_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "deleted": true,
+  "external_user_id": "cand_9",
+  "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "identities": [
+    "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9"
+  ],
+  "counts": {
+    "sessions": 1,
+    "proof_of_work": 4,
+    "session_embeddings": 1,
+    "signed_launch_tokens": 2,
+    "outbound_webhook_events": 1,
+    "lti_launches": 0
+  }
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X DELETE 'https://uncertain.systems/api/v3/people?organization_id=00000000-0000-0000-0000-000000000000&external_user_id=cand_9' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/people?organization_id=00000000-0000-0000-0000-000000000000&external_user_id=cand_9", {
+  method: "DELETE",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "DELETE",
+    "https://uncertain.systems/api/v3/people?organization_id=00000000-0000-0000-0000-000000000000&external_user_id=cand_9",
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",

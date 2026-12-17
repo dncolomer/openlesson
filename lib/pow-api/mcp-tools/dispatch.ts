@@ -54,6 +54,8 @@ import {
   stringArg,
 } from "./helpers";
 import { createSignedLaunch } from "@/lib/signed-launch/create";
+import { deletePersonData } from "@/lib/signed-launch/delete-person";
+import { parseExternalUserId } from "@/lib/signed-launch/person-identity";
 import { pullSignedLaunchResult } from "@/lib/signed-launch/pull";
 import {
   createOrgApiKey,
@@ -534,6 +536,14 @@ export async function callMcpProofOfWorkTool(
     const pulled = await pullSignedLaunchResult({ organizationId, query: args });
     if (!pulled.ok) throw new Error(pulled.message);
     return await evidenceToolResult({ result: pulled.result }, { endpoint: "get_launch_result" });
+  }
+
+  if (name === "delete_person") {
+    requireScope(auth.scopes, "launches:write");
+    const externalUserId = parseExternalUserId(args);
+    if (!externalUserId) throw new Error("external_user_id is required");
+    const deleted = await deletePersonData({ organizationId, externalUserId });
+    return await evidenceToolResult(deleted, { endpoint: "delete_person" });
   }
 
   if (name === "list_api_keys") {

@@ -83,6 +83,16 @@ function exampleQueryAndBody(name: string): {
       return { query: withOrgQuery({ identity: AGENT_API_EXAMPLE_IDENTITY }), body: null };
     case "get_knowledge_region_candidate":
       return { query: withOrgQuery({ space: "path" }), body: null };
+    case "delete_person":
+      return { query: withOrgQuery({ external_user_id: "cand_9" }), body: null };
+    case "get_launch_result":
+      return {
+        query: withOrgQuery({
+          activity_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+          external_user_id: "cand_9",
+        }),
+        body: null,
+      };
     case "create_protocol":
       return {
         query: withOrgQuery(),

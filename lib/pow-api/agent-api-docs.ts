@@ -892,6 +892,24 @@ function responseExampleForTool(name: string): unknown {
       return listed;
     case "delete_knowledge_region":
       return { id: AGENT_API_EXAMPLE_REGION_ID, deleted_ids: [AGENT_API_EXAMPLE_REGION_ID] };
+    case "delete_person":
+      return {
+        deleted: true,
+        external_user_id: "cand_9",
+        identity:
+          "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+        identities: [
+          "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+        ],
+        counts: {
+          sessions: 1,
+          proof_of_work: 4,
+          session_embeddings: 1,
+          signed_launch_tokens: 2,
+          outbound_webhook_events: 1,
+          lti_launches: 0,
+        },
+      };
     case "get_knowledge_region_run":
       return {
         knowledge_region_id: AGENT_API_EXAMPLE_REGION_ID,

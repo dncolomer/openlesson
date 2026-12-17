@@ -100,15 +100,6 @@ function exampleQueryAndBody(name: string): {
         query: withOrgQuery(),
         body: withOrgBody({}),
       };
-    case "upload_protocol_file":
-      return {
-        query: withOrgQuery(),
-        body: withOrgBody({
-          name: "brief.pdf",
-          mime_type: "application/pdf",
-          data: "<base64>",
-        }),
-      };
     case "generate_protocol_unsys_seed":
       return {
         query: withOrgQuery(),

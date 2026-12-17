@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -142,9 +142,7 @@ describe("proof-of-work payload (A3 / M1)", () => {
     expect(upload).toContain("payload,");
     expect(upload).not.toContain("uploadOrgScopedXaiFile");
     expect(upload).not.toContain("deleteFileFromXAI");
-    const protocol = readFileSync(join(ROOT, "lib/protocols/flow-artifact-upload.ts"), "utf8");
-    expect(protocol).toContain("protocol_files");
-    expect(protocol).not.toContain("uploadOrgScopedXaiFile");
+    expect(existsSync(join(ROOT, "lib/protocols/flow-artifact-upload.ts"))).toBe(false);
     const persist = readFileSync(join(ROOT, "lib/regions/region-simulation-persist.ts"), "utf8");
     expect(persist).not.toContain("getBlobStore");
     expect(persist).toContain("payload,");

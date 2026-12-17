@@ -1,6 +1,6 @@
 -- M1 (additive): store proof-of-work bodies in Postgres jsonb.
 -- Relax leftover file columns so new rows do not need xAI Files.
--- Protocol Challenge files are unchanged (BlobStore / upload_protocol_file).
+-- Protocol Challenge file upload is not part of this migration.
 -- Daniel must apply this to production himself before this code deploys.
 -- Merging may trigger the GitHub Supabase app on production if the project is linked.
 

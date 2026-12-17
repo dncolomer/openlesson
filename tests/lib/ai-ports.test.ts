@@ -1,14 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { getChatConfig, chatCompletionsUrl } from "@/lib/ai/chat";
 import { getProviderInfo } from "@/lib/xai-client";
-import { isFlowArtifactFileId } from "@/lib/protocols/flow-artifacts";
+import { parseFlowArtifacts } from "@/lib/protocols/flow-artifacts";
 import { readRepo } from "../helpers/surface-source";
 
 describe("protocol file ids", () => {
-  it("accepts protocol_files row UUIDs", () => {
-    expect(isFlowArtifactFileId("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")).toBe(true);
-    expect(isFlowArtifactFileId("file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")).toBe(false);
-    expect(isFlowArtifactFileId("not-a-file")).toBe(false);
+  it("ignores leftover protocol file ids", () => {
+    expect(
+      parseFlowArtifacts([
+        {
+          name: "brief.pdf",
+          mime_type: "application/pdf",
+          file_id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        },
+      ]),
+    ).toEqual([]);
   });
 
   it("keeps xAI request context free of Node version probes", () => {

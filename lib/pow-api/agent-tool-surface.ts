@@ -8,7 +8,6 @@
 
 import {
   CATALOG_PROBLEMS_API_PATH,
-  FLOW_FILES_API_PATH,
   FLOW_UNSYS_SEED_API_PATH,
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
@@ -64,17 +63,6 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "POST",
       path: PROTOCOL_API_BASE,
-    },
-  },
-  {
-    name: "upload_protocol_file",
-    family: "protocol",
-    scope: "protocols:write",
-    summary:
-      "Upload a Protocol Challenge context file (PDF, text, image) and get an artifact pointer for create_protocol / update_protocol.",
-    rest: {
-      method: "POST",
-      path: FLOW_FILES_API_PATH,
     },
   },
   {

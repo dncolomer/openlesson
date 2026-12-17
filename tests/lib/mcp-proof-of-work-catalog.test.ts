@@ -17,7 +17,6 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "list_catalog_problems",
       "list_protocols",
       "create_protocol",
-      "upload_protocol_file",
       "get_protocol",
       "get_protocol_url",
       "update_protocol",
@@ -69,13 +68,12 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
   it("documents REST twins for flow management, not Snapshot/Stash or sessions", () => {
     const createProtocol = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "create_protocol");
     expect(createProtocol?.rest.path).toBe("/api/v3/protocols");
-    const upload = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "upload_protocol_file");
-    expect(upload?.rest.path).toBe("/api/v3/protocols/files");
+    const names = MCP_PROOF_OF_WORK_TOOL_CATALOG.map((t) => t.name);
+    expect(names).not.toContain("upload_protocol_file");
     const prepare = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "prepare_problem");
     expect(prepare?.rest.path).toBe("/api/v3/protocols/{protocol_id}/prepare-problem");
     const catalog = MCP_PROOF_OF_WORK_TOOL_CATALOG.find((t) => t.name === "list_catalog_problems");
     expect(catalog?.rest.path).toBe("/api/v3/catalog/problems");
-    const names = MCP_PROOF_OF_WORK_TOOL_CATALOG.map((t) => t.name);
     expect(names).not.toContain("link_flow");
     expect(names).not.toContain("apply_map_tool");
     const createRegion = MCP_PROOF_OF_WORK_TOOL_CATALOG.find(

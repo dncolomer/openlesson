@@ -9,7 +9,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/files`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or create with one Author source: written `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), files (challenge generated when a learner opens), or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). Do not send `artifacts`, `files`, or `generate_problem_on_open`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
 3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
@@ -55,9 +55,9 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_catalog_problems`, `list_protocols`, `create_protocol`, `upload_protocol_file`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
+`list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
-**Partner agents:** `list_catalog_problems`, then `upload_protocol_file` (optional) → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
+**Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
 
 ---
 
@@ -65,19 +65,18 @@ Content-Type: application/json
 
 1. `list_catalog_problems`: ready catalog problems (reference embeddings, uncertainty tree, small labelled set)
 2. `list_protocols`: knowledge verification protocols owned by this key
-3. `upload_protocol_file` for Protocol Challenge context files (PDF, text, image)
-4. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), `artifacts` (`generate_problem_on_open`: a new challenge when a learner opens), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `professor_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` / `generate_unsys`.
-5. `prepare_problem`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
-6. `get_protocol_uncertainty_tree`: view the service-generated tree. Professors do not build or edit it.
-7. `get_protocol`
-8. `get_protocol_url`: public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
-9. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
-10. `update_protocol`
-11. `delete_protocol` when a protocol should be removed
-12. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
-13. `get_protocol_class_readings`: class-level Reference, Skills, and AI use
-14. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
-15. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
+3. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `professor_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` / `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`.
+4. `prepare_problem`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
+5. `get_protocol_uncertainty_tree`: view the service-generated tree. Professors do not build or edit it.
+6. `get_protocol`
+7. `get_protocol_url`: public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to skip Identify yourself. LTI custom `study_code` is also accepted. Set `require_study_code` on the protocol to hide the free-text identity form.
+8. Optional `update_account` to set the canvas logo. `create_protocol_setting` still exists; style fields are ignored on hosted screens. Never send `prompt`.
+9. `update_protocol`
+10. `delete_protocol` when a protocol should be removed
+11. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
+12. `get_protocol_class_readings`: class-level Reference, Skills, and AI use
+13. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
+14. `create_knowledge_region` with `name` and `protocol_ids`. Uncertain Systems prepares simulated data. Optional `samples_per_strategy`, `include_human_data`, `ai_use_catalog_ids`, `samples_per_ai_use`. Do not send `strategy_ids` or `custom_strategies`.
 16. `get_knowledge_region_job` while status is `queued` or `running`
 17. `get_knowledge_region`: protocols, AI-use catalog, samples
 
@@ -734,22 +733,6 @@ Used by: `create_protocol`, `update_protocol`
 }
 ```
 
-### artifacts (request)
-
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data.
-
-Used by: `create_protocol`, `update_protocol`
-
-```json
-[
-  {
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
-  }
-]
-```
-
 ### protocol (response)
 
 Presented knowledge verification protocol.
@@ -764,7 +747,6 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "questions": [
     "Solve Ax = b"
   ],
-  "artifacts": [],
   "duration_minutes": null,
   "authoring_source": "problem",
   "exact_problem_on_canvas": true,
@@ -1419,7 +1401,6 @@ Presented knowledge verification protocol.
   "questions": [
     "Solve Ax = b"
   ],
-  "artifacts": [],
   "duration_minutes": null,
   "authoring_source": "problem",
   "exact_problem_on_canvas": true,
@@ -1451,7 +1432,6 @@ Presented knowledge verification protocol.
       "questions": [
         "Solve Ax = b"
       ],
-      "artifacts": [],
       "duration_minutes": null,
       "authoring_source": "problem",
       "exact_problem_on_canvas": true,
@@ -1537,7 +1517,8 @@ Pick a ready catalog problem or create a new one. Optional professor_trace from 
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
 2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
-4. From files: send artifacts or files (upload_protocol_file stores extracted text in the database). A new challenge statement is generated when a learner opens (generate_problem_on_open).
+
+Do not send artifacts, files, or generate_problem_on_open. File upload is not an authoring source. Extra fields are ignored on REST create/update.
 
 After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
 
@@ -1567,25 +1548,15 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `name` (optional, string)
-- `challenge` (optional, string · The Protocol Challenge. Required unless artifacts/files (challenge generated when a learner opens) or opening_canvas_scene.)
+- `challenge` (optional, string · The Protocol Challenge. Required unless catalog_problem_id or opening_canvas_scene.)
 - `topic` (optional, string · Alias of challenge.)
 - `goal` (optional, string · Alias of challenge.)
 - `problem` (optional, string · Alias of challenge.)
 - `questions` (optional, array)
 - `duration_minutes` (optional, number · Run countdown in minutes.)
 - `action_catalog` (optional, number, one of 4, 8, 16)
-- `artifacts` (optional, array · From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.)
-- `artifacts[].name` (optional, string)
-- `artifacts[].mime_type` (optional, string)
-- `artifacts[].file_id` (optional, string · protocol_files row id from upload_protocol_file.)
-- `artifacts[].data` (optional, string · Base64 file bytes. Extracted text is stored in the database.)
-- `files` (optional, array · Inline base64 uploads attached as artifacts (same as the wizard file picker).)
-- `files[].name` (required, string)
-- `files[].mime_type` (optional, string)
-- `files[].data` (required, string · Base64 file bytes.)
-- `exact_problem_on_canvas` (optional, boolean · Written Protocol Challenge source only (written problem source only). Puts challenge on the Work canvas as written. Ignored when artifacts are the challenge source or with opening_canvas_scene. Default false.)
-- `generate_problem_on_open` (optional, boolean · From files source. Implied true when artifacts are the challenge: a new statement is generated when a learner opens. Challenge may be empty. Ignored when opening_canvas_scene is set.)
-- `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve.)
+- `exact_problem_on_canvas` (optional, boolean · Written Protocol Challenge source only. Puts challenge on the Work canvas as written. Ignored with opening_canvas_scene. Default false.)
+- `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve.)
 - `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
 - `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
 - `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
@@ -1618,7 +1589,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "challenge": {
       "type": "string",
-      "description": "The Protocol Challenge. Required unless artifacts/files (challenge generated when a learner opens) or opening_canvas_scene."
+      "description": "The Protocol Challenge. Required unless catalog_problem_id or opening_canvas_scene."
     },
     "topic": {
       "type": "string",
@@ -1650,65 +1621,13 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
         16
       ]
     },
-    "artifacts": {
-      "type": "array",
-      "description": "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "mime_type": {
-            "type": "string"
-          },
-          "file_id": {
-            "type": "string",
-            "description": "protocol_files row id from upload_protocol_file."
-          },
-          "data": {
-            "type": "string",
-            "description": "Base64 file bytes. Extracted text is stored in the database."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    "files": {
-      "type": "array",
-      "description": "Inline base64 uploads attached as artifacts (same as the wizard file picker).",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "mime_type": {
-            "type": "string"
-          },
-          "data": {
-            "type": "string",
-            "description": "Base64 file bytes."
-          }
-        },
-        "required": [
-          "name",
-          "data"
-        ],
-        "additionalProperties": false
-      }
-    },
     "exact_problem_on_canvas": {
       "type": "boolean",
-      "description": "Written Protocol Challenge source only (written problem source only). Puts challenge on the Work canvas as written. Ignored when artifacts are the challenge source or with opening_canvas_scene. Default false."
-    },
-    "generate_problem_on_open": {
-      "type": "boolean",
-      "description": "From files source. Implied true when artifacts are the challenge: a new statement is generated when a learner opens. Challenge may be empty. Ignored when opening_canvas_scene is set."
+      "description": "Written Protocol Challenge source only. Puts challenge on the Work canvas as written. Ignored with opening_canvas_scene. Default false."
     },
     "opening_canvas_scene": {
       "type": "object",
-      "description": "Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve."
+      "description": "Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve."
     },
     "catalog_problem_id": {
       "type": "string",
@@ -1841,20 +1760,6 @@ Prepared board source. The Work canvas is the challenge.
 }
 ```
 
-#### artifacts (request)
-
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data.
-
-```json
-[
-  {
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
-  }
-]
-```
-
 #### protocol (response)
 
 Presented knowledge verification protocol.
@@ -1867,7 +1772,6 @@ Presented knowledge verification protocol.
   "questions": [
     "Solve Ax = b"
   ],
-  "artifacts": [],
   "duration_minutes": null,
   "authoring_source": "problem",
   "exact_problem_on_canvas": true,
@@ -1912,7 +1816,6 @@ Prepare-problem result. Reference embeddings, the service-generated uncertainty 
     "questions": [
       "Solve Ax = b"
     ],
-    "artifacts": [],
     "duration_minutes": null,
     "authoring_source": "problem",
     "exact_problem_on_canvas": true,
@@ -2009,156 +1912,6 @@ response = requests.request(
 print(response.json())
 ```
 
-### upload_protocol_file
-
-- **MCP:** `upload_protocol_file`
-- **REST:** `POST /api/v3/protocols/files`
-- **Family:** Protocol API
-- **Scope:** `protocols:write`
-- **Auth:** `Authorization: Bearer <api_key>`
-- **Success:** HTTP 201
-
-Upload a Protocol Challenge context file (PDF, text, image) and get an artifact pointer for create_protocol / update_protocol.
-
-Upload a Protocol Challenge context file (PDF, text, image). REST: POST /api/v3/protocols/files. Pass the returned file_id in create_protocol / update_protocol artifacts.
-
-**Query**
-
-- `organization_id` (required; also JSON body or `X-Organization-Id`)
-
-**JSON body**
-
-```json
-{
-  "organization_id": "00000000-0000-0000-0000-000000000000",
-  "name": "brief.pdf",
-  "mime_type": "application/pdf",
-  "data": "<base64>"
-}
-```
-
-**MCP / REST arguments**
-
-- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
-- `name` (optional, string)
-- `file_name` (optional, string)
-- `mime_type` (optional, string)
-- `data` (required, string · Base64 file bytes.)
-
-**Input JSON Schema**
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "organization_id": {
-      "type": "string",
-      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
-    },
-    "name": {
-      "type": "string"
-    },
-    "file_name": {
-      "type": "string"
-    },
-    "mime_type": {
-      "type": "string"
-    },
-    "data": {
-      "type": "string",
-      "description": "Base64 file bytes."
-    }
-  },
-  "required": [
-    "organization_id",
-    "data"
-  ],
-  "additionalProperties": false
-}
-```
-
-**Response** (HTTP 201)
-
-```json
-{
-  "artifact": {
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
-  },
-  "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-  "name": "brief.pdf",
-  "mime_type": "application/pdf"
-}
-```
-
-**Errors**
-
-- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
-- `key_revoked` · HTTP 401 · Key is inactive.
-- `key_expired` · HTTP 401 · Key past expires_at.
-- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
-- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
-- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
-- `validation_error` · HTTP 400 · Write bodies that fail authoring or wizard validation.
-
-**Examples**
-
-#### curl
-
-```bash
-curl -sS -X POST 'https://uncertain.systems/api/v3/protocols/files?organization_id=00000000-0000-0000-0000-000000000000' \
-  -H 'Authorization: Bearer sk_…' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "organization_id": "00000000-0000-0000-0000-000000000000",
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "data": "<base64>"
-  }'
-```
-
-#### JavaScript
-
-```javascript
-const response = await fetch("https://uncertain.systems/api/v3/protocols/files?organization_id=00000000-0000-0000-0000-000000000000", {
-  method: "POST",
-  headers: {
-    Authorization: "Bearer sk_…",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    "organization_id": "00000000-0000-0000-0000-000000000000",
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "data": "<base64>"
-  }),
-});
-const data = await response.json();
-```
-
-#### Python
-
-```python
-import requests
-
-response = requests.request(
-    "POST",
-    "https://uncertain.systems/api/v3/protocols/files?organization_id=00000000-0000-0000-0000-000000000000",
-    headers={
-        "Authorization": "Bearer sk_…",
-        "Content-Type": "application/json",
-    },
-    json={
-        "organization_id": "00000000-0000-0000-0000-000000000000",
-        "name": "brief.pdf",
-        "mime_type": "application/pdf",
-        "data": "<base64>"
-    },
-)
-print(response.json())
-```
-
 ### get_protocol
 
 - **MCP:** `get_protocol`
@@ -2221,7 +1974,6 @@ Presented knowledge verification protocol.
   "questions": [
     "Solve Ax = b"
   ],
-  "artifacts": [],
   "duration_minutes": null,
   "authoring_source": "problem",
   "exact_problem_on_canvas": true,
@@ -2252,7 +2004,6 @@ Presented knowledge verification protocol.
     "questions": [
       "Solve Ax = b"
     ],
-    "artifacts": [],
     "duration_minutes": null,
     "authoring_source": "problem",
     "exact_problem_on_canvas": true,
@@ -2477,7 +2228,8 @@ Update a knowledge verification protocol (same fields as create_protocol). Do no
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
 2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
-4. From files: send artifacts or files (upload_protocol_file stores extracted text in the database). A new challenge statement is generated when a learner opens (generate_problem_on_open).
+
+Do not send artifacts, files, or generate_problem_on_open. File upload is not an authoring source. Extra fields are ignored on REST create/update.
 
 After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
 
@@ -2507,25 +2259,15 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `protocol_id` (required, string)
 - `name` (optional, string)
-- `challenge` (optional, string · The Protocol Challenge. Required unless artifacts/files (challenge generated when a learner opens) or opening_canvas_scene.)
+- `challenge` (optional, string · The Protocol Challenge. Required unless catalog_problem_id or opening_canvas_scene.)
 - `topic` (optional, string · Alias of challenge.)
 - `goal` (optional, string · Alias of challenge.)
 - `problem` (optional, string · Alias of challenge.)
 - `questions` (optional, array)
 - `duration_minutes` (optional, number · Run countdown in minutes.)
 - `action_catalog` (optional, number, one of 4, 8, 16)
-- `artifacts` (optional, array · From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.)
-- `artifacts[].name` (optional, string)
-- `artifacts[].mime_type` (optional, string)
-- `artifacts[].file_id` (optional, string · protocol_files row id from upload_protocol_file.)
-- `artifacts[].data` (optional, string · Base64 file bytes. Extracted text is stored in the database.)
-- `files` (optional, array · Inline base64 uploads attached as artifacts (same as the wizard file picker).)
-- `files[].name` (required, string)
-- `files[].mime_type` (optional, string)
-- `files[].data` (required, string · Base64 file bytes.)
-- `exact_problem_on_canvas` (optional, boolean · Written Protocol Challenge source only (written problem source only). Puts challenge on the Work canvas as written. Ignored when artifacts are the challenge source or with opening_canvas_scene. Default false.)
-- `generate_problem_on_open` (optional, boolean · From files source. Implied true when artifacts are the challenge: a new statement is generated when a learner opens. Challenge may be empty. Ignored when opening_canvas_scene is set.)
-- `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve.)
+- `exact_problem_on_canvas` (optional, boolean · Written Protocol Challenge source only. Puts challenge on the Work canvas as written. Ignored with opening_canvas_scene. Default false.)
+- `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve.)
 - `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
 - `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
 - `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
@@ -2561,7 +2303,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "challenge": {
       "type": "string",
-      "description": "The Protocol Challenge. Required unless artifacts/files (challenge generated when a learner opens) or opening_canvas_scene."
+      "description": "The Protocol Challenge. Required unless catalog_problem_id or opening_canvas_scene."
     },
     "topic": {
       "type": "string",
@@ -2593,65 +2335,13 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
         16
       ]
     },
-    "artifacts": {
-      "type": "array",
-      "description": "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "mime_type": {
-            "type": "string"
-          },
-          "file_id": {
-            "type": "string",
-            "description": "protocol_files row id from upload_protocol_file."
-          },
-          "data": {
-            "type": "string",
-            "description": "Base64 file bytes. Extracted text is stored in the database."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    "files": {
-      "type": "array",
-      "description": "Inline base64 uploads attached as artifacts (same as the wizard file picker).",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "mime_type": {
-            "type": "string"
-          },
-          "data": {
-            "type": "string",
-            "description": "Base64 file bytes."
-          }
-        },
-        "required": [
-          "name",
-          "data"
-        ],
-        "additionalProperties": false
-      }
-    },
     "exact_problem_on_canvas": {
       "type": "boolean",
-      "description": "Written Protocol Challenge source only (written problem source only). Puts challenge on the Work canvas as written. Ignored when artifacts are the challenge source or with opening_canvas_scene. Default false."
-    },
-    "generate_problem_on_open": {
-      "type": "boolean",
-      "description": "From files source. Implied true when artifacts are the challenge: a new statement is generated when a learner opens. Challenge may be empty. Ignored when opening_canvas_scene is set."
+      "description": "Written Protocol Challenge source only. Puts challenge on the Work canvas as written. Ignored with opening_canvas_scene. Default false."
     },
     "opening_canvas_scene": {
       "type": "object",
-      "description": "Optional starting board. The Work canvas is the challenge. Takes priority over generate_problem_on_open and exact_problem_on_canvas. This is not the professor reference solve."
+      "description": "Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve."
     },
     "catalog_problem_id": {
       "type": "string",
@@ -2785,20 +2475,6 @@ Prepared board source. The Work canvas is the challenge.
 }
 ```
 
-#### artifacts (request)
-
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data.
-
-```json
-[
-  {
-    "name": "brief.pdf",
-    "mime_type": "application/pdf",
-    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
-  }
-]
-```
-
 #### protocol (response)
 
 Presented knowledge verification protocol.
@@ -2811,7 +2487,6 @@ Presented knowledge verification protocol.
   "questions": [
     "Solve Ax = b"
   ],
-  "artifacts": [],
   "duration_minutes": null,
   "authoring_source": "problem",
   "exact_problem_on_canvas": true,
@@ -2842,7 +2517,6 @@ Presented knowledge verification protocol.
     "questions": [
       "Solve Ax = b"
     ],
-    "artifacts": [],
     "duration_minutes": null,
     "authoring_source": "problem",
     "exact_problem_on_canvas": true,

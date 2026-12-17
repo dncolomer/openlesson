@@ -198,7 +198,6 @@ describe("API ↔ MCP surface contract (shipped code)", () => {
       "list_catalog_problems",
       "list_protocols",
       "create_protocol",
-      "upload_protocol_file",
       "prepare_problem",
       "get_protocol_uncertainty_tree",
       "get_protocol_class_readings",

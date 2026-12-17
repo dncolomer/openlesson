@@ -38,8 +38,7 @@ Each key is a single full-access token.
 | Method | Path | MCP tool | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_protocols` | List knowledge verification protocols in the requested organization. Query `organization_id`. Do not send `kind`. |
-| `POST` | `/` | `create_protocol` | Pick `catalog_problem_id` or create. Choose one Author source: `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`), `artifacts` / `files` (challenge generated when a learner opens), or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Also `commands` / `side_panel` (Extended Commands; recorded on the private trace), `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` or `generate_unsys`. |
-| `POST` | `/files` | `upload_protocol_file` | Upload a Protocol Challenge context file. Pass `file_id` in `artifacts`. |
+| `POST` | `/` | `create_protocol` | Pick `catalog_problem_id` or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Also `commands` / `side_panel` (Extended Commands; recorded on the private trace), `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` or `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`. |
 | `POST` | `/{protocol_id}/prepare-problem` | `prepare_problem` | Ready reference embeddings, the service-generated uncertainty tree, and a small labelled set. Also runs on create. |
 | `GET` | `/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` | View the service-generated uncertainty tree. Professors do not build or edit it. |
 | `GET` | `/{protocol_id}/readings` | `get_protocol_class_readings` | Class-level three readings: Reference, Skills, AI use. Engine: v3 proof-of-work embeddings. |

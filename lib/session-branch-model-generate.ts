@@ -8,11 +8,7 @@ import {
   requestFlowcfgUncertaintyModel,
 } from "@/lib/flowcfg-embeddings-api";
 import { hydrateSessionBranchModel, type SessionBranchModel } from "@/lib/session-branch-model";
-import {
-  flowArtifactFileIds,
-  parseFlowArtifacts,
-  type FlowArtifact,
-} from "@/lib/protocols/flow-artifacts";
+import type { FlowArtifact } from "@/lib/protocols/flow-artifacts";
 import {
   flowOpeningCanvasGenerateProblem,
   flowOpeningCanvasHasContent,
@@ -90,7 +86,7 @@ export function sessionBranchContextFromFlow(input: {
     chapterTitle: textOf(input.name) || problem,
     chapterBrief: problem,
     problem,
-    artifacts: parseFlowArtifacts(input.artifacts),
+    artifacts: [],
   };
 }
 
@@ -111,18 +107,11 @@ export function buildSessionBranchGenerateMaterial(
   const chapterBrief = fromPreparedCanvas
     ? problem
     : textOf(input.chapterBrief) || (kind === "learn" ? "" : problem);
-  const artifacts = fromPreparedCanvas ? [] : parseFlowArtifacts(input.artifacts ?? input.files);
-  const namedIds = artifacts.map((item) => `${item.name} (${item.fileId})`);
-  const extraIds = fromPreparedCanvas
-    ? []
-    : (input.fileIds ?? []).map((id) => String(id || "").trim()).filter(Boolean);
-  const fileIds = [...new Set([...flowArtifactFileIds(artifacts), ...extraIds])];
-  const fileBlock =
-    namedIds.length || extraIds.length
-      ? `Attached files:\n${
-          namedIds.length ? namedIds.map((line) => `- ${line}`).join("\n") : extraIds.map((id) => `- ${id}`).join("\n")
-        }`
-      : "";
+  const fileIds: string[] = [];
+  const fileBlock = "";
+  void input.artifacts;
+  void input.files;
+  void input.fileIds;
   const problemBlock = fromPreparedCanvas
     ? problem
       ? `Prepared Work canvas:\n${problem}`

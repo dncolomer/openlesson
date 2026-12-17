@@ -26,7 +26,6 @@ import {
   generateSessionBranchOpening,
   type SessionBranchContinuation,
 } from "@/lib/session-branch-model-generate";
-import { openingWorkFromArtifactProblem } from "@/lib/protocols/flow-problem-generate";
 import { serializeFlowUnsysSeed, flowUnsysSeedFromModel } from "@/lib/flow-unsys-seed";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
@@ -35,19 +34,14 @@ import {
   getVerificationFlowById,
   getVerificationFlowByToken,
 } from "@/lib/protocols/verification-flow-repository";
-import type { FlowArtifact } from "@/lib/protocols/flow-artifacts";
-
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 type OpeningGenerateContext = {
   kind?: "verification";
   problem?: string;
-  artifacts?: FlowArtifact[];
-  fileIds?: string[];
   exactProblemOnCanvas?: boolean;
   openingCanvasScene?: IleWorkCanvasScene | null;
-  generateProblemOnOpen?: boolean;
 };
 
 async function openingWorkPayload(
@@ -61,20 +55,6 @@ async function openingWorkPayload(
   const openingCanvasScene = parseFlowOpeningCanvasScene(generateContext.openingCanvasScene);
   if (flowOpeningCanvasHasContent(openingCanvasScene)) {
     return { openingWork: "", openingWorkExact: false, openingCanvasScene };
-  }
-  const generated = await openingWorkFromArtifactProblem({
-    generateProblemOnOpen: Boolean(generateContext.generateProblemOnOpen),
-    exactProblemOnCanvas: Boolean(generateContext.exactProblemOnCanvas),
-    artifacts: generateContext.artifacts,
-    name: plan.chapterTitle,
-    problem: generateContext.problem || plan.chapterBrief,
-  });
-  if (generated?.openingWork) {
-    return {
-      openingWork: generated.openingWork,
-      openingWorkExact: generated.openingWorkExact,
-      openingCanvasScene: null,
-    };
   }
   if (generateContext.exactProblemOnCanvas) {
     const openingWork = exactProblemOpeningWork(
@@ -136,10 +116,8 @@ export async function POST(request: NextRequest) {
           generateContext = {
             kind: "verification",
             problem: flow.topic,
-            artifacts: flow.artifacts,
             exactProblemOnCanvas: flow.exactProblemOnCanvas,
             openingCanvasScene: flow.openingCanvasScene,
-            generateProblemOnOpen: flow.generateProblemOnOpen,
           };
         }
       }
@@ -172,9 +150,6 @@ export async function POST(request: NextRequest) {
                 openingCanvasScene: parseFlowOpeningCanvasScene(meta.openingCanvasScene),
               };
             }
-            if (meta?.generateProblemOnOpen === true) {
-              generateContext = { ...generateContext, generateProblemOnOpen: true };
-            }
           }
         }
         if (flowId && !flowSeed) {
@@ -184,10 +159,8 @@ export async function POST(request: NextRequest) {
             generateContext = {
               kind: "verification",
               problem: verify.topic,
-              artifacts: verify.artifacts,
               exactProblemOnCanvas: verify.exactProblemOnCanvas,
               openingCanvasScene: verify.openingCanvasScene,
-              generateProblemOnOpen: verify.generateProblemOnOpen,
             };
           }
         }

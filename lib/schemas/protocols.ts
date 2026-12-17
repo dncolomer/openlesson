@@ -60,16 +60,3 @@ export const protocolUnsysSeedBodySchema = z
     opening_canvas_scene: z.unknown().optional(),
   })
   .passthrough();
-
-export const protocolFilesBodySchema = z
-  .object({
-    organization_id: z.string().optional(),
-    organizationId: z.string().optional(),
-    name: z.string().optional(),
-    file_name: z.string().optional(),
-    mime_type: z.string().optional(),
-    mimeType: z.string().optional(),
-    data: z.string().optional(),
-    base64: z.string().optional(),
-  })
-  .passthrough();

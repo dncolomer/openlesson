@@ -892,36 +892,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      protocol_files: {
-        Row: {
-          id: string;
-          organization_id: string | null;
-          owner_user_id: string;
-          name: string;
-          mime_type: string;
-          body_text: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id?: string | null;
-          owner_user_id: string;
-          name: string;
-          mime_type: string;
-          body_text?: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          organization_id?: string | null;
-          owner_user_id?: string;
-          name?: string;
-          mime_type?: string;
-          body_text?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
       protocol_settings: {
         Row: {
           id: string;

@@ -72,7 +72,7 @@ describe("generateSessionBranchModel", () => {
     expect(hydrateSessionBranchModel(result.model)?.rootId).toBe("root");
   });
 
-  it("sends problem, guidance, and file names to the host", async () => {
+  it("sends problem and guidance to the host and ignores leftover files", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const result = await generateSessionBranchModel({
       chapterTitle: "Just war",
@@ -100,7 +100,7 @@ describe("generateSessionBranchModel", () => {
     };
     expect(body.depth).toBe(4);
     expect(body.problem).toContain("When is a war permitted?");
-    expect(body.problem).toContain("brief.pdf");
+    expect(body.problem).not.toContain("brief.pdf");
     expect(body.misconceptions).toContain("Keep the first ring on necessity.");
   });
 

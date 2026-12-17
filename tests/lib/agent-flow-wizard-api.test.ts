@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
 import { AGENT_TOOL_SURFACE } from "@/lib/pow-api/agent-tool-surface";
-import { FLOW_FILES_API_PATH, FLOW_UNSYS_SEED_API_PATH } from "@/lib/api/agent-api-paths";
+import { FLOW_UNSYS_SEED_API_PATH } from "@/lib/api/agent-api-paths";
 import { generateFlowUnsysSeedFromBody } from "@/lib/protocols/flow-unsys-generate";
-import { resolveFlowArtifactsFromBody } from "@/lib/protocols/flow-artifact-upload";
+import { parseFlowArtifacts } from "@/lib/protocols/flow-artifacts";
 import { exampleAuthorUnsysModel } from "@/lib/author-unsys-model";
 import { FLOW_AUTHORING_CREATE_SPEC } from "@/lib/flow-authoring-spec";
 import {
@@ -35,10 +35,10 @@ describe("public flow create/update matches the dashboard wizard", () => {
     for (const tool of [create, update]) {
       const properties = tool?.inputSchema.properties ?? {};
       expect(properties).toHaveProperty("challenge");
-      expect(properties).toHaveProperty("artifacts");
-      expect(properties).toHaveProperty("files");
+      expect(properties).not.toHaveProperty("artifacts");
+      expect(properties).not.toHaveProperty("files");
       expect(properties).toHaveProperty("exact_problem_on_canvas");
-      expect(properties).toHaveProperty("generate_problem_on_open");
+      expect(properties).not.toHaveProperty("generate_problem_on_open");
       expect(properties).toHaveProperty("opening_canvas_scene");
       expect(properties).toHaveProperty("professor_trace");
       expect(properties).toHaveProperty("catalog_problem_id");
@@ -55,33 +55,24 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(create?.description).toContain(FLOW_AUTHORING_CREATE_SPEC);
     expect(update?.description).toContain(FLOW_AUTHORING_CREATE_SPEC);
     const exactDoc = JSON.stringify(create?.inputSchema.properties.exact_problem_on_canvas || {});
-    expect(exactDoc).toContain("written problem source only");
-    expect(read("lib/pow-api/mcp-tools/helpers.ts")).toContain("generate_problem_on_open");
+    expect(exactDoc).toContain("Written Protocol Challenge source only");
+    expect(read("lib/pow-api/mcp-tools/helpers.ts")).toContain("Do not send artifacts");
     expect(read("lib/pow-api/mcp-tools/helpers.ts")).toContain("opening_canvas_scene");
-    expect(read("public/skill.md")).toContain("generate_problem_on_open");
+    expect(read("public/skill.md")).toContain("Do not send `artifacts`");
     expect(read("docs/PROOF_OF_WORK_API.md")).toContain("opening_canvas_scene");
   });
 
-  it("MCP and REST expose file upload and Unsys generate twins", () => {
+  it("MCP and REST do not expose protocol file upload", () => {
     const names = AGENT_TOOL_SURFACE.map((tool) => tool.name);
-    expect(names).toContain("upload_protocol_file");
+    expect(names).not.toContain("upload_protocol_file");
     expect(names).toContain("prepare_problem");
     expect(names).not.toContain("generate_protocol_unsys_seed");
-    expect(FLOW_FILES_API_PATH).toBe("/api/v3/protocols/files");
     expect(FLOW_UNSYS_SEED_API_PATH).toBe("/api/v3/protocols/unsys-seed");
-    expect(existsSync(join(ROOT, "app/api/v3/protocols/files/route.ts"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/api/v3/protocols/files/route.ts"))).toBe(false);
     expect(existsSync(join(ROOT, "app/api/v3/protocols/unsys-seed/route.ts"))).toBe(true);
     const dispatch = read("lib/pow-api/mcp-tools/dispatch.ts");
-    expect(dispatch).toContain('name === "upload_protocol_file"');
+    expect(dispatch).not.toContain('name === "upload_protocol_file"');
     expect(dispatch).toContain('name === "generate_protocol_unsys_seed"');
-    expect(dispatch).toContain("file_id: artifact.fileId");
-    const filesRoute = read("app/api/v3/protocols/files/route.ts");
-    expect(filesRoute).toContain("file_id: artifact.fileId");
-    expect(filesRoute).not.toContain("xai_file_id: artifact.fileId");
-    const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_protocol");
-    const artifactProps = (create?.inputSchema.properties.artifacts as { items?: { properties?: Record<string, unknown> } })
-      ?.items?.properties;
-    expect(artifactProps).toHaveProperty("file_id");
   });
 
   it("createAgentFlow passes wizard fields into command apply", () => {
@@ -92,7 +83,7 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(src).toContain("unsysModelSeed: accepted.unsysModelSeed");
     expect(src).toContain("enforcedChannels: accepted.enforcedChannels");
     expect(src).toContain("requireStudyCode: accepted.requireStudyCode");
-    expect(src).toContain("resolveFlowArtifactsFromBody");
+    expect(src).not.toContain("resolveFlowArtifactsFromBody");
     expect(src).toContain("assertNoTreeAuthorship");
     expect(src).toContain("exact_problem_on_canvas");
     expect(src).toContain("enforced_channels");
@@ -115,7 +106,7 @@ describe("public flow create/update matches the dashboard wizard", () => {
     });
   });
 
-  it("create_flow keeps Exact only on written topic and drops it on files or canvas", () => {
+  it("create_flow keeps Exact only on written topic and drops it on canvas", () => {
     const written = acceptProductFlowPublish({
       ...emptyProductFlowDraft("solve"),
       name: "Limits",
@@ -127,19 +118,16 @@ describe("public flow create/update matches the dashboard wizard", () => {
     if (!written.ok) return;
     expect(written.exactProblemOnCanvas).toBe(true);
     expect(written.generateProblemOnOpen).toBe(false);
+    expect(written.artifacts).toEqual([]);
 
-    const fromFiles = acceptProductFlowPublish({
+    const leftoverFiles = acceptProductFlowPublish({
       ...emptyProductFlowDraft("solve"),
       name: "Decoder",
       artifacts: [ARTIFACT],
       generateProblemOnOpen: true,
       exactProblemOnCanvas: true,
     });
-    expect(fromFiles.ok).toBe(true);
-    if (!fromFiles.ok) return;
-    expect(fromFiles.generateProblemOnOpen).toBe(true);
-    expect(fromFiles.exactProblemOnCanvas).toBe(false);
-    expect(fromFiles.openingCanvasScene).toBeNull();
+    expect(leftoverFiles.ok).toBe(false);
 
     const scene = serializeFlowOpeningCanvasScene({
       elements: [
@@ -173,12 +161,8 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(canvas.exactProblemOnCanvas).toBe(false);
   });
 
-  it("keeps existing artifact pointers without uploading", async () => {
-    const artifacts = await resolveFlowArtifactsFromBody({
-      artifacts: [ARTIFACT],
-      userId: "owner-1",
-    });
-    expect(artifacts).toEqual([ARTIFACT]);
+  it("ignores leftover artifact pointers without uploading", async () => {
+    expect(parseFlowArtifacts([ARTIFACT])).toEqual([]);
   });
 
   it("does not generate an Unsys seed unless generate_unsys is set", async () => {

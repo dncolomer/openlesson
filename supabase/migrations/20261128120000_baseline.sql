@@ -2769,35 +2769,6 @@ REVOKE ALL ON TABLE public.activity_editor_drafts FROM PUBLIC;
 REVOKE ALL ON TABLE public.activity_editor_drafts FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.activity_editor_drafts TO service_role;
 
-CREATE TABLE public.protocol_files (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    organization_id uuid,
-    owner_user_id uuid NOT NULL,
-    name text NOT NULL,
-    mime_type text NOT NULL,
-    body_text text DEFAULT ''::text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-COMMENT ON TABLE public.protocol_files IS
-  'Protocol Challenge context extracted at upload. verify_flows.artifacts stores name, mime, and this row id.';
-
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'protocol_files_pkey') THEN
-    ALTER TABLE ONLY public.protocol_files
-      ADD CONSTRAINT protocol_files_pkey PRIMARY KEY (id);
-  END IF;
-END $$;
-
-CREATE INDEX IF NOT EXISTS idx_protocol_files_owner
-  ON public.protocol_files USING btree (owner_user_id, created_at DESC);
-
-ALTER TABLE public.protocol_files ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON TABLE public.protocol_files FROM PUBLIC;
-REVOKE ALL ON TABLE public.protocol_files FROM anon, authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.protocol_files TO service_role;
-
 -- Dual v3 embedding jobs (also in supabase/upgrade/20261216180000_session_v3_embedding_jobs.sql).
 ALTER TABLE public.verify_flows
   ADD COLUMN IF NOT EXISTS embeddings_problem_id text;

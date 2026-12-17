@@ -79,7 +79,7 @@ Generated TS types: `lib/supabase/database.types.ts` (wired into `lib/supabase/{
 - **Client-safe env:** `lib/env.public.ts` (`NEXT_PUBLIC_*` only).
 - **Server-only env:** `lib/env.ts` (`import "server-only"`) + `GET /api/health` (reports readiness without leaking secret values).
 - **Request proxy:** `proxy.ts` (Next.js 16 convention) refreshes Supabase auth cookies on public protocol routes.
-- **Proof of work and Protocol Challenge context:** Stored in Postgres (`proof_of_work.payload`, `protocol_files.body_text`). Organisation logos and aesthetics images stay on Supabase Storage (`org-logos`, `org-aesthetics`).
+- **Proof of work:** Stored in Postgres (`proof_of_work.payload`). Organisation logos and aesthetics images stay on Supabase Storage (`org-logos`, `org-aesthetics`).
 - **LLM backend:** Defaults to xAI (`XAI_API_KEY`); set `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL` for any OpenAI-compatible on-prem/local server. Org backends can override provider URL, key, and model without a code change.
 - **Org secrets:** `ORG_SECRETS_ENCRYPTION_KEY` (AES-256-GCM). Cron drain: `CRON_SECRET`.
 

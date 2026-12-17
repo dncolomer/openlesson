@@ -140,7 +140,7 @@ Authorization: Bearer sk_…
           <p className="mt-3 text-sm text-neutral-400">
             Partner loop: <code className="text-neutral-300">list_catalog_problems</code>, then{" "}
             <code className="text-neutral-300">create_protocol</code> (optional{" "}
-            <code className="text-neutral-300">professor_trace</code>) →{" "}
+            <code className="text-neutral-300">reference_trace</code>) →{" "}
             <code className="text-neutral-300">prepare_problem</code> →{" "}
             <code className="text-neutral-300">get_protocol_uncertainty_tree</code> →{" "}
             <code className="text-neutral-300">get_protocol_url</code> → students on canvas →{" "}

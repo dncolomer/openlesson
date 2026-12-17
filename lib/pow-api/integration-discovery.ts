@@ -105,7 +105,7 @@ ChatGPT, Claude, coding agents, or any MCP client authorizes with a Bearer key a
 
 ## Recommended loop
 1. **list_catalog_problems**: ready catalog problems
-2. **create_protocol** / POST ${PROTOCOL_API_BASE}: pick catalog_problem_id or send challenge (The Protocol Challenge). Optional professor_trace. Do not send kind. Do not send a tree.
+2. **create_protocol** / POST ${PROTOCOL_API_BASE}: pick catalog_problem_id or send challenge (The Protocol Challenge). Optional reference_trace. Do not send kind. Do not send a tree.
 3. **prepare_problem** / POST ${PROTOCOL_API_BASE}/{protocol_id}/prepare-problem
 4. **get_protocol_uncertainty_tree** / GET ${PROTOCOL_API_BASE}/{protocol_id}/uncertainty-tree
 5. **get_protocol** / GET ${PROTOCOL_API_BASE}/{protocol_id}

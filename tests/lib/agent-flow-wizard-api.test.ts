@@ -40,7 +40,11 @@ describe("public flow create/update matches the dashboard wizard", () => {
       expect(properties).toHaveProperty("exact_problem_on_canvas");
       expect(properties).not.toHaveProperty("generate_problem_on_open");
       expect(properties).toHaveProperty("opening_canvas_scene");
+      expect(properties).toHaveProperty("reference_trace");
       expect(properties).toHaveProperty("professor_trace");
+      expect(properties).toHaveProperty("professorTrace");
+      expect(properties).toHaveProperty("referenceTrace");
+      expect(JSON.stringify(properties.professor_trace)).toContain("Alias of reference_trace");
       expect(properties).toHaveProperty("catalog_problem_id");
       expect(properties).toHaveProperty("unsys_model_seed");
       expect(properties).toHaveProperty("uncertainty_model");
@@ -60,6 +64,13 @@ describe("public flow create/update matches the dashboard wizard", () => {
     expect(read("lib/pow-api/mcp-tools/helpers.ts")).toContain("opening_canvas_scene");
     expect(read("public/skill.md")).toContain("Do not send `artifacts`");
     expect(read("docs/PROOF_OF_WORK_API.md")).toContain("opening_canvas_scene");
+    expect(read("lib/pow-api/agent-protocol-journey.ts")).toContain("body.professor_trace");
+    expect(read("lib/pow-api/agent-protocol-journey.ts")).toContain("body.reference_trace");
+    expect(read("lib/pow-api/agent-protocol-journey.ts")).toContain("body.professorTrace");
+    expect(read("lib/pow-api/agent-protocol-journey.ts")).toContain("body.referenceTrace");
+    const prepare = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "prepare_problem");
+    expect(prepare?.inputSchema.properties).toHaveProperty("reference_trace");
+    expect(prepare?.inputSchema.properties).toHaveProperty("professor_trace");
   });
 
   it("MCP and REST do not expose protocol file upload", () => {

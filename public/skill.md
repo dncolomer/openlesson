@@ -9,7 +9,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). Do not send `artifacts`, `files`, or `generate_problem_on_open`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `reference_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). Do not send `artifacts`, `files`, or `generate_problem_on_open`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
 3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
@@ -57,7 +57,7 @@ Content-Type: application/json
 
 `list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `delete_person`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
-**Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `professor_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
+**Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `reference_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
 
 ---
 
@@ -65,7 +65,7 @@ Content-Type: application/json
 
 1. `list_catalog_problems`: ready catalog problems (reference embeddings, uncertainty tree, small labelled set)
 2. `list_protocols`: knowledge verification protocols owned by this key
-3. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `professor_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` / `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`.
+3. `create_protocol`. Pick `catalog_problem_id`, or send `challenge` (optional `exact_problem_on_canvas`), or `opening_canvas_scene` (or mint `prepare_protocol_board` and let a human draw a starting board). Optional `reference_trace` from one canvas solve. Also `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` / `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`.
 4. `prepare_problem`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
 5. `get_protocol_uncertainty_tree`: view the service-generated tree. Professors do not build or edit it.
 6. `get_protocol`
@@ -1512,10 +1512,10 @@ print(response.json())
 
 Pick a ready catalog problem or create a new one. Optional professor canvas trace. Then prepare-problem.
 
-Pick a ready catalog problem or create a new one. Optional professor_trace from one canvas solve. Then prepare-problem. Do not send a tree. REST: POST /api/v3/protocols. Pick a ready catalog problem or create a new one.
+Pick a ready catalog problem or create a new one. Optional reference_trace from one canvas solve. Then prepare-problem. Do not send a tree. REST: POST /api/v3/protocols. Pick a ready catalog problem or create a new one.
 
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
-2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
+2. Create: send challenge (aliases topic, problem, goal). Optional reference_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated). Aliases of reference_trace: professor_trace, professorTrace, referenceTrace.
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
 
 Do not send artifacts, files, or generate_problem_on_open. File upload is not an authoring source. Extra fields are ignored on REST create/update.
@@ -1559,9 +1559,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve.)
 - `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
 - `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
-- `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
-- `reference_trace` (optional, object · Alias of professor_trace.)
-- `raw` (optional, object · Alias of professor_trace.)
+- `reference_trace` (optional, object · Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
+- `professor_trace` (optional, object · Alias of reference_trace.)
+- `raw` (optional, object · Alias of reference_trace.)
 - `unsys_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
 - `uncertainty_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
 - `unsys_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
@@ -1637,17 +1637,17 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
       "type": "string",
       "description": "Alias of catalog_problem_id."
     },
-    "professor_trace": {
-      "type": "object",
-      "description": "Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
-    },
     "reference_trace": {
       "type": "object",
-      "description": "Alias of professor_trace."
+      "description": "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
+    },
+    "professor_trace": {
+      "type": "object",
+      "description": "Alias of reference_trace."
     },
     "raw": {
       "type": "object",
-      "description": "Alias of professor_trace."
+      "description": "Alias of reference_trace."
     },
     "unsys_model_seed": {
       "type": "object",
@@ -2226,7 +2226,7 @@ Update a knowledge verification protocol.
 Update a knowledge verification protocol (same fields as create_protocol). Do not send a tree. REST: PATCH /api/v3/protocols/{protocol_id}. Pick a ready catalog problem or create a new one.
 
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
-2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
+2. Create: send challenge (aliases topic, problem, goal). Optional reference_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated). Aliases of reference_trace: professor_trace, professorTrace, referenceTrace.
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
 
 Do not send artifacts, files, or generate_problem_on_open. File upload is not an authoring source. Extra fields are ignored on REST create/update.
@@ -2270,9 +2270,9 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve.)
 - `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
 - `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
-- `professor_trace` (optional, object · Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
-- `reference_trace` (optional, object · Alias of professor_trace.)
-- `raw` (optional, object · Alias of professor_trace.)
+- `reference_trace` (optional, object · Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
+- `professor_trace` (optional, object · Alias of reference_trace.)
+- `raw` (optional, object · Alias of reference_trace.)
 - `unsys_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
 - `uncertainty_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
 - `unsys_model` (optional, object · Rejected alias of unsys_model_seed. Do not send a tree.)
@@ -2351,17 +2351,17 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
       "type": "string",
       "description": "Alias of catalog_problem_id."
     },
-    "professor_trace": {
-      "type": "object",
-      "description": "Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
-    },
     "reference_trace": {
       "type": "object",
-      "description": "Alias of professor_trace."
+      "description": "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
+    },
+    "professor_trace": {
+      "type": "object",
+      "description": "Alias of reference_trace."
     },
     "raw": {
       "type": "object",
-      "description": "Alias of professor_trace."
+      "description": "Alias of reference_trace."
     },
     "unsys_model_seed": {
       "type": "object",
@@ -3059,7 +3059,9 @@ Ready the protocol: ensure reference embeddings, GET the service-generated uncer
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
 - `protocol_id` (required, string)
 - `catalog_problem_id` (optional, string · Optional ready catalog problem id if not already stored on the protocol.)
-- `professor_trace` (optional, object · Optional Path object from one professor canvas solve.)
+- `reference_trace` (optional, object · Optional Path object from one canvas solve.)
+- `professor_trace` (optional, object · Alias of reference_trace.)
+- `raw` (optional, object · Alias of reference_trace.)
 
 **Input JSON Schema**
 
@@ -3078,9 +3080,17 @@ Ready the protocol: ensure reference embeddings, GET the service-generated uncer
       "type": "string",
       "description": "Optional ready catalog problem id if not already stored on the protocol."
     },
+    "reference_trace": {
+      "type": "object",
+      "description": "Optional Path object from one canvas solve."
+    },
     "professor_trace": {
       "type": "object",
-      "description": "Optional Path object from one professor canvas solve."
+      "description": "Alias of reference_trace."
+    },
+    "raw": {
+      "type": "object",
+      "description": "Alias of reference_trace."
     }
   },
   "required": [

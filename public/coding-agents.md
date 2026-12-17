@@ -136,7 +136,7 @@ Separate Bearer REST. MCP does not proxy these routes. Call them **reference emb
 
 ## Agent loop
 
-1. `list_catalog_problems` / `create_protocol` (optional `professor_trace`) / `prepare_problem` / `get_protocol_uncertainty_tree` / `get_protocol_url`
+1. `list_catalog_problems` / `create_protocol` (optional `reference_trace`) / `prepare_problem` / `get_protocol_uncertainty_tree` / `get_protocol_url`
 2. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
 3. `get_protocol_class_readings`
 4. Optional labelled set: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`

@@ -173,7 +173,7 @@ export function LmsJourneyDemo({
                 href={PUBLIC_DEMO_RESULTS_PATH}
                 className="mt-4 inline-flex h-10 items-center border border-[var(--kr-ink)] bg-[var(--kr-ink)] px-4 text-sm text-[var(--kr-accent-fg)]"
               >
-                Open full class results
+                Open full group results
               </a>
             </div>
           ) : null}

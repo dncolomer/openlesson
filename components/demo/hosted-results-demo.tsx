@@ -55,7 +55,7 @@ export function HostedResultsDemoChrome({
             <p className={LABEL}>Uncertain Systems · Demo data</p>
             <h1 className="mt-1 font-serif text-2xl text-[var(--kr-ink)]">Hosted results demo</h1>
             <p className="mt-1 max-w-3xl text-sm text-[var(--kr-ink-secondary)]">
-              Labelled simulated class for {RESULTS_DEMO_PROTOCOL_NAME}. This route does not use a
+              Labelled simulated group for {RESULTS_DEMO_PROTOCOL_NAME}. This route does not use a
               launch cookie and does not read or write production data. Use it to walk a prospect
               through the group view and one person&apos;s runs.
             </p>

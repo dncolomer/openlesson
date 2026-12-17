@@ -64,7 +64,7 @@ describe("professor journey in Moodle and Canvas LMS", () => {
     expect(copy).toContain("Get the problem ready");
     expect(copy).toContain("Read-only uncertainty tree");
     expect(copy).toContain("Students work on the canvas");
-    expect(copy).toContain("Class view");
+    expect(copy).toContain("Group view");
     expect(copy).toContain("distance to the reference embeddings");
     expect(copy).toContain("Uncertainty reduction");
     expect(copy).toContain("Skills");

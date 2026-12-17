@@ -207,7 +207,7 @@ export function LtiDeepLinkIntro() {
                 ))}
               </ol>
               <p className="mt-4 max-w-2xl text-xs leading-5 text-[var(--lti-subtle)]">
-                Filmable demos with a seeded catalog problem, simulated student runs, and the class
+                Filmable demos with a seeded catalog problem, simulated student runs, and the group
                 three readings: Moodle at{" "}
                 <a
                   className="underline underline-offset-2"

@@ -57,7 +57,7 @@ export function DemoWorkCanvas() {
               href={PUBLIC_DEMO_RESULTS_PATH}
               className="inline-flex h-9 items-center border border-[var(--kr-ink)] bg-[var(--kr-ink)] px-3 text-sm text-[var(--kr-accent-fg)]"
             >
-              Class results
+              Group results
             </a>
           </div>
         </div>

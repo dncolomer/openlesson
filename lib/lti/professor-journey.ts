@@ -37,10 +37,10 @@ export const PROFESSOR_JOURNEY_STEPS: readonly ProfessorJourneyStep[] = [
   },
   {
     id: "class-view",
-    title: "Class view",
+    title: "Group view",
     body: "Open the activity again for three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
   },
 ];
 
 export const PROFESSOR_JOURNEY_INTRO =
-  "Uncertain Systems is for class activities on a canvas. Moodle and Canvas LMS use the same steps.";
+  "Uncertain Systems is for group activities on a canvas. Moodle and Canvas LMS use the same steps.";

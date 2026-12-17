@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Class results demo · Uncertain Systems",
+    absolute: "Group results demo · Uncertain Systems",
   },
 };
 

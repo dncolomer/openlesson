@@ -25,7 +25,7 @@ export function DemoHub() {
             <p className={LABEL}>Uncertain Systems · Demo data</p>
             <h1 className="mt-2 font-serif text-4xl text-[var(--kr-ink)] sm:text-5xl">Demo</h1>
             <p className="mt-3 max-w-2xl text-base text-[var(--kr-ink-secondary)]">
-              One place to show the product in a presentation. Labelled simulated class. No launch
+              One place to show the product in a presentation. Labelled simulated group. No launch
               cookie. No production read or write.
             </p>
           </div>
@@ -52,7 +52,7 @@ export function DemoHub() {
             data-demo-hub-launch-results=""
           >
             <p className={LABEL}>2</p>
-            <h2 className="mt-3 font-serif text-2xl text-[var(--kr-ink)]">Open class results</h2>
+            <h2 className="mt-3 font-serif text-2xl text-[var(--kr-ink)]">Open group results</h2>
             <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
               Three readings with visuals: Reference distance, Skills taxonomies, and AI use. See how
               many people sit in each type.
@@ -65,7 +65,7 @@ export function DemoHub() {
           <p className={LABEL}>Moodle presentation</p>
           <h2 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">Walk the course path</h2>
           <p className="mt-2 max-w-3xl text-sm text-[var(--kr-ink-secondary)]">
-            Six steps from adding Uncertain Systems in Moodle to the class results. You do not log in
+            Six steps from adding Uncertain Systems in Moodle to the group results. You do not log in
             on this page. Open it, follow the steps, and jump to the canvas or the results when you
             want to show them.
           </p>

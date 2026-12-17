@@ -61,7 +61,7 @@ export function LtiActivityResultsView({
     return {
       ...live,
       simulated: true,
-      subtitle: live.subtitle || "Demo data. Labelled simulated class.",
+      subtitle: live.subtitle || "Demo data. Labelled simulated group.",
     };
   }, [model]);
 

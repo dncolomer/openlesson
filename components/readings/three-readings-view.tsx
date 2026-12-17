@@ -21,7 +21,7 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
   return (
     <div className="flex min-h-0 flex-col gap-6" data-three-readings="" data-three-readings-class="">
       <section className={CARD} data-three-readings-class-summary="">
-        <p className={LABEL}>Class</p>
+        <p className={LABEL}>Group</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">{model.title}</h2>
         {model.subtitle ? (
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.subtitle}</p>
@@ -55,7 +55,7 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
             {formatStoredDistance(reference.medianDistance)}
           </p>
           <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-            Class median of stored distances.
+            Group median of stored distances.
             {reference.storedDistanceCount > 0
               ? ` ${peopleLine(reference.storedDistanceCount)} have a stored distance.`
               : ""}
@@ -69,7 +69,7 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <div className="mt-6" data-three-readings-uncertainty-tree="">
           <h3 className="text-sm font-medium text-[var(--kr-ink)]">Uncertainty reduction</h3>
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-            How efficiently the class reduces uncertainty compared with the expected path, from active inference.
+            How efficiently the group reduces uncertainty compared with the expected path, from active inference.
           </p>
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{classUncertaintyTreeStatusCopy(reference)}</p>
           {reference.treeStoredCount > 0 ? (

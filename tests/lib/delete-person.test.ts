@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { forgetInvokeSessionsForIdentity, rememberInvokeSession } from "@/lib/extended-commands/invoke";
 import { deletePersonData, type PersonDeletionClient } from "@/lib/signed-launch/delete-person";
@@ -117,11 +119,11 @@ function seedTables() {
       },
     ],
     proof_of_work: [
-      { id: "pow-a1", session_id: "sess-a1", xai_file_id: "file-old" },
-      { id: "pow-a2", session_id: "sess-a2", xai_file_id: null },
-      { id: "pow-other", session_id: "sess-a-other", xai_file_id: null },
-      { id: "pow-b", session_id: "sess-b", xai_file_id: null },
-      { id: "pow-lti", session_id: "sess-lti", xai_file_id: null },
+      { id: "pow-a1", session_id: "sess-a1" },
+      { id: "pow-a2", session_id: "sess-a2" },
+      { id: "pow-other", session_id: "sess-a-other" },
+      { id: "pow-b", session_id: "sess-b" },
+      { id: "pow-lti", session_id: "sess-lti" },
     ],
     session_embeddings: [
       { id: "emb-a1", identity: identityA, session_id: "sess-a1", flow_id: FLOW_A1 },
@@ -182,7 +184,6 @@ describe("deletePersonData", () => {
     expect(tables.lti_launches.map((row) => row.id).sort()).toEqual(["launch-b", "launch-other"]);
     expect(tables.sessions.some((row) => row.identity === identityOther)).toBe(true);
     expect(tables.sessions.some((row) => row.identity === identityB)).toBe(true);
-    expect(tables.proof_of_work.some((row) => row.xai_file_id === "file-old")).toBe(false);
 
     const again = await deletePersonData({
       organizationId: ORG_A,
@@ -288,6 +289,14 @@ describe("deletePersonData", () => {
     });
     expect(leftover.signedLaunchTokens).toBe(1);
     expect(leftover.webhookEvents).toBe(1);
+  });
+});
+
+describe("proof_of_work column selection", () => {
+  it("selects only id after drop_xai_file_columns", () => {
+    const src = readFileSync(join(__dirname, "../../lib/signed-launch/delete-person.ts"), "utf8");
+    expect(src).not.toContain("xai_file_id");
+    expect(src).toContain('listed(client, "proof_of_work", "id"');
   });
 });
 

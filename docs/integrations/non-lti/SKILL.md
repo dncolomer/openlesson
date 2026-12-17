@@ -313,9 +313,9 @@ Third-party cookie blocking can still break framed sessions in some browsers. Pr
 
 Scope: `launches:write`. Removes that person's Uncertain Systems **app** rows in **this organization only**, across every activity. Identity is your `external_user_id`. Signed launches store it as `lti:https://signed.uncertain.systems/{organizationId}:{external_user_id}`. If this organization also has LTI platforms, LMS launches whose `sub` is the same id are included. Another organization's rows are never touched.
 
-Deleted in the app database: `sessions` (including an in-progress run), `proof_of_work`, `session_embeddings` (and cascaded `session_embedding_vectors`, `session_embedding_jobs`, `session_model_embeddings`, `session_reference_distances`), `signed_launch_tokens`, matching `outbound_webhook_events`, and matching `lti_launches`. Activities, organization settings, and other people's rows stay.
+Deleted in the app database: `sessions` (including an in-progress run and the completion stored on `sessions.result`), `proof_of_work`, `session_embeddings` (and cascaded `session_embedding_vectors`, `session_embedding_jobs`, `session_model_embeddings`, `session_reference_distances`), `signed_launch_tokens`, matching `outbound_webhook_events`, and matching `lti_launches`. Activities, organization settings, knowledge-region aggregates, and other people's rows stay.
 
-Not called: the embeddings service, BlobStore, or leftover xAI file ids on old proof-of-work rows. Those external objects are not deleted.
+Not called: the embeddings service.
 
 Unknown `external_user_id` and a second call both return HTTP `200` with zero counts (idempotent). Missing or invalid API key is `401`. A key bound to a different organization is `403`. Missing `external_user_id` is `400`.
 

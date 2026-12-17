@@ -3,7 +3,7 @@
  * Keyed by the partner external_user_id (signed-launch identity, plus LTI
  * `sub` on platforms that belong to the same organization).
  *
- * Does not call the embeddings service or delete leftover BlobStore / xAI files.
+ * Does not call the embeddings service. Completions live on sessions.result.
  */
 
 import { forgetInvokeSessionsForIdentity } from "@/lib/extended-commands/invoke";
@@ -235,7 +235,7 @@ export async function deletePersonData(input: {
   counts.session_embeddings = await deleteIds(client, "session_embeddings", embeddingIds);
 
   const powRows = sessionIds.length
-    ? await listed(client, "proof_of_work", "id, xai_file_id", (q) => q.in("session_id", sessionIds))
+    ? await listed(client, "proof_of_work", "id", (q) => q.in("session_id", sessionIds))
     : [];
   counts.proof_of_work = await deleteIds(
     client,

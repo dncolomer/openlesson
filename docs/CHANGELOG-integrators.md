@@ -2,6 +2,10 @@
 
 Product name: **Uncertain Systems**.
 
+## Protocol field `reference_trace`
+
+Public POST and PATCH `/api/v3/protocols` and POST `/api/v3/protocols/{id}/prepare-problem` document the optional canvas Path as `reference_trace`. `professor_trace`, `professorTrace`, `referenceTrace`, and `raw` remain accepted aliases. Stored `reference_source: "professor"` is unchanged.
+
 Engine: **v3 proof-of-work embeddings**. Production Path default remains `flowcfg-v2.1-learned-d96` until a later switch.
 
 ## Activity reads and completion webhook (17 Dec 2026)

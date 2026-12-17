@@ -38,8 +38,8 @@ Each key is a single full-access token.
 | Method | Path | MCP tool | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | `list_protocols` | List knowledge verification protocols in the requested organization. Query `organization_id`. Do not send `kind`. |
-| `POST` | `/` | `create_protocol` | Pick `catalog_problem_id` or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `professor_trace` from one canvas solve. Also `commands` / `side_panel` (Extended Commands; recorded on the private trace), `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` or `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`. |
-| `POST` | `/{protocol_id}/prepare-problem` | `prepare_problem` | Ready reference embeddings, the service-generated uncertainty tree, and a small labelled set. Also runs on create. |
+| `POST` | `/` | `create_protocol` | Pick `catalog_problem_id` or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `reference_trace` from one canvas solve (aliases `professor_trace`, `professorTrace`, `referenceTrace`, `raw`). Also `commands` / `side_panel` (Extended Commands; recorded on the private trace), `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` or `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`. |
+| `POST` | `/{protocol_id}/prepare-problem` | `prepare_problem` | Ready reference embeddings, the service-generated uncertainty tree, and a small labelled set. Also runs on create. Optional `reference_trace` (same aliases as create). |
 | `GET` | `/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` | View the service-generated uncertainty tree. Professors do not build or edit it. |
 | `GET` | `/{protocol_id}/readings` | `get_protocol_class_readings` | Class-level three readings: Reference, Skills, AI use, plus per-person stored readings. Engine: v3 proof-of-work embeddings. |
 | `GET` | `/{protocol_id}/people` | `list_protocol_people` | External user ids with completions on this protocol. |
@@ -47,7 +47,7 @@ Each key is a single full-access token.
 | `GET` | `/{protocol_id}/simulation` | `get_protocol_simulation` | Simulated samples stored on this protocol, with the same reading fields. |
 | `GET` | `/{protocol_id}` | `get_protocol` | Read one protocol. |
 | `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to prepopulate the participant ID so Identify yourself is skipped. LTI custom `study_code` is also accepted. Omit identity for a URL that asks for it, unless the protocol sets `require_study_code`. |
-| `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same fields as create; do not send a tree). |
+| `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same fields as create, including optional `reference_trace`; do not send a tree). |
 | `DELETE` | `/{protocol_id}` | `delete_protocol` | Delete one protocol. |
 | `GET` | `/{protocol_id}/links` | `list_protocol_links` | Extra labeled public URLs. |
 | `POST` | `/{protocol_id}/links` | `create_protocol_link` | Mint an extra labeled public URL. |

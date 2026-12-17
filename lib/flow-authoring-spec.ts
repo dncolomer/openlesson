@@ -7,7 +7,7 @@
 export const FLOW_AUTHORING_CREATE_SPEC = `Pick a ready catalog problem or create a new one.
 
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
-2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
+2. Create: send challenge (aliases topic, problem, goal). Optional reference_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated). Aliases of reference_trace: professor_trace, professorTrace, referenceTrace.
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
 
 Do not send artifacts, files, or generate_problem_on_open. File upload is not an authoring source. Extra fields are ignored on REST create/update.

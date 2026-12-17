@@ -71,18 +71,26 @@ const PROTOCOL_WRITE_PROPERTIES = {
     type: "string",
     description: "Alias of catalog_problem_id.",
   },
-  professor_trace: {
-    type: "object",
-    description:
-      "Optional Path object from one professor canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).",
-  },
   reference_trace: {
     type: "object",
-    description: "Alias of professor_trace.",
+    description:
+      "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).",
+  },
+  professor_trace: {
+    type: "object",
+    description: "Alias of reference_trace.",
+  },
+  professorTrace: {
+    type: "object",
+    description: "Alias of reference_trace.",
+  },
+  referenceTrace: {
+    type: "object",
+    description: "Alias of reference_trace.",
   },
   raw: {
     type: "object",
-    description: "Alias of professor_trace.",
+    description: "Alias of reference_trace.",
   },
   unsys_model_seed: {
     type: "object",
@@ -272,7 +280,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   create_protocol: {
-    description: `Pick a ready catalog problem or create a new one. Optional professor_trace from one canvas solve. Then prepare-problem. Do not send a tree. REST: POST ${PROTOCOL_API_BASE}. ${FLOW_AUTHORING_CREATE_SPEC}`,
+    description: `Pick a ready catalog problem or create a new one. Optional reference_trace from one canvas solve. Then prepare-problem. Do not send a tree. REST: POST ${PROTOCOL_API_BASE}. ${FLOW_AUTHORING_CREATE_SPEC}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -396,9 +404,25 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
           type: "string",
           description: "Optional ready catalog problem id if not already stored on the protocol.",
         },
+        reference_trace: {
+          type: "object",
+          description: "Optional Path object from one canvas solve.",
+        },
         professor_trace: {
           type: "object",
-          description: "Optional Path object from one professor canvas solve.",
+          description: "Alias of reference_trace.",
+        },
+        professorTrace: {
+          type: "object",
+          description: "Alias of reference_trace.",
+        },
+        referenceTrace: {
+          type: "object",
+          description: "Alias of reference_trace.",
+        },
+        raw: {
+          type: "object",
+          description: "Alias of reference_trace.",
         },
       },
       required: ["protocol_id"],

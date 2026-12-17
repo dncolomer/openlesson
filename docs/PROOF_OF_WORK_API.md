@@ -42,6 +42,8 @@ Each key is a single full-access token.
 | `POST` | `/{protocol_id}/prepare-problem` | `prepare_problem` | Ready reference embeddings, the service-generated uncertainty tree, and a small labelled set. Also runs on create. |
 | `GET` | `/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` | View the service-generated uncertainty tree. Professors do not build or edit it. |
 | `GET` | `/{protocol_id}/readings` | `get_protocol_class_readings` | Class-level three readings: Reference, Skills, AI use. Engine: v3 proof-of-work embeddings. |
+| `GET` | `/{protocol_id}/people` | `list_protocol_people` | External user ids with completions on this protocol. |
+| `GET` | `/{protocol_id}/simulation` | `get_protocol_simulation` | Simulated samples stored on this protocol. |
 | `GET` | `/{protocol_id}` | `get_protocol` | Read one protocol. |
 | `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to prepopulate the participant ID so Identify yourself is skipped. LTI custom `study_code` is also accepted. Omit identity for a URL that asks for it, unless the protocol sets `require_study_code`. |
 | `PATCH` | `/{protocol_id}` | `update_protocol` | Update one protocol (same fields as create; do not send a tree). |

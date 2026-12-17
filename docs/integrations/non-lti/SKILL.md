@@ -265,20 +265,17 @@ export function verifyUncertainSystemsWebhook(input: {
   "public_token": "…",
   "external_context_id": "job_88",
   "external_user_id": "cand_9",
-  "display_name": "Jordan Candidate",
-  "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9",
-  "path_alignment": 82.5,
-  "feedback_text": "On track. This work sits on the class's typical path.\n…"
+  "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9"
 }
 ```
 
-`path_alignment` is 0–100: **100** is on the typical path. `feedback_text` is the same plain-language summary LTI Assignment and Grade Services would post.
+This event is a signal that the work completed successfully. It does not include `path_alignment`, `feedback_text`, or other result content. Pull results from the API.
 
 ### Pull API
 
 `GET /api/v3/launches/results?organization_id=…&activity_id=…&external_user_id=…`
 
-Returns the latest completion for that person on that activity, or `404` if none yet.
+Returns every completion for that person on that activity, newest first. `result` is the latest (same shape as before). `runs` lists all of them. HTTP `404` if none yet.
 
 ```json
 {
@@ -290,9 +287,33 @@ Returns the latest completion for that person on that activity, or `404` if none
     "path_alignment": 82.5,
     "feedback_text": "On track. This work sits on the class's typical path.\n…",
     "created_at": "2026-12-14T18:22:01.000Z"
-  }
+  },
+  "runs": [
+    {
+      "run_id": "44444444-4444-4444-4444-444444444444",
+      "embedding_id": "emb_…",
+      "activity_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "public_token": "…",
+      "external_user_id": "cand_9",
+      "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9",
+      "origin": "human",
+      "path_alignment": 82.5,
+      "feedback_text": "On track. This work sits on the class's typical path.\n…",
+      "created_at": "2026-12-14T18:22:01.000Z"
+    }
+  ]
 }
 ```
+
+`path_alignment` is 0–100: **100** is on the typical path. `feedback_text` is the same plain-language summary LTI Assignment and Grade Services would post.
+
+List everyone who completed that activity:
+
+`GET /api/v3/activities/{activity_id}/people?organization_id=…` (same as `GET /api/v3/protocols/{protocol_id}/people`)
+
+Simulated samples stored on that activity, without a knowledge region:
+
+`GET /api/v3/activities/{activity_id}/simulation?organization_id=…` (same as `GET /api/v3/protocols/{protocol_id}/simulation`)
 
 ---
 
@@ -338,7 +359,7 @@ Unknown `external_user_id` and a second call both return HTTP `200` with zero co
 }
 ```
 
-`POST /api/v3/launches`, `GET /api/v3/launches/results`, and the `activity.completed` webhook are unchanged.
+`POST /api/v3/launches` is unchanged. `GET /api/v3/launches/results` now includes `runs`. `activity.completed` no longer includes result fields.
 
 ---
 
@@ -364,7 +385,7 @@ Tokens are bound to the organization that minted them. Do not put the API key in
 2. Your backend, with `sk_test_your_org_key_here`, `POST /api/v3/launches` as `author` with `external_context_id=job_88` and `return_url` to that job.
 3. Redirect (or iframe) to `launch_url`. The author opens the editor, defines or reuses an activity, can prepare a board and record a reference in other tabs, then saves.
 4. Uncertain Systems returns to `return_url` with `activity_id`. You store it on the job.
-5. For each applicant, `POST /api/v3/launches` as `user` with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `path_alignment` and `feedback_text`.
+5. For each applicant, `POST /api/v3/launches` as `user` with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `activity.completed` as a completion signal. Then pull `GET /api/v3/launches/results` for that person's runs.
 6. Hiring manager opens a `reviewer` launch for the same `activity_id` and sees the group overview.
 
 LTI 1.3 is unchanged. Course platforms keep using `/lti/login` and `/lti/launch`.
@@ -381,6 +402,6 @@ New launches open `/author/{draft}`, `/a/{public_token}`, and `/results/{public_
 
 API role `user` is canonical. `candidate` is an alias of `user`.
 
-`path_alignment` is 0 to 100 in the webhook, the pull API, and the single Assignment and Grade Services line item for new launches. Line items already created in an LMS keep receiving their existing scale.
+`path_alignment` is 0 to 100 in the pull API and the single Assignment and Grade Services line item for new launches. Line items already created in an LMS keep receiving their existing scale. The webhook does not include it.
 
 Set `LTI_COOKIE_SECRET` in production. `ORG_SECRETS_ENCRYPTION_KEY` is only a fallback and logs a warning. The database admin key is never used to sign cookies or launch tokens. Optional `FRAME_ANCESTORS` is a list of origins separated by spaces or commas. `/api/v3/activities` is the same API as `/api/v3/protocols`. `CRON_SECRET` drains webhook retries with the region simulation cron.

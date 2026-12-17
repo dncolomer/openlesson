@@ -16,8 +16,10 @@ import {
   PEOPLE_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_CLASS_READINGS_API_PATH,
+  PROTOCOL_PEOPLE_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
+  PROTOCOL_SIMULATION_API_PATH,
   PROTOCOL_UNCERTAINTY_TREE_API_PATH,
   type PublicAgentApiFamily,
 } from "@/lib/api/agent-api-paths";
@@ -168,6 +170,28 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: PROTOCOL_CLASS_READINGS_API_PATH,
+    },
+  },
+  {
+    name: "list_protocol_people",
+    family: "protocol",
+    scope: "protocols:read",
+    summary:
+      "List external user ids with completions on one activity or protocol. All runs, not only the latest.",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_PEOPLE_API_PATH,
+    },
+  },
+  {
+    name: "get_protocol_simulation",
+    family: "protocol",
+    scope: "protocols:read",
+    summary:
+      "Read simulated samples stored on one activity or protocol. Does not require a knowledge region.",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_SIMULATION_API_PATH,
     },
   },
   {
@@ -384,7 +408,8 @@ export const AGENT_TOOL_SURFACE = [
     name: "get_launch_result",
     family: "protocol",
     scope: "launches:read",
-    summary: "Read the latest completion for an activity and external user.",
+    summary:
+      "Read completions for an activity and external user. result is the latest; runs lists every completion.",
     rest: {
       method: "GET",
       path: "/api/v3/launches/results",

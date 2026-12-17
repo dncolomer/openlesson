@@ -56,6 +56,10 @@ import {
 import { createSignedLaunch } from "@/lib/signed-launch/create";
 import { deletePersonData } from "@/lib/signed-launch/delete-person";
 import { parseExternalUserId } from "@/lib/signed-launch/person-identity";
+import {
+  listAgentProtocolPeople,
+  listAgentProtocolSimulation,
+} from "../agent-protocol-results";
 import { pullSignedLaunchResult } from "@/lib/signed-launch/pull";
 import {
   createOrgApiKey,
@@ -257,6 +261,34 @@ export async function callMcpProofOfWorkTool(
       ownerUserId: String(auth.user_id || ""),
     });
     return await evidenceToolResult(readings, { endpoint: "get_protocol_class_readings" });
+  }
+
+  if (name === "list_protocol_people") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId =
+      stringArg(args, "protocol_id") || stringArg(args, "activity_id") || stringArg(args, "flow_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const listed = await listAgentProtocolPeople({
+      organizationId,
+      protocolId,
+      ownerUserId: String(auth.user_id || ""),
+    });
+    if (!listed.ok) throw new Error(listed.message);
+    return await evidenceToolResult(listed.body, { endpoint: "list_protocol_people" });
+  }
+
+  if (name === "get_protocol_simulation") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId =
+      stringArg(args, "protocol_id") || stringArg(args, "activity_id") || stringArg(args, "flow_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const listed = await listAgentProtocolSimulation({
+      organizationId,
+      protocolId,
+      ownerUserId: String(auth.user_id || ""),
+    });
+    if (!listed.ok) throw new Error(listed.message);
+    return await evidenceToolResult(listed.body, { endpoint: "get_protocol_simulation" });
   }
 
   if (name === "prepare_protocol_board") {
@@ -535,7 +567,10 @@ export async function callMcpProofOfWorkTool(
     requireScope(auth.scopes, "launches:read");
     const pulled = await pullSignedLaunchResult({ organizationId, query: args });
     if (!pulled.ok) throw new Error(pulled.message);
-    return await evidenceToolResult({ result: pulled.result }, { endpoint: "get_launch_result" });
+    return await evidenceToolResult(
+      { result: pulled.result, runs: pulled.runs },
+      { endpoint: "get_launch_result" },
+    );
   }
 
   if (name === "delete_person") {

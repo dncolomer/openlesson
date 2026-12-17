@@ -13,6 +13,8 @@ import {
   PEOPLE_API_BASE,
   PROTOCOL_API_BASE,
   PROTOCOL_CLASS_READINGS_API_PATH,
+  PROTOCOL_PEOPLE_API_PATH,
+  PROTOCOL_SIMULATION_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
   PROTOCOL_UNCERTAINTY_TREE_API_PATH,
@@ -422,6 +424,34 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
     annotations: { readOnlyHint: true },
   },
+  list_protocol_people: {
+    description: `List external_user_id values with completions on one activity or protocol. REST: GET ${PROTOCOL_PEOPLE_API_PATH}. Alias GET /api/v3/activities/{activity_id}/people.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        activity_id: { type: "string", description: "Alias of protocol_id." },
+        flow_id: { type: "string", description: "Alias of protocol_id." },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  get_protocol_simulation: {
+    description: `Read simulated samples stored on one activity or protocol. Does not require a knowledge region. REST: GET ${PROTOCOL_SIMULATION_API_PATH}. Alias GET /api/v3/activities/{activity_id}/simulation.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        activity_id: { type: "string", description: "Alias of protocol_id." },
+        flow_id: { type: "string", description: "Alias of protocol_id." },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
   prepare_protocol_board: {
     description: `Mint a human /prepare/{token} URL to draw an optional starting board. This is not prepare-problem. Return this URL to the user; do not invent board pixels. REST: POST ${PROTOCOL_API_BASE}/{protocol_id}/prepare-board.`,
     inputSchema: {
@@ -728,11 +758,14 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
   },
   get_launch_result: {
-    description: "Read the latest completion. REST: GET /api/v3/launches/results.",
+    description:
+      "Read completions for one person on one activity. result is the latest; runs lists every completion. REST: GET /api/v3/launches/results.",
     inputSchema: {
       type: "object",
       properties: {
         activity_id: { type: "string" },
+        protocol_id: { type: "string", description: "Alias of activity_id." },
+        flow_id: { type: "string", description: "Alias of activity_id." },
         external_user_id: { type: "string" },
       },
       required: ["activity_id", "external_user_id"],

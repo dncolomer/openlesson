@@ -67,6 +67,8 @@ function exampleQueryAndBody(name: string): {
     case "delete_protocol_link":
     case "get_protocol_uncertainty_tree":
     case "get_protocol_class_readings":
+    case "list_protocol_people":
+    case "get_protocol_simulation":
     case "list_protocol_settings":
     case "get_protocol_setting":
     case "delete_protocol_setting":

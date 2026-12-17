@@ -18,6 +18,10 @@ export const PROTOCOL_UNCERTAINTY_TREE_API_PATH =
   `${PROTOCOL_API_BASE}/{protocol_id}/uncertainty-tree` as const;
 export const PROTOCOL_CLASS_READINGS_API_PATH =
   `${PROTOCOL_API_BASE}/{protocol_id}/readings` as const;
+export const PROTOCOL_PEOPLE_API_PATH =
+  `${PROTOCOL_API_BASE}/{protocol_id}/people` as const;
+export const PROTOCOL_SIMULATION_API_PATH =
+  `${PROTOCOL_API_BASE}/{protocol_id}/simulation` as const;
 export const KNOWLEDGE_REGION_API_BASE = "/api/v3/knowledge-regions" as const;
 export const KNOWLEDGE_REGION_OPTIONS_API_PATH =
   `${KNOWLEDGE_REGION_API_BASE}/options` as const;

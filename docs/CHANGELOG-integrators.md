@@ -4,6 +4,14 @@ Product name: **Uncertain Systems**.
 
 Engine: **v3 proof-of-work embeddings**. Production Path default remains `flowcfg-v2.1-learned-d96` until a later switch.
 
+## Activity reads and completion webhook (17 Dec 2026)
+
+`activity.completed` is a completion signal only. It no longer includes `path_alignment`, `feedback_text`, or other result content. Pull results from the API.
+
+- `GET /api/v3/launches/results` still returns `result` (latest) and now returns `runs` (every completion for that `activity_id` + `external_user_id`).
+- `GET /api/v3/protocols/{protocol_id}/people` (alias `/api/v3/activities/{activity_id}/people`): `external_user_id` values with completions on that activity.
+- `GET /api/v3/protocols/{protocol_id}/simulation` (alias `/api/v3/activities/{activity_id}/simulation`): simulated samples stored on that activity. Creating simulated walks still uses knowledge-region jobs.
+
 ## Reference embeddings
 
 Call the stored vectors **reference embeddings**, not reference solutions.

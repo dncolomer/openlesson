@@ -31,7 +31,7 @@ Organization
       public_token → /v/{token}
       The Protocol Challenge (stored topic)
       Unsys seed (unsys_model_seed)
-      duration, channels, artifacts, opening canvas
+      duration, channels, opening canvas
         Session  (sessions, kind = verify)
           identity, private_token_hash
           field_model (hidden-state tree at birth)
@@ -62,8 +62,9 @@ Organizations are operator-provisioned. Agents authorize with `sk_` keys. Hosted
 Stored as `verify_flows`. Presented as Protocol. The former topic field is **The Protocol Challenge**. Author sources (exactly one):
 
 - written challenge (optional `exact_problem_on_canvas`)
-- files, challenge generated when a learner opens
 - `opening_canvas_scene`
+
+Pick a catalog problem with `catalog_problem_id`, or write a challenge. File upload is not an authoring source.
 
 Also: duration, enforced channels, Unsys seed, protocol setting. Public launch is `/v/{token}` (`get_protocol_url`).
 
@@ -81,7 +82,7 @@ One row in `sessions`. Schema check is `kind = 'verify'` only. Identity, guest o
 
 ### Proof of work
 
-Rows on `proof_of_work` (`tool`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat.
+Rows on `proof_of_work` (`tool`). Bodies live in `payload` jsonb. Families in the live runner: canvas, speech start/stop, idle heartbeat.
 
 The event vocabulary sent to the embeddings host is versioned (`pow_catalog_version`, currently `pow-v1`). Changing PoW event kinds or fields means a new catalog version plus a Path model that accepts it. Requests include the tag; unknown versions or events that do not match the catalog are refused (HTTP 422).
 

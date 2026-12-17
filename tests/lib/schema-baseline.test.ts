@@ -45,6 +45,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "20261216120000_proof_of_work_payload.sql",
       "20261216180000_session_v3_embedding_jobs.sql",
       "20261216200000_rename_unsys_model_seed.sql",
+      "20261217120000_drop_xai_file_columns.sql",
     ]);
   });
 
@@ -341,7 +342,39 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "utf8",
     );
     expect(baseline).toContain("payload jsonb");
-    expect(baseline).toMatch(/xai_file_id text,?$/m);
+  });
+
+  it("drops leftover proof_of_work xAI file columns", () => {
+    const migrationPath = join(
+      ROOT,
+      "supabase/migrations/20261217120000_drop_xai_file_columns.sql",
+    );
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261217120000_drop_xai_file_columns.sql",
+    );
+    expect(existsSync(migrationPath)).toBe(true);
+    expect(existsSync(upgradePath)).toBe(true);
+    for (const sqlPath of [migrationPath, upgradePath]) {
+      const sql = readFileSync(sqlPath, "utf8");
+      expect(sql).toContain("BEGIN;");
+      expect(sql).toContain("COMMIT;");
+      expect(sql).toContain("DROP COLUMN IF EXISTS xai_file_id");
+      expect(sql).toContain("DROP COLUMN IF EXISTS xai_collection_id");
+      expect(sql).toContain("DROP COLUMN IF EXISTS xai_collection_name");
+      expect(sql).toContain("DROP COLUMN IF EXISTS xai_collection_status");
+      expect(sql).toContain("DROP COLUMN IF EXISTS xai_collection_error");
+      expect(sql).not.toContain("DROP TABLE public.organizations");
+      expect(sql).not.toContain("CREATE TABLE IF NOT EXISTS public.protocol_files");
+      expect(sql).not.toContain("DROP TABLE public.proof_of_work");
+      expect(sql).not.toMatch(/DELETE FROM public\.proof_of_work/i);
+    }
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).not.toContain("CREATE TABLE public.protocol_files (");
+    expect(baseline).not.toMatch(/proof_of_work[\s\S]{0,800}xai_file_id/);
   });
 
   it("ships additive v3 embedding jobs, per-model embeddings, and stored host distances", () => {

@@ -10,7 +10,6 @@
 export const PROTOCOL_API_BASE = "/api/v3/protocols" as const;
 export const PROTOCOL_SETTINGS_API_BASE = "/api/v3/protocol-settings" as const;
 export const FLOW_API_BASE = PROTOCOL_API_BASE;
-export const FLOW_FILES_API_PATH = `${PROTOCOL_API_BASE}/files` as const;
 export const FLOW_UNSYS_SEED_API_PATH = `${PROTOCOL_API_BASE}/unsys-seed` as const;
 export const CATALOG_PROBLEMS_API_PATH = "/api/v3/catalog/problems" as const;
 export const PROTOCOL_PREPARE_PROBLEM_API_PATH =

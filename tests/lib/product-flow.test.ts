@@ -136,7 +136,7 @@ describe("product flow owner_user_id", () => {
     if (withCommands.ok) expect(withCommands.commands?.commands[0]?.name).toBe("record_notes");
   });
 
-  it("advances authoring when artifacts generate the problem on open", () => {
+  it("does not treat leftover file uploads as an authoring source", () => {
     const draft = {
       ...emptyProductFlowDraft(),
       name: "Decoder",
@@ -144,33 +144,13 @@ describe("product flow owner_user_id", () => {
         {
           name: "brief.pdf",
           mimeType: "application/pdf",
-          xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+          fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         },
       ],
       generateProblemOnOpen: true,
     };
-    expect(productFlowWizardCanAdvance("author", draft)).toBe(true);
-    const accepted = acceptProductFlowPublish(draft);
-    expect(accepted.ok).toBe(true);
-    if (!accepted.ok) return;
-    expect(accepted.generateProblemOnOpen).toBe(true);
-    expect(accepted.topic).toBe("Decoder");
-    expect(accepted.exactProblemOnCanvas).toBe(false);
-
-    const implied = acceptProductFlowPublish({
-      ...emptyProductFlowDraft(),
-      name: "Decoder",
-      artifacts: [
-        {
-          name: "brief.pdf",
-          mimeType: "application/pdf",
-          xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-        },
-      ],
-    });
-    expect(implied.ok).toBe(true);
-    if (!implied.ok) return;
-    expect(implied.generateProblemOnOpen).toBe(true);
+    expect(productFlowWizardCanAdvance("author", draft)).toBe(false);
+    expect(acceptProductFlowPublish(draft)).toEqual({ ok: false, reason: "topic_required" });
   });
 
   it("keeps Exact problem on canvas on written problem text only", () => {
@@ -185,23 +165,26 @@ describe("product flow owner_user_id", () => {
     expect(flowAuthoringSource(written)).toBe("problem");
     expect(written.exactProblemOnCanvas).toBe(true);
 
-    const fromFiles = acceptProductFlowPublish({
+    const leftoverFiles = acceptProductFlowPublish({
       ...emptyProductFlowDraft(),
-      name: "Decoder",
+      name: "Limits practice",
+      topic: "epsilon-delta limits",
       artifacts: [
         {
           name: "brief.pdf",
           mimeType: "application/pdf",
-          xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+          fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         },
       ],
       generateProblemOnOpen: true,
       exactProblemOnCanvas: true,
     });
-    expect(fromFiles.ok).toBe(true);
-    if (!fromFiles.ok) return;
-    expect(flowAuthoringSource(fromFiles)).toBe("artifacts");
-    expect(fromFiles.exactProblemOnCanvas).toBe(false);
+    expect(leftoverFiles.ok).toBe(true);
+    if (!leftoverFiles.ok) return;
+    expect(flowAuthoringSource(leftoverFiles)).toBe("problem");
+    expect(leftoverFiles.exactProblemOnCanvas).toBe(true);
+    expect(leftoverFiles.artifacts).toEqual([]);
+    expect(leftoverFiles.generateProblemOnOpen).toBe(false);
   });
 
   it("advances authoring when a prepared canvas is the problem", () => {

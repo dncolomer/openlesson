@@ -319,8 +319,6 @@ export interface RecentAudioChunk {
 export interface RecentTranscript {
   id: string;
   sessionId: string;
-  /** xAI file ID — actual text content lives on xAI Files */
-  xaiFileId: string;
   wordCount: number;
   timestamp: number;
 }
@@ -331,7 +329,6 @@ export interface RecentToolEvent {
   timestamp: number;
   toolName: string;
   toolAction: string;
-  xaiFileId: string;
 }
 
 export interface UserCalibration {

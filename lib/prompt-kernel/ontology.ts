@@ -6,7 +6,7 @@ export const WORKSPACE_ONTOLOGY = `
 VERIFICATION ONTOLOGY (Uncertain Systems):
 - Embeddable Knowledge Verification Protocols and Knowledge Regions are the hosted products.
 - Proof of work is recorded in the product UI when a participant runs a knowledge verification protocol. Public agent APIs create and edit Protocols and Knowledge Regions.
-- All PoW is stored with xAI file references plus protocol / session scope refs for later evaluation.
+- All PoW is stored in Postgres (payload jsonb) plus protocol / session scope refs for later evaluation.
 - A Protocol walks a hidden-state tree. Distance is how far that walk is from the prepared tree.
 - Public agent APIs are Protocol and Knowledge Region CRUD only. Headless start_session / upload_proof_of_work / end_session are not public.
 

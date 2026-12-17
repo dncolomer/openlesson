@@ -1,6 +1,6 @@
 /**
  * Raw session corpus: proof of work (payload jsonb inline) + field model + result.
- * Leftover xai_file_id values may still appear on old rows. Embeddings are derived.
+ * Embeddings are derived.
  */
 
 import {
@@ -30,7 +30,6 @@ export type CorpusProofOfWork = {
   toolAction: string | null;
   mimeType: string | null;
   fileName: string | null;
-  xaiFileId: string | null;
   timestampMs: number;
   metadata: Record<string, unknown>;
   payload: string | null;
@@ -54,17 +53,7 @@ export type SessionCorpusRecord = {
   sequence: string[];
   proofOfWork: CorpusProofOfWork[];
   embeddings: CorpusEmbeddingMeta[];
-  xaiFileIds: string[];
 };
-
-export function collectXaiFileIds(proofOfWork: readonly CorpusProofOfWork[]): string[] {
-  const ids = new Set<string>();
-  for (const row of proofOfWork) {
-    const id = typeof row.xaiFileId === "string" ? row.xaiFileId.trim() : "";
-    if (id) ids.add(id);
-  }
-  return [...ids];
-}
 
 export function corpusPowToFlowRows(proofOfWork: readonly CorpusProofOfWork[]): FlowPowRow[] {
   return proofOfWork.map((row) => ({
@@ -74,7 +63,6 @@ export function corpusPowToFlowRows(proofOfWork: readonly CorpusProofOfWork[]): 
     timestamp_ms: row.timestampMs,
     payload: row.payload,
     metadata: row.metadata,
-    xai_file_id: row.xaiFileId,
   }));
 }
 
@@ -104,7 +92,6 @@ export function buildSessionCorpusRecord(input: {
     sequence: sequenceFromResult(result),
     proofOfWork,
     embeddings: Array.isArray(input.embeddings) ? input.embeddings : [],
-    xaiFileIds: collectXaiFileIds(proofOfWork),
   };
 }
 

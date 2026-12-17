@@ -8,7 +8,6 @@
 import {
   normalizeFlowName,
   parseExactProblemOnCanvas,
-  parseGenerateProblemOnOpen,
 } from "@/lib/product-flow";
 import { parseFlowOpeningCanvasSceneForKind } from "@/lib/work-canvas/flow-opening-canvas";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
@@ -682,7 +681,7 @@ export function applyVerificationCommand(
         "verification",
         command.openingCanvasScene,
       ),
-      generateProblemOnOpen: parseGenerateProblemOnOpen(command.generateProblemOnOpen),
+      generateProblemOnOpen: false,
       durationMinutes: flowCountdownMinutes(command.durationMinutes),
       actionCatalog: parseLearningModelSize(command.actionCatalog),
       unsysModelSeed: nextFlowUnsysSeed(null, command.unsysModelSeed),
@@ -731,10 +730,7 @@ export function applyVerificationCommand(
         command.openingCanvasScene === undefined
           ? current.openingCanvasScene ?? null
           : parseFlowOpeningCanvasSceneForKind("verification", command.openingCanvasScene),
-      generateProblemOnOpen:
-        command.generateProblemOnOpen === undefined
-          ? Boolean(current.generateProblemOnOpen)
-          : parseGenerateProblemOnOpen(command.generateProblemOnOpen),
+      generateProblemOnOpen: false,
       durationMinutes:
         command.durationMinutes === undefined
           ? flowCountdownMinutes(current.durationMinutes)

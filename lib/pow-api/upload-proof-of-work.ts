@@ -199,8 +199,6 @@ export async function uploadWorkspaceProofOfWork(
     file_name: fileName,
     mime_type: mimeType,
     file_size: fileBytes.length,
-    xai_file_id: null,
-    xai_collection_id: null,
     payload,
     timestamp_ms: input.timestamp_ms ?? Date.now(),
     chunk_index: input.chunk_index ?? 0,

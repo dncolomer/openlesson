@@ -19,15 +19,10 @@ import {
 import { assertProtocolSettingInOrg } from "@/lib/organization/protocol-settings-store";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  parseFlowArtifacts,
   presentPublicFlowArtifacts,
   type FlowArtifact,
   type PublicFlowArtifact,
 } from "@/lib/protocols/flow-artifacts";
-import {
-  resolveFlowArtifactsFromBody,
-  uploadFlowArtifactBytes,
-} from "@/lib/protocols/flow-artifact-upload";
 import {
   parseFlowEnforcedChannels,
   type FlowEnforcedChannels,
@@ -144,20 +139,18 @@ function presentWizardFields(flow: {
   | "commands"
   | "enforced_channels"
 > {
-  const artifacts = parseFlowArtifacts(flow.artifacts);
   const openingCanvasScene = parseFlowOpeningCanvasScene(flow.openingCanvasScene);
-  const generateProblemOnOpen = parseExactProblemOnCanvas(flow.generateProblemOnOpen);
   const authoring_source = flowAuthoringSource({
     challenge: flow.challenge,
     topic: flow.topic,
-    generateProblemOnOpen,
-    artifacts,
+    generateProblemOnOpen: false,
+    artifacts: [],
     openingCanvasScene,
   });
   return {
     authoring_source,
     exact_problem_on_canvas: parseExactProblemOnCanvas(flow.exactProblemOnCanvas),
-    generate_problem_on_open: generateProblemOnOpen,
+    generate_problem_on_open: false,
     opening_canvas_scene: openingCanvasScene,
     unsys_model_seed: serializeFlowUnsysSeed(flow.unsysModelSeed),
     commands: serializeProblemCommandsConfig(
@@ -374,19 +367,6 @@ export async function getAgentFlow(
   return getAgentProtocol(null, flowId, ownerUserId);
 }
 
-export async function uploadAgentFlowFile(
-  auth: AuthContext,
-  body: Record<string, unknown>,
-): Promise<FlowArtifact> {
-  const owner = ownerUserId(auth);
-  return uploadFlowArtifactBytes({
-    fileName: String(body.fileName ?? body.file_name ?? body.name ?? ""),
-    mimeType: String(body.mimeType ?? body.mime_type ?? ""),
-    data: String(body.data ?? body.base64 ?? ""),
-    userId: owner,
-  });
-}
-
 export async function generateAgentFlowUnsysSeed(
   _body: Record<string, unknown>,
 ): Promise<{ model: unknown; unsys_model_seed: Record<string, unknown> | null }> {
@@ -407,17 +387,14 @@ export async function createAgentProtocol(
   const catalog = catalogProblemId ? await catalogTitleAndStatement(catalogProblemId) : null;
   const name = String(body.name || catalog?.title || "").trim();
   const challenge = protocolChallengeFromUnknown(body) || catalog?.statement || "";
-  const artifacts = await resolveFlowArtifactsFromBody({
-    artifacts: body.artifacts,
-    files: body.files,
-    userId: owner,
-  });
+  void body.artifacts;
+  void body.files;
   const unsysModelSeed = null;
   const draft = {
     ...emptyProtocolDraft(),
     name,
     challenge,
-    artifacts,
+    artifacts: [],
     actionCatalog: optionalNumber(body.action_catalog, body.actionCatalog) ?? 4,
     durationMinutes: optionalNumber(body.duration_minutes, body.durationMinutes) ?? 15,
     exactProblemOnCanvas: parseExactProblemOnCanvas(
@@ -426,9 +403,7 @@ export async function createAgentProtocol(
     openingCanvasScene: parseFlowOpeningCanvasScene(
       body.opening_canvas_scene ?? body.openingCanvasScene,
     ),
-    generateProblemOnOpen: parseExactProblemOnCanvas(
-      body.generate_problem_on_open ?? body.generateProblemOnOpen,
-    ),
+    generateProblemOnOpen: false,
     unsysModelSeed,
     commands: commandsFromBody(body) ?? null,
     enforcedChannels: parseFlowEnforcedChannels(
@@ -524,23 +499,17 @@ export async function updateAgentProtocol(
       ? undefined
       : protocolChallengeFromUnknown(body);
   const artifacts =
-    body.artifacts === undefined && body.files === undefined
-      ? undefined
-      : await resolveFlowArtifactsFromBody({
-          artifacts: body.artifacts !== undefined ? body.artifacts : existing.artifacts,
-          files: body.files,
-          userId: owner,
-        });
+    body.artifacts === undefined && body.files === undefined ? undefined : [];
+  void existing.artifacts;
   const durationMinutes = optionalNumber(body.duration_minutes, body.durationMinutes);
   const actionCatalog = optionalNumber(body.action_catalog, body.actionCatalog);
   const exactProblemOnCanvas = optionalBoolean(
     body.exact_problem_on_canvas,
     body.exactProblemOnCanvas,
   );
-  const generateProblemOnOpen = optionalBoolean(
-    body.generate_problem_on_open,
-    body.generateProblemOnOpen,
-  );
+  void body.generate_problem_on_open;
+  void body.generateProblemOnOpen;
+  const generateProblemOnOpen = false;
   const openingCanvasScene =
     body.opening_canvas_scene === undefined && body.openingCanvasScene === undefined
       ? undefined

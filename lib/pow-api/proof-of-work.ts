@@ -165,7 +165,6 @@ export interface WorkspaceProofOfWorkRow {
   file_name: string;
   mime_type: string;
   file_size: number | null;
-  xai_file_id: string | null;
   payload?: Json | null;
   timestamp_ms: number;
   chunk_index: number;
@@ -188,7 +187,7 @@ export function proofOfWorkQueryForAuth(auth: AuthContext) {
 
 /** List/insert selects omit payload (large jsonb). Hydrate paths use WITH_PAYLOAD. */
 export const PROOF_OF_WORK_SELECT =
-  "id, session_id, proof_of_work_type, pow_model_version, pow_catalog_version, file_name, mime_type, file_size, xai_file_id, timestamp_ms, chunk_index, metadata, tool_name, tool_action, device_name, sample_count, created_at";
+  "id, session_id, proof_of_work_type, pow_model_version, pow_catalog_version, file_name, mime_type, file_size, timestamp_ms, chunk_index, metadata, tool_name, tool_action, device_name, sample_count, created_at";
 
 export const PROOF_OF_WORK_SELECT_WITH_PAYLOAD = `${PROOF_OF_WORK_SELECT}, payload`;
 

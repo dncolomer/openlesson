@@ -1,7 +1,7 @@
 /**
  * Present proof_of_work index + hydrated JSON/JSONL bodies as a compact
- * Stored record explorer. Bytes stay on BlobStore; this never inlines
- * person audio/video or large image payloads.
+ * Stored record explorer. This never inlines person audio/video or large
+ * image payloads.
  */
 import type { FlowPowRow } from "@/lib/flow-embedding";
 
@@ -38,7 +38,6 @@ export type StoredRecordFile = {
   timestamp_ms: number | null;
   file_name: string | null;
   mime_type: string | null;
-  xai_file_id: string | null;
   file_size: number | null;
   schema: string | null;
   streams: string[];
@@ -112,7 +111,7 @@ export function storedRecordFileKind(row: StoredRecordPowRow): StoredRecordFileK
 
 export function shouldHydrateStoredRecordFile(row: StoredRecordPowRow): boolean {
   const hasInline = row.raw_payload != null;
-  if (!hasInline && !text(row.xai_file_id)) return false;
+  if (!hasInline) return false;
   if (isPersonMediaRow(row)) return false;
   const mime = mimeOf(row);
   if (mime.startsWith("image/") || mime.startsWith("audio/") || mime.startsWith("video/")) {
@@ -272,34 +271,18 @@ function inlineStoredRecordBody(row: StoredRecordPowRow): string | null {
 
 export async function loadStoredRecordBodies(
   rows: readonly StoredRecordPowRow[],
-  getText: (fileId: string) => Promise<string | null>,
 ): Promise<Record<string, string>> {
   const ranked = [...rows]
     .filter(shouldHydrateStoredRecordFile)
     .sort((a, b) => storedRecordHydratePriority(a) - storedRecordHydratePriority(b))
     .slice(0, RECORD_HYDRATE_MAX_FILES);
   const bodies: Record<string, string> = {};
-  await Promise.all(
-    ranked.map(async (row, index) => {
-      const inline = inlineStoredRecordBody(row);
-      if (inline) {
-        if (inline.length > RECORD_HYDRATE_MAX_BYTES) return;
-        const key = text(row.xai_file_id) || `payload:${index}`;
-        bodies[key] = inline;
-        return;
-      }
-      const id = text(row.xai_file_id);
-      if (!id) return;
-      try {
-        const body = await getText(id);
-        if (!body) return;
-        if (body.length > RECORD_HYDRATE_MAX_BYTES) return;
-        bodies[id] = body;
-      } catch {
-        /* leave unhydrated */
-      }
-    }),
-  );
+  ranked.forEach((row, index) => {
+    const inline = inlineStoredRecordBody(row);
+    if (!inline) return;
+    if (inline.length > RECORD_HYDRATE_MAX_BYTES) return;
+    bodies[`payload:${index}`] = inline;
+  });
   return bodies;
 }
 
@@ -308,21 +291,18 @@ export function presentStoredRecord(input: {
   bodies?: Record<string, string> | null;
   filePath?: string | null;
 }): StoredRecordView {
-  const filePath = text(input.filePath);
-  const bodies = input.bodies ?? {};
+  void input.filePath;
+  void input.bodies;
   const files: StoredRecordFile[] = [];
   const collected: StoredRecordSample[] = [];
   let rollup: Record<string, unknown> | null = null;
 
   for (const row of input.rows) {
     const kind = storedRecordFileKind(row);
-    const id = text(row.xai_file_id) || null;
     const inline = inlineStoredRecordBody(row);
     const hydratedText = inline && inline.length <= RECORD_HYDRATE_MAX_BYTES
       ? inline
-      : id
-        ? bodies[id]
-        : undefined;
+      : undefined;
     const hydrated = typeof hydratedText === "string" && hydratedText.length > 0;
     const meta = row.metadata && typeof row.metadata === "object" ? row.metadata : null;
     const schema = text(meta?.schema) || null;
@@ -338,13 +318,12 @@ export function presentStoredRecord(input: {
       timestamp_ms: Number.isFinite(Number(row.timestamp_ms)) ? Number(row.timestamp_ms) : null,
       file_name: text((row as { file_name?: string }).file_name) || text(row.payload) || null,
       mime_type: mimeOf(row) || null,
-      xai_file_id: id,
       file_size: Number.isFinite(Number(row.file_size)) ? Number(row.file_size) : null,
       schema,
       streams: metaStreams,
       sample_count: Number.isFinite(sampleCountRaw) ? sampleCountRaw : null,
       hydrated,
-      href: kind === "person_media" || !id || !filePath ? null : `${filePath}?fileId=${encodeURIComponent(id)}`,
+      href: null,
     });
     if (!hydrated || !hydratedText) continue;
     const ingested = ingestBody(row, hydratedText);

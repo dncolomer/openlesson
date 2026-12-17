@@ -38,14 +38,6 @@ describe("stored record presenter", () => {
     };
     const view = presentStoredRecord({
       filePath: FILE_PATH,
-      bodies: {
-        file_chunk: jsonl([pointer, speech]),
-        file_rollup: JSON.stringify({
-          session_id: "s1",
-          streams: [{ stream: "pointer", xai_file_id: "file_chunk", sample_count: 1 }],
-          counts: { pointer: 1, speech: 1 },
-        }),
-      },
       rows: [
         {
           type: "tool",
@@ -53,7 +45,7 @@ describe("stored record presenter", () => {
           tool_action: "draw_text",
           timestamp_ms: 20,
           payload: "pointer-s1-10-0.jsonl",
-          xai_file_id: "file_chunk",
+          raw_payload: jsonl([pointer, speech]),
           mime_type: "application/json",
           metadata: { streams: ["pointer", "speech"], sample_count: 2 },
         },
@@ -63,7 +55,11 @@ describe("stored record presenter", () => {
           tool_action: "behavior_batch",
           timestamp_ms: 21,
           payload: "counts.json",
-          xai_file_id: "file_rollup",
+          raw_payload: {
+            session_id: "s1",
+            streams: [{ stream: "pointer", sample_count: 1 }],
+            counts: { pointer: 1, speech: 1 },
+          },
           mime_type: "application/json",
           metadata: {},
         },
@@ -73,7 +69,6 @@ describe("stored record presenter", () => {
           tool_action: null,
           timestamp_ms: 15,
           payload: "shot.png",
-          xai_file_id: "file_shot",
           mime_type: "image/png",
           file_size: 1200,
           metadata: {},
@@ -87,7 +82,7 @@ describe("stored record presenter", () => {
     expect(view.streams[1]?.samples[0]?.body).toMatchObject({ text: "hello", is_final: true });
     expect(view.rollup?.counts).toEqual({ pointer: 1, speech: 1 });
     expect(view.files.map((file) => file.kind)).toEqual(["canvas", "canvas", "tool"]);
-    expect(view.files[2]?.href).toBe(`${FILE_PATH}?fileId=file_shot`);
+    expect(view.files[2]?.href).toBeNull();
     expect(view.files[2]?.hydrated).toBe(false);
   });
 
@@ -102,20 +97,18 @@ describe("stored record presenter", () => {
     }));
     const view = presentStoredRecord({
       filePath: FILE_PATH,
-      bodies: { file_hover: jsonl(lines) },
       rows: [
         {
           type: "tool",
           tool_name: "canvas",
           tool_action: "hover",
-          xai_file_id: "file_hover",
           mime_type: "application/json",
           payload: "hover.jsonl",
+          raw_payload: jsonl(lines),
         },
         {
           type: "video",
           tool_name: "webcam",
-          xai_file_id: "file_vid",
           mime_type: "video/webm",
           payload: "clip.webm",
         },
@@ -123,7 +116,6 @@ describe("stored record presenter", () => {
           type: "tool",
           tool_name: "canvas",
           tool_action: "canvas_draw",
-          xai_file_id: "file_canvas",
           mime_type: "application/json",
           payload: "ile-canvas.json",
         },
@@ -138,8 +130,8 @@ describe("stored record presenter", () => {
       type: "tool",
       tool_name: "canvas",
       tool_action: "canvas_draw",
-      xai_file_id: "file_canvas",
       mime_type: "application/json",
+      raw_payload: {},
     })).toBe(false);
   });
 
@@ -152,18 +144,12 @@ describe("stored record presenter", () => {
       hid: "n1",
     };
     expect(parseBehaviorJsonl(jsonl([sample]))).toHaveLength(1);
-    const order: string[] = [];
     const bodies = await loadStoredRecordBodies(
       [
-        { type: "tool", tool_name: "other", xai_file_id: "file_other", mime_type: "application/json" },
-        { type: "tool", tool_name: "canvas", xai_file_id: "file_canvas", mime_type: "application/json" },
+        { type: "tool", tool_name: "other", mime_type: "application/json", raw_payload: {} },
+        { type: "tool", tool_name: "canvas", mime_type: "application/json", raw_payload: {} },
       ],
-      async (id) => {
-        order.push(id);
-        return "{}";
-      },
     );
-    expect(order.sort()).toEqual(["file_canvas", "file_other"]);
-    expect(Object.keys(bodies).sort()).toEqual(["file_canvas", "file_other"]);
+    expect(Object.keys(bodies).sort()).toEqual(["payload:0", "payload:1"]);
   });
 });

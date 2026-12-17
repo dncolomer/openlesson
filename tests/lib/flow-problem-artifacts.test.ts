@@ -10,10 +10,8 @@ import {
   emptyVerificationState,
 } from "@/lib/protocols/verification-flow";
 import {
-  parseFlowArtifact,
   parseFlowArtifacts,
-  presentPublicFlowArtifact,
-  isFlowArtifactFileId,
+  presentPublicFlowArtifacts,
 } from "@/lib/protocols/flow-artifacts";
 import {
   buildSessionBranchGenerateMaterial,
@@ -41,24 +39,13 @@ function read(rel: string): string {
 const ARTIFACT = {
   name: "brief.pdf",
   mimeType: "application/pdf",
-  xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
 };
 
 describe("flow authoring: name + Problem + artifacts", () => {
   it("accepts name+The Protocol Challenge and ignores a questions array", () => {
-    expect(isFlowArtifactFileId(ARTIFACT.xaiFileId)).toBe(true);
-    expect(
-      parseFlowArtifact({
-        name: "brief.pdf",
-        mime_type: "application/pdf",
-        file_id: ARTIFACT.xaiFileId,
-      }),
-    ).toEqual(ARTIFACT);
-    expect(presentPublicFlowArtifact(ARTIFACT)).toEqual({
-      name: "brief.pdf",
-      mime_type: "application/pdf",
-      file_id: ARTIFACT.xaiFileId,
-    });
+    expect(parseFlowArtifacts([ARTIFACT])).toEqual([]);
+    expect(presentPublicFlowArtifacts([ARTIFACT])).toEqual([]);
 
     const empty = acceptProductFlowPublish({
       ...emptyProductFlowDraft(),
@@ -80,7 +67,7 @@ describe("flow authoring: name + Problem + artifacts", () => {
     expect(accepted.name).toBe("Named");
     expect(accepted.topic).toBe("Break down the surface-code decoder");
     expect(accepted.challenge).toBe("Break down the surface-code decoder");
-    expect(accepted.artifacts).toEqual([ARTIFACT]);
+    expect(accepted.artifacts).toEqual([]);
     expect(accepted.questions).toEqual(["Break down the surface-code decoder"]);
 
     const viaGoal = acceptProductFlowPublish({
@@ -98,7 +85,7 @@ describe("flow authoring: name + Problem + artifacts", () => {
     const extra = {
       name: "notes.txt",
       mimeType: "text/plain",
-      xaiFileId: "file_11111111-2222-4333-8444-555555555555",
+      fileId: "11111111-2222-4333-8444-555555555555",
     };
 
     const verify = applyVerificationCommand(emptyVerificationState(), {
@@ -117,7 +104,7 @@ describe("flow authoring: name + Problem + artifacts", () => {
     expect(verify.flow?.questions).toEqual([
       { id: "q-1", text: "When does a learned decoder beat MWPM?" },
     ]);
-    expect(verify.flow?.artifacts).toEqual([ARTIFACT]);
+    expect(verify.flow?.artifacts).toEqual([]);
     const updated = applyVerificationCommand(verify.state, {
       type: "update",
       ownerUserId: "owner-1",
@@ -126,18 +113,13 @@ describe("flow authoring: name + Problem + artifacts", () => {
     });
     expect(updated.ok).toBe(true);
     if (!updated.ok) return;
-    expect(updated.flow?.artifacts).toEqual([ARTIFACT, extra]);
+    expect(updated.flow?.artifacts).toEqual([]);
   });
 
-  it("uploads flow artifacts through org-scoped xAI Files", () => {
-    const route = read("app/api/v3/protocols/files/route.ts");
-    const helper = read("lib/protocols/flow-artifact-upload.ts");
-    expect(route).toContain("uploadAgentFlowFile");
-    expect(helper).toContain("uploadFlowArtifactBytes");
-    expect(route).not.toMatch(/uploadFileToXAI\(/);
-    expect(helper).toContain("uploadOrgScopedXaiFile");
-    expect(helper).toContain("organizationIdForUser");
-    expect(parseFlowArtifacts([ARTIFACT, { name: "bad" }])).toEqual([ARTIFACT]);
+  it("does not upload flow artifacts", () => {
+    expect(existsSync(join(ROOT, "app/api/v3/protocols/files/route.ts"))).toBe(false);
+    expect(existsSync(join(ROOT, "lib/protocols/flow-artifact-upload.ts"))).toBe(false);
+    expect(parseFlowArtifacts([ARTIFACT, { name: "bad" }])).toEqual([]);
   });
 });
 
@@ -149,9 +131,9 @@ describe("unsys generate material from Problem + files", () => {
       artifacts: [ARTIFACT],
     });
     expect(solve.user).toContain("Decode a distance-5 rotated surface-code chain");
-    expect(solve.user).toContain(ARTIFACT.xaiFileId);
-    expect(solve.user).toContain("brief.pdf");
-    expect(solve.fileIds).toEqual([ARTIFACT.xaiFileId]);
+    expect(solve.user).not.toContain(ARTIFACT.fileId);
+    expect(solve.user).not.toContain("brief.pdf");
+    expect(solve.fileIds).toEqual([]);
     expect(solve.user.toLowerCase()).not.toContain("crafting insights");
 
     const verify = buildSessionBranchGenerateMaterial(
@@ -163,7 +145,7 @@ describe("unsys generate material from Problem + files", () => {
       }),
     );
     expect(verify.user).toContain("When does a learned decoder beat MWPM?");
-    expect(verify.fileIds).toEqual([ARTIFACT.xaiFileId]);
+    expect(verify.fileIds).toEqual([]);
 
     const guided = buildSessionBranchGenerateMaterial({
       kind: "learn",

@@ -56,7 +56,6 @@ describe("session corpus re-embed", () => {
           timestamp_ms: 1,
           payload: "delta at each step",
           metadata: { transcript_snapshot: "delta at each step" },
-          xai_file_id: "file_11111111-1111-1111-1111-111111111111",
         },
       ],
     });
@@ -77,14 +76,12 @@ describe("session corpus re-embed", () => {
           toolAction: "speech_stop",
           mimeType: "application/json",
           fileName: "speech.json",
-          xaiFileId: "file_11111111-1111-1111-1111-111111111111",
           timestampMs: 1,
           metadata: { transcript_snapshot: "delta at each step" },
           payload: "delta at each step",
         },
       ],
     });
-    expect(corpus.xaiFileIds).toEqual(["file_11111111-1111-1111-1111-111111111111"]);
     const rebuilt = await reembedSessionCorpus(corpus, "verify");
     expect(rebuilt.vector).toHaveLength(FLOW_EMBEDDING_DIM);
     expect(rebuilt.vector).toEqual(original.vector);

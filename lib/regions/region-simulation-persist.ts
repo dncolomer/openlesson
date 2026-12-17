@@ -80,7 +80,6 @@ export async function persistRegionSimulationProof(input: {
       file_name: `${runId}-${index}.json`,
       mime_type: "application/json",
       file_size: Buffer.byteLength(JSON.stringify(payload), "utf8"),
-      xai_file_id: null,
       payload,
       timestamp_ms: row.timestamp_ms ?? index,
       chunk_index: index,

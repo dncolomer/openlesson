@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 const ARTIFACT = {
   name: "brief.pdf",
   mimeType: "application/pdf",
-  xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
 };
 
 const SCRATCH =

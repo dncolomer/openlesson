@@ -496,7 +496,6 @@ export function flowPowFromWorkspaceRow(row: {
   timestamp_ms?: number | null;
   metadata?: unknown;
   file_name?: string | null;
-  xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
   payload?: unknown;

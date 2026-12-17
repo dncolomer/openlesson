@@ -6,7 +6,7 @@ The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, e
 
 Three public families, REST ↔ MCP for the professor journey:
 
-1. **Protocol API** (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`): pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference, Skills, AI use. One Author source (`challenge`, files, or `opening_canvas_scene`), enforced channels, labeled links, optional starting-board URL.
+1. **Protocol API** (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`): pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference, Skills, AI use. One Author source (`challenge` or `opening_canvas_scene`), enforced channels, labeled links, optional starting-board URL.
 2. **Protocol settings** (`/api/v3/protocol-settings`): named canvas looks from paintable parts. Do not send `prompt`. Mint `/preview/{token}` for a human.
 3. **Knowledge Regions API** (`/api/v3/knowledge-regions`): full CRUD plus options (protocols, Uncertain Systems simulation catalog, AI-use simulation) for labelled simulated sets.
 
@@ -40,7 +40,6 @@ Authorization: Bearer sk_…
 | `GET` | `/api/v3/catalog/problems` | `list_catalog_problems` |
 | `GET` | `/api/v3/protocols` | `list_protocols` |
 | `POST` | `/api/v3/protocols` | `create_protocol` |
-| `POST` | `/api/v3/protocols/files` | `upload_protocol_file` |
 | `GET` | `/api/v3/protocols/{protocol_id}` | `get_protocol` |
 | `GET` | `/api/v3/protocols/{protocol_id}/url` | `get_protocol_url` |
 | `PATCH` | `/api/v3/protocols/{protocol_id}` | `update_protocol` |

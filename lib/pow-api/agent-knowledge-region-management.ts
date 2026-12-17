@@ -85,7 +85,7 @@ const REGION_DETAIL_SELECT =
   "id, owner_user_id, organization_id, name, description, subject_count, subjects, created_at, embedding_model_id, centroid, cosine_threshold, mean_radius, verify_flow_id";
 const FLOW_TABLE = "verify_flows";
 const POW_SELECT =
-  "proof_of_work_type, tool_name, tool_action, timestamp_ms, metadata, file_name, session_id, xai_file_id, mime_type, file_size, payload";
+  "proof_of_work_type, tool_name, tool_action, timestamp_ms, metadata, file_name, session_id, mime_type, file_size, payload";
 
 export type PresentedAgentKnowledgeRegionModelVersion = ReturnType<typeof presentRegionModelVersions>[number];
 
@@ -760,7 +760,7 @@ export async function getAgentKnowledgeRegionRun(input: {
     };
   }
   const pow = (data || []).map((row) => flowPowFromWorkspaceRow(row));
-  const bodies = await loadStoredRecordBodies(pow, async () => null);
+  const bodies = await loadStoredRecordBodies(pow);
   return {
     knowledge_region_id: region.id,
     run_id: runId,

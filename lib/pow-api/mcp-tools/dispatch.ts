@@ -6,7 +6,6 @@ import {
   getAgentProtocolUrl,
   listAgentProtocols,
   updateAgentProtocol,
-  uploadAgentFlowFile,
 } from "../agent-flow-management";
 import {
   createAgentProtocolLink,
@@ -37,7 +36,6 @@ import {
   simulateAgentKnowledgeRegion,
   updateAgentKnowledgeRegion,
 } from "../agent-knowledge-region-management";
-import { presentPublicFlowArtifact } from "@/lib/protocols/flow-artifacts";
 import {
   getAgentProtocolClassReadings,
   getAgentProtocolUncertaintyTree,
@@ -102,20 +100,6 @@ export async function callMcpProofOfWorkTool(
     assertNoRetiredKind(args);
     const protocol = await createAgentProtocol(auth, undefined, args, organizationId);
     return await evidenceToolResult({ protocol }, { endpoint: "create_protocol" });
-  }
-
-  if (name === "upload_protocol_file") {
-    requireScope(auth.scopes, "protocols:write");
-    const artifact = await uploadAgentFlowFile(auth, args);
-    return await evidenceToolResult(
-      {
-        artifact: presentPublicFlowArtifact(artifact),
-        file_id: artifact.xaiFileId,
-        name: artifact.name,
-        mime_type: artifact.mimeType ?? null,
-      },
-      { endpoint: "upload_protocol_file" },
-    );
   }
 
   if (name === "generate_protocol_unsys_seed") {

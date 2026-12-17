@@ -41,7 +41,6 @@ export const PROTOCOL_LABEL = "Protocol" as const;
 export const DASHBOARD_PROTOCOLS_PATH = "/api/v3/protocols";
 export const DASHBOARD_FLOWS_PATH = DASHBOARD_PROTOCOLS_PATH;
 export const DASHBOARD_FLOWS_GENERATE_PATH = "/api/v3/protocols";
-export const DASHBOARD_FLOW_FILES_PATH = "/api/v3/protocols/files";
 /** Problem generation runs on protocol create. No dedicated generate-problem HTTP route. */
 export const DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH = "/api/v3/protocols";
 
@@ -101,7 +100,7 @@ export function parseGenerateProblemOnOpen(value: unknown): boolean {
 }
 
 /** Exclusive Author source. Exact problem on canvas is only valid on `problem`. */
-export type FlowAuthoringSource = "problem" | "artifacts" | "canvas";
+export type FlowAuthoringSource = "problem" | "canvas";
 
 export function protocolChallengeFromUnknown(input: {
   challenge?: unknown;
@@ -126,12 +125,8 @@ export function flowAuthoringSource(input: {
   if (flowOpeningCanvasHasContent(parseFlowOpeningCanvasScene(input.openingCanvasScene))) {
     return "canvas";
   }
-  if (
-    parseGenerateProblemOnOpen(input.generateProblemOnOpen) &&
-    parseFlowArtifacts(input.artifacts).length > 0
-  ) {
-    return "artifacts";
-  }
+  void input.generateProblemOnOpen;
+  void input.artifacts;
   return "problem";
 }
 
@@ -325,9 +320,7 @@ export function productFlowAuthorHasMaterial(
 ): boolean {
   if (productFlowProblem(draft)) return true;
   if (flowOpeningCanvasHasContent(draft.openingCanvasScene)) return true;
-  return (
-    parseGenerateProblemOnOpen(draft.generateProblemOnOpen) && draft.artifacts.length > 0
-  );
+  return false;
 }
 
 export function productFlowWizardCanAdvance(
@@ -395,17 +388,13 @@ export function acceptProtocolPublish(
   const name = normalizeFlowName(draft.name);
   if (!name) return { ok: false, reason: "name_required" };
   const openingCanvasScene = parseFlowOpeningCanvasScene(draft.openingCanvasScene);
-  const artifacts = parseFlowArtifacts(draft.artifacts);
-  const generateProblemOnOpen =
-    artifacts.length > 0 &&
-    (parseGenerateProblemOnOpen(draft.generateProblemOnOpen) ||
-      (!productFlowProblem(draft) && !flowOpeningCanvasHasContent(openingCanvasScene)));
+  void parseFlowArtifacts(draft.artifacts);
   const challenge =
     productFlowPublishTopicFromOpeningCanvas({
       problem: productFlowProblem(draft),
       name,
       scene: openingCanvasScene,
-    }) || (generateProblemOnOpen ? name : "");
+    }) || "";
   if (!challenge) return { ok: false, reason: "challenge_required" };
   const actionCatalog = parseLearningModelSize(draft.actionCatalog);
   const durationMinutes = flowCountdownMinutes(draft.durationMinutes);
@@ -414,11 +403,10 @@ export function acceptProtocolPublish(
     challenge,
     topic: productFlowProblem(draft),
     problem: productFlowProblem(draft),
-    generateProblemOnOpen,
-    artifacts,
+    generateProblemOnOpen: false,
+    artifacts: [],
     openingCanvasScene,
   });
-  const persistGenerate = source === "artifacts";
   const persistScene = source === "canvas" ? openingCanvasScene : null;
   const exactProblemOnCanvas =
     source === "problem" &&
@@ -427,7 +415,7 @@ export function acceptProtocolPublish(
       topic: productFlowProblem(draft),
       problem: productFlowProblem(draft),
       generateProblemOnOpen: false,
-      artifacts,
+      artifacts: [],
       openingCanvasScene: null,
     }) &&
     parseExactProblemOnCanvas(draft.exactProblemOnCanvas);
@@ -442,12 +430,12 @@ export function acceptProtocolPublish(
     name,
     challenge,
     questions: pool,
-    artifacts,
+    artifacts: [],
     actionCatalog,
     durationMinutes,
     exactProblemOnCanvas,
     openingCanvasScene: persistScene,
-    generateProblemOnOpen: persistGenerate,
+    generateProblemOnOpen: false,
     unsysModelSeed,
     commands: serializeProblemCommandsConfig(commands)
       ? commands

@@ -606,10 +606,6 @@ CREATE TABLE public.organizations (
     xai_api_key_status text DEFAULT 'pending'::text NOT NULL,
     xai_api_key_error text,
     xai_api_key_created_at timestamp with time zone,
-    xai_collection_id text,
-    xai_collection_name text,
-    xai_collection_status text DEFAULT 'pending'::text NOT NULL,
-    xai_collection_error text,
     logo_url text,
     custom_aesthetic_urls text[] DEFAULT '{}'::text[] NOT NULL,
     llm_backend text DEFAULT 'platform'::text NOT NULL,
@@ -629,8 +625,7 @@ CREATE TABLE public.organizations (
     CONSTRAINT organizations_kind_check CHECK ((kind = ANY (ARRAY['personal'::text, 'team'::text, 'partner'::text]))),
     CONSTRAINT organizations_llm_backend_check CHECK ((llm_backend = ANY (ARRAY['platform'::text, 'custom'::text]))),
     CONSTRAINT organizations_llm_provider_check CHECK (((llm_provider IS NULL) OR (llm_provider = ANY (ARRAY['xai'::text, 'openai-compatible'::text])))),
-    CONSTRAINT organizations_xai_api_key_status_check CHECK ((xai_api_key_status = ANY (ARRAY['pending'::text, 'ready'::text, 'error'::text, 'revoked'::text]))),
-    CONSTRAINT organizations_xai_collection_status_check CHECK ((xai_collection_status = ANY (ARRAY['pending'::text, 'ready'::text, 'error'::text])))
+    CONSTRAINT organizations_xai_api_key_status_check CHECK ((xai_api_key_status = ANY (ARRAY['pending'::text, 'ready'::text, 'error'::text, 'revoked'::text])))
 );
 
 
@@ -668,7 +663,6 @@ CREATE TABLE public.proof_of_work (
     file_name text DEFAULT ''::text NOT NULL,
     mime_type text DEFAULT 'application/json'::text NOT NULL,
     file_size integer DEFAULT 0,
-    xai_file_id text,
     payload jsonb,
     timestamp_ms bigint DEFAULT ((EXTRACT(epoch FROM now()) * (1000)::numeric))::bigint NOT NULL,
     chunk_index integer DEFAULT 0 NOT NULL,
@@ -683,7 +677,6 @@ CREATE TABLE public.proof_of_work (
     organization_id uuid,
     created_by_api_key_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    xai_collection_id text,
     pow_model_version text DEFAULT 'pow-model-v1'::text NOT NULL,
     pow_catalog_version text DEFAULT 'pow-v1'::text NOT NULL,
     verify_flow_id uuid,
@@ -696,11 +689,9 @@ CREATE TABLE public.proof_of_work (
 -- Name: TABLE proof_of_work; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.proof_of_work IS 'Raw evidence corpus. payload jsonb holds the row body (text or JSON). xai_file_id is optional leftover from file storage. Product code must not delete rows. Embeddings are derived from this table.';
+COMMENT ON TABLE public.proof_of_work IS 'Raw evidence corpus. payload jsonb holds the row body (text or JSON). Product code must not delete rows. Embeddings are derived from this table.';
 
 COMMENT ON COLUMN public.proof_of_work.payload IS 'Inline proof-of-work body (JSON or text). List queries must omit this column.';
-
-COMMENT ON COLUMN public.proof_of_work.xai_file_id IS 'Optional leftover BlobStore id. New proof-of-work rows leave this null. Protocol Challenge files are not stored here.';
 
 
 --

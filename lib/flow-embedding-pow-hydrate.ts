@@ -105,7 +105,6 @@ export type StoredProofRow = {
   timestamp_ms?: number | null;
   metadata?: unknown;
   file_name?: string | null;
-  xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
   payload?: unknown;
@@ -150,7 +149,6 @@ export function flowPowFromStoredProofRow(
       }),
       raw_payload: row.payload ?? null,
       metadata: stamped,
-      xai_file_id: textOf(row.xai_file_id) || null,
       mime_type: textOf(row.mime_type) || null,
       file_size: Number.isFinite(fileSize) ? fileSize : null,
     };
@@ -168,7 +166,6 @@ export function flowPowFromStoredProofRow(
       }),
       raw_payload: null,
       metadata,
-      xai_file_id: textOf(row.xai_file_id) || null,
       mime_type: textOf(row.mime_type) || null,
       file_size: null,
     };

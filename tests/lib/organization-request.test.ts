@@ -83,9 +83,6 @@ describe("organization request targeting", () => {
     expect(readRepo("app/api/v3/pow/keys/route.ts")).toContain(
       "requireAgentRequestOrganization",
     );
-    expect(readRepo("app/api/v3/protocols/files/route.ts")).toContain(
-      "requireAgentRequestOrganization",
-    );
     expect(readRepo("app/api/v3/launches/route.ts")).toContain(
       "requireAgentRequestOrganization",
     );

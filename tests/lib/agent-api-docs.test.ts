@@ -69,8 +69,9 @@ describe("agent API docs catalog", () => {
     expect(skill).not.toContain("api_plan_required");
     expect(skill).not.toContain("Dashboard Integrations");
     expect(skill).toContain("unsys_model_seed");
-    expect(skill).toContain("file_id");
     expect(skill).not.toContain("xai_file_id");
+    expect(skill).not.toContain("upload_protocol_file");
+    expect(skill).not.toContain("/api/v3/protocols/files");
     expect(skill).toContain("## Interpreting result fields");
     expect(skill).toContain("/visualization-ideas.md");
     expect(skill).toContain("observations[].unsys.distance");

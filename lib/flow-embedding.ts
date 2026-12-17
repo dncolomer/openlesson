@@ -60,7 +60,6 @@ export type FlowPowRow = {
   /** DB jsonb before written-work extraction. Compacted Path raw omits this. */
   raw_payload?: unknown;
   metadata?: Record<string, unknown> | null;
-  xai_file_id?: string | null;
   mime_type?: string | null;
   file_size?: number | null;
 };

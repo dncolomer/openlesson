@@ -85,7 +85,7 @@ async function main() {
 
     const pow = await client.query(`
       SELECT id, session_id, proof_of_work_type, tool_name, tool_action,
-             mime_type, file_name, xai_file_id, timestamp_ms, metadata, ${payloadSelect}
+             mime_type, file_name, timestamp_ms, metadata, ${payloadSelect}
       FROM public.proof_of_work
       ORDER BY timestamp_ms ASC
     `);
@@ -109,7 +109,6 @@ async function main() {
         toolAction: row.tool_action ?? null,
         mimeType: row.mime_type ?? null,
         fileName: row.file_name ?? null,
-        xaiFileId: row.xai_file_id ?? null,
         timestampMs: Number(row.timestamp_ms) || 0,
         metadata: meta,
         payload: payloadToString(row.payload, meta),
@@ -146,7 +145,6 @@ async function main() {
 
     const jsonlPath = path.join(outDir, "sessions.jsonl");
     const stream = fs.createWriteStream(jsonlPath);
-    const allFileIds = new Set<string>();
     let written = 0;
     for (const row of sessions.rows) {
       const sessionId = String(row.id);
@@ -159,7 +157,6 @@ async function main() {
         proofOfWork: powBySession.get(sessionId) || [],
         embeddings: embBySession.get(sessionId) || [],
       });
-      for (const id of record.xaiFileIds) allFileIds.add(id);
       stream.write(`${JSON.stringify(record)}\n`);
       written += 1;
     }
@@ -174,13 +171,12 @@ async function main() {
       written_at: new Date().toISOString(),
       session_count: written,
       proof_of_work_count: pow.rows.length,
-      leftover_xai_file_id_count: allFileIds.size,
     };
     fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2));
 
     console.log(
       JSON.stringify(
-        { ok: true, outDir, session_count: written, leftover_xai_file_ids: allFileIds.size },
+        { ok: true, outDir, session_count: written },
         null,
         2,
       ),

@@ -125,7 +125,6 @@ export const AGENT_API_PUBLIC_ERRORS: readonly AgentApiErrorDoc[] = [
     tools: [
       "create_protocol",
       "update_protocol",
-      "upload_protocol_file",
       "prepare_problem",
       "create_knowledge_region",
       "update_knowledge_region",
@@ -177,15 +176,6 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     tools: ["create_protocol", "update_protocol"],
   },
   {
-    id: "artifacts",
-    title: "artifacts",
-    kind: "request",
-    summary:
-      "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data.",
-    example: [{ name: "brief.pdf", mime_type: "application/pdf", file_id: "file_…" }],
-    tools: ["create_protocol", "update_protocol"],
-  },
-  {
     id: "protocol",
     title: "protocol",
     kind: "response",
@@ -195,7 +185,6 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       name: "Linear systems",
       challenge: "Solve Ax = b",
       questions: ["Solve Ax = b"],
-      artifacts: [],
       duration_minutes: null,
       authoring_source: "problem",
       exact_problem_on_canvas: true,
@@ -730,7 +719,6 @@ function schemaExample(id: string): unknown {
 function successStatus(name: string): number {
   if (
     name === "create_protocol" ||
-    name === "upload_protocol_file" ||
     name === "create_launch" ||
     name === "create_api_key"
   ) {
@@ -886,13 +874,6 @@ function responseExampleForTool(name: string): unknown {
       return schemaExample("class_readings");
     case "delete_protocol":
       return { deleted: true, protocol_id: AGENT_API_EXAMPLE_PROTOCOL_ID };
-    case "upload_protocol_file":
-      return {
-        artifact: { name: "brief.pdf", mime_type: "application/pdf", file_id: "file_…" },
-        file_id: "file_…",
-        name: "brief.pdf",
-        mime_type: "application/pdf",
-      };
     case "generate_protocol_unsys_seed":
       return { model: schemaExample("unsys_model_seed"), unsys_model_seed: schemaExample("unsys_model_seed") };
     case "get_protocol_url":
@@ -1143,7 +1124,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** \`GET /api/v3/catalog/problems\`, \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/files\`, \`POST /api/v3/protocols/{protocol_id}/prepare-problem\`, \`GET /api/v3/protocols/{protocol_id}/uncertainty-tree\`, \`GET /api/v3/protocols/{protocol_id}/readings\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Pick a ready catalog problem (\`catalog_problem_id\`) or create with one Author source: written \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`), files (challenge generated when a learner opens), or \`opening_canvas_scene\`. Optional \`professor_trace\` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send \`kind\`. Do not send a tree (\`unsys_model_seed\`). \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** \`GET /api/v3/catalog/problems\`, \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/{protocol_id}/prepare-problem\`, \`GET /api/v3/protocols/{protocol_id}/uncertainty-tree\`, \`GET /api/v3/protocols/{protocol_id}/readings\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Pick a ready catalog problem (\`catalog_problem_id\`) or write \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`) or \`opening_canvas_scene\`. Optional \`professor_trace\` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send \`kind\`. Do not send a tree (\`unsys_model_seed\`). Do not send \`artifacts\`, \`files\`, or \`generate_problem_on_open\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Named rows remain. Style, \`preset\`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send \`prompt\`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via \`GET/PATCH /api/v3/account\` (\`get_account\` / \`update_account\`).
 3. **Knowledge Regions API:** \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`. Create takes \`protocol_ids\` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send \`strategy_ids\` or \`custom_strategies\`. Class-level readings are \`get_protocol_class_readings\`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
 
@@ -1191,7 +1172,7 @@ Content-Type: application/json
 
 ${tools}
 
-**Partner agents:** \`list_catalog_problems\`, then \`upload_protocol_file\` (optional) → \`create_protocol\` (pick \`catalog_problem_id\` or write a challenge; optional \`professor_trace\`) → \`prepare_problem\` (also runs on create) → \`get_protocol_uncertainty_tree\` (view only) → \`get_protocol\` → \`get_protocol_url\` → students on canvas → \`get_protocol_class_readings\`. Optional \`prepare_protocol_board\` (starting board URL; not prepare-problem). Use \`delete_protocol\` when a protocol should be removed. Canvas logo: \`update_account\`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Class-level readings are \`get_protocol_class_readings\`, not leftover \`get_knowledge_region_candidate\`.
+**Partner agents:** \`list_catalog_problems\` → \`create_protocol\` (pick \`catalog_problem_id\` or write a challenge; optional \`professor_trace\`) → \`prepare_problem\` (also runs on create) → \`get_protocol_uncertainty_tree\` (view only) → \`get_protocol\` → \`get_protocol_url\` → students on canvas → \`get_protocol_class_readings\`. Optional \`prepare_protocol_board\` (starting board URL; not prepare-problem). Use \`delete_protocol\` when a protocol should be removed. Canvas logo: \`update_account\`. Protocol setting rows still exist; style fields are ignored on hosted screens. Regions remain for labelled simulated sets: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Class-level readings are \`get_protocol_class_readings\`, not leftover \`get_knowledge_region_candidate\`.
 
 ---
 
@@ -1199,19 +1180,18 @@ ${tools}
 
 1. \`list_catalog_problems\`: ready catalog problems (reference embeddings, uncertainty tree, small labelled set)
 2. \`list_protocols\`: knowledge verification protocols owned by this key
-3. \`upload_protocol_file\` for Protocol Challenge context files (PDF, text, image)
-4. \`create_protocol\`. Pick \`catalog_problem_id\`, or send \`challenge\` (optional \`exact_problem_on_canvas\`), \`artifacts\` (\`generate_problem_on_open\`: a new challenge when a learner opens), or \`opening_canvas_scene\` (or mint \`prepare_protocol_board\` and let a human draw a starting board). Optional \`professor_trace\` from one canvas solve. Also \`enforced_channels\`, \`duration_minutes\`. Do not send \`kind\`. Do not send \`unsys_model_seed\` / \`generate_unsys\`.
-5. \`prepare_problem\`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
-6. \`get_protocol_uncertainty_tree\`: view the service-generated tree. Professors do not build or edit it.
-7. \`get_protocol\`
-8. \`get_protocol_url\`: public launch URL. Query \`identity\` (aliases \`id\`, \`candidate_id\`, \`study_code\`) to skip Identify yourself. LTI custom \`study_code\` is also accepted. Set \`require_study_code\` on the protocol to hide the free-text identity form.
-9. Optional \`update_account\` to set the canvas logo. \`create_protocol_setting\` still exists; style fields are ignored on hosted screens. Never send \`prompt\`.
-10. \`update_protocol\`
-11. \`delete_protocol\` when a protocol should be removed
-12. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
-13. \`get_protocol_class_readings\`: class-level Reference, Skills, and AI use
-14. \`get_knowledge_region_options\`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
-15. \`create_knowledge_region\` with \`name\` and \`protocol_ids\`. Uncertain Systems prepares simulated data. Optional \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`. Do not send \`strategy_ids\` or \`custom_strategies\`.
+3. \`create_protocol\`. Pick \`catalog_problem_id\`, or send \`challenge\` (optional \`exact_problem_on_canvas\`), or \`opening_canvas_scene\` (or mint \`prepare_protocol_board\` and let a human draw a starting board). Optional \`professor_trace\` from one canvas solve. Also \`enforced_channels\`, \`duration_minutes\`. Do not send \`kind\`. Do not send \`unsys_model_seed\` / \`generate_unsys\`. Do not send \`artifacts\`, \`files\`, or \`generate_problem_on_open\`.
+4. \`prepare_problem\`: ready reference embeddings, the service-generated uncertainty tree, and a small labelled set (also runs on create)
+5. \`get_protocol_uncertainty_tree\`: view the service-generated tree. Professors do not build or edit it.
+6. \`get_protocol\`
+7. \`get_protocol_url\`: public launch URL. Query \`identity\` (aliases \`id\`, \`candidate_id\`, \`study_code\`) to skip Identify yourself. LTI custom \`study_code\` is also accepted. Set \`require_study_code\` on the protocol to hide the free-text identity form.
+8. Optional \`update_account\` to set the canvas logo. \`create_protocol_setting\` still exists; style fields are ignored on hosted screens. Never send \`prompt\`.
+9. \`update_protocol\`
+10. \`delete_protocol\` when a protocol should be removed
+11. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
+12. \`get_protocol_class_readings\`: class-level Reference, Skills, and AI use
+13. \`get_knowledge_region_options\`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
+14. \`create_knowledge_region\` with \`name\` and \`protocol_ids\`. Uncertain Systems prepares simulated data. Optional \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`. Do not send \`strategy_ids\` or \`custom_strategies\`.
 16. \`get_knowledge_region_job\` while status is \`queued\` or \`running\`
 17. \`get_knowledge_region\`: protocols, AI-use catalog, samples
 

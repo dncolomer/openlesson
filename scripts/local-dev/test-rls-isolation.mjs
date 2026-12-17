@@ -107,8 +107,8 @@ async function main() {
     [sessionAlice, aliceId, orgAlice, flowAlice],
   );
   await pool.query(
-    `INSERT INTO public.proof_of_work (session_id, user_id, organization_id, proof_of_work_type, file_name, mime_type, xai_file_id)
-     VALUES ($1, $2, $3, 'tool', 'alice.json', 'application/json', 'blob-alice')`,
+    `INSERT INTO public.proof_of_work (session_id, user_id, organization_id, proof_of_work_type, file_name, mime_type, payload)
+     VALUES ($1, $2, $3, 'tool', 'alice.json', 'application/json', '{"text":"alice"}'::jsonb)`,
     [sessionAlice, aliceId, orgAlice],
   );
   await pool.query(

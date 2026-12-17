@@ -102,7 +102,7 @@ async function verifySqlRls(target) {
 
   // proof_of_work: insert own, cannot read others
   const testSessionId = "00000000-0000-4000-8000-00000000e2e1";
-  await client.query("DELETE FROM proof_of_work WHERE xai_file_id = 'rls-test'");
+  await client.query("DELETE FROM proof_of_work WHERE file_name = 'rls-test'");
   await client.query("DELETE FROM sessions WHERE id = $1", [testSessionId]);
   await client.query(
     `INSERT INTO sessions (id, user_id, problem, status, kind)
@@ -111,7 +111,7 @@ async function verifySqlRls(target) {
   );
 
   pass(`${target}: sensor tables dropped; proof of work is the corpus`);
-  await client.query("DELETE FROM proof_of_work WHERE xai_file_id = 'rls-test'");
+  await client.query("DELETE FROM proof_of_work WHERE file_name = 'rls-test'");
   await client.query("DELETE FROM sessions WHERE id = $1", [testSessionId]);
 
   // ── Hardening checks (open agent policies / privilege escalation) ──

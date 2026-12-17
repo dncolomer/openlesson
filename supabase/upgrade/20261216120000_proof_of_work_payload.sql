@@ -9,8 +9,22 @@ BEGIN;
 ALTER TABLE public.proof_of_work
   ADD COLUMN IF NOT EXISTS payload jsonb;
 
-ALTER TABLE public.proof_of_work
-  ALTER COLUMN xai_file_id DROP NOT NULL;
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'proof_of_work'
+      AND column_name = 'xai_file_id'
+  ) THEN
+    ALTER TABLE public.proof_of_work
+      ALTER COLUMN xai_file_id DROP NOT NULL;
+    COMMENT ON COLUMN public.proof_of_work.xai_file_id IS
+      'Optional leftover BlobStore id. New proof-of-work rows leave this null. Protocol Challenge files are not stored here.';
+  END IF;
+END
+$$;
 
 ALTER TABLE public.proof_of_work
   ALTER COLUMN file_name SET DEFAULT ''::text;
@@ -26,8 +40,5 @@ COMMENT ON TABLE public.proof_of_work IS
 
 COMMENT ON COLUMN public.proof_of_work.payload IS
   'Inline proof-of-work body (JSON or text). List queries must omit this column.';
-
-COMMENT ON COLUMN public.proof_of_work.xai_file_id IS
-  'Optional leftover BlobStore id. New proof-of-work rows leave this null. Protocol Challenge files are not stored here.';
 
 COMMIT;

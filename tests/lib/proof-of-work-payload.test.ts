@@ -99,14 +99,13 @@ describe("proof-of-work payload (A3 / M1)", () => {
     expect(payloadColumnToText({ ok: true })).toBe('{"ok":true}');
   });
 
-  it("hydrate never fetches blobs when payload is present or null", async () => {
+  it("hydrate reads payload jsonb and degrades null payload to metadata", async () => {
     const rows = await hydrateProofRowsForEmbedding([
       {
         proof_of_work_type: "tool",
         tool_name: "speech-segment",
         payload: { transcript: "inline" },
         metadata: {},
-        xai_file_id: "file-should-not-load",
       },
       {
         proof_of_work_type: "tool",
@@ -114,7 +113,6 @@ describe("proof-of-work payload (A3 / M1)", () => {
         tool_action: "board_prompt",
         payload: null,
         metadata: { prompt: "degraded" },
-        xai_file_id: "file-legacy",
       },
     ]);
     expect(rows[0]?.payload).toContain("inline");
@@ -138,14 +136,15 @@ describe("proof-of-work payload (A3 / M1)", () => {
     expect(view.files[0]?.href).toBeNull();
   });
 
-  it("upload path stores payload in Postgres and protocol files still use BlobStore", () => {
+  it("upload path stores payload in Postgres and protocol files store extracted text", () => {
     const upload = readFileSync(join(ROOT, "lib/pow-api/upload-proof-of-work.ts"), "utf8");
     expect(upload).toContain("parseProofOfWorkPayload");
     expect(upload).toContain("payload,");
     expect(upload).not.toContain("uploadOrgScopedXaiFile");
     expect(upload).not.toContain("deleteFileFromXAI");
     const protocol = readFileSync(join(ROOT, "lib/protocols/flow-artifact-upload.ts"), "utf8");
-    expect(protocol).toContain("uploadOrgScopedXaiFile");
+    expect(protocol).toContain("protocol_files");
+    expect(protocol).not.toContain("uploadOrgScopedXaiFile");
     const persist = readFileSync(join(ROOT, "lib/regions/region-simulation-persist.ts"), "utf8");
     expect(persist).not.toContain("getBlobStore");
     expect(persist).toContain("payload,");

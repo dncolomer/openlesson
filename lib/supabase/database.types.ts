@@ -1,6 +1,6 @@
 /**
  * Auto-generated TypeScript schema types for the verification-only public schema
- * (26 tables, 5 functions) matching supabase/migrations/20261128120000_baseline.sql.
+ * (27 tables, 5 functions) matching supabase/migrations/20261128120000_baseline.sql.
  *
  * Regenerate against a linked Supabase project with: npm run db:types
  */
@@ -705,10 +705,6 @@ export type Database = {
           xai_api_key_status: string;
           xai_api_key_error: string | null;
           xai_api_key_created_at: string | null;
-          xai_collection_id: string | null;
-          xai_collection_name: string | null;
-          xai_collection_status: string;
-          xai_collection_error: string | null;
           logo_url: string | null;
           custom_aesthetic_urls: string[];
           llm_backend: string;
@@ -740,10 +736,6 @@ export type Database = {
           xai_api_key_status?: string;
           xai_api_key_error?: string | null;
           xai_api_key_created_at?: string | null;
-          xai_collection_id?: string | null;
-          xai_collection_name?: string | null;
-          xai_collection_status?: string;
-          xai_collection_error?: string | null;
           logo_url?: string | null;
           custom_aesthetic_urls?: string[];
           llm_backend?: string;
@@ -775,10 +767,6 @@ export type Database = {
           xai_api_key_status?: string;
           xai_api_key_error?: string | null;
           xai_api_key_created_at?: string | null;
-          xai_collection_id?: string | null;
-          xai_collection_name?: string | null;
-          xai_collection_status?: string;
-          xai_collection_error?: string | null;
           logo_url?: string | null;
           custom_aesthetic_urls?: string[];
           llm_backend?: string;
@@ -837,7 +825,6 @@ export type Database = {
           file_name: string;
           mime_type: string;
           file_size: number | null;
-          xai_file_id: string | null;
           payload: Json | null;
           timestamp_ms: number;
           chunk_index: number;
@@ -851,7 +838,6 @@ export type Database = {
           organization_id: string | null;
           created_by_api_key_id: string | null;
           created_at: string;
-          xai_collection_id: string | null;
           pow_model_version: string;
           pow_catalog_version: string;
           verify_flow_id: string | null;
@@ -863,7 +849,6 @@ export type Database = {
           file_name?: string;
           mime_type?: string;
           file_size?: number | null;
-          xai_file_id?: string | null;
           payload?: Json | null;
           timestamp_ms?: number;
           chunk_index?: number;
@@ -877,7 +862,6 @@ export type Database = {
           organization_id?: string | null;
           created_by_api_key_id?: string | null;
           created_at?: string;
-          xai_collection_id?: string | null;
           pow_model_version?: string;
           pow_catalog_version?: string;
           verify_flow_id?: string | null;
@@ -889,7 +873,6 @@ export type Database = {
           file_name?: string;
           mime_type?: string;
           file_size?: number | null;
-          xai_file_id?: string | null;
           payload?: Json | null;
           timestamp_ms?: number;
           chunk_index?: number;
@@ -903,10 +886,39 @@ export type Database = {
           organization_id?: string | null;
           created_by_api_key_id?: string | null;
           created_at?: string;
-          xai_collection_id?: string | null;
           pow_model_version?: string;
           pow_catalog_version?: string;
           verify_flow_id?: string | null;
+        };
+        Relationships: [];
+      };
+      protocol_files: {
+        Row: {
+          id: string;
+          organization_id: string | null;
+          owner_user_id: string;
+          name: string;
+          mime_type: string;
+          body_text: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id?: string | null;
+          owner_user_id: string;
+          name: string;
+          mime_type: string;
+          body_text?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string | null;
+          owner_user_id?: string;
+          name?: string;
+          mime_type?: string;
+          body_text?: string;
+          created_at?: string;
         };
         Relationships: [];
       };

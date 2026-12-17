@@ -1,17 +1,16 @@
 /**
- * Org-scoped upload for flow Problem artifacts (dashboard + public agent).
- * Bytes live on xAI Files; the flow stores name, mime, file id.
+ * Org-scoped upload for Protocol Challenge context (dashboard + public agent).
+ * Extracted text is stored in protocol_files; the protocol stores name, mime, and row id.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { extractDocumentText } from "@/lib/ai/extract-document-text";
 import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  organizationIdForUser,
-  uploadOrgScopedXaiFile,
-} from "@/lib/organization/org-xai-files";
+import { organizationIdForUser } from "@/lib/organization/org-ids";
 import {
   FLOW_ARTIFACT_MAX_BYTES,
   isFlowArtifactAllowedMimeType,
+  isFlowArtifactFileId,
   normalizeFlowArtifactMime,
   parseAttachedArtifactFiles,
   parseFlowArtifacts,
@@ -47,20 +46,32 @@ export async function uploadFlowArtifactBytes(
   }
   const supabase = input.supabase ?? createAdminClient();
   const organizationId = await organizationIdForUser(supabase, input.userId);
+  const bytes = Buffer.from(data, "base64");
+  const bodyText =
+    extractDocumentText({
+      name: fileName,
+      mimeType,
+      bytes,
+    }) || "";
 
-  const uploaded = await uploadOrgScopedXaiFile(fileName, mimeType, data, {
-    organizationId,
-    collectionFields: {
-      user_id: input.userId,
-      kind: "flow_artifact",
-    },
-  });
-  const xaiFileId = uploaded.file_id;
-  if (!xaiFileId) throw new Error("xAI upload failed");
+  const { data: row, error } = await supabase
+    .from("protocol_files")
+    .insert({
+      organization_id: organizationId,
+      owner_user_id: input.userId,
+      name: fileName,
+      mime_type: mimeType,
+      body_text: bodyText,
+    })
+    .select("id, name, mime_type")
+    .single();
+  if (error || !row?.id) {
+    throw new Error("Could not store protocol file");
+  }
   return {
-    name: fileName,
-    xaiFileId,
-    mimeType,
+    name: String(row.name || fileName),
+    fileId: String(row.id),
+    mimeType: String(row.mime_type || mimeType),
   };
 }
 
@@ -87,12 +98,39 @@ export async function resolveFlowArtifactsFromBody(input: {
       }),
     );
   }
-  const seen = new Set(pointers.map((item) => item.xaiFileId));
+  const seen = new Set(pointers.map((item) => item.fileId));
   const merged = [...pointers];
   for (const item of uploaded) {
-    if (seen.has(item.xaiFileId)) continue;
-    seen.add(item.xaiFileId);
+    if (seen.has(item.fileId)) continue;
+    seen.add(item.fileId);
     merged.push(item);
   }
   return merged;
+}
+
+export async function loadProtocolFileTexts(
+  fileIds: readonly string[],
+  supabase?: SupabaseClient,
+): Promise<Map<string, string>> {
+  const ids = [...new Set(fileIds.filter(isFlowArtifactFileId))];
+  const texts = new Map<string, string>();
+  if (!ids.length) return texts;
+  const client = supabase ?? createAdminClient();
+  const { data, error } = await client
+    .from("protocol_files")
+    .select("id, name, mime_type, body_text")
+    .in("id", ids);
+  if (error || !data) return texts;
+  for (const row of data) {
+    const id = String(row.id || "").trim();
+    if (!id) continue;
+    const name = String(row.name || id);
+    const mime = String(row.mime_type || "");
+    const body = String(row.body_text || "").trim();
+    texts.set(
+      id,
+      body ? `--- ${name} (${mime}) ---\n${body}` : `--- ${name} (${mime}) ---\n[unreadable]`,
+    );
+  }
+  return texts;
 }

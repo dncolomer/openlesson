@@ -144,7 +144,7 @@ describe("product flow owner_user_id", () => {
         {
           name: "brief.pdf",
           mimeType: "application/pdf",
-          xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+          fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         },
       ],
       generateProblemOnOpen: true,
@@ -164,7 +164,7 @@ describe("product flow owner_user_id", () => {
         {
           name: "brief.pdf",
           mimeType: "application/pdf",
-          xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+          fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         },
       ],
     });
@@ -192,7 +192,7 @@ describe("product flow owner_user_id", () => {
         {
           name: "brief.pdf",
           mimeType: "application/pdf",
-          xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+          fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         },
       ],
       generateProblemOnOpen: true,

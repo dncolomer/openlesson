@@ -1,10 +1,9 @@
 /**
  * File artifacts linked on knowledge verification protocols.
- * Bytes live on the org BlobStore (xAI Files, filesystem, or a custom backend);
- * the protocol stores name, mime, and an opaque file id.
+ * Extracted text lives in protocol_files; the protocol stores name, mime, and row id.
  */
 
-import { isStoredFileId } from "@/lib/ai/stored-file-id";
+import { isUuid } from "@/lib/domain/types";
 import { organizationIdJsonBody } from "@/lib/organization/active-organization-client";
 
 export const FLOW_ARTIFACTS_PATH = "/api/v3/protocols/files";
@@ -84,10 +83,10 @@ export function parseAttachedArtifactFiles(raw: unknown): AttachedArtifactFile[]
 export type FlowArtifact = {
   name: string;
   mimeType?: string;
-  xaiFileId: string;
+  fileId: string;
 };
 
-/** Public Protocol API / MCP artifact. `file_id` is an opaque BlobStore key. */
+/** Public Protocol API / MCP artifact. `file_id` is a protocol_files row id. */
 export type PublicFlowArtifact = {
   name: string;
   file_id: string;
@@ -95,19 +94,17 @@ export type PublicFlowArtifact = {
 };
 
 export function isFlowArtifactFileId(value: unknown): value is string {
-  return typeof value === "string" && isStoredFileId(value);
+  return isUuid(value);
 }
 
 export function storedFileIdFromRecord(rec: Record<string, unknown>): string {
-  return String(
-    rec.file_id ?? rec.fileId ?? rec.xai_file_id ?? rec.xaiFileId ?? "",
-  ).trim();
+  return String(rec.file_id ?? rec.fileId ?? "").trim();
 }
 
 export function presentPublicFlowArtifact(item: FlowArtifact): PublicFlowArtifact {
   return {
     name: item.name,
-    file_id: item.xaiFileId,
+    file_id: item.fileId,
     ...(item.mimeType ? { mime_type: item.mimeType } : {}),
   };
 }
@@ -122,12 +119,12 @@ export function parseFlowArtifact(raw: unknown): FlowArtifact | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const rec = raw as Record<string, unknown>;
   const name = String(rec.name ?? rec.fileName ?? rec.file_name ?? "").trim();
-  const xaiFileId = storedFileIdFromRecord(rec);
-  if (!name || !isFlowArtifactFileId(xaiFileId)) return null;
+  const fileId = storedFileIdFromRecord(rec);
+  if (!name || !isFlowArtifactFileId(fileId)) return null;
   const mimeType = String(rec.mimeType ?? rec.mime_type ?? "").trim();
   return {
     name,
-    xaiFileId,
+    fileId,
     ...(mimeType ? { mimeType } : {}),
   };
 }
@@ -139,8 +136,8 @@ export function parseFlowArtifacts(raw: unknown): FlowArtifact[] {
   for (const item of raw) {
     const parsed = parseFlowArtifact(item);
     if (!parsed) continue;
-    if (seen.has(parsed.xaiFileId)) continue;
-    seen.add(parsed.xaiFileId);
+    if (seen.has(parsed.fileId)) continue;
+    seen.add(parsed.fileId);
     out.push(parsed);
     if (out.length >= FLOW_ARTIFACT_MAX_COUNT) break;
   }
@@ -149,7 +146,7 @@ export function parseFlowArtifacts(raw: unknown): FlowArtifact[] {
 
 export function flowArtifactFileIds(artifacts: readonly FlowArtifact[] | null | undefined): string[] {
   return (artifacts ?? [])
-    .map((item) => item.xaiFileId)
+    .map((item) => item.fileId)
     .filter((id) => isFlowArtifactFileId(id));
 }
 
@@ -175,11 +172,11 @@ export function flowProblemQuestionPool(problem: string): { id: string; text: st
 export function serializeFlowArtifacts(artifacts: readonly FlowArtifact[]): Array<{
   name: string;
   mimeType?: string;
-  xaiFileId: string;
+  fileId: string;
 }> {
   return parseFlowArtifacts(artifacts).map((item) => ({
     name: item.name,
-    xaiFileId: item.xaiFileId,
+    fileId: item.fileId,
     ...(item.mimeType ? { mimeType: item.mimeType } : {}),
   }));
 }

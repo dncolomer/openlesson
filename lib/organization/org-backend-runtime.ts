@@ -73,9 +73,6 @@ function contextFromRuntime(
     organizationId: organizationId ?? null,
     apiKey: runtime.chat.apiKey,
     chatConfig: runtime.chat,
-    blobKind: runtime.blob.kind,
-    blobBaseURL: runtime.blob.baseURL,
-    blobApiKey: runtime.blob.apiKey,
   };
 }
 

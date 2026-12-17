@@ -25,13 +25,12 @@ A **session** is one person, one protocol run (`sessions`, `kind = verify`).
 
 The moat is the **raw corpus**:
 
-- every proof-of-work row (action, tool name, metadata, timestamps)
-- the xAI File bytes those rows point at (transcripts, screens, video, JSON)
+- every proof-of-work row (action, tool name, metadata, timestamps, payload jsonb)
 - the hidden-state tree used for that run (`field_model`)
 - the typed session result (Distance on Verify)
 - embeddings as **derived** artifacts, versioned per family, rebuildable
 
-Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
+Embeddings can be thrown away and rebuilt. Proof of work cannot.
 
 ## Key decisions
 
@@ -41,7 +40,7 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
    tables were dual-written, then dropped. Calibrate and Solve are not live
    writers.
 3. **Proof of work always belongs to a session.** Product code never deletes
-   proof-of-work rows or their xAI files.
+   proof-of-work rows.
 4. **One embedding family** (`verify-flowcfg-v1-d96`), several Path models.
    `session_embeddings.vector` and `knowledge_regions.centroid` keep the model
    they were written with (`flowcfg-v1-d96` for rows written before the switch
@@ -53,7 +52,7 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
 5. **Verify result** is the mapped path scored as Distance.
 6. **Insight-crafting is gone.** There is no `insights` table.
 7. **Raw corpus export** is a first-class operator path: JSONL of sessions +
-   proof of work + embedding metadata + xAI file ids.
+   proof of work + embedding metadata.
 8. **UI adapters.** Protocols, work-canvas session kernel, and MCP screens
    keep working. No restyle in this plan.
 9. **Knowledge Regions** stay named Knowledge Regions and have no type.
@@ -64,7 +63,7 @@ Embeddings can be thrown away and rebuilt. Proof of work and xAI files cannot.
 
 Keep: `profiles`, `organizations`, `organization_members`,
 `organization_invites`, `organization_guest_users`, `protocol_settings`,
-`verify_flows` (Protocols), `flow_links`, `sessions`, `proof_of_work`,
+`verify_flows` (Protocols), `protocol_files`, `flow_links`, `sessions`, `proof_of_work`,
 `embedding_models`, `session_embeddings`, `session_embedding_vectors`,
 `knowledge_regions`, `knowledge_region_centroids`, `region_simulation_jobs`, `agent_api_keys`, `embeddings_api_keys`,
 `interface_tokens`, `activity_editor_drafts`, `mcp_oauth_clients`, `mcp_oauth_authorization_codes`,
@@ -81,9 +80,8 @@ Canonical TypeScript lives in `lib/core-data-model.ts` (`SESSION_KINDS` is
 `lib/session-corpus.ts`. A few constants still name dropped `workspaces` /
 `blocks` tables; they are not live schema.
 
-Proof-of-work types stay `tool` | `screen` | `video`. Binaries live on
-xAI Files (`xai_file_id`). The database stores the pointer and the action
-metadata. `proof_of_work.pow_catalog_version` (default `pow-v1`) is the
+Proof-of-work types stay `tool` | `screen` | `video`. New rows store the body in
+`payload` jsonb. `proof_of_work.pow_catalog_version` (default `pow-v1`) is the
 embeddings-host event catalog the row was collected under. Changing PoW event
 kinds or fields requires a new catalog version and a Path model that accepts
 it. Encode and simulation-job requests send `pow_catalog_version`.

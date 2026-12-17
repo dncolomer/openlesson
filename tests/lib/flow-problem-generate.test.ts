@@ -25,7 +25,7 @@ function read(rel: string): string {
 const ARTIFACT = {
   name: "brief.pdf",
   mimeType: "application/pdf",
-  xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
 };
 
 describe("generate problem from artifacts", () => {
@@ -58,16 +58,16 @@ describe("generate problem from artifacts", () => {
       success: true,
       data: { problem: "  Decode the distance-5 chain from the brief.  " },
     }));
-    const forTurn = vi.fn(async () => ({ extraPrompt: "FILE EXCERPT" }));
+    const loadTexts = vi.fn(async () => new Map([[ARTIFACT.fileId, "FILE EXCERPT"]]));
     const result = await generateFlowProblemFromArtifacts(
       { name: "Decoder", artifacts: [ARTIFACT] },
-      { call: call as never, forTurn },
+      { call: call as never, loadTexts },
     );
     expect(result).toEqual({
       ok: true,
       problem: "Decode the distance-5 chain from the brief.",
     });
-    expect(forTurn).toHaveBeenCalledWith([ARTIFACT.xaiFileId]);
+    expect(loadTexts).toHaveBeenCalledWith([ARTIFACT.fileId]);
     const firstCall = call.mock.calls[0] as unknown as [
       Array<{ role?: string; content?: string }>,
     ];
@@ -124,7 +124,7 @@ describe("generate problem from artifacts", () => {
         artifacts: [ARTIFACT],
         name: "Decoder",
       },
-      { call: call as never, forTurn: async () => ({ extraPrompt: "" }) },
+      { call: call as never, loadTexts: async () => new Map() },
     );
     expect(generated).toEqual({
       openingWork: "Write the decoder failure modes.",

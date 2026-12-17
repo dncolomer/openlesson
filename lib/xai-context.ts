@@ -18,9 +18,6 @@ type XaiRequestContext = {
   organizationId: string | null;
   apiKey: string | null;
   chatConfig?: ContextualChatConfig | null;
-  blobKind?: string | null;
-  blobBaseURL?: string | null;
-  blobApiKey?: string | null;
 };
 
 type StorageLike = {
@@ -83,17 +80,3 @@ export function getContextualChatConfig(): ContextualChatConfig | null {
   return storage.getStore()?.chatConfig ?? null;
 }
 
-export function getContextualBlobApiKey(): string | null {
-  const store = storage.getStore();
-  return store?.blobApiKey ?? store?.apiKey ?? null;
-}
-
-export function getContextualBlobBaseURL(): string | null {
-  const value = storage.getStore()?.blobBaseURL;
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-
-export function getContextualBlobKind(): string | null {
-  const value = storage.getStore()?.blobKind;
-  return typeof value === "string" && value.trim() ? value.trim().toLowerCase() : null;
-}

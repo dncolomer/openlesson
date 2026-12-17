@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         artifact: presentPublicFlowArtifact(artifact),
-        file_id: artifact.xaiFileId,
+        file_id: artifact.fileId,
         name: artifact.name,
         mime_type: artifact.mimeType ?? null,
       },

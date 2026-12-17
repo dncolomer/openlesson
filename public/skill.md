@@ -736,7 +736,7 @@ Used by: `create_protocol`, `update_protocol`
 
 ### artifacts (request)
 
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data.
+From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data.
 
 Used by: `create_protocol`, `update_protocol`
 
@@ -745,7 +745,7 @@ Used by: `create_protocol`, `update_protocol`
   {
     "name": "brief.pdf",
     "mime_type": "application/pdf",
-    "file_id": "file_…"
+    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
   }
 ]
 ```
@@ -1537,7 +1537,7 @@ Pick a ready catalog problem or create a new one. Optional professor_trace from 
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
 2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
-4. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open).
+4. From files: send artifacts or files (upload_protocol_file stores extracted text in the database). A new challenge statement is generated when a learner opens (generate_problem_on_open).
 
 After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
 
@@ -1574,11 +1574,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `questions` (optional, array)
 - `duration_minutes` (optional, number · Run countdown in minutes.)
 - `action_catalog` (optional, number, one of 4, 8, 16)
-- `artifacts` (optional, array · From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data. As the challenge source, a new statement is generated when a learner opens.)
+- `artifacts` (optional, array · From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.)
 - `artifacts[].name` (optional, string)
 - `artifacts[].mime_type` (optional, string)
-- `artifacts[].file_id` (optional, string · Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store.)
-- `artifacts[].data` (optional, string · Base64 file bytes. Uploaded then attached as context.)
+- `artifacts[].file_id` (optional, string · protocol_files row id from upload_protocol_file.)
+- `artifacts[].data` (optional, string · Base64 file bytes. Extracted text is stored in the database.)
 - `files` (optional, array · Inline base64 uploads attached as artifacts (same as the wizard file picker).)
 - `files[].name` (required, string)
 - `files[].mime_type` (optional, string)
@@ -1652,7 +1652,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "artifacts": {
       "type": "array",
-      "description": "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
+      "description": "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
       "items": {
         "type": "object",
         "properties": {
@@ -1664,11 +1664,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
           },
           "file_id": {
             "type": "string",
-            "description": "Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store."
+            "description": "protocol_files row id from upload_protocol_file."
           },
           "data": {
             "type": "string",
-            "description": "Base64 file bytes. Uploaded then attached as context."
+            "description": "Base64 file bytes. Extracted text is stored in the database."
           }
         },
         "additionalProperties": false
@@ -1843,14 +1843,14 @@ Prepared board source. The Work canvas is the challenge.
 
 #### artifacts (request)
 
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data.
+From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data.
 
 ```json
 [
   {
     "name": "brief.pdf",
     "mime_type": "application/pdf",
-    "file_id": "file_…"
+    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
   }
 ]
 ```
@@ -2084,9 +2084,9 @@ Upload a Protocol Challenge context file (PDF, text, image). REST: POST /api/v3/
   "artifact": {
     "name": "brief.pdf",
     "mime_type": "application/pdf",
-    "file_id": "file_…"
+    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
   },
-  "file_id": "file_…",
+  "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
   "name": "brief.pdf",
   "mime_type": "application/pdf"
 }
@@ -2477,7 +2477,7 @@ Update a knowledge verification protocol (same fields as create_protocol). Do no
 1. Pick: send catalog_problem_id from list_catalog_problems. The protocol links to that host problem. Name and challenge may be omitted (copied from the catalog).
 2. Create: send challenge (aliases topic, problem, goal). Optional professor_trace or raw (Path object from one canvas solve). If omitted, the service generates a reference (reference_source generated).
 3. Optional starting board: opening_canvas_scene. This is not the professor reference solve.
-4. From files: send artifacts or files. A new challenge statement is generated when a learner opens (generate_problem_on_open).
+4. From files: send artifacts or files (upload_protocol_file stores extracted text in the database). A new challenge statement is generated when a learner opens (generate_problem_on_open).
 
 After create or pick, call prepare_problem (create_protocol also runs it). That readies reference embeddings, the service-generated uncertainty tree, and a small labelled set. Students are not ready until it completes.
 
@@ -2514,11 +2514,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `questions` (optional, array)
 - `duration_minutes` (optional, number · Run countdown in minutes.)
 - `action_catalog` (optional, number, one of 4, 8, 16)
-- `artifacts` (optional, array · From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data. As the challenge source, a new statement is generated when a learner opens.)
+- `artifacts` (optional, array · From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.)
 - `artifacts[].name` (optional, string)
 - `artifacts[].mime_type` (optional, string)
-- `artifacts[].file_id` (optional, string · Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store.)
-- `artifacts[].data` (optional, string · Base64 file bytes. Uploaded then attached as context.)
+- `artifacts[].file_id` (optional, string · protocol_files row id from upload_protocol_file.)
+- `artifacts[].data` (optional, string · Base64 file bytes. Extracted text is stored in the database.)
 - `files` (optional, array · Inline base64 uploads attached as artifacts (same as the wizard file picker).)
 - `files[].name` (required, string)
 - `files[].mime_type` (optional, string)
@@ -2595,7 +2595,7 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
     },
     "artifacts": {
       "type": "array",
-      "description": "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
+      "description": "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
       "items": {
         "type": "object",
         "properties": {
@@ -2607,11 +2607,11 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
           },
           "file_id": {
             "type": "string",
-            "description": "Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store."
+            "description": "protocol_files row id from upload_protocol_file."
           },
           "data": {
             "type": "string",
-            "description": "Base64 file bytes. Uploaded then attached as context."
+            "description": "Base64 file bytes. Extracted text is stored in the database."
           }
         },
         "additionalProperties": false
@@ -2787,14 +2787,14 @@ Prepared board source. The Work canvas is the challenge.
 
 #### artifacts (request)
 
-From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data.
+From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data.
 
 ```json
 [
   {
     "name": "brief.pdf",
     "mime_type": "application/pdf",
-    "file_id": "file_…"
+    "file_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
   }
 ]
 ```

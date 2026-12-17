@@ -31,14 +31,12 @@ const ARTIFACT_ITEM_SCHEMA = {
     file_id: {
       type: "string",
       description:
-        "Opaque BlobStore id from upload_protocol_file. Works with platform files or a custom document store.",
+        "protocol_files row id from upload_protocol_file.",
     },
     fileId: { type: "string", description: "Alias of file_id." },
-    xai_file_id: { type: "string", description: "Alias of file_id." },
-    xaiFileId: { type: "string", description: "Alias of file_id." },
     data: {
       type: "string",
-      description: "Base64 file bytes. Uploaded then attached as context.",
+      description: "Base64 file bytes. Extracted text is stored in the database.",
     },
   },
   additionalProperties: false,
@@ -86,7 +84,7 @@ const PROTOCOL_WRITE_PROPERTIES = {
   artifacts: {
     type: "array",
     description:
-      "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file (opaque BlobStore id), or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
+      "From files source, or Unsys context on a written challenge. Pass file_id from upload_protocol_file, or inline base64 data. As the challenge source, a new statement is generated when a learner opens.",
     items: ARTIFACT_ITEM_SCHEMA,
   },
   files: {

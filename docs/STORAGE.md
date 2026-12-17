@@ -50,7 +50,7 @@ The host is the authority for encode and distance. The app may copy those record
 
 ### Session corpus (source of record)
 
-Protocols (`verify_flows`), sessions, proof of work, xAI file pointers, and `sessions.field_model`. Embeddings can be requested again from this corpus. Proof of work cannot.
+Protocols (`verify_flows`), sessions, proof of work (`payload` jsonb), and `sessions.field_model`. Embeddings can be requested again from this corpus. Proof of work cannot.
 
 ### Additive copies of host artifacts
 

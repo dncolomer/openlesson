@@ -3,16 +3,12 @@
  */
 
 import {
-  getDocumentContext,
-  mergeDocumentContextPrompt,
-  type DocumentTurn,
-} from "@/lib/ai/document-context";
-import {
   flowArtifactFileIds,
   flowProblemFromUnknown,
   parseFlowArtifacts,
   type FlowArtifact,
 } from "@/lib/protocols/flow-artifacts";
+import { loadProtocolFileTexts } from "@/lib/protocols/flow-artifact-upload";
 import { DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH } from "@/lib/product-flow";
 
 export { DASHBOARD_FLOWS_GENERATE_PROBLEM_PATH };
@@ -20,7 +16,6 @@ import { composePrompt } from "@/lib/prompt-kernel/compose";
 import { TUTOR_CANVAS_VOICE } from "@/lib/prompt-kernel/tutor-voice";
 import {
   callXai,
-  callXaiResponsesWithFiles,
   systemMessage,
   userMessage,
   type JsonSchema,
@@ -68,8 +63,7 @@ Do not wrap the flow name into a stock sentence. Leave room to begin.`,
 
 export type FlowProblemGenerateDeps = {
   call?: typeof callXai;
-  callWithFiles?: typeof callXaiResponsesWithFiles;
-  forTurn?: (fileIds: string[]) => Promise<DocumentTurn>;
+  loadTexts?: (ids: string[]) => Promise<Map<string, string>>;
 };
 
 export async function generateFlowProblemFromArtifacts(
@@ -81,7 +75,7 @@ export async function generateFlowProblemFromArtifacts(
     return { ok: false, error: "Attach at least one artifact." };
   }
   const fileIds = flowArtifactFileIds(parsed.artifacts);
-  const named = parsed.artifacts.map((item) => `- ${item.name} (${item.xaiFileId})`).join("\n");
+  const named = parsed.artifacts.map((item) => `- ${item.name} (${item.fileId})`).join("\n");
   const user = [
     parsed.name ? `Flow name: ${parsed.name}` : "",
     parsed.problem ? `Author notes:\n${parsed.problem}` : "",
@@ -90,30 +84,20 @@ export async function generateFlowProblemFromArtifacts(
   ]
     .filter(Boolean)
     .join("\n\n");
-  const forTurn = deps.forTurn ?? ((ids: string[]) => getDocumentContext().forTurn(ids));
-  const docs = await forTurn(fileIds);
-  const userPrompt = mergeDocumentContextPrompt(user, docs.extraPrompt);
-  const callWithFiles = deps.callWithFiles ?? callXaiResponsesWithFiles;
+  const loadTexts = deps.loadTexts ?? ((ids: string[]) => loadProtocolFileTexts(ids));
+  const texts = await loadTexts(fileIds);
+  const extra = fileIds.map((id) => texts.get(id) || "").filter(Boolean).join("\n\n");
+  const userPrompt = extra ? `${user}\n\n${extra}` : user;
   const call = deps.call ?? callXai;
-  const response = docs.responsesFiles?.length
-    ? await callWithFiles<{ problem?: unknown }>(userPrompt, docs.responsesFiles, {
-        instructions: SYSTEM,
-        maxOutputTokens: 800,
-        temperature: 0.5,
-        jsonSchema: SCHEMA,
-        reasoningEffort: "low",
-        fetchTimeout: 90_000,
-        retries: 2,
-      })
-    : await call<{ problem?: unknown }>([systemMessage(SYSTEM), userMessage(userPrompt)], {
-        maxTokens: 800,
-        temperature: 0.5,
-        responseFormat: "json_schema",
-        jsonSchema: SCHEMA,
-        reasoningEffort: "low",
-        fetchTimeout: 90_000,
-        retries: 2,
-      });
+  const response = await call<{ problem?: unknown }>([systemMessage(SYSTEM), userMessage(userPrompt)], {
+    maxTokens: 800,
+    temperature: 0.5,
+    responseFormat: "json_schema",
+    jsonSchema: SCHEMA,
+    reasoningEffort: "low",
+    fetchTimeout: 90_000,
+    retries: 2,
+  });
   const problem =
     response.success && response.data && typeof response.data === "object"
       ? String((response.data as { problem?: unknown }).problem || "")

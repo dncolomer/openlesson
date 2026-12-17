@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getChatConfig } from "@/lib/ai/chat";
-import { blobStoreKind } from "@/lib/ai/blob-store";
 import { runWithXaiContext } from "@/lib/xai-context";
 import { sealString } from "@/lib/crypto/seal";
 
@@ -189,7 +188,7 @@ describe("org backend mutation and presenter", () => {
 });
 
 describe("org backend resolver vs process env", () => {
-  const envKeys = ["AI_BASE_URL", "AI_API_KEY", "AI_MODEL", "XAI_API_KEY", "BLOB_STORE"] as const;
+  const envKeys = ["AI_BASE_URL", "AI_API_KEY", "AI_MODEL", "XAI_API_KEY"] as const;
   const snapshot = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
 
   afterEach(() => {
@@ -204,7 +203,6 @@ describe("org backend resolver vs process env", () => {
     process.env.AI_BASE_URL = "http://localhost:11434/v1";
     process.env.AI_API_KEY = "env-ollama-key";
     process.env.AI_MODEL = "llama3";
-    process.env.BLOB_STORE = "fs";
     const platformChat = platformChatConfigFromEnv(process.env);
     const platformBlob = platformBlobConfigFromEnv(process.env);
     expect(platformChat.apiKey).toBe("env-ollama-key");
@@ -237,7 +235,6 @@ describe("org backend resolver vs process env", () => {
     delete process.env.AI_BASE_URL;
     delete process.env.AI_API_KEY;
     process.env.XAI_API_KEY = "platform-xai-key";
-    delete process.env.BLOB_STORE;
     const platformChat = platformChatConfigFromEnv(process.env);
     const platformBlob = platformBlobConfigFromEnv(process.env);
     const runtime = resolveOrgRuntime(null, platformChat, platformBlob, {});
@@ -266,10 +263,9 @@ describe("org backend resolver vs process env", () => {
     expect(runtime.llmIsXai).toBe(false);
   });
 
-  it("request-time getChatConfig and blobStoreKind follow the org runtime, not env", () => {
+  it("request-time getChatConfig follows the org runtime, not env", () => {
     process.env.AI_BASE_URL = "http://localhost:11434/v1";
     process.env.AI_API_KEY = "env-ollama-key";
-    process.env.BLOB_STORE = "memory";
     runWithXaiContext(
       {
         organizationId: "org-1",
@@ -281,14 +277,10 @@ describe("org backend resolver vs process env", () => {
           canvasAskModel: "grok-4.7",
           canvasCommandModel: "grok-4.20-0309-non-reasoning",
         },
-        blobKind: "xai",
-        blobBaseURL: DEFAULT_XAI_FILES_BASE_URL,
-        blobApiKey: "org-files-key",
       },
       () => {
         expect(getChatConfig().baseURL).toBe(DEFAULT_XAI_CHAT_BASE_URL);
         expect(getChatConfig().apiKey).toBe("org-xai-key");
-        expect(blobStoreKind()).toBe("xai");
       },
     );
   });

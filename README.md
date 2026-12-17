@@ -38,10 +38,9 @@ Environment variable names are listed in [`.env.local.example`](./.env.local.exa
 | `NEXT_PUBLIC_APP_URL` | Public app origin |
 | `FLOWCFG_EMBEDDINGS_BASE_URL`, `FLOWCFG_EMBEDDINGS_API_KEY` | Embeddings host |
 | `EMBEDDINGS_INTERNAL_SECRET` | Shared secret for `POST /api/internal/embeddings/authorize` |
-| `XAI_API_KEY` | Default LLM, Files, and speech-to-text |
+| `XAI_API_KEY` | Default LLM and speech-to-text |
 | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | Optional OpenAI-compatible LLM override |
 | `AI_CANVAS_ASK_MODEL`, `AI_CANVAS_COMMAND_MODEL` | Optional board chat / command models |
-| `BLOB_STORE`, `BLOB_STORE_DIR` | Blob backend (`xai` default; `fs` for local disk) |
 | `MCP_OAUTH_SECRET`, `LTI_COOKIE_SECRET`, `ORG_SECRETS_ENCRYPTION_KEY`, `CRON_SECRET` | Signing and sealing secrets |
 | `REGION_SIM_AI_USE` | Region simulation flag (model spend is configured on the embeddings host) |
 

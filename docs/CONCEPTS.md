@@ -81,7 +81,7 @@ One row in `sessions`. Schema check is `kind = 'verify'` only. Identity, guest o
 
 ### Proof of work
 
-Rows on `proof_of_work` (`tool`). Bytes live on xAI Files (or a filesystem blob store). Families in the live runner: canvas, speech start/stop, idle heartbeat.
+Rows on `proof_of_work` (`tool`). Bodies live in `payload` jsonb. Families in the live runner: canvas, speech start/stop, idle heartbeat.
 
 The event vocabulary sent to the embeddings host is versioned (`pow_catalog_version`, currently `pow-v1`). Changing PoW event kinds or fields means a new catalog version plus a Path model that accepts it. Requests include the tag; unknown versions or events that do not match the catalog are refused (HTTP 422).
 

@@ -52,7 +52,7 @@ export type SessionBranchGenerateContext = {
   chapterBrief?: string | null;
   problem?: string | null;
   fileIds?: string[] | null;
-  files?: Array<{ name?: string; xaiFileId?: string; mimeType?: string }> | null;
+  files?: Array<{ name?: string; fileId?: string; mimeType?: string }> | null;
   artifacts?: FlowArtifact[] | null;
   /** Extra author instruction when adapting the unsys field. */
   guidance?: string | null;
@@ -112,7 +112,7 @@ export function buildSessionBranchGenerateMaterial(
     ? problem
     : textOf(input.chapterBrief) || (kind === "learn" ? "" : problem);
   const artifacts = fromPreparedCanvas ? [] : parseFlowArtifacts(input.artifacts ?? input.files);
-  const namedIds = artifacts.map((item) => `${item.name} (${item.xaiFileId})`);
+  const namedIds = artifacts.map((item) => `${item.name} (${item.fileId})`);
   const extraIds = fromPreparedCanvas
     ? []
     : (input.fileIds ?? []).map((id) => String(id || "").trim()).filter(Boolean);

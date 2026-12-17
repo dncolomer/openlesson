@@ -1,6 +1,6 @@
 /**
- * LTI proxy for a leftover proof-of-work BlobStore file, or inline payload jsonb.
- * Person audio/video is refused. New rows are served from proof_of_work.payload.
+ * LTI proxy for an inline proof_of_work.payload jsonb body.
+ * Person audio/video is refused.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
@@ -16,18 +16,15 @@ export async function GET(req: NextRequest) {
     const auth = await requireLtiOrgOwner();
     if ("error" in auth) return auth.error;
 
-    const fileId = (req.nextUrl.searchParams.get("fileId") || "").trim();
     const rowId = (req.nextUrl.searchParams.get("id") || "").trim();
-    if (!fileId && !rowId) return jsonError(400, "fileId required");
+    if (!rowId) return jsonError(400, "id required");
 
     const admin = createAdminClient();
-    let query = admin
+    const { data: row } = await admin
       .from("proof_of_work")
-      .select("id, session_id, user_id, organization_id, mime_type, proof_of_work_type, payload, xai_file_id")
-      .limit(1);
-    if (rowId) query = query.eq("id", rowId);
-    else query = query.eq("xai_file_id", fileId);
-    const { data: row } = await query.maybeSingle();
+      .select("id, session_id, user_id, organization_id, mime_type, proof_of_work_type, payload")
+      .eq("id", rowId)
+      .maybeSingle();
     if (!row) return jsonError(404, "File not found");
 
     const mime =

@@ -3,11 +3,11 @@
 //
 // Single, centralized client for xAI REST APIs. Handles both:
 //   - POST /v1/chat/completions  (callXai, callXaiJSON, callXaiText, callXaiWithSchema)
-//   - POST /v1/responses         (callXaiResponses, callXaiResponsesWithFiles)
+//   - POST /v1/responses         (callXaiResponses)
 //
 // Shared: env/config, retry+backoff, JSON-parse fallback, schema enforcement.
 //
-// For the Files API see lib/xai-files.ts, STT lib/xai-stt.ts.
+// Speech-to-text: lib/xai-stt.ts.
 //
 // Client components: import model constants from lib/xai-models.ts only.
 // Do not import this module from "use client" files (server-only API key path).
@@ -561,9 +561,7 @@ export const RECOMMENDED_TEMPS = {
 } as const;
 
 // ============================================
-// MULTIMODAL (image inline).
-// PDFs/documents: upload via lib/xai-files.ts, then reference via the Responses
-// API below (input_file). Audio: lib/xai-stt.ts.
+// MULTIMODAL (image inline). Audio: lib/xai-stt.ts.
 // ============================================
 
 export interface ImageInput {
@@ -609,9 +607,7 @@ export function buildMessages(prompt: string, systemPrompt?: string): Message[] 
 // ============================================
 // /v1/responses — TYPES
 //
-// Used when we need to attach uploaded files to a chat message via `input_file`
-// references. Grok auto-activates the `attachment_search` server-side tool and
-// agentically searches the documents to answer.
+// Structured Responses API (JSON schema, tools). File attachments are not used.
 //
 // Reference:
 //   https://docs.x.ai/developers/model-capabilities/files/chat-with-files
@@ -620,7 +616,6 @@ export function buildMessages(prompt: string, systemPrompt?: string): Message[] 
 
 export type ResponsesInputContent =
   | { type: "input_text"; text: string }
-  | { type: "input_file"; file_id?: string; file_url?: string }
   | { type: "input_image"; image_url: string };
 
 export interface ResponsesInputMessage {
@@ -803,35 +798,4 @@ export async function callXaiResponses<T = unknown>(
   }
 
   return { success: false, error: lastError || "Request failed after retries" };
-}
-
-/** xAI Responses API hard limit for input_file attachments per request. */
-export const XAI_MAX_FILE_ATTACHMENTS = 20;
-
-/** Deduplicate and keep the most recent file IDs within the xAI attachment cap. */
-export function capXaiFileAttachments(fileIds: string[], max = XAI_MAX_FILE_ATTACHMENTS): string[] {
-  const unique = [...new Set(fileIds.filter(Boolean))];
-  if (unique.length <= max) return unique;
-  return unique.slice(-max);
-}
-
-/**
- * Convenience helper: call Responses API with a prompt + uploaded file IDs.
- * Each file_id is attached as an input_file content part — Grok agentically
- * searches through the docs via the attachment_search tool.
- */
-export async function callXaiResponsesWithFiles<T = unknown>(
-  prompt: string,
-  fileIds: string[],
-  options: Omit<CallResponsesOptions, "input"> = {} as Omit<CallResponsesOptions, "input">
-): Promise<CallResponsesResult<T>> {
-  const content: ResponsesInputContent[] = [{ type: "input_text", text: prompt }];
-  for (const fileId of capXaiFileAttachments(fileIds)) {
-    content.push({ type: "input_file", file_id: fileId });
-  }
-
-  return callXaiResponses<T>({
-    ...options,
-    input: [{ role: "user", content }],
-  });
 }

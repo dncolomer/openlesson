@@ -23,7 +23,7 @@ function read(rel: string): string {
 const ARTIFACT = {
   name: "brief.pdf",
   mimeType: "application/pdf",
-  xaiFileId: "file_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  fileId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
 };
 
 describe("public flow create/update matches the dashboard wizard", () => {
@@ -74,10 +74,10 @@ describe("public flow create/update matches the dashboard wizard", () => {
     const dispatch = read("lib/pow-api/mcp-tools/dispatch.ts");
     expect(dispatch).toContain('name === "upload_protocol_file"');
     expect(dispatch).toContain('name === "generate_protocol_unsys_seed"');
-    expect(dispatch).toContain("file_id: artifact.xaiFileId");
+    expect(dispatch).toContain("file_id: artifact.fileId");
     const filesRoute = read("app/api/v3/protocols/files/route.ts");
-    expect(filesRoute).toContain("file_id: artifact.xaiFileId");
-    expect(filesRoute).not.toContain("xai_file_id: artifact.xaiFileId");
+    expect(filesRoute).toContain("file_id: artifact.fileId");
+    expect(filesRoute).not.toContain("xai_file_id: artifact.fileId");
     const create = MCP_EVIDENCE_TOOLS.find((tool) => tool.name === "create_protocol");
     const artifactProps = (create?.inputSchema.properties.artifacts as { items?: { properties?: Record<string, unknown> } })
       ?.items?.properties;

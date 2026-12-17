@@ -84,17 +84,15 @@ describe("written work in the embedding payload", () => {
           tool_action: "draw_text",
           timestamp_ms: 40,
           file_name: "ile-canvas-draw_text-40.json",
-          xai_file_id: "file-1",
+          payload: {
+            action: "draw_text",
+            payload: "epsilon > 0",
+            text: "epsilon > 0",
+            element_ids: ["el-1"],
+          },
           metadata: { element_ids: ["el-1"] },
         },
       ],
-      async () =>
-        JSON.stringify({
-          action: "draw_text",
-          payload: "epsilon > 0",
-          text: "epsilon > 0",
-          element_ids: ["el-1"],
-        }),
     );
     const packed = buildPublicVerificationEmbeddingPow({
       source: "runner",

@@ -1,9 +1,7 @@
 /**
- * Owner-only withdrawal: delete stored traces, leftover files, and embeddings by study code.
- * New proof-of-work rows have no BlobStore file (payload jsonb).
+ * Owner-only withdrawal: delete stored traces and embeddings by study code.
  */
 
-import { getBlobStore } from "@/lib/ai/blob-store";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeStudyCode } from "@/lib/study-code";
 
@@ -22,7 +20,6 @@ export async function deleteWorkTracesByStudyCode(input: {
   if (!studyCode) throw new Error("study_code is required");
 
   const supabase = createAdminClient();
-  const store = getBlobStore();
   const counts = { embeddings: 0, proofOfWork: 0, files: 0, sessions: 0 };
 
   const { data: embeddings } = await supabase
@@ -50,34 +47,23 @@ export async function deleteWorkTracesByStudyCode(input: {
 
   const { data: powByMeta } = await supabase
     .from("proof_of_work")
-    .select("id, xai_file_id")
+    .select("id")
     .eq("user_id", ownerUserId)
     .contains("metadata", { study_code: studyCode });
   const powRows = [...(powByMeta || [])];
   if (sessionIds.length) {
     const { data: powBySession } = await supabase
       .from("proof_of_work")
-      .select("id, xai_file_id")
+      .select("id")
       .in("session_id", sessionIds);
     for (const row of powBySession || []) powRows.push(row);
   }
 
   const seenPow = new Set<string>();
-  const fileIds = new Set<string>();
   for (const row of powRows) {
     const id = String(row.id || "");
     if (!id || seenPow.has(id)) continue;
     seenPow.add(id);
-    const fileId = String(row.xai_file_id || "").trim();
-    if (fileId) fileIds.add(fileId);
-  }
-
-  for (const fileId of fileIds) {
-    try {
-      if (await store.delete(fileId)) counts.files += 1;
-    } catch {
-      /* continue */
-    }
   }
 
   if (seenPow.size) {

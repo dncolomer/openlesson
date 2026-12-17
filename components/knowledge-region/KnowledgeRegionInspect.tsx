@@ -203,7 +203,7 @@ function StoredRecordExplorer({ record }: { record: StoredRecordView | null }) {
       </p>
       <p className="mb-3 text-[12px] leading-relaxed text-neutral-400">
         Index rows and JSON live on <span className="text-neutral-300">proof_of_work.payload</span>.
-        Protocol Challenge files stay on BlobStore. Person microphone and webcam bytes are never stored.
+        Person microphone and webcam bytes are never stored.
       </p>
       {!record || (files.length === 0 && streams.length === 0) ? (
         <p className="text-neutral-500" data-stored-record-empty="">
@@ -262,7 +262,7 @@ function StoredRecordExplorer({ record }: { record: StoredRecordView | null }) {
           {screens.length > 0 ? (
             <div className="mb-3 grid grid-cols-2 gap-2" data-stored-record-screens="">
               {screens.map((file) => (
-                <StoredRecordScreen key={file.xai_file_id || file.file_name || ""} file={file} />
+                <StoredRecordScreen key={file.file_name || ""} file={file} />
               ))}
             </div>
           ) : null}
@@ -283,7 +283,7 @@ function StoredRecordExplorer({ record }: { record: StoredRecordView | null }) {
             <ul className="mt-2 space-y-1">
               {files.map((file, index) => (
                 <li
-                  key={`${file.xai_file_id || file.file_name || "file"}-${index}`}
+                  key={`${file.file_name || "file"}-${index}`}
                   className="flex items-baseline justify-between gap-2 text-[12px]"
                   data-stored-record-file={file.kind}
                 >

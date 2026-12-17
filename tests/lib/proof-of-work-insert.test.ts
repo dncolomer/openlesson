@@ -43,7 +43,6 @@ const basePayload = {
   file_name: "tap-canvas.json",
   mime_type: "application/json",
   file_size: 12,
-  xai_file_id: null,
   payload: { text: "hello" },
   timestamp_ms: 1,
   chunk_index: 0,
@@ -79,7 +78,7 @@ describe("insertWorkspaceProofOfWorkRow", () => {
       return { data: { id: "row-select", ..._payload }, error: null };
     });
     await insertWorkspaceProofOfWorkRow(client, basePayload);
-    expect(selectCols).toContain("xai_file_id");
+    expect(selectCols).not.toContain("xai_file_id");
     expect(selectCols).not.toMatch(/(^|,\s*)payload(,|$)/);
   });
 

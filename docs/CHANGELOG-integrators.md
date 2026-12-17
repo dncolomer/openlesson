@@ -9,8 +9,11 @@ Engine: **v3 proof-of-work embeddings**. Production Path default remains `flowcf
 `activity.completed` is a completion signal only. It no longer includes `path_alignment`, `feedback_text`, or other result content. Pull results from the API.
 
 - `GET /api/v3/launches/results` still returns `result` (latest) and now returns `runs` (every completion for that `activity_id` + `external_user_id`).
+- `GET /api/v3/protocols/{protocol_id}/readings` (alias `/api/v3/activities/{activity_id}/readings`): class readings plus per-person stored readings.
 - `GET /api/v3/protocols/{protocol_id}/people` (alias `/api/v3/activities/{activity_id}/people`): `external_user_id` values with completions on that activity.
-- `GET /api/v3/protocols/{protocol_id}/simulation` (alias `/api/v3/activities/{activity_id}/simulation`): simulated samples stored on that activity. Creating simulated walks still uses knowledge-region jobs.
+- `GET /api/v3/protocols/{protocol_id}/people/{external_user_id}` (alias `/api/v3/activities/{activity_id}/people/{external_user_id}`): every run for that person, with stored Reference, Skills, and AI use.
+- `GET /api/v3/protocols/{protocol_id}/simulation` (alias `/api/v3/activities/{activity_id}/simulation`): simulated samples stored on that activity, with the same reading fields. Creating simulated walks still uses knowledge-region jobs.
+- Hosted group and person pages: LTI `/lti/results/{token}` and `/lti/results/{token}/people/{external_user_id}`; signed reviewer `/results/{token}` and `/results/{token}/people/{external_user_id}`. Hosted reads use stored flow embeddings and stored readings, not a knowledge region.
 
 ## Reference embeddings
 

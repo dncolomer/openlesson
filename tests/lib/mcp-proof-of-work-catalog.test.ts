@@ -28,6 +28,7 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
       "get_protocol_uncertainty_tree",
       "get_protocol_class_readings",
       "list_protocol_people",
+      "get_protocol_person",
       "get_protocol_simulation",
       "prepare_protocol_board",
       "list_protocol_settings",

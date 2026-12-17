@@ -14,6 +14,7 @@ import {
   PROTOCOL_API_BASE,
   PROTOCOL_CLASS_READINGS_API_PATH,
   PROTOCOL_PEOPLE_API_PATH,
+  PROTOCOL_PERSON_API_PATH,
   PROTOCOL_SIMULATION_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
@@ -415,7 +416,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_protocol_class_readings: {
-    description: `Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use. No per-learner drill-down. REST: GET ${PROTOCOL_CLASS_READINGS_API_PATH}.`,
+    description: `Class-level three readings from stored service fields, plus per-person rows. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use. REST: GET ${PROTOCOL_CLASS_READINGS_API_PATH}.`,
     inputSchema: {
       type: "object",
       properties: { protocol_id: { type: "string" } },
@@ -434,6 +435,21 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         flow_id: { type: "string", description: "Alias of protocol_id." },
       },
       required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  get_protocol_person: {
+    description: `All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use. Not only the latest run. REST: GET ${PROTOCOL_PERSON_API_PATH}. Alias GET /api/v3/activities/{activity_id}/people/{external_user_id}.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        activity_id: { type: "string", description: "Alias of protocol_id." },
+        flow_id: { type: "string", description: "Alias of protocol_id." },
+        external_user_id: { type: "string" },
+      },
+      required: ["protocol_id", "external_user_id"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true },

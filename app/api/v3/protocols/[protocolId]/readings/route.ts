@@ -29,6 +29,7 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
       await getAgentProtocolClassReadings({
         protocol,
         ownerUserId: String(auth.user_id || ""),
+        organizationId: org.organizationId,
       }),
     );
   } catch (error) {

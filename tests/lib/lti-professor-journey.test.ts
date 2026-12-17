@@ -81,7 +81,7 @@ describe("professor journey in Moodle and Canvas LMS", () => {
       expect(
         ltiPostLaunchPath(session({ issuer, instructor: true, messageType: LTI_MESSAGE_DEEP_LINKING })),
       ).toBe("/lti/deep-link");
-      expect(ltiPostLaunchPath(session({ issuer, instructor: true }))).toBe("/results/flow-tok");
+      expect(ltiPostLaunchPath(session({ issuer, instructor: true }))).toBe("/lti/results/flow-tok");
       expect(ltiPostLaunchPath(session({ issuer, instructor: false }))).toBe("/a/flow-tok?lti=1");
       expect(
         ltiPostLaunchPath(
@@ -91,7 +91,7 @@ describe("professor journey in Moodle and Canvas LMS", () => {
             messageType: LTI_MESSAGE_SUBMISSION_REVIEW,
           }),
         ),
-      ).toBe("/results/flow-tok");
+      ).toBe("/lti/results/flow-tok");
       expect(ltiPostLaunchPath(session({ issuer, instructor: true, flowToken: "" }))).toBe(
         "/lti/deep-link",
       );

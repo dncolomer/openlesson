@@ -4,7 +4,9 @@ import {
   resetFlowEmbeddingStore,
   type StoredFlowEmbedding,
 } from "@/lib/flow-embedding-store";
+import { getAgentProtocolClassReadings } from "@/lib/pow-api/agent-protocol-journey";
 import {
+  getAgentProtocolPerson,
   listAgentProtocolPeople,
   listAgentProtocolSimulation,
   presentProtocolActivityRuns,
@@ -18,6 +20,52 @@ import { resetSignedLaunchConsumeStore } from "@/lib/signed-launch/consume-store
 
 const ORG = "00000000-0000-0000-0000-000000000000";
 const FLOW = "11111111-1111-1111-1111-111111111111";
+
+vi.mock("@/lib/readings/stored-session-readings", () => ({
+  storedReadingsBySessionEmbeddingId: vi.fn(async (ids: string[]) => {
+    const map = new Map();
+    for (const id of ids) {
+      map.set(id, {
+        distanceResult: {
+          problem_id: "limits",
+          model: "flowcfg-v2.2-learned-d96",
+          model_version: null,
+          distances: [
+            {
+              reference_id: "ref-professor",
+              reference_source: "professor",
+              distance: 0.42,
+              cosine_similarity: 0.58,
+              l2_distance: 0.92,
+            },
+          ],
+          average: { distance: 0.42, cosine_similarity: 0.58, l2_distance: 0.92 },
+          uncertainty_tree: {
+            distance: 0.61,
+            excess: 1.22,
+            steps: 2,
+            sequence: ["root", "leaf"],
+            cheapest_step_frac: 0.7,
+            unique_frac: 1,
+          },
+        },
+        taxonomies: [
+          {
+            id: "solo",
+            types: [{ id: "relational", score: 0.9, confidence: 0.8, uncertain: false }],
+          },
+        ],
+        aiUseTaxonomies: [
+          {
+            id: "content",
+            types: [{ id: "operate", score: 0.7, confidence: 0.8, uncertain: false }],
+          },
+        ],
+      });
+    }
+    return map;
+  }),
+}));
 
 vi.mock("@/lib/pow-api/agent-flow-management", () => ({
   getAgentProtocol: vi.fn(async (_w: unknown, id: string, _owner: unknown, org: string) => {
@@ -182,5 +230,87 @@ describe("activity result reads", () => {
       externalUserId: "nobody",
     });
     expect(none).toEqual([]);
+  });
+
+  it("returns group readings plus per-person stored readings", async () => {
+    const identity = signedLaunchParticipantIdentity(ORG, "cand_9");
+    await persistCompletedFlowEmbedding({
+      ownerUserId: "owner-1",
+      flowKind: "verify",
+      flowId: FLOW,
+      runId: "run-a",
+      identity,
+      source: "runner",
+    });
+    const readings = await getAgentProtocolClassReadings({
+      protocol: { id: FLOW, organization_id: ORG },
+      ownerUserId: "owner-1",
+      organizationId: ORG,
+    });
+    expect(readings.activity_id).toBe(FLOW);
+    expect(readings.readings.reference.name).toBe("Reference");
+    expect(readings.people).toHaveLength(1);
+    expect(readings.people[0]?.external_user_id).toBe("cand_9");
+    expect(readings.people[0]?.run_count).toBe(1);
+    expect(readings.people[0]?.readings.reference.value).toBe(0.42);
+    expect(readings.people[0]?.readings.skills.name).toBe("Skills");
+    expect(readings.people[0]?.readings.ai_use.name).toBe("AI use");
+  });
+
+  it("returns every run for one person with stored Reference, Skills, and AI use", async () => {
+    const identity = signedLaunchParticipantIdentity(ORG, "cand_9");
+    await persistCompletedFlowEmbedding({
+      ownerUserId: "owner-1",
+      flowKind: "verify",
+      flowId: FLOW,
+      runId: "run-old",
+      identity,
+      source: "runner",
+    });
+    await persistCompletedFlowEmbedding({
+      ownerUserId: "owner-1",
+      flowKind: "verify",
+      flowId: FLOW,
+      runId: "run-new",
+      identity,
+      source: "runner",
+    });
+    const person = await getAgentProtocolPerson({
+      organizationId: ORG,
+      protocolId: FLOW,
+      externalUserId: "cand_9",
+      ownerUserId: "owner-1",
+    });
+    expect(person.ok).toBe(true);
+    if (!person.ok) return;
+    expect(person.body.runs).toHaveLength(2);
+    expect(person.body.runs.map((row) => row.run_id)).toEqual(["run-new", "run-old"]);
+    expect(person.body.runs[0]?.readings.reference.value).toBe(0.42);
+    expect(person.body.runs[0]?.readings.skills.families.some((row) => row.id === "solo")).toBe(
+      true,
+    );
+    expect(person.body.runs[0]?.readings.ai_use.families.some((row) => row.id === "content")).toBe(
+      true,
+    );
+  });
+
+  it("attaches stored readings to simulation samples", async () => {
+    await persistCompletedFlowEmbedding({
+      ownerUserId: "owner-1",
+      flowKind: "verify",
+      flowId: FLOW,
+      runId: "run-sim",
+      identity: "Simulated · agent",
+      source: "simulated",
+    });
+    const simulation = await listAgentProtocolSimulation({
+      organizationId: ORG,
+      protocolId: FLOW,
+      ownerUserId: "owner-1",
+    });
+    expect(simulation.ok).toBe(true);
+    if (!simulation.ok) return;
+    expect(simulation.body.samples[0]?.readings.reference.value).toBe(0.42);
+    expect(simulation.body.samples[0]?.readings.skills.name).toBe("Skills");
   });
 });

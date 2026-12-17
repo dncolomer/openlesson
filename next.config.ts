@@ -42,7 +42,6 @@ const nextConfig: NextConfig = {
       { source: "/regions", destination: "/", permanent: true },
       { source: "/regions/:path*", destination: "/", permanent: true },
       { source: "/editor/:path*", destination: "/author/:path*", permanent: false },
-      { source: "/lti/results/:path*", destination: "/results/:path*", permanent: false },
       { source: "/lti/regions/:path*", destination: "/lti/deep-link", permanent: false },
       { source: "/demo/region", destination: "/demo/canvas", permanent: false },
       { source: "/demo/region/:path*", destination: "/demo/canvas", permanent: false },

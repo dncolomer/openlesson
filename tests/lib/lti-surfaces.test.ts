@@ -56,7 +56,7 @@ describe("lti surfaces", () => {
     expect(read("lib/lti/deep-link-select.ts")).toContain("ensureLtiActivityClassMap");
     expect(read("lib/lti/activity-class-map-persist.ts")).toContain("ensureLtiActivityClassMap");
     expect(read("lib/lti/activity-class-map.ts")).not.toContain("@/lib/supabase/admin");
-    expect(read("lib/lti/activity-results-load.ts")).toContain("pickLtiActivityClassMap");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("components/activity-editor/activity-editor.tsx")).toContain(
       "data-lti-deep-link-create-problem",
     );
@@ -124,7 +124,8 @@ describe("lti surfaces", () => {
     expect(existsSync(join(ROOT, "app/results/layout.tsx"))).toBe(true);
     expect(read("app/results/layout.tsx")).toContain("LtiThemeShell");
     expect(read("app/lti/layout.tsx")).toContain("audienceFromSession");
-    expect(read("lib/lti/activity-results-load.ts")).toContain("presentLtiTeacherRegionDetails");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("storedReadingsBySessionEmbeddingId");
+    expect(read("lib/lti/activity-results-load.ts")).not.toContain("knowledge_regions");
     expect(read("components/lti/lti-activity-results.tsx")).toContain("data-lti-teacher-results");
     expect(read("components/product-flow/knowledge-region-page.tsx")).toContain('chrome?: "app" | "standalone" | "figure"');
   });

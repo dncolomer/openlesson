@@ -158,6 +158,7 @@ describe("three readings view", () => {
     expect(html).toContain("data-three-readings-reference-embeddings");
     expect(html).toContain("data-three-readings-uncertainty-tree");
     expect(html).not.toContain("data-three-readings-open-person");
+    expect(html).toContain("data-hosted-results-open-person");
   });
 
   it("ships an always-working Canvas demo path", () => {
@@ -177,11 +178,14 @@ describe("three readings view", () => {
     expect(read("lib/lti/activity-cohort.ts")).not.toContain("LTI_TEACHER_TABS");
     expect(read("lib/demo/public-region.ts")).toContain("storedReadingsBySessionEmbeddingId");
     expect(read("proxy.ts")).toContain('"/demo/"');
-    expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).toContain("redirect");
-    expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).not.toContain(
-      "LtiActivityResultsView",
+    expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).not.toContain("redirect");
+    expect(read("app/results/[token]/people/[externalUserId]/page.tsx")).toContain(
+      "HostedPersonResultsPage",
     );
-    expect(read("lib/lti/session.ts")).not.toContain("personResultsPath");
+    expect(read("app/lti/results/[token]/people/[externalUserId]/page.tsx")).toContain(
+      "HostedPersonResultsPage",
+    );
+    expect(read("lib/lti/session.ts")).toContain("hostedResultsPersonPath");
     expect(read("lib/session-v3-embedding-jobs.ts")).not.toContain("|| text(flowRow?.id)");
   });
 

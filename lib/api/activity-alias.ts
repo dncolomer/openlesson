@@ -2,7 +2,9 @@ import type { NextRequest } from "next/server";
 
 type ProtocolHandler = (
   req: NextRequest,
-  context: { params: Promise<{ protocolId: string; linkId: string }> },
+  context: {
+    params: Promise<{ protocolId: string; linkId: string; externalUserId: string }>;
+  },
 ) => Promise<Response>;
 
 /** Activity routes are the same handlers as protocols. The folder param is activityId. */
@@ -15,6 +17,7 @@ export function aliasProtocolHandler(handler: ProtocolHandler) {
       params: context.params.then((params) => ({
         protocolId: params.activityId || params.protocolId || "",
         linkId: params.linkId || "",
+        externalUserId: params.externalUserId || "",
       })),
     });
 }

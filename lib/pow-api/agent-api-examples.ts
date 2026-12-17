@@ -38,6 +38,7 @@ const PATH_SAMPLES: Record<string, string> = {
   job_id: AGENT_API_EXAMPLE_JOB_ID,
   run_id: AGENT_API_EXAMPLE_RUN_ID,
   candidate_id: AGENT_API_EXAMPLE_CANDIDATE_ID,
+  external_user_id: "cand_9",
   id: AGENT_API_EXAMPLE_SETTING_ID,
   link_id: AGENT_API_EXAMPLE_LINK_ID,
 };
@@ -68,6 +69,7 @@ function exampleQueryAndBody(name: string): {
     case "get_protocol_uncertainty_tree":
     case "get_protocol_class_readings":
     case "list_protocol_people":
+    case "get_protocol_person":
     case "get_protocol_simulation":
     case "list_protocol_settings":
     case "get_protocol_setting":

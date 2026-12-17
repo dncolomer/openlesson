@@ -109,6 +109,9 @@ export const AGENT_API_PUBLIC_ERRORS: readonly AgentApiErrorDoc[] = [
       "prepare_problem",
       "get_protocol_uncertainty_tree",
       "get_protocol_class_readings",
+      "get_protocol_person",
+      "list_protocol_people",
+      "get_protocol_simulation",
       "get_knowledge_region",
       "update_knowledge_region",
       "delete_knowledge_region",
@@ -243,12 +246,27 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       "Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use.",
     example: {
       protocol_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+      activity_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
       engine: "v3 proof-of-work embeddings",
       readings: {
         reference: { name: "Reference", description: "Distance to the reference embeddings and Uncertainty reduction." },
         skills: { name: "Skills", families: [] },
         ai_use: { name: "AI use", families: [] },
       },
+      people: [
+        {
+          external_user_id: "cand_9",
+          identity:
+            "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+          origin: "human",
+          run_count: 2,
+          readings: {
+            reference: { name: "Reference", value: 0.42, status: "ready" },
+            skills: { name: "Skills", families: [] },
+            ai_use: { name: "AI use", families: [] },
+          },
+        },
+      ],
     },
     tools: ["get_protocol_class_readings"],
   },
@@ -308,6 +326,35 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
     tools: ["list_protocol_people"],
   },
   {
+    id: "protocol_person",
+    title: "protocol_person",
+    kind: "response",
+    summary:
+      "Every completion for one external_user_id on one activity, with stored Reference, Skills, and AI use.",
+    example: {
+      activity_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+      protocol_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+      external_user_id: "cand_9",
+      identity:
+        "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+      runs: [
+        {
+          run_id: AGENT_API_EXAMPLE_RUN_ID,
+          embedding_id: "emb_…",
+          activity_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+          origin: "human",
+          created_at: "2026-12-14T18:22:01.000Z",
+          readings: {
+            reference: { name: "Reference", value: 0.42, status: "ready" },
+            skills: { name: "Skills", families: [] },
+            ai_use: { name: "AI use", families: [] },
+          },
+        },
+      ],
+    },
+    tools: ["get_protocol_person"],
+  },
+  {
     id: "protocol_simulation",
     title: "protocol_simulation",
     kind: "response",
@@ -327,6 +374,11 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
           flow_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
           run_id: AGENT_API_EXAMPLE_RUN_ID,
           source: "simulated",
+          readings: {
+            reference: { name: "Reference", value: 0.51, status: "ready" },
+            skills: { name: "Skills", families: [] },
+            ai_use: { name: "AI use", families: [] },
+          },
         },
       ],
     },
@@ -954,6 +1006,8 @@ function responseExampleForTool(name: string): unknown {
       return schemaExample("class_readings");
     case "list_protocol_people":
       return schemaExample("protocol_people");
+    case "get_protocol_person":
+      return schemaExample("protocol_person");
     case "get_protocol_simulation":
       return schemaExample("protocol_simulation");
     case "get_launch_result":
@@ -1228,7 +1282,7 @@ Use this skill when ChatGPT, Claude, or another agent should authorize against U
 
 Public agent families:
 
-1. **Protocol API:** \`GET /api/v3/catalog/problems\`, \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/{protocol_id}/prepare-problem\`, \`GET /api/v3/protocols/{protocol_id}/uncertainty-tree\`, \`GET /api/v3/protocols/{protocol_id}/readings\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Pick a ready catalog problem (\`catalog_problem_id\`) or write \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`) or \`opening_canvas_scene\`. Optional \`professor_trace\` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send \`kind\`. Do not send a tree (\`unsys_model_seed\`). Do not send \`artifacts\`, \`files\`, or \`generate_problem_on_open\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
+1. **Protocol API:** \`GET /api/v3/catalog/problems\`, \`GET/POST /api/v3/protocols\`, \`GET/PATCH/DELETE /api/v3/protocols/{protocol_id}\`, \`GET /api/v3/protocols/{protocol_id}/url\`, \`POST /api/v3/protocols/{protocol_id}/prepare-problem\`, \`GET /api/v3/protocols/{protocol_id}/uncertainty-tree\`, \`GET /api/v3/protocols/{protocol_id}/readings\`, \`GET /api/v3/protocols/{protocol_id}/people\`, \`GET /api/v3/protocols/{protocol_id}/people/{external_user_id}\`, \`GET /api/v3/protocols/{protocol_id}/simulation\`, \`GET/POST /api/v3/protocols/{protocol_id}/links\`, \`DELETE /api/v3/protocols/{protocol_id}/links/{link_id}\`, \`POST /api/v3/protocols/{protocol_id}/prepare-board\`. Pick a ready catalog problem (\`catalog_problem_id\`) or write \`challenge\` (The Protocol Challenge; optional \`exact_problem_on_canvas\`) or \`opening_canvas_scene\`. Optional \`professor_trace\` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send \`kind\`. Do not send a tree (\`unsys_model_seed\`). Do not send \`artifacts\`, \`files\`, or \`generate_problem_on_open\`. \`get_protocol_url\` returns the public \`/v/{token}\` launch URL. Pass \`identity\` (or \`id\`) to prepopulate the participant ID so the protocol does not ask for it. \`prepare_protocol_board\` returns a human \`/prepare/{token}\` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** \`GET/POST /api/v3/protocol-settings\`, \`GET/PATCH/DELETE /api/v3/protocol-settings/{id}\`, \`POST/DELETE /api/v3/protocol-settings/{id}/assets\`, \`POST /api/v3/protocol-settings/{id}/preview\`. Named rows remain. Style, \`preset\`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send \`prompt\`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via \`GET/PATCH /api/v3/account\` (\`get_account\` / \`update_account\`).
 3. **Knowledge Regions API:** \`GET/POST /api/v3/knowledge-regions\`, \`GET /api/v3/knowledge-regions/options\`, \`GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}\`, \`POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation\`, \`GET /api/v3/knowledge-regions/jobs/{job_id}\`. Create takes \`protocol_ids\` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send \`strategy_ids\` or \`custom_strategies\`. Class-level readings are \`get_protocol_class_readings\`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: \`/visualization-ideas.md\`. Path models: **Path model versions**.
 
@@ -1276,7 +1330,7 @@ Content-Type: application/json
 
 ${tools}
 
-**Partner agents:** \`list_catalog_problems\` → \`create_protocol\` (pick \`catalog_problem_id\` or write a challenge; optional \`professor_trace\`) → \`prepare_problem\` (also runs on create) → \`get_protocol_uncertainty_tree\` (view only) → \`get_protocol\` → \`get_protocol_url\` → students on canvas → \`get_protocol_class_readings\`. Optional \`prepare_protocol_board\` (starting board URL; not prepare-problem). Use \`delete_protocol\` when a protocol should be removed. Canvas logo: \`update_account\`. Protocol setting rows still exist; style fields are ignored on hosted screens. After a signed launch, \`activity.completed\` is a completion signal only; pull \`get_launch_result\` (all runs), \`list_protocol_people\`, and \`get_protocol_simulation\` on that activity. Regions remain for creating labelled simulated sets: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Class-level readings are \`get_protocol_class_readings\`, not leftover \`get_knowledge_region_candidate\`.
+**Partner agents:** \`list_catalog_problems\` → \`create_protocol\` (pick \`catalog_problem_id\` or write a challenge; optional \`professor_trace\`) → \`prepare_problem\` (also runs on create) → \`get_protocol_uncertainty_tree\` (view only) → \`get_protocol\` → \`get_protocol_url\` → students on canvas → \`get_protocol_class_readings\`. Optional \`prepare_protocol_board\` (starting board URL; not prepare-problem). Use \`delete_protocol\` when a protocol should be removed. Canvas logo: \`update_account\`. Protocol setting rows still exist; style fields are ignored on hosted screens. After a signed launch, \`activity.completed\` is a completion signal only; pull \`get_launch_result\` (all runs), \`get_protocol_class_readings\`, \`list_protocol_people\`, \`get_protocol_person\`, and \`get_protocol_simulation\` on that activity. Regions remain for creating labelled simulated sets: \`get_knowledge_region_options\` → \`create_knowledge_region\` → \`get_knowledge_region_job\` → \`get_knowledge_region\`. Class-level readings are \`get_protocol_class_readings\`, not leftover \`get_knowledge_region_candidate\`.
 
 ---
 
@@ -1293,14 +1347,15 @@ ${tools}
 9. \`update_protocol\`
 10. \`delete_protocol\` when a protocol should be removed
 11. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
-12. \`get_protocol_class_readings\`: class-level Reference, Skills, and AI use
+12. \`get_protocol_class_readings\`: class-level Reference, Skills, and AI use, plus per-person stored readings
 13. \`list_protocol_people\`: external_user_id values with completions on that activity
-14. \`get_protocol_simulation\`: simulated samples stored on that activity
-15. \`get_launch_result\`: one person's runs on that activity (all completions)
-16. \`get_knowledge_region_options\`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
-17. \`create_knowledge_region\` with \`name\` and \`protocol_ids\`. Uncertain Systems prepares simulated data. Optional \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`. Do not send \`strategy_ids\` or \`custom_strategies\`.
-18. \`get_knowledge_region_job\` while status is \`queued\` or \`running\`
-19. \`get_knowledge_region\`: protocols, AI-use catalog, samples
+14. \`get_protocol_person\`: all runs for one external_user_id, with stored Reference, Skills, and AI use
+15. \`get_protocol_simulation\`: simulated samples stored on that activity, with the same reading fields
+16. \`get_launch_result\`: one person's runs on that activity (all completions)
+17. \`get_knowledge_region_options\`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
+18. \`create_knowledge_region\` with \`name\` and \`protocol_ids\`. Uncertain Systems prepares simulated data. Optional \`samples_per_strategy\`, \`include_human_data\`, \`ai_use_catalog_ids\`, \`samples_per_ai_use\`. Do not send \`strategy_ids\` or \`custom_strategies\`.
+19. \`get_knowledge_region_job\` while status is \`queued\` or \`running\`
+20. \`get_knowledge_region\`: protocols, AI-use catalog, samples
 
 Do not call \`start_session\`, \`upload_proof_of_work\`, or \`end_session\`. Those tools are not on the public catalog. Leftover REST \`generate_protocol_unsys_seed\`, \`get_knowledge_region_run\`, \`get_knowledge_region_candidate\`, and \`get_knowledge_region_uncertainty_model\` are not on the professor MCP journey.
 

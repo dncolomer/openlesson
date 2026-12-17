@@ -20,6 +20,8 @@ export const PROTOCOL_CLASS_READINGS_API_PATH =
   `${PROTOCOL_API_BASE}/{protocol_id}/readings` as const;
 export const PROTOCOL_PEOPLE_API_PATH =
   `${PROTOCOL_API_BASE}/{protocol_id}/people` as const;
+export const PROTOCOL_PERSON_API_PATH =
+  `${PROTOCOL_API_BASE}/{protocol_id}/people/{external_user_id}` as const;
 export const PROTOCOL_SIMULATION_API_PATH =
   `${PROTOCOL_API_BASE}/{protocol_id}/simulation` as const;
 export const KNOWLEDGE_REGION_API_BASE = "/api/v3/knowledge-regions" as const;

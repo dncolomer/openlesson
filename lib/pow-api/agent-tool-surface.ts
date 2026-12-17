@@ -17,6 +17,7 @@ import {
   PROTOCOL_API_BASE,
   PROTOCOL_CLASS_READINGS_API_PATH,
   PROTOCOL_PEOPLE_API_PATH,
+  PROTOCOL_PERSON_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
   PROTOCOL_SIMULATION_API_PATH,
@@ -166,7 +167,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "protocols:read",
     summary:
-      "Class-level three readings from stored service fields: Reference, Skills, and AI use. Engine: v3 proof-of-work embeddings.",
+      "Class-level three readings from stored service fields: Reference, Skills, and AI use, plus per-person stored readings. Engine: v3 proof-of-work embeddings.",
     rest: {
       method: "GET",
       path: PROTOCOL_CLASS_READINGS_API_PATH,
@@ -181,6 +182,17 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: PROTOCOL_PEOPLE_API_PATH,
+    },
+  },
+  {
+    name: "get_protocol_person",
+    family: "protocol",
+    scope: "protocols:read",
+    summary:
+      "All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use readings.",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_PERSON_API_PATH,
     },
   },
   {

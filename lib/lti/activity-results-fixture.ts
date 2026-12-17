@@ -89,6 +89,9 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
   return {
     protocolName: "Limits and continuity",
     previewHref: "/v/sample-token?lti=1",
+    publicToken: "sample-token",
+    resultsBasePath: "/lti/results/sample-token",
+    door: "lti",
     learners,
     clusters: [
       { id: "c-exploit", strategyName: "Exploit-heavy", sampleCount: 12 },

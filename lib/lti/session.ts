@@ -61,9 +61,29 @@ export function ltiLearnerPreviewPath(token: string): string {
   return `/a/${encodeURIComponent(value)}?lti=1`;
 }
 
+export type HostedResultsDoor = "lti" | "signed";
+
+export function hostedResultsGroupPath(token: string, door: HostedResultsDoor): string {
+  const value = encodeURIComponent(String(token || "").trim());
+  return door === "signed" ? `/results/${value}` : `/lti/results/${value}`;
+}
+
+export function hostedResultsPersonPath(
+  token: string,
+  externalUserId: string,
+  door: HostedResultsDoor,
+): string {
+  return `${hostedResultsGroupPath(token, door)}/people/${encodeURIComponent(String(externalUserId || "").trim())}`;
+}
+
+/** LTI instructor and submission-review landings. */
 export function ltiInstructorResultsPath(token: string): string {
-  const value = String(token || "").trim();
-  return `/results/${encodeURIComponent(value)}`;
+  return hostedResultsGroupPath(token, "lti");
+}
+
+/** Signed-launch reviewer landings. */
+export function signedReviewerResultsPath(token: string): string {
+  return hostedResultsGroupPath(token, "signed");
 }
 
 /** Course staff (or Moodle Grade / Canvas LMS submission review) open the class view, never the learner canvas. */

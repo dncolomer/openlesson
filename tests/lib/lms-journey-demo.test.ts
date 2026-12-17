@@ -119,7 +119,7 @@ describe("LMS professor-journey demos", () => {
     expect(read("scripts/local-dev/dev-local.mjs")).toContain("embeddings_problem_id");
     expect(read("scripts/local-dev/mock-services.mjs")).toContain("PI-201 · P(sick | +)");
     expect(read("scripts/local-dev/mock-services.mjs")).toContain('reference_source: "professor"');
-    expect(read("lib/lti/activity-results-load.ts")).toContain("publicToken: token");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("publicToken: loaded.token");
     expect(presentDemoJourneyReadings().classView.reference.sessionCount).toBe(3);
   });
 });

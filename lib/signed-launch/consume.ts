@@ -2,7 +2,7 @@ import { createActivityEditorDraft } from "@/lib/activity-editor/draft-store";
 import { activityEditorPath } from "@/lib/activity-editor/paths";
 import { createDeepLinkHandoff } from "@/lib/lti/handoff-store";
 import { signDeepLinkHandoffToken } from "@/lib/lti/handoff";
-import { ltiInstructorResultsPath, ltiLearnerPreviewPath } from "@/lib/lti/session";
+import { ltiLearnerPreviewPath, signedReviewerResultsPath } from "@/lib/lti/session";
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
 import { readSignedLaunchRecord } from "@/lib/signed-launch/durable-store";
 import { classifySignedLaunchConsume, isSignedUserRole } from "@/lib/signed-launch/token";
@@ -77,7 +77,7 @@ export async function consumeSignedLaunch(input: {
     return { ok: false, status: 404, message: "Activity not found in this organization" };
   }
   if (claims.role === "reviewer") {
-    return { ok: true, session, redirectPath: ltiInstructorResultsPath(flowToken) };
+    return { ok: true, session, redirectPath: signedReviewerResultsPath(flowToken) };
   }
   return { ok: true, session, redirectPath: ltiLearnerPreviewPath(flowToken) };
 }

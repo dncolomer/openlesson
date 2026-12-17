@@ -39,7 +39,8 @@ Results are **path alignment** (how close the work is to the typical path, 0–1
 | Activity editor | `/author/{draft}` | Define, reuse, prepare a board, record a reference (tabs), tools, preview | Author | Draft token; LTI stores a Deep Linking handoff on that draft | Signed `author` launch mounts this page. `/editor/{draft}` still opens it |
 | LTI editor bounce | `/lti/deep-link/editor` | Redirects into `/author/{draft}` | Author | `handoff` query from the LMS iframe | Same editor; not used by signed launch |
 | User canvas | `/a/{public_token}?lti=1` | Do the activity | User (API role `user`; `candidate` still accepted) | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Signed `user` launch. `/v/{public_token}` still opens it |
-| Group overview | `/results/{public_token}` | Class-level three readings (Reference, Skills, AI use) | Reviewer | Instructor launch or Submission Review; organization; optional Names and Roles | Signed `reviewer` launch. `/lti/results/{public_token}` still opens it |
+| Group overview | `/results/{public_token}` | Class-level three readings (Reference, Skills, AI use) and the people on that activity | Reviewer | Signed reviewer session | Signed `reviewer` launch. LTI instructors use `/lti/results/{public_token}` |
+| One person | `/results/{public_token}/people/{external_user_id}` | All runs for that person, with stored Reference, Skills, and AI use | Reviewer | Signed reviewer session | LTI instructors use `/lti/results/{public_token}/people/{external_user_id}` |
 | Submission Review landing | `/lti/launch` → class overview | LMS Grade / submission-review entry | Reviewer | `LtiSubmissionReviewRequest` | Reviewer role is the non-LTI equivalent |
 | LTI login | `/lti/login` | OIDC login initiation | LMS | LTI 1.3 platform registration | LTI only |
 | LTI launch | `/lti/launch` | Verify the LMS `id_token`, set session cookie | All LTI roles | Platform, context, resource link, roles, AGS, NRPS | LTI only; non-LTI uses `GET /launch/{token}` |
@@ -398,7 +399,7 @@ Launch tokens are consumed in `signed_launch_tokens` with a unique `jti`. A seco
 
 `activity.saved` and `activity.completed` are stored in `outbound_webhook_events`, signed, and retried. The `Idempotency-Key` header is the embedding id for a completion, or the handoff id for a save. Non-2xx is a failure. `GET /api/v3/launches/results` remains the pull if a POST does not land.
 
-New launches open `/author/{draft}`, `/a/{public_token}`, and `/results/{public_token}`. `/editor/{draft}`, `/v/{public_token}`, and `/lti/results/{public_token}` keep working. Results are class-level; `/results/{public_token}/people/{external_user_id}` redirects to the class view.
+New launches open `/author/{draft}`, `/a/{public_token}`, and `/results/{public_token}`. `/editor/{draft}` and `/v/{public_token}` keep working. LTI instructors open `/lti/results/{public_token}`. One person is `/results/{public_token}/people/{external_user_id}` (signed reviewer) or `/lti/results/{public_token}/people/{external_user_id}` (LTI instructor).
 
 API role `user` is canonical. `candidate` is an alias of `user`.
 

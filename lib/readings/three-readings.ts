@@ -244,6 +244,52 @@ export function coerceNoAiUse(families: TaxonomyFamilyView[]): TaxonomyFamilyVie
   });
 }
 
+export type JsonProductReadings = {
+  reference: {
+    name: "Reference";
+    value: number | null;
+    status: DistanceReading["status"];
+    source: DistanceReading["source"];
+    reference_id: string | null;
+    reference_source: string | null;
+    references: DistanceReading["references"];
+    average: DistanceReading["average"];
+    uncertainty_tree: DistanceReading["uncertaintyTree"];
+  };
+  skills: {
+    name: "Skills";
+    families: TaxonomyFamilyView[];
+  };
+  ai_use: {
+    name: "AI use";
+    families: TaxonomyFamilyView[];
+  };
+};
+
+export function jsonProductReadings(person: ThreeReadingsPerson): JsonProductReadings {
+  return {
+    reference: {
+      name: "Reference",
+      value: person.distance.value,
+      status: person.distance.status,
+      source: person.distance.source,
+      reference_id: person.distance.referenceId,
+      reference_source: person.distance.referenceSource,
+      references: person.distance.references,
+      average: person.distance.average,
+      uncertainty_tree: person.distance.uncertaintyTree,
+    },
+    skills: {
+      name: "Skills",
+      families: person.workDevelops,
+    },
+    ai_use: {
+      name: "AI use",
+      families: person.aiUse,
+    },
+  };
+}
+
 export function presentPersonReadings(input: {
   id: string;
   displayName: string;

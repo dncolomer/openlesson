@@ -21,10 +21,10 @@ Moodle and Canvas LMS share this LTI 1.3 stack. Launches never open knowledge-re
 | --- | --- |
 | Deep linking (instructor) | `/lti/deep-link` (Add activity), then the editor at `/author/{draft}` |
 | Learner resource link | `/a/{token}?lti=1` (canvas) |
-| Instructor or Submission Review | `/results/{token}` (class view: Reference, Skills, AI use) |
+| Instructor or Submission Review | `/lti/results/{token}` (class view: Reference, Skills, AI use). One person: `/lti/results/{token}/people/{external_user_id}` |
 | Resource link with no protocol | Instructors return to `/lti/deep-link`. Learners get 400. |
 
-`/v/{token}`, `/editor/{draft}`, and `/lti/results/{token}` redirect or still render the same pages. Leftover `/lti/regions/*` opens Add activity. Leftover `/regions/*` opens `/`. Leftover `/demo/region/*` opens `/demo/canvas`.
+`/v/{token}` and `/editor/{draft}` still render the same pages. LTI results stay on `/lti/results/{token}`. Signed reviewers use `/results/{token}`. Leftover `/lti/regions/*` opens Add activity. Leftover `/regions/*` opens `/`. Leftover `/demo/region/*` opens `/demo/canvas`.
 
 Professor steps in both LMS: Add activity → pick or create a catalog problem (optional reference solve) → get the problem ready → read-only uncertainty tree → students on the canvas → class view.
 

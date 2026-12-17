@@ -6,7 +6,10 @@ import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted
 import { ThreeReadingsView } from "@/components/readings/three-readings-view";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
 import { overlayDemoJourneyReadings } from "@/lib/demo/lms-journey";
+import { PersonRunsView } from "@/components/readings/person-runs-view";
 import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+import { hostedResultsPersonPath } from "@/lib/lti/session";
+import type { LtiActivityPersonResultsModel } from "@/lib/lti/activity-results";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
 const CARD = "console-copy rounded-none p-5 sm:p-6";
@@ -92,6 +95,45 @@ export function LtiActivityResultsView({
           <ThreeReadingsView model={readings} />
         </div>
 
+        <section className={`${CARD} mt-6`} data-hosted-results-people="">
+          <p className={LABEL}>People</p>
+          <h2 className="mt-2 text-lg">Everyone on this activity</h2>
+          {model.learners.length === 0 ? (
+            <p className="mt-3 text-sm text-[var(--lti-muted)]">Not yet</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-[var(--kr-border)]">
+              {model.learners.map((learner) => {
+                const href =
+                  model.resultsBasePath && learner.lmsUserId
+                    ? hostedResultsPersonPath(
+                        model.publicToken || "",
+                        learner.lmsUserId,
+                        model.door || "lti",
+                      )
+                    : "";
+                return (
+                  <li key={learner.identity} className="py-3 first:pt-0">
+                    {href ? (
+                      <a
+                        className="text-sm text-[var(--kr-ink)] underline-offset-2 hover:underline"
+                        href={href}
+                        data-hosted-results-open-person={learner.lmsUserId}
+                      >
+                        {learner.displayName}
+                      </a>
+                    ) : (
+                      <span className="text-sm">{learner.displayName}</span>
+                    )}
+                    <p className="mt-1 text-xs text-[var(--kr-ink-muted)]">
+                      {learner.sessionCount === 1 ? "1 session" : `${learner.sessionCount} sessions`}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
         {(model.commandInvocations?.length ?? 0) > 0 ? (
           <section className={`${CARD} mt-6`} data-lti-command-review="" aria-labelledby={titleId}>
             <p className={LABEL}>Command submissions</p>
@@ -129,6 +171,56 @@ export function LtiActivityResultsView({
             </div>
           </section>
         ) : null}
+      </div>
+    </main>
+  );
+}
+
+export function LtiActivityPersonResultsView({
+  model,
+}: {
+  model: LtiActivityPersonResultsModel;
+}) {
+  const terms = useTerms();
+  const { appearance: theme } = useHostedAppearance();
+  return (
+    <main
+      className="min-h-screen"
+      data-lti-activity-person-results=""
+      data-hosted-person-results=""
+      data-region-theme={theme}
+    >
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-6 sm:px-6">
+        <header className="flex flex-col gap-3 border-b border-[var(--kr-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
+              Uncertain Systems
+            </p>
+            <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">{model.displayName}</h1>
+            <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
+            <HostedAppearanceToggle
+              className="hosted-appearance-toggle mt-3"
+              inline
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
+              href={model.resultsBasePath}
+            >
+              Group readings
+            </a>
+            <a
+              className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
+              href={model.previewHref}
+            >
+              {terms.previewAsUser}
+            </a>
+          </div>
+        </header>
+        <div className="mt-5 min-h-0 flex-1">
+          <PersonRunsView displayName={model.displayName} runs={model.runs} />
+        </div>
       </div>
     </main>
   );

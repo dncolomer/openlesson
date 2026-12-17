@@ -74,6 +74,7 @@ function restPathToRouteFile(path: string): string {
     .replace(/\{candidate_id\}/g, "[candidateId]")
     .replace(/\{job_id\}/g, "[jobId]")
     .replace(/\{run_id\}/g, "[runId]")
+    .replace(/\{external_user_id\}/g, "[externalUserId]")
     .replace(/\{id\}/g, "[id]");
   // Collection GET /workspaces has no trailing resource
   if (

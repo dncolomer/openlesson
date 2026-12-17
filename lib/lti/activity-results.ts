@@ -6,6 +6,8 @@ import type {
 } from "@/lib/lti/activity-cohort";
 import type { StoredServiceDistanceResult } from "@/lib/readings/service-distance";
 import type { StoredTaxonomyReading } from "@/lib/readings/stored-taxonomies";
+import type { ThreeReadingsPerson } from "@/lib/readings/three-readings";
+import type { HostedResultsDoor } from "@/lib/lti/session";
 
 export type LtiActivityCluster = {
   id: string;
@@ -73,6 +75,8 @@ export type LtiActivityResultsModel = {
   previewHref: string;
   /** Public protocol token. Demo tokens may overlay labelled simulated class readings. */
   publicToken?: string | null;
+  resultsBasePath?: string;
+  door?: HostedResultsDoor;
   learners: LtiActivityLearnerRow[];
   clusters: LtiActivityCluster[];
   histogram: LtiActivityHistogramBin[];
@@ -81,6 +85,26 @@ export type LtiActivityResultsModel = {
   learnerTimelines: Record<string, LtiLearnerTimelinePoint[]>;
   commandInvocations?: LtiCommandReviewRow[];
   commandCohort?: { participant_id: string; runs: number; last_command: string; last_time: string }[];
+};
+
+export type LtiActivityPersonRun = {
+  runId: string | null;
+  embeddingId: string;
+  createdAt: string;
+  origin: "human" | "simulated";
+  person: ThreeReadingsPerson;
+};
+
+export type LtiActivityPersonResultsModel = {
+  protocolName: string;
+  previewHref: string;
+  publicToken: string;
+  resultsBasePath: string;
+  door: HostedResultsDoor;
+  externalUserId: string;
+  identity: string;
+  displayName: string;
+  runs: LtiActivityPersonRun[];
 };
 
 export function emptyLtiActivityCohort(): LtiActivityCohort {

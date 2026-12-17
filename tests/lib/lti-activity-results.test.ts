@@ -21,7 +21,9 @@ import {
 } from "@/lib/lti/activity-results";
 import { placeLtiClusterWheel } from "@/lib/lti/activity-results-layout";
 import {
+  hostedResultsPersonPath,
   ltiInstructorResultsPath,
+  signedReviewerResultsPath,
   ltiLearnerPreviewPath,
   ltiPostLaunchPath,
   ltiResourceLinkRedirectPath,
@@ -57,20 +59,27 @@ function session(partial: Partial<LtiLaunchSession>): LtiLaunchSession {
 describe("LTI activity results routing", () => {
   it("sends instructors to the results view and learners to the protocol", () => {
     expect(ltiResourceLinkRedirectPath(session({ instructor: true }))).toBe(
-      "/results/flow-tok",
+      "/lti/results/flow-tok",
     );
     expect(ltiResourceLinkRedirectPath(session({ instructor: false }))).toBe(
       "/a/flow-tok?lti=1",
     );
     expect(ltiResourceLinkRedirectPath(session({ instructor: true, flowToken: "" }))).toBeNull();
-    expect(ltiInstructorResultsPath("flow-tok")).toBe("/results/flow-tok");
+    expect(ltiInstructorResultsPath("flow-tok")).toBe("/lti/results/flow-tok");
+    expect(signedReviewerResultsPath("flow-tok")).toBe("/results/flow-tok");
+    expect(hostedResultsPersonPath("flow-tok", "cand_9", "lti")).toBe(
+      "/lti/results/flow-tok/people/cand_9",
+    );
+    expect(hostedResultsPersonPath("flow-tok", "cand_9", "signed")).toBe(
+      "/results/flow-tok/people/cand_9",
+    );
     expect(ltiLearnerPreviewPath("flow-tok")).toBe("/a/flow-tok?lti=1");
     expect(protocolPublicPathForSession(session({ instructor: true }))).toBe("/a/flow-tok");
   });
 
   it("treats administrator instructor flags the same as course staff", () => {
     expect(ltiResourceLinkRedirectPath(session({ instructor: true, sub: "admin-1" }))).toContain(
-      "/results/",
+      "/lti/results/",
     );
   });
 
@@ -79,10 +88,10 @@ describe("LTI activity results routing", () => {
       ltiResourceLinkRedirectPath(
         session({ instructor: false, messageType: LTI_MESSAGE_SUBMISSION_REVIEW }),
       ),
-    ).toBe("/results/flow-tok");
+    ).toBe("/lti/results/flow-tok");
     expect(
       ltiResourceLinkRedirectPath(session({ instructor: true, messageType: LTI_MESSAGE_SUBMISSION_REVIEW })),
-    ).toBe("/results/flow-tok");
+    ).toBe("/lti/results/flow-tok");
   });
 
   it("never redirects LTI launch to a knowledge-region screen", () => {
@@ -330,6 +339,8 @@ describe("LTI activity results copy", () => {
     expect(html).toContain("data-three-readings");
     expect(html).toContain("data-three-readings-class");
     expect(html).not.toContain("data-three-readings-open-person");
+    expect(html).toContain("data-hosted-results-open-person");
+    expect(html).toContain("/lti/results/sample-token/people/ada");
     expect(html).toContain("v3 proof-of-work embeddings");
     expect(html).toContain("Reference");
     expect(html).toContain("Distance to the reference embeddings");

@@ -22,5 +22,5 @@ export async function GET(req: NextRequest) {
     return errorResponse(pulled.status, code, pulled.message);
   }
   void drainOutboundWebhooks().catch(() => undefined);
-  return NextResponse.json({ result: pulled.result });
+  return NextResponse.json({ result: pulled.result, runs: pulled.runs });
 }

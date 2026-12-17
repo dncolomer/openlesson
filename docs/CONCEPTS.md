@@ -96,7 +96,7 @@ A named cloud over those embeddings. Wizard: protocols, then simulated data Unce
 
 ### Class readings
 
-`get_protocol_class_readings` returns the three product readings from v3 proof-of-work embeddings: Reference, Skills, and AI use. Ignore leftover keys. Not an IQ figure or a job-performance claim. Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journey.
+`get_protocol_class_readings` returns the three product readings from v3 proof-of-work embeddings: Reference, Skills, and AI use, plus per-person stored readings. Hosted results and these reads use stored flow embeddings, not a knowledge region. Ignore leftover keys. Not an IQ figure or a job-performance claim. Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journey.
 
 ### Simulation jobs
 
@@ -121,7 +121,7 @@ Catalog pick or create (optional professor canvas trace) → prepare-problem →
 Open `/v/{token}` → identify → timed canvas + speech → complete → embed.
 
 **Agent**  
-`list_catalog_problems` → `create_protocol` → `prepare_problem` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`.
+`list_catalog_problems` → `create_protocol` → `prepare_problem` → `get_protocol_url` → students on canvas → `get_protocol_class_readings` → `get_protocol_person`.
 
 ---
 

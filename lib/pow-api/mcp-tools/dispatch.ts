@@ -56,6 +56,11 @@ import {
 import { createSignedLaunch } from "@/lib/signed-launch/create";
 import { deletePersonData } from "@/lib/signed-launch/delete-person";
 import { parseExternalUserId } from "@/lib/signed-launch/person-identity";
+import {
+  getAgentProtocolPerson,
+  listAgentProtocolPeople,
+  listAgentProtocolSimulation,
+} from "../agent-protocol-results";
 import { pullSignedLaunchResult } from "@/lib/signed-launch/pull";
 import {
   createOrgApiKey,
@@ -255,8 +260,54 @@ export async function callMcpProofOfWorkTool(
     const readings = await getAgentProtocolClassReadings({
       protocol,
       ownerUserId: String(auth.user_id || ""),
+      organizationId,
     });
     return await evidenceToolResult(readings, { endpoint: "get_protocol_class_readings" });
+  }
+
+  if (name === "list_protocol_people") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId =
+      stringArg(args, "protocol_id") || stringArg(args, "activity_id") || stringArg(args, "flow_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const listed = await listAgentProtocolPeople({
+      organizationId,
+      protocolId,
+      ownerUserId: String(auth.user_id || ""),
+    });
+    if (!listed.ok) throw new Error(listed.message);
+    return await evidenceToolResult(listed.body, { endpoint: "list_protocol_people" });
+  }
+
+  if (name === "get_protocol_person") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId =
+      stringArg(args, "protocol_id") || stringArg(args, "activity_id") || stringArg(args, "flow_id");
+    const externalUserId = stringArg(args, "external_user_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    if (!externalUserId) throw new Error("external_user_id is required.");
+    const listed = await getAgentProtocolPerson({
+      organizationId,
+      protocolId,
+      externalUserId,
+      ownerUserId: String(auth.user_id || ""),
+    });
+    if (!listed.ok) throw new Error(listed.message);
+    return await evidenceToolResult(listed.body, { endpoint: "get_protocol_person" });
+  }
+
+  if (name === "get_protocol_simulation") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId =
+      stringArg(args, "protocol_id") || stringArg(args, "activity_id") || stringArg(args, "flow_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const listed = await listAgentProtocolSimulation({
+      organizationId,
+      protocolId,
+      ownerUserId: String(auth.user_id || ""),
+    });
+    if (!listed.ok) throw new Error(listed.message);
+    return await evidenceToolResult(listed.body, { endpoint: "get_protocol_simulation" });
   }
 
   if (name === "prepare_protocol_board") {
@@ -535,7 +586,10 @@ export async function callMcpProofOfWorkTool(
     requireScope(auth.scopes, "launches:read");
     const pulled = await pullSignedLaunchResult({ organizationId, query: args });
     if (!pulled.ok) throw new Error(pulled.message);
-    return await evidenceToolResult({ result: pulled.result }, { endpoint: "get_launch_result" });
+    return await evidenceToolResult(
+      { result: pulled.result, runs: pulled.runs },
+      { endpoint: "get_launch_result" },
+    );
   }
 
   if (name === "delete_person") {

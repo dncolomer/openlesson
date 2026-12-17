@@ -64,7 +64,7 @@ describe("professor journey in Moodle and Canvas LMS", () => {
     expect(copy).toContain("Get the problem ready");
     expect(copy).toContain("Read-only uncertainty tree");
     expect(copy).toContain("Students work on the canvas");
-    expect(copy).toContain("Class view");
+    expect(copy).toContain("Group view");
     expect(copy).toContain("distance to the reference embeddings");
     expect(copy).toContain("Uncertainty reduction");
     expect(copy).toContain("Skills");
@@ -81,7 +81,7 @@ describe("professor journey in Moodle and Canvas LMS", () => {
       expect(
         ltiPostLaunchPath(session({ issuer, instructor: true, messageType: LTI_MESSAGE_DEEP_LINKING })),
       ).toBe("/lti/deep-link");
-      expect(ltiPostLaunchPath(session({ issuer, instructor: true }))).toBe("/results/flow-tok");
+      expect(ltiPostLaunchPath(session({ issuer, instructor: true }))).toBe("/lti/results/flow-tok");
       expect(ltiPostLaunchPath(session({ issuer, instructor: false }))).toBe("/a/flow-tok?lti=1");
       expect(
         ltiPostLaunchPath(
@@ -91,7 +91,7 @@ describe("professor journey in Moodle and Canvas LMS", () => {
             messageType: LTI_MESSAGE_SUBMISSION_REVIEW,
           }),
         ),
-      ).toBe("/results/flow-tok");
+      ).toBe("/lti/results/flow-tok");
       expect(ltiPostLaunchPath(session({ issuer, instructor: true, flowToken: "" }))).toBe(
         "/lti/deep-link",
       );
@@ -133,11 +133,11 @@ describe("professor journey in Moodle and Canvas LMS", () => {
     expect(read("app/lti/regions/new/page.tsx")).toContain('redirect("/lti/deep-link")');
     expect(read("app/regions/[id]/page.tsx")).toContain('redirect("/")');
     expect(read("app/regions/new/page.tsx")).toContain('redirect("/")');
-    expect(read("app/demo/region/[slug]/page.tsx")).toContain('redirect("/demo/canvas")');
+    expect(read("app/demo/region/[slug]/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(read("app/demo/region/[slug]/page.tsx")).not.toContain("KnowledgeRegionPage");
     expect(read("next.config.ts")).toContain('source: "/regions/:path*"');
     expect(read("next.config.ts")).toContain('source: "/demo/region/:path*"');
-    expect(read("next.config.ts")).toContain('destination: "/demo/canvas"');
+    expect(read("next.config.ts")).toContain('destination: "/demo"');
     const knip = read("knip.json");
     expect(knip).toContain("components/product-flow/knowledge-region-page.tsx");
     expect(knip).toContain("components/product-flow/region-simulation-setup.tsx");

@@ -121,7 +121,7 @@ describe("public demo knowledge region allowlist", () => {
     const pagePath = "app/demo/region/[slug]/page.tsx";
     expect(existsSync(join(ROOT, pagePath))).toBe(true);
     const page = read(pagePath);
-    expect(page).toContain('redirect("/demo/canvas")');
+    expect(page).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(page).not.toContain("KnowledgeRegionPage");
     expect(page).not.toContain("notFound()");
     expect(page).not.toMatch(/openlesson/i);
@@ -130,7 +130,7 @@ describe("public demo knowledge region allowlist", () => {
     expect(read("proxy.ts")).toContain('"/demo/"');
     expect(read("app/sitemap.ts")).not.toContain("/demo");
     expect(read("next.config.ts")).toContain('source: "/demo/region/:path*"');
-    expect(read("next.config.ts")).toContain('destination: "/demo/canvas"');
+    expect(read("next.config.ts")).toContain('destination: "/demo"');
   });
 
   it("keeps unmounted standalone region chrome off the professor journey", () => {

@@ -1,0 +1,164 @@
+import { createElement } from "react";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { HostedResultsDemoChrome } from "@/components/demo/hosted-results-demo";
+import {
+  LtiActivityPersonResultsView,
+  LtiActivityResultsView,
+} from "@/components/lti/lti-activity-results";
+import {
+  demoResultsGroupPath,
+  demoResultsPersonPath,
+  presentHostedResultsDemoGroup,
+  presentHostedResultsDemoPerson,
+  PUBLIC_RESULTS_DEMO_PATH,
+  RESULTS_DEMO_FEATURED_PERSON,
+} from "@/lib/demo/hosted-results-demo";
+import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+
+const ROOT = join(__dirname, "../..");
+const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
+
+function read(rel: string): string {
+  return readFileSync(join(ROOT, rel), "utf8");
+}
+
+function shell(title: string, body: string): string {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<style>
+  body{margin:0;background:#111113;color:#e4e4e7;font-family:ui-sans-serif,system-ui,sans-serif}
+  [data-public-knowledge-region-shell]{min-height:100vh;background:#111113;color:#e4e4e7;
+    --kr-bg:#111113;--kr-ink:#e4e4e7;--kr-ink-secondary:#a1a1aa;--kr-ink-muted:#71717a;
+    --kr-border:rgba(255,255,255,.25);--kr-border-strong:rgba(255,255,255,.4);
+    --kr-surface:#18181b;--kr-accent-fg:#111113;--kr-bar-track:rgba(255,255,255,.08);--kr-bar-fill:#60a5fa;
+    --lti-subtle:#a1a1aa;--lti-muted:#a1a1aa}
+  .kr-card,.console-copy{background:#18181b;padding:1.25rem;margin-top:1rem}
+  a{color:#e4e4e7}
+</style></head>
+<body>${body}</body></html>`;
+}
+
+describe("hosted results demo", () => {
+  it("exposes public demo routes without a launch cookie or production load", () => {
+    expect(PUBLIC_RESULTS_DEMO_PATH).toBe("/demo/results");
+    expect(demoResultsGroupPath("lti")).toBe("/demo/results/lti");
+    expect(demoResultsGroupPath("signed")).toBe("/demo/results/signed");
+    expect(demoResultsPersonPath("lti", "ada")).toBe("/demo/results/lti/people/ada");
+    expect(demoResultsPersonPath("signed", "ada")).toBe("/demo/results/signed/people/ada");
+    expect(read("app/demo/results/page.tsx")).toContain("presentHostedResultsDemoGroup");
+    expect(read("app/demo/results/page.tsx")).not.toContain("loadLtiActivityResults");
+    expect(read("app/demo/results/[door]/page.tsx")).not.toContain("readLtiLaunchSession");
+    expect(read("app/demo/results/[door]/people/[externalUserId]/page.tsx")).not.toContain(
+      "readLtiLaunchSession",
+    );
+    expect(read("proxy.ts")).toContain('"/demo/"');
+    expect(read("app/demo/layout.tsx")).toContain("index: false");
+  });
+
+  it("fills class distributions and person runs with labelled demo data", () => {
+    const group = presentHostedResultsDemoGroup("lti");
+    expect(group.learners.length).toBeGreaterThanOrEqual(12);
+    const readings = presentThreeReadingsFromLti(group);
+    const solo = readings.classView.workDevelops.find((row) => row.id === "solo");
+    expect((solo?.types.length ?? 0) > 1).toBe(true);
+    expect(readings.classView.reference.storedDistanceCount).toBe(group.learners.length);
+    const ai = readings.classView.aiUse.find((row) => row.id === "content");
+    expect((ai?.types.length ?? 0) > 1).toBe(true);
+
+    const person = presentHostedResultsDemoPerson("lti", RESULTS_DEMO_FEATURED_PERSON);
+    expect(person?.runs.length).toBeGreaterThanOrEqual(3);
+    expect(person?.runs.every((run) => run.person.distance.value != null)).toBe(true);
+
+    const groupHtml = renderToStaticMarkup(
+      createElement(
+        HostedResultsDemoChrome,
+        { door: "lti" },
+        createElement(LtiActivityResultsView, { model: group }),
+      ),
+    );
+    expect(groupHtml).toContain("Demo data");
+    expect(groupHtml).toContain("data-readings-distance-histogram");
+    expect(groupHtml).toContain("data-readings-family-chart");
+    expect(groupHtml).toContain("data-hosted-results-demo-nav");
+    expect(groupHtml).toContain("/demo/results/lti/people/ada");
+    expect(groupHtml).not.toMatch(/openlesson/i);
+    expect(groupHtml).not.toMatch(BANNED);
+    expect(groupHtml).not.toContain("\u2014");
+
+    const personHtml = renderToStaticMarkup(
+      createElement(
+        HostedResultsDemoChrome,
+        { door: "signed", personId: "ada" },
+        createElement(LtiActivityPersonResultsView, {
+          model: presentHostedResultsDemoPerson("signed", "ada")!,
+        }),
+      ),
+    );
+    expect(personHtml).toContain("data-readings-distance-meter");
+    expect(personHtml).toContain("data-readings-run-sparkline");
+    expect(personHtml).toContain("data-readings-type-track");
+    expect(personHtml.match(/data-person-run=/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(personHtml).toContain("/demo/results/signed");
+    expect(personHtml).not.toContain("Not yet");
+
+    const dir = "/opt/cursor/artifacts";
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(`${dir}/demo-results-home.html`, shell("Demo home", groupHtml));
+    writeFileSync(
+      `${dir}/demo-results-lti-group.html`,
+      shell(
+        "Demo LTI group",
+        renderToStaticMarkup(
+          createElement(
+            HostedResultsDemoChrome,
+            { door: "lti" },
+            createElement(LtiActivityResultsView, {
+              model: presentHostedResultsDemoGroup("lti"),
+            }),
+          ),
+        ),
+      ),
+    );
+    writeFileSync(
+      `${dir}/demo-results-lti-person.html`,
+      shell(
+        "Demo LTI person",
+        renderToStaticMarkup(
+          createElement(
+            HostedResultsDemoChrome,
+            { door: "lti", personId: "ada" },
+            createElement(LtiActivityPersonResultsView, {
+              model: presentHostedResultsDemoPerson("lti", "ada")!,
+            }),
+          ),
+        ),
+      ),
+    );
+    writeFileSync(
+      `${dir}/demo-results-signed-group.html`,
+      shell(
+        "Demo signed group",
+        renderToStaticMarkup(
+          createElement(
+            HostedResultsDemoChrome,
+            { door: "signed" },
+            createElement(LtiActivityResultsView, {
+              model: presentHostedResultsDemoGroup("signed"),
+            }),
+          ),
+        ),
+      ),
+    );
+    writeFileSync(
+      `${dir}/demo-results-signed-person.html`,
+      shell(
+        "Demo signed person",
+        personHtml,
+      ),
+    );
+    expect(existsSync(`${dir}/demo-results-lti-group.html`)).toBe(true);
+  });
+});

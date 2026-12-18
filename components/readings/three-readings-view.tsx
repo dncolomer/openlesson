@@ -1,5 +1,7 @@
 "use client";
 
+import { Layers, Sparkles, Target } from "lucide-react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { DistanceHistogram, FamilyDistribution } from "@/components/readings/readings-charts";
 import {
   classDistanceStatusCopy,
@@ -7,6 +9,11 @@ import {
   formatStoredDistance,
   type ThreeReadingsModel,
 } from "@/lib/readings/three-readings";
+import {
+  THREE_READING_TABS,
+  threeReadingTabFromKey,
+  type ThreeReadingTabId,
+} from "@/lib/readings/three-readings-tabs";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]";
 const CARD = "kr-card rounded-none p-5 sm:p-6";
@@ -15,33 +22,39 @@ function peopleLine(count: number): string {
   return count === 1 ? "1 person" : `${count} people`;
 }
 
+function ReadingTabIcon({ id }: { id: ThreeReadingTabId }) {
+  const props = {
+    "aria-hidden": true as const,
+    className: "size-5 shrink-0",
+    strokeWidth: 1.75,
+  };
+  if (id === "reference") return <Target {...props} data-three-readings-tab-icon="reference" />;
+  if (id === "work") return <Layers {...props} data-three-readings-tab-icon="work" />;
+  return <Sparkles {...props} data-three-readings-tab-icon="ai" />;
+}
+
 export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
   const { classView } = model;
   const reference = classView.reference;
-  return (
-    <div className="flex min-h-0 flex-col gap-6" data-three-readings="" data-three-readings-class="">
-      <section className={CARD} data-three-readings-class-summary="">
-        <p className={LABEL}>Group</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">{model.title}</h2>
-        {model.subtitle ? (
-          <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.subtitle}</p>
-        ) : null}
-        <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-          {peopleLine(reference.sessionCount)}. Engine: {model.engineName}.
-        </p>
-        {model.simulated ? (
-          <p className="mt-2 text-xs text-[var(--kr-ink-muted)]" data-three-readings-simulated="">
-            Simulated sessions are labelled and never mixed into live results.
-          </p>
-        ) : null}
-        {reference.sessionCount === 0 ? (
-          <p className="mt-4 text-sm text-[var(--kr-ink-secondary)]" data-three-readings-empty="">
-            Not yet
-          </p>
-        ) : null}
-      </section>
+  const baseId = useId();
+  const [active, setActive] = useState<ThreeReadingTabId>("reference");
+  const tabRefs = useRef<Partial<Record<ThreeReadingTabId, HTMLButtonElement | null>>>({});
 
-      <section className={CARD} data-three-readings-distance="">
+  function selectTab(id: ThreeReadingTabId) {
+    setActive(id);
+    tabRefs.current[id]?.focus();
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, id: ThreeReadingTabId) {
+    const next = threeReadingTabFromKey(id, event.key);
+    if (!next) return;
+    event.preventDefault();
+    selectTab(next);
+  }
+
+  const panels: Record<ThreeReadingTabId, ReactNode> = {
+    reference: (
+      <>
         <p className={LABEL}>Reading 1</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Reference</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
@@ -97,9 +110,10 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
             <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">Not yet</p>
           )}
         </div>
-      </section>
-
-      <section className={CARD} data-three-readings-work="">
+      </>
+    ),
+    work: (
+      <>
         <p className={LABEL}>Reading 2</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Skills</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
@@ -110,9 +124,10 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
             <FamilyDistribution key={family.id} family={family} />
           ))}
         </div>
-      </section>
-
-      <section className={CARD} data-three-readings-ai="">
+      </>
+    ),
+    ai: (
+      <>
         <p className={LABEL}>Reading 3</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">AI use</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
@@ -123,6 +138,99 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
             <FamilyDistribution key={family.id} family={family} />
           ))}
         </div>
+      </>
+    ),
+  };
+
+  return (
+    <div className="flex min-h-0 flex-col gap-6" data-three-readings="" data-three-readings-class="">
+      <section className={CARD} data-three-readings-class-summary="">
+        <p className={LABEL}>Group</p>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">{model.title}</h2>
+        {model.subtitle ? (
+          <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.subtitle}</p>
+        ) : null}
+        <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
+          {peopleLine(reference.sessionCount)}. Engine: {model.engineName}.
+        </p>
+        {model.simulated ? (
+          <p className="mt-2 text-xs text-[var(--kr-ink-muted)]" data-three-readings-simulated="">
+            Simulated sessions are labelled and never mixed into live results.
+          </p>
+        ) : null}
+        {reference.sessionCount === 0 ? (
+          <p className="mt-4 text-sm text-[var(--kr-ink-secondary)]" data-three-readings-empty="">
+            Not yet
+          </p>
+        ) : null}
+      </section>
+
+      <section className={CARD} data-three-readings-tabs="">
+        <div
+          className="overflow-x-auto"
+          role="tablist"
+          aria-label="Group readings"
+          data-three-readings-tablist=""
+        >
+          {THREE_READING_TABS.map((tab) => {
+            const selected = tab.id === active;
+            const tabId = `${baseId}-tab-${tab.id}`;
+            const panelId = `${baseId}-panel-${tab.id}`;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={tabId}
+                aria-controls={panelId}
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                data-three-readings-tab={tab.id}
+                ref={(node) => {
+                  tabRefs.current[tab.id] = node;
+                }}
+                onClick={() => selectTab(tab.id)}
+                onKeyDown={(event) => onTabKeyDown(event, tab.id)}
+                className="three-readings-tab min-w-0"
+              >
+                <ReadingTabIcon id={tab.id} />
+                <span className="min-w-0 text-center">
+                  <span className="block truncate text-sm font-medium leading-tight">{tab.label}</span>
+                  <span className="mt-0.5 hidden truncate text-[11px] leading-tight text-current/70 sm:block">
+                    {tab.hint}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {THREE_READING_TABS.map((tab) => {
+          const selected = tab.id === active;
+          const tabId = `${baseId}-tab-${tab.id}`;
+          const panelId = `${baseId}-panel-${tab.id}`;
+          const panelAttr =
+            tab.id === "reference"
+              ? { "data-three-readings-distance": "" }
+              : tab.id === "work"
+                ? { "data-three-readings-work": "" }
+                : { "data-three-readings-ai": "" };
+          return (
+            <div
+              key={tab.id}
+              role="tabpanel"
+              id={panelId}
+              aria-labelledby={tabId}
+              hidden={!selected}
+              tabIndex={0}
+              data-three-readings-tabpanel={tab.id}
+              className="mt-5 min-w-0"
+              {...panelAttr}
+            >
+              {panels[tab.id]}
+            </div>
+          );
+        })}
       </section>
     </div>
   );

@@ -18,6 +18,10 @@ import {
   presentPersonReadings,
   presentThreeReadingsFromLti,
 } from "@/lib/readings/three-readings";
+import {
+  THREE_READING_TABS,
+  threeReadingTabFromKey,
+} from "@/lib/readings/three-readings-tabs";
 
 const ROOT = join(__dirname, "../..");
 const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
@@ -140,6 +144,31 @@ describe("three readings view", () => {
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(BANNED);
     expect(html).not.toContain("\u2014");
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('aria-label="Group readings"');
+    expect(html).toContain('data-three-readings-tab="reference"');
+    expect(html).toContain('data-three-readings-tab="work"');
+    expect(html).toContain('data-three-readings-tab="ai"');
+    expect(html).toContain('data-three-readings-tabpanel="reference"');
+    expect(html).toContain('data-three-readings-tabpanel="work"');
+    expect(html).toContain('data-three-readings-tabpanel="ai"');
+    expect(html).toContain('data-three-readings-tab-icon="reference"');
+    expect(html).toContain('data-three-readings-tab-icon="work"');
+    expect(html).toContain('data-three-readings-tab-icon="ai"');
+    expect(html).toContain('role="tabpanel"');
+    expect(html).toMatch(/aria-selected="true"/);
+    expect((html.match(/role="tab"/g) ?? []).length).toBe(3);
+  });
+
+  it("cycles group reading tabs from keyboard keys", () => {
+    expect(THREE_READING_TABS.map((tab) => tab.id)).toEqual(["reference", "work", "ai"]);
+    expect(threeReadingTabFromKey("reference", "ArrowRight")).toBe("work");
+    expect(threeReadingTabFromKey("work", "ArrowRight")).toBe("ai");
+    expect(threeReadingTabFromKey("ai", "ArrowRight")).toBe("reference");
+    expect(threeReadingTabFromKey("reference", "ArrowLeft")).toBe("ai");
+    expect(threeReadingTabFromKey("ai", "Home")).toBe("reference");
+    expect(threeReadingTabFromKey("reference", "End")).toBe("ai");
+    expect(threeReadingTabFromKey("work", "Enter")).toBeNull();
   });
 
   it("uses stored LTI service distances for product readings", () => {

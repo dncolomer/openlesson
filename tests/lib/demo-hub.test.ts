@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DemoHub } from "@/components/demo/demo-hub";
+import { DemoWorkCanvas } from "@/components/demo/demo-work-canvas";
 import { LmsJourneyDemo } from "@/components/demo/lms-journey-demo";
 import { presentHostedResultsDemoGroup } from "@/lib/demo/hosted-results-demo";
 import {
@@ -31,6 +32,14 @@ describe("presentation demo hub", () => {
     expect(read("app/demo/page.tsx")).toContain("DemoHub");
     expect(read("app/demo/work/page.tsx")).toContain("DemoWorkCanvas");
     expect(read("app/demo/work/page.tsx")).not.toContain("verification-flow/public");
+    expect(read("components/demo/demo-work-canvas.tsx")).toContain("data-demo-work-header");
+    expect(read("components/demo/demo-work-canvas.tsx")).toContain(
+      "Uncertain Systems · Demo · Local canvas",
+    );
+    expect(read("components/demo/demo-work-canvas.tsx")).not.toContain("Draw on the board below");
+    expect(read("components/demo/demo-work-canvas.tsx")).not.toContain(
+      "LMS_DEMO_CATALOG_PROBLEM.challenge",
+    );
     expect(read("app/demo/canvas/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(read("next.config.ts")).toContain('source: "/demo/canvas"');
     expect(read("next.config.ts")).toContain('destination: "/demo"');
@@ -41,15 +50,30 @@ describe("presentation demo hub", () => {
   it("renders hub, Moodle walkthrough, and does not use banned copy", () => {
     const hub = renderToStaticMarkup(createElement(DemoHub));
     expect(hub).toContain("data-demo-hub");
+    expect(hub).toContain("data-region-theme");
     expect(hub).toContain("data-demo-hub-launch-canvas");
     expect(hub).toContain("data-demo-hub-launch-results");
     expect(hub).toContain(PUBLIC_DEMO_WORK_PATH);
     expect(hub).toContain(PUBLIC_DEMO_RESULTS_PATH);
     expect(hub).toContain(PUBLIC_DEMO_MOODLE_PATH);
     expect(hub).toContain("Demo data");
+    expect(hub).toContain("LMS end-to-end demo");
+    expect(hub).not.toContain("Walk the course path");
+    expect(hub).toContain("data-demo-hub-figure-canvas");
+    expect(hub).toContain("data-demo-hub-figure-results");
+    expect(hub).toContain("data-demo-hub-lms-marks");
+    expect(hub).toContain("data-demo-hub-moodle-walk");
+    expect(hub).toContain("data-demo-hub-moodle-lms");
+    expect(hub).toContain("Moodle");
+    expect(hub).toContain("Canvas LMS");
+    expect(hub).toContain("Blackboard");
+    expect(hub).toContain("Brightspace");
+    expect(hub).toContain("Google Classroom");
     expect(hub).not.toMatch(/openlesson/i);
     expect(hub).not.toMatch(BANNED);
     expect(hub).not.toContain("\u2014");
+    expect(read("components/demo/demo-hub.tsx")).not.toMatch(/\b(skill|scoring|profiling|class)\b/i);
+    expect(read("components/demo/demo-hub-figures.tsx")).not.toMatch(/\b(skill|scoring|profiling|class)\b/i);
 
     const moodle = renderToStaticMarkup(
       createElement(LmsJourneyDemo, {
@@ -65,6 +89,21 @@ describe("presentation demo hub", () => {
     expect(moodle).toContain(PUBLIC_DEMO_HUB_PATH);
     expect(moodle).not.toMatch(/openlesson/i);
     expect(moodle).not.toMatch(BANNED);
+
+    const work = renderToStaticMarkup(createElement(DemoWorkCanvas));
+    expect(work).toContain("data-demo-work-canvas");
+    expect(work).toContain("data-demo-work-header");
+    expect(work).toContain("data-demo-work-problem");
+    expect(work).toContain("Uncertain Systems · Demo · Local canvas");
+    expect(work).toContain("PI-201 · P(sick | +)");
+    expect(work).toContain("Demo home");
+    expect(work).toContain("Group results");
+    expect(work).toContain(PUBLIC_DEMO_HUB_PATH);
+    expect(work).toContain(PUBLIC_DEMO_RESULTS_PATH);
+    expect(work).not.toContain("Draw on the board below");
+    expect(work).not.toMatch(/openlesson/i);
+    expect(work).not.toMatch(BANNED);
+    expect(work).not.toContain("\u2014");
 
     const dir = "/opt/cursor/artifacts";
     mkdirSync(dir, { recursive: true });

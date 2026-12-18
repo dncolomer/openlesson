@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
+import { useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import { SessionTopicCard, SessionTopicCardTimerProvider } from "@/components/session-view/work-canvas-dock-bar";
 import { TapLiveClock } from "@/components/verify-session/verify-live-clock";
@@ -18,6 +19,7 @@ const UnsysCanvasHost = dynamic(
 );
 
 export function DemoWorkCanvas() {
+  const { appearance } = useHostedAppearance();
   const style = useSessionSidebarStyle();
   const initialScene = useMemo(() => demoWorkOpeningScene(), []);
   const [, setScene] = useState<IleWorkCanvasScene>(initialScene);
@@ -28,39 +30,35 @@ export function DemoWorkCanvas() {
       <div
         className="flex h-dvh min-h-0 flex-col bg-[var(--kr-bg)] text-[var(--kr-ink)]"
         data-public-knowledge-region-shell=""
+        data-region-theme={appearance}
         data-demo-work-canvas=""
       >
-        <div className="flex shrink-0 flex-col gap-2 border-b border-[var(--kr-border)] bg-[var(--kr-surface)] px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-3xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
-              Uncertain Systems · Demo data · Local canvas
-            </p>
-            <h1 className="mt-1 text-base font-semibold text-[var(--kr-ink)]">
-              {LMS_DEMO_CATALOG_PROBLEM.name}
-            </h1>
-            <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]" data-demo-work-problem="">
-              {LMS_DEMO_CATALOG_PROBLEM.challenge}
-            </p>
-            <p className="mt-1 text-xs text-[var(--kr-ink-muted)]">
-              Draw on the board below. This canvas stays in the browser and does not write production
-              data.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+        <header
+          className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-[var(--kr-border)] bg-[var(--kr-surface)] px-3 sm:px-4"
+          data-demo-work-header=""
+        >
+          <p className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
+            Uncertain Systems · Demo · Local canvas
+            <span className="text-[var(--kr-ink)]" data-demo-work-problem="">
+              {" "}
+              · {LMS_DEMO_CATALOG_PROBLEM.name}
+            </span>
+          </p>
+          <nav className="flex shrink-0 items-center gap-2" aria-label="Demo">
             <a
               href={PUBLIC_DEMO_HUB_PATH}
-              className="inline-flex h-9 items-center border border-[var(--kr-border-strong)] px-3 text-sm"
+              className="inline-flex h-6 items-center border border-[var(--kr-border-strong)] px-2.5 text-xs text-[var(--kr-ink)]"
             >
               Demo home
             </a>
             <a
               href={PUBLIC_DEMO_RESULTS_PATH}
-              className="inline-flex h-9 items-center border border-[var(--kr-ink)] bg-[var(--kr-ink)] px-3 text-sm text-[var(--kr-accent-fg)]"
+              className="inline-flex h-6 items-center border border-[var(--kr-ink)] bg-[var(--kr-ink)] px-2.5 text-xs text-[var(--kr-accent-fg)]"
             >
               Group results
             </a>
-          </div>
-        </div>
+          </nav>
+        </header>
         <div className="relative min-h-0 min-w-0 flex-1">
           <UnsysCanvasHost
             boardId="demo-work"

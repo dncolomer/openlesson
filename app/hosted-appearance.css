@@ -475,8 +475,24 @@ html:has([data-lti-shell]) body {
   color: #3f3f46 !important;
 }
 
-[data-hosted-appearance="light"] [data-public-knowledge-region-shell] {
-  background-color: #f7f7f8;
-  color: #18181b;
+[data-hosted-appearance="light"] [data-public-knowledge-region-shell]:not([data-region-theme="dark"]) {
+  --kr-bg: #f7f7f8;
+  --kr-surface: #ffffff;
+  --kr-surface-subtle: #f4f6f9;
+  --kr-surface-elevated: #ffffff;
+  --kr-plate: #ffffff;
+  --kr-ink: #0f172a;
+  --kr-ink-secondary: #475569;
+  --kr-ink-muted: #64748b;
+  --kr-border: #e2e8f0;
+  --kr-border-strong: #cbd5e1;
+  --kr-accent: #0f172a;
+  --kr-accent-fg: #ffffff;
+  --kr-accent-primary: #1e3a5f;
+  --kr-accent-soft: rgba(30, 58, 95, 0.08);
+  --kr-bar-track: #eef2f6;
+  --kr-bar-fill: #1e3a5f;
+  background-color: var(--kr-bg);
+  color: var(--kr-ink);
   color-scheme: light;
 }

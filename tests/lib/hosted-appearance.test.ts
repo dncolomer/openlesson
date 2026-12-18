@@ -97,6 +97,10 @@ describe("hosted appearance and org logo branding", () => {
     expect(existsSync(join(ROOT, "app/rookmere-session.css"))).toBe(false);
     const css = read("app/hosted-appearance.css");
     expect(css).toContain('[data-hosted-appearance="light"]');
+    expect(css).toContain(
+      '[data-hosted-appearance="light"] [data-public-knowledge-region-shell]:not([data-region-theme="dark"])',
+    );
+    expect(css).toContain("--kr-surface: #ffffff");
     expect(css).toContain("[data-unsys-canvas-command]");
     expect(css).toContain("[data-unsys-canvas-prompt]");
     expect(css).not.toContain("data-rookmere-canvas");

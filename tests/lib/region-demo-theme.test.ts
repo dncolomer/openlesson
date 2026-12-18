@@ -96,6 +96,9 @@ describe("public demo region theme toggle and resolution", () => {
 
     const css = read("app/demo-region-theme.css");
     expect(css).toContain('[data-public-knowledge-region-shell][data-region-theme="light"]');
+    expect(css).toContain(
+      '[data-hosted-appearance="light"] [data-public-knowledge-region-shell]:not([data-region-theme="dark"])',
+    );
     expect(read("app/globals.css")).toContain("./demo-region-theme.css");
   });
 });

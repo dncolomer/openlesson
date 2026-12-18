@@ -106,7 +106,9 @@ describe("LMS professor-journey demos", () => {
     expect(html).toContain("Reference");
     expect(html).toContain("Skills");
     expect(html).toContain("AI use");
-    expect(html).toContain("data-three-readings-simulated");
+    expect(html).toContain("data-three-readings-tablist");
+    expect(html).not.toContain("data-three-readings-class-summary");
+    expect(html).not.toContain("data-three-readings-simulated");
   });
 
   it("ships Moodle and Canvas demo pages and does not write production databases", () => {

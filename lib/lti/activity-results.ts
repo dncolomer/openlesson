@@ -95,6 +95,11 @@ export type LtiActivityPersonRun = {
   person: ThreeReadingsPerson;
 };
 
+export type LtiActivityPersonLink = {
+  id: string;
+  displayName: string;
+};
+
 export type LtiActivityPersonResultsModel = {
   protocolName: string;
   previewHref: string;
@@ -104,6 +109,7 @@ export type LtiActivityPersonResultsModel = {
   externalUserId: string;
   identity: string;
   displayName: string;
+  people: LtiActivityPersonLink[];
   runs: LtiActivityPersonRun[];
 };
 

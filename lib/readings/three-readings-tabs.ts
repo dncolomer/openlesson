@@ -14,7 +14,7 @@ export type ThreeReadingTab = {
 
 export const THREE_READING_TABS: readonly ThreeReadingTab[] = [
   { id: "reference", label: "Reference", hint: "Distance" },
-  { id: "work", label: "Skills", hint: "Taxonomies" },
+  { id: "work", label: "Skills", hint: "Bloom" },
   { id: "ai", label: "AI use", hint: "Helper" },
 ];
 

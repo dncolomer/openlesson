@@ -105,6 +105,15 @@ describe("hosted results demo", () => {
     expect(groupHtml).not.toContain("LTI group");
     expect(groupHtml).not.toContain("Non-LTI");
     expect(groupHtml).toContain("/demo/results/signed/people/ada");
+    expect(groupHtml).not.toContain("data-hosted-results-people");
+    expect(groupHtml).not.toContain("Everyone on this activity");
+    expect(groupHtml).toContain("data-hosted-results-person-switch");
+    expect(groupHtml).toContain("Very close");
+    expect(groupHtml).toContain("data-bloom-taxonomy");
+    expect(groupHtml).toContain("data-ai-use-groups");
+    expect(groupHtml).not.toContain("data-three-readings-class-summary");
+    expect(groupHtml).not.toContain("Engine:");
+    expect(groupHtml).not.toContain("Labelled simulated group.");
     expect(groupHtml).not.toMatch(/openlesson/i);
     expect(groupHtml).not.toMatch(BANNED);
     expect(groupHtml).not.toContain("\u2014");
@@ -123,6 +132,10 @@ describe("hosted results demo", () => {
     expect(personHtml).toContain("data-readings-type-track");
     expect(personHtml.match(/data-person-run=/g)?.length).toBeGreaterThanOrEqual(3);
     expect(personHtml).toContain("/demo/results/signed");
+    expect(personHtml).toContain("data-person-switcher");
+    expect(personHtml).toContain("data-person-avatar=\"ada\"");
+    expect(personHtml).toContain("data-person-avatar=\"bev\"");
+    expect(personHtml).not.toMatch(/\banonymous\b/i);
     expect(personHtml).not.toContain("Not yet");
 
     const dir = "/opt/cursor/artifacts";

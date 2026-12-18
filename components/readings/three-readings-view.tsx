@@ -2,7 +2,16 @@
 
 import { Layers, Sparkles, Target } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { DistanceHistogram, FamilyDistribution } from "@/components/readings/readings-charts";
+import {
+  AiUseGroupCards,
+  BloomTaxonomyView,
+  DistanceHistogram,
+} from "@/components/readings/readings-charts";
+import {
+  distanceBandForValue,
+  formatDistanceBandRange,
+  treeStepsMeaning,
+} from "@/lib/readings/distance-bands";
 import {
   classDistanceStatusCopy,
   classUncertaintyTreeStatusCopy,
@@ -20,6 +29,26 @@ const CARD = "kr-card rounded-none p-5 sm:p-6";
 
 function peopleLine(count: number): string {
   return count === 1 ? "1 person" : `${count} people`;
+}
+
+function DistanceMeaning({
+  value,
+  title,
+}: {
+  value: number | null;
+  title: string;
+}) {
+  const band = distanceBandForValue(value);
+  return (
+    <div data-reference-metric={title}>
+      <dt className="text-[var(--kr-ink-muted)]">{title}</dt>
+      <dd className="mt-0.5 text-sm font-medium text-[var(--kr-ink)]">{band ? band.label : "Not yet"}</dd>
+      <p className="mt-0.5 font-mono text-[11px] text-[var(--kr-ink-muted)]">
+        {formatStoredDistance(value)}
+        {band ? ` · ${formatDistanceBandRange(band)}` : ""}
+      </p>
+    </div>
+  );
 }
 
 function ReadingTabIcon({ id }: { id: ThreeReadingTabId }) {
@@ -64,11 +93,22 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <div className="mt-6" data-three-readings-reference-embeddings="">
           <h3 className="text-sm font-medium text-[var(--kr-ink)]">Distance to the reference embeddings</h3>
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{classDistanceStatusCopy(reference)}</p>
-          <p className="mt-4 font-mono text-3xl text-[var(--kr-ink)]" data-three-readings-distance-value="">
-            {formatStoredDistance(reference.medianDistance)}
-          </p>
+          {(() => {
+            const band = distanceBandForValue(reference.medianDistance);
+            return (
+              <>
+                <p className="mt-4 text-3xl text-[var(--kr-ink)]" data-three-readings-distance-label="">
+                  {band ? band.label : "Not yet"}
+                </p>
+                <p className="mt-1 font-mono text-sm text-[var(--kr-ink-muted)]" data-three-readings-distance-value="">
+                  {formatStoredDistance(reference.medianDistance)}
+                  {band ? ` · ${formatDistanceBandRange(band)}` : ""}
+                </p>
+              </>
+            );
+          })()}
           <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-            Group median of stored distances.
+            Group median of stored distances. Lower is closer to the reference path.
             {reference.storedDistanceCount > 0
               ? ` ${peopleLine(reference.storedDistanceCount)} have a stored distance.`
               : ""}
@@ -86,24 +126,17 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
           </p>
           <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{classUncertaintyTreeStatusCopy(reference)}</p>
           {reference.treeStoredCount > 0 ? (
-            <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-              <div>
-                <dt className="text-[var(--kr-ink-muted)]">Distance</dt>
-                <dd className="font-mono text-[var(--kr-ink)]">
-                  {formatStoredDistance(reference.medianTreeDistance)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[var(--kr-ink-muted)]">Excess</dt>
-                <dd className="font-mono text-[var(--kr-ink)]">
-                  {formatStoredDistance(reference.medianTreeExcess)}
-                </dd>
-              </div>
-              <div>
+            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+              <DistanceMeaning title="Path distance" value={reference.medianTreeDistance} />
+              <DistanceMeaning title="Extra path cost" value={reference.medianTreeExcess} />
+              <div data-reference-metric="Steps">
                 <dt className="text-[var(--kr-ink-muted)]">Steps</dt>
-                <dd className="font-mono text-[var(--kr-ink)]">
-                  {reference.medianTreeSteps == null ? "Not yet" : String(reference.medianTreeSteps)}
+                <dd className="mt-0.5 text-sm font-medium text-[var(--kr-ink)]">
+                  {treeStepsMeaning(reference.medianTreeSteps)}
                 </dd>
+                <p className="mt-0.5 font-mono text-[11px] text-[var(--kr-ink-muted)]">
+                  {reference.medianTreeSteps == null ? "Not yet" : String(reference.medianTreeSteps)}
+                </p>
               </div>
             </dl>
           ) : (
@@ -117,12 +150,20 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <p className={LABEL}>Reading 2</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Skills</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          Recognised taxonomies: SOLO, Bloom, Webb DOK, and Dreyfus. Bars show how many people sit in each type.
+          Bloom taxonomy only. Each card is one cognitive level. Bars and shares show how many people sit in that level.
         </p>
         <div className="mt-4">
-          {classView.workDevelops.map((family) => (
-            <FamilyDistribution key={family.id} family={family} />
-          ))}
+          <BloomTaxonomyView
+            family={
+              classView.workDevelops.find((row) => row.id === "bloom") ?? {
+                id: "bloom",
+                label: "Bloom",
+                types: [],
+                storedCount: 0,
+                uncertainCount: 0,
+              }
+            }
+          />
         </div>
       </>
     ),
@@ -131,12 +172,10 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         <p className={LABEL}>Reading 3</p>
         <h2 className="mt-2 text-lg text-[var(--kr-ink)]">AI use</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          How AI was used, when it entered the work, and how the learner treated AI output. Bars show how many people sit in each type.
+          Three groups of AI use. Each card is a separate reading: how AI was used, when it entered, and how output was treated.
         </p>
         <div className="mt-4">
-          {classView.aiUse.map((family) => (
-            <FamilyDistribution key={family.id} family={family} />
-          ))}
+          <AiUseGroupCards families={classView.aiUse} />
         </div>
       </>
     ),
@@ -144,27 +183,6 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
 
   return (
     <div className="flex min-h-0 flex-col gap-6" data-three-readings="" data-three-readings-class="">
-      <section className={CARD} data-three-readings-class-summary="">
-        <p className={LABEL}>Group</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">{model.title}</h2>
-        {model.subtitle ? (
-          <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.subtitle}</p>
-        ) : null}
-        <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-          {peopleLine(reference.sessionCount)}. Engine: {model.engineName}.
-        </p>
-        {model.simulated ? (
-          <p className="mt-2 text-xs text-[var(--kr-ink-muted)]" data-three-readings-simulated="">
-            Simulated sessions are labelled and never mixed into live results.
-          </p>
-        ) : null}
-        {reference.sessionCount === 0 ? (
-          <p className="mt-4 text-sm text-[var(--kr-ink-secondary)]" data-three-readings-empty="">
-            Not yet
-          </p>
-        ) : null}
-      </section>
-
       <section className={CARD} data-three-readings-tabs="">
         <div
           className="overflow-x-auto"

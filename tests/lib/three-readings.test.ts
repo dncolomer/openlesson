@@ -13,6 +13,11 @@ import {
   storedServiceDistanceFromUnknown,
 } from "@/lib/readings/service-distance";
 import {
+  countDistanceBands,
+  distanceBandForValue,
+  treeStepsMeaning,
+} from "@/lib/readings/distance-bands";
+import {
   coerceNoAiUse,
   presentClassView,
   presentPersonReadings,
@@ -117,6 +122,30 @@ describe("stored service distances", () => {
   });
 });
 
+describe("reference distance bands", () => {
+  it("maps lower distance to closer labels and keeps numeric ranges secondary", () => {
+    expect(distanceBandForValue(0)?.id).toBe("very-close");
+    expect(distanceBandForValue(0.25)?.id).toBe("close");
+    expect(distanceBandForValue(0.49)?.label).toBe("Close");
+    expect(distanceBandForValue(0.5)?.label).toBe("Near");
+    expect(distanceBandForValue(1)?.label).toBe("Further");
+    expect(distanceBandForValue(1.5)?.label).toBe("Far");
+    expect(treeStepsMeaning(1)).toBe("Short path");
+    expect(treeStepsMeaning(2)).toBe("Typical path");
+    expect(treeStepsMeaning(5)).toBe("Longer path");
+    const bins = countDistanceBands([0.1, 0.4, 0.6, 0.9, 1.2, 2]);
+    expect(bins.map((row) => row.id)).toEqual([
+      "very-close",
+      "close",
+      "near",
+      "mid-range",
+      "further",
+      "far",
+    ]);
+    expect(bins.map((row) => row.count)).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+});
+
 describe("three readings view", () => {
   it("renders stored reference embeddings and uncertainty tree, never solutions copy", () => {
     const html = renderToStaticMarkup(
@@ -128,12 +157,25 @@ describe("three readings view", () => {
     expect(html).toContain("Distance to the reference embeddings, and Uncertainty reduction.");
     expect(html).toContain("Distance to the reference embeddings");
     expect(html).toContain("Uncertainty reduction");
-    expect(html).toContain("v3 proof-of-work embeddings");
-    expect(html).toContain("data-three-readings-simulated");
-    expect(html).toContain("Simulated");
+    expect(html).not.toContain("data-three-readings-class-summary");
+    expect(html).not.toContain("data-three-readings-simulated");
+    expect(html).not.toContain("Engine:");
     expect(html).toContain("Skills");
     expect(html).toContain("AI use");
-    expect(html).toContain("Concepts");
+    expect(html).toContain("Bloom taxonomy only");
+    expect(html).toContain("data-bloom-taxonomy");
+    expect(html).toContain("data-bloom-level=\"remember\"");
+    expect(html).toContain("data-bloom-level=\"create\"");
+    expect(html).toContain("Very close");
+    expect(html).toContain("0.00 to 0.25");
+    expect(html).toContain("data-ai-use-groups");
+    expect(html).toContain("data-ai-use-group=\"content\"");
+    expect(html).toContain("data-ai-use-group=\"agency\"");
+    expect(html).toContain("data-ai-use-group=\"critique\"");
+    expect(html).toContain("What role AI played in the work");
+    expect(html).not.toContain("Recognised taxonomies");
+    expect(html).not.toContain("Webb DOK");
+    expect(html).not.toContain("Dreyfus");
     expect(html).not.toContain("data-three-readings-open-person");
     expect(html).not.toContain("Ada (simulated)");
     expect(html).not.toMatch(/reference solutions?/i);
@@ -183,12 +225,20 @@ describe("three readings view", () => {
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
     expect(html).toContain("data-three-readings-class");
-    expect(html).toContain("v3 proof-of-work embeddings");
+    expect(model.engineName).toBe("v3 proof-of-work embeddings");
+    expect(html).not.toContain("Engine:");
+    expect(html).not.toContain("data-three-readings-class-summary");
     expect(html).toContain("data-three-readings-reference-embeddings");
     expect(html).toContain("data-three-readings-uncertainty-tree");
     expect(html).toContain("data-readings-distance-histogram");
     expect(html).not.toContain("data-three-readings-open-person");
     expect(html).toContain("data-hosted-results-open-person");
+    expect(html).toContain("data-hosted-results-person-switch");
+    expect(html).not.toContain("data-hosted-results-people");
+    expect(html).not.toContain("Everyone on this activity");
+    expect(html).toContain("data-distance-band=\"close\"");
+    expect(html).toContain("Path distance");
+    expect(html).toContain("Extra path cost");
   });
 
   it("ships an always-working Canvas demo path", () => {

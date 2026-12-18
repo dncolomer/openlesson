@@ -414,6 +414,7 @@ export function presentHostedResultsDemoPerson(
     externalUserId: spec.id,
     identity: identityFor(spec.id),
     displayName: spec.displayName,
+    people: PEOPLE.map((row) => ({ id: row.id, displayName: row.displayName })),
     runs: runsFor(spec),
   };
 }

@@ -8,7 +8,8 @@ import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
 import { RESULTS_DEMO_TOKEN } from "@/lib/demo/hosted-results-demo";
 import { overlayDemoJourneyReadings } from "@/lib/demo/lms-journey";
 import { PersonRunsView } from "@/components/readings/person-runs-view";
-import { formatStoredDistance, presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+import { PersonSwitcher, personResultsHref } from "@/components/readings/person-switcher";
+import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
 import type { LtiActivityPersonResultsModel } from "@/lib/lti/activity-results";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
@@ -86,58 +87,36 @@ export function LtiActivityResultsView({
               inline
             />
           </div>
-          {model.previewHref ? (
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {model.resultsBasePath && model.learners.some((row) => row.lmsUserId) ? (
+              <a
+                className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
+                href={personResultsHref(
+                  model.resultsBasePath,
+                  model.learners.find((row) => row.lmsUserId)?.lmsUserId || "",
+                )}
+                data-hosted-results-open-person={
+                  model.learners.find((row) => row.lmsUserId)?.lmsUserId || undefined
+                }
+                data-hosted-results-person-switch=""
+              >
+                Person
+              </a>
+            ) : null}
+            {model.previewHref ? (
               <a
                 className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
                 href={model.previewHref}
               >
                 {terms.previewAsUser}
               </a>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </header>
 
         <div className="mt-5 min-h-0 flex-1">
           <ThreeReadingsView model={readings} />
         </div>
-
-        <section className={`${CARD} mt-6`} data-hosted-results-people="">
-          <p className={LABEL}>People</p>
-          <h2 className="mt-2 text-lg">Everyone on this activity</h2>
-          {model.learners.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--lti-muted)]">Not yet</p>
-          ) : (
-            <ul className="mt-4 divide-y divide-[var(--kr-border)]">
-              {model.learners.map((learner) => {
-                const href =
-                  model.resultsBasePath && learner.lmsUserId
-                    ? `${model.resultsBasePath}/people/${encodeURIComponent(learner.lmsUserId)}`
-                    : "";
-                return (
-                  <li key={learner.identity} className="py-3 first:pt-0">
-                    {href ? (
-                      <a
-                        className="text-sm text-[var(--kr-ink)] underline-offset-2 hover:underline"
-                        href={href}
-                        data-hosted-results-open-person={learner.lmsUserId}
-                      >
-                        {learner.displayName}
-                      </a>
-                    ) : (
-                      <span className="text-sm">{learner.displayName}</span>
-                    )}
-                    <p className="mt-1 text-xs text-[var(--kr-ink-muted)]">
-                      {learner.sessionCount === 1 ? "1 session" : `${learner.sessionCount} sessions`}
-                      {" · "}
-                      Reference {formatStoredDistance(learner.latestDistance)}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
 
         {(model.commandInvocations?.length ?? 0) > 0 ? (
           <section className={`${CARD} mt-6`} data-lti-command-review="" aria-labelledby={titleId}>
@@ -207,6 +186,18 @@ export function LtiActivityPersonResultsView({
               className="hosted-appearance-toggle mt-3"
               inline
             />
+            {model.people.length > 0 ? (
+              <div className="mt-4">
+                <p className={LABEL}>People</p>
+                <div className="mt-2">
+                  <PersonSwitcher
+                    people={model.people}
+                    currentId={model.externalUserId}
+                    resultsBasePath={model.resultsBasePath}
+                  />
+                </div>
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <a

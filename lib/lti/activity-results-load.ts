@@ -336,6 +336,12 @@ export async function loadLtiActivityPersonResults(input: {
       externalUserId: wanted,
       identity,
       displayName,
+      people: loaded.learners
+        .map((row) => ({
+          id: text(row.lmsUserId || row.identity),
+          displayName: row.displayName,
+        }))
+        .filter((row) => row.id),
       runs,
     },
   };

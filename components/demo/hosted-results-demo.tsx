@@ -7,7 +7,6 @@ import {
   PUBLIC_DEMO_WORK_PATH,
 } from "@/lib/demo/demo-hub";
 import {
-  demoResultsPeople,
   demoResultsPersonPath,
   RESULTS_DEMO_FEATURED_PERSON,
   RESULTS_DEMO_PROTOCOL_NAME,
@@ -27,7 +26,6 @@ export function HostedResultsDemoChrome({
   children?: ReactNode;
 }) {
   const { appearance } = useHostedAppearance();
-  const people = demoResultsPeople();
   const views = [
     {
       href: PUBLIC_DEMO_RESULTS_PATH,
@@ -89,27 +87,6 @@ export function HostedResultsDemoChrome({
               Canvas
             </a>
           </nav>
-          {personId ? (
-            <p className="text-xs text-[var(--kr-ink-muted)]">
-              Other people:{" "}
-              {people.map((person, index) => (
-                <span key={person.id}>
-                  {index > 0 ? " · " : null}
-                  <a
-                    className={
-                      person.id === personId
-                        ? "text-[var(--kr-ink)] underline"
-                        : "text-[var(--kr-ink-secondary)] underline-offset-2 hover:underline"
-                    }
-                    href={demoResultsPersonPath("signed", person.id)}
-                    data-hosted-results-demo-person={person.id}
-                  >
-                    {person.displayName}
-                  </a>
-                </span>
-              ))}
-            </p>
-          ) : null}
         </div>
       </header>
       {children}

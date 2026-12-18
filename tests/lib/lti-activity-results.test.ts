@@ -341,7 +341,8 @@ describe("LTI activity results copy", () => {
     expect(html).not.toContain("data-three-readings-open-person");
     expect(html).toContain("data-hosted-results-open-person");
     expect(html).toContain("/lti/results/sample-token/people/ada");
-    expect(html).toContain("v3 proof-of-work embeddings");
+    expect(html).not.toContain("Engine:");
+    expect(html).not.toContain("data-three-readings-class-summary");
     expect(html).toContain("Reference");
     expect(html).toContain("Distance to the reference embeddings");
     expect(html).toContain("Uncertainty reduction");

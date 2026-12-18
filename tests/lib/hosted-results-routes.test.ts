@@ -43,14 +43,15 @@ describe("hosted results doors", () => {
     expect(read("lib/signed-launch/consume.ts")).toContain("signedReviewerResultsPath");
   });
 
-  it("lists people on the group page and shows every run on the person page", () => {
+  it("keeps a Person switcher on the group page without listing everyone, and shows every run on the person page", () => {
     const group = sampleLtiActivityResults();
     const groupHtml = renderToStaticMarkup(createElement(LtiActivityResultsView, { model: group }));
-    expect(groupHtml).toContain("data-hosted-results-people");
+    expect(groupHtml).not.toContain("data-hosted-results-people");
+    expect(groupHtml).not.toContain("Everyone on this activity");
+    expect(groupHtml).toContain("data-hosted-results-person-switch");
     expect(groupHtml).toContain("data-readings-distance-histogram");
     expect(groupHtml).toContain("data-readings-family-chart");
     expect(groupHtml).toContain("/lti/results/sample-token/people/ada");
-    expect(groupHtml).toContain("/lti/results/sample-token/people/bev");
     expect(groupHtml).not.toContain("data-three-readings-open-person");
 
     const personModel = {
@@ -62,6 +63,7 @@ describe("hosted results doors", () => {
       externalUserId: "ada",
       identity: "lti:https://school.example:ada",
       displayName: "Ada Lovelace",
+      people: group.learners.map((row) => ({ id: row.lmsUserId, displayName: row.displayName })),
       runs: [
         {
           runId: "run-new",
@@ -103,6 +105,9 @@ describe("hosted results doors", () => {
     expect(personHtml).toContain("Skills");
     expect(personHtml).toContain("AI use");
     expect(personHtml).toContain("/lti/results/sample-token");
+    expect(personHtml).toContain("data-person-switcher");
+    expect(personHtml).toContain("data-person-avatar=\"ada\"");
+    expect(personHtml).toContain("/lti/results/sample-token/people/bev");
     expect(personHtml.match(/data-person-run=/g)?.length).toBe(2);
 
     const signedGroup = {

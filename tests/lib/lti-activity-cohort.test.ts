@@ -280,7 +280,8 @@ describe("LTI teacher results copy", () => {
     expect(html).toContain("data-three-readings");
     expect(html).toContain("data-three-readings-class");
     expect(html).not.toContain("data-three-readings-open-person");
-    expect(html).toContain("v3 proof-of-work embeddings");
+    expect(html).not.toContain("Engine:");
+    expect(html).not.toContain("data-three-readings-class-summary");
     expect(html).toContain("Distance to the reference embeddings");
     expect(html).toContain("Uncertainty reduction");
     expect(html).toContain("Skills");

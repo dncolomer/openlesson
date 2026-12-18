@@ -133,6 +133,10 @@ describe("hosted results demo", () => {
     expect(personHtml.match(/data-person-run=/g)?.length).toBeGreaterThanOrEqual(3);
     expect(personHtml).toContain("/demo/results/signed");
     expect(personHtml).toContain("data-person-switcher");
+    expect(personHtml).toContain('aria-haspopup="listbox"');
+    expect(personHtml).toContain('role="listbox"');
+    expect(personHtml).toContain('role="option"');
+    expect(personHtml).toContain("data-person-switcher-trigger");
     expect(personHtml).toContain("data-person-avatar=\"ada\"");
     expect(personHtml).toContain("data-person-avatar=\"bev\"");
     expect(personHtml).not.toMatch(/\banonymous\b/i);

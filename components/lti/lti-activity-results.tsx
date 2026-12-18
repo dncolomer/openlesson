@@ -188,14 +188,11 @@ export function LtiActivityPersonResultsView({
             />
             {model.people.length > 0 ? (
               <div className="mt-4">
-                <p className={LABEL}>People</p>
-                <div className="mt-2">
-                  <PersonSwitcher
-                    people={model.people}
-                    currentId={model.externalUserId}
-                    resultsBasePath={model.resultsBasePath}
-                  />
-                </div>
+                <PersonSwitcher
+                  people={model.people}
+                  currentId={model.externalUserId}
+                  resultsBasePath={model.resultsBasePath}
+                />
               </div>
             ) : null}
           </div>

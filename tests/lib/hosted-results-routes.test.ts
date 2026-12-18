@@ -106,6 +106,8 @@ describe("hosted results doors", () => {
     expect(personHtml).toContain("AI use");
     expect(personHtml).toContain("/lti/results/sample-token");
     expect(personHtml).toContain("data-person-switcher");
+    expect(personHtml).toContain('aria-haspopup="listbox"');
+    expect(personHtml).toContain('role="listbox"');
     expect(personHtml).toContain("data-person-avatar=\"ada\"");
     expect(personHtml).toContain("/lti/results/sample-token/people/bev");
     expect(personHtml.match(/data-person-run=/g)?.length).toBe(2);

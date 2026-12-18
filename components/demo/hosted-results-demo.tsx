@@ -1,14 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PUBLIC_DEMO_HUB_PATH, PUBLIC_DEMO_WORK_PATH } from "@/lib/demo/demo-hub";
 import {
-  demoResultsGroupPath,
+  PUBLIC_DEMO_HUB_PATH,
+  PUBLIC_DEMO_RESULTS_PATH,
+  PUBLIC_DEMO_WORK_PATH,
+} from "@/lib/demo/demo-hub";
+import {
   demoResultsPeople,
   demoResultsPersonPath,
   RESULTS_DEMO_FEATURED_PERSON,
   RESULTS_DEMO_PROTOCOL_NAME,
 } from "@/lib/demo/hosted-results-demo";
+import { useHostedAppearance } from "@/components/hosted-appearance-shell";
 import type { HostedResultsDoor } from "@/lib/lti/session";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]";
@@ -22,29 +26,25 @@ export function HostedResultsDemoChrome({
   personId?: string | null;
   children?: ReactNode;
 }) {
+  const { appearance } = useHostedAppearance();
   const people = demoResultsPeople();
   const views = [
-    { href: demoResultsGroupPath("lti"), label: "LTI group", on: door === "lti" && !personId },
     {
-      href: demoResultsPersonPath("lti", personId || RESULTS_DEMO_FEATURED_PERSON),
-      label: "LTI person",
-      on: door === "lti" && Boolean(personId),
-    },
-    {
-      href: demoResultsGroupPath("signed"),
-      label: "Non-LTI group",
-      on: door === "signed" && !personId,
+      href: PUBLIC_DEMO_RESULTS_PATH,
+      label: "Group",
+      on: !personId,
     },
     {
       href: demoResultsPersonPath("signed", personId || RESULTS_DEMO_FEATURED_PERSON),
-      label: "Non-LTI person",
-      on: door === "signed" && Boolean(personId),
+      label: "Person",
+      on: Boolean(personId),
     },
   ];
   return (
     <div
       className="min-h-screen bg-[var(--kr-bg)] text-[var(--kr-ink)]"
       data-public-knowledge-region-shell=""
+      data-region-theme={appearance}
       data-hosted-results-demo=""
       data-hosted-results-demo-door={door}
       data-hosted-results-demo-view={personId ? "person" : "group"}
@@ -101,7 +101,7 @@ export function HostedResultsDemoChrome({
                         ? "text-[var(--kr-ink)] underline"
                         : "text-[var(--kr-ink-secondary)] underline-offset-2 hover:underline"
                     }
-                    href={demoResultsPersonPath(door, person.id)}
+                    href={demoResultsPersonPath("signed", person.id)}
                     data-hosted-results-demo-person={person.id}
                   >
                     {person.displayName}

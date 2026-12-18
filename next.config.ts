@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
       { source: "/demo/region", destination: "/demo", permanent: false },
       { source: "/demo/region/:path*", destination: "/demo", permanent: false },
       { source: "/demo/canvas", destination: "/demo", permanent: false },
+      { source: "/demo/results/lti", destination: "/demo/results", permanent: false },
+      {
+        source: "/demo/results/lti/people/:id",
+        destination: "/demo/results/signed/people/:id",
+        permanent: false,
+      },
       { source: "/skill-verification", destination: "/", permanent: false },
       { source: "/pricing/success", destination: "/pricing", permanent: true },
       { source: "/science/learning-model", destination: "/science", permanent: true },

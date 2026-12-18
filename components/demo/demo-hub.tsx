@@ -7,16 +7,24 @@ import {
   PUBLIC_DEMO_WORK_PATH,
 } from "@/lib/demo/demo-hub";
 import { LMS_DEMO_CATALOG_PROBLEM } from "@/lib/demo/lms-journey";
-import { HostedAppearanceToggle } from "@/components/hosted-appearance-shell";
+import {
+  DemoHubCanvasFigure,
+  DemoHubLmsMarks,
+  DemoHubResultsFigure,
+} from "@/components/demo/demo-hub-figures";
+import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]";
 const CARD = "kr-card rounded-none p-6 sm:p-8";
+const LAUNCH_CARD = "kr-card overflow-hidden rounded-none p-0 hover:border-[var(--kr-border-strong)]";
 
 export function DemoHub() {
+  const { appearance } = useHostedAppearance();
   return (
     <main
       className="min-h-screen bg-[var(--kr-bg)] text-[var(--kr-ink)]"
       data-public-knowledge-region-shell=""
+      data-region-theme={appearance}
       data-demo-hub=""
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16">
@@ -35,36 +43,43 @@ export function DemoHub() {
         <div className="grid gap-4 md:grid-cols-2">
           <a
             href={PUBLIC_DEMO_WORK_PATH}
-            className={`${CARD} block hover:border-[var(--kr-border-strong)]`}
+            className={`${LAUNCH_CARD} block`}
             data-demo-hub-launch-canvas=""
           >
-            <p className={LABEL}>1</p>
-            <h2 className="mt-3 font-serif text-2xl text-[var(--kr-ink)]">Open the canvas</h2>
-            <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-              {LMS_DEMO_CATALOG_PROBLEM.name}. Work the problem on the board the same way a learner
-              does.
-            </p>
-            <p className="mt-6 text-sm text-[var(--kr-ink)]">Launch canvas</p>
+            <DemoHubCanvasFigure />
+            <div className="p-6 sm:p-8">
+              <p className={LABEL}>1</p>
+              <h2 className="mt-3 font-serif text-2xl text-[var(--kr-ink)]">Open the canvas</h2>
+              <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
+                {LMS_DEMO_CATALOG_PROBLEM.name}. Work the problem on the board the same way a learner
+                does.
+              </p>
+              <p className="mt-6 text-sm text-[var(--kr-ink)]">Launch canvas</p>
+            </div>
           </a>
           <a
             href={PUBLIC_DEMO_RESULTS_PATH}
-            className={`${CARD} block hover:border-[var(--kr-border-strong)]`}
+            className={`${LAUNCH_CARD} block`}
             data-demo-hub-launch-results=""
           >
-            <p className={LABEL}>2</p>
-            <h2 className="mt-3 font-serif text-2xl text-[var(--kr-ink)]">Open group results</h2>
-            <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-              Three readings with visuals: Reference distance, Skills taxonomies, and AI use. See how
-              many people sit in each type.
-            </p>
-            <p className="mt-6 text-sm text-[var(--kr-ink)]">Launch results</p>
+            <DemoHubResultsFigure />
+            <div className="p-6 sm:p-8">
+              <p className={LABEL}>2</p>
+              <h2 className="mt-3 font-serif text-2xl text-[var(--kr-ink)]">Open group results</h2>
+              <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
+                Three readings with visuals: Reference distance, taxonomies, and AI use. See how
+                many people sit in each type.
+              </p>
+              <p className="mt-6 text-sm text-[var(--kr-ink)]">Launch results</p>
+            </div>
           </a>
         </div>
 
         <section className={CARD} data-demo-hub-moodle="">
-          <p className={LABEL}>Moodle presentation</p>
-          <h2 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">Walk the course path</h2>
-          <p className="mt-2 max-w-3xl text-sm text-[var(--kr-ink-secondary)]">
+          <p className={LABEL}>LMS presentation</p>
+          <h2 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">LMS end-to-end demo</h2>
+          <DemoHubLmsMarks />
+          <p className="mt-5 max-w-3xl text-sm text-[var(--kr-ink-secondary)]">
             Six steps from adding Uncertain Systems in Moodle to the group results. You do not log in
             on this page. Open it, follow the steps, and jump to the canvas or the results when you
             want to show them.

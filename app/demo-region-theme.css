@@ -35,7 +35,8 @@
   font-family: var(--font-arch-sans), "Inter", system-ui, -apple-system, sans-serif;
 }
 
-[data-public-knowledge-region-shell][data-region-theme="light"] {
+[data-public-knowledge-region-shell][data-region-theme="light"],
+[data-hosted-appearance="light"] [data-public-knowledge-region-shell]:not([data-region-theme="dark"]) {
   --kr-bg: #f7f7f8;
   --kr-surface: #ffffff;
   --kr-surface-subtle: #f4f6f9;

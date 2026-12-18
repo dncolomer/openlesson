@@ -41,15 +41,30 @@ describe("presentation demo hub", () => {
   it("renders hub, Moodle walkthrough, and does not use banned copy", () => {
     const hub = renderToStaticMarkup(createElement(DemoHub));
     expect(hub).toContain("data-demo-hub");
+    expect(hub).toContain("data-region-theme");
     expect(hub).toContain("data-demo-hub-launch-canvas");
     expect(hub).toContain("data-demo-hub-launch-results");
     expect(hub).toContain(PUBLIC_DEMO_WORK_PATH);
     expect(hub).toContain(PUBLIC_DEMO_RESULTS_PATH);
     expect(hub).toContain(PUBLIC_DEMO_MOODLE_PATH);
     expect(hub).toContain("Demo data");
+    expect(hub).toContain("LMS end-to-end demo");
+    expect(hub).not.toContain("Walk the course path");
+    expect(hub).toContain("data-demo-hub-figure-canvas");
+    expect(hub).toContain("data-demo-hub-figure-results");
+    expect(hub).toContain("data-demo-hub-lms-marks");
+    expect(hub).toContain("data-demo-hub-moodle-walk");
+    expect(hub).toContain("data-demo-hub-moodle-lms");
+    expect(hub).toContain("Moodle");
+    expect(hub).toContain("Canvas LMS");
+    expect(hub).toContain("Blackboard");
+    expect(hub).toContain("Brightspace");
+    expect(hub).toContain("Google Classroom");
     expect(hub).not.toMatch(/openlesson/i);
     expect(hub).not.toMatch(BANNED);
     expect(hub).not.toContain("\u2014");
+    expect(read("components/demo/demo-hub.tsx")).not.toMatch(/\b(skill|scoring|profiling|class)\b/i);
+    expect(read("components/demo/demo-hub-figures.tsx")).not.toMatch(/\b(skill|scoring|profiling|class)\b/i);
 
     const moodle = renderToStaticMarkup(
       createElement(LmsJourneyDemo, {

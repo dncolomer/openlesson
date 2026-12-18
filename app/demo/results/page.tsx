@@ -4,8 +4,8 @@ import { presentHostedResultsDemoGroup } from "@/lib/demo/hosted-results-demo";
 
 export default function HostedResultsDemoHomePage() {
   return (
-    <HostedResultsDemoChrome door="lti">
-      <LtiActivityResultsView model={presentHostedResultsDemoGroup("lti")} />
+    <HostedResultsDemoChrome door="signed">
+      <LtiActivityResultsView model={presentHostedResultsDemoGroup("signed")} />
     </HostedResultsDemoChrome>
   );
 }

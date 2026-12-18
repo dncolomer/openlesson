@@ -95,6 +95,8 @@ describe("public demo region theme toggle and resolution", () => {
     expect(dashboard).toContain('data-knowledge-region-theme-option="dark"');
 
     const css = read("app/demo-region-theme.css");
+    expect(css).toContain("[data-three-readings-tablist]");
+    expect(css).toContain(".three-readings-tab[aria-selected=\"true\"]");
     expect(css).toContain('[data-public-knowledge-region-shell][data-region-theme="light"]');
     expect(css).toContain(
       '[data-hosted-appearance="light"] [data-public-knowledge-region-shell]:not([data-region-theme="dark"])',

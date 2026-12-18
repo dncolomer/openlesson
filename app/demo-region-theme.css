@@ -107,6 +107,61 @@
   border-bottom-color: var(--kr-accent-primary);
 }
 
+[data-public-knowledge-region-shell] [data-three-readings-tablist] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--kr-border);
+  background: var(--kr-surface-subtle);
+}
+
+[data-public-knowledge-region-shell] .three-readings-tab {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.4rem;
+  color: var(--kr-ink-muted);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--kr-border);
+  box-shadow: inset 0 -2px 0 transparent;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+[data-public-knowledge-region-shell] .three-readings-tab:last-child {
+  border-right: 0;
+}
+
+[data-public-knowledge-region-shell] .three-readings-tab:hover {
+  color: var(--kr-ink);
+  background: var(--kr-control-hover);
+}
+
+[data-public-knowledge-region-shell] .three-readings-tab[aria-selected="true"] {
+  color: var(--kr-ink);
+  background: var(--kr-surface);
+  box-shadow: inset 0 -2px 0 var(--kr-accent-primary);
+}
+
+[data-public-knowledge-region-shell] .three-readings-tab svg {
+  color: currentColor;
+}
+
+@media (max-width: 420px) {
+  [data-public-knowledge-region-shell] .three-readings-tab {
+    padding: 0.6rem 0.25rem;
+    gap: 0.28rem;
+  }
+}
+
 [data-public-knowledge-region-shell] .kr-seg-track {
   background-color: var(--kr-surface-subtle);
   border: 1px solid var(--kr-border);

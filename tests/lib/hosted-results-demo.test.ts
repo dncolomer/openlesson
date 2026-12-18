@@ -92,6 +92,12 @@ describe("hosted results demo", () => {
     expect(groupHtml).toContain("Demo data");
     expect(groupHtml).toContain("data-readings-distance-histogram");
     expect(groupHtml).toContain("data-readings-family-chart");
+    expect(groupHtml).toContain("data-three-readings-tablist");
+    expect(groupHtml).toContain('data-three-readings-tab="reference"');
+    expect(groupHtml).toContain('data-three-readings-tab="work"');
+    expect(groupHtml).toContain('data-three-readings-tab="ai"');
+    expect(groupHtml).toContain('role="tablist"');
+    expect(groupHtml).toContain('role="tabpanel"');
     expect(groupHtml).toContain("data-hosted-results-demo-nav");
     expect(groupHtml).toContain("data-region-theme");
     expect(groupHtml).toContain('data-hosted-results-demo-link="Group"');

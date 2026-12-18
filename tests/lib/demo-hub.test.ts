@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DemoHub } from "@/components/demo/demo-hub";
+import { DemoWorkCanvas } from "@/components/demo/demo-work-canvas";
 import { LmsJourneyDemo } from "@/components/demo/lms-journey-demo";
 import { presentHostedResultsDemoGroup } from "@/lib/demo/hosted-results-demo";
 import {
@@ -31,6 +32,14 @@ describe("presentation demo hub", () => {
     expect(read("app/demo/page.tsx")).toContain("DemoHub");
     expect(read("app/demo/work/page.tsx")).toContain("DemoWorkCanvas");
     expect(read("app/demo/work/page.tsx")).not.toContain("verification-flow/public");
+    expect(read("components/demo/demo-work-canvas.tsx")).toContain("data-demo-work-header");
+    expect(read("components/demo/demo-work-canvas.tsx")).toContain(
+      "Uncertain Systems · Demo · Local canvas",
+    );
+    expect(read("components/demo/demo-work-canvas.tsx")).not.toContain("Draw on the board below");
+    expect(read("components/demo/demo-work-canvas.tsx")).not.toContain(
+      "LMS_DEMO_CATALOG_PROBLEM.challenge",
+    );
     expect(read("app/demo/canvas/page.tsx")).toContain("PUBLIC_DEMO_HUB_PATH");
     expect(read("next.config.ts")).toContain('source: "/demo/canvas"');
     expect(read("next.config.ts")).toContain('destination: "/demo"');
@@ -80,6 +89,21 @@ describe("presentation demo hub", () => {
     expect(moodle).toContain(PUBLIC_DEMO_HUB_PATH);
     expect(moodle).not.toMatch(/openlesson/i);
     expect(moodle).not.toMatch(BANNED);
+
+    const work = renderToStaticMarkup(createElement(DemoWorkCanvas));
+    expect(work).toContain("data-demo-work-canvas");
+    expect(work).toContain("data-demo-work-header");
+    expect(work).toContain("data-demo-work-problem");
+    expect(work).toContain("Uncertain Systems · Demo · Local canvas");
+    expect(work).toContain("PI-201 · P(sick | +)");
+    expect(work).toContain("Demo home");
+    expect(work).toContain("Group results");
+    expect(work).toContain(PUBLIC_DEMO_HUB_PATH);
+    expect(work).toContain(PUBLIC_DEMO_RESULTS_PATH);
+    expect(work).not.toContain("Draw on the board below");
+    expect(work).not.toMatch(/openlesson/i);
+    expect(work).not.toMatch(BANNED);
+    expect(work).not.toContain("\u2014");
 
     const dir = "/opt/cursor/artifacts";
     mkdirSync(dir, { recursive: true });

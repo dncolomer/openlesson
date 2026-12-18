@@ -68,6 +68,160 @@ export function DemoHubCanvasFigure() {
   );
 }
 
+export function DemoHubEmbeddingsFigure() {
+  const clusterA = [
+    [72, 58],
+    [86, 46],
+    [98, 64],
+    [78, 76],
+    [108, 52],
+  ] as const;
+  const clusterB = [
+    [168, 108],
+    [182, 94],
+    [196, 118],
+    [158, 122],
+    [188, 128],
+  ] as const;
+  const clusterC = [
+    [268, 48],
+    [284, 38],
+    [298, 58],
+    [258, 62],
+    [310, 44],
+  ] as const;
+  const reference: readonly [number, number] = [186, 62];
+  return (
+    <div className={PLATE} data-demo-hub-figure-embeddings="" aria-hidden>
+      <svg viewBox="0 0 360 168" className="h-auto w-full" role="img">
+        <title>Embeddings space with clusters, a reference point, and distance arcs</title>
+        <defs>
+          <Grid id="demo-hub-embeddings-grid" />
+        </defs>
+        <rect width="360" height="168" fill="var(--kr-plate)" />
+        <rect width="360" height="168" fill="url(#demo-hub-embeddings-grid)" />
+        <path d="M28 140 H332" stroke="var(--kr-border-strong)" strokeWidth="1" />
+        <path d="M28 28 V140" stroke="var(--kr-border-strong)" strokeWidth="1" />
+        <ellipse
+          cx="88"
+          cy="60"
+          rx="42"
+          ry="32"
+          fill="var(--kr-bar-fill)"
+          fillOpacity="0.08"
+          stroke="var(--kr-border)"
+          strokeWidth="1"
+        />
+        <ellipse
+          cx="178"
+          cy="114"
+          rx="40"
+          ry="28"
+          fill="var(--kr-bar-fill)"
+          fillOpacity="0.08"
+          stroke="var(--kr-border)"
+          strokeWidth="1"
+        />
+        <ellipse
+          cx="284"
+          cy="50"
+          rx="40"
+          ry="30"
+          fill="var(--kr-bar-fill)"
+          fillOpacity="0.08"
+          stroke="var(--kr-border)"
+          strokeWidth="1"
+        />
+        <path
+          d="M186 62 L88 60"
+          fill="none"
+          stroke="var(--kr-accent-primary)"
+          strokeWidth="1.1"
+          strokeOpacity="0.7"
+        />
+        <path
+          d="M186 62 L178 114"
+          fill="none"
+          stroke="var(--kr-accent-primary)"
+          strokeWidth="1.1"
+          strokeOpacity="0.7"
+        />
+        <path
+          d="M186 62 L284 50"
+          fill="none"
+          stroke="var(--kr-accent-primary)"
+          strokeWidth="1.1"
+          strokeOpacity="0.55"
+          strokeDasharray="3 3"
+        />
+        <path
+          d="M148 62 A38 38 0 0 1 186 100"
+          fill="none"
+          stroke="var(--kr-ink-muted)"
+          strokeWidth="1"
+          strokeOpacity="0.85"
+        />
+        <path
+          d="M128 62 A58 58 0 0 1 186 120"
+          fill="none"
+          stroke="var(--kr-ink-muted)"
+          strokeWidth="0.8"
+          strokeOpacity="0.55"
+        />
+        {clusterA.map(([x, y], index) => (
+          <circle
+            key={`a-${index}`}
+            cx={x}
+            cy={y}
+            r="4.5"
+            fill="var(--kr-surface)"
+            stroke="var(--kr-ink)"
+            strokeWidth="1.1"
+          />
+        ))}
+        {clusterB.map(([x, y], index) => (
+          <circle
+            key={`b-${index}`}
+            cx={x}
+            cy={y}
+            r="4.5"
+            fill="var(--kr-surface)"
+            stroke="var(--kr-ink-secondary)"
+            strokeWidth="1.1"
+          />
+        ))}
+        {clusterC.map(([x, y], index) => (
+          <circle
+            key={`c-${index}`}
+            cx={x}
+            cy={y}
+            r="4.5"
+            fill="var(--kr-surface)"
+            stroke="var(--kr-ink-muted)"
+            strokeWidth="1.1"
+          />
+        ))}
+        <circle
+          cx={reference[0]}
+          cy={reference[1]}
+          r="8"
+          fill="var(--kr-bar-fill)"
+          stroke="var(--kr-ink)"
+          strokeWidth="1.3"
+        />
+        <circle
+          cx={reference[0]}
+          cy={reference[1]}
+          r="13"
+          fill="none"
+          stroke="var(--kr-accent-primary)"
+          strokeWidth="1.2"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export function DemoHubResultsFigure() {
   const bars = [28, 52, 86, 64, 40, 22];
   const tax = [88, 64, 46, 30];
@@ -253,13 +407,13 @@ function ClassroomMark() {
 export function DemoHubLmsMarks() {
   return (
     <ul
-      className="mt-6 flex flex-wrap gap-x-6 gap-y-4 border-y border-[var(--kr-border)] py-5"
+      className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-[var(--kr-border)] py-5 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5"
       data-demo-hub-lms-marks=""
     >
       {LMS_MARKS.map((item) => (
         <li
           key={item.id}
-          className="flex items-center gap-2.5 text-[var(--kr-ink)]"
+          className="flex min-w-0 items-center gap-2.5 text-[var(--kr-ink)]"
           data-demo-hub-lms-mark={item.id}
         >
           <item.Mark />

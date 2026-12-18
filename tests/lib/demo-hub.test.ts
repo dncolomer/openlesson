@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -8,6 +8,8 @@ import { DemoWorkCanvas } from "@/components/demo/demo-work-canvas";
 import { LmsJourneyDemo } from "@/components/demo/lms-journey-demo";
 import { presentHostedResultsDemoGroup } from "@/lib/demo/hosted-results-demo";
 import {
+  HOSTED_MOODLE_LMS_HREF,
+  PUBLIC_DEMO_EMBEDDINGS_DECK_PATH,
   PUBLIC_DEMO_HUB_PATH,
   PUBLIC_DEMO_MOODLE_PATH,
   PUBLIC_DEMO_RESULTS_PATH,
@@ -53,17 +55,40 @@ describe("presentation demo hub", () => {
     expect(hub).toContain("data-region-theme");
     expect(hub).toContain("data-demo-hub-launch-canvas");
     expect(hub).toContain("data-demo-hub-launch-results");
+    expect(hub).toContain("data-demo-hub-launch-embeddings");
     expect(hub).toContain(PUBLIC_DEMO_WORK_PATH);
     expect(hub).toContain(PUBLIC_DEMO_RESULTS_PATH);
-    expect(hub).toContain(PUBLIC_DEMO_MOODLE_PATH);
+    expect(hub).toContain(PUBLIC_DEMO_EMBEDDINGS_DECK_PATH);
+    expect(hub).not.toContain(PUBLIC_DEMO_MOODLE_PATH);
     expect(hub).toContain("Demo data");
     expect(hub).toContain("LMS end-to-end demo");
     expect(hub).not.toContain("Walk the course path");
     expect(hub).toContain("data-demo-hub-figure-canvas");
     expect(hub).toContain("data-demo-hub-figure-results");
+    expect(hub).toContain("data-demo-hub-figure-embeddings");
+    expect(hub).toContain("Embeddings Space Intro");
+    expect(hub).toContain("Open deck");
+    expect(hub).toContain("max-w-7xl");
+    expect(hub).toContain("px-4");
+    expect(hub).toContain("sm:px-6");
+    expect(hub).toContain("lg:px-8");
+    expect(hub).toContain("grid-cols-1");
+    expect(hub).toContain("md:grid-cols-2");
+    expect(hub).toContain("lg:grid-cols-3");
+    expect(hub).toContain("lg:grid-cols-5");
+    expect(hub).toContain('target="_blank"');
+    expect(hub).toContain('rel="noopener noreferrer"');
+    expect(PUBLIC_DEMO_EMBEDDINGS_DECK_PATH).toBe("/use-cases/embeddings-proof-of-work-deck.pdf");
+    expect(existsSync(join(ROOT, "public/use-cases/embeddings-proof-of-work-deck.pdf"))).toBe(true);
+    expect(read("components/demo/demo-hub.tsx")).toContain("target=\"_blank\"");
+    expect(read("components/demo/demo-hub.tsx")).toContain("rel=\"noopener noreferrer\"");
     expect(hub).toContain("data-demo-hub-lms-marks");
-    expect(hub).toContain("data-demo-hub-moodle-walk");
+    expect(hub).not.toContain("data-demo-hub-moodle-walk");
+    expect(hub).not.toContain("Open Moodle walkthrough");
     expect(hub).toContain("data-demo-hub-moodle-lms");
+    expect(hub).toContain("Hosted Moodle LMS");
+    expect(hub).toContain(HOSTED_MOODLE_LMS_HREF);
+    expect(read("app/demo/moodle/page.tsx")).toContain("LmsJourneyDemo");
     expect(hub).toContain("Moodle");
     expect(hub).toContain("Canvas LMS");
     expect(hub).toContain("Blackboard");

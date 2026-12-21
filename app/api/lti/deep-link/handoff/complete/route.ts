@@ -48,6 +48,8 @@ export async function POST(req: NextRequest) {
           name: selected.item.name || record?.payload.name,
           problem: selected.item.text || record?.payload.problem,
           durationMinutes: body.durationMinutes || record?.payload.durationMinutes,
+          conversationLanguage:
+            body.conversationLanguage || record?.payload.conversationLanguage,
           commands: body.commands || record?.payload.commands,
           referenceReady: record ? canvasWorkIsReady(record.payload.reference) : false,
         });

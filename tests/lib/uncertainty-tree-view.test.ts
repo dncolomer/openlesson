@@ -9,9 +9,6 @@ import type { FlowcfgProblemUncertaintyTree } from "@/lib/flowcfg-embeddings-api
 import {
   modelFromHostUncertaintyTree,
   presentUncertaintyTreeView,
-  UNCERTAINTY_TREE_VIEW_EMPTY,
-  UNCERTAINTY_TREE_VIEW_HINT,
-  UNCERTAINTY_TREE_VIEW_TITLE,
   uncertaintyTreeApiPath,
 } from "@/lib/uncertainty-tree-view";
 
@@ -59,11 +56,7 @@ describe("uncertainty tree view", () => {
     const html =
       renderToStaticMarkup(createElement(LtiDeepLinkPicker)) +
       renderToStaticMarkup(createElement(ActivityEditor));
-    expect(html).toContain("data-uncertainty-tree-panel");
-    expect(html).toContain(UNCERTAINTY_TREE_VIEW_TITLE);
-    expect(html).toContain(UNCERTAINTY_TREE_VIEW_HINT);
-    expect(html).toContain(UNCERTAINTY_TREE_VIEW_EMPTY);
-    expect(html).toContain("data-uncertainty-tree-empty");
+    expect(html).toContain("View tree");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(BANNED);
     expect(html).not.toContain("unsys_model_seed");

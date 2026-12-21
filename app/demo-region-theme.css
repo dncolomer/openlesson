@@ -261,3 +261,31 @@
 [data-public-knowledge-region-shell] input[type="checkbox"] {
   accent-color: var(--kr-accent-primary);
 }
+
+/* Authoring wizard and hosted thank-you: reuse /demo tokens on LTI field chrome. */
+[data-public-knowledge-region-shell][data-activity-editor],
+[data-public-knowledge-region-shell][data-activity-editor-thank-you],
+[data-public-knowledge-region-shell][data-activity-created],
+[data-public-knowledge-region-shell][data-lti-deep-link-done] {
+  --lti-bg: var(--kr-bg);
+  --lti-fg: var(--kr-ink);
+  --lti-muted: var(--kr-ink-secondary);
+  --lti-subtle: var(--kr-ink-muted);
+  --lti-panel: var(--kr-surface);
+  --lti-border: var(--kr-border);
+  --lti-input-bg: var(--kr-control-bg);
+  --lti-danger: var(--kr-warn);
+  --lti-btn-bg: var(--kr-ink);
+  --lti-btn-fg: var(--kr-accent-fg);
+  --lti-tick: var(--kr-border-strong);
+}
+
+[data-public-knowledge-region-shell] [data-activity-wizard-stepper] button[aria-current="step"] {
+  color: var(--kr-ink);
+  border-bottom-color: var(--kr-accent-primary);
+}
+
+[data-public-knowledge-region-shell] [data-activity-wizard-stepper] button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

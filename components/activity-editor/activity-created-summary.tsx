@@ -1,8 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
+import {
+  AE_BTN,
+  AE_CARD,
+  AE_HINT,
+  AE_LABEL,
+} from "@/components/activity-editor/authoring-chrome";
 import { CopyLinkRow } from "@/components/activity-editor/copy-link-row";
-import { LTI_CARD, LTI_HINT, LTI_LABEL } from "@/components/lti/lti-deep-link-chrome";
+import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
+import { activityEditorPath } from "@/lib/activity-editor/paths";
 import {
   activityAbsoluteUrl,
   activityEmbedSnippet,
@@ -11,6 +19,7 @@ import {
   summarizeProblem,
   type ActivityPublishedSummary,
 } from "@/lib/activity-editor/published";
+import { activityEditorLanguageLabel } from "@/lib/activity-editor/summary";
 import type { ProductAudience } from "@/lib/audience/terminology";
 
 export function ActivityCreatedSummary({
@@ -23,6 +32,9 @@ export function ActivityCreatedSummary({
   audience: ProductAudience;
 }) {
   const terms = useTerms();
+  const { appearance } = useHostedAppearance();
+  const [creatingAnother, setCreatingAnother] = useState(false);
+  const [createError, setCreateError] = useState("");
   const participantPath = activityParticipantPath(summary.publicToken);
   const managePath = activityManagePath(summary.publicToken, audience);
   const participantUrl = activityAbsoluteUrl(origin, participantPath);
@@ -32,38 +44,72 @@ export function ActivityCreatedSummary({
   const duration = summary.durationMinutes ? `${summary.durationMinutes} min` : "Default length";
   const reference = summary.referenceReady ? "Recorded" : "Generated after you add it";
   const tools = summary.tools.length ? summary.tools.join(", ") : "Canvas only";
+  const language = activityEditorLanguageLabel(summary.conversationLanguage);
+
+  async function createAnother() {
+    setCreatingAnother(true);
+    setCreateError("");
+    try {
+      const response = await fetch("/api/editor", { method: "POST" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload?.error?.message || "Could not open a new draft");
+      const nextToken = String(payload.token || "").trim();
+      const nextUrl =
+        String(payload.url || "").trim() || (nextToken ? activityEditorPath(nextToken) : "");
+      if (!nextUrl) throw new Error("Could not open a new draft");
+      window.location.assign(nextUrl);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : "Could not open a new draft");
+      setCreatingAnother(false);
+    }
+  }
 
   return (
     <main
-      className="min-h-full bg-[var(--lti-bg)] px-4 py-6 sm:px-6 sm:py-10"
+      className="min-h-screen bg-[var(--kr-bg)] text-[var(--kr-ink)]"
+      data-public-knowledge-region-shell=""
+      data-region-theme={appearance}
       data-activity-created=""
+      data-activity-editor-thank-you=""
     >
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <div>
-          <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">{terms.activityReadyTitle}</h1>
-          <p className="mt-2 text-sm leading-6 text-[var(--lti-muted)]">{terms.activityReadyBody}</p>
-        </div>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:gap-10 lg:px-8 lg:py-20">
+        <header className="flex items-start justify-between gap-4 sm:gap-6">
+          <div className="min-w-0 max-w-3xl">
+            <p className={AE_LABEL}>Uncertain Systems</p>
+            <h1 className="mt-2 font-serif text-4xl text-[var(--kr-ink)] sm:text-5xl">
+              {terms.activityReadyTitle}
+            </h1>
+            <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.activityReadyBody}</p>
+          </div>
+          <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+        </header>
 
-        <section className={LTI_CARD} data-activity-created-card="">
-          <p className={LTI_LABEL}>Activity</p>
-          <h2 className="mt-2 text-lg">{summary.name || "Untitled activity"}</h2>
-          {problem ? <p className={LTI_HINT}>{problem}</p> : null}
-          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <section className={AE_CARD} data-activity-created-card="" data-activity-created-confirmation="">
+          <p className={AE_LABEL}>Activity</p>
+          <h2 className="mt-2 font-serif text-xl text-[var(--kr-ink)] sm:text-2xl">
+            {summary.name || "Untitled activity"}
+          </h2>
+          {problem ? <p className={AE_HINT}>{problem}</p> : null}
+          <p className={`${AE_LABEL} mt-6`}>Activity details</p>
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2" data-activity-created-details="">
             <div>
-              <dt className={LTI_LABEL}>{terms.exerciseTimeLimit}</dt>
+              <dt className={AE_LABEL}>{terms.exerciseTimeLimit}</dt>
               <dd className="mt-1" data-activity-created-duration="">
                 {duration}
               </dd>
             </div>
             <div>
-              <dt className={LTI_LABEL}>Reference</dt>
+              <dt className={AE_LABEL}>Reference</dt>
               <dd className="mt-1" data-activity-created-reference="">
                 {reference}
               </dd>
             </div>
-            <div className="sm:col-span-2">
-              <dt className={LTI_LABEL}>{terms.userTools}</dt>
+            <div>
+              <dt className={AE_LABEL}>Language</dt>
+              <dd className="mt-1">{language}</dd>
+            </div>
+            <div>
+              <dt className={AE_LABEL}>{terms.userTools}</dt>
               <dd className="mt-1" data-activity-created-tools="">
                 {tools}
               </dd>
@@ -71,7 +117,7 @@ export function ActivityCreatedSummary({
           </dl>
         </section>
 
-        <section className={`${LTI_CARD} space-y-8`} data-activity-created-links="">
+        <section className={`${AE_CARD} space-y-8`} data-activity-created-links="">
           <CopyLinkRow
             testId="participant"
             label={terms.participantLinkLabel}
@@ -88,12 +134,26 @@ export function ActivityCreatedSummary({
           />
           <CopyLinkRow
             testId="manage"
-            label={terms.manageLinkLabel}
+            label={audience === "signed" ? "Group results" : terms.manageLinkLabel}
             hint={terms.manageLinkHint}
             value={manageUrl}
             openHref={managePath}
           />
         </section>
+
+        {createError ? <p className="text-sm text-[var(--kr-warn)]">{createError}</p> : null}
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            className={AE_BTN}
+            data-activity-created-another=""
+            disabled={creatingAnother}
+            onClick={() => void createAnother()}
+          >
+            {creatingAnother ? "Opening…" : "Create another"}
+          </button>
+        </div>
       </div>
     </main>
   );

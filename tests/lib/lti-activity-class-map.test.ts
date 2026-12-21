@@ -92,8 +92,10 @@ describe("lti one class map per activity", () => {
     expect(picker).toContain("Solve once on the canvas if you want your own reference");
     expect(picker).not.toContain("Add a simulated class first");
     expect(picker).toContain("Record your reference solve");
-    expect(picker).toContain("three readings: Reference");
+    expect(picker).not.toContain("data-lti-class-map");
+    expect(picker).toContain("data-activity-wizard");
     expect(picker).not.toContain('value="region"');
+    expect(empty).toContain("three readings: Reference");
     const results = renderToStaticMarkup(
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );

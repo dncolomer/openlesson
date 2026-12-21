@@ -1,5 +1,9 @@
 import type { ProductAudience } from "@/lib/audience/terminology";
 import { DEFAULT_APP_ORIGIN } from "@/lib/app-url";
+import {
+  coerceActivityEditorLocale,
+  type ActivityEditorLocale,
+} from "@/lib/activity-editor/languages";
 import { hostedResultsGroupPath } from "@/lib/lti/session";
 import { studentToolLabels } from "@/lib/lti/student-tools";
 import { verificationFlowPublicPath } from "@/lib/protocols/verification-flow";
@@ -10,6 +14,7 @@ export type ActivityPublishedSummary = {
   name: string;
   problem: string;
   durationMinutes: string;
+  conversationLanguage: ActivityEditorLocale;
   tools: string[];
   referenceReady: boolean;
 };
@@ -33,6 +38,7 @@ export function parseActivityPublishedSummary(value: unknown): ActivityPublished
     name: text(row.name).trim(),
     problem: text(row.problem).trim(),
     durationMinutes: text(row.durationMinutes).trim(),
+    conversationLanguage: coerceActivityEditorLocale(text(row.conversationLanguage) || "en"),
     tools,
     referenceReady: row.referenceReady === true,
   };
@@ -44,6 +50,7 @@ export function activityPublishedFromDraft(input: {
   name?: string;
   problem?: string;
   durationMinutes?: string;
+  conversationLanguage?: string;
   commands?: string;
   referenceReady?: boolean;
 }): ActivityPublishedSummary {
@@ -53,6 +60,7 @@ export function activityPublishedFromDraft(input: {
     name: text(input.name).trim(),
     problem: text(input.problem).trim(),
     durationMinutes: text(input.durationMinutes).trim(),
+    conversationLanguage: coerceActivityEditorLocale(text(input.conversationLanguage) || "en"),
     tools: studentToolLabels(text(input.commands)),
     referenceReady: input.referenceReady === true,
   };

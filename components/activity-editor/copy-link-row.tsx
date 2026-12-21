@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import {
-  LTI_BTN,
-  LTI_BTN_SECONDARY,
-  LTI_FIELD,
-  LTI_HINT,
-  LTI_LABEL,
-} from "@/components/lti/lti-deep-link-chrome";
+  AE_BTN,
+  AE_BTN_SECONDARY,
+  AE_FIELD,
+  AE_HINT,
+  AE_LABEL,
+} from "@/components/activity-editor/authoring-chrome";
 
 export function CopyLinkRow({
   label,
@@ -36,30 +36,39 @@ export function CopyLinkRow({
     }
   }
 
+  const copyTestId = testId === "manage" ? "group" : testId;
+
   return (
-    <div className="space-y-2" data-activity-share={testId}>
-      <p className={LTI_LABEL}>{label}</p>
-      <p className={LTI_HINT}>{hint}</p>
+    <div className="space-y-2" data-activity-share={testId} data-activity-created-link={copyTestId}>
+      <p className={AE_LABEL}>{label}</p>
+      <p className={AE_HINT}>{hint}</p>
       {multiline ? (
         <textarea
-          className={`${LTI_FIELD} min-h-28 resize-y font-mono text-xs`}
+          className={`${AE_FIELD} min-h-28 resize-y font-mono text-xs`}
           readOnly
           value={value}
         />
       ) : (
-        <input className={`${LTI_FIELD} font-mono text-xs`} readOnly value={value} />
+        <input className={`${AE_FIELD} font-mono text-xs`} readOnly value={value} />
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={LTI_BTN} onClick={() => void copy()} data-copy="">
+        <button
+          type="button"
+          className={AE_BTN}
+          onClick={() => void copy()}
+          data-copy=""
+          data-activity-created-copy={copyTestId}
+        >
           {copied ? "Copied" : "Copy"}
         </button>
         {openHref ? (
           <a
-            className={LTI_BTN_SECONDARY}
+            className={AE_BTN_SECONDARY}
             href={openHref}
             target="_blank"
             rel="noreferrer"
             data-open=""
+            data-activity-created-open={copyTestId}
           >
             Open
           </a>

@@ -1,4 +1,8 @@
 import {
+  coerceActivityEditorLocale,
+  type ActivityEditorLocale,
+} from "@/lib/activity-editor/languages";
+import {
   parseActivityPublishedSummary,
   type ActivityPublishedSummary,
 } from "@/lib/activity-editor/published";
@@ -45,6 +49,7 @@ export type ActivityEditorDraftPayload = {
   approaches: ClassApproachId[];
   includeAiUse: boolean;
   durationMinutes: string;
+  conversationLanguage: ActivityEditorLocale;
   board: ActivityCanvasWorkState;
   reference: ActivityCanvasWorkState;
   published: ActivityPublishedSummary | null;
@@ -137,6 +142,7 @@ export function emptyActivityEditorDraft(
     approaches: ["methodical", "trial_and_error", "shortcut_seeking", "gets_stuck_early"],
     includeAiUse: false,
     durationMinutes: "15",
+    conversationLanguage: "en",
     board: emptyCanvasWorkState(),
     reference: emptyCanvasWorkState(),
     published: null,
@@ -166,6 +172,7 @@ export function parseActivityEditorDraftPayload(value: unknown): ActivityEditorD
     approaches: parseClassApproachIds(row.approaches),
     includeAiUse: asBoolean(row.includeAiUse),
     durationMinutes: text(row.durationMinutes) || "15",
+    conversationLanguage: coerceActivityEditorLocale(text(row.conversationLanguage) || "en"),
     board,
     reference,
     published: parseActivityPublishedSummary(row.published),
@@ -246,6 +253,7 @@ export function activityEditorPublishBody(
   if (!merged.problem) merged.problem = payload.problem;
   if (!merged.note) merged.note = payload.note;
   if (!merged.commands) merged.commands = payload.commands;
+  if (!merged.conversationLanguage) merged.conversationLanguage = payload.conversationLanguage;
   merged.simulateClass = "";
   merged.approaches = "";
   merged.includeAiUse = "";

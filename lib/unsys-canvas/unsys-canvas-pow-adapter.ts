@@ -230,7 +230,7 @@ export const UNSYS_CANVAS_POW_EVENT_GAPS = [
   "window_focus / window_blur / visibility_change — host window listeners",
   "rotate — only if angle arrives as element:updated; no dedicated rotate event",
   "erase vs delete — package always emits element:deleted; eraser tool is used when tool:changed said eraser",
-  "laser:gesture — old board fired the mapped command instead of a laser PoW row",
+  "laser:gesture — 0.8.0 removed the pointer/laser tool; leftover feed rows still map to commands",
 ] as const;
 
 export function unsysCanvasHistoryFromKeyboardEvent(event: {
@@ -341,7 +341,7 @@ export class UnsysCanvasPowAdapter {
       const via = String(payload.via || "keyboard") === "toolbar" ? "toolbar" : "keyboard";
       return this.emitHistory(event.type, via);
     }
-    if (event.type === "laser:gesture") {
+    if ((event.type as string) === "laser:gesture") {
       const command = commandIdFromPayload(payload);
       if (!command) return [];
       return this.collector.command(command, {
@@ -364,10 +364,14 @@ export class UnsysCanvasPowAdapter {
       event.type === "session:end" ||
       event.type === "idle" ||
       event.type === "prompt:reply" ||
-      event.type === "prompt:reply-disposition"
+      event.type === "prompt:reply-disposition" ||
+      event.type === "command:complete" ||
+      event.type === "dictate:start" ||
+      event.type === "dictate:stop" ||
+      event.type === "latex:render"
     ) {
-      // 0.5.0 capture/bookmark feed. pow-v1 has no matching actions; scene
-      // diffs still classify drawing. Do not invent catalog rows.
+      // Capture, dictation chrome, and 0.8.0 overlay/command-complete feed.
+      // pow-v1 has no matching actions; scene diffs still classify drawing.
       return [];
     }
     return [];

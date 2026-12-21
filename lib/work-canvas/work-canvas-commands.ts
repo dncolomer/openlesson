@@ -84,7 +84,7 @@ export const ILE_WORK_CANVAS_COMMANDS = [
   },
   {
     id: "draw",
-    label: "Do/run",
+    label: "Run",
     slash: "run",
     tooltip: "Work the highlighted problem: carry it out, compute it, or show the result.",
     shortcut: "d",
@@ -114,6 +114,7 @@ export type IleWorkCanvasAskKind =
   | "selective-compress"
   | "refactor"
   | "suggest-insight"
+  | "questions"
   | "clear-overlaps"
   | "declutter";
 
@@ -613,7 +614,7 @@ export type IleWorkCanvasCommandRun = {
 function ileWorkCanvasCommandPrompt(action: IleWorkCanvasCommandId): string {
   if (action === "simplify") return "Simplify";
   if (action === "refactor") return "Refactor";
-  if (action === "draw") return "Do/run";
+  if (action === "draw") return "Run";
   if (action === "focus") return "Focus";
   if (action === "next") return "Next";
   if (action === "breakdown") return "Subdivide";
@@ -754,7 +755,7 @@ export function replaceIleWorkCanvasSelection(
 /**
  * Local result of a sidebar/dock command click.
  * Subdivide, Focus, and Next mutate now. Refactor drops the original marks
- * immediately, then asks XAI. Simplify, Do/run, and Concepts keep the original
+ * immediately, then asks XAI. Simplify, Run, and Concepts keep the original
  * and ask. A click that cannot run returns a short board notice instead of going silent.
  */
 export function runIleWorkCanvasCommand(input: {

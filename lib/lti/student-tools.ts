@@ -95,14 +95,18 @@ const POWER_TOOL_DESCRIPTION: Record<string, string> = {
   concepts: "Fan named concepts out into linked nodes.",
   draw: "Carry out the highlighted problem and show the result.",
   refactor: "Replace the selected marks with a clearer rewrite.",
-  pretty: "Place a tidied, well-formatted note next to the original marks.",
-  connect: "Say how two pieces on the board relate.",
+  questions: "Place three follow-up questions that help reduce uncertainty.",
   "suggest-insight": "Place one suggested next sentence on the board.",
 };
 
+/** Marker overlay tools are board-only chrome, not AI power tools. */
+const BOARD_OVERLAY_COMMAND_IDS = new Set(["marker", "clear-marker"]);
+
 /** AI board tools from Unsys Canvas, plus Suggest from the app ask kinds. */
 export const CANVAS_POWER_TOOLS: readonly CanvasPowerTool[] = [
-  ...UNSYS_CANVAS_COMMANDS.filter((command) => !command.boardOnly).map((command) => ({
+  ...UNSYS_CANVAS_COMMANDS.filter(
+    (command) => !command.boardOnly && !BOARD_OVERLAY_COMMAND_IDS.has(command.id),
+  ).map((command) => ({
     id: command.id,
     name: command.label,
     description: POWER_TOOL_DESCRIPTION[command.id] || firstSentence(command.tooltip),

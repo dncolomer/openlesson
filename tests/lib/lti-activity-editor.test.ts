@@ -45,9 +45,16 @@ describe("lti student tools", () => {
     expect(ids).toContain("simplify");
     expect(ids).toContain("breakdown");
     expect(ids).toContain("concepts");
+    expect(ids).toContain("questions");
     expect(ids).toContain("suggest-insight");
+    expect(ids).not.toContain("pretty");
+    expect(ids).not.toContain("connect");
+    expect(ids).not.toContain("marker");
+    expect(ids).not.toContain("clear-marker");
     expect(ids).toEqual([
-      ...UNSYS_CANVAS_COMMANDS.filter((row) => !row.boardOnly).map((row) => row.id),
+      ...UNSYS_CANVAS_COMMANDS.filter(
+        (row) => !row.boardOnly && row.id !== "marker" && row.id !== "clear-marker",
+      ).map((row) => row.id),
       "suggest-insight",
     ]);
     const json = commandsJsonFromStudentTools({

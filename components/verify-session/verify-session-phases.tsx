@@ -725,7 +725,7 @@ export function TapScorePhases(props: {
       scene: IleWorkCanvasScene;
       kind?: IleWorkCanvasAskKind;
     }) => {
-      // Command prompts (including Pretty) come from the unsys-canvas registry.
+      // Command prompts (including Run and Questions) come from the unsys-canvas registry.
       const userText = buildUnsysCanvasCommandUserMessage({
         kind: input.kind as UnsysCanvasAskKind | undefined,
         prompt: input.prompt,

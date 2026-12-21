@@ -279,7 +279,7 @@ describe("lti deep link picker", () => {
     expect(html).not.toContain("Coming soon");
     expect(html).toContain("Starting board (optional)");
     expect(html).toContain("data-activity-prepare-canvas");
-    expect(html).toContain("Optional reference solve");
+    expect(html).toContain("Reference solve");
     expect(html).not.toContain("data-lti-simulate-class");
     expect(html).not.toContain("Add a simulated class");
     expect(html).not.toContain("Mix of approaches");
@@ -295,7 +295,7 @@ describe("lti deep link picker", () => {
     expect(html).toContain("data-lti-class-map");
     expect(html).toContain("The class view fills in as students work");
     expect(html).toContain("three readings: Reference");
-    expect(html).toContain("Optionally solve once on the canvas");
+    expect(html).toContain("Solve once on the canvas if you want your own reference");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).toContain("data-lti-class-map-empty");
     expect(html).not.toContain('value="region"');
@@ -304,7 +304,11 @@ describe("lti deep link picker", () => {
     expect(html).not.toContain("Existing protocols");
     expect(html).not.toContain("Extended Commands JSON");
     expect(html).not.toContain("lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)]");
-    expect(html).toContain("xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]");
+    expect(html).toContain("max-w-3xl");
+    expect(html).toContain("data-activity-exercise-time");
+    expect(html).not.toContain("xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]");
+    expect(html).not.toContain("Live preview");
+    expect(html).not.toContain("data-lti-commands-preview");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|proctor|cheat)\b/i);
   });

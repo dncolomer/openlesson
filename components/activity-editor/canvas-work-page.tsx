@@ -79,9 +79,8 @@ export function ActivityCanvasWorkPage({
     [inkChrome],
   );
   const limitMinutes =
-    kind === "reference"
-      ? initialDraft.reference.durationMinutes ||
-        (initialDraft.durationMinutes ? Number(initialDraft.durationMinutes) : null)
+    kind === "reference" && initialDraft.reference.durationMinutes
+      ? initialDraft.reference.durationMinutes
       : null;
 
   useEffect(() => {
@@ -143,9 +142,6 @@ export function ActivityCanvasWorkPage({
                   durationMinutes: limitMinutes,
                   updatedAt: new Date().toISOString(),
                 },
-                ...(kind === "reference" && limitMinutes
-                  ? { durationMinutes: String(limitMinutes) }
-                  : {}),
               }
             : {
                 [kind]: {

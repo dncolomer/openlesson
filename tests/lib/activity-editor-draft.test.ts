@@ -26,6 +26,7 @@ import {
 import {
   activityEditorBoardPath,
   activityEditorPath,
+  activityEditorReadyPath,
   activityEditorReferencePath,
 } from "@/lib/activity-editor/paths";
 import {
@@ -148,7 +149,7 @@ describe("activity editor board save/load", () => {
     expect(canvasWorkStatusLabel(saved!.payload.reference, "reference")).toContain("4 min");
     const publish = activityEditorPublishBody(saved!.payload, {});
     expect(publish.createReference).toBe("1");
-    expect(publish.durationMinutes).toBe("10");
+    expect(publish.durationMinutes).toBe("15");
     expect(publish.referenceRaw).toBeTruthy();
     const raw = JSON.parse(publish.referenceRaw);
     expect(raw.genModel.rootId).toBe("root");
@@ -164,6 +165,7 @@ describe("activity editor board save/load", () => {
     expect(activityEditorPath("tok")).toBe("/author/tok");
     expect(activityEditorBoardPath("tok")).toBe("/author/tok/board");
     expect(activityEditorReferencePath("tok")).toBe("/author/tok/reference");
+    expect(activityEditorReadyPath("tok")).toBe("/author/tok/ready");
   });
 
   it("records live TAP actions on the reference canvas and themes ink", () => {
@@ -182,6 +184,10 @@ describe("activity editor copy", () => {
     expect(html).toContain("Starting board (optional)");
     expect(html).toContain("data-activity-prepare-canvas");
     expect(html).toContain("Record your reference solve");
+    expect(html).toContain("data-activity-exercise-time");
+    expect(html).toContain("data-activity-reference-time");
+    expect(html).not.toContain("Live preview");
+    expect(html).not.toContain("data-lti-commands-preview");
     expect(html).not.toContain("data-lti-reference-canvas");
     expect(html).not.toContain("Start on the canvas");
     expect(html).not.toMatch(/openlesson/i);

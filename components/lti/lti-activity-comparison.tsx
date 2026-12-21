@@ -7,10 +7,10 @@ import {
   LTI_FIELD,
   LTI_HINT,
   LTI_LABEL,
-  LTI_TOGGLE_CARD,
 } from "@/components/lti/lti-deep-link-chrome";
 import { FLOW_COUNTDOWN_MINUTES } from "@/lib/flow-countdown";
 import {
+  canvasWorkIsReady,
   emptyCanvasWorkState,
   type ActivityCanvasWorkState,
 } from "@/lib/activity-editor/draft";
@@ -37,25 +37,25 @@ export function LtiActivityComparison({
   onRemoveReference?: () => void;
 } = {}) {
   const terms = useTerms();
-  const [recordReference, setRecordReference] = useState(referenceWork.status !== "idle");
   const [timeLimit, setTimeLimit] = useState(
     referenceWork.durationMinutes ? String(referenceWork.durationMinutes) : "",
   );
+  const referenceReady = canvasWorkIsReady(referenceWork) || referenceWork.status === "open";
 
   useEffect(() => {
     onContentsChange?.({
       simulatedClass: false,
       aiUse: false,
-      referenceSolution: recordReference || referenceWork.status === "saved",
+      referenceSolution: referenceReady,
     });
-  }, [recordReference, referenceWork.status, onContentsChange]);
+  }, [referenceReady, onContentsChange]);
 
   useEffect(() => {
-    if (referenceWork.status !== "idle") setRecordReference(true);
-  }, [referenceWork.status]);
+    if (referenceWork.durationMinutes) setTimeLimit(String(referenceWork.durationMinutes));
+  }, [referenceWork.durationMinutes]);
 
   return (
-    <section className="mt-2 space-y-4" data-lti-comparison="">
+    <section className="space-y-4" data-lti-comparison="" data-lti-reference-solution="">
       <div>
         <p className={LTI_LABEL}>Reference</p>
         <h2 className="mt-2 text-lg">{terms.giveStartingPoint}</h2>
@@ -63,60 +63,37 @@ export function LtiActivityComparison({
       </div>
 
       <input type="hidden" name="simulateClass" value="" />
+      <input type="hidden" name="createReference" value={referenceReady ? "1" : ""} />
 
-      <div className="space-y-3" data-lti-reference-solution="">
-        <button
-          type="button"
-          className={LTI_TOGGLE_CARD}
-          aria-pressed={recordReference}
-          onClick={() => setRecordReference((value) => !value)}
+      <label className="block">
+        <span className={LTI_LABEL}>{terms.referenceTimeLimit}</span>
+        <select
+          className={LTI_FIELD}
+          name="referenceDurationMinutes"
+          value={timeLimit}
+          onChange={(event) => setTimeLimit(event.target.value)}
+          data-activity-reference-time=""
         >
-          <span
-            className={`mt-0.5 inline-flex h-4 w-4 shrink-0 border border-[var(--lti-border)] ${
-              recordReference ? "bg-[var(--lti-btn-bg)]" : ""
-            }`}
-            aria-hidden="true"
-          />
-          <span className="min-w-0">
-            <span className="block text-sm">Record your reference solve</span>
-            <span className="mt-1 block text-xs leading-5 text-[var(--lti-muted)]">
-              {terms.referenceHint}
-            </span>
-          </span>
-        </button>
-        <input type="hidden" name="createReference" value={recordReference ? "1" : ""} />
-        {recordReference ? (
-          <div className="space-y-3">
-            <label className="block">
-              <span className={LTI_LABEL}>Time limit (optional)</span>
-              <select
-                className={LTI_FIELD}
-                name="durationMinutes"
-                value={timeLimit}
-                onChange={(event) => setTimeLimit(event.target.value)}
-              >
-                <option value="">No timer</option>
-                {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes} minutes
-                  </option>
-                ))}
-              </select>
-            </label>
-            {timeLimit ? <p className={LTI_HINT}>{timeLimit} min timer when you start</p> : null}
-            <p className={LTI_HINT}>{terms.referenceAfterAdd}</p>
-            <CanvasStatusCard
-              kind="reference"
-              work={referenceWork}
-              href={referenceHref}
-              blocked={referenceBlocked}
-              onOpen={() => onOpenReference?.()}
-              onRedo={() => onRedoReference?.()}
-              onRemove={() => onRemoveReference?.()}
-            />
-          </div>
-        ) : null}
-      </div>
+          <option value="">No timer</option>
+          {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {minutes} minutes
+            </option>
+          ))}
+        </select>
+      </label>
+      {timeLimit ? <p className={LTI_HINT}>{timeLimit} min timer when you start</p> : null}
+      <p className="text-sm">Record your reference solve</p>
+      <p className={LTI_HINT}>{terms.referenceAfterAdd}</p>
+      <CanvasStatusCard
+        kind="reference"
+        work={referenceWork}
+        href={referenceHref}
+        blocked={referenceBlocked}
+        onOpen={() => onOpenReference?.()}
+        onRedo={() => onRedoReference?.()}
+        onRemove={() => onRemoveReference?.()}
+      />
     </section>
   );
 }

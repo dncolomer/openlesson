@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
+import { canvasWorkIsReady } from "@/lib/activity-editor/draft";
+import { getActivityEditorDraftByRaw, updateActivityEditorDraft } from "@/lib/activity-editor/draft-store";
+import { activityEditorReadyPath } from "@/lib/activity-editor/paths";
+import { activityPublishedFromDraft } from "@/lib/activity-editor/published";
 import { resolveDeepLinkSelection } from "@/lib/lti/deep-link-select";
 import { readLtiFormBody } from "@/lib/lti/form-body";
 import { completeDeepLinkHandoff, publicHandoffState } from "@/lib/lti/handoff-store";
@@ -33,15 +37,34 @@ export async function POST(req: NextRequest) {
       : { handoffId: parsed.handoffId, status: "complete" as const, item: selected.item };
     const extras = parsed.session.signedLaunch;
     const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, selected.item);
-    if (extras?.role === "author") {
-      const activityId = selected.item.type === "protocol" ? selected.item.id : extras.activityId;
+    const draftToken = String(body.draftToken || "").trim();
+    let summaryUrl: string | null = null;
+    if (extras?.role === "author" && selected.item.type === "protocol") {
+      if (draftToken) {
+        const record = await getActivityEditorDraftByRaw(draftToken);
+        const published = activityPublishedFromDraft({
+          activityId: selected.item.id,
+          publicToken: selected.item.publicToken,
+          name: selected.item.name || record?.payload.name,
+          problem: selected.item.text || record?.payload.problem,
+          durationMinutes: body.durationMinutes || record?.payload.durationMinutes,
+          commands: body.commands || record?.payload.commands,
+          referenceReady: record ? canvasWorkIsReady(record.payload.reference) : false,
+        });
+        await updateActivityEditorDraft({
+          token: draftToken,
+          patch: { published },
+        });
+        summaryUrl = activityEditorReadyPath(draftToken);
+      }
+      const activityId = selected.item.id || extras.activityId;
       await postSignedLaunchWebhook({
         url: extras.webhookUrl,
         secret: extras.webhookSecret,
         event: "activity.saved",
         payload: {
           activity_id: activityId,
-          public_token: selected.item.type === "protocol" ? selected.item.publicToken : null,
+          public_token: selected.item.publicToken,
           external_context_id: extras.externalContextId,
           external_user_id: extras.externalUserId,
         },
@@ -49,7 +72,12 @@ export async function POST(req: NextRequest) {
         organizationId: parsed.session.organizationId,
       });
     }
-    return NextResponse.json({ ...state, done: true, return_url: returnUrl });
+    return NextResponse.json({
+      ...state,
+      done: true,
+      return_url: returnUrl,
+      summary_url: summaryUrl,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not finish in this tab";
     return jsonError(500, message);

@@ -365,6 +365,21 @@ export function studentToolsFromCommandsJson(json: string): StudentToolSelection
   }
 }
 
+export function studentToolLabels(json: string): string[] {
+  const selection = studentToolsFromCommandsJson(json);
+  const labels: string[] = [];
+  for (const id of selection.presetIds) {
+    const preset = PRESET_BY_ID.get(id);
+    if (preset) labels.push(preset.name);
+  }
+  for (const id of selection.powerToolIds) {
+    const tool = POWER_BY_ID.get(id);
+    if (tool) labels.push(tool.name);
+  }
+  for (const extra of selection.extra) labels.push(extra.label);
+  return labels;
+}
+
 function commandByName(
   config: ProblemCommandsConfig | null,
   name: string,

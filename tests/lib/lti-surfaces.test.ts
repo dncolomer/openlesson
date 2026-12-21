@@ -119,6 +119,10 @@ describe("lti surfaces", () => {
     expect(existsSync(join(ROOT, "app/api/v3/launches/route.ts"))).toBe(true);
     expect(read("app/launch/[token]/route.ts")).toContain("consumeSignedLaunch");
     expect(read("components/activity-editor/activity-editor.tsx")).toContain("return_url");
+    expect(read("components/activity-editor/activity-editor.tsx")).toContain("summary_url");
+    expect(read("app/api/lti/deep-link/handoff/complete/route.ts")).toContain("summary_url");
+    expect(existsSync(join(ROOT, "app/author/[draft]/ready/page.tsx"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/editor/[draft]/ready/page.tsx"))).toBe(true);
     expect(read("components/VerificationFlowRunner.tsx")).toContain("redirect_url");
     expect(existsSync(join(ROOT, "app/lti/results/[token]/page.tsx"))).toBe(true);
     expect(existsSync(join(ROOT, "app/results/layout.tsx"))).toBe(true);

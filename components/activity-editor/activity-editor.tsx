@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { useTerms } from "@/components/audience/audience-provider";
+import { useAudience, useTerms } from "@/components/audience/audience-provider";
+import { FLOW_COUNTDOWN_MINUTES } from "@/lib/flow-countdown";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
@@ -28,6 +29,7 @@ import {
 import {
   activityEditorApiPath,
   activityEditorBoardPath,
+  activityEditorReadyPath,
   activityEditorReferencePath,
 } from "@/lib/activity-editor/paths";
 import {
@@ -102,7 +104,13 @@ function applyDraftToForm(form: HTMLFormElement | null, draft: ActivityEditorDra
   if (draft.name) set("name", draft.name);
   if (draft.problem) set("problem", draft.problem);
   if (draft.note) set("note", draft.note);
+  if (draft.durationMinutes) set("durationMinutes", draft.durationMinutes);
+  if (draft.reference.durationMinutes != null) {
+    set("referenceDurationMinutes", String(draft.reference.durationMinutes));
+  }
 }
+
+const CREATE_FORM_ID = "activity-editor-create";
 
 export function ActivityEditor({
   draftToken,
@@ -120,6 +128,8 @@ export function ActivityEditor({
   initialCommandsJson?: string;
 } = {}) {
   const terms = useTerms();
+  const audience = useAudience();
+  const hosted = audience === "signed";
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -256,12 +266,23 @@ export function ActivityEditor({
     const form = createFormRef.current;
     if (!form) return {};
     const body = formBody(form);
+    const referenceDurationRaw = String(body.referenceDurationMinutes || "").trim();
+    const referenceDurationMinutes = referenceDurationRaw
+      ? Number(referenceDurationRaw)
+      : null;
     return {
       name: body.name || "",
       problem: body.problem || "",
       note: body.note || "",
       commands: body.commands || "",
-      durationMinutes: body.durationMinutes || draft.durationMinutes,
+      durationMinutes: body.durationMinutes || draft.durationMinutes || "15",
+      reference: {
+        ...draft.reference,
+        durationMinutes:
+          referenceDurationMinutes != null && Number.isFinite(referenceDurationMinutes)
+            ? referenceDurationMinutes
+            : null,
+      },
     };
   }
 
@@ -323,11 +344,21 @@ export function ActivityEditor({
       }
       const item = payload.item as LtiDeepLinkCatalogItem | undefined;
       if (resolvedHandoffId && item) notifyHandoffComplete(resolvedHandoffId, item);
+      const summaryUrl =
+        typeof (payload as { summary_url?: unknown }).summary_url === "string"
+          ? String((payload as { summary_url?: string }).summary_url).trim()
+          : token
+            ? activityEditorReadyPath(token)
+            : "";
+      if (hosted && summaryUrl) {
+        window.location.assign(summaryUrl);
+        return;
+      }
       const returnUrl =
         typeof (payload as { return_url?: unknown }).return_url === "string"
           ? String((payload as { return_url?: string }).return_url).trim()
           : "";
-      if (returnUrl) {
+      if (!hosted && returnUrl) {
         window.location.assign(returnUrl);
         return;
       }
@@ -366,27 +397,40 @@ export function ActivityEditor({
 
   return (
     <main
-      className="min-h-full bg-[var(--lti-bg)] px-4 py-5 sm:px-6 sm:py-8"
+      className="min-h-full bg-[var(--lti-bg)]"
       data-lti-deep-link=""
       data-activity-editor=""
       data-lti-deep-link-editor={editor ? "" : undefined}
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <div className="max-w-3xl">
-          <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Pick or create a catalog problem</h1>
-          <p className="mt-1 text-sm text-[var(--lti-muted)]">
-            {terms.editorIntro}
-          </p>
+      <header className="sticky top-0 z-20 border-b border-[var(--lti-border)] bg-[var(--lti-bg)]">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="min-w-0">
+            <p className={LTI_LABEL}>Uncertain Systems</p>
+            <h1 className="font-serif text-xl sm:truncate sm:text-2xl">Pick or create a catalog problem</h1>
+          </div>
+          <div className="sm:shrink-0" data-lti-deep-link-publish="">
+            <button
+              type="submit"
+              form={CREATE_FORM_ID}
+              className={`${LTI_BTN} w-full sm:w-auto`}
+              disabled={busy}
+            >
+              {busy ? "Adding…" : terms.addActivity}
+            </button>
+          </div>
         </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+        <p className="text-sm leading-6 text-[var(--lti-muted)]">{terms.editorIntro}</p>
         {error ? <p className="text-sm text-[var(--lti-danger)]">{error}</p> : null}
 
-        <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)] xl:items-start">
           <form
+            id={CREATE_FORM_ID}
             ref={createFormRef}
             method="post"
             action="/api/lti/deep-link"
-            className={`${LTI_CARD} flex min-w-0 flex-col`}
+            className={`${LTI_CARD} flex min-w-0 flex-col gap-8`}
             data-lti-deep-link-create-problem=""
             onSubmit={editor ? submitViaHandoff : undefined}
             onBlur={() => {
@@ -396,9 +440,10 @@ export function ActivityEditor({
           >
             <input type="hidden" name="type" value="create_protocol" />
             {token ? <input type="hidden" name="draftToken" value={token} /> : null}
+            <section className="space-y-4">
             <p className={LTI_LABEL}>Start from an existing activity</p>
             <div
-              className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
               data-lti-start-options=""
             >
               <button
@@ -545,10 +590,12 @@ export function ActivityEditor({
                 />
               </div>
             ) : null}
-            <p className={`${LTI_LABEL} mt-6`}>Create a new activity</p>
-            <h2 className="mt-2 text-lg">The task</h2>
+            </section>
+            <section className="space-y-4 border-t border-[var(--lti-border)] pt-8">
+            <p className={LTI_LABEL}>Create a new activity</p>
+            <h2 className="text-lg">The task</h2>
             <p className={LTI_HINT}>Text only; voice, camera and file uploads stay off.</p>
-            <label className="mt-4 block">
+            <label className="block">
               <span className={LTI_LABEL}>Activity title</span>
               <input
                 className={LTI_FIELD}
@@ -559,7 +606,7 @@ export function ActivityEditor({
                 placeholder="Medical test Bayes"
               />
             </label>
-            <label className="mt-4 block">
+            <label className="block">
               <span className={LTI_LABEL}>{terms.whatUsersSolve}</span>
               <textarea
                 className={`${LTI_FIELD} min-h-32 resize-y`}
@@ -570,7 +617,7 @@ export function ActivityEditor({
                 placeholder="A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?"
               />
             </label>
-            <label className="mt-4 block">
+            <label className="block">
               <span className={LTI_LABEL}>{terms.instructionsForUsers}</span>
               <textarea
                 className={`${LTI_FIELD} min-h-20 resize-y`}
@@ -580,7 +627,8 @@ export function ActivityEditor({
                 placeholder="Work on the canvas. Write the steps you take."
               />
             </label>
-            <div className="mt-6">
+            </section>
+            <section className="border-t border-[var(--lti-border)] pt-8">
               <LtiCommandsAuthoring
                 getTitle={() => {
                   const field = createFormRef.current?.elements.namedItem("name");
@@ -592,8 +640,30 @@ export function ActivityEditor({
                 }}
                 initialJson={initialCommandsJson || draft.commands}
               />
-            </div>
-            <div className="mt-6 pb-24">
+            </section>
+            <section className="space-y-4 border-t border-[var(--lti-border)] pt-8" data-activity-exercise-time="">
+              <div>
+                <p className={LTI_LABEL}>Time limit</p>
+                <h2 className="mt-2 text-lg">{terms.exerciseTimeLimit}</h2>
+                <p className={`${LTI_HINT} mt-2`}>{terms.exerciseTimeLimitHint}</p>
+              </div>
+              <label className="block">
+                <span className="sr-only">{terms.exerciseTimeLimit}</span>
+                <select
+                  className={LTI_FIELD}
+                  name="durationMinutes"
+                  defaultValue={draft.durationMinutes || "15"}
+                  required
+                >
+                  {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {minutes} minutes
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </section>
+            <section className="border-t border-[var(--lti-border)] pt-8">
               <LtiActivityComparison
                 onContentsChange={onClassMapContents}
                 referenceWork={draft.reference}
@@ -603,11 +673,8 @@ export function ActivityEditor({
                 onRedoReference={() => openWork("reference", true)}
                 onRemoveReference={() => void removeWork("reference")}
               />
-            </div>
-            <div
-              className="sticky bottom-0 z-10 -mb-2 border-t border-[var(--lti-border)] bg-[var(--lti-panel)] py-3"
-              data-lti-deep-link-publish=""
-            >
+            </section>
+            <div className="flex justify-end border-t border-[var(--lti-border)] pt-6">
               <button type="submit" className={`${LTI_BTN} w-full sm:w-auto`} disabled={busy}>
                 {busy ? "Adding…" : terms.addActivity}
               </button>
@@ -627,7 +694,6 @@ export function ActivityEditor({
               }}
             />
           </div>
-        </div>
       </div>
     </main>
   );

@@ -1,4 +1,8 @@
 import {
+  parseActivityPublishedSummary,
+  type ActivityPublishedSummary,
+} from "@/lib/activity-editor/published";
+import {
   parseProfessorTraceActions,
   professorPathRawFromCanvas,
 } from "@/lib/activity-editor/reference-trace";
@@ -43,6 +47,7 @@ export type ActivityEditorDraftPayload = {
   durationMinutes: string;
   board: ActivityCanvasWorkState;
   reference: ActivityCanvasWorkState;
+  published: ActivityPublishedSummary | null;
   handoffToken: string;
   handoffId: string;
   organizationId: string;
@@ -131,9 +136,10 @@ export function emptyActivityEditorDraft(
     classSize: "24",
     approaches: ["methodical", "trial_and_error", "shortcut_seeking", "gets_stuck_early"],
     includeAiUse: false,
-    durationMinutes: "",
+    durationMinutes: "15",
     board: emptyCanvasWorkState(),
     reference: emptyCanvasWorkState(),
+    published: null,
     handoffToken: "",
     handoffId: "",
     organizationId: "",
@@ -159,9 +165,10 @@ export function parseActivityEditorDraftPayload(value: unknown): ActivityEditorD
     classSize: text(row.classSize) || "24",
     approaches: parseClassApproachIds(row.approaches),
     includeAiUse: asBoolean(row.includeAiUse),
-    durationMinutes: text(row.durationMinutes),
+    durationMinutes: text(row.durationMinutes) || "15",
     board,
     reference,
+    published: parseActivityPublishedSummary(row.published),
     handoffToken: text(row.handoffToken),
     handoffId: text(row.handoffId),
     organizationId: text(row.organizationId),
@@ -243,7 +250,7 @@ export function activityEditorPublishBody(
   merged.approaches = "";
   merged.includeAiUse = "";
   if (!merged.durationMinutes) {
-    merged.durationMinutes = payload.durationMinutes || String(payload.reference.durationMinutes || "");
+    merged.durationMinutes = payload.durationMinutes;
   }
   merged.createReference = canvasWorkIsReady(payload.reference) || form.createReference === "1" ? "1" : "";
   if (payload.board.scene) {

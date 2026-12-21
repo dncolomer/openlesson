@@ -6,7 +6,7 @@ It is the product host for **Embeddable Knowledge Verification Protocols** (`cre
 
 ## Role and dependencies
 
-The app mounts **Unsys Canvas 0.7.0** as the session board (`unsys-canvas@^0.7.0` from npm). The board emits raw changes; this app maps them into proof-of-work events in the `pow-v1` catalog, runs policy inference against the uncertainty model on the server, and sends tagged payloads to the embeddings service (`FLOWCFG_EMBEDDINGS_BASE_URL`, field `pow_catalog_version`). See [`docs/POW_CATALOG.md`](./docs/POW_CATALOG.md) and [`docs/EMBEDDINGS_API.md`](./docs/EMBEDDINGS_API.md).
+The app mounts **Unsys Canvas 0.8.0** as the session board (`unsys-canvas@^0.8.0` from npm). The board emits raw changes; this app maps them into proof-of-work events in the `pow-v1` catalog, runs policy inference against the uncertainty model on the server, and sends tagged payloads to the embeddings service (`FLOWCFG_EMBEDDINGS_BASE_URL`, field `pow_catalog_version`). See [`docs/POW_CATALOG.md`](./docs/POW_CATALOG.md) and [`docs/EMBEDDINGS_API.md`](./docs/EMBEDDINGS_API.md).
 
 The canvas package does not know about sessions, proof of work, or embeddings. The embeddings service does not know about this app or the board. LMS sandboxes used for LTI demos live in `unsys-moodle` and `canvas-lms-sandbox`. The presentation hub is `/demo`: canvas with a problem, visual class results, and the Moodle walkthrough at `/demo/moodle`. `/demo/canvas` redirects to `/demo`.
 

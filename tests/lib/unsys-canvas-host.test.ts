@@ -148,7 +148,7 @@ describe("opening scene → initialScene", () => {
 });
 
 describe("Unsys Canvas PoW parity", () => {
-  it("matches in-repo action kinds for draw, move, delete, pan, zoom, commands, dictate, and laser", () => {
+  it("matches in-repo action kinds for draw, move, delete, pan, zoom, commands, and dictate", () => {
     const empty = emptyIleWorkCanvasScene();
     const rect = el("rectangle", "r1");
     const drawn = scene([rect]);
@@ -195,7 +195,7 @@ describe("Unsys Canvas PoW parity", () => {
     nextKinds.push(
       ...kinds(
         adapter.ingest(
-          raw.laser({ id: "concepts", prompt: "Concepts", selectedElements: [rect] }),
+          raw.command("concepts", { prompt: "Concepts", selectedElements: [rect] }),
         ),
       ),
     );
@@ -244,6 +244,15 @@ describe("Unsys Canvas PoW parity", () => {
         ]),
       ),
     ).toEqual(["move"]);
+  });
+
+  it("drops questions, marker, and clear-marker until the PoW catalog has those actions", () => {
+    const adapter = new UnsysCanvasPowAdapter();
+    adapter.reset(emptyIleWorkCanvasScene());
+    const raw = new UnsysCanvasEventCollector();
+    expect(adapter.ingest(raw.command("questions", { prompt: "Questions" }))).toEqual([]);
+    expect(adapter.ingest(raw.command("marker", { prompt: "Marker" }))).toEqual([]);
+    expect(adapter.ingest(raw.command("clear-marker", { prompt: "Clear marker" }))).toEqual([]);
   });
 
   it("drops fragment:extract until the PoW catalog has a fragment action", () => {
@@ -406,7 +415,7 @@ describe("Unsys Canvas host wiring", () => {
     expect(rail).toContain("--unsys-canvas-sidebar-wash");
     expect(rail).toContain("[data-tap-end-session] button");
     expect(rail).toContain("--unsys-canvas-sidebar-accent");
-    expect(read("package.json")).toContain('"unsys-canvas": "^0.7.0"');
+    expect(read("package.json")).toContain('"unsys-canvas": "^0.8.0"');
     // Live collaboration (Invite) stays off in the app until it is designed as a feature.
     expect(host).not.toMatch(/\bcollaboration=|\binvite\b|inviteHint/);
     // Do not intercept right-click; unsys-canvas injects Commands into Excalidraw's menu.

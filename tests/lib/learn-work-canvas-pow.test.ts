@@ -476,7 +476,7 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
       simplify: "Simplify",
       breakdown: "Subdivide",
       concepts: "Concepts",
-      draw: "Do/run",
+      draw: "Run",
       refactor: "Refactor",
     };
 
@@ -633,7 +633,7 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
       selectedIds: ["sel-1"],
     });
     const draw = buildIleWorkCanvasCommandPowEvent("draw", {
-      prompt: "Do/run",
+      prompt: "Run",
       selectedIds: ["sel-1"],
     });
     expect(freeAsk?.toolAction).toBe("expand_more");
@@ -642,6 +642,8 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     expect(draw?.metadata.command_id).toBe("draw");
     expect(freeAsk?.metadata.command_id).toBeUndefined();
     expect(buildIleWorkCanvasCommandPowEvent("not-a-command", { prompt: "x" })).toBeNull();
+    expect(buildIleWorkCanvasCommandPowEvent("questions", { prompt: "Questions" })).toBeNull();
+    expect(buildIleWorkCanvasCommandPowEvent("marker", { prompt: "Marker" })).toBeNull();
     expect(buildIleWorkCanvasCommandPowEvent("ask", { prompt: "x" })).toBeNull();
     expect(buildIleWorkCanvasCommandPowEvent("define", { prompt: "x" })).toBeNull();
     expect(buildIleWorkCanvasCommandPowEvent("answer", { prompt: "x" })).toBeNull();

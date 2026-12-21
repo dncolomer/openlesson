@@ -323,7 +323,7 @@ html:has([data-lti-shell]) body {
 }
 
 [data-hosted-appearance="light"] [data-unsys-canvas-command]:disabled,
-[data-hosted-appearance="light"] [data-unsys-canvas-canvas-pointer]:disabled,
+[data-hosted-appearance="light"] [data-unsys-canvas-toolbar-marker]:disabled,
 [data-hosted-appearance="light"] [data-unsys-canvas-sidebar] [data-unsys-canvas-canvas-dictate] button:disabled {
   background-color: #ececee !important;
   color: #52525b !important;

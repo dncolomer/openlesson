@@ -208,6 +208,6 @@ describe("canvas dictate labels", () => {
   it("keeps dictate labels", () => {
     expect(ILE_CANVAS_DICTATE_LABEL).toBe("dictate");
     expect(ILE_CANVAS_DICTATE_STOP_LABEL).toBe("stop");
-    expect(ILE_CANVAS_DICTATE_RUN_LABEL).toBe("Do/run");
+    expect(ILE_CANVAS_DICTATE_RUN_LABEL).toBe("Run");
   });
 });

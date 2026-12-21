@@ -51,9 +51,10 @@ export const ILE_WORK_CANVAS_USE_AND_PROMPT_ACTIONS = [
 ] as const;
 
 /** Canvas command buttons. Each id is its own `tool_action`, not `expand_more`.
- * Pretty (unsys-canvas 0.2.0) is intentionally absent: `pow-v1` has no
- * `canvas/pretty` action, so its `command:run` is dropped instead of sending a
- * row the embeddings host would reject. Add it with the next catalog version.
+ * Pretty/Connect (removed in unsys-canvas 0.8.0) and Questions/Marker remain
+ * absent: `pow-v1` has no matching actions, so those `command:run` rows are
+ * dropped instead of sending a row the embeddings host would reject. `draw`
+ * stays the PoW id for the UI label Run.
  */
 export const ILE_WORK_CANVAS_COMMAND_POW_IDS = [
   "focus",

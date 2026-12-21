@@ -363,7 +363,7 @@ describe("work-canvas command buttons actually mutate the board", () => {
     expect(prompt).toContain("Last resort");
   });
 
-  it("Simplify, Do/run, and Refactor ask XAI, and replies always land on the board", () => {
+  it("Simplify, Run, and Refactor ask XAI, and replies always land on the board", () => {
     const text = convertToExcalidrawElements([
       {
         type: "text",

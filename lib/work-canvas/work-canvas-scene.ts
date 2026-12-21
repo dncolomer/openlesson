@@ -892,7 +892,9 @@ export function ileWorkCanvasNoteLabel(kind?: string | null): string {
     case "draw":
     case "do":
     case "run":
-      return "Do/run";
+      return "Run";
+    case "questions":
+      return "Questions";
     case "simplify":
       return "Simplify";
     case "concepts":

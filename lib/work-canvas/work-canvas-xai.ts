@@ -145,6 +145,7 @@ const ILE_CANVAS_FAST_KINDS = new Set<string>([
   "check",
   "selective-compress",
   "suggest-insight",
+  "questions",
   "clear-overlaps",
   "declutter",
 ]);
@@ -154,7 +155,7 @@ export function ileWorkCanvasXaiModel(kind?: string | null): string {
 }
 
 export function ileWorkCanvasXaiNeedsBoardContext(kind?: string | null): boolean {
-  return !kind || kind === "ask" || kind === "draw";
+  return !kind || kind === "ask" || kind === "draw" || kind === "questions";
 }
 
 export function ileWorkCanvasXaiMaxTokens(kind?: string | null): number {

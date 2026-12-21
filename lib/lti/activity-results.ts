@@ -43,6 +43,7 @@ export type LtiActivityLearnerRow = {
   nearestClusterId: string | null;
   nearestClusterName: string | null;
   lastActivityAt: string | null;
+  origin?: "human" | "simulated";
   deliveryNote?: string | null;
   /** Stored copy of POST /v1/problems/{id}/distance. Never computed in the app. */
   distanceResult?: StoredServiceDistanceResult | null;
@@ -320,6 +321,7 @@ export function presentLtiActivityLearners(input: {
       nearestClusterId,
       nearestClusterName: nearestClusterId ? clusterName.get(nearestClusterId) ?? null : null,
       lastActivityAt,
+      origin: "human",
     });
   }
   rows.sort((a, b) => a.displayName.localeCompare(b.displayName) || a.lmsUserId.localeCompare(b.lmsUserId));

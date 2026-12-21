@@ -8,6 +8,7 @@ import {
   emptyLtiActivityCohort,
   ltiIdentityMatchesIssuer,
   presentLtiActivityLearners,
+  type LtiActivityLearnerRow,
   type LtiActivityObservation,
   type LtiActivityPersonResultsModel,
   type LtiActivityResultsModel,
@@ -22,9 +23,9 @@ import { storedTaxonomiesFromUnknown } from "@/lib/readings/stored-taxonomies";
 import { presentPersonReadings } from "@/lib/readings/three-readings";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
+import { authorizeHostedResults } from "@/lib/lti/hosted-results-auth";
 import {
   hostedResultsGroupPath,
-  ltiLaunchOpensClassOverview,
   ltiLearnerPreviewPath,
   type HostedResultsDoor,
   type LtiLaunchSession,
@@ -38,7 +39,6 @@ import {
   listVerificationFlowsForOwnerUserId,
 } from "@/lib/protocols/verification-flow-repository";
 import { isSimulatedEmbedding } from "@/lib/regions/region-simulation";
-import { isSignedLaunchSession } from "@/lib/signed-launch/session";
 import { externalUserIdFromStoredIdentity } from "@/lib/signed-launch/person-identity";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
@@ -57,24 +57,45 @@ function text(value: unknown): string {
   return String(value || "").trim();
 }
 
-function authorizeHostedResults(
-  session: LtiLaunchSession | null,
-  door: HostedResultsDoor,
-): Extract<LoadLtiActivityResultsResult, { ok: false }> | null {
-  if (!session) return { ok: false, status: 401, message: "No launch session" };
-  if (door === "signed") {
-    if (session.signedLaunch?.role !== "reviewer") {
-      return { ok: false, status: 403, message: "Reviewer launch required" };
+function simulatedLearnersFromStored(input: {
+  stored: readonly StoredFlowEmbedding[];
+  storedReadings: Awaited<ReturnType<typeof storedReadingsBySessionEmbeddingId>>;
+  seen: Set<string>;
+}): LtiActivityLearnerRow[] {
+  const latest = new Map<string, StoredFlowEmbedding>();
+  for (const row of input.stored) {
+    if (!isSimulatedEmbedding(row)) continue;
+    const identity = text(row.identity);
+    if (!identity || input.seen.has(identity)) continue;
+    const previous = latest.get(identity);
+    if (!previous || String(row.created_at || "") >= String(previous.created_at || "")) {
+      latest.set(identity, row);
     }
-    return null;
   }
-  if (isSignedLaunchSession(session)) {
-    return { ok: false, status: 403, message: "Instructor launch required" };
+  const rows: LtiActivityLearnerRow[] = [];
+  for (const [identity, embedding] of latest) {
+    const fromJobs = input.storedReadings.get(embedding.id);
+    const taxonomies = storedTaxonomiesFromUnknown(embedding);
+    rows.push({
+      identity,
+      lmsUserId: identity,
+      displayName: identity,
+      sessionCount: 1,
+      latestDistance: unsysDistanceFromEmbeddingRaw(embedding.raw),
+      averageDistance: unsysDistanceFromEmbeddingRaw(embedding.raw),
+      nearestClusterId: null,
+      nearestClusterName: null,
+      lastActivityAt: embedding.created_at || null,
+      origin: "simulated",
+      distanceResult: fromJobs?.distanceResult ?? storedServiceDistanceFromUnknown(embedding),
+      taxonomies: fromJobs?.taxonomies.length ? fromJobs.taxonomies : taxonomies.workDevelops,
+      aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
+        ? fromJobs.aiUseTaxonomies
+        : taxonomies.aiUse,
+    });
   }
-  if (!session.instructor && !ltiLaunchOpensClassOverview(session)) {
-    return { ok: false, status: 403, message: "Instructor launch required" };
-  }
-  return null;
+  rows.sort((a, b) => a.displayName.localeCompare(b.displayName));
+  return rows;
 }
 
 function matchesPerson(
@@ -200,7 +221,7 @@ async function loadHostedActivityContext(input: {
 
   const storedReadings = await storedReadingsBySessionEmbeddingId(stored.map((row) => row.id));
 
-  const learners = presentLtiActivityLearners({
+  const learners: LtiActivityLearnerRow[] = presentLtiActivityLearners({
     issuer: session.issuer,
     organizationId: session.organizationId,
     identities,
@@ -216,6 +237,7 @@ async function loadHostedActivityContext(input: {
     const taxonomies = storedTaxonomiesFromUnknown(embedding);
     return {
       ...learner,
+      origin: "human" as const,
       deliveryNote: deliveryNotes.get(learner.identity) || null,
       distanceResult: fromJobs?.distanceResult ?? storedServiceDistanceFromUnknown(embedding),
       taxonomies: fromJobs?.taxonomies.length ? fromJobs.taxonomies : taxonomies.workDevelops,
@@ -224,6 +246,13 @@ async function loadHostedActivityContext(input: {
         : taxonomies.aiUse,
     };
   });
+  learners.push(
+    ...simulatedLearnersFromStored({
+      stored,
+      storedReadings,
+      seen: new Set(learners.map((row) => row.identity)),
+    }),
+  );
 
   const commandConfig = parseProblemCommandsConfig(flow.commands, { strict: false });
   const commandInvocations = commandReviewRows(

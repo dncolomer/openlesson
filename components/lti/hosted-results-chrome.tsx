@@ -78,6 +78,7 @@ export function HostedResultsChrome({
   previewHref,
   heading,
   extra,
+  toolbarExtra,
   children,
 }: {
   door: HostedResultsDoor;
@@ -90,6 +91,7 @@ export function HostedResultsChrome({
   previewHref?: string | null;
   heading?: string;
   extra?: ReactNode;
+  toolbarExtra?: ReactNode;
   children?: ReactNode;
 }) {
   const terms = useTerms();
@@ -173,6 +175,7 @@ export function HostedResultsChrome({
                   {terms.previewAsUser}
                 </a>
               ) : null}
+              {toolbarExtra}
               <HostedAppearanceToggle
                 className="hosted-appearance-toggle kr-seg-track"
                 inline

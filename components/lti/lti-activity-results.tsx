@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
 import { HostedResultsChrome } from "@/components/lti/hosted-results-chrome";
+import { HostedResultsSimulations } from "@/components/lti/hosted-results-simulations";
 import { ThreeReadingsView } from "@/components/readings/three-readings-view";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
 import { RESULTS_DEMO_TOKEN } from "@/lib/demo/hosted-results-demo";
@@ -55,16 +56,32 @@ export function LtiActivityResultsView({
 }) {
   const terms = useTerms();
   const titleId = useId();
+  const [showSimulated, setShowSimulated] = useState(true);
+  const isDemo = model.publicToken === RESULTS_DEMO_TOKEN;
+  const hasSimulated = model.learners.some((row) => row.origin === "simulated");
+  const visibleModel = useMemo(() => {
+    if (showSimulated) return model;
+    return {
+      ...model,
+      learners: model.learners.filter((row) => row.origin !== "simulated"),
+    };
+  }, [model, showSimulated]);
   const readings = useMemo(() => {
-    const live = overlayDemoJourneyReadings(model.publicToken, presentThreeReadingsFromLti(model));
-    if (model.publicToken !== RESULTS_DEMO_TOKEN) return live;
+    const live = overlayDemoJourneyReadings(
+      visibleModel.publicToken,
+      presentThreeReadingsFromLti(visibleModel),
+    );
+    if (visibleModel.publicToken !== RESULTS_DEMO_TOKEN) return live;
     return {
       ...live,
       simulated: true,
       subtitle: live.subtitle || "Demo data. Labelled simulated group.",
     };
-  }, [model]);
-  const personId = model.learners.find((row) => row.lmsUserId)?.lmsUserId || "";
+  }, [visibleModel]);
+  const personId =
+    model.learners.find((row) => row.lmsUserId && row.origin !== "simulated")?.lmsUserId ||
+    model.learners.find((row) => row.lmsUserId)?.lmsUserId ||
+    "";
 
   return (
     <main
@@ -81,8 +98,26 @@ export function LtiActivityResultsView({
         orgActivities={model.orgActivities}
         personId={personId}
         previewHref={model.previewHref}
+        toolbarExtra={
+          !isDemo && model.publicToken ? (
+            <HostedResultsSimulations
+              token={model.publicToken}
+              showSimulated={showSimulated}
+              onShowSimulatedChange={setShowSimulated}
+              hasSimulated={hasSimulated}
+            />
+          ) : null
+        }
       >
         <div className="min-h-0 flex-1">
+          {hasSimulated && showSimulated ? (
+            <p
+              className="mb-3 text-xs text-[var(--kr-ink-muted)]"
+              data-hosted-results-simulations-included=""
+            >
+              Includes simulated runs
+            </p>
+          ) : null}
           <ThreeReadingsView model={readings} />
         </div>
 

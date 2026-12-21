@@ -12,6 +12,10 @@ export function activityEditorReferencePath(draftToken: string): string {
   return `${activityEditorPath(draftToken)}/reference`;
 }
 
+export function activityEditorReadyPath(draftToken: string): string {
+  return `${activityEditorPath(draftToken)}/ready`;
+}
+
 export function activityEditorUrl(origin: string, draftToken: string): string {
   const base = String(origin || "").replace(/\/$/, "");
   return `${base}${activityEditorPath(draftToken)}`;

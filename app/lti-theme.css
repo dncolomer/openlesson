@@ -180,13 +180,12 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
   min-height: 100%;
 }
 
-/* Deep-link editor: fluid wrap in the Moodle modal; sticky publish stays above content. */
+/* Deep-link editor: fluid wrap in the Moodle modal. Primary action lives in the top header. */
 [data-lti-shell] [data-lti-deep-link],
 [data-lti-shell] [data-lti-deep-link-intro],
 [data-lti-shell] [data-lti-deep-link-waiting] {
   max-width: 100%;
   overflow-wrap: anywhere;
-  scroll-padding-bottom: 5.5rem;
 }
 
 [data-lti-shell] [data-lti-deep-link] button,
@@ -202,15 +201,4 @@ html:has([data-lti-shell][data-lti-theme="dark"]) {
 
 [data-lti-shell] [data-lti-deep-link-create-problem] {
   padding-bottom: 0.25rem;
-}
-
-[data-lti-shell] [data-lti-deep-link-publish] {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
-  margin-top: 1.5rem;
-  padding-top: 0.75rem;
-  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background: var(--lti-panel);
-  box-shadow: 0 -1.25rem 1.25rem -1rem var(--lti-panel);
 }

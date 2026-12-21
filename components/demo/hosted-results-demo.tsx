@@ -3,14 +3,9 @@
 import type { ReactNode } from "react";
 import {
   PUBLIC_DEMO_HUB_PATH,
-  PUBLIC_DEMO_RESULTS_PATH,
   PUBLIC_DEMO_WORK_PATH,
 } from "@/lib/demo/demo-hub";
-import {
-  demoResultsPersonPath,
-  RESULTS_DEMO_FEATURED_PERSON,
-  RESULTS_DEMO_PROTOCOL_NAME,
-} from "@/lib/demo/hosted-results-demo";
+import { RESULTS_DEMO_PROTOCOL_NAME } from "@/lib/demo/hosted-results-demo";
 import { useHostedAppearance } from "@/components/hosted-appearance-shell";
 import type { HostedResultsDoor } from "@/lib/lti/session";
 
@@ -26,18 +21,6 @@ export function HostedResultsDemoChrome({
   children?: ReactNode;
 }) {
   const { appearance } = useHostedAppearance();
-  const views = [
-    {
-      href: PUBLIC_DEMO_RESULTS_PATH,
-      label: "Group",
-      on: !personId,
-    },
-    {
-      href: demoResultsPersonPath("signed", personId || RESULTS_DEMO_FEATURED_PERSON),
-      label: "Person",
-      on: Boolean(personId),
-    },
-  ];
   return (
     <div
       className="min-h-screen bg-[var(--kr-bg)] text-[var(--kr-ink)]"
@@ -47,33 +30,16 @@ export function HostedResultsDemoChrome({
       data-hosted-results-demo-door={door}
       data-hosted-results-demo-view={personId ? "person" : "group"}
     >
-      <header className="border-b border-[var(--kr-border)] bg-[var(--kr-surface)]">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-4 sm:px-6">
-          <div>
+      <div className="border-b border-[var(--kr-border)] bg-[var(--kr-surface)]">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="min-w-0">
             <p className={LABEL}>Uncertain Systems · Demo data</p>
-            <h1 className="mt-1 font-serif text-2xl text-[var(--kr-ink)]">Hosted results demo</h1>
             <p className="mt-1 max-w-3xl text-sm text-[var(--kr-ink-secondary)]">
               Labelled simulated group for {RESULTS_DEMO_PROTOCOL_NAME}. This route does not use a
-              launch cookie and does not read or write production data. Use it to walk a prospect
-              through the group view and one person&apos;s runs.
+              launch cookie and does not read or write production data.
             </p>
           </div>
-          <nav className="flex flex-wrap gap-2" aria-label="Demo views" data-hosted-results-demo-nav="">
-            {views.map((view) => (
-              <a
-                key={view.label}
-                href={view.href}
-                data-hosted-results-demo-link={view.label}
-                aria-current={view.on ? "page" : undefined}
-                className={`inline-flex h-9 items-center rounded-none border px-3 text-sm ${
-                  view.on
-                    ? "border-[var(--kr-ink)] bg-[var(--kr-ink)] text-[var(--kr-accent-fg)]"
-                    : "border-[var(--kr-border-strong)] text-[var(--kr-ink)]"
-                }`}
-              >
-                {view.label}
-              </a>
-            ))}
+          <nav className="flex flex-wrap gap-2" aria-label="Demo links" data-hosted-results-demo-nav="">
             <a
               href={PUBLIC_DEMO_HUB_PATH}
               className="inline-flex h-9 items-center px-2 text-sm text-[var(--kr-ink-secondary)] underline-offset-2 hover:underline"
@@ -88,7 +54,7 @@ export function HostedResultsDemoChrome({
             </a>
           </nav>
         </div>
-      </header>
+      </div>
       {children}
     </div>
   );

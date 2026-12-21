@@ -2,10 +2,11 @@ import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ActivityCreatedPage } from "@/components/activity-editor/activity-created-page";
+import { ActivityCreatedSummary } from "@/components/activity-editor/activity-created-summary";
 import { ActivityEditor } from "@/components/activity-editor/activity-editor";
 import { ActivityLanguageSelect } from "@/components/activity-editor/activity-language-select";
 import { AudienceProvider } from "@/components/audience/audience-provider";
+import { activityPublishedFromDraft } from "@/lib/activity-editor/published";
 import {
   activityEditorLanguageNames,
   activityEditorLocales,
@@ -76,18 +77,18 @@ describe("hosted activity thank you", () => {
       createElement(
         AudienceProvider,
         { audience: "signed" },
-        createElement(ActivityCreatedPage, {
-          details: {
-            title: "Bayes",
-            durationMinutes: "20",
-            language: "en",
-            tools: "Canvas only",
-            publicToken: "pub-1",
+        createElement(ActivityCreatedSummary, {
+          summary: activityPublishedFromDraft({
             activityId: "act-1",
-            returnUrl: "",
-          },
+            publicToken: "pub-1",
+            name: "Bayes",
+            durationMinutes: "20",
+            conversationLanguage: "en",
+            commands: "",
+            referenceReady: false,
+          }),
+          origin: "https://uncertain.systems",
           audience: "signed",
-          onCreateAnother: () => undefined,
         }),
       ),
     );

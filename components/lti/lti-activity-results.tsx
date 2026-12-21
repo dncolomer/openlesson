@@ -1,14 +1,15 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
-import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
+import { HostedResultsChrome } from "@/components/lti/hosted-results-chrome";
+import { HostedResultsSimulations } from "@/components/lti/hosted-results-simulations";
 import { ThreeReadingsView } from "@/components/readings/three-readings-view";
 import type { LtiActivityResultsModel } from "@/lib/lti/activity-results";
 import { RESULTS_DEMO_TOKEN } from "@/lib/demo/hosted-results-demo";
 import { overlayDemoJourneyReadings } from "@/lib/demo/lms-journey";
 import { PersonRunsView } from "@/components/readings/person-runs-view";
-import { PersonSwitcher, personResultsHref } from "@/components/readings/person-switcher";
+import { PersonSwitcher } from "@/components/readings/person-switcher";
 import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
 import type { LtiActivityPersonResultsModel } from "@/lib/lti/activity-results";
 
@@ -55,66 +56,68 @@ export function LtiActivityResultsView({
 }) {
   const terms = useTerms();
   const titleId = useId();
-  const { appearance: theme } = useHostedAppearance();
+  const [showSimulated, setShowSimulated] = useState(true);
+  const isDemo = model.publicToken === RESULTS_DEMO_TOKEN;
+  const hasSimulated = model.learners.some((row) => row.origin === "simulated");
+  const visibleModel = useMemo(() => {
+    if (showSimulated) return model;
+    return {
+      ...model,
+      learners: model.learners.filter((row) => row.origin !== "simulated"),
+    };
+  }, [model, showSimulated]);
   const readings = useMemo(() => {
-    const live = overlayDemoJourneyReadings(model.publicToken, presentThreeReadingsFromLti(model));
-    if (model.publicToken !== RESULTS_DEMO_TOKEN) return live;
+    const live = overlayDemoJourneyReadings(
+      visibleModel.publicToken,
+      presentThreeReadingsFromLti(visibleModel),
+    );
+    if (visibleModel.publicToken !== RESULTS_DEMO_TOKEN) return live;
     return {
       ...live,
       simulated: true,
       subtitle: live.subtitle || "Demo data. Labelled simulated group.",
     };
-  }, [model]);
+  }, [visibleModel]);
+  const personId =
+    model.learners.find((row) => row.lmsUserId && row.origin !== "simulated")?.lmsUserId ||
+    model.learners.find((row) => row.lmsUserId)?.lmsUserId ||
+    "";
 
   return (
     <main
       className="min-h-screen"
       data-lti-activity-results=""
       data-lti-teacher-results=""
-      data-public-knowledge-region-shell=""
-      data-region-theme={theme}
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-6 sm:px-6">
-        <header className="flex flex-col gap-3 border-b border-[var(--kr-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
-              Uncertain Systems
-            </p>
-            <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">Three readings</h1>
-            <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
-            <HostedAppearanceToggle
-              className="hosted-appearance-toggle mt-3"
-              inline
+      <HostedResultsChrome
+        door={model.door ?? "lti"}
+        view="group"
+        protocolName={model.protocolName}
+        publicToken={model.publicToken}
+        resultsBasePath={model.resultsBasePath}
+        orgActivities={model.orgActivities}
+        personId={personId}
+        previewHref={model.previewHref}
+        toolbarExtra={
+          !isDemo && model.publicToken ? (
+            <HostedResultsSimulations
+              token={model.publicToken}
+              showSimulated={showSimulated}
+              onShowSimulatedChange={setShowSimulated}
+              hasSimulated={hasSimulated}
             />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {model.resultsBasePath && model.learners.some((row) => row.lmsUserId) ? (
-              <a
-                className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
-                href={personResultsHref(
-                  model.resultsBasePath,
-                  model.learners.find((row) => row.lmsUserId)?.lmsUserId || "",
-                )}
-                data-hosted-results-open-person={
-                  model.learners.find((row) => row.lmsUserId)?.lmsUserId || undefined
-                }
-                data-hosted-results-person-switch=""
-              >
-                Person
-              </a>
-            ) : null}
-            {model.previewHref ? (
-              <a
-                className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
-                href={model.previewHref}
-              >
-                {terms.previewAsUser}
-              </a>
-            ) : null}
-          </div>
-        </header>
-
-        <div className="mt-5 min-h-0 flex-1">
+          ) : null
+        }
+      >
+        <div className="min-h-0 flex-1">
+          {hasSimulated && showSimulated ? (
+            <p
+              className="mb-3 text-xs text-[var(--kr-ink-muted)]"
+              data-hosted-results-simulations-included=""
+            >
+              Includes simulated runs
+            </p>
+          ) : null}
           <ThreeReadingsView model={readings} />
         </div>
 
@@ -155,7 +158,7 @@ export function LtiActivityResultsView({
             </div>
           </section>
         ) : null}
-      </div>
+      </HostedResultsChrome>
     </main>
   );
 }
@@ -165,58 +168,36 @@ export function LtiActivityPersonResultsView({
 }: {
   model: LtiActivityPersonResultsModel;
 }) {
-  const terms = useTerms();
-  const { appearance: theme } = useHostedAppearance();
   return (
     <main
       className="min-h-screen"
       data-lti-activity-person-results=""
       data-hosted-person-results=""
-      data-region-theme={theme}
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-4 py-6 sm:px-6">
-        <header className="flex flex-col gap-3 border-b border-[var(--kr-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--kr-ink-muted)]">
-              Uncertain Systems
-            </p>
-            <h1 className="mt-2 font-serif text-2xl text-[var(--kr-ink)]">{model.displayName}</h1>
-            <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">{model.protocolName}</p>
-            <HostedAppearanceToggle
-              className="hosted-appearance-toggle mt-3"
-              inline
+      <HostedResultsChrome
+        door={model.door}
+        view="person"
+        protocolName={model.protocolName}
+        publicToken={model.publicToken}
+        resultsBasePath={model.resultsBasePath}
+        orgActivities={model.orgActivities}
+        personId={model.externalUserId}
+        previewHref={model.previewHref}
+        heading={model.displayName}
+        extra={
+          model.people.length > 0 ? (
+            <PersonSwitcher
+              people={model.people}
+              currentId={model.externalUserId}
+              resultsBasePath={model.resultsBasePath}
             />
-            {model.people.length > 0 ? (
-              <div className="mt-4">
-                <PersonSwitcher
-                  people={model.people}
-                  currentId={model.externalUserId}
-                  resultsBasePath={model.resultsBasePath}
-                />
-              </div>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
-              href={model.resultsBasePath}
-            >
-              Group readings
-            </a>
-            {model.previewHref ? (
-              <a
-                className="lti-btn inline-flex h-10 items-center justify-center rounded-none px-4 text-sm font-medium"
-                href={model.previewHref}
-              >
-                {terms.previewAsUser}
-              </a>
-            ) : null}
-          </div>
-        </header>
-        <div className="mt-5 min-h-0 flex-1">
+          ) : null
+        }
+      >
+        <div className="min-h-0 flex-1">
           <PersonRunsView displayName={model.displayName} runs={model.runs} />
         </div>
-      </div>
+      </HostedResultsChrome>
     </main>
   );
 }

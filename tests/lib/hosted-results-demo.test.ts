@@ -100,8 +100,10 @@ describe("hosted results demo", () => {
     expect(groupHtml).toContain('role="tabpanel"');
     expect(groupHtml).toContain("data-hosted-results-demo-nav");
     expect(groupHtml).toContain("data-region-theme");
-    expect(groupHtml).toContain('data-hosted-results-demo-link="Group"');
-    expect(groupHtml).toContain('data-hosted-results-demo-link="Person"');
+    expect(groupHtml).toContain("data-hosted-results-chrome");
+    expect(groupHtml).toContain('data-hosted-results-view-link="Group"');
+    expect(groupHtml).toContain('data-hosted-results-view-link="Person"');
+    expect(groupHtml).not.toContain("data-hosted-results-activity-switch");
     expect(groupHtml).not.toContain("LTI group");
     expect(groupHtml).not.toContain("Non-LTI");
     expect(groupHtml).toContain("/demo/results/signed/people/ada");

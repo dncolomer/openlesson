@@ -1,14 +1,11 @@
 "use client";
 
 /**
- * Host authoring helper: drafts canvas-schema command JSON and previews with
- * UnsysCanvas (`commandsConfig` + `commandBridge`).
+ * Host authoring helper: drafts canvas-schema command JSON for student tools.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
-import { UnsysCanvas } from "unsys-canvas";
-import "unsys-canvas/styles.css";
 import { LtiChoiceOptionsEditor } from "@/components/lti/lti-choice-options-editor";
 import {
   LTI_BTN,
@@ -17,12 +14,10 @@ import {
   LTI_LABEL,
   LTI_TOGGLE_CARD,
 } from "@/components/lti/lti-deep-link-chrome";
-import { SelectedToolsCanvasFrame } from "@/components/unsys-canvas/selected-tools-canvas-frame";
 import { COMMAND_AUTHORING_DRAFT_PATH } from "@/lib/extended-commands/types";
 import {
   CANVAS_POWER_TOOLS,
   commandsJsonFromStudentTools,
-  configHasSelectedPowerTools,
   emptyStudentChoiceOptions,
   parsedCommandsFromJson,
   STUDENT_TOOL_PRESETS,
@@ -33,9 +28,6 @@ import {
   type StudentChoiceOption,
   type StudentToolId,
 } from "@/lib/lti/student-tools";
-import { createHostCommandBridge } from "@/lib/unsys-canvas/extended-commands-from-canvas";
-
-const EMPTY_SCENE = { elements: [], appState: {}, files: {} };
 
 function togglePreset(current: readonly StudentToolId[], id: StudentToolId): StudentToolId[] {
   return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
@@ -77,11 +69,6 @@ export function LtiCommandsAuthoring({
   );
   const rootRef = useRef<HTMLDivElement | null>(null);
   const selection = useMemo(() => studentToolsFromCommandsJson(json), [json]);
-  const config = useMemo(() => parsedCommandsFromJson(json), [json]);
-  const commandBridge = useMemo(
-    () => createHostCommandBridge({ preview: true, commandsConfig: config }),
-    [config],
-  );
   const noneSelected = selection.presetIds.length === 0 && selection.extra.length === 0;
   const multipleChoiceOn = selection.presetIds.includes("multiple_choice");
   const choiceIssues = useMemo(
@@ -318,23 +305,6 @@ export function LtiCommandsAuthoring({
         </p>
       </details>
       <input type="hidden" name="commands" value={json} />
-      {config?.commands.length ? (
-        <div className="h-[28rem] border border-[var(--lti-subtle)]/40" data-lti-commands-preview="">
-          <p className={`${LTI_LABEL} px-3 pt-3`}>Live preview</p>
-          <SelectedToolsCanvasFrame hideCommandsTab={!configHasSelectedPowerTools(config)}>
-            <UnsysCanvas
-              boardId="authoring-preview"
-              initialScene={EMPTY_SCENE}
-              onSceneChange={() => {}}
-              onAsk={async () => ({ text: "" })}
-              commandsConfig={config}
-              commandBridge={commandBridge}
-              actor={{ id: "author", label: "Author" }}
-              viewModeEnabled
-            />
-          </SelectedToolsCanvasFrame>
-        </div>
-      ) : null}
     </div>
   );
 }

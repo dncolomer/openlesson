@@ -2,7 +2,6 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useAudience, useTerms } from "@/components/audience/audience-provider";
-import { ActivityCreatedPage, type ActivityCreatedDetails } from "@/components/activity-editor/activity-created-page";
 import { ActivityLanguageSelect } from "@/components/activity-editor/activity-language-select";
 import { ActivityWizardStepper } from "@/components/activity-editor/activity-wizard-stepper";
 import {
@@ -28,12 +27,18 @@ import {
   type ActivityCanvasWorkKind,
   type ActivityEditorDraftPayload,
 } from "@/lib/activity-editor/draft";
+import { coerceActivityEditorLocale } from "@/lib/activity-editor/languages";
 import {
   activityEditorApiPath,
   activityEditorBoardPath,
-  activityEditorPath,
+  activityEditorReadyPath,
   activityEditorReferencePath,
 } from "@/lib/activity-editor/paths";
+import {
+  activityEditorLanguageLabel,
+  activityEditorTimeLimitLabel,
+  activityEditorToolsSummary,
+} from "@/lib/activity-editor/summary";
 import {
   ACTIVITY_EDITOR_POLL_MS,
   activityEditorChannelName,
@@ -41,12 +46,6 @@ import {
   parseActivityEditorSyncMessage,
   publishActivityEditorSync,
 } from "@/lib/activity-editor/sync";
-import {
-  activityEditorLanguageLabel,
-  activityEditorTimeLimitLabel,
-  activityEditorToolsSummary,
-} from "@/lib/activity-editor/summary";
-import { coerceActivityEditorLocale } from "@/lib/activity-editor/languages";
 import {
   ACTIVITY_EDITOR_WIZARD_STEPS,
   activityEditorWizardStep,
@@ -120,6 +119,9 @@ function applyDraftToForm(form: HTMLFormElement | null, draft: ActivityEditorDra
   if (draft.note) set("note", draft.note);
   if (draft.durationMinutes) set("durationMinutes", draft.durationMinutes);
   if (draft.conversationLanguage) set("conversationLanguage", draft.conversationLanguage);
+  if (draft.reference.durationMinutes != null) {
+    set("referenceDurationMinutes", String(draft.reference.durationMinutes));
+  }
 }
 
 export function ActivityEditor({
@@ -139,11 +141,10 @@ export function ActivityEditor({
 } = {}) {
   const terms = useTerms();
   const audience = useAudience();
+  const hosted = audience === "signed";
   const { appearance } = useHostedAppearance();
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const [created, setCreated] = useState<ActivityCreatedDetails | null>(null);
-  const [creatingAnother, setCreatingAnother] = useState(false);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<ActivityEditorWizardStepId>(1);
   const [maxReached, setMaxReached] = useState<ActivityEditorWizardStepId>(1);
@@ -174,7 +175,6 @@ export function ActivityEditor({
   const resolvedHandoff = handoffToken || draft.handoffToken;
   const resolvedHandoffId = handoffId || draft.handoffId;
   const editor = Boolean(resolvedHandoff);
-  const hostedThankYou = audience === "signed";
 
   const persistPatch = useCallback(
     async (patch: Record<string, unknown>, event: "updated" | "saved-board" | "saved-reference" | "discarded" = "updated") => {
@@ -263,21 +263,29 @@ export function ActivityEditor({
     const form = createFormRef.current;
     if (!form) return { conversationLanguage: language };
     const body = formBody(form);
+    const referenceDurationRaw = String(body.referenceDurationMinutes || "").trim();
+    const referenceDurationMinutes = referenceDurationRaw ? Number(referenceDurationRaw) : null;
     return {
       name: body.name || "",
       problem: body.problem || "",
       note: body.note || "",
       commands: body.commands || "",
-      durationMinutes: body.durationMinutes || draft.durationMinutes,
+      durationMinutes: body.durationMinutes || draft.durationMinutes || "15",
       conversationLanguage: language,
+      reference: {
+        ...draft.reference,
+        durationMinutes:
+          referenceDurationMinutes != null && Number.isFinite(referenceDurationMinutes)
+            ? referenceDurationMinutes
+            : null,
+      },
     };
   }
 
   function currentChallengeDraft(): ActivityEditorDraftPayload {
-    const snap = snapshotForm();
     return parseActivityEditorDraftPayload({
       ...draft,
-      ...snap,
+      ...snapshotForm(),
       conversationLanguage: language,
     });
   }
@@ -332,22 +340,6 @@ export function ActivityEditor({
     }
   }
 
-  function createdDetailsFromItem(
-    item: LtiDeepLinkCatalogItem,
-    returnUrl: string,
-  ): ActivityCreatedDetails {
-    const current = currentChallengeDraft();
-    return {
-      title: current.name || item.name || "Activity",
-      durationMinutes: current.durationMinutes,
-      language: current.conversationLanguage,
-      tools: activityEditorToolsSummary(current.commands),
-      publicToken: item.publicToken || "",
-      activityId: item.id,
-      returnUrl,
-    };
-  }
-
   async function submitViaHandoff(event: FormEvent<HTMLFormElement>) {
     if (!resolvedHandoff) return;
     event.preventDefault();
@@ -383,15 +375,21 @@ export function ActivityEditor({
       }
       const item = payload.item as LtiDeepLinkCatalogItem | undefined;
       if (resolvedHandoffId && item) notifyHandoffComplete(resolvedHandoffId, item);
+      const summaryUrl =
+        typeof (payload as { summary_url?: unknown }).summary_url === "string"
+          ? String((payload as { summary_url?: string }).summary_url).trim()
+          : token
+            ? activityEditorReadyPath(token)
+            : "";
+      if (hosted && summaryUrl) {
+        window.location.assign(summaryUrl);
+        return;
+      }
       const returnUrl =
         typeof (payload as { return_url?: unknown }).return_url === "string"
           ? String((payload as { return_url?: string }).return_url).trim()
           : "";
-      if (hostedThankYou && item && (item.publicToken || item.id)) {
-        setCreated(createdDetailsFromItem(item, returnUrl));
-        return;
-      }
-      if (returnUrl) {
+      if (!hosted && returnUrl) {
         window.location.assign(returnUrl);
         return;
       }
@@ -419,47 +417,6 @@ export function ActivityEditor({
     if (editor) {
       void submitViaHandoff(event);
     }
-  }
-
-  async function createAnother() {
-    setCreatingAnother(true);
-    setError("");
-    try {
-      const response = await fetch("/api/editor", { method: "POST" });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload?.error?.message || "Could not open a new draft");
-      const nextToken = String(payload.token || "").trim();
-      const nextUrl = String(payload.url || "").trim() || (nextToken ? activityEditorPath(nextToken) : "");
-      if (nextToken && resolvedHandoff) {
-        await fetch(activityEditorApiPath(nextToken), {
-          method: "PATCH",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            handoffToken: resolvedHandoff,
-            handoffId: resolvedHandoffId,
-          }),
-        });
-      }
-      if (nextUrl) {
-        window.location.assign(nextUrl);
-        return;
-      }
-      throw new Error("Could not open a new draft");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open a new draft");
-      setCreatingAnother(false);
-    }
-  }
-
-  if (created) {
-    return (
-      <ActivityCreatedPage
-        details={created}
-        audience={audience}
-        creatingAnother={creatingAnother}
-        onCreateAnother={() => void createAnother()}
-      />
-    );
   }
 
   if (done) {
@@ -698,21 +655,26 @@ export function ActivityEditor({
                 placeholder="Work on the canvas. Write the steps you take."
               />
             </label>
-            <label className="mt-4 block">
-              <span className={AE_LABEL}>Time limit</span>
-              <select
-                className={AE_FIELD}
-                name="durationMinutes"
-                defaultValue={draft.durationMinutes}
-              >
-                <option value="">No timer</option>
-                {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes} minutes
-                  </option>
-                ))}
-              </select>
-            </label>
+            <section className="mt-6 space-y-3" data-activity-exercise-time="">
+              <p className={AE_LABEL}>Time limit</p>
+              <h2 className="font-serif text-xl text-[var(--kr-ink)]">{terms.exerciseTimeLimit}</h2>
+              <p className={AE_HINT}>{terms.exerciseTimeLimitHint}</p>
+              <label className="block">
+                <span className="sr-only">{terms.exerciseTimeLimit}</span>
+                <select
+                  className={AE_FIELD}
+                  name="durationMinutes"
+                  defaultValue={draft.durationMinutes || "15"}
+                  required={step === 1}
+                >
+                  {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {minutes} minutes
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </section>
           </div>
 
           <div hidden={step !== 2} data-activity-wizard-panel="2">

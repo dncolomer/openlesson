@@ -59,12 +59,12 @@ describe("audience terminology", () => {
     const signed = termsFor("signed");
     expect(lti.whatUsersSolve).toBe("What students solve");
     expect(lti.overviewTitle).toBe("Class overview");
-    expect(lti.giveStartingPoint).toBe("Optional reference solve");
+    expect(lti.giveStartingPoint).toBe("Reference solve");
     expect(lti.addActivity).toBe("Add to course");
     expect(lti.canvasNeedCodeTitle).toBe("Open this from your course link");
     expect(signed.whatUsersSolve).toBe("What users solve");
     expect(signed.overviewTitle).toBe("Group overview");
-    expect(signed.giveStartingPoint).toBe("Optional reference solve");
+    expect(signed.giveStartingPoint).toBe("Reference solve");
     expect(signed.addActivity).toBe("Add activity");
     expect(signed.author).toBe("author");
     expect(signed.user).toBe("user");
@@ -110,7 +110,7 @@ describe("audience terminology", () => {
     );
     expect(editor).toContain("What users solve");
     expect(editor).toContain("Instructions for users");
-    expect(editor).toContain("Optional reference solve");
+    expect(editor).toContain("Reference solve");
     expect(editor).toContain("Add activity");
     expect(editor).not.toContain("What students solve");
     expect(editor).not.toContain("Add to course");

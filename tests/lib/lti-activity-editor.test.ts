@@ -212,14 +212,15 @@ describe("lti activity editor copy", () => {
     expect(html).not.toContain("data-lti-deep-link-protocols");
     const authoring = readFileSync("components/lti/lti-commands-authoring.tsx", "utf8");
     expect(authoring).toContain("LtiChoiceOptionsEditor");
-    expect(authoring).toContain("SelectedToolsCanvasFrame");
+    expect(authoring).not.toContain("SelectedToolsCanvasFrame");
+    expect(authoring).not.toContain("Live preview");
     expect(readFileSync("components/lti/lti-choice-options-editor.tsx", "utf8")).toContain(
       "data-lti-choice-options",
     );
     expect(readFileSync("components/unsys-canvas/selected-tools-canvas-frame.tsx", "utf8")).toContain(
       "data-unsys-canvas-selected-tools-only",
     );
-    expect(html).toContain("Optionally solve once on the canvas");
+    expect(html).toContain("Solve once on the canvas if you want your own reference");
     expect(html).toContain("Record your reference solve");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).not.toContain("Mix of approaches");
@@ -246,9 +247,8 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("data-lti-choice-options");
     expect(html).toContain("Bayes");
     expect(html).toContain("Frequentist");
-    expect(html).toContain("data-lti-commands-preview");
-    expect(html).toContain("data-unsys-canvas-selected-tools-only");
-    expect(html).toContain("data-unsys-canvas-hide-commands-tab");
+    expect(html).not.toContain("data-lti-commands-preview");
+    expect(html).not.toContain("Live preview");
     const withTools = renderToStaticMarkup(
       createElement(LtiCommandsAuthoring, {
         getTitle: () => "T",
@@ -263,8 +263,8 @@ describe("lti activity editor copy", () => {
         }),
       }),
     );
-    expect(withTools).toContain("data-unsys-canvas-extended-command");
     expect(withTools).toContain("simplify");
-    expect(withTools).toContain("data-unsys-canvas-selected-tools-only");
+    expect(withTools).toContain('data-lti-power-tool="simplify"');
+    expect(withTools).not.toContain("data-lti-commands-preview");
   });
 });

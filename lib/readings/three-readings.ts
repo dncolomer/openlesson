@@ -527,7 +527,7 @@ export function presentThreeReadingsFromLti(
     presentPersonReadings({
       id: learner.identity,
       displayName: learner.displayName,
-      origin: "human",
+      origin: learner.origin === "simulated" ? "simulated" : "human",
       lastActivityAt: learner.lastActivityAt,
       sessionCount: learner.sessionCount,
       stored: learner,
@@ -550,7 +550,7 @@ export function presentThreeReadingsFromLti(
     previewHref: model.previewHref || null,
     people,
     selectedId: selected,
-    simulated: false,
+    simulated: model.learners.some((row) => row.origin === "simulated"),
   });
 }
 

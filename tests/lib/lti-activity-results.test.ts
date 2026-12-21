@@ -336,6 +336,8 @@ describe("LTI activity results copy", () => {
     expect(html).toContain("Uncertain Systems");
     expect(html).toContain("Preview as a learner");
     expect(html).toContain("Three readings");
+    expect(html).toContain("data-hosted-results-chrome");
+    expect(html).toContain('data-hosted-results-view-link="Group"');
     expect(html).toContain("data-three-readings");
     expect(html).toContain("data-three-readings-class");
     expect(html).not.toContain("data-three-readings-open-person");

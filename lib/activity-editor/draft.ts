@@ -1,4 +1,8 @@
 import {
+  coerceActivityEditorLocale,
+  type ActivityEditorLocale,
+} from "@/lib/activity-editor/languages";
+import {
   parseProfessorTraceActions,
   professorPathRawFromCanvas,
 } from "@/lib/activity-editor/reference-trace";
@@ -41,6 +45,7 @@ export type ActivityEditorDraftPayload = {
   approaches: ClassApproachId[];
   includeAiUse: boolean;
   durationMinutes: string;
+  conversationLanguage: ActivityEditorLocale;
   board: ActivityCanvasWorkState;
   reference: ActivityCanvasWorkState;
   handoffToken: string;
@@ -132,6 +137,7 @@ export function emptyActivityEditorDraft(
     approaches: ["methodical", "trial_and_error", "shortcut_seeking", "gets_stuck_early"],
     includeAiUse: false,
     durationMinutes: "",
+    conversationLanguage: "en",
     board: emptyCanvasWorkState(),
     reference: emptyCanvasWorkState(),
     handoffToken: "",
@@ -160,6 +166,7 @@ export function parseActivityEditorDraftPayload(value: unknown): ActivityEditorD
     approaches: parseClassApproachIds(row.approaches),
     includeAiUse: asBoolean(row.includeAiUse),
     durationMinutes: text(row.durationMinutes),
+    conversationLanguage: coerceActivityEditorLocale(text(row.conversationLanguage) || "en"),
     board,
     reference,
     handoffToken: text(row.handoffToken),
@@ -239,6 +246,7 @@ export function activityEditorPublishBody(
   if (!merged.problem) merged.problem = payload.problem;
   if (!merged.note) merged.note = payload.note;
   if (!merged.commands) merged.commands = payload.commands;
+  if (!merged.conversationLanguage) merged.conversationLanguage = payload.conversationLanguage;
   merged.simulateClass = "";
   merged.approaches = "";
   merged.includeAiUse = "";

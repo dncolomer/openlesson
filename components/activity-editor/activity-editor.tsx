@@ -1,21 +1,24 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { useTerms } from "@/components/audience/audience-provider";
+import { useAudience, useTerms } from "@/components/audience/audience-provider";
+import { ActivityCreatedPage, type ActivityCreatedDetails } from "@/components/activity-editor/activity-created-page";
+import { ActivityLanguageSelect } from "@/components/activity-editor/activity-language-select";
+import { ActivityWizardStepper } from "@/components/activity-editor/activity-wizard-stepper";
+import {
+  AE_BTN,
+  AE_BTN_SECONDARY,
+  AE_CARD,
+  AE_FIELD,
+  AE_HINT,
+  AE_LABEL,
+} from "@/components/activity-editor/authoring-chrome";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
+import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
-import { LtiClassMapPanel } from "@/components/lti/lti-class-map-panel";
-import { UncertaintyTreePanel } from "@/components/uncertainty-tree/uncertainty-tree-panel";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
-import {
-  LTI_BTN,
-  LTI_BTN_SECONDARY,
-  LTI_CARD,
-  LTI_FIELD,
-  LTI_HINT,
-  LTI_LABEL,
-} from "@/components/lti/lti-deep-link-chrome";
+import { UncertaintyTreePanel } from "@/components/uncertainty-tree/uncertainty-tree-panel";
 import {
   activityEditorHasChallenge,
   canvasWorkIsReady,
@@ -28,6 +31,7 @@ import {
 import {
   activityEditorApiPath,
   activityEditorBoardPath,
+  activityEditorPath,
   activityEditorReferencePath,
 } from "@/lib/activity-editor/paths";
 import {
@@ -37,6 +41,18 @@ import {
   parseActivityEditorSyncMessage,
   publishActivityEditorSync,
 } from "@/lib/activity-editor/sync";
+import {
+  activityEditorLanguageLabel,
+  activityEditorTimeLimitLabel,
+  activityEditorToolsSummary,
+} from "@/lib/activity-editor/summary";
+import { coerceActivityEditorLocale } from "@/lib/activity-editor/languages";
+import {
+  ACTIVITY_EDITOR_WIZARD_STEPS,
+  activityEditorWizardStep,
+  type ActivityEditorWizardStepId,
+} from "@/lib/activity-editor/wizard";
+import { FLOW_COUNTDOWN_MINUTES } from "@/lib/flow-countdown";
 import type { LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
 import {
   LTI_DEEP_LINK_HANDOFF_MESSAGE,
@@ -102,6 +118,8 @@ function applyDraftToForm(form: HTMLFormElement | null, draft: ActivityEditorDra
   if (draft.name) set("name", draft.name);
   if (draft.problem) set("problem", draft.problem);
   if (draft.note) set("note", draft.note);
+  if (draft.durationMinutes) set("durationMinutes", draft.durationMinutes);
+  if (draft.conversationLanguage) set("conversationLanguage", draft.conversationLanguage);
 }
 
 export function ActivityEditor({
@@ -120,9 +138,15 @@ export function ActivityEditor({
   initialCommandsJson?: string;
 } = {}) {
   const terms = useTerms();
+  const audience = useAudience();
+  const { appearance } = useHostedAppearance();
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [created, setCreated] = useState<ActivityCreatedDetails | null>(null);
+  const [creatingAnother, setCreatingAnother] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<ActivityEditorWizardStepId>(1);
+  const [maxReached, setMaxReached] = useState<ActivityEditorWizardStepId>(1);
   const [protocols, setProtocols] = useState<CatalogProtocol[]>([]);
   const [catalogProblems, setCatalogProblems] = useState<CatalogHostProblem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -130,9 +154,6 @@ export function ActivityEditor({
   const [viewedProblemId, setViewedProblemId] = useState<string | null>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [reuseOpen, setReuseOpen] = useState(initialReuseOpen);
-  const [prepareOpen, setPrepareOpen] = useState(
-    Boolean(initialDraft && (initialDraft.board.status !== "idle" || canvasWorkIsReady(initialDraft.board))),
-  );
   const [draft, setDraft] = useState<ActivityEditorDraftPayload>(
     initialDraft ||
       emptyActivityEditorDraft({
@@ -141,29 +162,19 @@ export function ActivityEditor({
         commands: initialCommandsJson,
       }),
   );
+  const [language, setLanguage] = useState(() =>
+    coerceActivityEditorLocale(initialDraft?.conversationLanguage),
+  );
   const [blocked, setBlocked] = useState<{ board: boolean; reference: boolean }>({
     board: false,
     reference: false,
-  });
-  const [classMapContents, setClassMapContents] = useState({
-    simulatedClass: false,
-    aiUse: false,
-    referenceSolution: Boolean(initialDraft && canvasWorkIsReady(initialDraft.reference)),
   });
   const createFormRef = useRef<HTMLFormElement | null>(null);
   const token = String(draftToken || "").trim();
   const resolvedHandoff = handoffToken || draft.handoffToken;
   const resolvedHandoffId = handoffId || draft.handoffId;
   const editor = Boolean(resolvedHandoff);
-  const onClassMapContents = useCallback(
-    (contents: typeof classMapContents) => {
-      setClassMapContents({
-        ...contents,
-        referenceSolution: contents.referenceSolution || canvasWorkIsReady(draft.reference),
-      });
-    },
-    [draft.reference],
-  );
+  const hostedThankYou = audience === "signed";
 
   const persistPatch = useCallback(
     async (patch: Record<string, unknown>, event: "updated" | "saved-board" | "saved-reference" | "discarded" = "updated") => {
@@ -195,12 +206,8 @@ export function ActivityEditor({
     const payload = await response.json().catch(() => ({}));
     const next = parseActivityEditorDraftPayload(payload.draft);
     setDraft(next);
+    setLanguage(coerceActivityEditorLocale(next.conversationLanguage));
     applyDraftToForm(createFormRef.current, next);
-    setClassMapContents((current) => ({
-      ...current,
-      referenceSolution: current.referenceSolution || canvasWorkIsReady(next.reference),
-    }));
-    if (next.board.status !== "idle" || canvasWorkIsReady(next.board)) setPrepareOpen(true);
   }, [token]);
 
   useEffect(() => {
@@ -254,7 +261,7 @@ export function ActivityEditor({
 
   function snapshotForm(): Record<string, unknown> {
     const form = createFormRef.current;
-    if (!form) return {};
+    if (!form) return { conversationLanguage: language };
     const body = formBody(form);
     return {
       name: body.name || "",
@@ -262,7 +269,38 @@ export function ActivityEditor({
       note: body.note || "",
       commands: body.commands || "",
       durationMinutes: body.durationMinutes || draft.durationMinutes,
+      conversationLanguage: language,
     };
+  }
+
+  function currentChallengeDraft(): ActivityEditorDraftPayload {
+    const snap = snapshotForm();
+    return parseActivityEditorDraftPayload({
+      ...draft,
+      ...snap,
+      conversationLanguage: language,
+    });
+  }
+
+  function step1Issue(): string {
+    const current = currentChallengeDraft();
+    if (!String(current.name || "").trim()) return "Activity title is required.";
+    if (!activityEditorHasChallenge(current)) return terms.challengeRequired;
+    return "";
+  }
+
+  function goToStep(next: ActivityEditorWizardStepId) {
+    if (next > step) {
+      const issue = step1Issue();
+      if (issue) {
+        setError(issue);
+        setStep(1);
+        return;
+      }
+    }
+    setError("");
+    setStep(next);
+    setMaxReached((current) => (next > current ? next : current));
   }
 
   function openWork(kind: ActivityCanvasWorkKind, redo = false) {
@@ -273,7 +311,7 @@ export function ActivityEditor({
     const href = kind === "board" ? activityEditorBoardPath(token) : activityEditorReferencePath(token);
     const opened = window.open(href, `us-activity-${kind}-${token}`);
     setBlocked((current) => ({ ...current, [kind]: !opened }));
-    if (kind === "board") setPrepareOpen(true);
+    if (kind === "board") goToStep(2);
     void persistPatch(
       {
         ...snapshotForm(),
@@ -294,12 +332,34 @@ export function ActivityEditor({
     }
   }
 
+  function createdDetailsFromItem(
+    item: LtiDeepLinkCatalogItem,
+    returnUrl: string,
+  ): ActivityCreatedDetails {
+    const current = currentChallengeDraft();
+    return {
+      title: current.name || item.name || "Activity",
+      durationMinutes: current.durationMinutes,
+      language: current.conversationLanguage,
+      tools: activityEditorToolsSummary(current.commands),
+      publicToken: item.publicToken || "",
+      activityId: item.id,
+      returnUrl,
+    };
+  }
+
   async function submitViaHandoff(event: FormEvent<HTMLFormElement>) {
     if (!resolvedHandoff) return;
     event.preventDefault();
     const body = formBody(event.currentTarget);
     if (!activityEditorHasChallenge({ ...draft, problem: body.problem || draft.problem })) {
       setError(terms.challengeRequired);
+      setStep(1);
+      return;
+    }
+    if (!String(body.name || draft.name || "").trim()) {
+      setError("Activity title is required.");
+      setStep(1);
       return;
     }
     setBusy(true);
@@ -315,7 +375,7 @@ export function ActivityEditor({
           Authorization: `Bearer ${resolvedHandoff}`,
           "content-type": "application/json",
         },
-        body: JSON.stringify({ ...body, draftToken: token }),
+        body: JSON.stringify({ ...body, draftToken: token, conversationLanguage: language }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -327,6 +387,10 @@ export function ActivityEditor({
         typeof (payload as { return_url?: unknown }).return_url === "string"
           ? String((payload as { return_url?: string }).return_url).trim()
           : "";
+      if (hostedThankYou && item && (item.publicToken || item.id)) {
+        setCreated(createdDetailsFromItem(item, returnUrl));
+        return;
+      }
       if (returnUrl) {
         window.location.assign(returnUrl);
         return;
@@ -346,15 +410,77 @@ export function ActivityEditor({
     }
   }
 
+  function onCreateFormSubmit(event: FormEvent<HTMLFormElement>) {
+    if (step !== 3) {
+      event.preventDefault();
+      goToStep(activityEditorWizardStep(step + 1));
+      return;
+    }
+    if (editor) {
+      void submitViaHandoff(event);
+    }
+  }
+
+  async function createAnother() {
+    setCreatingAnother(true);
+    setError("");
+    try {
+      const response = await fetch("/api/editor", { method: "POST" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload?.error?.message || "Could not open a new draft");
+      const nextToken = String(payload.token || "").trim();
+      const nextUrl = String(payload.url || "").trim() || (nextToken ? activityEditorPath(nextToken) : "");
+      if (nextToken && resolvedHandoff) {
+        await fetch(activityEditorApiPath(nextToken), {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            handoffToken: resolvedHandoff,
+            handoffId: resolvedHandoffId,
+          }),
+        });
+      }
+      if (nextUrl) {
+        window.location.assign(nextUrl);
+        return;
+      }
+      throw new Error("Could not open a new draft");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open a new draft");
+      setCreatingAnother(false);
+    }
+  }
+
+  if (created) {
+    return (
+      <ActivityCreatedPage
+        details={created}
+        audience={audience}
+        creatingAnother={creatingAnother}
+        onCreateAnother={() => void createAnother()}
+      />
+    );
+  }
+
   if (done) {
     return (
-      <main className="min-h-full bg-[var(--lti-bg)] px-4 py-6 sm:px-6 sm:py-10" data-lti-deep-link-done="">
-        <div className="mx-auto w-full max-w-2xl">
-          <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Done, you can close this tab</h1>
-          <p className="mt-2 text-sm text-[var(--lti-muted)]">
-            {terms.addActivityDone}
-          </p>
+      <main
+        className="min-h-screen bg-[var(--kr-bg)] text-[var(--kr-ink)]"
+        data-public-knowledge-region-shell=""
+        data-region-theme={appearance}
+        data-lti-deep-link-done=""
+      >
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <header className="flex items-start justify-between gap-4">
+            <div className="min-w-0 max-w-3xl">
+              <p className={AE_LABEL}>Uncertain Systems</p>
+              <h1 className="mt-2 font-serif text-4xl text-[var(--kr-ink)] sm:text-5xl">
+                Done, you can close this tab
+              </h1>
+              <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.addActivityDone}</p>
+            </div>
+            <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+          </header>
         </div>
       </main>
     );
@@ -363,50 +489,67 @@ export function ActivityEditor({
   const boardHref = token ? activityEditorBoardPath(token) : "#";
   const referenceHref = token ? activityEditorReferencePath(token) : "#";
   const problemRequired = !canvasWorkIsReady(draft.board);
+  const current = currentChallengeDraft();
+  const summaryTools = activityEditorToolsSummary(current.commands || draft.commands);
 
   return (
     <main
-      className="min-h-full bg-[var(--lti-bg)] px-4 py-5 sm:px-6 sm:py-8"
+      className="min-h-screen bg-[var(--kr-bg)] text-[var(--kr-ink)]"
+      data-public-knowledge-region-shell=""
+      data-region-theme={appearance}
       data-lti-deep-link=""
       data-activity-editor=""
+      data-activity-wizard=""
+      data-activity-wizard-step={step}
       data-lti-deep-link-editor={editor ? "" : undefined}
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <div className="max-w-3xl">
-          <p className={LTI_LABEL}>Uncertain Systems</p>
-          <h1 className="mt-2 font-serif text-2xl">Pick or create a catalog problem</h1>
-          <p className="mt-1 text-sm text-[var(--lti-muted)]">
-            {terms.editorIntro}
-          </p>
-        </div>
-        {error ? <p className="text-sm text-[var(--lti-danger)]">{error}</p> : null}
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:gap-10 lg:px-8 lg:py-20">
+        <header className="flex items-start justify-between gap-4 sm:gap-6">
+          <div className="min-w-0 max-w-3xl">
+            <p className={AE_LABEL}>Uncertain Systems</p>
+            <h1 className="mt-2 font-serif text-4xl text-[var(--kr-ink)] sm:text-5xl">
+              Pick or create a catalog problem
+            </h1>
+            <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.editorIntro}</p>
+          </div>
+          <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+        </header>
 
-        <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)] xl:items-start">
-          <form
-            ref={createFormRef}
-            method="post"
-            action="/api/lti/deep-link"
-            className={`${LTI_CARD} flex min-w-0 flex-col`}
-            data-lti-deep-link-create-problem=""
-            onSubmit={editor ? submitViaHandoff : undefined}
-            onBlur={() => {
-              if (!token) return;
-              void persistPatch(snapshotForm()).catch(() => undefined);
-            }}
-          >
-            <input type="hidden" name="type" value="create_protocol" />
-            {token ? <input type="hidden" name="draftToken" value={token} /> : null}
-            <p className={LTI_LABEL}>Start from an existing activity</p>
-            <div
-              className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
-              data-lti-start-options=""
-            >
+        <div className={`${AE_CARD} p-0 sm:p-0 lg:p-0`}>
+          <ActivityWizardStepper step={step} maxReached={maxReached} onSelect={goToStep} />
+        </div>
+
+        {error ? (
+          <p className="text-sm text-[var(--kr-warn)]" data-activity-wizard-error="">
+            {error}
+          </p>
+        ) : null}
+
+        <form
+          ref={createFormRef}
+          method="post"
+          action="/api/lti/deep-link"
+          className={`${AE_CARD} flex min-w-0 flex-col`}
+          data-lti-deep-link-create-problem=""
+          onSubmit={onCreateFormSubmit}
+          onBlur={() => {
+            if (!token) return;
+            void persistPatch(snapshotForm()).catch(() => undefined);
+          }}
+        >
+          <input type="hidden" name="type" value="create_protocol" />
+          {token ? <input type="hidden" name="draftToken" value={token} /> : null}
+          <input type="hidden" name="conversationLanguage" value={language} />
+
+          <div hidden={step !== 1} data-activity-wizard-panel="1">
+            <p className={AE_LABEL}>Start from an existing activity</p>
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" data-lti-start-options="">
               <button
                 type="button"
                 className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
                   catalogOpen
-                    ? "border-[var(--lti-fg)] bg-[var(--lti-input-bg)]"
-                    : "border-[var(--lti-border)] bg-[var(--lti-input-bg)]"
+                    ? "border-[var(--kr-ink)] bg-[var(--kr-control-hover)]"
+                    : "border-[var(--kr-border)] bg-[var(--kr-control-bg)]"
                 }`}
                 aria-pressed={catalogOpen}
                 aria-expanded={catalogOpen}
@@ -417,16 +560,17 @@ export function ActivityEditor({
                 }}
               >
                 <span className="text-sm leading-5">Pick a ready problem from the catalog</span>
-                <span className="text-xs leading-5 text-[var(--lti-muted)]">
-                  Ready problems already have a reference, a tree, and a small labelled set.
+                <span className="text-xs leading-5 text-[var(--kr-ink-muted)]">
+                  Ready problems already have a reference, a tree, and a small labelled set. Use
+                  View tree on a row to inspect it.
                 </span>
               </button>
               <button
                 type="button"
                 className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
                   reuseOpen
-                    ? "border-[var(--lti-fg)] bg-[var(--lti-input-bg)]"
-                    : "border-[var(--lti-border)] bg-[var(--lti-input-bg)]"
+                    ? "border-[var(--kr-ink)] bg-[var(--kr-control-hover)]"
+                    : "border-[var(--kr-border)] bg-[var(--kr-control-bg)]"
                 }`}
                 aria-pressed={reuseOpen}
                 aria-expanded={reuseOpen}
@@ -437,38 +581,19 @@ export function ActivityEditor({
                 }}
               >
                 <span className="text-sm leading-5">Reuse one of your existing activities</span>
-                <span className="text-xs leading-5 text-[var(--lti-muted)]">
-                  {terms.reuseHint}
-                </span>
-              </button>
-              <button
-                type="button"
-                className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
-                  prepareOpen
-                    ? "border-[var(--lti-fg)] bg-[var(--lti-input-bg)]"
-                    : "border-[var(--lti-border)] bg-[var(--lti-input-bg)]"
-                }`}
-                aria-pressed={prepareOpen}
-                aria-expanded={prepareOpen}
-                data-activity-prepare-canvas=""
-                onClick={() => setPrepareOpen((open) => !open)}
-              >
-                <span className="text-sm leading-5">Starting board (optional)</span>
-                <span className="text-xs leading-5 text-[var(--lti-muted)]">
-                  {terms.prepareCanvasHint}
-                </span>
+                <span className="text-xs leading-5 text-[var(--kr-ink-muted)]">{terms.reuseHint}</span>
               </button>
             </div>
             {catalogOpen ? (
               <div className="mt-4" data-lti-public-catalog-list="">
                 {catalogLoading ? (
-                  <p className={LTI_HINT}>Loading catalog…</p>
+                  <p className={AE_HINT}>Loading catalog…</p>
                 ) : catalogProblems.length === 0 ? (
-                  <p className={LTI_HINT} data-lti-public-catalog-empty="">
+                  <p className={AE_HINT} data-lti-public-catalog-empty="">
                     No ready catalog problems yet.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[var(--lti-border)] border border-[var(--lti-border)]">
+                  <div className="divide-y divide-[var(--kr-border)] border border-[var(--kr-border)]">
                     {catalogProblems.map((problem) => (
                       <form
                         key={problem.id}
@@ -486,13 +611,13 @@ export function ActivityEditor({
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm">{problem.name}</p>
                           {problem.challenge ? (
-                            <p className="truncate text-xs text-[var(--lti-muted)]">{problem.challenge}</p>
+                            <p className="truncate text-xs text-[var(--kr-ink-muted)]">{problem.challenge}</p>
                           ) : null}
                         </div>
                         <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
                           <button
                             type="button"
-                            className={`${LTI_BTN_SECONDARY} w-full sm:w-auto`}
+                            className={`${AE_BTN_SECONDARY} w-full sm:w-auto`}
                             data-uncertainty-tree-view-open=""
                             onClick={(event) => {
                               event.preventDefault();
@@ -504,7 +629,7 @@ export function ActivityEditor({
                           </button>
                           <button
                             type="submit"
-                            className={`${LTI_BTN_SECONDARY} w-full sm:w-auto`}
+                            className={`${AE_BTN_SECONDARY} w-full sm:w-auto`}
                             disabled={busy}
                             data-lti-catalog-select=""
                           >
@@ -532,8 +657,74 @@ export function ActivityEditor({
                 />
               </div>
             ) : null}
-            {prepareOpen ? (
+            {viewedProblemId ? (
               <div className="mt-4">
+                <UncertaintyTreePanel problemId={viewedProblemId} handoffToken={resolvedHandoff} />
+              </div>
+            ) : null}
+
+            <p className={`${AE_LABEL} mt-6`}>Create a new activity</p>
+            <h2 className="mt-2 font-serif text-xl text-[var(--kr-ink)]">The task</h2>
+            <p className={AE_HINT}>Text only; voice, camera and file uploads stay off.</p>
+            <label className="mt-4 block">
+              <span className={AE_LABEL}>Activity title</span>
+              <input
+                className={AE_FIELD}
+                name="name"
+                required={step === 1}
+                maxLength={200}
+                defaultValue={draft.name}
+                placeholder="Medical test Bayes"
+              />
+            </label>
+            <label className="mt-4 block">
+              <span className={AE_LABEL}>{terms.whatUsersSolve}</span>
+              <textarea
+                className={`${AE_FIELD} min-h-32 resize-y`}
+                name="problem"
+                required={problemRequired && step === 1}
+                maxLength={8000}
+                defaultValue={draft.problem}
+                placeholder="A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?"
+              />
+            </label>
+            <label className="mt-4 block">
+              <span className={AE_LABEL}>{terms.instructionsForUsers}</span>
+              <textarea
+                className={`${AE_FIELD} min-h-20 resize-y`}
+                name="note"
+                maxLength={500}
+                defaultValue={draft.note}
+                placeholder="Work on the canvas. Write the steps you take."
+              />
+            </label>
+            <label className="mt-4 block">
+              <span className={AE_LABEL}>Time limit</span>
+              <select
+                className={AE_FIELD}
+                name="durationMinutes"
+                defaultValue={draft.durationMinutes}
+              >
+                <option value="">No timer</option>
+                {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes} minutes
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div hidden={step !== 2} data-activity-wizard-panel="2">
+            <p className={AE_LABEL}>Canvas setup</p>
+            <h2 className="mt-2 font-serif text-xl text-[var(--kr-ink)]">Canvas, tools & language</h2>
+            <p className={AE_HINT}>
+              Optional. Defaults keep the canvas as-is, with English and no extra tools.
+            </p>
+            <div className="mt-4" data-activity-prepare-canvas="">
+              <p className="text-sm">Starting board (optional)</p>
+              <p className={AE_HINT}>{terms.prepareCanvasHint}</p>
+              <div className="mt-3">
                 <CanvasStatusCard
                   kind="board"
                   work={draft.board}
@@ -544,43 +735,19 @@ export function ActivityEditor({
                   onRemove={() => void removeWork("board")}
                 />
               </div>
-            ) : null}
-            <p className={`${LTI_LABEL} mt-6`}>Create a new activity</p>
-            <h2 className="mt-2 text-lg">The task</h2>
-            <p className={LTI_HINT}>Text only; voice, camera and file uploads stay off.</p>
-            <label className="mt-4 block">
-              <span className={LTI_LABEL}>Activity title</span>
-              <input
-                className={LTI_FIELD}
-                name="name"
-                required
-                maxLength={200}
-                defaultValue={draft.name}
-                placeholder="Medical test Bayes"
+            </div>
+            <div className="mt-8">
+              <ActivityLanguageSelect
+                value={language}
+                onChange={(locale) => {
+                  setLanguage(locale);
+                  void persistPatch({ ...snapshotForm(), conversationLanguage: locale }).catch(
+                    () => undefined,
+                  );
+                }}
               />
-            </label>
-            <label className="mt-4 block">
-              <span className={LTI_LABEL}>{terms.whatUsersSolve}</span>
-              <textarea
-                className={`${LTI_FIELD} min-h-32 resize-y`}
-                name="problem"
-                required={problemRequired}
-                maxLength={8000}
-                defaultValue={draft.problem}
-                placeholder="A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?"
-              />
-            </label>
-            <label className="mt-4 block">
-              <span className={LTI_LABEL}>{terms.instructionsForUsers}</span>
-              <textarea
-                className={`${LTI_FIELD} min-h-20 resize-y`}
-                name="note"
-                maxLength={500}
-                defaultValue={draft.note}
-                placeholder="Work on the canvas. Write the steps you take."
-              />
-            </label>
-            <div className="mt-6">
+            </div>
+            <div className="mt-8">
               <LtiCommandsAuthoring
                 getTitle={() => {
                   const field = createFormRef.current?.elements.namedItem("name");
@@ -593,9 +760,11 @@ export function ActivityEditor({
                 initialJson={initialCommandsJson || draft.commands}
               />
             </div>
-            <div className="mt-6 pb-24">
+          </div>
+
+          <div hidden={step !== 3} data-activity-wizard-panel="3">
+            <div className="pb-4">
               <LtiActivityComparison
-                onContentsChange={onClassMapContents}
                 referenceWork={draft.reference}
                 referenceHref={referenceHref}
                 referenceBlocked={blocked.reference}
@@ -604,30 +773,66 @@ export function ActivityEditor({
                 onRemoveReference={() => void removeWork("reference")}
               />
             </div>
-            <div
-              className="sticky bottom-0 z-10 -mb-2 border-t border-[var(--lti-border)] bg-[var(--lti-panel)] py-3"
-              data-lti-deep-link-publish=""
+            <section
+              className="mt-2 border border-[var(--kr-border)] bg-[var(--kr-surface-subtle)] p-4"
+              data-activity-wizard-summary=""
             >
-              <button type="submit" className={`${LTI_BTN} w-full sm:w-auto`} disabled={busy}>
-                {busy ? "Adding…" : terms.addActivity}
-              </button>
-            </div>
-          </form>
-
-          <div className="flex min-w-0 flex-col gap-5">
-            <UncertaintyTreePanel
-              problemId={viewedProblemId}
-              handoffToken={resolvedHandoff}
-            />
-            <LtiClassMapPanel
-              contents={{
-                ...classMapContents,
-                referenceSolution: classMapContents.referenceSolution || canvasWorkIsReady(draft.reference),
-                realStudents: false,
-              }}
-            />
+              <p className={AE_LABEL}>Summary</p>
+              <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <dt className={AE_LABEL}>Title</dt>
+                  <dd className="mt-1 text-sm">{current.name || "Untitled"}</dd>
+                </div>
+                <div>
+                  <dt className={AE_LABEL}>Time limit</dt>
+                  <dd className="mt-1 text-sm">{activityEditorTimeLimitLabel(current.durationMinutes)}</dd>
+                </div>
+                <div>
+                  <dt className={AE_LABEL}>Language</dt>
+                  <dd className="mt-1 text-sm">{activityEditorLanguageLabel(language)}</dd>
+                </div>
+                <div>
+                  <dt className={AE_LABEL}>Tools</dt>
+                  <dd className="mt-1 text-sm">{summaryTools}</dd>
+                </div>
+              </dl>
+            </section>
           </div>
-        </div>
+
+          <div
+            className="sticky bottom-0 z-10 mt-8 -mb-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--kr-border)] bg-[var(--kr-surface)] py-3"
+            data-lti-deep-link-publish=""
+            data-activity-wizard-footer=""
+          >
+            <button
+              type="button"
+              className={AE_BTN_SECONDARY}
+              disabled={step === 1}
+              data-activity-wizard-back=""
+              onClick={() => goToStep(activityEditorWizardStep(step - 1))}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              className={AE_BTN}
+              hidden={step === ACTIVITY_EDITOR_WIZARD_STEPS.length}
+              data-activity-wizard-next=""
+              onClick={() => goToStep(activityEditorWizardStep(step + 1))}
+            >
+              Next
+            </button>
+            <button
+              type="submit"
+              className={AE_BTN}
+              hidden={step !== ACTIVITY_EDITOR_WIZARD_STEPS.length}
+              disabled={busy}
+              data-activity-wizard-create=""
+            >
+              {busy ? "Adding…" : terms.addActivity}
+            </button>
+          </div>
+        </form>
       </div>
     </main>
   );

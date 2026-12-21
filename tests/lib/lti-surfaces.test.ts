@@ -97,6 +97,8 @@ describe("lti surfaces", () => {
       "export async function POST",
     );
     expect(read("components/activity-editor/activity-editor.tsx")).toContain("UncertaintyTreePanel");
+    expect(read("components/activity-editor/activity-editor.tsx")).not.toContain("LtiClassMapPanel");
+    expect(read("components/activity-editor/activity-editor.tsx")).toContain("data-activity-wizard");
     expect(read("components/uncertainty-tree/uncertainty-tree-view.tsx")).toContain(
       "data-uncertainty-tree-readonly",
     );

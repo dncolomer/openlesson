@@ -4,12 +4,10 @@ import { useEffect, useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import {
-  LTI_FIELD,
   LTI_HINT,
   LTI_LABEL,
   LTI_TOGGLE_CARD,
 } from "@/components/lti/lti-deep-link-chrome";
-import { FLOW_COUNTDOWN_MINUTES } from "@/lib/flow-countdown";
 import {
   emptyCanvasWorkState,
   type ActivityCanvasWorkState,
@@ -38,9 +36,6 @@ export function LtiActivityComparison({
 } = {}) {
   const terms = useTerms();
   const [recordReference, setRecordReference] = useState(referenceWork.status !== "idle");
-  const [timeLimit, setTimeLimit] = useState(
-    referenceWork.durationMinutes ? String(referenceWork.durationMinutes) : "",
-  );
 
   useEffect(() => {
     onContentsChange?.({
@@ -87,23 +82,6 @@ export function LtiActivityComparison({
         <input type="hidden" name="createReference" value={recordReference ? "1" : ""} />
         {recordReference ? (
           <div className="space-y-3">
-            <label className="block">
-              <span className={LTI_LABEL}>Time limit (optional)</span>
-              <select
-                className={LTI_FIELD}
-                name="durationMinutes"
-                value={timeLimit}
-                onChange={(event) => setTimeLimit(event.target.value)}
-              >
-                <option value="">No timer</option>
-                {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes} minutes
-                  </option>
-                ))}
-              </select>
-            </label>
-            {timeLimit ? <p className={LTI_HINT}>{timeLimit} min timer when you start</p> : null}
             <p className={LTI_HINT}>{terms.referenceAfterAdd}</p>
             <CanvasStatusCard
               kind="reference"

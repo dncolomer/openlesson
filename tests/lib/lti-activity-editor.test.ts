@@ -200,9 +200,7 @@ describe("lti activity editor copy", () => {
     expect(html).toContain("Power tools");
     expect(html).toContain("These tools use AI on the board, on the spot, to help the student break things down.");
     expect(html).toContain("Pick a ready problem from the catalog");
-    expect(html).toContain("Uncertainty tree");
-    expect(html).toContain("Generated from the reference. You can view it here. It cannot be edited.");
-    expect(html).toContain("data-uncertainty-tree-panel");
+    expect(html).toContain("View tree");
     expect(html).toContain("data-lti-public-catalog");
     expect(html).not.toContain("Coming soon");
     expect(html).toContain("Reuse one of your existing activities");
@@ -222,8 +220,6 @@ describe("lti activity editor copy", () => {
       "data-unsys-canvas-selected-tools-only",
     );
     expect(html).toContain("Optionally solve once on the canvas");
-    expect(html).toContain("The class view fills in as students work");
-    expect(html).toContain("three readings: Reference");
     expect(html).toContain("Record your reference solve");
     expect(html).not.toContain("Add a simulated class first");
     expect(html).not.toContain("Mix of approaches");

@@ -264,7 +264,7 @@ describe("LTI deep-link handoff routes", () => {
     const created = await POST_HANDOFF(
       new NextRequest("http://localhost/api/lti/deep-link/handoff", { method: "POST" }),
     );
-    const payload = (await created.json()) as { handoffId: string; token: string };
+    const payload = (await created.json()) as { handoffId: string; token: string; draftToken: string };
     cookieValue = "";
     const completed = await POST_COMPLETE(
       new NextRequest("http://localhost/api/lti/deep-link/handoff/complete", {
@@ -278,16 +278,19 @@ describe("LTI deep-link handoff routes", () => {
           id: "flow-1",
           name: "Ohm",
           publicToken: "pub-1",
+          draftToken: payload.draftToken,
+          durationMinutes: "20",
         }),
       }),
     );
     global.fetch = previousFetch;
     expect(completed.status).toBe(200);
-    const body = (await completed.json()) as { return_url: string };
+    const body = (await completed.json()) as { return_url: string; summary_url: string | null };
     const back = new URL(body.return_url);
     expect(back.origin).toBe("https://partner.example");
     expect(back.searchParams.get("activity_id")).toBe("flow-1");
     expect(back.searchParams.get("public_token")).toBe("pub-1");
+    expect(body.summary_url).toBe(`/author/${payload.draftToken}/ready`);
     const saved = await readWebhookEvent(`activity.saved:${payload.handoffId}:flow-1`);
     expect(saved?.status).toBe("delivered");
     expect(JSON.parse(saved?.body || "{}").event).toBe("activity.saved");

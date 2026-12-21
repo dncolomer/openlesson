@@ -39,6 +39,17 @@ export type ProductTerms = {
   userInputHint: string;
   userInputNone: string;
   powerToolsHint: string;
+  exerciseTimeLimit: string;
+  exerciseTimeLimitHint: string;
+  referenceTimeLimit: string;
+  activityReadyTitle: string;
+  activityReadyBody: string;
+  participantLinkLabel: string;
+  participantLinkHint: string;
+  manageLinkLabel: string;
+  manageLinkHint: string;
+  embedLabel: string;
+  embedHint: string;
   boardKicker: string;
   referenceKicker: string;
   canvasNeedCodeTitle: string;
@@ -108,9 +119,9 @@ const LTI: ProductTerms = {
   whatUsersSolve: "What students solve",
   instructionsForUsers: "Instructions for students",
   challengeRequired: "Write what students solve, or add a starting board.",
-  giveStartingPoint: "Optional reference solve",
+  giveStartingPoint: "Reference solve",
   comparisonHint:
-    "Optionally solve once on the canvas. If you skip it, Uncertain Systems generates a reference. Then it gets the problem ready.",
+    "Solve once on the canvas if you want your own reference. If you skip it, Uncertain Systems generates one. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated class",
   simulatedGroupHint:
     "Simulated students are always labelled and never mixed into real results. They sit on the same class view: Reference, Skills, and AI use.",
@@ -133,6 +144,18 @@ const LTI: ProductTerms = {
     "The default is None: students just work on the canvas. Switch on optional ways to hand something in.",
   userInputNone: "Students just work on the canvas.",
   powerToolsHint: "These tools use AI on the board, on the spot, to help the student break things down.",
+  exerciseTimeLimit: "Time for students",
+  exerciseTimeLimitHint: "How long students have on the canvas when they open this activity.",
+  referenceTimeLimit: "Time limit for your reference solve (optional)",
+  activityReadyTitle: "Thank you. This activity is ready.",
+  activityReadyBody:
+    "Share the participant link so students can solve it. Open the class view to see incoming work for this activity.",
+  participantLinkLabel: "Student link",
+  participantLinkHint: "Send this link to students so they can open and solve the problem.",
+  manageLinkLabel: "Class view",
+  manageLinkHint: "Open this to see incoming work and manage this activity.",
+  embedLabel: "Embed for students",
+  embedHint: "Paste this snippet wherever you want the student canvas to appear.",
   boardKicker: "Students start from this board. Use the existing canvas tools.",
   referenceKicker: "Your canvas work becomes the reference.",
   canvasNeedCodeTitle: "Open this from your course link",
@@ -210,9 +233,9 @@ const SIGNED: ProductTerms = {
   whatUsersSolve: "What users solve",
   instructionsForUsers: "Instructions for users",
   challengeRequired: "Write what users solve, or add a starting board.",
-  giveStartingPoint: "Optional reference solve",
+  giveStartingPoint: "Reference solve",
   comparisonHint:
-    "Optionally solve once on the canvas. If you skip it, Uncertain Systems generates a reference. Then it gets the problem ready.",
+    "Solve once on the canvas if you want your own reference. If you skip it, Uncertain Systems generates one. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated group",
   simulatedGroupHint:
     "Simulated users are always labelled and never mixed into real results. They sit on the same group view: Reference, Skills, and AI use.",
@@ -235,6 +258,18 @@ const SIGNED: ProductTerms = {
     "The default is None: users just work on the canvas. Switch on optional ways to hand something in.",
   userInputNone: "Users just work on the canvas.",
   powerToolsHint: "These tools use AI on the board, on the spot, to help the user break things down.",
+  exerciseTimeLimit: "Time for users",
+  exerciseTimeLimitHint: "How long users have on the canvas when they open this activity.",
+  referenceTimeLimit: "Time limit for your reference solve (optional)",
+  activityReadyTitle: "Thank you. This activity is ready.",
+  activityReadyBody:
+    "Share the participant link so users can solve it. Open the group view to see incoming work for this activity.",
+  participantLinkLabel: "Participant link",
+  participantLinkHint: "Send this link so people can open and solve the problem.",
+  manageLinkLabel: "Group view",
+  manageLinkHint: "Open this to see incoming work and manage this activity.",
+  embedLabel: "Embed for participants",
+  embedHint: "Paste this snippet wherever you want the participant canvas to appear.",
   boardKicker: "Users start from this board. Use the existing canvas tools.",
   referenceKicker: "Your canvas work becomes the reference.",
   canvasNeedCodeTitle: "Open this from your launch link",

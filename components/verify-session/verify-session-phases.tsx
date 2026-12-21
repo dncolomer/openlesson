@@ -62,7 +62,11 @@ import {
   FlowCanvasCaptureClock,
   logDiedBeforeFirstSnapshot,
 } from "@/lib/work-canvas/flow-canvas-capture";
-import { coerceSpokenLocale, type SpokenLocale } from "@/lib/tutoring-languages";
+import {
+  coerceSpokenLocale,
+  toSpeechBcp47,
+  type SpokenLocale,
+} from "@/lib/tutoring-languages";
 import type { TapStartingTopic } from "@/lib/verify-session/verify-session-brief";
 import {
   studentCanvasCommandActor,
@@ -777,7 +781,11 @@ export function TapScorePhases(props: {
             data-tap-briefing-step="challenge"
           >
             <div className="w-full max-w-xl">
-              <PracticeVoiceChallenge key={challengeAttempt} onPass={passTapChallenge} />
+              <PracticeVoiceChallenge
+                key={challengeAttempt}
+                onPass={passTapChallenge}
+                lang={toSpeechBcp47(conversationLanguage)}
+              />
               {error ? (
                 <p className="mt-4 text-center text-sm text-red-300">{error}</p>
               ) : null}
@@ -816,6 +824,7 @@ export function TapScorePhases(props: {
                   <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#0b0b0b] lg:border-r lg:border-neutral-800/60">
                     <SessionOnboardingGuide
                       variant="tap"
+                      language={conversationLanguage}
                       omitIntroSlide
                       hideStep3Quote
                       audioEnforced={audioEnforced}

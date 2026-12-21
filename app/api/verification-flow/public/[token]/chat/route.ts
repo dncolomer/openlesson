@@ -11,7 +11,10 @@ import {
   ileWorkCanvasXaiMaxTokens,
   ileWorkCanvasXaiModel,
 } from "@/lib/work-canvas/work-canvas";
-import { withConversationLanguageInstruction } from "@/lib/tutoring-languages";
+import {
+  conversationLanguageFromUnknown,
+  withConversationLanguageInstruction,
+} from "@/lib/tutoring-languages";
 import {
   buildVerificationFlowChatSystemPrompt,
   buildVerificationFlowChatUserMessage,
@@ -51,12 +54,9 @@ export async function POST(
     const thought = String(body.thought || "").trim();
     if (!thought) return jsonError(400, "thought is required");
 
-    const conversationLanguage =
-      body.conversationLanguage != null
-        ? String(body.conversationLanguage)
-        : body.tutoringLanguage != null
-          ? String(body.tutoringLanguage)
-          : "";
+    const conversationLanguage = conversationLanguageFromUnknown(
+      body.conversationLanguage ?? body.tutoringLanguage,
+    );
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const workCanvasScene = (body.workCanvasScene ?? null) as IleWorkCanvasScene | null;
     const canvasAskKind = typeof body.canvasAskKind === "string" ? body.canvasAskKind : "ask";

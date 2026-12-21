@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import { PracticeVoiceChallenge } from "@/components/PracticeVoiceChallenge";
 import { loadLocaleBundle, translateWithLocale } from "@/lib/i18n";
+import { toSpeechBcp47 } from "@/lib/tutoring-languages";
 import { ileWorkspaceStartAllowed } from "@/lib/practice-voice-challenge";
 import {
   clampIleSessionInsightGoal,
@@ -215,6 +216,7 @@ export function SessionOnboardingGuide({
         <div className="w-full max-w-xl">
           <PracticeVoiceChallenge
             variant="ile"
+            lang={toSpeechBcp47(lang)}
             onPass={() => {
               if (!ileWorkspaceStartAllowed(true)) return;
               onStart?.();

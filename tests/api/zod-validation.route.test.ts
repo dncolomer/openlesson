@@ -4,6 +4,7 @@ import { parseJsonBody, parseQueryParams, withApiHandler } from "@/lib/api/parse
 import {
   canvasPowBodySchema,
   speechPowBodySchema,
+  spokenLocaleSchema,
   claimPublicFlowBodySchema,
 } from "@/lib/schemas/verify-session";
 import { createRegionBodySchema } from "@/lib/schemas/regions";
@@ -34,6 +35,23 @@ describe("shared Zod edge validation & withApiHandler", () => {
 
   it("validates speech, claim, region, and API key schemas", () => {
     expect(speechPowBodySchema.safeParse({ tapSessionId: "s-1", event: "start" }).success).toBe(true);
+    expect(
+      speechPowBodySchema.safeParse({
+        tapSessionId: "s-1",
+        event: "start",
+        language: "pt-PT",
+      }).success,
+    ).toBe(true);
+    expect(
+      speechPowBodySchema.safeParse({
+        tapSessionId: "s-1",
+        event: "stop",
+        language: "pt-BR",
+      }).success,
+    ).toBe(true);
+    expect(spokenLocaleSchema.safeParse("pt-PT").success).toBe(true);
+    expect(spokenLocaleSchema.safeParse("pt-BR").success).toBe(true);
+    expect(spokenLocaleSchema.safeParse("pt").success).toBe(false);
     expect(speechPowBodySchema.safeParse({ tapSessionId: "s-1", event: "bad" }).success).toBe(false);
     expect(claimPublicFlowBodySchema.safeParse({ identity: "  " }).success).toBe(false);
     expect(createRegionBodySchema.safeParse({ name: "My Region" }).success).toBe(true);

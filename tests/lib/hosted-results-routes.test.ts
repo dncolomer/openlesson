@@ -49,6 +49,9 @@ describe("hosted results doors", () => {
     expect(groupHtml).not.toContain("data-hosted-results-people");
     expect(groupHtml).not.toContain("Everyone on this activity");
     expect(groupHtml).toContain("data-hosted-results-person-switch");
+    expect(groupHtml).toContain("data-hosted-results-chrome");
+    expect(groupHtml).toContain('data-hosted-results-door="lti"');
+    expect(groupHtml).not.toContain("data-hosted-results-activity-switch");
     expect(groupHtml).toContain("data-readings-distance-histogram");
     expect(groupHtml).toContain("data-readings-family-chart");
     expect(groupHtml).toContain("/lti/results/sample-token/people/ada");
@@ -116,10 +119,19 @@ describe("hosted results doors", () => {
       ...group,
       resultsBasePath: "/results/sample-token",
       door: "signed" as const,
+      orgActivities: [
+        { token: "sample-token", name: "Limits and continuity" },
+        { token: "bayes-token", name: "Bayes update" },
+      ],
     };
     const signedGroupHtml = renderToStaticMarkup(
       createElement(LtiActivityResultsView, { model: signedGroup }),
     );
+    expect(signedGroupHtml).toContain("data-hosted-results-activity-switch");
+    expect(signedGroupHtml).toContain("Bayes update");
+    expect(signedGroupHtml).toContain('data-hosted-results-door="signed"');
+    expect(read("lib/lti/activity-results-load.ts")).toContain("presentHostedOrgActivities");
+    expect(read("lib/lti/activity-results-load.ts")).toContain("listVerificationFlowsForDashboard");
     const shell = (title: string, body: string, door: string) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 <style>

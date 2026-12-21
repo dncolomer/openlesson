@@ -29,9 +29,14 @@ import {
   type HostedResultsDoor,
   type LtiLaunchSession,
 } from "@/lib/lti/session";
+import { presentHostedOrgActivities } from "@/lib/lti/hosted-results-activities";
 import { listLtiLaunchesForFlow, organizationMemberIds } from "@/lib/lti/store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
-import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
+import {
+  getVerificationFlowByToken,
+  listVerificationFlowsForDashboard,
+  listVerificationFlowsForOwnerUserId,
+} from "@/lib/protocols/verification-flow-repository";
 import { isSimulatedEmbedding } from "@/lib/regions/region-simulation";
 import { isSignedLaunchSession } from "@/lib/signed-launch/session";
 import { externalUserIdFromStoredIdentity } from "@/lib/signed-launch/person-identity";
@@ -231,6 +236,7 @@ async function loadHostedActivityContext(input: {
     session,
     token,
     flow,
+    members,
     stored,
     storedReadings,
     sessions,
@@ -238,6 +244,37 @@ async function loadHostedActivityContext(input: {
     learners,
     commandInvocations,
   };
+}
+
+async function orgActivitiesForLoaded(loaded: {
+  session: LtiLaunchSession;
+  token: string;
+  door: HostedResultsDoor;
+  flow: {
+    name?: string | null;
+    ownerUserId?: string | null;
+  };
+  members: readonly string[];
+}) {
+  if (loaded.door !== "signed") return [];
+  const ownerUserId = text(loaded.flow.ownerUserId);
+  const [byOrg, byOwner] = await Promise.all([
+    listVerificationFlowsForDashboard({
+      ownerUserId,
+      organizationId: loaded.session.organizationId,
+    }),
+    ownerUserId ? listVerificationFlowsForOwnerUserId(ownerUserId) : Promise.resolve([]),
+  ]);
+  return presentHostedOrgActivities({
+    door: loaded.door,
+    current: {
+      token: loaded.token,
+      name: loaded.flow.name || "Group activity",
+    },
+    flows: [...byOrg, ...byOwner],
+    organizationId: loaded.session.organizationId,
+    memberIds: loaded.members,
+  });
 }
 
 export async function loadLtiActivityResults(input: {
@@ -249,14 +286,16 @@ export async function loadLtiActivityResults(input: {
   const loaded = await loadHostedActivityContext({ ...input, door });
   if (!loaded.ok) return loaded;
   const learnerIds = loaded.learners.map((row) => row.identity);
+  const orgActivities = await orgActivitiesForLoaded({ ...loaded, door });
   return {
     ok: true,
     model: {
-      protocolName: loaded.flow.name || "Class activity",
+      protocolName: loaded.flow.name || "Group activity",
       previewHref: ltiLearnerPreviewPath(loaded.token),
       publicToken: loaded.token,
       resultsBasePath: hostedResultsGroupPath(loaded.token, door),
       door,
+      orgActivities,
       learners: loaded.learners,
       clusters: [],
       histogram: distanceHistogram(loaded.learners.map((row) => row.latestDistance)),
@@ -325,14 +364,16 @@ export async function loadLtiActivityPersonResults(input: {
     };
   });
 
+  const orgActivities = await orgActivitiesForLoaded({ ...loaded, door: input.door });
   return {
     ok: true,
     model: {
-      protocolName: loaded.flow.name || "Class activity",
+      protocolName: loaded.flow.name || "Group activity",
       previewHref: ltiLearnerPreviewPath(loaded.token),
       publicToken: loaded.token,
       resultsBasePath: hostedResultsGroupPath(loaded.token, input.door),
       door: input.door,
+      orgActivities,
       externalUserId: wanted,
       identity,
       displayName,

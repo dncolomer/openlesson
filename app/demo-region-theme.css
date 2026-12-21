@@ -180,8 +180,39 @@
 }
 
 [data-public-knowledge-region-shell] .kr-seg-btn[aria-selected="true"],
-[data-public-knowledge-region-shell] .kr-seg-btn[aria-pressed="true"] {
+[data-public-knowledge-region-shell] .kr-seg-btn[aria-pressed="true"],
+[data-public-knowledge-region-shell] .kr-seg-btn[aria-current="page"] {
   background-color: var(--kr-accent);
+  color: var(--kr-accent-fg);
+}
+
+[data-public-knowledge-region-shell] .hosted-appearance-toggle {
+  gap: 0;
+  min-height: 0;
+  padding: 0.125rem;
+  border: 1px solid var(--kr-border);
+  border-radius: 6px;
+  background: var(--kr-surface-subtle);
+}
+
+[data-public-knowledge-region-shell] .hosted-appearance-toggle button {
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: 4px;
+  color: var(--kr-ink-secondary);
+}
+
+[data-public-knowledge-region-shell] .hosted-appearance-toggle button:hover {
+  color: var(--kr-ink);
+  background: var(--kr-control-hover);
+}
+
+[data-public-knowledge-region-shell] .hosted-appearance-toggle button[aria-pressed="true"] {
+  background: var(--kr-accent);
   color: var(--kr-accent-fg);
 }
 

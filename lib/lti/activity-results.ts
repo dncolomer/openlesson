@@ -7,6 +7,7 @@ import type {
 import type { StoredServiceDistanceResult } from "@/lib/readings/service-distance";
 import type { StoredTaxonomyReading } from "@/lib/readings/stored-taxonomies";
 import type { ThreeReadingsPerson } from "@/lib/readings/three-readings";
+import type { HostedResultsActivityOption } from "@/lib/lti/hosted-results-activities";
 import type { HostedResultsDoor } from "@/lib/lti/session";
 
 export type LtiActivityCluster = {
@@ -77,6 +78,8 @@ export type LtiActivityResultsModel = {
   publicToken?: string | null;
   resultsBasePath?: string;
   door?: HostedResultsDoor;
+  /** Hosted (signed) org activities the reviewer may open. Empty for LTI. */
+  orgActivities?: HostedResultsActivityOption[];
   learners: LtiActivityLearnerRow[];
   clusters: LtiActivityCluster[];
   histogram: LtiActivityHistogramBin[];
@@ -106,6 +109,7 @@ export type LtiActivityPersonResultsModel = {
   publicToken: string;
   resultsBasePath: string;
   door: HostedResultsDoor;
+  orgActivities?: HostedResultsActivityOption[];
   externalUserId: string;
   identity: string;
   displayName: string;

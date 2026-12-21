@@ -206,6 +206,9 @@ export function mergeActivityEditorDraft(
     reference: referencePatch,
   });
   next.revision = current.revision + 1;
+  if (!Object.prototype.hasOwnProperty.call(delta, "published") && current.published) {
+    next.published = current.published;
+  }
   return next;
 }
 

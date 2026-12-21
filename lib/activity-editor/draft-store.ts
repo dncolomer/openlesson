@@ -153,33 +153,55 @@ export async function getActivityEditorDraftByRaw(
   }
 }
 
+const DRAFT_WRITE_ATTEMPTS = 8;
+
+function writeMemoryIfRevisionMatches(
+  tokenHash: string,
+  expectedRevision: number,
+  next: ActivityEditorDraftRecord,
+): "ok" | "conflict" | "missing" {
+  const store = storeGlobal();
+  const index = store.memory.findIndex((row) => row.tokenHash === tokenHash);
+  if (index < 0) return "missing";
+  if (store.memory[index].payload.revision !== expectedRevision) return "conflict";
+  store.memory[index] = { ...next, tokenHash };
+  return "ok";
+}
+
 export async function updateActivityEditorDraft(input: {
   token: string;
   patch: unknown;
   now?: number;
 }): Promise<ActivityEditorDraftRecord | null> {
-  const now = input.now ?? Date.now();
-  const current = await getActivityEditorDraftByRaw(input.token, now);
-  if (!current) return null;
-  const payload = mergeActivityEditorDraft(current.payload, input.patch);
-  const updatedAt = new Date(now).toISOString();
-  const next: ActivityEditorDraftRecord = { ...current, payload, updatedAt };
   const tokenHash = hashPrivateToken(text(input.token));
-  if ((await resolveBackend()) === "memory") {
-    storeGlobal().memory = storeGlobal().memory.map((row) =>
-      row.tokenHash === tokenHash ? { ...next, tokenHash } : row,
-    );
-    return next;
+  for (let attempt = 0; attempt < DRAFT_WRITE_ATTEMPTS; attempt += 1) {
+    const now = (input.now ?? Date.now()) + attempt;
+    const current = await getActivityEditorDraftByRaw(input.token, now);
+    if (!current) return null;
+    const payload = mergeActivityEditorDraft(current.payload, input.patch);
+    const updatedAt = new Date(now).toISOString();
+    const next: ActivityEditorDraftRecord = { ...current, payload, updatedAt };
+    const expectedRevision = current.payload.revision;
+    if ((await resolveBackend()) === "memory") {
+      const written = writeMemoryIfRevisionMatches(tokenHash, expectedRevision, next);
+      if (written === "ok") return next;
+      if (written === "missing") return null;
+      continue;
+    }
+    try {
+      const supabase = createAdminClient();
+      const { data, error } = await supabase
+        .from(ACTIVITY_EDITOR_DRAFTS_TABLE)
+        .update({ payload: next.payload as unknown as Json, updated_at: updatedAt })
+        .eq("token_hash", tokenHash)
+        .contains("payload", { revision: expectedRevision })
+        .select("id")
+        .maybeSingle();
+      if (error) return null;
+      if (data) return next;
+    } catch {
+      return null;
+    }
   }
-  try {
-    const supabase = createAdminClient();
-    const { error } = await supabase
-      .from(ACTIVITY_EDITOR_DRAFTS_TABLE)
-      .update({ payload: next.payload as unknown as Json, updated_at: updatedAt })
-      .eq("token_hash", tokenHash);
-    if (error) return null;
-    return next;
-  } catch {
-    return null;
-  }
+  return null;
 }

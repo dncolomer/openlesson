@@ -176,25 +176,34 @@ export function ActivityEditor({
   const resolvedHandoffId = handoffId || draft.handoffId;
   const editor = Boolean(resolvedHandoff);
 
+  const persistChainRef = useRef(Promise.resolve());
   const persistPatch = useCallback(
     async (patch: Record<string, unknown>, event: "updated" | "saved-board" | "saved-reference" | "discarded" = "updated") => {
-      if (!token) {
-        setDraft((current) => ({ ...current, ...parseActivityEditorDraftPayload({ ...current, ...patch }) }));
-        return null;
-      }
-      const response = await fetch(activityEditorApiPath(token), {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(patch),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload?.error?.message || "Could not save the draft");
-      const next = parseActivityEditorDraftPayload(payload.draft);
-      setDraft(next);
-      publishActivityEditorSync(
-        activityEditorSyncMessage({ draftToken: token, revision: next.revision, event }),
+      const run = async () => {
+        if (!token) {
+          setDraft((current) => ({ ...current, ...parseActivityEditorDraftPayload({ ...current, ...patch }) }));
+          return null;
+        }
+        const response = await fetch(activityEditorApiPath(token), {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(patch),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload?.error?.message || "Could not save the draft");
+        const next = parseActivityEditorDraftPayload(payload.draft);
+        setDraft(next);
+        publishActivityEditorSync(
+          activityEditorSyncMessage({ draftToken: token, revision: next.revision, event }),
+        );
+        return next;
+      };
+      const pending = persistChainRef.current.then(run, run);
+      persistChainRef.current = pending.then(
+        () => undefined,
+        () => undefined,
       );
-      return next;
+      return pending;
     },
     [token],
   );

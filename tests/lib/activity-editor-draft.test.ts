@@ -29,6 +29,7 @@ import {
   activityEditorReadyPath,
   activityEditorReferencePath,
 } from "@/lib/activity-editor/paths";
+import { activityPublishedFromDraft } from "@/lib/activity-editor/published";
 import {
   activityEditorChannelName,
   activityEditorSyncMessage,
@@ -159,6 +160,47 @@ describe("activity editor board save/load", () => {
     expect(raw.pow.some((row: { tool_action?: string }) => row.tool_action === "canvas_document")).toBe(
       true,
     );
+  });
+
+  it("keeps a published summary across later autosaves and concurrent writes", async () => {
+    const minted = await createActivityEditorDraft({
+      payload: { name: "Bayes", problem: "P(D|+)?" },
+    });
+    const published = activityPublishedFromDraft({
+      activityId: "flow-1",
+      publicToken: "pub-1",
+      name: "Bayes",
+      problem: "P(D|+)?",
+      durationMinutes: "20",
+      conversationLanguage: "en",
+    });
+    const saved = await updateActivityEditorDraft({
+      token: minted.token,
+      patch: { published },
+    });
+    expect(saved?.payload.published?.publicToken).toBe("pub-1");
+
+    const autosave = await updateActivityEditorDraft({
+      token: minted.token,
+      patch: { name: "Medical test Bayes", durationMinutes: "25" },
+    });
+    expect(autosave?.payload.name).toBe("Medical test Bayes");
+    expect(autosave?.payload.published?.publicToken).toBe("pub-1");
+    expect(autosave?.payload.published?.durationMinutes).toBe("20");
+
+    await Promise.all([
+      updateActivityEditorDraft({
+        token: minted.token,
+        patch: { note: "keep the thank-you payload" },
+      }),
+      updateActivityEditorDraft({
+        token: minted.token,
+        patch: { published },
+      }),
+    ]);
+    const loaded = await getActivityEditorDraftByRaw(minted.token);
+    expect(loaded?.payload.published?.activityId).toBe("flow-1");
+    expect(loaded?.payload.published?.publicToken).toBe("pub-1");
   });
 
   it("exposes dedicated board and reference routes for a draft token", () => {

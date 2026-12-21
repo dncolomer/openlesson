@@ -114,6 +114,35 @@ describe("Practice topic + opening language (shipped generators)", () => {
     expect(system).toMatch(/starting topics|knowledge-verification/i);
   });
 
+  it("generateTapStartingTopics wraps system prompt with European and Brazilian Portuguese", async () => {
+    callXaiJSONMock.mockResolvedValue({
+      success: true,
+      data: {
+        topics: [
+          { id: "a", title: "A", subtitle: "s", openingQuestion: "Q1?" },
+          { id: "b", title: "B", subtitle: "s", openingQuestion: "Q2?" },
+          { id: "c", title: "C", subtitle: "s", openingQuestion: "Q3?" },
+        ],
+      },
+    });
+
+    await generateTapStartingTopics(sampleBrief, 15, { conversationLanguage: "pt-PT" });
+    const ptPtSystem = systemTextFromMessages(
+      (callXaiJSONMock.mock.calls[0] as [unknown, unknown])[0],
+    );
+    expect(ptPtSystem).toContain(buildConversationLanguageInstruction("pt-PT"));
+    expect(ptPtSystem).toMatch(/European Portuguese \(Portugal\)/);
+
+    callXaiJSONMock.mockClear();
+    await generateTapStartingTopics(sampleBrief, 15, { conversationLanguage: "pt-BR" });
+    const ptBrSystem = systemTextFromMessages(
+      (callXaiJSONMock.mock.calls[0] as [unknown, unknown])[0],
+    );
+    expect(ptBrSystem).toContain(buildConversationLanguageInstruction("pt-BR"));
+    expect(ptBrSystem).toMatch(/Brazilian Portuguese/);
+    expect(ptBrSystem).not.toEqual(ptPtSystem);
+  });
+
   it("generateTapOpeningQuestion (practice warm-up) wraps system prompt with selected language", async () => {
     callXaiMock.mockResolvedValue({
       success: true,

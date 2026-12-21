@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { tutoringLocales } from "@/lib/tutoring-languages";
+
+/** Canonical spoken/tutoring locales, including BCP-47 Portuguese variants. */
+export const spokenLocaleSchema = z.enum(tutoringLocales);
 
 const sessionAccessFields = {
   privateToken: z.string().optional(),

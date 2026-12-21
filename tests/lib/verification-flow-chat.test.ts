@@ -44,6 +44,8 @@ describe("verification flow canvas chat", () => {
     expect(route).toContain("callXai");
     expect(route).toContain("ileSessionChatCanvasReply");
     expect(route).toContain("getVerificationFlowByToken");
+    expect(route).toContain("conversationLanguageFromUnknown");
+    expect(route).toContain("withConversationLanguageInstruction");
     const flow = readFileSync(join(ROOT, "components/verify-session/use-verify-session-flow.ts"), "utf8");
     expect(flow).not.toContain(
       "return { text: input.prompt, elements: null, origin: null, raw: input.prompt }",

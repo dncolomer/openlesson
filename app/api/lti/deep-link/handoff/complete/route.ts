@@ -39,26 +39,30 @@ export async function POST(req: NextRequest) {
     const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, selected.item);
     const draftToken = String(body.draftToken || "").trim();
     let summaryUrl: string | null = null;
-    if (extras?.role === "author" && selected.item.type === "protocol") {
-      if (draftToken) {
-        const record = await getActivityEditorDraftByRaw(draftToken);
-        const published = activityPublishedFromDraft({
-          activityId: selected.item.id,
-          publicToken: selected.item.publicToken,
-          name: selected.item.name || record?.payload.name,
-          problem: selected.item.text || record?.payload.problem,
-          durationMinutes: body.durationMinutes || record?.payload.durationMinutes,
-          conversationLanguage:
-            body.conversationLanguage || record?.payload.conversationLanguage,
-          commands: body.commands || record?.payload.commands,
-          referenceReady: record ? canvasWorkIsReady(record.payload.reference) : false,
-        });
-        await updateActivityEditorDraft({
-          token: draftToken,
-          patch: { published },
-        });
+    if (draftToken && selected.item.type === "protocol") {
+      const record = await getActivityEditorDraftByRaw(draftToken);
+      const published = activityPublishedFromDraft({
+        activityId: selected.item.id,
+        publicToken: selected.item.publicToken,
+        name: selected.item.name || record?.payload.name,
+        problem: selected.item.text || record?.payload.problem,
+        durationMinutes: body.durationMinutes || record?.payload.durationMinutes,
+        conversationLanguage:
+          body.conversationLanguage || record?.payload.conversationLanguage,
+        commands: body.commands || record?.payload.commands,
+        referenceReady: record ? canvasWorkIsReady(record.payload.reference) : false,
+      });
+      const saved = await updateActivityEditorDraft({
+        token: draftToken,
+        patch: { published },
+      });
+      if (saved?.payload.published) {
         summaryUrl = activityEditorReadyPath(draftToken);
+      } else if (extras?.role === "author") {
+        return jsonError(500, "Could not save the activity summary");
       }
+    }
+    if (extras?.role === "author" && selected.item.type === "protocol") {
       const activityId = selected.item.id || extras.activityId;
       await postSignedLaunchWebhook({
         url: extras.webhookUrl,

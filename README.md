@@ -72,4 +72,15 @@ Separate Bearer REST API at `FLOWCFG_EMBEDDINGS_BASE_URL`. App MCP at `POST /api
 | `POST` | `/v1/signals/tree-mismatch` (supported) |
 | `POST` / `GET` | `/v1/uncertainty-models` and `/v1/uncertainty-models/{id}` (supported) |
 
-This repository has no license file.
+## License
+
+Copyright (c) 2026 Daniel Colomer
+
+The Uncertain Systems app is licensed under the [GNU Affero General Public License v3.0](LICENSE). If your use case cannot accommodate AGPL terms, contact daniel@uncertain.systems about a commercial license.
+
+This license covers this repository only. It does not cover:
+
+- The separate hosted embeddings service or its models
+- The Uncertain Systems name and logos
+
+The `unsys-canvas` dependency is MIT licensed.

@@ -68,7 +68,7 @@ describe("session-pow-log catalog alignment", () => {
     expect(entries).toEqual([]);
   });
 
-  it("preserves privacy for paste and keystroke_cadence (no clipboard text or typed characters)", () => {
+  it("preserves privacy for paste (no clipboard text) and drops unrecorded keystroke_cadence", () => {
     const { entries } = sessionPowLogEntriesFromCanvas(
       [
         {
@@ -99,15 +99,12 @@ describe("session-pow-log catalog alignment", () => {
       { at: 2_000, fromId: 0 },
     );
 
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(1);
     expect(entries[0].catalogId).toBe("canvas.paste");
     expect(entries[0].detail).toBe("text/plain · 24 chars");
     expect(formatSessionPowLogLine(entries[0])).not.toContain("SUPER_SECRET");
     expect(formatSessionPowLogLine(entries[0])).not.toContain("SHOULD_NOT_APPEAR");
-
-    expect(entries[1].catalogId).toBe("canvas.keystroke_cadence");
-    expect(entries[1].detail).toBe("14 keys · 1200ms · med 85ms · 2 del");
-    expect(formatSessionPowLogLine(entries[1])).not.toContain("secret-password");
+    expect(entries.map((entry) => entry.catalogId)).not.toContain("canvas.keystroke_cadence");
   });
 
   it("accumulates live catalog counts and respects log window limit", () => {

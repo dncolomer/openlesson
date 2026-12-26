@@ -225,11 +225,9 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
       "multi_select",
       "pan",
       "zoom",
-      "hover",
       "paste",
       "undo",
       "redo",
-      "keystroke_cadence",
       "window_focus",
       "window_blur",
       "visibility_change",
@@ -261,7 +259,7 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     );
   });
 
-  it("emits pan, zoom, and hover, and still ignores retired tools and empty mount wipes", () => {
+  it("emits pan and zoom, ignores hover changes, and still ignores retired tools and empty mount wipes", () => {
     const rect = el("rectangle", "keep");
     const base = scene([rect], { zoom: { value: 1 }, scrollX: 0, scrollY: 0 });
     const zoomed = classifyIleWorkCanvasSceneDiff(
@@ -284,16 +282,13 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
       base,
       scene([rect], { hoveredElementIds: { keep: true } }),
     );
-    expect(actionsOf(hovered)).toEqual(["canvas/hover"]);
-    expect(hovered[0].metadata.hovered_ids).toEqual(["keep"]);
-    expect(hovered[0].metadata.prompt).toBe("keep");
+    expect(hovered).toEqual([]);
 
     const left = classifyIleWorkCanvasSceneDiff(
       scene([rect], { hoveredElementIds: { keep: true } }),
       scene([rect], { hoveredElementIds: {} }),
     );
-    expect(actionsOf(left)).toEqual(["canvas/hover"]);
-    expect(left[0].metadata.prompt).toBe("none");
+    expect(left).toEqual([]);
 
     expect(ileWorkCanvasElementContentFingerprint(base)).toBe(
       ileWorkCanvasElementContentFingerprint(
@@ -540,12 +535,6 @@ describe("Work-canvas scene-diff PoW (shipped classifier)", () => {
     );
     expect(actionsOf(panned)).toEqual(["canvas/pan"]);
     catalogRows.push(`canvas/pan prompt=${panned[0].metadata.prompt}`);
-    const hovered = classifyIleWorkCanvasSceneDiff(
-      before,
-      scene([rect], { hoveredElementIds: { "cat-rect": true } }),
-    );
-    expect(actionsOf(hovered)).toEqual(["canvas/hover"]);
-    catalogRows.push(`canvas/hover prompt=${hovered[0].metadata.prompt}`);
     catalogRows.push(`canvas/board_prompt prompt=${longPrompt}`);
     catalogRows.push(`canvas/expand_more prompt=${longPrompt} element_ids=sel-1,sel-2`);
 

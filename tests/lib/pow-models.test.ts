@@ -20,7 +20,6 @@ import {
   buildIleWorkCanvasActionUploadItem,
   buildIleWorkCanvasAttentionPowEvent,
   buildIleWorkCanvasHistoryPowEvent,
-  buildIleWorkCanvasKeystrokeCadencePowEvent,
   buildIleWorkCanvasPastePowEvent,
 } from "@/lib/work-canvas/work-canvas-pow";
 
@@ -49,10 +48,8 @@ describe("Proof-of-Work Model registry & Digital Canvas v1 catalog", () => {
       "canvas.paste",
       "canvas.undo",
       "canvas.redo",
-      "canvas.keystroke_cadence",
       "canvas.pan",
       "canvas.zoom",
-      "canvas.hover",
       "canvas.window_focus",
       "canvas.window_blur",
       "canvas.visibility_change",
@@ -121,7 +118,7 @@ describe("PowEventBatcher", () => {
 
       for (let i = 0; i < DIGITAL_CANVAS_POW_MODEL_V1.batching.maxEventsPerBatch; i += 1) {
         clock += 50;
-        batcher.enqueue({ action: "hover", metadata: { count: 1 } });
+        batcher.enqueue({ action: "pan", metadata: { count: 1 } });
       }
       expect(flushed).toHaveLength(2);
       expect(flushed[1]?.metadata?.event_count).toBe(
@@ -167,7 +164,7 @@ describe("KeystrokeCadenceTracker", () => {
 });
 
 describe("Digital Canvas v1 new event builders", () => {
-  it("builds privacy-safe paste, undo/redo, keystroke_cadence, and attention upload items", () => {
+  it("builds privacy-safe paste, undo/redo, and attention upload items", () => {
     const paste = buildIleWorkCanvasPastePowEvent({
       contentTypes: ["text/plain", "image/png"],
       textLength: 42,
@@ -194,23 +191,6 @@ describe("Digital Canvas v1 new event builders", () => {
       5_002,
     );
     expect(redoItem?.toolAction).toBe("redo");
-
-    const cadenceItem = buildIleWorkCanvasActionUploadItem(
-      "s-1",
-      buildIleWorkCanvasKeystrokeCadencePowEvent({
-        count: 3,
-        duration_ms: 250,
-        min_iki_ms: 100,
-        median_iki_ms: 125,
-        max_iki_ms: 150,
-        backspace_count: 0,
-        target_kind: "prompt_bar",
-        started_at_ms: 4_000,
-        ended_at_ms: 4_250,
-      }),
-      5_003,
-    );
-    expect(cadenceItem?.toolAction).toBe("keystroke_cadence");
 
     const blurItem = buildIleWorkCanvasActionUploadItem(
       "s-1",

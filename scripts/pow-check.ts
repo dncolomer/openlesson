@@ -123,7 +123,7 @@ if (!retired.length) {
 
 const kinds = listPowCatalogKinds();
 if (kinds.length < 42) {
-  errors.push(`expected at least 42 kinds (sim-only still listed), got ${kinds.length}`);
+  errors.push(`expected at least 42 kinds, got ${kinds.length}`);
 }
 
 if (errors.length) {

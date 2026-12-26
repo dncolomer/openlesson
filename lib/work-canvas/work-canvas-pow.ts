@@ -15,7 +15,6 @@ import {
 } from "@/lib/work-canvas/work-canvas-chrome";
 import type { IleProofOfWorkUploadItem } from "@/lib/session-pow-item";
 import { DIGITAL_CANVAS_POW_MODEL_ID } from "@/lib/pow-models/digital-canvas-v1";
-import type { KeystrokeCadenceBurst } from "@/lib/pow-models/keystroke-cadence";
 
 export const ILE_WORK_CANVAS_POW_TOOL_NAME = "canvas" as const;
 
@@ -37,11 +36,9 @@ export const ILE_WORK_CANVAS_USE_AND_PROMPT_ACTIONS = [
   "multi_select",
   "pan",
   "zoom",
-  "hover",
   "paste",
   "undo",
   "redo",
-  "keystroke_cadence",
   "window_focus",
   "window_blur",
   "visibility_change",
@@ -225,7 +222,7 @@ function snapshotPowElement(el: IleWorkCanvasElement): IleWorkCanvasElement {
 }
 
 /**
- * PoW baseline: id/geom/text/points/colors plus selection, hover, active tool,
+ * PoW baseline: id/geom/text/points/colors plus selection, active tool,
  * zoom, and scroll. Skips files. Copies primitives so Excalidraw in-place
  * mutation cannot collapse diffs.
  */
@@ -242,16 +239,10 @@ export function snapshotIleWorkCanvasPowScene(
     selectedRaw && typeof selectedRaw === "object" && !Array.isArray(selectedRaw)
       ? { ...(selectedRaw as Record<string, unknown>) }
       : {};
-  const hoveredRaw = appState.hoveredElementIds;
-  const hoveredElementIds =
-    hoveredRaw && typeof hoveredRaw === "object" && !Array.isArray(hoveredRaw)
-      ? { ...(hoveredRaw as Record<string, unknown>) }
-      : {};
   return {
     elements: elements.map((el) => snapshotPowElement(el)),
     appState: {
       selectedElementIds,
-      hoveredElementIds,
       activeTool: snapshotActiveTool(appState.activeTool),
       zoom: ileWorkCanvasZoomValue(appState),
       scrollX: Number(appState.scrollX) || 0,
@@ -352,17 +343,6 @@ function eventOf(
   };
 }
 
-function appStateIdList(
-  appState: Record<string, unknown> | null | undefined,
-  key: string,
-): string[] {
-  const raw = appState?.[key];
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
-  return Object.keys(raw as Record<string, unknown>).filter((id) =>
-    Boolean((raw as Record<string, unknown>)[id]),
-  );
-}
-
 function classifyViewportInteractions(
   prev: IleWorkCanvasScene,
   next: IleWorkCanvasScene,
@@ -397,23 +377,6 @@ function classifyViewportInteractions(
         dy: nextY - prevY,
         prompt: `${Math.round(nextX)},${Math.round(nextY)}`,
         count: 0,
-      }),
-    );
-  }
-
-  const prevHover = appStateIdList(prev.appState, "hoveredElementIds");
-  const nextHover = appStateIdList(next.appState, "hoveredElementIds");
-  if (prevHover.slice().sort().join(",") !== nextHover.slice().sort().join(",")) {
-    const nextMap = indexById(liveElements(next));
-    const hoveredEls = nextHover
-      .map((id) => nextMap.get(id))
-      .filter((el): el is IleWorkCanvasElement => Boolean(el));
-    events.push(
-      eventOf("hover", hoveredEls, {
-        hovered_ids: nextHover,
-        element_ids: nextHover,
-        count: nextHover.length,
-        prompt: nextHover.join(",") || "none",
       }),
     );
   }
@@ -749,27 +712,6 @@ export function buildIleWorkCanvasHistoryPowEvent(
       via,
       count: 1,
       multi: false,
-    },
-  };
-}
-
-export function buildIleWorkCanvasKeystrokeCadencePowEvent(
-  burst: KeystrokeCadenceBurst,
-): IleWorkCanvasPowEvent {
-  return {
-    toolName: ILE_WORK_CANVAS_POW_TOOL_NAME,
-    toolAction: "keystroke_cadence",
-    metadata: {
-      via: "keyboard",
-      count: burst.count,
-      duration_ms: burst.duration_ms,
-      min_iki_ms: burst.min_iki_ms,
-      median_iki_ms: burst.median_iki_ms,
-      max_iki_ms: burst.max_iki_ms,
-      backspace_count: burst.backspace_count,
-      target_kind: burst.target_kind,
-      started_at_ms: burst.started_at_ms,
-      ended_at_ms: burst.ended_at_ms,
     },
   };
 }

@@ -172,90 +172,6 @@
       "privacy": "content-included"
     },
     {
-      "kind": "canvas.append",
-      "type": "tool",
-      "tool_name": "canvas",
-      "tool_action": "append",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Append a written note.",
-      "trigger": "Simulator append of a written note.",
-      "delivery": "on-submit",
-      "privacy": "content-included"
-    },
-    {
-      "kind": "canvas.replace",
-      "type": "tool",
-      "tool_name": "canvas",
-      "tool_action": "replace",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Replace selected notes with rewritten text.",
-      "trigger": "Simulator rewrite of selected notes.",
-      "delivery": "on-submit",
-      "privacy": "content-included"
-    },
-    {
       "kind": "canvas.concepts",
       "type": "tool",
       "tool_name": "canvas",
@@ -382,48 +298,6 @@
       "privacy": "content-included"
     },
     {
-      "kind": "canvas.select",
-      "type": "tool",
-      "tool_name": "canvas",
-      "tool_action": "select",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Select board element ids.",
-      "trigger": "Simulator selection of board elements.",
-      "delivery": "gesture-end",
-      "privacy": "behavioral-only"
-    },
-    {
       "kind": "canvas.erase",
       "type": "tool",
       "tool_name": "canvas",
@@ -548,90 +422,6 @@
       "trigger": "Running a built-in canvas command button, shortcut, or laser gesture.",
       "delivery": "on-submit",
       "privacy": "content-included"
-    },
-    {
-      "kind": "canvas.commit",
-      "type": "tool",
-      "tool_name": "canvas",
-      "tool_action": "commit",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Commit the current walk step.",
-      "trigger": "End of a simulated walk step.",
-      "delivery": "on-submit",
-      "privacy": "behavioral-only"
-    },
-    {
-      "kind": "canvas.scene",
-      "type": "screen",
-      "tool_name": "canvas",
-      "tool_action": "scene",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Compact screen signature of live board text.",
-      "trigger": "Final board-text signature of a simulated sample.",
-      "delivery": "periodic",
-      "privacy": "behavioral-only"
     },
     {
       "kind": "canvas.draw_text",
@@ -1222,48 +1012,6 @@
       "privacy": "behavioral-only"
     },
     {
-      "kind": "canvas.hover",
-      "type": "tool",
-      "tool_name": "canvas",
-      "tool_action": "hover",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Uncertain Systems app: hover elements.",
-      "trigger": "Moving the pointer onto or off board elements.",
-      "delivery": "batched",
-      "privacy": "behavioral-only"
-    },
-    {
       "kind": "canvas.paste",
       "type": "tool",
       "tool_name": "canvas",
@@ -1387,48 +1135,6 @@
       "notes": "Uncertain Systems app: redo.",
       "trigger": "Triggering redo via Cmd/Ctrl+Shift+Z or Ctrl+Y on the board.",
       "delivery": "immediate",
-      "privacy": "behavioral-only"
-    },
-    {
-      "kind": "canvas.keystroke_cadence",
-      "type": "tool",
-      "tool_name": "canvas",
-      "tool_action": "keystroke_cadence",
-      "required_fields": [
-        {
-          "name": "type",
-          "type": "string",
-          "notes": "PoW row type."
-        },
-        {
-          "name": "tool_name",
-          "type": "string"
-        },
-        {
-          "name": "tool_action",
-          "type": "string"
-        }
-      ],
-      "optional_fields": [
-        {
-          "name": "timestamp_ms",
-          "type": "number",
-          "notes": "Client or sim clock, milliseconds."
-        },
-        {
-          "name": "payload",
-          "type": "string",
-          "notes": "Text payload; JSON strings are allowed."
-        },
-        {
-          "name": "metadata",
-          "type": "object",
-          "notes": "Opaque per-kind object. Extra keys are allowed."
-        }
-      ],
-      "notes": "Uncertain Systems app: typing cadence burst (no key values).",
-      "trigger": "Typing in a canvas text box or the board prompt bar.",
-      "delivery": "batched",
       "privacy": "behavioral-only"
     },
     {
@@ -1595,7 +1301,7 @@
         }
       ],
       "notes": "Uncertain Systems app: batched viewport/cadence events.",
-      "trigger": "Envelope for pan, zoom, hover and keystroke_cadence events (5 s or 40 events).",
+      "trigger": "Envelope for pan and zoom events (5 s or 40 events).",
       "delivery": "batched",
       "privacy": "behavioral-only"
     },

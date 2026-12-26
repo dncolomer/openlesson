@@ -50,12 +50,26 @@ const EMITTERS: Array<{ type: string; tool_name: string; tool_action: string }> 
 ];
 
 describe("pow-v1 ingest catalog", () => {
-  it("vendors pow-v1 revision 2 including sim-only kinds until S5", () => {
+  it("vendors pow-v1 revision 2 without unrecorded hover, cadence, or simulator-only kinds", () => {
     expect(POW_CATALOG_VERSION).toBe("pow-v1");
     const kinds = listPowCatalogKinds().map((kind) => kind.kind);
     expect(kinds).toContain("runner.prompt");
     expect(kinds).toContain("simulated");
-    expect(kinds).toContain("canvas.append");
+    expect(kinds).toContain("canvas.paste");
+    expect(kinds).toContain("canvas.window_focus");
+    expect(kinds).toContain("canvas.window_blur");
+    expect(kinds).toContain("canvas.visibility_change");
+    for (const dropped of [
+      "canvas.hover",
+      "canvas.keystroke_cadence",
+      "canvas.append",
+      "canvas.replace",
+      "canvas.select",
+      "canvas.commit",
+      "canvas.scene",
+    ]) {
+      expect(kinds).not.toContain(dropped);
+    }
     expect(kinds).not.toContain("eeg");
   });
 

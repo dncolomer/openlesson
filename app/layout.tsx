@@ -124,7 +124,7 @@ const softwareSchema = {
   description: UNSYS_STANDARD_SHARE_DESCRIPTION,
   featureList: [
     "Workspaces",
-    "v3 proof-of-work embeddings: process trace analysis",
+    "proof-of-work embeddings: process trace analysis",
     "Embeddable Knowledge Verification Protocols",
     "Continuous verification and gap analysis",
     "Proof-of-Work API for LMS integration",

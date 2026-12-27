@@ -159,9 +159,12 @@ describe("knowledge verification protocols only", () => {
     expect(PROTOCOL_PRODUCT_NAME).toBe("Embeddable Knowledge Verification Protocols");
     expect(PLATFORM_HERO.h1).toContain("Embeddable Knowledge Verification Protocols");
     expect(homepageCopyText()).toContain("Embeddable Knowledge Verification Protocols");
-    expect(homepageCopyText()).toContain("v3 proof-of-work embeddings");
+    expect(homepageCopyText()).toContain("proof-of-work embeddings");
+    expect(homepageCopyText()).not.toContain("v3 proof-of-work embeddings");
     expect(homepageCopyText()).toContain("distance to the reference embeddings");
-    expect(homepageCopyText()).toContain("Uncertainty reduction");
+    expect(homepageCopyText()).toContain("uncertainty reduction");
+    expect(homepageCopyText()).toContain("Mental Model Maturity");
+    expect(homepageCopyText()).toContain("Four readings of the same proof-of-work catalog.");
     expect(homepageCopyText()).not.toMatch(/closeness to the reference/i);
     expect(homepageCopyText()).not.toMatch(/skills embeddings model|AI-use embeddings model/i);
     expect(homepageCopyText()).not.toContain("\u2014");

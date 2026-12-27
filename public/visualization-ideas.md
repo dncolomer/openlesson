@@ -1,24 +1,24 @@
 ---
 name: visualization-ideas
-description: Figures for Uncertain Systems knowledge-region results. Use with /skill.md field meanings. Three professor readings from v3 proof-of-work embeddings: Reference, Skills, and AI use.
+description: Figures for Uncertain Systems knowledge-region results. Use with /skill.md field meanings. Four professor readings from proof-of-work embeddings: Reference Proximity, Mental Model Maturity, Skills, and AI use.
 ---
 
 # Uncertain Systems visualization ideas
 
 Use this skill after you have loaded `/skill.md` and fetched class readings (`get_protocol_class_readings`). Field meanings live there. This file is **how to draw** those fields, not a second schema.
 
-Professors have **three use cases**, all built on the same proof-of-work catalog. Do not draw uncertainty clusters, behaviour clusters, cluster archetypes, cluster labels, cluster badges, or cluster charts.
+Professors have **four readings**, all built on the same proof-of-work catalog. Do not draw uncertainty clusters, behaviour clusters, cluster archetypes, cluster labels, cluster badges, or cluster charts.
 
 Data you actually have:
 
-- `GET /api/v3/protocols/{protocol_id}/readings`: class-level Reference, Skills, and AI use from stored service fields.
+- `GET /api/v3/protocols/{protocol_id}/readings`: class-level Reference Proximity, Mental Model Maturity, Skills, and AI use from stored service fields.
 - `GET /api/v3/knowledge-regions/{id}`: protocols and `samples` (`identity`, `origin`, `point_kind`, `run_id`, `flow_id`). **No distances and no vectors.** Public v3 does not return `clusters`.
 - Leftover REST `GET …/candidates/{candidate_id}`: `observations[].unsys.distance` (and `excess`, `steps`), `path`, `pairwise`. Same shape for simulated identities and real learners. Default Path model id is `flowcfg-v2.1-learned-d96` (`embedding_model_id`). Path / pairwise L2 is only comparable within one `model_id`. `unsys.*` does not depend on Path model. See **Path model versions** in `/skill.md`. Public v3 does not return `nearest_cluster_id`. Prefer `get_protocol_class_readings`.
 - `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`: service-generated tree for display. Professors do not build or edit it.
 
 Do not invent vectors. Do not treat nearness to an AI-use sample as a detection result. Each institution defines acceptable AI use.
 
-## 1. Reference (required)
+## 1. Reference Proximity (required)
 
 **Answers:** Distance to the reference embeddings, and Uncertainty reduction (how efficiently the student reduces uncertainty compared with the expected path, from active inference).
 
@@ -50,9 +50,9 @@ The public candidate body does not include vectors, so you cannot recompute AI-u
 
 ### Professor class overview
 
-**Answers:** Where the current group sits on Reference.
+**Answers:** Where the current group sits on Reference Proximity.
 
-1. `get_protocol_class_readings` for class-level Reference, Skills, and AI use.
+1. `get_protocol_class_readings` for class-level Reference Proximity, Mental Model Maturity, Skills, and AI use.
 2. Optional: `get_knowledge_region` for identities with `origin: "human"`.
 3. A table of latest `unsys.distance` per identity. Optional histogram of those distances. Color/shape by protocol (`flow_id`) if the region has several.
 

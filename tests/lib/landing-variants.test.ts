@@ -59,7 +59,7 @@ describe("live landing hero", () => {
     expect(heroes).toContain("MarketingDirectoryHero");
     expect(heroes).toContain("md:grid-cols-1");
     expect(heroes).toContain("lg:grid-cols-12");
-    expect(heroes).toContain("xl:grid-cols-3");
+    expect(heroes).toContain("sm:grid-cols-2");
     expect(heroes).toContain("data-home-hero-editorial");
     expect(heroes).not.toContain("data-home-hero-strip");
     expect(heroes).not.toContain("data-region-image-variants");

@@ -733,7 +733,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     annotations: { readOnlyHint: true },
   },
   get_knowledge_region_candidate: {
-    description: `Not on the professor journey. Class-level readings are get_protocol_class_readings (Reference, Skills, AI use). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
+    description: `Not on the professor journey. Class-level readings are get_protocol_class_readings (Reference Proximity, Mental Model Maturity, AI use, Skills Model). REST: GET ${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}.`,
     inputSchema: {
       type: "object",
       properties: {

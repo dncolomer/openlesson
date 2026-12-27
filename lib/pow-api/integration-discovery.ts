@@ -6,7 +6,7 @@ export const UNCERTAIN_SYSTEMS_SCOPE = {
     "Verify learning using real product proof of work, not quizzes in isolation.",
   pillars: [
     "Protocol management: create, list, update, and delete knowledge verification protocols",
-    "Knowledge Regions: create, list, update, delete, and simulate labelled sets. Class-level readings: Reference, Skills, AI use",
+    "Knowledge Regions: create, list, update, delete, and simulate labelled sets. Class-level readings: Reference Proximity, Mental Model Maturity, Skills, AI use",
     "Proof of work is recorded in the product UI, not a public agent session loop",
   ],
   workspace_model:

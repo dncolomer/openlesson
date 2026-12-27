@@ -11,7 +11,7 @@ import {
 } from "@/lib/pow-api/agent-api-docs";
 import { AGENT_TOOL_SURFACE } from "@/lib/pow-api/agent-tool-surface";
 import { EXPLORATION_STRATEGY_IDS } from "@/lib/regions/region-simulation";
-import { MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
+import { MCP_COMPAT_EVIDENCE_TOOLS, MCP_EVIDENCE_TOOLS } from "@/lib/pow-api/mcp-tools/evidence-tools";
 
 const ROOT = join(__dirname, "../..");
 
@@ -22,6 +22,10 @@ describe("agent API docs catalog", () => {
     expect(create?.inputSchema.properties).not.toHaveProperty("custom_strategies");
     expect(create?.inputSchema.properties).not.toHaveProperty("strategy_ids");
     expect(create?.description).toContain("400");
+    expect(
+      MCP_COMPAT_EVIDENCE_TOOLS.find((tool) => tool.name === "get_knowledge_region_candidate")
+        ?.description,
+    ).toContain("Reference Proximity, Mental Model Maturity, AI use, Skills Model");
   });
 
   it("covers public errors and complex schemas used by the docs UI", () => {
@@ -123,7 +127,17 @@ describe("agent API docs catalog", () => {
   it("ships visualization-ideas.md and coding-agents index points at it", () => {
     const viz = readFileSync(join(ROOT, "public/visualization-ideas.md"), "utf8");
     expect(viz).toContain("name: visualization-ideas");
-    expect(viz).toContain("three use cases");
+    expect(viz).toContain("four readings");
+    expect(viz).toContain("## 2. Mental Model Maturity (required)");
+    expect(viz).toContain("## 3. Skills (required)");
+    expect(viz).toContain("## 4. AI use (required)");
+    expect(viz).toContain("value_band");
+    expect(viz).toContain("[0, 1]");
+    expect(viz).toContain("Uncertain (0 to 0.25)");
+    expect(viz).toContain("Partial (0.25 to 0.5)");
+    expect(viz).toContain("Connected (0.5 to 0.75)");
+    expect(viz).toContain("Coherent (0.75 to 1)");
+    expect(viz).not.toContain("## 2. Skills (required)");
     expect(viz).not.toContain("Cluster wheel");
     expect(viz).toContain("nearest_cluster_id");
     expect(viz).toContain("unsys.distance");

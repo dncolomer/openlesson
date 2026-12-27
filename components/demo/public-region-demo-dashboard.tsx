@@ -51,7 +51,7 @@ export function PublicRegionDemoDashboard({
                   Uncertain Systems
                 </p>
                 <h1 className="min-w-0 max-w-full whitespace-normal break-words text-base font-semibold leading-tight text-[var(--kr-ink)] sm:text-[17px]">
-                  Three readings
+                  Readings
                 </h1>
               </div>
             </div>

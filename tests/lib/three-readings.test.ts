@@ -227,6 +227,10 @@ describe("three readings view", () => {
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
     expect(html).toContain("data-three-readings-class");
+    expect(model.title).toBe("Limits and continuity");
+    expect(presentThreeReadingsFromLti({ ...sampleLtiActivityResults(), protocolName: "" }).title).toBe(
+      "Readings",
+    );
     expect(model.engineName).toBe("v3 proof-of-work embeddings");
     expect(html).not.toContain("Engine:");
     expect(html).not.toContain("data-three-readings-class-summary");

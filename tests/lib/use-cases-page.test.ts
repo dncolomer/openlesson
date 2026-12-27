@@ -83,12 +83,12 @@ describe("use cases page", () => {
       RECRUITMENT_HIRING_VIDEO_ID,
     ]);
     expect(USE_CASES.map((item) => item.videoEmbedUrl)).toEqual([
-      "https://www.youtube-nocookie.com/embed/_1s_gi60CVE",
-      "https://www.youtube-nocookie.com/embed/sKRQcGhQ_Cw",
+      "https://www.youtube-nocookie.com/embed/mEULVcefJyc",
+      "https://www.youtube-nocookie.com/embed/oN3P8wByr44",
     ]);
     expect(USE_CASES.map((item) => item.videoWatchUrl)).toEqual([
-      "https://youtu.be/_1s_gi60CVE",
-      "https://youtu.be/sKRQcGhQ_Cw",
+      "https://youtu.be/mEULVcefJyc",
+      "https://youtu.be/oN3P8wByr44",
     ]);
     expect(USE_CASES_DIRECTORY.map((item) => item.href)).toEqual([
       "#embeddings-proof-of-work",
@@ -163,24 +163,24 @@ describe("use cases page", () => {
     expect(existsSync(join(ROOT, "public/docs/university-demo-key-slides.pdf"))).toBe(false);
   });
 
-  it("shows academic and recruitment walkthroughs with the v3 demo videos", () => {
+  it("shows academic and recruitment walkthroughs with the current demo videos", () => {
     const academic = USE_CASES.find((item) => item.id === "academic-teaching");
     expect(academic?.directoryLabel).toBe("Academic & teaching");
     expect(academic?.title).toBe("Academic & Teaching");
     expect(academic?.videoTitle).toBe("Uncertain Systems for Universities: Proof of Work");
-    expect(academic?.videoId).toBe("_1s_gi60CVE");
+    expect(academic?.videoId).toBe("mEULVcefJyc");
     expect(academic?.summary).toMatch(/universities/i);
     expect(academic?.summary).toMatch(/LMS/i);
     expect(academic?.summary).toMatch(/AI tutors/i);
     expect(youtubeThumbnailUrl(ACADEMIC_TEACHING_VIDEO_ID)).toBe(
-      "https://i.ytimg.com/vi/_1s_gi60CVE/hqdefault.jpg",
+      "https://i.ytimg.com/vi/mEULVcefJyc/hqdefault.jpg",
     );
 
     const hiring = USE_CASES.find((item) => item.id === "recruitment-hiring");
     expect(hiring?.directoryLabel).toBe("Recruitment & hiring");
     expect(hiring?.title).toBe("Recruitment & Hiring");
     expect(hiring?.videoTitle).toBe("Uncertain Systems for Hiring Teams: Proof of Work");
-    expect(hiring?.videoId).toBe("sKRQcGhQ_Cw");
+    expect(hiring?.videoId).toBe("oN3P8wByr44");
     expect(hiring?.summary).toMatch(/technical interviews/i);
     expect(hiring?.summary).toMatch(/take-home/i);
 

@@ -624,7 +624,7 @@ export function presentThreeReadingsFromRegion(
     null;
   const name = String(details.name || "").trim();
   return withClassView({
-    title: name && !/rookmere/i.test(name) ? name : "Three readings",
+    title: name && !/rookmere/i.test(name) ? name : "Readings",
     subtitle: null,
     previewHref: null,
     people,
@@ -663,7 +663,7 @@ export function presentThreeReadingsFromLti(
         row.id.endsWith(`:${wanted}`),
     )?.id ?? people[0]?.id ?? null;
   return withClassView({
-    title: String(model.protocolName || "").trim() || "Three readings",
+    title: String(model.protocolName || "").trim() || "Readings",
     subtitle: null,
     previewHref: model.previewHref || null,
     people,

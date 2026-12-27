@@ -241,7 +241,7 @@ export function LandingOutcomesSection() {
         </div>
 
         <div className="lg:col-span-8">
-          <ul className="arch-plate grid divide-y divide-[#e8eaee]/10 xl:grid-cols-3 xl:divide-x xl:divide-y-0">
+          <ul className="arch-plate grid grid-cols-1 [&>li]:border-[#e8eaee]/10 [&>li:not(:last-child)]:border-b sm:grid-cols-2 sm:[&>li:nth-child(odd)]:border-r sm:[&>li:nth-child(-n+2)]:border-b sm:[&>li:nth-last-child(-n+2)]:border-b-0">
             {PLATFORM_OUTCOMES.items.map((item, idx) => (
               <li key={item.name} className="flex min-w-0 flex-col justify-between p-6 sm:p-7">
                 <div>

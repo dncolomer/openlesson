@@ -57,14 +57,14 @@ export const SCIENCE_HUB_COPY = {
     "LLM grading is unreliable and hard to explain. An explicit model is easier to explain and audit.",
   embeddingEyebrow: "EMBEDDING SPACE",
   embeddingTitle: "Why embedding space",
-  embeddingKicker: "Proof of work, three class-level readings",
+  embeddingKicker: "Proof of work, four class-level readings",
   embeddingImageSrc: "/science/embedding-space.webp",
   embeddingImageAlt:
-    "Pitch figure: class-level v3 proof-of-work embeddings in a knowledge region, with distance to the reference embeddings.",
+    "Pitch figure: class-level proof-of-work embeddings in a knowledge region, with distance to the reference embeddings.",
   embeddingP1:
-    "Proof of work is embedded so similar ways of reasoning sit near each other. A knowledge region holds that work around a topic you care about, ready for three professor readings of the same catalog.",
+    "Proof of work is embedded so similar ways of reasoning sit near each other. A knowledge region holds that work around a topic you care about, ready for four professor readings of the same catalog.",
   embeddingP2:
-    "Professors then use three class-level readings of the v3 proof-of-work embeddings catalog: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use. Distance is measured in the embedding; the figure is a 2D projection of it.",
+    "Professors then use four class-level readings of the proof-of-work embeddings catalog: Reference Proximity (distance to the reference embeddings and uncertainty reduction), Mental Model Maturity, Skills, and AI use. Distance is measured in the embedding; the figure is a 2D projection of it.",
   embeddingCallout:
     "That is why embedding space is useful for proof-of-work analysis: a trail of work becomes something you can compare and follow.",
 } as const;

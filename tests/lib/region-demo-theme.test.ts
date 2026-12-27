@@ -90,6 +90,8 @@ describe("public demo region theme toggle and resolution", () => {
     expect(visual).toContain("REGION_DEMO_THEME_STORAGE_KEY");
 
     const dashboard = read("components/demo/public-region-demo-dashboard.tsx");
+    expect(dashboard).toContain("Readings");
+    expect(dashboard).not.toContain("Three readings");
     expect(dashboard).toContain("data-knowledge-region-theme-toggle");
     expect(dashboard).toContain('data-knowledge-region-theme-option="light"');
     expect(dashboard).toContain('data-knowledge-region-theme-option="dark"');

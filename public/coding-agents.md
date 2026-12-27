@@ -1,12 +1,12 @@
 # Uncertain Systems: coding agents
 
-The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (Reference, Skills, AI use). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`. Embeddings host (reference embeddings, not MCP): **`/skill.md`** Embeddings host, `docs/EMBEDDINGS_API.md`.
+The agent skill is **`/skill.md`**. Load that file for every endpoint, schema, error, example, and how to read result fields (Reference Proximity, Mental Model Maturity, Skills, AI use). Figures: **`/visualization-ideas.md`**. This page is a short index. Human drop-in page: `/embed`. Human docs: `/docs/proof-of-work-api`. Embeddings host (reference embeddings, not MCP): **`/skill.md`** Embeddings host, `docs/EMBEDDINGS_API.md`.
 
 ## What you can do
 
 Three public families, REST ↔ MCP for the professor journey:
 
-1. **Protocol API** (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`): pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference, Skills, AI use. One Author source (`challenge` or `opening_canvas_scene`), enforced channels, labeled links, optional starting-board URL.
+1. **Protocol API** (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`): pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference Proximity, Mental Model Maturity, Skills, AI use. One Author source (`challenge` or `opening_canvas_scene`), enforced channels, labeled links, optional starting-board URL.
 2. **Protocol settings** (`/api/v3/protocol-settings`): named canvas looks from paintable parts. Do not send `prompt`. Mint `/preview/{token}` for a human.
 3. **Knowledge Regions API** (`/api/v3/knowledge-regions`): full CRUD plus options (protocols, Uncertain Systems simulation catalog, AI-use simulation) for labelled simulated sets.
 

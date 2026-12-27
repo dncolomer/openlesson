@@ -81,8 +81,8 @@ export const PLATFORM_LAYERS = {
 
 export const PLATFORM_CORE = {
   eyebrow: "KNOWLEDGE REGIONS",
-  title: "A knowledge region holds proof of work for three professor readings.",
-  p1: "Every session writes to the same v3 proof-of-work embeddings catalog. Professors then use three class-level readings of that catalog: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
+  title: "A knowledge region holds proof of work for four professor readings.",
+  p1: "Every session writes to the same proof-of-work embeddings catalog. Professors then use four class-level readings of that catalog: Reference Proximity (distance to the reference embeddings and uncertainty reduction), Mental Model Maturity, Skills, and AI use.",
   p2: "Use a region as the target for an Embeddable Knowledge Verification Protocol. Build it privately for your team or institution without exposing internal APIs, strategy documents, or proprietary material.",
   scienceHref: SCIENCE_HUB_PATH,
   scienceLabel: "Read the science",
@@ -232,19 +232,26 @@ export const RESEARCH_PARTNERS = {
 
 export const PLATFORM_OUTCOMES = {
   eyebrow: "USE CASES",
-  title: "Three readings of the same proof-of-work catalog.",
-  lead: "For professors, Uncertain Systems offers three use cases, all built on the same proof-of-work catalog.",
+  title: "Four readings of the same proof-of-work catalog.",
+  lead: "For professors, Uncertain Systems offers four readings, all built on the same proof-of-work catalog.",
   cta: DISCOVERY_CTA_LABEL,
   ctaHref: ENTERPRISE_SETUP_MAILTO,
   moreCta: "Read the use cases",
   moreHref: USE_CASES_PATH,
   items: [
     {
-      eyebrow: "REFERENCE",
-      name: "Reference",
-      body: "Distance to the reference embeddings, and Uncertainty reduction.",
+      eyebrow: "REFERENCE PROXIMITY",
+      name: "Reference Proximity",
+      body: "Distance to the reference embeddings, and uncertainty reduction.",
       href: `${USE_CASES_PATH}#academic-teaching`,
-      hrefLabel: "Reference",
+      hrefLabel: "Reference Proximity",
+    },
+    {
+      eyebrow: "MENTAL MODEL MATURITY",
+      name: "Mental Model Maturity",
+      body: "A continuous reading in four bands: Uncertain, Partial, Connected, and Coherent.",
+      href: `${USE_CASES_PATH}#academic-teaching`,
+      hrefLabel: "Mental Model Maturity",
     },
     {
       eyebrow: "SKILLS",
@@ -256,7 +263,7 @@ export const PLATFORM_OUTCOMES = {
     {
       eyebrow: "AI USE",
       name: "AI use",
-      body: "How AI was used, when it entered the work, and how the class treated AI output. For example full outsourcing, a recall helper, or an operational helper.",
+      body: "How AI was used (autonomous work, recall helper, operational helper, or full outsourcing), when it entered the work, and how its output was treated.",
       href: `${USE_CASES_PATH}#academic-teaching`,
       hrefLabel: "AI use",
     },

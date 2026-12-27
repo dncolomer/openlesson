@@ -43,8 +43,8 @@ export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_HREF =
 export const EMBEDDINGS_PROOF_OF_WORK_VIDEO_EMBED_URL =
   `https://www.youtube-nocookie.com/embed/${EMBEDDINGS_PROOF_OF_WORK_VIDEO_ID}` as const;
 
-export const ACADEMIC_TEACHING_VIDEO_ID = "_1s_gi60CVE" as const;
-export const RECRUITMENT_HIRING_VIDEO_ID = "sKRQcGhQ_Cw" as const;
+export const ACADEMIC_TEACHING_VIDEO_ID = "mEULVcefJyc" as const;
+export const RECRUITMENT_HIRING_VIDEO_ID = "oN3P8wByr44" as const;
 
 function youtubeItem(videoId: string) {
   return {

@@ -1,7 +1,7 @@
 /**
  * Single inventory of public agent tools (MCP tools/list + REST twins).
  * Professor journey: catalog pick or create, prepare-problem, view-only
- * uncertainty tree, class-level three readings. Knowledge Regions remain
+ * uncertainty tree, class-level readings. Knowledge Regions remain
  * for labelled simulated sets. Learning Maps, workspaces, Helios map tools,
  * headless proof-of-work, Snapshot, and Stash are not public.
  */
@@ -167,7 +167,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "protocols:read",
     summary:
-      "Class-level three readings from stored service fields: Reference, Skills, and AI use, plus per-person stored readings. Engine: v3 proof-of-work embeddings.",
+      "Class-level readings from stored service fields: Reference Proximity, Mental Model Maturity, AI use, and Skills Model, plus per-person stored readings. Engine: v3 proof-of-work embeddings.",
     rest: {
       method: "GET",
       path: PROTOCOL_CLASS_READINGS_API_PATH,
@@ -189,7 +189,7 @@ export const AGENT_TOOL_SURFACE = [
     family: "protocol",
     scope: "protocols:read",
     summary:
-      "All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use readings.",
+      "All runs for one external_user_id on an activity, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model readings.",
     rest: {
       method: "GET",
       path: PROTOCOL_PERSON_API_PATH,
@@ -512,7 +512,7 @@ export const AGENT_COMPAT_REST_SURFACE = [
     family: "knowledge_region",
     scope: "knowledge-regions:read",
     summary:
-      "Not on the professor journey. Class-level readings are get_protocol_class_readings (Reference, Skills, AI use).",
+      "Not on the professor journey. Class-level readings are get_protocol_class_readings (Reference Proximity, Mental Model Maturity, AI use, Skills Model).",
     rest: {
       method: "GET" as const,
       path: `${KNOWLEDGE_REGION_API_BASE}/{knowledge_region_id}/candidates/{candidate_id}`,

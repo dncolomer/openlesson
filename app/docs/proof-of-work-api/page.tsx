@@ -78,8 +78,8 @@ Content-Type: application/json`}</pre>
               family at <code className="text-neutral-300">/api/v3/knowledge-regions</code>. Create
               takes protocol ids and optional AI-use catalog ids. Uncertain Systems prepares
               simulated data. Class-level readings are{" "}
-              <code className="text-neutral-300">get_protocol_class_readings</code> (Reference,
-              Skills, and AI use).
+              <code className="text-neutral-300">get_protocol_class_readings</code> (Reference
+              Proximity, Mental Model Maturity, AI use, and Skills Model).
             </li>
             <li>
               <strong className="font-medium text-neutral-200">Embeddings host</strong>: separate

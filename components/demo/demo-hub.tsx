@@ -74,8 +74,8 @@ export function DemoHub() {
                 Open group results
               </h2>
               <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-                Three readings with visuals: Reference distance, taxonomies, and AI use. See how
-                many people sit in each type.
+                Four readings with visuals: Reference Proximity, Mental Model Maturity, AI use, and
+                the Skills Model. See how many people sit in each type.
               </p>
               <p className="mt-6 text-sm text-[var(--kr-ink)]">Launch results</p>
             </div>

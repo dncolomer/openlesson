@@ -332,16 +332,16 @@ describe("lti deep link intro", () => {
     expect(html).toContain("Read-only uncertainty tree");
     expect(html).toContain("Students work on the canvas");
     expect(html).toContain("Group view");
-    expect(html).toContain("distance to the reference embeddings");
-    expect(html).toContain("Uncertainty reduction");
-    expect(html).toContain("Skills");
+    expect(html).toContain("Reference Proximity");
+    expect(html).toContain("Mental Model Maturity");
+    expect(html).toContain("Skills Model");
     expect(html).toContain("AI use");
     expect(html).toContain('href="https://www.uncertain.systems"');
     expect(html).toContain('href="https://www.uncertain.systems/demo/canvas"');
     expect(html).toContain('href="https://www.uncertain.systems/demo/moodle"');
     expect(html).toContain("data-lti-canvas-demo");
     expect(html).toContain("data-lti-moodle-demo");
-    expect(html).toContain("three readings");
+    expect(html).toContain("group readings");
     expect(html).toContain('target="_blank"');
     expect(html).toContain("data-lti-uncertain-systems-site");
     expect(html.indexOf("Uncertain Systems is for group activities on a canvas")).toBeLessThan(

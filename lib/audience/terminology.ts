@@ -124,7 +124,7 @@ const LTI: ProductTerms = {
     "Solve once on the canvas if you want your own reference. If you skip it, Uncertain Systems generates one. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated class",
   simulatedGroupHint:
-    "Simulated students are always labelled and never mixed into real results. They sit on the same class view: Reference, Skills, and AI use.",
+    "Simulated students are always labelled and never mixed into real results. They sit on the same class view: Reference Proximity, Mental Model Maturity, AI use, and Skills Model.",
   groupSize: "Class size",
   referenceHint:
     "Solve once on the canvas. That work becomes the reference. If you skip it, Uncertain Systems generates one.",
@@ -132,7 +132,7 @@ const LTI: ProductTerms = {
     "Draw your solution on the canvas in another tab before you add the activity.",
   classMapTitle: "Class view",
   classMapBody:
-    "After students work on the canvas, open this activity from the course. You will see three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
+    "After students work on the canvas, open this activity from the course. You will see four readings: Reference Proximity, Mental Model Maturity, AI use, and Skills Model.",
   classMapEmpty:
     "The class view fills in as students work. Record an optional reference on the canvas if you want one.",
   simulatedGroup: "Simulated class",
@@ -195,7 +195,7 @@ const LTI: ProductTerms = {
   pathsButton: "Learner paths",
   individualPaths: "Individual learner paths over time",
   individualPathsHint:
-    "Track Reference, Skills, and AI use across observations.",
+    "Track Reference Proximity, Mental Model Maturity, AI use, and Skills Model across observations.",
   filterUsers: "Filter learners…",
   selectedUserLabel: "Selected learner",
   noMatchingUsers: "No matching learners.",
@@ -207,7 +207,7 @@ const LTI: ProductTerms = {
   approachesGrouped: "Skills",
   distanceFromTrajectory: "Distance from the class trajectory",
   pathDistanceHint:
-    "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
+    "Reference Proximity, Mental Model Maturity, AI use, and Skills Model at each observation",
   noUserObservations: "No learner observations are available in this region.",
   pathOnTrack: "On track. This work sits on the class's typical path.",
   pathDrifting: "Drifting. This work sits a little off the class's typical path.",
@@ -238,7 +238,7 @@ const SIGNED: ProductTerms = {
     "Solve once on the canvas if you want your own reference. If you skip it, Uncertain Systems generates one. Then it gets the problem ready.",
   addSimulatedGroup: "Add a simulated group",
   simulatedGroupHint:
-    "Simulated users are always labelled and never mixed into real results. They sit on the same group view: Reference, Skills, and AI use.",
+    "Simulated users are always labelled and never mixed into real results. They sit on the same group view: Reference Proximity, Mental Model Maturity, AI use, and Skills Model.",
   groupSize: "Group size",
   referenceHint:
     "Solve once on the canvas. That work becomes the reference. If you skip it, Uncertain Systems generates one.",
@@ -246,7 +246,7 @@ const SIGNED: ProductTerms = {
     "Draw your solution on the canvas in another tab before you add the activity.",
   classMapTitle: "Group view",
   classMapBody:
-    "After users work on the canvas, open this activity. You will see three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
+    "After users work on the canvas, open this activity. You will see four readings: Reference Proximity, Mental Model Maturity, AI use, and Skills Model.",
   classMapEmpty:
     "The group view fills in as users work. Record an optional reference on the canvas if you want one.",
   simulatedGroup: "Simulated group",
@@ -309,7 +309,7 @@ const SIGNED: ProductTerms = {
   pathsButton: "User paths",
   individualPaths: "Individual user paths over time",
   individualPathsHint:
-    "Track Reference, Skills, and AI use across observations.",
+    "Track Reference Proximity, Mental Model Maturity, AI use, and Skills Model across observations.",
   filterUsers: "Filter users…",
   selectedUserLabel: "Selected user",
   noMatchingUsers: "No matching users.",
@@ -321,7 +321,7 @@ const SIGNED: ProductTerms = {
   approachesGrouped: "Skills",
   distanceFromTrajectory: "Distance from the typical path",
   pathDistanceHint:
-    "Distance to the reference embeddings, Uncertainty reduction, and AI use at each observation",
+    "Reference Proximity, Mental Model Maturity, AI use, and Skills Model at each observation",
   noUserObservations: "No user observations are available in this region.",
   pathOnTrack: "On track. This work sits on the typical path.",
   pathDrifting: "Drifting. This work sits a little off the typical path.",

@@ -38,7 +38,7 @@ export const PROFESSOR_JOURNEY_STEPS: readonly ProfessorJourneyStep[] = [
   {
     id: "class-view",
     title: "Group view",
-    body: "Open the activity again for three readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, and AI use.",
+    body: "Open the activity again for four readings: Reference Proximity, Mental Model Maturity, AI use, and Skills Model.",
   },
 ];
 

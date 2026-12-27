@@ -1,11 +1,14 @@
 "use client";
 
-import { Layers, Sparkles, Target } from "lucide-react";
+import { Brain, Layers, Sparkles, Target } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   AiUseGroupCards,
   BloomTaxonomyView,
   DistanceHistogram,
+  FamilyDistribution,
+  MentalModelMaturityBars,
+  SkillsModelUnlock,
 } from "@/components/readings/readings-charts";
 import {
   distanceBandForValue,
@@ -15,9 +18,15 @@ import {
 import {
   classDistanceStatusCopy,
   classUncertaintyTreeStatusCopy,
+  formatProximity,
   formatStoredDistance,
+  mentalModelBandLabel,
   type ThreeReadingsModel,
 } from "@/lib/readings/three-readings";
+import {
+  MENTAL_MODEL_MATURITY_DEFINITIONS,
+  mentalModelValueBand,
+} from "@/lib/readings/v4-axes";
 import {
   THREE_READING_TABS,
   threeReadingTabFromKey,
@@ -58,6 +67,7 @@ function ReadingTabIcon({ id }: { id: ThreeReadingTabId }) {
     strokeWidth: 1.75,
   };
   if (id === "reference") return <Target {...props} data-three-readings-tab-icon="reference" />;
+  if (id === "maturity") return <Brain {...props} data-three-readings-tab-icon="maturity" />;
   if (id === "work") return <Layers {...props} data-three-readings-tab-icon="work" />;
   return <Sparkles {...props} data-three-readings-tab-icon="ai" />;
 }
@@ -85,9 +95,9 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
     reference: (
       <>
         <p className={LABEL}>Reading 1</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Reference</h2>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Reference Proximity</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          Distance to the reference embeddings, and Uncertainty reduction.
+          Cosine proximity to the reference path, and Uncertainty reduction.
         </p>
 
         <div className="mt-6" data-three-readings-reference-embeddings="">
@@ -108,14 +118,21 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
             );
           })()}
           <p className="mt-2 text-sm text-[var(--kr-ink-secondary)]">
-            Group median of stored distances. Lower is closer to the reference path.
+            Group median of stored distances. Lower distance is closer. Cosine proximity is 1 minus
+            that stored distance.
             {reference.storedDistanceCount > 0
               ? ` ${peopleLine(reference.storedDistanceCount)} have a stored distance.`
               : ""}
           </p>
+          <p className="mt-2 font-mono text-sm text-[var(--kr-ink-muted)]" data-reference-proximity="">
+            Median cosine proximity{" "}
+            {formatProximity(
+              reference.medianDistance == null ? null : 1 - reference.medianDistance,
+            )}
+          </p>
           <DistanceHistogram values={model.people.map((row) => row.distance.value)} />
           {reference.uncertainCount > 0 && reference.readyCount === 0 ? (
-            <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Uncertain</p>
+            <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Generated reference</p>
           ) : null}
         </div>
 
@@ -145,26 +162,65 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
         </div>
       </>
     ),
-    work: (
+    maturity: (
       <>
         <p className={LABEL}>Reading 2</p>
-        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Skills</h2>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Mental Model Maturity</h2>
         <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
-          Bloom taxonomy only. Each card is one cognitive level. Bars and shares show how many people sit in that level.
+          A [0, 1] reading with a matching band: Uncertain (no stable model yet), Partial
+          (isolated pieces), Connected (linked across steps), Coherent (unified coherent model).
         </p>
+        {(() => {
+          const valueBand = mentalModelValueBand(classView.maturity.medianValue);
+          const band = mentalModelBandLabel(valueBand);
+          const definition = valueBand ? MENTAL_MODEL_MATURITY_DEFINITIONS[valueBand] : null;
+          return (
+            <>
+              <p className="mt-4 text-3xl text-[var(--kr-ink)]" data-mental-model-band="">
+                {band}
+              </p>
+              <p className="mt-1 font-mono text-sm text-[var(--kr-ink-muted)]">
+                {classView.maturity.medianValue == null
+                  ? "Not yet"
+                  : classView.maturity.medianValue.toFixed(3)}
+                {definition ? ` · ${definition}` : ""}
+              </p>
+            </>
+          );
+        })()}
         <div className="mt-4">
-          <BloomTaxonomyView
-            family={
-              classView.workDevelops.find((row) => row.id === "bloom") ?? {
-                id: "bloom",
-                label: "Bloom",
-                types: [],
-                storedCount: 0,
-                uncertainCount: 0,
-              }
-            }
-          />
+          <MentalModelMaturityBars summary={classView.maturity} />
         </div>
+      </>
+    ),
+    work: (
+      <>
+        <p className={LABEL}>Reading 4</p>
+        <h2 className="mt-2 text-lg text-[var(--kr-ink)]">Skills Model</h2>
+        <p className="mt-1 text-sm text-[var(--kr-ink-secondary)]">
+          SOLO, Bloom, DOK, and Dreyfus across 3 or more sessions for that person.
+        </p>
+        <SkillsModelUnlock reading={classView.skillsModel} />
+        {classView.skillsModel.readyCount > 0 ? (
+          <div className="mt-4 space-y-4">
+            <BloomTaxonomyView
+              family={
+                classView.skillsModel.families.find((row) => row.id === "bloom") ?? {
+                  id: "bloom",
+                  label: "Bloom",
+                  types: [],
+                  storedCount: 0,
+                  uncertainCount: 0,
+                }
+              }
+            />
+            {classView.skillsModel.families
+              .filter((row) => row.id !== "bloom")
+              .map((family) => (
+                <FamilyDistribution key={family.id} family={family} />
+              ))}
+          </div>
+        ) : null}
       </>
     ),
     ai: (
@@ -230,9 +286,11 @@ export function ThreeReadingsView({ model }: { model: ThreeReadingsModel }) {
           const panelAttr =
             tab.id === "reference"
               ? { "data-three-readings-distance": "" }
-              : tab.id === "work"
-                ? { "data-three-readings-work": "" }
-                : { "data-three-readings-ai": "" };
+              : tab.id === "maturity"
+                ? { "data-three-readings-maturity": "" }
+                : tab.id === "work"
+                  ? { "data-three-readings-work": "" }
+                  : { "data-three-readings-ai": "" };
           return (
             <div
               key={tab.id}

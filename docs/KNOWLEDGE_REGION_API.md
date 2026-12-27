@@ -51,7 +51,7 @@ Jobs return HTTP `202` with `job_id`. Poll until `done` or `failed`. MCP cannot 
 
 ## Retrieve
 
-`GET /{id}` returns protocols, AI-use catalog, and samples (`run_id`, `identity`). No vectors. Path model fields: see [Path model versions](#path-model-versions). Product readings from v3 proof-of-work embeddings: (1) Reference, (2) Skills, (3) AI use. Ignore leftover keys.
+`GET /{id}` returns protocols, AI-use catalog, and samples (`run_id`, `identity`). No vectors. Path model fields: see [Path model versions](#path-model-versions). Product readings from v3 proof-of-work embeddings (v4.0.0 fields): Reference Proximity, Mental Model Maturity, AI use, and Skills Model. Ignore leftover keys.
 
 `GET /{id}/runs/{run_id}` hydrates the stored record for one sample. No person audio or video.
 

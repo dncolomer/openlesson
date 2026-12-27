@@ -4,12 +4,12 @@ See `/docs/proof-of-work-api`, `/skill.md`, and `/coding-agents.md`.
 
 Public families:
 
-- **Protocol API (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`)**: pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference, Skills, AI use.
+- **Protocol API (`/api/v3/protocols`, catalog at `/api/v3/catalog/problems`)**: pick a ready catalog problem or create a knowledge verification protocol. Optional professor canvas trace. Then prepare-problem. View the service-generated uncertainty tree. Class-level readings: Reference Proximity, Mental Model Maturity, AI use, Skills Model.
 - **Knowledge Regions API (`/api/v3/knowledge-regions`)**: CRUD, simulation (Uncertain Systems prepares data; optional AI-use), jobs. Labelled simulated sets. Class-level readings are `get_protocol_class_readings`.
 
 Headless proof-of-work (`/api/v3/pow` sessions, upload, end, embeddings, schema), Snapshot, and Stash are not public agent APIs. Proof of work is recorded in the product UI (knowledge verification protocols).
 
-The **embeddings host** is a separate Bearer REST API (`FLOWCFG_EMBEDDINGS_BASE_URL`). MCP does not proxy it. Call them **reference embeddings**, not reference solutions. Routes: `POST`/`GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`); `GET` `/v1/problems/{id}/uncertainty-tree` (view; the service generates if missing); `POST` `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`). Still supported: `POST` `/v1/signals/tree-mismatch`, `POST` `/v1/uncertainty-models`, `GET` `/v1/uncertainty-models/{id}`. Spec: `docs/EMBEDDINGS_API.md`.
+The **embeddings host** is a separate Bearer REST API (`FLOWCFG_EMBEDDINGS_BASE_URL`). MCP does not proxy it. Call them **reference embeddings**, not reference solutions. Routes: `POST`/`GET` `/v1/problems/{id}/reference-embeddings` (alias `/references`); `GET` `/v1/problems/{id}/uncertainty-tree` (view; the service generates if missing); `POST` `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`); `POST` `/v1/skills` (Skills Model). Still supported: `POST` `/v1/signals/tree-mismatch`, `POST` `/v1/uncertainty-models`, `GET` `/v1/uncertainty-models/{id}`. Spec: `docs/EMBEDDINGS_API.md`.
 
 **MCP (`POST /api/mcp`)** exposes the professor journey tools with REST parity. Leftover REST routes (unsys-seed, candidate, run, uncertainty-model walk) stay on disk and in OpenAPI; they are not MCP tools. Mint extra keys with Bearer `POST /api/v3/pow/keys`.
 
@@ -41,9 +41,9 @@ Each key is a single full-access token.
 | `POST` | `/` | `create_protocol` | Pick `catalog_problem_id` or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `reference_trace` from one canvas solve (aliases `professor_trace`, `professorTrace`, `referenceTrace`, `raw`). Also `commands` / `side_panel` (Extended Commands; recorded on the private trace), `enforced_channels`, `duration_minutes`. Do not send `kind`. Do not send `unsys_model_seed` or `generate_unsys`. Do not send `artifacts`, `files`, or `generate_problem_on_open`. |
 | `POST` | `/{protocol_id}/prepare-problem` | `prepare_problem` | Ready reference embeddings, the service-generated uncertainty tree, and a small labelled set. Also runs on create. Optional `reference_trace` (same aliases as create). |
 | `GET` | `/{protocol_id}/uncertainty-tree` | `get_protocol_uncertainty_tree` | View the service-generated uncertainty tree. Professors do not build or edit it. |
-| `GET` | `/{protocol_id}/readings` | `get_protocol_class_readings` | Class-level three readings: Reference, Skills, AI use, plus per-person stored readings. Engine: v3 proof-of-work embeddings. |
+| `GET` | `/{protocol_id}/readings` | `get_protocol_class_readings` | Class-level readings: Reference Proximity, Mental Model Maturity, AI use, Skills Model, plus per-person stored readings. Engine: v3 proof-of-work embeddings. |
 | `GET` | `/{protocol_id}/people` | `list_protocol_people` | External user ids with completions on this protocol. |
-| `GET` | `/{protocol_id}/people/{external_user_id}` | `get_protocol_person` | All runs for one person, with stored Reference, Skills, and AI use. |
+| `GET` | `/{protocol_id}/people/{external_user_id}` | `get_protocol_person` | All runs for one person, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model. |
 | `GET` | `/{protocol_id}/simulation` | `get_protocol_simulation` | Simulated samples stored on this protocol, with the same reading fields. |
 | `GET` | `/{protocol_id}` | `get_protocol` | Read one protocol. |
 | `GET` | `/{protocol_id}/url` | `get_protocol_url` | Public launch URL. Query `identity` (aliases `id`, `candidate_id`, `study_code`) to prepopulate the participant ID so Identify yourself is skipped. LTI custom `study_code` is also accepted. Omit identity for a URL that asks for it, unless the protocol sets `require_study_code`. |

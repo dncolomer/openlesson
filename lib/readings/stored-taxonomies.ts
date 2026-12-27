@@ -72,6 +72,64 @@ const AI_USE_KEYS = [
   "aiUse",
 ] as const;
 
+const V4_AI_AXES = ["content", "agency", "critique"] as const;
+
+function parseV4AxisObject(id: string, value: unknown): StoredTaxonomyReading | null {
+  const record = asRecord(value);
+  if (!record) return null;
+  const probabilities = asRecord(record.probabilities);
+  const types: StoredTypeReading[] = [];
+  if (probabilities) {
+    for (const [typeId, raw] of Object.entries(probabilities)) {
+      const score = finiteNumber(raw);
+      if (!typeId || score == null) continue;
+      const confidence = score;
+      types.push({
+        id: typeId,
+        score,
+        confidence,
+        uncertain: score < 0.5,
+      });
+    }
+  }
+  const label = text(record.label);
+  const rawLabel = text(record.raw_label ?? record.rawLabel);
+  const confidence = finiteNumber(record.confidence);
+  const inconclusive =
+    record.inconclusive === true ||
+    label.toLowerCase() === "inconclusive" ||
+    (confidence != null && confidence < 0.5);
+  const nearest = (inconclusive ? rawLabel : label && label.toLowerCase() !== "inconclusive" ? label : rawLabel) ||
+    types.slice().sort((a, b) => (b.score ?? -1) - (a.score ?? -1))[0]?.id ||
+    "";
+  if (!nearest && !types.length) return null;
+  if (nearest && !types.some((row) => row.id === nearest)) {
+    types.unshift({
+      id: nearest,
+      score: finiteNumber(record.confidence) ?? 1,
+      confidence,
+      uncertain: inconclusive,
+    });
+  } else if (nearest) {
+    types.forEach((row) => {
+      if (row.id === nearest) row.uncertain = inconclusive;
+    });
+  }
+  return { id, types };
+}
+
+function parseAiUseValue(value: unknown): StoredTaxonomyReading[] {
+  if (Array.isArray(value)) return parseStoredTaxonomies(value);
+  const record = asRecord(value);
+  if (!record) return [];
+  const out: StoredTaxonomyReading[] = [];
+  for (const id of V4_AI_AXES) {
+    const parsed = parseV4AxisObject(id, record[id]);
+    if (parsed) out.push(parsed);
+  }
+  return out;
+}
+
 function firstDefined(record: Record<string, unknown> | null, keys: readonly string[]): unknown {
   if (!record) return undefined;
   for (const key of keys) {
@@ -94,7 +152,7 @@ export function storedTaxonomiesFromUnknown(value: unknown): {
       firstDefined(embedding, TAXONOMY_KEYS) ??
       firstDefined(embeddingRaw, TAXONOMY_KEYS),
   );
-  const aiOnly = parseStoredTaxonomies(
+  const aiOnly = parseAiUseValue(
     firstDefined(record, AI_USE_KEYS) ??
       firstDefined(nestedRaw, AI_USE_KEYS) ??
       firstDefined(embedding, AI_USE_KEYS) ??

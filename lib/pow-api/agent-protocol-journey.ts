@@ -1,6 +1,6 @@
 /**
  * Public agent helpers for the professor journey: catalog pick, prepare-problem,
- * view-only uncertainty tree, class-level three readings.
+ * view-only uncertainty tree, class-level readings.
  */
 
 import { parseProfessorPathRaw } from "@/lib/activity-editor/reference-trace";
@@ -72,9 +72,18 @@ export type PresentedProtocolClassReadings = {
       name: "Reference";
       description: string;
     };
+    reference_proximity: { name: "Reference Proximity"; description: string };
+    mental_model_maturity: ThreeReadingsClassView["maturity"] & {
+      name: "Mental Model Maturity";
+      description: string;
+    };
     skills: {
       name: "Skills";
       families: ThreeReadingsClassView["workDevelops"];
+    };
+    skills_model: ThreeReadingsClassView["skillsModel"] & {
+      name: "Skills Model";
+      description: string;
     };
     ai_use: {
       name: "AI use";
@@ -214,16 +223,29 @@ export async function getAgentProtocolClassReadings(input: {
       origin: row.source === "simulated" ? "simulated" : "human",
       lastActivityAt: row.created_at,
       sessionCount: 1,
+      stored: row,
       distanceResult: reading?.distanceResult ?? null,
       taxonomies: reading?.taxonomies ?? [],
       aiUseTaxonomies: reading?.aiUseTaxonomies ?? [],
+      mentalModelMaturity: reading?.mentalModelMaturity ?? null,
+      skillsInput: reading?.skillsInput ?? null,
+      referenceProximity: reading?.referenceProximity ?? null,
     });
   });
-  const classView = presentClassView(people);
   const organizationId = text(input.organizationId || input.protocol.organization_id);
   const personRows = organizationId
     ? await presentProtocolReadingsPeople({ embeddings, organizationId })
     : [];
+  const skillsByIdentity = new Map(
+    personRows.map((row) => [row.identity, { count: row.run_count, model: row.readings.skills_model }]),
+  );
+  const classView = presentClassView(
+    people.map((person) => {
+      const match = skillsByIdentity.get(person.displayName);
+      if (!match) return person;
+      return { ...person, sessionCount: match.count, skillsModel: match.model };
+    }),
+  );
   return {
     protocol_id: input.protocol.id,
     activity_id: input.protocol.id,
@@ -235,9 +257,25 @@ export async function getAgentProtocolClassReadings(input: {
           "Distance to the reference embeddings and Uncertainty reduction. Stored from the service. The app does not compute them.",
         ...classView.reference,
       },
+      reference_proximity: {
+        name: "Reference Proximity",
+        description:
+          "Cosine proximity to the reference path (1 minus stored distance) plus Uncertainty reduction.",
+      },
+      mental_model_maturity: {
+        name: "Mental Model Maturity",
+        description:
+          "Value on [0, 1] with value_band Uncertain, Partial, Connected, or Coherent. Display uses value_band, never band.",
+        ...classView.maturity,
+      },
       skills: {
         name: "Skills",
         families: classView.workDevelops,
+      },
+      skills_model: {
+        name: "Skills Model",
+        description: "SOLO, Bloom, DOK, and Dreyfus across 3 or more sessions for that person.",
+        ...classView.skillsModel,
       },
       ai_use: {
         name: "AI use",

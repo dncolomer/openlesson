@@ -82,7 +82,9 @@ describe("audience terminology", () => {
     expect(JSON.stringify(signed)).not.toContain("\u2014");
     expect(JSON.stringify(lti)).not.toContain("\u2014");
     expect(JSON.stringify(lti)).not.toMatch(/skills embeddings model/i);
-    expect(JSON.stringify(lti)).toContain("Reference (distance to the reference embeddings and Uncertainty reduction)");
+    expect(JSON.stringify(lti)).toContain("Reference Proximity");
+    expect(JSON.stringify(lti)).toContain("Mental Model Maturity");
+    expect(JSON.stringify(lti)).toContain("Skills Model");
     expect(JSON.stringify(signed)).not.toMatch(/individual users/i);
     expect(JSON.stringify(lti)).not.toMatch(/individual students/i);
   });
@@ -136,7 +138,7 @@ describe("audience terminology", () => {
         createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
       ),
     );
-    expect(overview).toContain("Three readings");
+    expect(overview).toContain("Readings");
     expect(overview).toContain("Preview as a user");
     expect(overview).not.toContain("Class overview");
     expect(overview).not.toMatch(/reference solutions/i);

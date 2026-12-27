@@ -1,4 +1,5 @@
 import { emptyLtiActivityCohort, distanceHistogram, type LtiActivityResultsModel } from "@/lib/lti/activity-results";
+import { insufficientSkillsModel, readySkillsModel } from "@/lib/readings/v4-axes";
 
 export function sampleLtiActivityResults(): LtiActivityResultsModel {
   const learners = [
@@ -46,6 +47,15 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
         { id: "agency", types: [{ id: "mid", score: 0.6, confidence: 0.5, uncertain: false }] },
         { id: "critique", types: [{ id: "verify", score: 0.5, confidence: 0.5, uncertain: false }] },
       ],
+      skillsModel: insufficientSkillsModel(2),
+      mentalModelMaturity: {
+        value: 0.75,
+        value_band: "coherent" as const,
+        confidence: 0.7,
+        inconclusive: false,
+        definition: "Unified coherent model",
+      },
+      referenceProximity: { cosine_similarity: 0.58, distance: 0.42 },
     },
     {
       identity: "lti:https://school.example:bev",
@@ -95,6 +105,25 @@ export function sampleLtiActivityResults(): LtiActivityResultsModel {
       nearestClusterId: "c-explore",
       nearestClusterName: "Explore-heavy",
       lastActivityAt: "2026-12-01T14:40:00.000Z",
+      taxonomies: [
+        { id: "solo", types: [{ id: "relational", score: 0.82, confidence: 0.8, uncertain: false }] },
+        { id: "bloom", types: [{ id: "evaluate", score: 0.7, confidence: 0.68, uncertain: false }] },
+        { id: "dok", types: [{ id: "strategic_thinking", score: 0.66, confidence: 0.6, uncertain: false }] },
+        { id: "dreyfus", types: [{ id: "proficient", score: 0.61, confidence: 0.58, uncertain: false }] },
+      ],
+      skillsModel: readySkillsModel(3, [
+        { id: "solo", types: [{ id: "relational", score: 0.82, confidence: 0.8, uncertain: false }] },
+        { id: "bloom", types: [{ id: "evaluate", score: 0.7, confidence: 0.68, uncertain: false }] },
+        { id: "dok", types: [{ id: "strategic_thinking", score: 0.66, confidence: 0.6, uncertain: false }] },
+        { id: "dreyfus", types: [{ id: "proficient", score: 0.61, confidence: 0.58, uncertain: false }] },
+      ]),
+      mentalModelMaturity: {
+        value: 0.82,
+        value_band: "coherent" as const,
+        confidence: 0.8,
+        inconclusive: false,
+        definition: "Unified coherent model",
+      },
     },
     {
       identity: "lti:https://school.example:deb",

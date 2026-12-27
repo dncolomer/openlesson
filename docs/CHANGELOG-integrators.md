@@ -2,6 +2,19 @@
 
 Product name: **Uncertain Systems**.
 
+## v4.0.0 readings (no database migration)
+
+Live encode on `flowcfg-v3-skill-d96` and `flowcfg-v3-aiuse-d96` returns v4.0.0 fields. Session jobs still request those model ids. `host_response` stays JSONB.
+
+New product fields on `get_protocol_class_readings` and `get_protocol_person` (existing fields stay):
+
+- `reference_proximity` (`cosine_similarity` from stored distance JSON)
+- `mental_model_maturity` (`value`, `value_band`, definitions). Display uses `value_band`, never `band`.
+- `ai_use` object axes (`content`, `agency`, `critique`)
+- `skills_model` (`status`, `session_count`, `min_sessions`, `taxonomies`). Unlocked at 3 or more sessions.
+
+Host: `POST /v1/skills` (`flowcfg-v4-skills`). `skills_input` is array-shaped in canonical taxonomy order (`solo` 5, `bloom` 6, `dok` 4, `dreyfus` 5). Legacy label maps are converted to those arrays before the call.
+
 ## Protocol field `reference_trace`
 
 Public POST and PATCH `/api/v3/protocols` and POST `/api/v3/protocols/{id}/prepare-problem` document the optional canvas Path as `reference_trace`. `professor_trace`, `professorTrace`, `referenceTrace`, and `raw` remain accepted aliases. Stored `reference_source: "professor"` is unchanged.
@@ -15,7 +28,7 @@ Engine: **v3 proof-of-work embeddings**. Production Path default remains `flowcf
 - `GET /api/v3/launches/results` still returns `result` (latest) and now returns `runs` (every completion for that `activity_id` + `external_user_id`).
 - `GET /api/v3/protocols/{protocol_id}/readings` (alias `/api/v3/activities/{activity_id}/readings`): class readings plus per-person stored readings.
 - `GET /api/v3/protocols/{protocol_id}/people` (alias `/api/v3/activities/{activity_id}/people`): `external_user_id` values with completions on that activity.
-- `GET /api/v3/protocols/{protocol_id}/people/{external_user_id}` (alias `/api/v3/activities/{activity_id}/people/{external_user_id}`): every run for that person, with stored Reference, Skills, and AI use.
+- `GET /api/v3/protocols/{protocol_id}/people/{external_user_id}` (alias `/api/v3/activities/{activity_id}/people/{external_user_id}`): every run for that person, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model.
 - `GET /api/v3/protocols/{protocol_id}/simulation` (alias `/api/v3/activities/{activity_id}/simulation`): simulated samples stored on that activity, with the same reading fields. Creating simulated walks still uses knowledge-region jobs.
 - Hosted group and person pages: LTI `/lti/results/{token}` and `/lti/results/{token}/people/{external_user_id}`; signed reviewer `/results/{token}` and `/results/{token}/people/{external_user_id}`. Hosted reads use stored flow embeddings and stored readings, not a knowledge region. Group pages show visual distributions for Skills, AI use, and reference distance. Person pages show each run as a visual track, not only text.
 - Prospect demo hub: `/demo`. Two launches: canvas with PI-201 (`/demo/work`) and visual class results (`/demo/results`). Moodle walkthrough stays at `/demo/moodle`. `/demo/canvas` and leftover `/demo/region/*` redirect to `/demo`. Labelled simulated data, no launch cookie, no production read or write.
@@ -34,17 +47,16 @@ Embeddings host (separate Bearer REST; not MCP):
 
 See `docs/EMBEDDINGS_API.md` and `/skill.md`.
 
-## Three readings
+## Four readings
 
-Exactly three product readings from v3 proof-of-work embeddings:
+Product readings from v3 proof-of-work embeddings, with v4.0.0 fields:
 
-1. **Reference**. Two metrics:
-   - Distance to the reference embeddings
-   - Uncertainty reduction (`unsys.distance`, `excess`, `steps`): how efficiently the student reduces uncertainty compared with the expected path, from active inference
-2. **Skills** (`path`, `pairwise`)
+1. **Reference Proximity**. Cosine proximity to the reference path, plus Uncertainty reduction (`unsys.distance`, `excess`, `steps`)
+2. **Mental Model Maturity**. `[0, 1]` plus `value_band` (Uncertain / Partial / Connected / Coherent)
 3. **AI use**
+4. **Skills Model**. SOLO, Bloom, DOK, Dreyfus at 3 or more sessions
 
-Field names stay `unsys`, `path`, and `pairwise`. Ignore leftover keys on the same JSON.
+Field names stay `unsys`, `path`, and `pairwise` on leftover payloads. Ignore leftover keys on the same JSON.
 
 ## Create inputs
 

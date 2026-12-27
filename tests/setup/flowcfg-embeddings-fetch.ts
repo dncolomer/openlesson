@@ -160,6 +160,131 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       : input instanceof URL
         ? input.href
         : input.url;
+  const skillsUrl = `${origin}/v1/skills`;
+  if (url === skillsUrl || url.startsWith(`${skillsUrl}?`)) {
+    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    if (method !== "POST") {
+      return Response.json({ error: { message: "Only POST is supported.", code: "method_not_allowed" } }, { status: 405 });
+    }
+    const skillsBody =
+      typeof init?.body === "string"
+        ? init.body
+        : input instanceof Request
+          ? await input.clone().text()
+          : "";
+    const parsed = JSON.parse(skillsBody || "{}") as { probabilities?: unknown[]; traces?: unknown[] };
+    const SKILLS_INPUT_LENGTHS = { solo: 5, bloom: 6, dok: 4, dreyfus: 5 };
+    function isMapShapedSkillsInput(item: unknown): boolean {
+      const record =
+        item && typeof item === "object" && !Array.isArray(item)
+          ? ((item as { skills_input?: unknown }).skills_input &&
+            typeof (item as { skills_input?: unknown }).skills_input === "object" &&
+            !Array.isArray((item as { skills_input?: unknown }).skills_input)
+              ? ((item as { skills_input: Record<string, unknown> }).skills_input)
+              : (item as Record<string, unknown>))
+          : null;
+      if (!record) return false;
+      return ["solo", "bloom", "dok", "dreyfus"].some((id) => {
+        const family = record[id];
+        return Boolean(family) && typeof family === "object" && !Array.isArray(family);
+      });
+    }
+    function isArrayShapedSkillsInput(item: unknown): boolean {
+      const record =
+        item && typeof item === "object" && !Array.isArray(item)
+          ? ((item as { skills_input?: unknown }).skills_input &&
+            typeof (item as { skills_input?: unknown }).skills_input === "object" &&
+            !Array.isArray((item as { skills_input?: unknown }).skills_input)
+              ? ((item as { skills_input: Record<string, unknown> }).skills_input)
+              : (item as Record<string, unknown>))
+          : null;
+      if (!record) return false;
+      return (Object.keys(SKILLS_INPUT_LENGTHS) as Array<keyof typeof SKILLS_INPUT_LENGTHS>).every((id) => {
+        const family = record[id];
+        return (
+          Array.isArray(family) &&
+          family.length === SKILLS_INPUT_LENGTHS[id] &&
+          family.every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0)
+        );
+      });
+    }
+    if (Array.isArray(parsed.probabilities)) {
+      if (parsed.probabilities.some(isMapShapedSkillsInput) || !parsed.probabilities.every(isArrayShapedSkillsInput)) {
+        return Response.json(
+          { error: { message: "probabilities must be array-shaped skills_input in canonical taxonomy order.", code: "invalid_request" } },
+          { status: 400 },
+        );
+      }
+    }
+    const count = Array.isArray(parsed.probabilities)
+      ? parsed.probabilities.length
+      : Array.isArray(parsed.traces)
+        ? parsed.traces.length
+        : 0;
+    if (count < 3) {
+      return Response.json({
+        status: "insufficient_sessions",
+        min_sessions: 3,
+        session_count: count,
+        taxonomies: null,
+        model: "flowcfg-v4-skills",
+        model_version: "4.0.0",
+      });
+    }
+    return Response.json({
+      status: "ready",
+      session_count: count,
+      model: "flowcfg-v4-skills",
+      model_version: "4.0.0",
+      taxonomies: {
+        solo: {
+          label: "relational",
+          raw_label: "relational",
+          confidence: 0.72,
+          inconclusive: false,
+          probabilities: {
+            prestructural: 0.05,
+            unistructural: 0.08,
+            multistructural: 0.15,
+            relational: 0.62,
+            extended_abstract: 0.1,
+          },
+        },
+        bloom: {
+          label: "evaluate",
+          raw_label: "evaluate",
+          confidence: 0.66,
+          inconclusive: false,
+          probabilities: { remember: 0.05, understand: 0.1, apply: 0.18, analyse: 0.22, evaluate: 0.35, create: 0.1 },
+        },
+        dok: {
+          label: "strategic_thinking",
+          raw_label: "strategic_thinking",
+          confidence: 0.61,
+          inconclusive: false,
+          probabilities: {
+            recall: 0.1,
+            skills_and_concepts: 0.25,
+            strategic_thinking: 0.5,
+            extended_thinking: 0.15,
+          },
+        },
+        dreyfus: {
+          label: "competent",
+          raw_label: "competent",
+          confidence: 0.58,
+          inconclusive: false,
+          probabilities: {
+            novice: 0.08,
+            advanced_beginner: 0.18,
+            competent: 0.48,
+            proficient: 0.2,
+            expert: 0.06,
+          },
+        },
+      },
+    });
+  }
   const embedUrl = `${origin}/v1/embed`;
   const uncertaintyUrl = `${origin}/v1/uncertainty-models`;
   const uncertaintyGet = url.match(new RegExp(`^${uncertaintyUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/([^/?]+)`));
@@ -381,6 +506,57 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
     model,
     embedding: encoded.embedding,
     channel_vectors: encoded.channel_vectors,
-    ...(v3 ? { model_version: "d96", taxonomies: [] } : {}),
+    ...(v3
+      ? {
+          model_version: "4.0.0",
+          taxonomies: [],
+          ai_use: {
+            model: "flowcfg-v3-aiuse-d96",
+            content: {
+              label: "none",
+              raw_label: "none",
+              confidence: 0.8,
+              inconclusive: false,
+              probabilities: { none: 0.8, recall: 0.1, operate: 0.07, outsource: 0.03 },
+            },
+            agency: {
+              label: "inconclusive",
+              raw_label: "none",
+              confidence: 0.4,
+              inconclusive: true,
+              probabilities: { none: 0.4, pre: 0.2, mid: 0.2, post: 0.2 },
+            },
+            critique: {
+              label: "inconclusive",
+              raw_label: "none",
+              confidence: 0.4,
+              inconclusive: true,
+              probabilities: { none: 0.4, skim: 0.2, verify: 0.2, reconstruct: 0.2 },
+            },
+          },
+          mental_model_maturity: {
+            model: "flowcfg-v3-skill-d96",
+            value: 0.62,
+            band: "partial",
+            raw_band: "partial",
+            value_band: "connected",
+            confidence: 0.7,
+            inconclusive: false,
+            probabilities: {
+              uncertain: 0.05,
+              partial: 0.2,
+              connected: 0.55,
+              coherent: 0.2,
+            },
+            embedding: encoded.embedding,
+          },
+          skills_input: {
+            solo: [0.05, 0.1, 0.2, 0.5, 0.15],
+            bloom: [0.08, 0.12, 0.2, 0.25, 0.25, 0.1],
+            dok: [0.1, 0.25, 0.5, 0.15],
+            dreyfus: [0.1, 0.2, 0.45, 0.2, 0.05],
+          },
+        }
+      : {}),
   });
 };

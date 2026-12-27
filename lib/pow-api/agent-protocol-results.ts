@@ -33,6 +33,8 @@ import {
   presentPersonReadings,
   type JsonProductReadings,
 } from "@/lib/readings/three-readings";
+import { resolveSkillsModel } from "@/lib/readings/skills-model";
+import type { SkillsInput } from "@/lib/readings/v4-axes";
 
 export type ProtocolActivityRun = {
   run_id: string | null;
@@ -84,6 +86,7 @@ function presentRun(input: {
 export function readingsForEmbedding(
   row: StoredFlowEmbedding,
   stored: Map<string, StoredSessionReading>,
+  extras?: { sessionCount?: number; skillsModel?: JsonProductReadings["skills_model"] },
 ): JsonProductReadings {
   const fromJobs = stored.get(row.id);
   const taxonomies = storedTaxonomiesFromUnknown(row);
@@ -93,13 +96,17 @@ export function readingsForEmbedding(
       displayName: text(row.identity) || "Learner",
       origin: isSimulatedEmbedding(row) ? "simulated" : "human",
       lastActivityAt: row.created_at,
-      sessionCount: 1,
+      sessionCount: extras?.sessionCount ?? 1,
       stored: row,
       distanceResult: fromJobs?.distanceResult ?? storedServiceDistanceFromUnknown(row),
       taxonomies: fromJobs?.taxonomies.length ? fromJobs.taxonomies : taxonomies.workDevelops,
       aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
         ? fromJobs.aiUseTaxonomies
         : taxonomies.aiUse,
+      mentalModelMaturity: fromJobs?.mentalModelMaturity ?? null,
+      skillsInput: fromJobs?.skillsInput ?? null,
+      referenceProximity: fromJobs?.referenceProximity ?? null,
+      skillsModel: extras?.skillsModel,
     }),
   );
 }
@@ -211,25 +218,37 @@ export async function getAgentProtocolPerson(input: {
     return { ok: false as const, status: 404 as const, message: "Person not found on this activity" };
   }
   const stored = await storedReadingsBySessionEmbeddingId(loaded.embeddings.map((row) => row.id));
-  const runs = presentProtocolActivityRuns({
+  const listed = presentProtocolActivityRuns({
     embeddings: loaded.embeddings,
     protocolId: loaded.protocol.id,
     publicToken: loaded.protocol.public_token ? String(loaded.protocol.public_token) : null,
     organizationId: input.organizationId,
     externalUserId,
-  }).map((run) => {
+  });
+  const probabilities: SkillsInput[] = [];
+  for (const run of listed) {
+    const row = loaded.embeddings.find((item) => item.id === run.embedding_id);
+    const skillsInput = row ? stored.get(row.id)?.skillsInput : null;
+    if (skillsInput) probabilities.push(skillsInput);
+  }
+  const skillsModel = await resolveSkillsModel({
+    sessionCount: listed.length,
+    probabilities,
+  });
+  const runs = listed.map((run) => {
     const row = loaded.embeddings.find((item) => item.id === run.embedding_id);
     return {
       ...run,
       readings: row
-        ? readingsForEmbedding(row, stored)
+        ? readingsForEmbedding(row, stored, { sessionCount: listed.length, skillsModel })
         : jsonProductReadings(
             presentPersonReadings({
               id: run.embedding_id,
               displayName: run.identity,
               origin: run.origin,
               lastActivityAt: run.created_at,
-              sessionCount: 1,
+              sessionCount: listed.length,
+              skillsModel,
             }),
           ),
     };
@@ -244,6 +263,7 @@ export async function getAgentProtocolPerson(input: {
       protocol_id: loaded.protocol.id,
       external_user_id: externalUserId,
       identity: runs[0]?.identity || "",
+      skills_model: skillsModel,
       runs,
     },
   };
@@ -326,14 +346,33 @@ export async function presentProtocolReadingsPeople(input: {
       latest: row,
     });
   }
-  return [...grouped.values()]
-    .sort((a, b) => a.external_user_id.localeCompare(b.external_user_id))
-    .map((row) => ({
-      external_user_id: row.external_user_id,
-      identity: row.identity,
-      origin: row.origin,
-      run_count: row.run_count,
-      last_activity_at: row.last_activity_at,
-      readings: readingsForEmbedding(row.latest, stored),
-    }));
+  const people = [...grouped.values()].sort((a, b) =>
+    a.external_user_id.localeCompare(b.external_user_id),
+  );
+  const skillsModels = await Promise.all(
+    people.map((row) => {
+      const probabilities: SkillsInput[] = [];
+      for (const embedding of input.embeddings) {
+        if (isSimulatedEmbedding(embedding)) continue;
+        if (text(embedding.identity) !== row.identity) continue;
+        const skillsInput = stored.get(embedding.id)?.skillsInput;
+        if (skillsInput) probabilities.push(skillsInput);
+      }
+      return resolveSkillsModel({
+        sessionCount: row.run_count,
+        probabilities,
+      });
+    }),
+  );
+  return people.map((row, index) => ({
+    external_user_id: row.external_user_id,
+    identity: row.identity,
+    origin: row.origin,
+    run_count: row.run_count,
+    last_activity_at: row.last_activity_at,
+    readings: readingsForEmbedding(row.latest, stored, {
+      sessionCount: row.run_count,
+      skillsModel: skillsModels[index],
+    }),
+  }));
 }

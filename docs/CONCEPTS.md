@@ -96,7 +96,7 @@ A named cloud over those embeddings. Wizard: protocols, then simulated data Unce
 
 ### Class readings
 
-`get_protocol_class_readings` returns the three product readings from v3 proof-of-work embeddings: Reference, Skills, and AI use, plus per-person stored readings. Hosted results and these reads use stored flow embeddings, not a knowledge region. Ignore leftover keys. Not an IQ figure or a job-performance claim. Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journey.
+`get_protocol_class_readings` returns the product readings from v3 proof-of-work embeddings (v4.0.0 fields on the same model ids): Reference Proximity, Mental Model Maturity, AI use, and Skills Model, plus per-person stored readings. Hosted results and these reads use stored flow embeddings, not a knowledge region. Ignore leftover keys. Not an IQ figure or a job-performance claim. Leftover REST `get_knowledge_region_candidate` is not on the professor MCP journey.
 
 ### Simulation jobs
 
@@ -115,7 +115,7 @@ LMS launch into a protocol or region. Platforms and context→region bindings ar
 ## User journeys
 
 **Author (dashboard)**  
-Catalog pick or create (optional professor canvas trace) → prepare-problem → view the service-generated tree → copy `/v/{token}` → students on canvas → class-level three readings. Optional knowledge region for a labelled simulated set.
+Catalog pick or create (optional professor canvas trace) → prepare-problem → view the service-generated tree → copy `/v/{token}` → students on canvas → class-level readings. Optional knowledge region for a labelled simulated set.
 
 **Learner**  
 Open `/v/{token}` → identify → timed canvas + speech → complete → embed.

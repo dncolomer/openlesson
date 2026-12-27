@@ -163,11 +163,32 @@ export async function requestFlowcfgEmbeddings(
   return { embedding, channel_vectors, model: reported };
 }
 
+export const FLOWCFG_SKILLS_PATH = "/v1/skills";
+export const FLOWCFG_V4_SKILLS_MODEL = "flowcfg-v4-skills";
+
 export type FlowcfgV3EmbeddingsResult = {
   embedding: number[];
   model: FlowEmbeddingV3ModelId;
   model_version: string | null;
   taxonomies: unknown;
+  host_response: Record<string, unknown>;
+};
+
+export type FlowcfgV4SkillsRequest = {
+  probabilities?: unknown[];
+  traces?: unknown[];
+  pow_catalog_version?: string;
+  apiKey?: string | null;
+  timeoutMs?: number;
+};
+
+export type FlowcfgV4SkillsResult = {
+  status: "ready" | "insufficient_sessions";
+  session_count: number;
+  min_sessions: number;
+  taxonomies: unknown;
+  model: string;
+  model_version: string | null;
   host_response: Record<string, unknown>;
 };
 
@@ -247,6 +268,76 @@ export async function requestV3FlowcfgEmbedding(
     taxonomies: payload?.taxonomies ?? null,
     host_response: payload ?? {},
   };
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+/**
+ * POST /v1/skills. Returns null when the host is unconfigured or unreachable
+ * so callers can keep a clean fallback.
+ */
+export async function requestV4SkillsModel(
+  input: FlowcfgV4SkillsRequest,
+): Promise<FlowcfgV4SkillsResult | null> {
+  const timeoutMs = Number(input.timeoutMs);
+  const body: Record<string, unknown> = {
+    model: FLOWCFG_V4_SKILLS_MODEL,
+    pow_catalog_version: input.pow_catalog_version || POW_CATALOG_VERSION,
+  };
+  if (Array.isArray(input.probabilities)) body.probabilities = input.probabilities;
+  if (Array.isArray(input.traces)) body.traces = input.traces;
+  if (!Array.isArray(input.probabilities) && !Array.isArray(input.traces)) {
+    return {
+      status: "insufficient_sessions",
+      session_count: 0,
+      min_sessions: 3,
+      taxonomies: null,
+      model: FLOWCFG_V4_SKILLS_MODEL,
+      model_version: "4.0.0",
+      host_response: { status: "insufficient_sessions", session_count: 0, min_sessions: 3 },
+    };
+  }
+  let origin: string;
+  let key: string;
+  try {
+    ({ origin, key } = requireHost(input));
+  } catch {
+    return null;
+  }
+  try {
+    const response = await fetch(`${origin}${FLOWCFG_SKILLS_PATH}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+        ? { signal: AbortSignal.timeout(timeoutMs) }
+        : {}),
+    });
+    const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!response.ok || !payload) return null;
+    const status = payload.status === "ready" ? "ready" : "insufficient_sessions";
+    const sessionCount = Number(payload.session_count);
+    return {
+      status,
+      session_count: Number.isFinite(sessionCount) ? Math.max(0, Math.round(sessionCount)) : 0,
+      min_sessions: 3,
+      taxonomies: payload.taxonomies ?? null,
+      model: typeof payload.model === "string" ? payload.model : FLOWCFG_V4_SKILLS_MODEL,
+      model_version:
+        typeof payload.model_version === "string" && payload.model_version.trim()
+          ? payload.model_version.trim()
+          : "4.0.0",
+      host_response: asRecord(payload) ?? { ...payload },
+    };
+  } catch {
+    return null;
+  }
 }
 
 export const FLOWCFG_UNCERTAINTY_MODELS_PATH = "/v1/uncertainty-models";

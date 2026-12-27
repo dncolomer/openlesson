@@ -7,6 +7,12 @@ import type {
 import type { StoredServiceDistanceResult } from "@/lib/readings/service-distance";
 import type { StoredTaxonomyReading } from "@/lib/readings/stored-taxonomies";
 import type { ThreeReadingsPerson } from "@/lib/readings/three-readings";
+import type {
+  MentalModelMaturityReading,
+  ReferenceProximityReading,
+  SkillsInput,
+  SkillsModelReading,
+} from "@/lib/readings/v4-axes";
 import type { HostedResultsActivityOption } from "@/lib/lti/hosted-results-activities";
 import type { HostedResultsDoor } from "@/lib/lti/session";
 
@@ -49,6 +55,10 @@ export type LtiActivityLearnerRow = {
   distanceResult?: StoredServiceDistanceResult | null;
   taxonomies?: StoredTaxonomyReading[] | null;
   aiUseTaxonomies?: StoredTaxonomyReading[] | null;
+  mentalModelMaturity?: MentalModelMaturityReading | null;
+  skillsInput?: SkillsInput | null;
+  referenceProximity?: ReferenceProximityReading | null;
+  skillsModel?: SkillsModelReading | null;
 };
 
 export type LtiActivityHistogramBin = {
@@ -116,6 +126,7 @@ export type LtiActivityPersonResultsModel = {
   displayName: string;
   people: LtiActivityPersonLink[];
   runs: LtiActivityPersonRun[];
+  skillsModel?: SkillsModelReading | null;
 };
 
 export function emptyLtiActivityCohort(): LtiActivityCohort {

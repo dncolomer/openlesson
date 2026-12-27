@@ -30,7 +30,15 @@ For a class, plot each learner's latest finite `unsys.distance`. For one person,
 
 Companion: `get_protocol_uncertainty_tree`.
 
-## 2. Skills (required)
+## 2. Mental Model Maturity (required)
+
+**Answers:** How complete the person's model of the problem is. `mental_model_maturity.value` is on `[0, 1]`. Display `mental_model_maturity.value_band`, never `band`. Use the stored `value_band` when it is present. If you only have `value`, pick the band the app uses: Uncertain (0 to 0.25), Partial (0.25 to 0.5), Connected (0.5 to 0.75), Coherent (0.75 to 1). Optional `definition` restates that band.
+
+**Geometry:** a stacked bar or histogram of people by `value_band`. Keep a table of identity, `value`, and `value_band` as the accessible source of truth.
+
+For a class, plot each person's latest `value_band`. For one person, plot `value` over time if several runs exist, and label each point with `value_band`.
+
+## 3. Skills (required)
 
 **Answers:** The Skills reading, aligned to known taxonomies (SOLO, Bloom, Webb DOK, Dreyfus). The payload gives the trail, not a taxonomy badge.
 
@@ -38,7 +46,7 @@ Use `observations` already sorted by `created_at`. Line chart: x = `created_at`,
 
 Do not annotate points with stored catalog names. Do not draw a sector wheel.
 
-## 3. AI use (required)
+## 4. AI use (required)
 
 **Answers:** The AI use reading. Whether the work sits near known AI-use patterns such as full outsourcing, a recall helper, or an operational helper.
 

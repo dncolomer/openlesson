@@ -69,10 +69,10 @@ vi.mock("@/lib/readings/stored-session-readings", () => ({
           definition: "Unified coherent model",
         },
         skillsInput: {
-          solo: { relational: 0.9 },
-          bloom: {},
-          dok: {},
-          dreyfus: {},
+          solo: [0, 0, 0, 0.9, 0],
+          bloom: [0, 0, 0, 0, 0, 0],
+          dok: [0, 0, 0, 0],
+          dreyfus: [0, 0, 0, 0, 0],
         },
         referenceProximity: { cosine_similarity: 0.58, distance: 0.42 },
       });

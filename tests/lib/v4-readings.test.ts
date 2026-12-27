@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FamilyTypeTrack } from "@/components/readings/readings-charts";
+import { FamilyTypeTrack, SkillsModelUnlock } from "@/components/readings/readings-charts";
 import { PersonRunsView } from "@/components/readings/person-runs-view";
 import { presentHostedResultsDemoGroup, presentHostedResultsDemoPerson } from "@/lib/demo/hosted-results-demo";
 import { requestV4SkillsModel } from "@/lib/flowcfg-embeddings-api";
@@ -16,6 +16,8 @@ import {
   parseSkillsInput,
   parseV4AiUse,
   referenceProximityFromStored,
+  skillsModelUnlockCopy,
+  unavailableSkillsModel,
 } from "@/lib/readings/v4-axes";
 import { sampleLtiActivityResults } from "@/lib/lti/activity-results-fixture";
 
@@ -80,15 +82,42 @@ describe("v4 host parsers", () => {
         },
       },
       skills_input: {
+        solo: [0, 0, 0.3, 0.7, 0],
+        bloom: [0, 0, 0, 0.4, 0.6, 0],
+        dok: [0, 0, 1, 0],
+        dreyfus: [0, 0, 1, 0, 0],
+      },
+    };
+    const ai = parseV4AiUse(host);
+    expect(ai.map((row) => row.id)).toEqual(["content", "agency", "critique"]);
+    expect(parseSkillsInput(host)?.solo).toEqual([0, 0, 0.3, 0.7, 0]);
+    expect(parseSkillsInput(host)?.bloom).toHaveLength(6);
+    expect(parseSkillsInput(host)?.dok).toHaveLength(4);
+    expect(parseSkillsInput(host)?.dreyfus).toHaveLength(5);
+  });
+
+  it("converts legacy taxonomy maps into canonical skills_input arrays", () => {
+    const parsed = parseSkillsInput({
+      skills_input: {
         solo: { relational: 0.7, multistructural: 0.3 },
         bloom: { evaluate: 0.6, analyse: 0.4 },
         dok: { strategic_thinking: 1 },
         dreyfus: { competent: 1 },
       },
-    };
-    const ai = parseV4AiUse(host);
-    expect(ai.map((row) => row.id)).toEqual(["content", "agency", "critique"]);
-    expect(parseSkillsInput(host)?.solo.relational).toBe(0.7);
+    });
+    expect(parsed?.solo).toEqual([0, 0, 0.3, 0.7, 0]);
+    expect(parsed?.bloom).toEqual([0, 0, 0, 0.4, 0.6, 0]);
+    expect(parsed?.dok).toEqual([0, 0, 1, 0]);
+    expect(parsed?.dreyfus).toEqual([0, 0, 1, 0, 0]);
+    const fromTaxonomies = parseSkillsInput({
+      taxonomies: [
+        { id: "solo", types: [{ id: "relational", score: 1, confidence: 1, uncertain: false }] },
+        { id: "bloom", types: [{ id: "evaluate", score: 1, confidence: 1, uncertain: false }] },
+        { id: "dok", types: [{ id: "strategic_thinking", score: 1, confidence: 1, uncertain: false }] },
+        { id: "dreyfus", types: [{ id: "competent", score: 1, confidence: 1, uncertain: false }] },
+      ],
+    });
+    expect(fromTaxonomies?.solo).toEqual([0, 0, 0, 1, 0]);
   });
 
   it("reads cosine proximity from stored distance without vector math", () => {
@@ -129,28 +158,43 @@ describe("v4 product behaviour", () => {
   });
 
   it("returns insufficient Skills Model below 3 sessions and ready at 3+", async () => {
-    const low = await resolveSkillsModel({ sessionCount: 2, probabilities: [{ solo: {}, bloom: {}, dok: {}, dreyfus: {} }] });
+    const arrays = {
+      solo: [0, 0, 0, 1, 0],
+      bloom: [0, 0, 0, 0, 1, 0],
+      dok: [0, 0, 1, 0],
+      dreyfus: [0, 0, 1, 0, 0],
+    };
+    const low = await resolveSkillsModel({ sessionCount: 2, probabilities: [arrays] });
     expect(low.status).toBe("insufficient_sessions");
     expect(low.min_sessions).toBe(3);
     const host = await requestV4SkillsModel({
-      probabilities: [
-        { solo: { relational: 1 }, bloom: {}, dok: {}, dreyfus: {} },
-        { solo: { relational: 1 }, bloom: {}, dok: {}, dreyfus: {} },
-        { solo: { relational: 1 }, bloom: {}, dok: {}, dreyfus: {} },
-      ],
+      probabilities: [arrays, arrays, arrays],
     });
     expect(host?.status).toBe("ready");
     expect(host?.model_version).toBe("4.0.0");
     const ready = await resolveSkillsModel({
       sessionCount: 3,
-      probabilities: [
-        { solo: { relational: 1 }, bloom: {}, dok: {}, dreyfus: {} },
-        { solo: { relational: 1 }, bloom: {}, dok: {}, dreyfus: {} },
-        { solo: { relational: 1 }, bloom: {}, dok: {}, dreyfus: {} },
-      ],
+      probabilities: [arrays, arrays, arrays],
     });
     expect(ready.status).toBe("ready");
     expect(ready.taxonomies?.some((row) => row.id === "solo")).toBe(true);
+    const maps = {
+      solo: { relational: 1 },
+      bloom: { evaluate: 1 },
+      dok: { strategic_thinking: 1 },
+      dreyfus: { competent: 1 },
+    };
+    const rejected = await requestV4SkillsModel({
+      probabilities: [maps, maps, maps],
+    });
+    expect(rejected).toBeNull();
+    const converted = parseSkillsInput({ skills_input: maps });
+    expect(converted?.solo).toEqual([0, 0, 0, 1, 0]);
+    const fromLegacy = await resolveSkillsModel({
+      sessionCount: 3,
+      probabilities: [converted!, converted!, converted!],
+    });
+    expect(fromLegacy.status).toBe("ready");
   });
 
   it("renames low-confidence pills to Inconclusive", () => {
@@ -197,5 +241,11 @@ describe("v4 product behaviour", () => {
     expect(html).toContain("Reference Proximity");
     expect(html).not.toContain("\u2014");
     expect(ada).toBeTruthy();
+    expect(skillsModelUnlockCopy(unavailableSkillsModel(3))).toBe("Skills Model temporarily unavailable");
+    const unavailableHtml = renderToStaticMarkup(
+      createElement(SkillsModelUnlock, { reading: unavailableSkillsModel(4) }),
+    );
+    expect(unavailableHtml).toContain("Skills Model temporarily unavailable");
+    expect(unavailableHtml).not.toContain("Unlocked at 3+ sessions");
   });
 });

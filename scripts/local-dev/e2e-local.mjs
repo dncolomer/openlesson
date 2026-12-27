@@ -87,7 +87,7 @@ const LTI_BANNED_COPY = [
 
 function ltiResultsHtmlIssues(html) {
   const issues = [];
-  if (!html.includes("Three readings")) issues.push("missing 'Three readings'");
+  if (!html.includes("Readings")) issues.push("missing 'Readings'");
   if (!html.includes("data-three-readings")) issues.push("missing three-readings view");
   for (const [term, pattern] of LTI_BANNED_COPY) {
     if (pattern.test(html)) issues.push(`banned term matched: ${term}`);

@@ -49,11 +49,27 @@ const SOLO_VALUE_POINTS: Record<string, number> = {
 const SKILL_FAMILY_IDS = ["solo", "bloom", "dok", "dreyfus"] as const;
 const AI_AXIS_IDS = ["content", "agency", "critique"] as const;
 
+export const SKILLS_INPUT_LABELS = {
+  solo: ["prestructural", "unistructural", "multistructural", "relational", "extended_abstract"],
+  bloom: ["remember", "understand", "apply", "analyse", "evaluate", "create"],
+  dok: ["recall", "skills_and_concepts", "strategic_thinking", "extended_thinking"],
+  dreyfus: ["novice", "advanced_beginner", "competent", "proficient", "expert"],
+} as const;
+
+export const SKILLS_INPUT_LENGTHS = {
+  solo: 5,
+  bloom: 6,
+  dok: 4,
+  dreyfus: 5,
+} as const;
+
+const SOLO_VALUE_AXIS = [0, 0.25, 0.5, 0.75, 1] as const;
+
 export type SkillsInput = {
-  solo: Record<string, number>;
-  bloom: Record<string, number>;
-  dok: Record<string, number>;
-  dreyfus: Record<string, number>;
+  solo: number[];
+  bloom: number[];
+  dok: number[];
+  dreyfus: number[];
 };
 
 export type MentalModelMaturityReading = {
@@ -102,6 +118,41 @@ function probabilityMap(value: unknown): Record<string, number> {
   return out;
 }
 
+function probabilityVector(
+  value: unknown,
+  labels: readonly string[],
+): number[] | null {
+  const length = labels.length;
+  if (Array.isArray(value)) {
+    if (value.length !== length) return null;
+    const out: number[] = [];
+    for (const raw of value) {
+      const n = finiteNumber(raw);
+      if (n == null || n < 0) return null;
+      out.push(n);
+    }
+    return out;
+  }
+  const record = asRecord(value);
+  if (!record) return null;
+  const mapped = probabilityMap(record);
+  return labels.map((id) => mapped[id] ?? 0);
+}
+
+function expectedValueFromSoloVector(values: number[]): number | null {
+  if (values.length !== SOLO_VALUE_AXIS.length) return null;
+  let weight = 0;
+  let sum = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    const p = values[i]!;
+    if (!Number.isFinite(p) || p < 0) continue;
+    weight += p;
+    sum += p * SOLO_VALUE_AXIS[i]!;
+  }
+  if (!(weight > 0)) return null;
+  return sum / weight;
+}
+
 export function mentalModelValueBand(value: number | null): MentalModelMaturityBand | null {
   if (value == null || !Number.isFinite(value)) return null;
   if (value < 0.25) return "uncertain";
@@ -141,13 +192,15 @@ function expectedValueFromProbabilities(
 
 export function mentalModelMaturityFromSolo(
   solo: StoredTaxonomyReading | null | undefined,
-  probabilities?: Record<string, number>,
+  probabilities?: number[] | Record<string, number>,
 ): MentalModelMaturityReading | null {
-  const fromMap = probabilities && Object.keys(probabilities).length
-    ? expectedValueFromProbabilities(probabilities, SOLO_VALUE_POINTS)
-    : null;
+  const fromVector = Array.isArray(probabilities)
+    ? expectedValueFromSoloVector(probabilities)
+    : probabilities && Object.keys(probabilities).length
+      ? expectedValueFromProbabilities(probabilities, SOLO_VALUE_POINTS)
+      : null;
   const fromTypes =
-    fromMap == null && solo?.types.length
+    fromVector == null && solo?.types.length
       ? expectedValueFromProbabilities(
           Object.fromEntries(
             solo.types
@@ -156,7 +209,7 @@ export function mentalModelMaturityFromSolo(
           ),
           SOLO_VALUE_POINTS,
         )
-      : fromMap;
+      : fromVector;
   const value = fromTypes;
   const value_band = mentalModelValueBand(value);
   if (value == null || !value_band) return null;
@@ -274,26 +327,31 @@ export function parseV4AiUse(host: unknown): StoredTaxonomyReading[] {
   return out;
 }
 
+function skillsInputFromFamilies(source: Record<string, unknown>): SkillsInput | null {
+  const solo = probabilityVector(source.solo, SKILLS_INPUT_LABELS.solo);
+  const bloom = probabilityVector(source.bloom, SKILLS_INPUT_LABELS.bloom);
+  const dok = probabilityVector(source.dok, SKILLS_INPUT_LABELS.dok);
+  const dreyfus = probabilityVector(source.dreyfus, SKILLS_INPUT_LABELS.dreyfus);
+  if (!solo || !bloom || !dok || !dreyfus) return null;
+  return { solo, bloom, dok, dreyfus };
+}
+
 export function parseSkillsInput(host: unknown): SkillsInput | null {
   const record = asRecord(host);
   const nested =
     asRecord(record?.skills_input) ??
     asRecord(record?.skillsInput) ??
     asRecord(asRecord(record?.host_response)?.skills_input);
-  const fromHost = nested
-    ? {
-        solo: probabilityMap(nested.solo),
-        bloom: probabilityMap(nested.bloom),
-        dok: probabilityMap(nested.dok),
-        dreyfus: probabilityMap(nested.dreyfus),
-      }
-    : null;
-  if (fromHost && SKILL_FAMILY_IDS.some((id) => Object.keys(fromHost[id]).length)) {
-    return fromHost;
-  }
+  const fromHost = nested ? skillsInputFromFamilies(nested) : null;
+  if (fromHost) return fromHost;
   const work = storedTaxonomiesFromUnknown(host).workDevelops;
   if (!work.length) return null;
-  const out: SkillsInput = { solo: {}, bloom: {}, dok: {}, dreyfus: {} };
+  const maps: Record<(typeof SKILL_FAMILY_IDS)[number], Record<string, number>> = {
+    solo: {},
+    bloom: {},
+    dok: {},
+    dreyfus: {},
+  };
   for (const family of work) {
     if (!(SKILL_FAMILY_IDS as readonly string[]).includes(family.id)) continue;
     const probs: Record<string, number> = {};
@@ -302,10 +360,10 @@ export function parseSkillsInput(host: unknown): SkillsInput | null {
       probs[row.id] = row.score;
     }
     if (family.id === "solo" || family.id === "bloom" || family.id === "dok" || family.id === "dreyfus") {
-      out[family.id] = probs;
+      maps[family.id] = probs;
     }
   }
-  return SKILL_FAMILY_IDS.some((id) => Object.keys(out[id]).length) ? out : null;
+  return skillsInputFromFamilies(maps);
 }
 
 export function skillsInputFromTaxonomies(taxonomies: StoredTaxonomyReading[]): SkillsInput | null {
@@ -402,5 +460,8 @@ export function parseSkillsModelPayload(
 export function skillsModelUnlockCopy(reading: SkillsModelReading | null | undefined): string {
   const count = reading?.session_count ?? 0;
   const min = reading?.min_sessions ?? SKILLS_MODEL_MIN_SESSIONS;
+  if (reading?.status === "unavailable" && count >= min) {
+    return "Skills Model temporarily unavailable";
+  }
   return `Unlocked at ${min}+ sessions (${count}/${min})`;
 }

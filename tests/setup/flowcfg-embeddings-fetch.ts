@@ -173,6 +173,49 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
           ? await input.clone().text()
           : "";
     const parsed = JSON.parse(skillsBody || "{}") as { probabilities?: unknown[]; traces?: unknown[] };
+    const SKILLS_INPUT_LENGTHS = { solo: 5, bloom: 6, dok: 4, dreyfus: 5 };
+    function isMapShapedSkillsInput(item: unknown): boolean {
+      const record =
+        item && typeof item === "object" && !Array.isArray(item)
+          ? ((item as { skills_input?: unknown }).skills_input &&
+            typeof (item as { skills_input?: unknown }).skills_input === "object" &&
+            !Array.isArray((item as { skills_input?: unknown }).skills_input)
+              ? ((item as { skills_input: Record<string, unknown> }).skills_input)
+              : (item as Record<string, unknown>))
+          : null;
+      if (!record) return false;
+      return ["solo", "bloom", "dok", "dreyfus"].some((id) => {
+        const family = record[id];
+        return Boolean(family) && typeof family === "object" && !Array.isArray(family);
+      });
+    }
+    function isArrayShapedSkillsInput(item: unknown): boolean {
+      const record =
+        item && typeof item === "object" && !Array.isArray(item)
+          ? ((item as { skills_input?: unknown }).skills_input &&
+            typeof (item as { skills_input?: unknown }).skills_input === "object" &&
+            !Array.isArray((item as { skills_input?: unknown }).skills_input)
+              ? ((item as { skills_input: Record<string, unknown> }).skills_input)
+              : (item as Record<string, unknown>))
+          : null;
+      if (!record) return false;
+      return (Object.keys(SKILLS_INPUT_LENGTHS) as Array<keyof typeof SKILLS_INPUT_LENGTHS>).every((id) => {
+        const family = record[id];
+        return (
+          Array.isArray(family) &&
+          family.length === SKILLS_INPUT_LENGTHS[id] &&
+          family.every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0)
+        );
+      });
+    }
+    if (Array.isArray(parsed.probabilities)) {
+      if (parsed.probabilities.some(isMapShapedSkillsInput) || !parsed.probabilities.every(isArrayShapedSkillsInput)) {
+        return Response.json(
+          { error: { message: "probabilities must be array-shaped skills_input in canonical taxonomy order.", code: "invalid_request" } },
+          { status: 400 },
+        );
+      }
+    }
     const count = Array.isArray(parsed.probabilities)
       ? parsed.probabilities.length
       : Array.isArray(parsed.traces)
@@ -508,27 +551,10 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
             embedding: encoded.embedding,
           },
           skills_input: {
-            solo: {
-              prestructural: 0.05,
-              unistructural: 0.1,
-              multistructural: 0.2,
-              relational: 0.5,
-              extended_abstract: 0.15,
-            },
-            bloom: { remember: 0.08, understand: 0.12, apply: 0.2, analyse: 0.25, evaluate: 0.25, create: 0.1 },
-            dok: {
-              recall: 0.1,
-              skills_and_concepts: 0.25,
-              strategic_thinking: 0.5,
-              extended_thinking: 0.15,
-            },
-            dreyfus: {
-              novice: 0.1,
-              advanced_beginner: 0.2,
-              competent: 0.45,
-              proficient: 0.2,
-              expert: 0.05,
-            },
+            solo: [0.05, 0.1, 0.2, 0.5, 0.15],
+            bloom: [0.08, 0.12, 0.2, 0.25, 0.25, 0.1],
+            dok: [0.1, 0.25, 0.5, 0.15],
+            dreyfus: [0.1, 0.2, 0.45, 0.2, 0.05],
           },
         }
       : {}),

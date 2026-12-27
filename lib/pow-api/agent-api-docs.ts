@@ -817,7 +817,7 @@ export function agentApiEmbeddingsHostMarkdown(): string {
     "",
     "`POST /v1/skills`",
     "",
-    "Body: `{ probabilities: [...] }` (each item is `skills_input` or `{ skills_input }`) or `{ traces, pow_catalog_version }`. Model id `flowcfg-v4-skills`.",
+    "Body: `{ probabilities: [...] }` (each item is `skills_input` or `{ skills_input }`) or `{ traces, pow_catalog_version }`. Model id `flowcfg-v4-skills`. `skills_input` is array-shaped in canonical taxonomy order: `solo` length 5, `bloom` 6, `dok` 4, `dreyfus` 5.",
     "",
     "Fewer than 3 sessions: HTTP 200 `{ status: \"insufficient_sessions\", min_sessions: 3, session_count, taxonomies: null, model: \"flowcfg-v4-skills\", model_version: \"4.0.0\" }`.",
     "",

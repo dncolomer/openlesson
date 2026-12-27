@@ -13,7 +13,7 @@ New product fields on `get_protocol_class_readings` and `get_protocol_person` (e
 - `ai_use` object axes (`content`, `agency`, `critique`)
 - `skills_model` (`status`, `session_count`, `min_sessions`, `taxonomies`). Unlocked at 3 or more sessions.
 
-Host: `POST /v1/skills` (`flowcfg-v4-skills`).
+Host: `POST /v1/skills` (`flowcfg-v4-skills`). `skills_input` is array-shaped in canonical taxonomy order (`solo` 5, `bloom` 6, `dok` 4, `dreyfus` 5). Legacy label maps are converted to those arrays before the call.
 
 ## Protocol field `reference_trace`
 

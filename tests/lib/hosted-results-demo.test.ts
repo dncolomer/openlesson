@@ -94,6 +94,7 @@ describe("hosted results demo", () => {
     expect(groupHtml).toContain("data-readings-family-chart");
     expect(groupHtml).toContain("data-three-readings-tablist");
     expect(groupHtml).toContain('data-three-readings-tab="reference"');
+    expect(groupHtml).toContain('data-three-readings-tab="maturity"');
     expect(groupHtml).toContain('data-three-readings-tab="work"');
     expect(groupHtml).toContain('data-three-readings-tab="ai"');
     expect(groupHtml).toContain('role="tablist"');

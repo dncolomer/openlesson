@@ -8,7 +8,7 @@ The embeddings host is a separate Bearer REST API. App MCP at `POST /api/mcp` do
 
 Call them **reference embeddings**, not reference solutions.
 
-This host is the **v3 proof-of-work embeddings** engine.
+This host is the **v3 proof-of-work embeddings** engine. Live encode responses also include **v4.0.0** fields (`ai_use`, `mental_model_maturity`, `skills_input`, `model_version`) on the same Skills and AI-use model ids.
 
 ### Catalog problems
 
@@ -80,3 +80,19 @@ Omitted `model` on this host is `flowcfg-v2.2-learned-d96`. That is not the Unce
 ### Tree mismatch
 
 `POST /v1/signals/tree-mismatch` remains supported. Body: `tree` plus `sequence` (or `projectedPolicy`). Response: `steps`, `excess`, `distance`, `sequence`, `cheapest_step_frac`, `unique_frac`.
+
+### Session encode (`POST /v1/embed`)
+
+`POST /v1/embed` keeps the legacy v3 fields (`embedding`, `taxonomies`, `model`) and, on live `v4.0.0`, also returns `model_version`, `ai_use`, `mental_model_maturity`, and `skills_input`. The Uncertain Systems app still queues Skills and AI-use jobs on the published v3 model ids; stored `host_response` JSONB already holds the extra fields.
+
+### Skills Model
+
+`POST /v1/skills`
+
+Body: `{ probabilities: [...] }` (each item is `skills_input` or `{ skills_input }`) or `{ traces, pow_catalog_version }`. Model id `flowcfg-v4-skills`.
+
+Fewer than 3 sessions: HTTP 200 `{ status: "insufficient_sessions", min_sessions: 3, session_count, taxonomies: null, model: "flowcfg-v4-skills", model_version: "4.0.0" }`.
+
+3 or more sessions: HTTP 200 `{ status: "ready", session_count, taxonomies: { solo, bloom, dok, dreyfus } }` where each taxonomy has `{ label, raw_label, confidence, inconclusive, probabilities }`.
+
+`POST /v1/embed` on `flowcfg-v3-skill-d96` and `flowcfg-v3-aiuse-d96` also returns `mental_model_maturity` (use `value_band`, never `band`), `ai_use`, and `skills_input`. Reference proximity is `cosine_similarity` on stored distance JSON (`1 - distance`), not a local vector computation.

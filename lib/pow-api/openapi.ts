@@ -182,7 +182,7 @@ export function buildV3OpenApiSpec(origin = "https://uncertain.systems") {
       title: "Uncertain Systems Verification API (v3)",
       version: "3.0.0",
       description:
-        "Uncertain Systems public agent API. Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level three readings (Reference, Skills, AI use). Engine: v3 proof-of-work embeddings. MCP at POST /api/mcp matches the journey tools.",
+        "Uncertain Systems public agent API. Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level readings (Reference Proximity, Mental Model Maturity, AI use, Skills Model). Engine: v3 proof-of-work embeddings. MCP at POST /api/mcp matches the journey tools.",
     },
     servers: [{ url: base }],
     paths,

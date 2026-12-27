@@ -38,7 +38,7 @@ Hosted pages send `frame-ancestors 'self'` plus each registered platform origin.
 
 ## Filming the professor journey
 
-Always-working walkthroughs (seeded catalog problem, read-only tree, three labelled simulated student runs, class three readings). No live embeddings call:
+Always-working walkthroughs (seeded catalog problem, read-only tree, three labelled simulated student runs, class readings). No live embeddings call:
 
 | LMS | Path |
 | --- | --- |

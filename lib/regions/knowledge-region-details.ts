@@ -30,6 +30,11 @@ import {
   storedTaxonomiesFromUnknown,
   type StoredTaxonomyReading,
 } from "@/lib/readings/stored-taxonomies";
+import type {
+  MentalModelMaturityReading,
+  ReferenceProximityReading,
+  SkillsInput,
+} from "@/lib/readings/v4-axes";
 import {
   aiUseIdentityLabel,
   explorationStrategyById,
@@ -74,6 +79,9 @@ export type KnowledgeRegionDetailsSample = {
   distanceResult?: StoredServiceDistanceResult | null;
   taxonomies?: StoredTaxonomyReading[] | null;
   aiUseTaxonomies?: StoredTaxonomyReading[] | null;
+  mentalModelMaturity?: MentalModelMaturityReading | null;
+  skillsInput?: SkillsInput | null;
+  referenceProximity?: ReferenceProximityReading | null;
 };
 
 export type KnowledgeRegionVisualProjection = {

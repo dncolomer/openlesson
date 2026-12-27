@@ -22,8 +22,15 @@ import {
   TAXONOMY_TYPE_ORDER,
   taxonomyTypeLabel,
   type ClassFamilySummary,
+  type ClassMaturitySummary,
+  type ClassSkillsModelSummary,
   type TaxonomyFamilyView,
 } from "@/lib/readings/three-readings";
+import {
+  MENTAL_MODEL_MATURITY_DEFINITIONS,
+  skillsModelUnlockCopy,
+  type SkillsModelReading,
+} from "@/lib/readings/v4-axes";
 
 const TRACK = "h-2.5 w-full overflow-hidden rounded-none bg-[var(--kr-bar-track)]";
 const FILL = "h-full bg-[var(--kr-bar-fill)]";
@@ -157,7 +164,7 @@ export function FamilyDistribution({ family }: { family: ClassFamilySummary }) {
         />
       )}
       {family.uncertainCount > 0 ? (
-        <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Uncertain · {family.uncertainCount}</p>
+        <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Inconclusive · {family.uncertainCount}</p>
       ) : null}
     </div>
   );
@@ -229,7 +236,7 @@ export function BloomTaxonomyView({ family }: { family: ClassFamilySummary }) {
         })}
       </ul>
       {family.uncertainCount > 0 ? (
-        <p className="mt-3 text-xs text-[var(--kr-ink-muted)]">Uncertain · {family.uncertainCount}</p>
+        <p className="mt-3 text-xs text-[var(--kr-ink-muted)]">Inconclusive · {family.uncertainCount}</p>
       ) : null}
     </div>
   );
@@ -285,7 +292,7 @@ export function AiUseGroupCards({ families }: { families: readonly ClassFamilySu
               />
             )}
             {family.uncertainCount > 0 ? (
-              <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Uncertain · {family.uncertainCount}</p>
+              <p className="mt-2 text-xs text-[var(--kr-ink-muted)]">Inconclusive · {family.uncertainCount}</p>
             ) : null}
           </section>
         );
@@ -391,7 +398,7 @@ export function FamilyTypeTrack({ family }: { family: TaxonomyFamilyView }) {
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-[var(--kr-ink)]">{family.label}</span>
         <span className="text-[var(--kr-ink-secondary)]">
-          {!family.nearest ? "Not yet" : family.uncertain ? `${family.nearest.label} (uncertain)` : family.nearest.label}
+          {!family.nearest ? "Not yet" : family.uncertain ? `${family.nearest.label} (Inconclusive)` : family.nearest.label}
         </span>
       </div>
       <div className="mt-2 flex gap-1" aria-hidden>
@@ -406,6 +413,49 @@ export function FamilyTypeTrack({ family }: { family: TaxonomyFamilyView }) {
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+export function SkillsModelUnlock({
+  reading,
+}: {
+  reading: SkillsModelReading | ClassSkillsModelSummary | null | undefined;
+}) {
+  if (!reading) {
+    return (
+      <p className="mt-3 text-sm text-[var(--kr-ink-secondary)]" data-skills-model-unlock="">
+        Unlocked at 3+ sessions (0/3)
+      </p>
+    );
+  }
+  if ("status" in reading && reading.status === "ready") return null;
+  if ("readyCount" in reading && reading.readyCount > 0 && reading.insufficientCount === 0) {
+    return null;
+  }
+  const copy =
+    "status" in reading
+      ? skillsModelUnlockCopy(reading)
+      : `Unlocked at 3+ sessions for learners with fewer than 3 sessions (${reading.insufficientCount} waiting)`;
+  return (
+    <p className="mt-3 text-sm text-[var(--kr-ink-secondary)]" data-skills-model-unlock="">
+      {copy}
+    </p>
+  );
+}
+
+export function MentalModelMaturityBars({ summary }: { summary: ClassMaturitySummary }) {
+  return (
+    <div data-mental-model-maturity="">
+      <CountBars
+        rows={summary.bands.map((row) => ({
+          id: row.id,
+          label: `${row.label} · ${MENTAL_MODEL_MATURITY_DEFINITIONS[row.id]}`,
+          count: row.count,
+        }))}
+        total={summary.storedCount}
+        emptyCopy="Not yet"
+      />
     </div>
   );
 }

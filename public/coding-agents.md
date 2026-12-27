@@ -120,7 +120,7 @@ Jobs return `202` with `job_id` and `status`. Poll `get_knowledge_region_job` un
 
 - `get_knowledge_region`: protocols, AI-use catalog, samples (`run_id`, `identity`), `embedding_model_id` (default `flowcfg-v2.1-learned-d96`) and `model_versions`. No vectors. No clusters.
 - Leftover REST `get_knowledge_region_run`: stored record for one sample (`run_id`). No person audio or video.
-- Leftover REST `get_knowledge_region_candidate`: closed leftover per-learner payload. Class-level readings are `get_protocol_class_readings` (Reference, Skills, AI use). Engine: v3 proof-of-work embeddings. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
+- Leftover REST `get_knowledge_region_candidate`: closed leftover per-learner payload. Class-level readings are `get_protocol_class_readings` (Reference Proximity, Mental Model Maturity, AI use, Skills Model). Engine: v3 proof-of-work embeddings. Read `/skill.md` (Interpreting result fields; Path model versions). Draw `/visualization-ideas.md`.
 - Leftover REST `get_knowledge_region_uncertainty_model`: leftover walk overlay. View the tree with `get_protocol_uncertainty_tree`. Optional `run_id`.
 
 `PATCH` renames. `POST …/simulation` adds more Uncertain Systems simulated samples or AI-use samples. `DELETE` removes the parent and simulation children.
@@ -136,6 +136,8 @@ Separate Bearer REST. MCP does not proxy these routes. Call them **reference emb
 | `POST` | `/v1/problems/{id}/distance` (response sections `reference_embeddings` and `uncertainty_tree`) |
 | `POST` | `/v1/signals/tree-mismatch` (supported) |
 | `POST` / `GET` | `/v1/uncertainty-models`, `/v1/uncertainty-models/{id}` (supported) |
+| `POST` | `/v1/embed` (session encode; live v4.0.0 fields on published Skills and AI-use model ids) |
+| `POST` | `/v1/skills` (Skills Model; ready at 3 or more sessions) |
 
 ## Agent loop
 

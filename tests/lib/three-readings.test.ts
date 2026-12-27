@@ -154,7 +154,7 @@ describe("three readings view", () => {
     expect(html).toContain("data-three-readings");
     expect(html).toContain("data-three-readings-class");
     expect(html).toContain("Reference");
-    expect(html).toContain("Distance to the reference embeddings, and Uncertainty reduction.");
+    expect(html).toContain("Cosine proximity to the reference path, and Uncertainty reduction.");
     expect(html).toContain("Distance to the reference embeddings");
     expect(html).toContain("Uncertainty reduction");
     expect(html).not.toContain("data-three-readings-class-summary");
@@ -162,10 +162,10 @@ describe("three readings view", () => {
     expect(html).not.toContain("Engine:");
     expect(html).toContain("Skills");
     expect(html).toContain("AI use");
-    expect(html).toContain("Bloom taxonomy only");
-    expect(html).toContain("data-bloom-taxonomy");
-    expect(html).toContain("data-bloom-level=\"remember\"");
-    expect(html).toContain("data-bloom-level=\"create\"");
+    expect(html).toContain("Skills Model");
+    expect(html).toContain("Mental Model Maturity");
+    expect(html).toContain("Unlocked at 3+ sessions");
+    expect(html).toContain("data-skills-model-unlock");
     expect(html).toContain("Very close");
     expect(html).toContain("0.00 to 0.25");
     expect(html).toContain("data-ai-use-groups");
@@ -174,8 +174,8 @@ describe("three readings view", () => {
     expect(html).toContain("data-ai-use-group=\"critique\"");
     expect(html).toContain("What role AI played in the work");
     expect(html).not.toContain("Recognised taxonomies");
-    expect(html).not.toContain("Webb DOK");
-    expect(html).not.toContain("Dreyfus");
+    expect(html).not.toContain("data-three-readings-family=\"dreyfus\"");
+    expect(html).not.toContain("data-three-readings-family=\"dok\"");
     expect(html).not.toContain("data-three-readings-open-person");
     expect(html).not.toContain("Ada (simulated)");
     expect(html).not.toMatch(/reference solutions?/i);
@@ -199,17 +199,19 @@ describe("three readings view", () => {
     expect(html).toContain('data-three-readings-tab-icon="ai"');
     expect(html).toContain('role="tabpanel"');
     expect(html).toMatch(/aria-selected="true"/);
-    expect((html.match(/role="tab"/g) ?? []).length).toBe(3);
+    expect((html.match(/role="tab"/g) ?? []).length).toBe(4);
+    expect(html).toContain('data-three-readings-tab="maturity"');
   });
 
   it("cycles group reading tabs from keyboard keys", () => {
-    expect(THREE_READING_TABS.map((tab) => tab.id)).toEqual(["reference", "work", "ai"]);
-    expect(threeReadingTabFromKey("reference", "ArrowRight")).toBe("work");
-    expect(threeReadingTabFromKey("work", "ArrowRight")).toBe("ai");
-    expect(threeReadingTabFromKey("ai", "ArrowRight")).toBe("reference");
-    expect(threeReadingTabFromKey("reference", "ArrowLeft")).toBe("ai");
-    expect(threeReadingTabFromKey("ai", "Home")).toBe("reference");
-    expect(threeReadingTabFromKey("reference", "End")).toBe("ai");
+    expect(THREE_READING_TABS.map((tab) => tab.id)).toEqual(["reference", "maturity", "ai", "work"]);
+    expect(threeReadingTabFromKey("reference", "ArrowRight")).toBe("maturity");
+    expect(threeReadingTabFromKey("maturity", "ArrowRight")).toBe("ai");
+    expect(threeReadingTabFromKey("ai", "ArrowRight")).toBe("work");
+    expect(threeReadingTabFromKey("work", "ArrowRight")).toBe("reference");
+    expect(threeReadingTabFromKey("reference", "ArrowLeft")).toBe("work");
+    expect(threeReadingTabFromKey("work", "Home")).toBe("reference");
+    expect(threeReadingTabFromKey("reference", "End")).toBe("work");
     expect(threeReadingTabFromKey("work", "Enter")).toBeNull();
   });
 

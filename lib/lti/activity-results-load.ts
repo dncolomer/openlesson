@@ -21,6 +21,8 @@ import { storedServiceDistanceFromUnknown } from "@/lib/readings/service-distanc
 import { storedReadingsBySessionEmbeddingId } from "@/lib/readings/stored-session-readings";
 import { storedTaxonomiesFromUnknown } from "@/lib/readings/stored-taxonomies";
 import { presentPersonReadings } from "@/lib/readings/three-readings";
+import { resolveSkillsModel } from "@/lib/readings/skills-model";
+import type { SkillsInput } from "@/lib/readings/v4-axes";
 import { fetchLtiNrpsMembers } from "@/lib/lti/nrps-fetch";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
 import { authorizeHostedResults } from "@/lib/lti/hosted-results-auth";
@@ -92,6 +94,9 @@ function simulatedLearnersFromStored(input: {
       aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
         ? fromJobs.aiUseTaxonomies
         : taxonomies.aiUse,
+      mentalModelMaturity: fromJobs?.mentalModelMaturity ?? null,
+      skillsInput: fromJobs?.skillsInput ?? null,
+      referenceProximity: fromJobs?.referenceProximity ?? null,
     });
   }
   rows.sort((a, b) => a.displayName.localeCompare(b.displayName));
@@ -244,6 +249,9 @@ async function loadHostedActivityContext(input: {
       aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
         ? fromJobs.aiUseTaxonomies
         : taxonomies.aiUse,
+      mentalModelMaturity: fromJobs?.mentalModelMaturity ?? null,
+      skillsInput: fromJobs?.skillsInput ?? null,
+      referenceProximity: fromJobs?.referenceProximity ?? null,
     };
   });
   learners.push(
@@ -253,6 +261,34 @@ async function loadHostedActivityContext(input: {
       seen: new Set(learners.map((row) => row.identity)),
     }),
   );
+
+  const skillsInputsByIdentity = new Map<string, SkillsInput[]>();
+  const embeddingCountByIdentity = new Map<string, number>();
+  for (const embedding of stored) {
+    const identity = text(embedding.identity);
+    if (!identity) continue;
+    embeddingCountByIdentity.set(identity, (embeddingCountByIdentity.get(identity) ?? 0) + 1);
+    const fromJobs = storedReadings.get(embedding.id);
+    const skillsInput = fromJobs?.skillsInput;
+    if (!skillsInput) continue;
+    const list = skillsInputsByIdentity.get(identity) ?? [];
+    list.push(skillsInput);
+    skillsInputsByIdentity.set(identity, list);
+  }
+  const skillsModels = await Promise.all(
+    learners.map((learner) =>
+      resolveSkillsModel({
+        sessionCount: Math.max(
+          learner.sessionCount,
+          embeddingCountByIdentity.get(learner.identity) ?? 0,
+        ),
+        probabilities: skillsInputsByIdentity.get(learner.identity),
+      }),
+    ),
+  );
+  for (let i = 0; i < learners.length; i += 1) {
+    learners[i] = { ...learners[i]!, skillsModel: skillsModels[i] };
+  }
 
   const commandConfig = parseProblemCommandsConfig(flow.commands, { strict: false });
   const commandInvocations = commandReviewRows(
@@ -389,6 +425,9 @@ export async function loadLtiActivityPersonResults(input: {
         aiUseTaxonomies: fromJobs?.aiUseTaxonomies.length
           ? fromJobs.aiUseTaxonomies
           : taxonomies.aiUse,
+        mentalModelMaturity: fromJobs?.mentalModelMaturity ?? null,
+        skillsInput: fromJobs?.skillsInput ?? null,
+        referenceProximity: fromJobs?.referenceProximity ?? null,
       }),
     };
   });
@@ -413,6 +452,14 @@ export async function loadLtiActivityPersonResults(input: {
         }))
         .filter((row) => row.id),
       runs,
+      skillsModel:
+        learner?.skillsModel ??
+        (await resolveSkillsModel({
+          sessionCount: runs.length,
+          probabilities: runs
+            .map((run) => run.person.skillsInput)
+            .filter((row): row is NonNullable<typeof row> => Boolean(row)),
+        })),
     },
   };
 }

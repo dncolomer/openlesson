@@ -99,7 +99,7 @@ export function HostedResultsChrome({
   const token = String(publicToken || "").trim();
   const groupHref = String(resultsBasePath || "").trim();
   const personHref = firstPersonHref(groupHref, personId || undefined);
-  const title = heading || "Three readings";
+  const title = heading || "Readings";
 
   return (
     <div

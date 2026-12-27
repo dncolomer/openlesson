@@ -195,7 +195,11 @@ export function LtiActivityPersonResultsView({
         }
       >
         <div className="min-h-0 flex-1">
-          <PersonRunsView displayName={model.displayName} runs={model.runs} />
+          <PersonRunsView
+            displayName={model.displayName}
+            runs={model.runs}
+            skillsModel={model.skillsModel}
+          />
         </div>
       </HostedResultsChrome>
     </main>

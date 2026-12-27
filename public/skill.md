@@ -1,6 +1,6 @@
 ---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/catalog/problems, /api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp). Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level three readings.
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/catalog/problems, /api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp). Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level readings.
 ---
 
 # Uncertain Systems Protocol API skill
@@ -11,7 +11,7 @@ Public agent families:
 
 1. **Protocol API:** `GET /api/v3/catalog/problems`, `GET/POST /api/v3/protocols`, `GET/PATCH/DELETE /api/v3/protocols/{protocol_id}`, `GET /api/v3/protocols/{protocol_id}/url`, `POST /api/v3/protocols/{protocol_id}/prepare-problem`, `GET /api/v3/protocols/{protocol_id}/uncertainty-tree`, `GET /api/v3/protocols/{protocol_id}/readings`, `GET /api/v3/protocols/{protocol_id}/people`, `GET /api/v3/protocols/{protocol_id}/people/{external_user_id}`, `GET /api/v3/protocols/{protocol_id}/simulation`, `GET/POST /api/v3/protocols/{protocol_id}/links`, `DELETE /api/v3/protocols/{protocol_id}/links/{link_id}`, `POST /api/v3/protocols/{protocol_id}/prepare-board`. Pick a ready catalog problem (`catalog_problem_id`) or write `challenge` (The Protocol Challenge; optional `exact_problem_on_canvas`) or `opening_canvas_scene`. Optional `reference_trace` from one canvas solve. Then prepare-problem. Protocols are independent. Do not send `kind`. Do not send a tree (`unsys_model_seed`). Do not send `artifacts`, `files`, or `generate_problem_on_open`. `get_protocol_url` returns the public `/v/{token}` launch URL. Pass `identity` (or `id`) to prepopulate the participant ID so the protocol does not ask for it. `prepare_protocol_board` returns a human `/prepare/{token}` URL to draw an optional starting board; that is not prepare-problem; hand that URL to the user; do not invent board pixels.
 2. **Protocol settings.** `GET/POST /api/v3/protocol-settings`, `GET/PATCH/DELETE /api/v3/protocol-settings/{id}`, `POST/DELETE /api/v3/protocol-settings/{id}/assets`, `POST /api/v3/protocol-settings/{id}/preview`. Named rows remain. Style, `preset`, and stills are accepted and stored for compatibility, then ignored on hosted screens. **Do not send `prompt`**. The person using the canvas chooses light or dark. Organization branding is one canvas logo via `GET/PATCH /api/v3/account` (`get_account` / `update_account`).
-3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference, Skills, and AI use. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
+3. **Knowledge Regions API:** `GET/POST /api/v3/knowledge-regions`, `GET /api/v3/knowledge-regions/options`, `GET/PATCH/DELETE /api/v3/knowledge-regions/{knowledge_region_id}`, `POST /api/v3/knowledge-regions/{knowledge_region_id}/simulation`, `GET /api/v3/knowledge-regions/jobs/{job_id}`. Create takes `protocol_ids` and optional AI-use catalog ids. Uncertain Systems prepares simulated data. Do not send `strategy_ids` or `custom_strategies`. Class-level readings are `get_protocol_class_readings`. Engine: v3 proof-of-work embeddings. Product readings: Reference Proximity, Mental Model Maturity, AI use, and Skills Model. Field meanings: **Interpreting result fields** below. Figures: `/visualization-ideas.md`. Path models: **Path model versions**.
 
 **Skill file:** `/skill.md`
 **Visualization ideas:** `/visualization-ideas.md`
@@ -74,9 +74,9 @@ Content-Type: application/json
 9. `update_protocol`
 10. `delete_protocol` when a protocol should be removed
 11. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
-12. `get_protocol_class_readings`: class-level Reference, Skills, and AI use, plus per-person stored readings
+12. `get_protocol_class_readings`: class-level Reference Proximity, Mental Model Maturity, AI use, and Skills Model, plus per-person stored readings
 13. `list_protocol_people`: external_user_id values with completions on that activity
-14. `get_protocol_person`: all runs for one external_user_id, with stored Reference, Skills, and AI use
+14. `get_protocol_person`: all runs for one external_user_id, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model
 15. `get_protocol_simulation`: simulated samples stored on that activity, with the same reading fields
 16. `get_launch_result`: one person's runs on that activity (all completions)
 17. `get_knowledge_region_options`: protocols, AI-use catalog, sample bounds (labelled simulated sets)
@@ -118,7 +118,7 @@ The embeddings host is a separate Bearer REST API. App MCP at `POST /api/mcp` do
 
 Call them **reference embeddings**, not reference solutions.
 
-This host is the **v3 proof-of-work embeddings** engine.
+This host is the **v3 proof-of-work embeddings** engine. Live encode responses also include **v4.0.0** fields (`ai_use`, `mental_model_maturity`, `skills_input`, `model_version`) on the same Skills and AI-use model ids.
 
 ### Catalog problems
 
@@ -190,6 +190,20 @@ Omitted `model` on this host is `flowcfg-v2.2-learned-d96`. That is not the Unce
 ### Tree mismatch
 
 `POST /v1/signals/tree-mismatch` remains supported. Body: `tree` plus `sequence` (or `projectedPolicy`). Response: `steps`, `excess`, `distance`, `sequence`, `cheapest_step_frac`, `unique_frac`.
+
+### Session encode (`POST /v1/embed`)
+
+`POST /v1/embed` keeps the legacy v3 fields (`embedding`, `taxonomies`, `model`) and, on live `v4.0.0`, also returns `model_version`, `ai_use`, `mental_model_maturity`, and `skills_input`. The Uncertain Systems app still queues Skills and AI-use jobs on the published v3 model ids; stored `host_response` JSONB already holds the extra fields.
+
+### Skills Model
+
+`POST /v1/skills`
+
+Body: `{ probabilities: [...] }` (each item is `skills_input` or `{ skills_input }`) or `{ traces, pow_catalog_version }`. Model id `flowcfg-v4-skills`.
+
+Fewer than 3 sessions: HTTP 200 `{ status: "insufficient_sessions", min_sessions: 3, session_count, taxonomies: null, model: "flowcfg-v4-skills", model_version: "4.0.0" }`.
+
+3 or more sessions: HTTP 200 `{ status: "ready", session_count, taxonomies: { solo, bloom, dok, dreyfus } }` where each taxonomy has `{ label, raw_label, confidence, inconclusive, probabilities }`.
 
 ## Error responses
 
@@ -807,7 +821,7 @@ Used by: `prepare_problem`, `create_protocol`
 
 ### class_readings (response)
 
-Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use.
+Class-level readings from stored service fields. Engine: v3 proof-of-work embeddings serving v4.0.0 fields. Readings: Reference Proximity, Mental Model Maturity, AI use, Skills Model.
 
 Used by: `get_protocol_class_readings`
 
@@ -821,9 +835,26 @@ Used by: `get_protocol_class_readings`
       "name": "Reference",
       "description": "Distance to the reference embeddings and Uncertainty reduction."
     },
+    "reference_proximity": {
+      "name": "Reference Proximity",
+      "cosine_similarity": 0.58
+    },
+    "mental_model_maturity": {
+      "name": "Mental Model Maturity",
+      "value": 0.62,
+      "value_band": "connected",
+      "definition": "Linked across steps"
+    },
     "skills": {
       "name": "Skills",
       "families": []
+    },
+    "skills_model": {
+      "name": "Skills Model",
+      "status": "insufficient_sessions",
+      "min_sessions": 3,
+      "session_count": 2,
+      "taxonomies": null
     },
     "ai_use": {
       "name": "AI use",
@@ -842,9 +873,24 @@ Used by: `get_protocol_class_readings`
           "value": 0.42,
           "status": "ready"
         },
+        "reference_proximity": {
+          "cosine_similarity": 0.58,
+          "distance": 0.42
+        },
+        "mental_model_maturity": {
+          "value": 0.62,
+          "value_band": "connected",
+          "definition": "Linked across steps"
+        },
         "skills": {
           "name": "Skills",
           "families": []
+        },
+        "skills_model": {
+          "status": "insufficient_sessions",
+          "min_sessions": 3,
+          "session_count": 2,
+          "taxonomies": null
         },
         "ai_use": {
           "name": "AI use",
@@ -914,7 +960,7 @@ Used by: `list_protocol_people`
 
 ### protocol_person (response)
 
-Every completion for one external_user_id on one activity, with stored Reference, Skills, and AI use.
+Every completion for one external_user_id on one activity, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model.
 
 Used by: `get_protocol_person`
 
@@ -924,6 +970,12 @@ Used by: `get_protocol_person`
   "protocol_id": "11111111-1111-1111-1111-111111111111",
   "external_user_id": "cand_9",
   "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "skills_model": {
+    "status": "insufficient_sessions",
+    "min_sessions": 3,
+    "session_count": 2,
+    "taxonomies": null
+  },
   "runs": [
     {
       "run_id": "44444444-4444-4444-4444-444444444444",
@@ -937,9 +989,24 @@ Used by: `get_protocol_person`
           "value": 0.42,
           "status": "ready"
         },
+        "reference_proximity": {
+          "cosine_similarity": 0.58,
+          "distance": 0.42
+        },
+        "mental_model_maturity": {
+          "value": 0.62,
+          "value_band": "connected",
+          "definition": "Linked across steps"
+        },
         "skills": {
           "name": "Skills",
           "families": []
+        },
+        "skills_model": {
+          "status": "insufficient_sessions",
+          "min_sessions": 3,
+          "session_count": 2,
+          "taxonomies": null
         },
         "ai_use": {
           "name": "AI use",
@@ -1312,11 +1379,12 @@ The professor journey uses **class-level** readings from `get_protocol_class_rea
 
 Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
-Professors have **three readings**:
+Professors have **four readings**:
 
-1. **Reference.** Distance to the reference embeddings, and Uncertainty reduction (`unsys.*`): how efficiently the student reduces uncertainty compared with the expected path, from active inference.
-2. **Skills.** Path and pairwise fields against recognised taxonomies (SOLO, Bloom, Webb DOK, Dreyfus).
-3. **AI use.** For example full outsourcing, a recall helper, or an operational helper.
+1. **Reference Proximity.** Cosine proximity to the reference path (`cosine_similarity`, stored as 1 minus distance) plus Uncertainty reduction (`unsys.*`).
+2. **Mental Model Maturity.** A value on `[0, 1]` and `value_band`: Uncertain (no stable model yet), Partial (isolated pieces), Connected (linked across steps), Coherent (unified coherent model). Display uses `value_band`, never `band`.
+3. **AI use.** Axes `content`, `agency`, and `critique`. When `content` is `none`, agency and critique are omitted from the person view.
+4. **Skills Model.** SOLO, Bloom, DOK, and Dreyfus across 3 or more sessions for that person (`status`, `session_count`, `min_sessions`, `taxonomies`). Fewer than 3 sessions returns `insufficient_sessions`.
 
 They are **not** a detector, a character sketch, or a claim that someone used a tool they were not allowed to use.
 
@@ -3502,9 +3570,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-Class-level three readings from stored service fields: Reference, Skills, and AI use, plus per-person stored readings. Engine: v3 proof-of-work embeddings.
+Class-level readings from stored service fields: Reference Proximity, Mental Model Maturity, AI use, and Skills Model, plus per-person stored readings. Engine: v3 proof-of-work embeddings.
 
-Class-level three readings from stored service fields, plus per-person rows. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use. REST: GET /api/v3/protocols/{protocol_id}/readings.
+Class-level readings from stored service fields, plus per-person rows. Engine: v3 proof-of-work embeddings. Readings: Reference Proximity, Mental Model Maturity, AI use, Skills Model. REST: GET /api/v3/protocols/{protocol_id}/readings.
 
 **Path parameters**
 
@@ -3545,7 +3613,7 @@ Class-level three readings from stored service fields, plus per-person rows. Eng
 
 #### class_readings (response)
 
-Class-level three readings from stored service fields. Engine: v3 proof-of-work embeddings. Readings: Reference (distance to the reference embeddings and Uncertainty reduction), Skills, AI use.
+Class-level readings from stored service fields. Engine: v3 proof-of-work embeddings serving v4.0.0 fields. Readings: Reference Proximity, Mental Model Maturity, AI use, Skills Model.
 
 ```json
 {
@@ -3557,9 +3625,26 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
       "name": "Reference",
       "description": "Distance to the reference embeddings and Uncertainty reduction."
     },
+    "reference_proximity": {
+      "name": "Reference Proximity",
+      "cosine_similarity": 0.58
+    },
+    "mental_model_maturity": {
+      "name": "Mental Model Maturity",
+      "value": 0.62,
+      "value_band": "connected",
+      "definition": "Linked across steps"
+    },
     "skills": {
       "name": "Skills",
       "families": []
+    },
+    "skills_model": {
+      "name": "Skills Model",
+      "status": "insufficient_sessions",
+      "min_sessions": 3,
+      "session_count": 2,
+      "taxonomies": null
     },
     "ai_use": {
       "name": "AI use",
@@ -3578,9 +3663,24 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
           "value": 0.42,
           "status": "ready"
         },
+        "reference_proximity": {
+          "cosine_similarity": 0.58,
+          "distance": 0.42
+        },
+        "mental_model_maturity": {
+          "value": 0.62,
+          "value_band": "connected",
+          "definition": "Linked across steps"
+        },
         "skills": {
           "name": "Skills",
           "families": []
+        },
+        "skills_model": {
+          "status": "insufficient_sessions",
+          "min_sessions": 3,
+          "session_count": 2,
+          "taxonomies": null
         },
         "ai_use": {
           "name": "AI use",
@@ -3604,9 +3704,26 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
       "name": "Reference",
       "description": "Distance to the reference embeddings and Uncertainty reduction."
     },
+    "reference_proximity": {
+      "name": "Reference Proximity",
+      "cosine_similarity": 0.58
+    },
+    "mental_model_maturity": {
+      "name": "Mental Model Maturity",
+      "value": 0.62,
+      "value_band": "connected",
+      "definition": "Linked across steps"
+    },
     "skills": {
       "name": "Skills",
       "families": []
+    },
+    "skills_model": {
+      "name": "Skills Model",
+      "status": "insufficient_sessions",
+      "min_sessions": 3,
+      "session_count": 2,
+      "taxonomies": null
     },
     "ai_use": {
       "name": "AI use",
@@ -3625,9 +3742,24 @@ Class-level three readings from stored service fields. Engine: v3 proof-of-work 
           "value": 0.42,
           "status": "ready"
         },
+        "reference_proximity": {
+          "cosine_similarity": 0.58,
+          "distance": 0.42
+        },
+        "mental_model_maturity": {
+          "value": 0.62,
+          "value_band": "connected",
+          "definition": "Linked across steps"
+        },
         "skills": {
           "name": "Skills",
           "families": []
+        },
+        "skills_model": {
+          "status": "insufficient_sessions",
+          "min_sessions": 3,
+          "session_count": 2,
+          "taxonomies": null
         },
         "ai_use": {
           "name": "AI use",
@@ -3846,9 +3978,9 @@ print(response.json())
 - **Auth:** `Authorization: Bearer <api_key>`
 - **Success:** HTTP 200
 
-All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use readings.
+All runs for one external_user_id on an activity, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model readings.
 
-All runs for one external_user_id on an activity, with stored Reference, Skills, and AI use. Not only the latest run. REST: GET /api/v3/protocols/{protocol_id}/people/{external_user_id}. Alias GET /api/v3/activities/{activity_id}/people/{external_user_id}.
+All runs for one external_user_id on an activity, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model. Not only the latest run. REST: GET /api/v3/protocols/{protocol_id}/people/{external_user_id}. Alias GET /api/v3/activities/{activity_id}/people/{external_user_id}.
 
 **Path parameters**
 
@@ -3905,7 +4037,7 @@ All runs for one external_user_id on an activity, with stored Reference, Skills,
 
 #### protocol_person (response)
 
-Every completion for one external_user_id on one activity, with stored Reference, Skills, and AI use.
+Every completion for one external_user_id on one activity, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model.
 
 ```json
 {
@@ -3913,6 +4045,12 @@ Every completion for one external_user_id on one activity, with stored Reference
   "protocol_id": "11111111-1111-1111-1111-111111111111",
   "external_user_id": "cand_9",
   "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "skills_model": {
+    "status": "insufficient_sessions",
+    "min_sessions": 3,
+    "session_count": 2,
+    "taxonomies": null
+  },
   "runs": [
     {
       "run_id": "44444444-4444-4444-4444-444444444444",
@@ -3926,9 +4064,24 @@ Every completion for one external_user_id on one activity, with stored Reference
           "value": 0.42,
           "status": "ready"
         },
+        "reference_proximity": {
+          "cosine_similarity": 0.58,
+          "distance": 0.42
+        },
+        "mental_model_maturity": {
+          "value": 0.62,
+          "value_band": "connected",
+          "definition": "Linked across steps"
+        },
         "skills": {
           "name": "Skills",
           "families": []
+        },
+        "skills_model": {
+          "status": "insufficient_sessions",
+          "min_sessions": 3,
+          "session_count": 2,
+          "taxonomies": null
         },
         "ai_use": {
           "name": "AI use",
@@ -3948,6 +4101,12 @@ Every completion for one external_user_id on one activity, with stored Reference
   "protocol_id": "11111111-1111-1111-1111-111111111111",
   "external_user_id": "cand_9",
   "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
+  "skills_model": {
+    "status": "insufficient_sessions",
+    "min_sessions": 3,
+    "session_count": 2,
+    "taxonomies": null
+  },
   "runs": [
     {
       "run_id": "44444444-4444-4444-4444-444444444444",
@@ -3961,9 +4120,24 @@ Every completion for one external_user_id on one activity, with stored Reference
           "value": 0.42,
           "status": "ready"
         },
+        "reference_proximity": {
+          "cosine_similarity": 0.58,
+          "distance": 0.42
+        },
+        "mental_model_maturity": {
+          "value": 0.62,
+          "value_band": "connected",
+          "definition": "Linked across steps"
+        },
         "skills": {
           "name": "Skills",
           "families": []
+        },
+        "skills_model": {
+          "status": "insufficient_sessions",
+          "min_sessions": 3,
+          "session_count": 2,
+          "taxonomies": null
         },
         "ai_use": {
           "name": "AI use",

@@ -20,6 +20,20 @@ import type {
   KnowledgeRegionDetails,
   KnowledgeRegionDetailsSample,
 } from "@/lib/regions/knowledge-region-details";
+import {
+  MENTAL_MODEL_MATURITY_BANDS,
+  MENTAL_MODEL_MATURITY_LABELS,
+  parseMentalModelMaturity,
+  parseSkillsInput,
+  parseV4AiUse,
+  referenceProximityFromStored,
+  type MentalModelMaturityBand,
+  type MentalModelMaturityReading,
+  type ReferenceProximityReading,
+  type SkillsInput,
+  type SkillsModelReading,
+} from "@/lib/readings/v4-axes";
+import { skillsModelFromSessionCount } from "@/lib/readings/skills-model";
 
 export type { StoredTaxonomyReading, StoredTypeReading };
 
@@ -46,8 +60,12 @@ export type ThreeReadingsPerson = {
   lastActivityAt: string | null;
   sessionCount: number;
   distance: DistanceReading;
+  referenceProximity: ReferenceProximityReading;
+  mentalModelMaturity: MentalModelMaturityReading | null;
   workDevelops: TaxonomyFamilyView[];
   aiUse: TaxonomyFamilyView[];
+  skillsModel: SkillsModelReading;
+  skillsInput: SkillsInput | null;
 };
 
 export type ClassTypeCount = {
@@ -79,10 +97,24 @@ export type ClassReferenceSummary = {
   medianTreeSteps: number | null;
 };
 
+export type ClassMaturitySummary = {
+  storedCount: number;
+  bands: Array<{ id: MentalModelMaturityBand; label: string; count: number }>;
+  medianValue: number | null;
+};
+
+export type ClassSkillsModelSummary = {
+  readyCount: number;
+  insufficientCount: number;
+  families: ClassFamilySummary[];
+};
+
 export type ThreeReadingsClassView = {
   reference: ClassReferenceSummary;
+  maturity: ClassMaturitySummary;
   workDevelops: ClassFamilySummary[];
   aiUse: ClassFamilySummary[];
+  skillsModel: ClassSkillsModelSummary;
 };
 
 export const V3_PROOF_OF_WORK_EMBEDDINGS_ENGINE = "v3 proof-of-work embeddings";
@@ -286,10 +318,19 @@ export type JsonProductReadings = {
     average: DistanceReading["average"];
     uncertainty_tree: DistanceReading["uncertaintyTree"];
   };
+  reference_proximity: ReferenceProximityReading;
+  mental_model_maturity: {
+    value: number | null;
+    value_band: MentalModelMaturityBand | null;
+    definition: string | null;
+    confidence: number | null;
+    inconclusive: boolean;
+  } | null;
   skills: {
     name: "Skills";
     families: TaxonomyFamilyView[];
   };
+  skills_model: SkillsModelReading;
   ai_use: {
     name: "AI use";
     families: TaxonomyFamilyView[];
@@ -309,10 +350,21 @@ export function jsonProductReadings(person: ThreeReadingsPerson): JsonProductRea
       average: person.distance.average,
       uncertainty_tree: person.distance.uncertaintyTree,
     },
+    reference_proximity: person.referenceProximity,
+    mental_model_maturity: person.mentalModelMaturity
+      ? {
+          value: person.mentalModelMaturity.value,
+          value_band: person.mentalModelMaturity.value_band,
+          definition: person.mentalModelMaturity.definition,
+          confidence: person.mentalModelMaturity.confidence,
+          inconclusive: person.mentalModelMaturity.inconclusive,
+        }
+      : null,
     skills: {
       name: "Skills",
       families: person.workDevelops,
     },
+    skills_model: person.skillsModel,
     ai_use: {
       name: "AI use",
       families: person.aiUse,
@@ -330,21 +382,44 @@ export function presentPersonReadings(input: {
   distanceResult?: StoredServiceDistanceResult | null;
   taxonomies?: StoredTaxonomyReading[] | null;
   aiUseTaxonomies?: StoredTaxonomyReading[] | null;
+  mentalModelMaturity?: MentalModelMaturityReading | null;
+  skillsInput?: SkillsInput | null;
+  skillsModel?: SkillsModelReading | null;
+  referenceProximity?: ReferenceProximityReading | null;
 }): ThreeReadingsPerson {
   const fromUnknown = storedTaxonomiesFromUnknown(input.stored);
+  const v4Ai = parseV4AiUse(input.stored);
   const distance =
     input.distanceResult ?? storedServiceDistanceFromUnknown(input.stored);
   const work = input.taxonomies?.length ? input.taxonomies : fromUnknown.workDevelops;
-  const ai = input.aiUseTaxonomies?.length ? input.aiUseTaxonomies : fromUnknown.aiUse;
+  const ai = input.aiUseTaxonomies?.length
+    ? input.aiUseTaxonomies
+    : v4Ai.length
+      ? v4Ai
+      : fromUnknown.aiUse;
+  const sessionCount = input.sessionCount ?? 0;
+  const skillsInput = input.skillsInput ?? parseSkillsInput(input.stored ?? { taxonomies: work });
+  const solo = work.find((row) => row.id === "solo") ?? null;
+  const mentalModelMaturity =
+    input.mentalModelMaturity ??
+    parseMentalModelMaturity(input.stored, solo) ??
+    parseMentalModelMaturity({ taxonomies: work, skills_input: skillsInput }, solo);
+  const referenceProximity =
+    input.referenceProximity ??
+    referenceProximityFromStored({ distanceResult: distance, host: input.stored });
   return {
     id: input.id,
     displayName: input.displayName || "Learner",
     origin: input.origin ?? null,
     lastActivityAt: input.lastActivityAt ?? null,
-    sessionCount: input.sessionCount ?? 0,
+    sessionCount,
     distance: productDistanceReading(distance),
+    referenceProximity,
+    mentalModelMaturity,
     workDevelops: fillFamilies(work, DEFAULT_WORK),
     aiUse: coerceNoAiUse(fillFamilies(ai, DEFAULT_AI)),
+    skillsModel: input.skillsModel ?? skillsModelFromSessionCount(sessionCount),
+    skillsInput,
   };
 }
 
@@ -410,6 +485,39 @@ function summarizeFamilies(
   });
 }
 
+function summarizeMaturity(people: ThreeReadingsPerson[]): ClassMaturitySummary {
+  const counts = new Map<MentalModelMaturityBand, number>();
+  const values: number[] = [];
+  for (const person of people) {
+    const row = person.mentalModelMaturity;
+    if (!row?.value_band || row.value == null) continue;
+    values.push(row.value);
+    counts.set(row.value_band, (counts.get(row.value_band) ?? 0) + 1);
+  }
+  return {
+    storedCount: values.length,
+    bands: MENTAL_MODEL_MATURITY_BANDS.map((id) => ({
+      id,
+      label: MENTAL_MODEL_MATURITY_LABELS[id],
+      count: counts.get(id) ?? 0,
+    })),
+    medianValue: median(values),
+  };
+}
+
+function summarizeSkillsModel(people: ThreeReadingsPerson[]): ClassSkillsModelSummary {
+  const ready = people.filter((row) => row.skillsModel.status === "ready");
+  const skillPeople = ready.map((row) => ({
+    ...row,
+    workDevelops: fillFamilies(row.skillsModel.taxonomies ?? [], DEFAULT_WORK),
+  }));
+  return {
+    readyCount: ready.length,
+    insufficientCount: people.filter((row) => row.skillsModel.status !== "ready").length,
+    families: summarizeFamilies(skillPeople, "workDevelops", DEFAULT_WORK),
+  };
+}
+
 export function presentClassView(people: ThreeReadingsPerson[]): ThreeReadingsClassView {
   const distances = people.map((row) => row.distance);
   const stored = distances.filter((row) => row.value != null);
@@ -437,8 +545,10 @@ export function presentClassView(people: ThreeReadingsPerson[]): ThreeReadingsCl
         trees.map((row) => row.steps).filter((value): value is number => value != null),
       ),
     },
+    maturity: summarizeMaturity(people),
     workDevelops: summarizeFamilies(people, "workDevelops", DEFAULT_WORK),
     aiUse: summarizeFamilies(people, "aiUse", DEFAULT_AI),
+    skillsModel: summarizeSkillsModel(people),
   };
 }
 
@@ -499,6 +609,10 @@ export function presentThreeReadingsFromRegion(
         distanceResult: latest.distanceResult ?? null,
         taxonomies: latest.taxonomies ?? null,
         aiUseTaxonomies: latest.aiUseTaxonomies ?? null,
+        mentalModelMaturity: latest.mentalModelMaturity ?? null,
+        skillsInput: latest.skillsInput ?? null,
+        referenceProximity: latest.referenceProximity ?? null,
+        skillsModel: skillsModelFromSessionCount(samples.length),
       }),
     );
   }
@@ -534,6 +648,10 @@ export function presentThreeReadingsFromLti(
       distanceResult: learner.distanceResult ?? null,
       taxonomies: learner.taxonomies ?? null,
       aiUseTaxonomies: learner.aiUseTaxonomies ?? null,
+      mentalModelMaturity: learner.mentalModelMaturity ?? null,
+      skillsInput: learner.skillsInput ?? null,
+      referenceProximity: learner.referenceProximity ?? null,
+      skillsModel: learner.skillsModel ?? skillsModelFromSessionCount(learner.sessionCount),
     }),
   );
   const wanted = String(selectedId || "").trim();
@@ -592,8 +710,27 @@ export function uncertaintyTreeStatusCopy(reading: DistanceReading): string {
 
 export function taxonomyStatusCopy(family: TaxonomyFamilyView): string {
   if (!family.nearest) return "Not yet";
-  if (family.uncertain) return `${family.nearest.label} (uncertain)`;
+  if (family.uncertain) return `${family.nearest.label} (Inconclusive)`;
   return family.nearest.label;
+}
+
+export function visibleAiUseFamilies(
+  families: readonly TaxonomyFamilyView[],
+): TaxonomyFamilyView[] {
+  const content = families.find((row) => row.id === "content");
+  if (content?.nearest?.id === "none") {
+    return families.filter((row) => row.id === "content");
+  }
+  return families.slice();
+}
+
+export function formatProximity(value: number | null): string {
+  if (value == null || !Number.isFinite(value)) return "Not yet";
+  return value.toFixed(3);
+}
+
+export function mentalModelBandLabel(band: MentalModelMaturityBand | null): string {
+  return band ? MENTAL_MODEL_MATURITY_LABELS[band] : "Not yet";
 }
 
 export { formatStoredDistance };

@@ -61,6 +61,20 @@ vi.mock("@/lib/readings/stored-session-readings", () => ({
             types: [{ id: "operate", score: 0.7, confidence: 0.8, uncertain: false }],
           },
         ],
+        mentalModelMaturity: {
+          value: 0.75,
+          value_band: "coherent",
+          confidence: 0.8,
+          inconclusive: false,
+          definition: "Unified coherent model",
+        },
+        skillsInput: {
+          solo: { relational: 0.9 },
+          bloom: {},
+          dok: {},
+          dreyfus: {},
+        },
+        referenceProximity: { cosine_similarity: 0.58, distance: 0.42 },
       });
     }
     return map;
@@ -255,6 +269,10 @@ describe("activity result reads", () => {
     expect(readings.people[0]?.readings.reference.value).toBe(0.42);
     expect(readings.people[0]?.readings.skills.name).toBe("Skills");
     expect(readings.people[0]?.readings.ai_use.name).toBe("AI use");
+    expect(readings.people[0]?.readings.reference_proximity.cosine_similarity).toBe(0.58);
+    expect(readings.people[0]?.readings.skills_model.status).toBe("insufficient_sessions");
+    expect(readings.readings.mental_model_maturity.name).toBe("Mental Model Maturity");
+    expect(readings.readings.skills_model.name).toBe("Skills Model");
   });
 
   it("returns every run for one person with stored Reference, Skills, and AI use", async () => {

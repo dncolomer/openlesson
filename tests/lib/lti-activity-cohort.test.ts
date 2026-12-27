@@ -275,7 +275,7 @@ describe("LTI teacher results copy", () => {
         }),
       );
     expect(html).toContain("Uncertain Systems");
-    expect(html).toContain("Three readings");
+    expect(html).toContain("Readings");
     expect(html).toContain("Preview as a learner");
     expect(html).toContain("data-three-readings");
     expect(html).toContain("data-three-readings-class");

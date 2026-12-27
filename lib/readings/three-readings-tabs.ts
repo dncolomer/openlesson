@@ -1,8 +1,8 @@
 /**
- * Group three-readings switcher: Reference, Skills, and AI use.
+ * Group readings switcher: Reference Proximity, Mental Model Maturity, AI use, Skills Model.
  */
 
-export const THREE_READING_TAB_IDS = ["reference", "work", "ai"] as const;
+export const THREE_READING_TAB_IDS = ["reference", "maturity", "ai", "work"] as const;
 
 export type ThreeReadingTabId = (typeof THREE_READING_TAB_IDS)[number];
 
@@ -13,9 +13,10 @@ export type ThreeReadingTab = {
 };
 
 export const THREE_READING_TABS: readonly ThreeReadingTab[] = [
-  { id: "reference", label: "Reference", hint: "Distance" },
-  { id: "work", label: "Skills", hint: "Bloom" },
+  { id: "reference", label: "Reference Proximity", hint: "Cosine" },
+  { id: "maturity", label: "Mental Model Maturity", hint: "[0, 1]" },
   { id: "ai", label: "AI use", hint: "Helper" },
+  { id: "work", label: "Skills Model", hint: "3+ sessions" },
 ];
 
 export function isThreeReadingTabId(value: string): value is ThreeReadingTabId {

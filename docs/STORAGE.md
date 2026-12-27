@@ -1,12 +1,12 @@
 # App storage vs the embeddings service
 
-Uncertain Systems keeps the session corpus. The embeddings service encodes v3 proof-of-work embeddings and returns the three readings. This note is the split: what each side stores, what the app must not compute, and the recommendation.
+Uncertain Systems keeps the session corpus. The embeddings service encodes v3 proof-of-work embeddings and returns the product readings, including v4.0.0 fields on the same model ids. This note is the split: what each side stores, what the app must not compute, and the recommendation.
 
 Call them **reference embeddings**, not reference solutions. Host routes: [`docs/EMBEDDINGS_API.md`](./EMBEDDINGS_API.md). Product objects: [`docs/CONCEPTS.md`](./CONCEPTS.md). Table list: [`docs/core-data-model.md`](./core-data-model.md).
 
 ## Recommendation
 
-Keep **compute on the embeddings service**. Keep **Uncertain Systems as the system of record for the session corpus**, plus **additive copies** of host artifacts needed to show the three readings later.
+Keep **compute on the embeddings service**. Keep **Uncertain Systems as the system of record for the session corpus**, plus **additive copies** of host artifacts needed to show the readings later.
 
 The app must not compute reference distance or tree-mismatch. It calls `POST /v1/problems/{id}/distance` and stores the exact JSON. `POST /v1/signals/tree-mismatch` stays a host route.
 
@@ -24,11 +24,12 @@ Engine: **v3 proof-of-work embeddings**.
 
 Numbers are only comparable within one `embedding_model_id`. Do not mix v3 rows with leftover Path vectors (`flowcfg-v2.1-learned-d96` and earlier).
 
-Three readings, from stored host fields:
+Readings, from stored host fields:
 
-1. **Reference**: distance to reference embeddings, plus Uncertainty reduction (`uncertainty_tree` on the distance JSON: `distance`, `excess`, `steps`)
-2. **Skills**
+1. **Reference Proximity**: stored distance JSON (`cosine_similarity` = 1 minus distance) plus Uncertainty reduction (`uncertainty_tree`: `distance`, `excess`, `steps`)
+2. **Mental Model Maturity**: `mental_model_maturity` on `host_response` (`value`, `value_band`)
 3. **AI use**
+4. **Skills Model**: `POST /v1/skills` on read when a person has 3 or more sessions. Single-session `skills_input` stays on `host_response`.
 
 Field names stay `unsys`, `path`, and `pairwise` on product JSON. Distance in the app is a stored copy, not a local walk.
 
@@ -43,6 +44,7 @@ The live catalog and the live compute.
 | Uncertainty trees | `GET` / `POST` `/v1/problems/{id}/uncertainty-tree` |
 | Encode | `POST /v1/embed` |
 | Distance JSON | `POST /v1/problems/{id}/distance` (`reference_embeddings` and `uncertainty_tree`) |
+| Skills Model | `POST /v1/skills` |
 
 The host is the authority for encode and distance. The app may copy those records. It does not replace them.
 
@@ -81,6 +83,6 @@ Path rows (`session_embeddings`, `session_embedding_vectors`) stay. v3 jobs sit 
 
 ## Why copies
 
-1. The three readings can be shown later from stored JSON without a second distance call.
+1. The readings can be shown later from stored JSON without a second distance call. Skills Model is computed on read when a person has 3 or more sessions.
 2. Operators can see what was sent and what came back.
 3. A host change does not rewrite history. New copies are written. Old copies stay.

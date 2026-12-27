@@ -23,7 +23,7 @@ This is the same product surface as LTI 1.3. Do not build a parallel editor or c
 
 - An **activity editor** where an author defines work, reuses an existing activity, prepares a starting board, and can record a reference attempt. Board preparation and reference recording open in separate tabs; the editor shows status for those tabs.
 - A **canvas** where a user does the work.
-- A **group overview** where a reviewer sees class-level three readings (Reference, Skills, and AI use), plus the same plain-language feedback text sent on completion.
+- A **group overview** where a reviewer sees class-level readings (Reference Proximity, Mental Model Maturity, AI use, and Skills Model), plus the same plain-language feedback text sent on completion.
 
 On signed launches the screens use this **neutral wording** (author, user, reviewer; Overview / Group overview instead of Class overview). LTI launches and the ordinary web app keep university wording.
 
@@ -39,7 +39,7 @@ Results are **path alignment** (how close the work is to the typical path, 0–1
 | Activity editor | `/author/{draft}` | Define, reuse, prepare a board, record a reference (tabs), tools, preview | Author | Draft token; LTI stores a Deep Linking handoff on that draft | Signed `author` launch mounts this page. `/editor/{draft}` still opens it |
 | LTI editor bounce | `/lti/deep-link/editor` | Redirects into `/author/{draft}` | Author | `handoff` query from the LMS iframe | Same editor; not used by signed launch |
 | User canvas | `/a/{public_token}?lti=1` | Do the activity | User (API role `user`; `candidate` still accepted) | Resource link, protocol token, identity; Assignment and Grade Services (AGS) if the LMS posts results | Signed `user` launch. `/v/{public_token}` still opens it |
-| Group overview | `/results/{public_token}` | Class-level three readings (Reference, Skills, AI use) and the people on that activity | Reviewer | Signed reviewer session | Signed `reviewer` launch. LTI instructors use `/lti/results/{public_token}` |
+| Group overview | `/results/{public_token}` | Class-level readings (Reference Proximity, Mental Model Maturity, AI use, Skills Model) and the people on that activity | Reviewer | Signed reviewer session | Signed `reviewer` launch. LTI instructors use `/lti/results/{public_token}` |
 | One person | `/results/{public_token}/people/{external_user_id}` | All runs for that person, with stored Reference, Skills, and AI use | Reviewer | Signed reviewer session | LTI instructors use `/lti/results/{public_token}/people/{external_user_id}` |
 | Presentation hub | `/demo` | Canvas launch, visual class results, Moodle walkthrough | Anyone | None | Prospect walkthrough only |
 | Submission Review landing | `/lti/launch` → class overview | LMS Grade / submission-review entry | Reviewer | `LtiSubmissionReviewRequest` | Reviewer role is the non-LTI equivalent |

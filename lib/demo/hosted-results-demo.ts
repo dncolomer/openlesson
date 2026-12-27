@@ -15,6 +15,14 @@ import type { HostedResultsDoor } from "@/lib/lti/session";
 import type { StoredServiceDistanceResult } from "@/lib/readings/service-distance";
 import type { StoredTaxonomyReading } from "@/lib/readings/stored-taxonomies";
 import { presentPersonReadings } from "@/lib/readings/three-readings";
+import {
+  insufficientSkillsModel,
+  mentalModelMaturityDefinition,
+  mentalModelMaturityFromSolo,
+  mentalModelValueBand,
+  readySkillsModel,
+  type MentalModelMaturityReading,
+} from "@/lib/readings/v4-axes";
 
 export const PUBLIC_RESULTS_DEMO_PATH = "/demo/results";
 export const RESULTS_DEMO_TOKEN = "hosted-results-demo";
@@ -97,6 +105,7 @@ type DemoPersonSpec = {
   tree?: { distance: number; excess: number; steps: number };
   skills: [string, string, string, string];
   aiUse: [string, string, string];
+  maturity?: number;
 };
 
 const PEOPLE: readonly DemoPersonSpec[] = [
@@ -110,6 +119,7 @@ const PEOPLE: readonly DemoPersonSpec[] = [
     tree: { distance: 0.31, excess: 0.4, steps: 2 },
     skills: ["relational", "evaluate", "strategic_thinking", "proficient"],
     aiUse: ["none", "none", "none"],
+    maturity: 0.78,
   },
   {
     id: "bev",
@@ -278,8 +288,24 @@ function identityFor(id: string): string {
   return `lti:https://demo.uncertain.systems:${id}`;
 }
 
+function maturityFor(spec: DemoPersonSpec, taxonomies: ReturnType<typeof work>): MentalModelMaturityReading | null {
+  if (spec.maturity != null) {
+    const value_band = mentalModelValueBand(spec.maturity);
+    return {
+      value: spec.maturity,
+      value_band,
+      confidence: 0.8,
+      inconclusive: false,
+      definition: mentalModelMaturityDefinition(value_band),
+    };
+  }
+  return mentalModelMaturityFromSolo(taxonomies.find((row) => row.id === "solo") ?? null);
+}
+
 function learnerFromSpec(spec: DemoPersonSpec): LtiActivityLearnerRow {
   const distanceResult = distance(spec.latestDistance, spec.source, spec.tree);
+  const taxonomies = work(...spec.skills);
+  const mentalModelMaturity = maturityFor(spec, taxonomies);
   return {
     identity: identityFor(spec.id),
     lmsUserId: spec.id,
@@ -291,8 +317,17 @@ function learnerFromSpec(spec: DemoPersonSpec): LtiActivityLearnerRow {
     nearestClusterName: null,
     lastActivityAt: spec.lastActivityAt,
     distanceResult,
-    taxonomies: work(...spec.skills),
+    taxonomies,
     aiUseTaxonomies: ai(...spec.aiUse),
+    mentalModelMaturity,
+    referenceProximity: {
+      cosine_similarity: Math.max(0, 1 - spec.latestDistance),
+      distance: spec.latestDistance,
+    },
+    skillsModel:
+      spec.sessions >= 3
+        ? readySkillsModel(spec.sessions, taxonomies)
+        : insufficientSkillsModel(spec.sessions),
   };
 }
 
@@ -337,10 +372,19 @@ function runFrom(
       displayName: spec.displayName,
       origin: "human",
       lastActivityAt: input.createdAt,
-      sessionCount: 1,
+      sessionCount: spec.sessions,
       distanceResult: input.distance,
       taxonomies: input.skills,
       aiUseTaxonomies: input.aiUse,
+      mentalModelMaturity: maturityFor(spec, input.skills),
+      referenceProximity: {
+        cosine_similarity: input.distance.average?.cosine_similarity ?? null,
+        distance: input.distance.average?.distance ?? null,
+      },
+      skillsModel:
+        spec.sessions >= 3
+          ? readySkillsModel(spec.sessions, input.skills)
+          : insufficientSkillsModel(spec.sessions),
     }),
   };
 }
@@ -416,6 +460,10 @@ export function presentHostedResultsDemoPerson(
     displayName: spec.displayName,
     people: PEOPLE.map((row) => ({ id: row.id, displayName: row.displayName })),
     runs: runsFor(spec),
+    skillsModel:
+      spec.sessions >= 3
+        ? readySkillsModel(spec.sessions, work(...spec.skills))
+        : insufficientSkillsModel(spec.sessions),
   };
 }
 

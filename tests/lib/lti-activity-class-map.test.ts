@@ -95,11 +95,11 @@ describe("lti one class map per activity", () => {
     expect(picker).not.toContain("data-lti-class-map");
     expect(picker).toContain("data-activity-wizard");
     expect(picker).not.toContain('value="region"');
-    expect(empty).toContain("three readings: Reference");
+    expect(empty).toContain("four readings: Reference Proximity");
     const results = renderToStaticMarkup(
       createElement(LtiActivityResultsView, { model: sampleLtiActivityResults() }),
     );
-    expect(results).toContain("Three readings");
+    expect(results).toContain("Readings");
     expect(results).toContain("Distance to the reference embeddings");
     expect(results).toContain("Uncertainty reduction");
     expect(results).toContain("Skills");

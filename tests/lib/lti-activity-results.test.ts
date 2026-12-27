@@ -335,7 +335,7 @@ describe("LTI activity results copy", () => {
       renderToStaticMarkup(createElement(LtiActivityResultsForbidden));
     expect(html).toContain("Uncertain Systems");
     expect(html).toContain("Preview as a learner");
-    expect(html).toContain("Three readings");
+    expect(html).toContain("Readings");
     expect(html).toContain("data-hosted-results-chrome");
     expect(html).toContain('data-hosted-results-view-link="Group"');
     expect(html).toContain("data-three-readings");

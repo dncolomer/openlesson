@@ -17,6 +17,15 @@ import {
   storedTaxonomiesFromUnknown,
   type StoredTaxonomyReading,
 } from "@/lib/readings/stored-taxonomies";
+import {
+  parseMentalModelMaturity,
+  parseSkillsInput,
+  parseV4AiUse,
+  referenceProximityFromStored,
+  type MentalModelMaturityReading,
+  type ReferenceProximityReading,
+  type SkillsInput,
+} from "@/lib/readings/v4-axes";
 import type { KnowledgeRegionDetails } from "@/lib/regions/knowledge-region-details";
 import {
   listSessionV3CopiesForEmbeddings,
@@ -29,6 +38,9 @@ export type StoredSessionReading = {
   distanceResult: StoredServiceDistanceResult | null;
   taxonomies: StoredTaxonomyReading[];
   aiUseTaxonomies: StoredTaxonomyReading[];
+  mentalModelMaturity: MentalModelMaturityReading | null;
+  skillsInput: SkillsInput | null;
+  referenceProximity: ReferenceProximityReading;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -91,23 +103,34 @@ function pickStoredDistance(input: {
 function taxonomiesFromModelRow(row: SessionV3ModelEmbeddingRow): {
   workDevelops: StoredTaxonomyReading[];
   aiUse: StoredTaxonomyReading[];
+  host: Record<string, unknown> | null;
 } {
   const host = asRecord(row.host_response);
-  return storedTaxonomiesFromUnknown({
+  const parsed = storedTaxonomiesFromUnknown({
     taxonomies: row.taxonomies ?? host?.taxonomies,
     ai_use_taxonomies: host?.ai_use_taxonomies ?? host?.aiUseTaxonomies,
+    ai_use: host?.ai_use ?? host?.aiUse,
     ...host,
   });
+  const v4Ai = parseV4AiUse(host);
+  return {
+    workDevelops: parsed.workDevelops,
+    aiUse: v4Ai.length ? v4Ai : parsed.aiUse,
+    host,
+  };
 }
 
 function pickTaxonomies(rows: SessionV3ModelEmbeddingRow[]): {
   taxonomies: StoredTaxonomyReading[];
   aiUseTaxonomies: StoredTaxonomyReading[];
+  host: Record<string, unknown> | null;
 } {
   let taxonomies: StoredTaxonomyReading[] = [];
   let aiUseTaxonomies: StoredTaxonomyReading[] = [];
+  let host: Record<string, unknown> | null = null;
   for (const row of rows) {
     const parsed = taxonomiesFromModelRow(row);
+    if (parsed.host) host = { ...(host ?? {}), ...parsed.host };
     if (row.embedding_model_id === FLOW_EMBEDDING_V3_SKILL_MODEL_ID) {
       if (parsed.workDevelops.length) taxonomies = parsed.workDevelops;
       else if (parsed.aiUse.length === 0) {
@@ -127,7 +150,7 @@ function pickTaxonomies(rows: SessionV3ModelEmbeddingRow[]): {
       if (!aiUseTaxonomies.length && parsed.aiUse.length) aiUseTaxonomies = parsed.aiUse;
     }
   }
-  return { taxonomies, aiUseTaxonomies };
+  return { taxonomies, aiUseTaxonomies, host };
 }
 
 export async function storedReadingsBySessionEmbeddingId(
@@ -141,10 +164,16 @@ export async function storedReadingsBySessionEmbeddingId(
     const jobs = copies.jobs.filter((row) => row.session_embedding_id === id);
     const embeddings = copies.embeddings.filter((row) => row.session_embedding_id === id);
     const taxonomies = pickTaxonomies(embeddings);
+    const distanceResult = pickStoredDistance({ distances, jobs });
+    const host = taxonomies.host;
+    const solo = taxonomies.taxonomies.find((row) => row.id === "solo") ?? null;
     out.set(id, {
-      distanceResult: pickStoredDistance({ distances, jobs }),
+      distanceResult,
       taxonomies: taxonomies.taxonomies,
       aiUseTaxonomies: taxonomies.aiUseTaxonomies,
+      mentalModelMaturity: parseMentalModelMaturity(host, solo),
+      skillsInput: parseSkillsInput(host ?? { taxonomies: taxonomies.taxonomies }),
+      referenceProximity: referenceProximityFromStored({ distanceResult, host }),
     });
   }
   return out;
@@ -155,6 +184,9 @@ function overlayStoredSessionReadings<T extends {
   distanceResult?: StoredServiceDistanceResult | null;
   taxonomies?: StoredTaxonomyReading[] | null;
   aiUseTaxonomies?: StoredTaxonomyReading[] | null;
+  mentalModelMaturity?: MentalModelMaturityReading | null;
+  skillsInput?: SkillsInput | null;
+  referenceProximity?: ReferenceProximityReading | null;
 }>(rows: T[], readings: Map<string, StoredSessionReading>): T[] {
   return rows.map((row) => {
     const stored = readings.get(row.id);
@@ -164,6 +196,11 @@ function overlayStoredSessionReadings<T extends {
       distanceResult: stored.distanceResult ?? row.distanceResult ?? null,
       taxonomies: stored.taxonomies.length ? stored.taxonomies : row.taxonomies,
       aiUseTaxonomies: stored.aiUseTaxonomies.length ? stored.aiUseTaxonomies : row.aiUseTaxonomies,
+      mentalModelMaturity: stored.mentalModelMaturity ?? row.mentalModelMaturity ?? null,
+      skillsInput: stored.skillsInput ?? row.skillsInput ?? null,
+      referenceProximity: stored.referenceProximity.cosine_similarity != null
+        ? stored.referenceProximity
+        : row.referenceProximity ?? stored.referenceProximity,
     };
   });
 }

@@ -219,7 +219,7 @@ export function BloomTaxonomyView({ family }: { family: ClassFamilySummary }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-sm font-medium text-[var(--kr-ink)]">{row?.label ?? taxonomyTypeLabel(level.id)}</p>
+                    <p className="text-sm font-medium text-[var(--kr-ink)]">{row?.label ?? taxonomyTypeLabel(level.id, "bloom")}</p>
                     <p className="font-mono text-xs text-[var(--kr-ink-secondary)]">{shareLabel(count, total)}</p>
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--kr-ink-muted)]">
@@ -249,7 +249,7 @@ export function AiUseGroupCards({ families }: { families: readonly ClassFamilySu
       {AI_USE_GROUPS.map((group) => {
         const family = byId.get(group.id) ?? {
           id: group.id,
-          label: taxonomyTypeLabel(group.id),
+          label: taxonomyTypeLabel(group.id, group.id),
           types: [],
           storedCount: 0,
           uncertainCount: 0,
@@ -385,7 +385,7 @@ export function FamilyTypeTrack({ family }: { family: TaxonomyFamilyView }) {
   const types = order
     ? order.map((id) => ({
         id,
-        label: taxonomyTypeLabel(id),
+        label: taxonomyTypeLabel(id, family.id),
         active: family.nearest?.id === id && !family.uncertain,
       }))
     : family.types.map((row) => ({

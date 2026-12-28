@@ -16,7 +16,10 @@ import {
   PUBLIC_RESULTS_DEMO_PATH,
   RESULTS_DEMO_FEATURED_PERSON,
 } from "@/lib/demo/hosted-results-demo";
-import { presentThreeReadingsFromLti } from "@/lib/readings/three-readings";
+import {
+  orderedFamilyTypeCounts,
+  presentThreeReadingsFromLti,
+} from "@/lib/readings/three-readings";
 
 const ROOT = join(__dirname, "../..");
 const BANNED = /\b(scoring|profiling|landed|anonymous|proctor|cheat)\b/i;
@@ -81,6 +84,18 @@ describe("hosted results demo", () => {
     const person = presentHostedResultsDemoPerson("signed", RESULTS_DEMO_FEATURED_PERSON);
     expect(person?.runs.length).toBeGreaterThanOrEqual(3);
     expect(person?.runs.every((run) => run.person.distance.value != null)).toBe(true);
+    const gio = presentHostedResultsDemoPerson("signed", "gio");
+    const lee = presentHostedResultsDemoPerson("signed", "lee");
+    expect(gio?.runs).toHaveLength(3);
+    expect(lee?.runs).toHaveLength(3);
+    expect(gio?.runs.map((run) => run.runId)).toEqual(["run-latest", "run-mid", "run-prior"]);
+    expect(lee?.runs.map((run) => run.runId)).toEqual(["run-latest", "run-mid", "run-prior"]);
+    expect(gio?.runs.every((run) => run.person.distance.value != null)).toBe(true);
+    expect(lee?.runs.every((run) => run.person.distance.value != null)).toBe(true);
+    const dok = readings.classView.skillsModel.families.find((row) => row.id === "dok");
+    expect(dok).toBeTruthy();
+    expect(orderedFamilyTypeCounts(dok!).find((row) => row.id === "recall")?.label).toBe("Recall");
+    expect(orderedFamilyTypeCounts(dok!).map((row) => row.label)).not.toContain("Recall helper");
 
     const groupHtml = renderToStaticMarkup(
       createElement(

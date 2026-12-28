@@ -19,10 +19,13 @@ import {
 } from "@/lib/readings/distance-bands";
 import {
   coerceNoAiUse,
+  orderedFamilyTypeCounts,
   presentClassView,
   presentPersonReadings,
   presentThreeReadingsFromLti,
+  taxonomyTypeLabel,
 } from "@/lib/readings/three-readings";
+import { readySkillsModel } from "@/lib/readings/v4-axes";
 import {
   THREE_READING_TABS,
   threeReadingTabFromKey,
@@ -333,6 +336,43 @@ describe("three readings view", () => {
     expect(classView.aiUse.every((row) => row.uncertainCount === 0)).toBe(true);
     const coerced = coerceNoAiUse(person.aiUse);
     expect(coerced.find((row) => row.id === "content")?.nearest?.label).toBe("No AI helper");
+  });
+
+  it("labels Webb DOK recall separately from AI-use recall helper", () => {
+    const dokRecall = {
+      id: "dok",
+      types: [{ id: "recall", score: 0.82, confidence: 0.74, uncertain: false }],
+    };
+    const person = presentPersonReadings({
+      id: "s1",
+      displayName: "Learner",
+      sessionCount: 3,
+      taxonomies: [dokRecall],
+      aiUseTaxonomies: [
+        {
+          id: "content",
+          types: [{ id: "recall", score: 0.8, confidence: 0.72, uncertain: false }],
+        },
+        {
+          id: "agency",
+          types: [{ id: "mid", score: 0.7, confidence: 0.66, uncertain: false }],
+        },
+        {
+          id: "critique",
+          types: [{ id: "verify", score: 0.64, confidence: 0.6, uncertain: false }],
+        },
+      ],
+      skillsModel: readySkillsModel(3, [dokRecall]),
+    });
+    expect(person.workDevelops.find((row) => row.id === "dok")?.nearest?.label).toBe("Recall");
+    expect(person.aiUse.find((row) => row.id === "content")?.nearest?.label).toBe("Recall helper");
+    expect(taxonomyTypeLabel("recall", "dok")).toBe("Recall");
+    expect(taxonomyTypeLabel("recall", "content")).toBe("Recall helper");
+    const classView = presentClassView([person]);
+    const dok = classView.skillsModel.families.find((row) => row.id === "dok");
+    expect(dok).toBeTruthy();
+    expect(orderedFamilyTypeCounts(dok!).find((row) => row.id === "recall")?.label).toBe("Recall");
+    expect(orderedFamilyTypeCounts(dok!).map((row) => row.label)).not.toContain("Recall helper");
   });
 
   it("does not list an uncertain skill type as the class reading", () => {

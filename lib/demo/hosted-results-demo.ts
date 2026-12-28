@@ -416,30 +416,66 @@ const ADA_RUNS: LtiActivityPersonRun[] = (() => {
   ];
 })();
 
+function priorRun(spec: DemoPersonSpec): LtiActivityPersonRun {
+  return runFrom(spec, {
+    runId: "run-prior",
+    createdAt: "2026-12-04T10:00:00.000Z",
+    distance: distance(Math.min(1.9, spec.latestDistance + 0.35), "generated"),
+    skills: work("unistructural", "understand", "recall", "advanced_beginner"),
+    aiUse: ai("operate", "pre", "skim"),
+  });
+}
+
+function midRun(spec: DemoPersonSpec): LtiActivityPersonRun {
+  if (spec.id === "gio") {
+    return runFrom(spec, {
+      runId: "run-mid",
+      createdAt: "2026-12-08T11:42:00.000Z",
+      distance: distance(0.49, "professor", { distance: 0.58, excess: 0.7, steps: 3 }),
+      skills: work("relational", "analyse", "strategic_thinking", "competent"),
+      aiUse: ai("operate", "mid", "verify"),
+    });
+  }
+  if (spec.id === "lee") {
+    return runFrom(spec, {
+      runId: "run-mid",
+      createdAt: "2026-12-08T15:26:00.000Z",
+      distance: distance(0.64, "professor", { distance: 0.74, excess: 0.9, steps: 3 }),
+      skills: work("multistructural", "apply", "skills_and_concepts", "advanced_beginner"),
+      aiUse: ai("operate", "pre", "skim"),
+    });
+  }
+  return runFrom(spec, {
+    runId: "run-mid",
+    createdAt: "2026-12-08T12:00:00.000Z",
+    distance: distance(
+      Math.min(1.9, spec.latestDistance + 0.18),
+      "professor",
+      spec.tree
+        ? {
+            distance: spec.tree.distance + 0.12,
+            excess: spec.tree.excess + 0.2,
+            steps: spec.tree.steps + 1,
+          }
+        : undefined,
+    ),
+    skills: work("multistructural", "apply", "skills_and_concepts", "competent"),
+    aiUse: ai("operate", "mid", "verify"),
+  });
+}
+
 function runsFor(spec: DemoPersonSpec): LtiActivityPersonRun[] {
   if (spec.id === "ada") return ADA_RUNS;
-  const extra =
-    spec.sessions > 1
-      ? [
-          runFrom(spec, {
-            runId: "run-prior",
-            createdAt: "2026-12-04T10:00:00.000Z",
-            distance: distance(Math.min(1.9, spec.latestDistance + 0.35), "generated"),
-            skills: work("unistructural", "understand", "recall", "advanced_beginner"),
-            aiUse: ai("operate", "pre", "skim"),
-          }),
-        ]
-      : [];
-  return [
-    runFrom(spec, {
-      runId: "run-latest",
-      createdAt: spec.lastActivityAt,
-      distance: distance(spec.latestDistance, spec.source, spec.tree),
-      skills: work(...spec.skills),
-      aiUse: ai(...spec.aiUse),
-    }),
-    ...extra,
-  ];
+  const latest = runFrom(spec, {
+    runId: "run-latest",
+    createdAt: spec.lastActivityAt,
+    distance: distance(spec.latestDistance, spec.source, spec.tree),
+    skills: work(...spec.skills),
+    aiUse: ai(...spec.aiUse),
+  });
+  if (spec.sessions <= 1) return [latest];
+  if (spec.sessions >= 3) return [latest, midRun(spec), priorRun(spec)];
+  return [latest, priorRun(spec)];
 }
 
 export function presentHostedResultsDemoPerson(

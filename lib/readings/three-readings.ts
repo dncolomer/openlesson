@@ -152,6 +152,29 @@ export const TAXONOMY_TYPE_ORDER: Record<string, readonly string[]> = {
   critique: ["none", "skim", "verify", "reconstruct"],
 };
 
+const DOK_FAMILY_IDS = new Set(["dok", "webb", "webb_dok"]);
+const AI_FAMILY_IDS = new Set(["content", "agency", "critique"]);
+
+const DOK_TYPE_LABELS: Record<string, string> = {
+  recall: "Recall",
+  skills_and_concepts: "Concepts",
+  strategic_thinking: "Strategic thinking",
+  extended_thinking: "Extended thinking",
+};
+
+const AI_TYPE_LABELS: Record<string, string> = {
+  none: "No AI helper",
+  recall: "Recall helper",
+  operate: "Operational helper",
+  outsource: "Full outsourcing",
+  pre: "Before writing",
+  mid: "During writing",
+  post: "After writing",
+  skim: "Skim",
+  verify: "Verify",
+  reconstruct: "Reconstruct",
+};
+
 const TYPE_LABELS: Record<string, string> = {
   prestructural: "Prestructural",
   unistructural: "Unistructural",
@@ -165,28 +188,23 @@ const TYPE_LABELS: Record<string, string> = {
   analyze: "Analyse",
   evaluate: "Evaluate",
   create: "Create",
-  recall: "Recall helper",
-  skills_and_concepts: "Concepts",
-  strategic_thinking: "Strategic thinking",
-  extended_thinking: "Extended thinking",
   novice: "Novice",
   advanced_beginner: "Advanced beginner",
   competent: "Competent",
   proficient: "Proficient",
   expert: "Expert",
-  none: "No AI helper",
-  operate: "Operational helper",
-  outsource: "Full outsourcing",
-  pre: "Before writing",
-  mid: "During writing",
-  post: "After writing",
-  skim: "Skim",
-  verify: "Verify",
-  reconstruct: "Reconstruct",
 };
 
-function humanize(id: string): string {
+function humanize(id: string, familyId?: string): string {
+  if (familyId && DOK_FAMILY_IDS.has(familyId) && DOK_TYPE_LABELS[id]) {
+    return DOK_TYPE_LABELS[id];
+  }
+  if (familyId && AI_FAMILY_IDS.has(familyId) && AI_TYPE_LABELS[id]) {
+    return AI_TYPE_LABELS[id];
+  }
   if (TYPE_LABELS[id]) return TYPE_LABELS[id];
+  if (AI_TYPE_LABELS[id]) return AI_TYPE_LABELS[id];
+  if (DOK_TYPE_LABELS[id]) return DOK_TYPE_LABELS[id];
   if (FAMILY_LABELS[id]) return FAMILY_LABELS[id];
   return id
     .split(/[_-]+/)
@@ -195,18 +213,18 @@ function humanize(id: string): string {
     .join(" ");
 }
 
-function typeView(row: StoredTypeReading): TaxonomyTypeView {
+function typeView(row: StoredTypeReading, familyId: string): TaxonomyTypeView {
   return {
     id: row.id,
-    label: humanize(row.id),
+    label: humanize(row.id, familyId),
     score: row.score,
     confidence: row.confidence,
     uncertain: row.uncertain || row.score == null,
   };
 }
 
-export function taxonomyTypeLabel(id: string): string {
-  return humanize(id);
+export function taxonomyTypeLabel(id: string, familyId?: string): string {
+  return humanize(id, familyId);
 }
 
 export function orderedFamilyTypeCounts(family: ClassFamilySummary): ClassTypeCount[] {
@@ -217,7 +235,7 @@ export function orderedFamilyTypeCounts(family: ClassFamilySummary): ClassTypeCo
   }
   const rows: ClassTypeCount[] = order.map((id) => {
     const existing = byId.get(id);
-    return existing ?? { id, label: humanize(id), count: 0 };
+    return existing ?? { id, label: humanize(id, family.id), count: 0 };
   });
   for (const row of family.types) {
     if (!order.includes(row.id)) rows.push(row);
@@ -226,7 +244,7 @@ export function orderedFamilyTypeCounts(family: ClassFamilySummary): ClassTypeCo
 }
 
 export function presentTaxonomyFamily(row: StoredTaxonomyReading): TaxonomyFamilyView {
-  const types = row.types.map(typeView);
+  const types = row.types.map((item) => typeView(item, row.id));
   const ranked = types
     .slice()
     .sort(
@@ -275,7 +293,7 @@ function fillFamilies(
 
 const NO_AI_TYPE: TaxonomyTypeView = {
   id: "none",
-  label: TYPE_LABELS.none,
+  label: AI_TYPE_LABELS.none,
   score: 1,
   confidence: 1,
   uncertain: false,

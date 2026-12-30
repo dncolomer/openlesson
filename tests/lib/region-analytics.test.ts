@@ -176,7 +176,7 @@ describe("public demo region analytics", () => {
   it("formats a clean public page title for Rookmere", () => {
     expect(
       publicDemoRegionTitle("/demo/region/rookmere", "Demo · Birthday region (flows-4 Rookmere)"),
-    ).toBe("University of Rookmere · Class overview");
+    ).toBe("University of Rookmere · Group overview");
   });
 
   it("summarizes approaches, AI-use proximity, learner paths, and overview KPIs", () => {

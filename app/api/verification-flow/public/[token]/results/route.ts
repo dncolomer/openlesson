@@ -84,6 +84,8 @@ export async function POST(
       linkLabel: link?.label ?? null,
       raw,
       audioEnforced: flow.enforcedChannels.audio,
+      embeddingsProblemId: flow.embeddingsProblemId,
+      embeddingsProblemVersion: flow.embeddingsProblemVersion,
       embedTimeoutMs: RESULTS_EMBED_TIMEOUT_MS,
     });
   } catch (error) {

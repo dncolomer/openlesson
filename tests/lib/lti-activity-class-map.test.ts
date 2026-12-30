@@ -74,7 +74,7 @@ describe("lti one class map per activity", () => {
         contents: { simulatedClass: false, aiUse: false, referenceSolution: false, realStudents: false },
       }),
     );
-    expect(empty).toContain("The class view fills in as students work");
+    expect(empty).toContain("The group view fills in as students work");
     expect(empty).toContain("data-lti-class-map-empty");
     expect(empty).not.toMatch(/\bon the left\b/i);
     expect(empty).not.toMatch(/\bon the right\b/i);
@@ -84,7 +84,7 @@ describe("lti one class map per activity", () => {
       }),
     );
     expect(filled).toContain("data-lti-class-map-summary");
-    expect(filled).toContain("Simulated class:");
+    expect(filled).toContain("Simulated group:");
     expect(filled).toContain("will be added");
     expect(filled).toContain("Real students:");
     expect(filled).toContain("none yet");

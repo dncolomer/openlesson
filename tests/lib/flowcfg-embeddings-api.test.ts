@@ -17,6 +17,8 @@ import {
   getFlowcfgUncertaintyModel,
   listFlowcfgProblems,
   listReadyFlowcfgCatalogProblems,
+  publishFlowcfgProblem,
+  putFlowcfgProblemDraft,
   requestFlowcfgEmbeddings,
   requestFlowcfgUncertaintyModel,
 } from "@/lib/flowcfg-embeddings-api";
@@ -366,12 +368,102 @@ describe("flowcfg catalog problem client", () => {
       statement: "Compute PPV.",
       raw: FIXTURE_RAW,
     });
-    expect(created.reference_source).toBe("professor");
+    expect(created.reference_source).toBe("reference");
     const tree = await getFlowcfgProblemUncertaintyTree(created.id);
     expect(tree.ok).toBe(true);
     if (!tree.ok) return;
     expect(tree.tree.tree_source).toBe("generated");
     expect(tree.tree.problem_id).toBe(created.id);
+  });
+
+  it("retries embed without problem_id and version when the host still runs catalog v1", async () => {
+    const local = await encodeFlowRaw(FIXTURE_RAW);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      const parsed = JSON.parse(String(init?.body)) as { problem_id?: string; version?: number };
+      if (parsed.problem_id || parsed.version != null) {
+        return Response.json({ error: { message: "unknown field" } }, { status: 400 });
+      }
+      return Response.json({
+        model: FLOW_EMBEDDING_MODEL_ID,
+        embedding: local.vector,
+        channel_vectors: { path: local.vector },
+      });
+    });
+    const result = await requestFlowcfgEmbeddings(FIXTURE_RAW, {
+      problem_id: "rprob_old_host",
+      version: 2,
+    });
+    expect(result.embedding).toEqual(local.vector);
+    expect(fetchSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+    const last = JSON.parse(String((fetchSpy.mock.calls.at(-1)?.[1] as RequestInit).body)) as {
+      problem_id?: string;
+      version?: number;
+    };
+    expect(last.problem_id).toBeUndefined();
+    expect(last.version).toBeUndefined();
+  });
+
+  it("creates without draft_only when the host rejects catalog v2 fields", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      const parsed = JSON.parse(String(init?.body || "{}")) as { draft_only?: boolean };
+      if (url.endsWith("/v1/problems") && init?.method === "POST" && parsed.draft_only) {
+        return Response.json({ error: { message: "unknown field draft_only" } }, { status: 400 });
+      }
+      if (url.endsWith("/v1/problems") && init?.method === "POST") {
+        return Response.json({
+          id: "rprob_legacy",
+          title: "Legacy",
+          statement: "What is 1 + 1?",
+          reference_source: "generated",
+        });
+      }
+      return Response.json({ error: { message: "unexpected" } }, { status: 500 });
+    });
+    const created = await createFlowcfgCatalogProblem({
+      title: "Legacy",
+      statement: "What is 1 + 1?",
+      draft_only: true,
+      tags: ["bayes"],
+    });
+    expect(created.id).toBe("rprob_legacy");
+    expect(fetchSpy.mock.calls.length).toBe(2);
+  });
+
+  it("falls back PUT /draft 404 to PATCH and publish 404 to GET", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/draft") && init?.method === "PUT") {
+        return new Response("not found", { status: 404 });
+      }
+      if (url.includes("/v1/problems/") && init?.method === "PATCH") {
+        return Response.json({
+          id: "rprob_legacy",
+          title: "Patched",
+          statement: "What is 1 + 1?",
+        });
+      }
+      if (url.endsWith("/publish") && init?.method === "POST") {
+        return new Response("not found", { status: 404 });
+      }
+      if (url.endsWith("/v1/problems/rprob_legacy") && (!init?.method || init.method === "GET")) {
+        return Response.json({
+          id: "rprob_legacy",
+          title: "Published",
+          statement: "What is 1 + 1?",
+          version: 1,
+        });
+      }
+      return Response.json({ error: { message: "unexpected" } }, { status: 500 });
+    });
+    const drafted = await putFlowcfgProblemDraft({
+      problemId: "rprob_legacy",
+      title: "Patched",
+      statement: "What is 1 + 1?",
+    });
+    expect(drafted.title).toBe("Patched");
+    const published = await publishFlowcfgProblem({ problemId: "rprob_legacy" });
+    expect(published.id).toBe("rprob_legacy");
   });
 
   it("lists ready published catalog problems that have references and a labelled set", async () => {

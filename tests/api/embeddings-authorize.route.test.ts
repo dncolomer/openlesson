@@ -65,7 +65,9 @@ describe("/api/internal/embeddings/authorize", () => {
       organization_id: "org-1",
       remaining: 99,
       limit: 100,
+      deprecated: true,
     });
+    expect(res.headers.get("Deprecation")).toBe("true");
     expect(mockAuthorize).toHaveBeenCalledWith({ apiKey: "emb_live" });
   });
 

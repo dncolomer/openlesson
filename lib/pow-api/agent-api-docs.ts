@@ -301,7 +301,7 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
         identity:
           "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
         path_alignment: 82.5,
-        feedback_text: "On track. This work sits on the class's typical path.",
+        feedback_text: "On track. This work sits on the group's typical path.",
         created_at: "2026-12-14T18:22:01.000Z",
       },
       runs: [
@@ -1228,7 +1228,7 @@ export function agentApiEndpointExamplesMarkdown(
 export function agentApiResultInterpretationMarkdown(): string {
   return `## Interpreting result fields
 
-The professor journey uses **class-level** readings from \`get_protocol_class_readings\`. The app stores service embeddings, reference distances, and tree mismatch. It does not compute them. Engine: **v3 proof-of-work embeddings**.
+The professor journey uses **group-level** readings from \`get_protocol_class_readings\`. The app stores service embeddings, reference distances, and tree mismatch. It does not compute them. Engine: **v3 proof-of-work embeddings**.
 
 Same field names for **simulated runs** and **real learners**. Simulated points are walks Uncertain Systems prepares, plus optional AI-use catalog walks. Real points are people who opened a protocol. Neither set is a verdict about acceptable AI use: each institution decides that.
 
@@ -1309,7 +1309,7 @@ export function protocolApiSkillMarkdown(): string {
   const tools = AGENT_TOOL_SURFACE.map((tool) => `\`${tool.name}\``).join(", ");
   return `---
 name: protocol-api
-description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/catalog/problems, /api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp). Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, class-level readings.
+description: Create, list, update, and delete Uncertain Systems knowledge verification protocols, protocol settings, organization canvas logo, and knowledge regions over REST (/api/v3/catalog/problems, /api/v3/protocols, /api/v3/protocol-settings, /api/v3/account, /api/v3/knowledge-regions) and MCP (POST /api/mcp). Professor journey: catalog pick or create, optional professor canvas trace, prepare-problem, view-only uncertainty tree, group-level readings.
 ---
 
 # Uncertain Systems Protocol API skill
@@ -1383,7 +1383,7 @@ ${tools}
 9. \`update_protocol\`
 10. \`delete_protocol\` when a protocol should be removed
 11. Students work on the canvas. The app stores service embeddings, reference distances, and tree mismatch.
-12. \`get_protocol_class_readings\`: class-level Reference Proximity, Mental Model Maturity, AI use, and Skills Model, plus per-person stored readings
+12. \`get_protocol_class_readings\`: group-level Reference Proximity, Mental Model Maturity, AI use, and Skills Model, plus per-person stored readings
 13. \`list_protocol_people\`: external_user_id values with completions on that activity
 14. \`get_protocol_person\`: all runs for one external_user_id, with stored Reference Proximity, Mental Model Maturity, AI use, and Skills Model
 15. \`get_protocol_simulation\`: simulated samples stored on that activity, with the same reading fields

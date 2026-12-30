@@ -71,10 +71,23 @@ const PROTOCOL_WRITE_PROPERTIES = {
     type: "string",
     description: "Alias of catalog_problem_id.",
   },
+  tags: {
+    type: "array",
+    items: { type: "string" },
+    description: "Free-form tags stored on the embeddings-service problem.",
+  },
+  draft_only: {
+    type: "boolean",
+    description: "If true, save a draft and do not publish a new version. Default false (publish immediately).",
+  },
+  correction: {
+    type: "boolean",
+    description: "If true, publish as a title or typo correction and reuse the same references.",
+  },
   reference_trace: {
     type: "object",
     description:
-      "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).",
+      "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source reference). Omit so the service generates a reference (generated).",
   },
   professor_trace: {
     type: "object",
@@ -262,10 +275,17 @@ function withOrganizationIdSchema(
 
 const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
   list_catalog_problems: {
-    description: `List ready catalog problems. Each row already has reference embeddings, a service-generated uncertainty tree, and a small labelled set. REST: GET ${CATALOG_PROBLEMS_API_PATH}.`,
+    description: `List catalog problems this organization can see (own plus public). Filter with tags (all-of) and q. REST: GET ${CATALOG_PROBLEMS_API_PATH}.`,
     inputSchema: {
       type: "object",
-      properties: {},
+      properties: {
+        q: { type: "string", description: "Search title and statement." },
+        tags: {
+          type: "array",
+          items: { type: "string" },
+          description: "All-of tag filter.",
+        },
+      },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true },

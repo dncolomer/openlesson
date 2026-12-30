@@ -37,6 +37,7 @@ import {
   serializeProblemCommandsConfig,
   type ProblemCommandsConfig,
 } from "@/lib/extended-commands";
+import { normalizeFlowcfgTags } from "@/lib/flowcfg-embeddings-api";
 import {
   assertNoTreeAuthorship,
   catalogProblemIdFromBody,
@@ -81,7 +82,9 @@ export type PresentedAgentProtocol = {
   protocol_setting_id: string | null;
   require_study_code: boolean;
   embeddings_problem_id: string | null;
-  reference_source?: "professor" | "generated" | null;
+  reference_source?: "reference" | "generated" | null;
+  embeddings_problem_version?: number | null;
+  tags?: string[];
   prepare_problem?: PresentedPrepareProblem;
   created_at: string;
   updated_at: string;
@@ -178,6 +181,8 @@ export function presentAgentProtocol(flow: {
   protocolSettingId?: string | null;
   requireStudyCode?: boolean;
   embeddingsProblemId?: string | null;
+  embeddingsProblemVersion?: number | null;
+  embeddingsTags?: string[];
   publicToken: string;
   ownerUserId?: string;
   organizationId?: string;
@@ -202,6 +207,8 @@ export function presentAgentProtocol(flow: {
     protocol_setting_id: parseProtocolSettingId(flow.protocolSettingId),
     require_study_code: flow.requireStudyCode === true,
     embeddings_problem_id: String(flow.embeddingsProblemId || "").trim() || null,
+    embeddings_problem_version: flow.embeddingsProblemVersion ?? null,
+    tags: flow.embeddingsTags ?? [],
     created_at: flow.createdAt,
     updated_at: flow.updatedAt,
     content_revision: Math.max(1, Math.round(Number(flow.contentRevision) || 1)),
@@ -455,10 +462,13 @@ export async function createAgentProtocol(
   if (!created.ok || !created.flow) {
     throw new Error(created.ok ? "create_failed" : created.reason);
   }
+  const draftOnly = body.draft_only === true || body.draftOnly === true;
+  const tags = body.tags === undefined ? created.flow.embeddingsTags : normalizeFlowcfgTags(body.tags);
   const prepared = await prepareAgentProtocol({
-    protocol: presentAgentProtocol(created.flow),
+    protocol: presentAgentProtocol({ ...created.flow, embeddingsTags: tags }),
     catalogProblemId: catalog?.id ?? null,
     professorRaw: professorTraceFromBody(body),
+    draftOnly,
   });
   const presented = presentAgentProtocol({
     ...created.flow,
@@ -566,7 +576,31 @@ export async function updateAgentProtocol(
   if (!updated.ok || !updated.flow) {
     throw new Error(updated.ok ? "update_failed" : updated.reason);
   }
-  return presentAgentProtocol(updated.flow);
+  const draftOnly = body.draft_only === true || body.draftOnly === true;
+  const contentChanged =
+    name !== undefined ||
+    challenge !== undefined ||
+    openingCanvasScene !== undefined ||
+    body.tags !== undefined ||
+    body.correction === true;
+  if (!contentChanged && updated.flow.embeddingsProblemId) {
+    return presentAgentProtocol(updated.flow);
+  }
+  const tags = body.tags === undefined ? updated.flow.embeddingsTags : normalizeFlowcfgTags(body.tags);
+  const prepared = await prepareAgentProtocol({
+    protocol: presentAgentProtocol({ ...updated.flow, embeddingsTags: tags }),
+    professorRaw: professorTraceFromBody(body),
+    draftOnly,
+  });
+  return {
+    ...presentAgentProtocol({
+      ...updated.flow,
+      embeddingsProblemId: prepared.embeddings_problem_id ?? updated.flow.embeddingsProblemId,
+    }),
+    embeddings_problem_id: prepared.embeddings_problem_id,
+    reference_source: prepared.reference_source,
+    prepare_problem: prepared,
+  };
 }
 
 export async function updateAgentFlow(

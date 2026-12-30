@@ -1,4 +1,4 @@
-import type { FlowcfgReadyCatalogProblem } from "@/lib/flowcfg-embeddings-api";
+import type { FlowcfgCatalogProblem, FlowcfgReadyCatalogProblem } from "@/lib/flowcfg-embeddings-api";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 
 export type LtiCatalogProtocol = {
@@ -15,6 +15,9 @@ export type LtiCatalogHostProblem = {
   id: string;
   name: string;
   challenge: string;
+  tags: string[];
+  version: number | null;
+  visibility: string | null;
 };
 
 export type LtiCatalogRegion = {
@@ -66,18 +69,20 @@ export function catalogProtocolsForOrganization(
 }
 
 export function catalogHostProblemsForPicker(
-  problems: readonly FlowcfgReadyCatalogProblem[],
+  problems: readonly (FlowcfgReadyCatalogProblem | FlowcfgCatalogProblem)[],
 ): LtiCatalogHostProblem[] {
   const items: LtiCatalogHostProblem[] = [];
   for (const row of problems) {
     const id = String(row.id || "").trim();
     if (!id) continue;
-    if (row.reference_count <= 0 || row.labelled_count <= 0 || !row.has_tree) continue;
     items.push({
       type: "catalog_problem",
       id,
       name: String(row.title || "").trim() || id,
       challenge: String(row.statement || "").trim(),
+      tags: row.tags ?? [],
+      version: "published_version" in row ? row.published_version ?? row.version : row.version ?? null,
+      visibility: "visibility" in row ? row.visibility ?? null : null,
     });
   }
   return items;

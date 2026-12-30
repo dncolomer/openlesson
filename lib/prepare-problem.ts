@@ -7,15 +7,18 @@
  */
 
 import { explorationStrategyById } from "@/lib/regions/region-simulation";
+import { resolveOrgEmbeddingsApiKey } from "@/lib/embeddings/org-keys";
 import {
   createFlowcfgCatalogProblem,
-  flowcfgEmbeddingsConfigured,
   getFlowcfgCatalogDataset,
   getFlowcfgCatalogProblem,
   getFlowcfgProblemUncertaintyTree,
+  publishFlowcfgProblem,
+  putFlowcfgProblemDraft,
   type FlowcfgCatalogProblem,
   type FlowcfgReferenceSource,
 } from "@/lib/flowcfg-embeddings-api";
+import { writeVerifyFlowMirrorColumns } from "@/lib/problems/catalog";
 import { createSimulationJob, getSimulationJob } from "@/lib/flowcfg-simulate-api";
 import type { FlowEmbeddingRaw } from "@/lib/flow-embedding";
 import { persistProtocolUnsysModelFromTree } from "@/lib/protocols/ensure-unsys-model-seed";
@@ -71,18 +74,55 @@ async function ensureHostProblem(input: {
   embeddingsProblemId?: string | null;
   title: string;
   statement: string;
+  tags?: string[];
+  startingCanvas?: unknown;
+  externalRef?: string | null;
   professorRaw?: FlowEmbeddingRaw | null;
+  apiKey?: string | null;
+  draftOnly?: boolean;
+  correction?: boolean;
+  expectedBaseVersion?: number | null;
 }): Promise<FlowcfgCatalogProblem> {
   const existingId = text(input.embeddingsProblemId);
+  const apiKey = input.apiKey;
   if (existingId) {
-    const fetched = await getFlowcfgCatalogProblem(existingId);
-    if (fetched.ok) return fetched.problem;
+    const fetched = await getFlowcfgCatalogProblem(existingId, { apiKey });
+    if (fetched.ok) {
+      if (input.draftOnly) return fetched.problem;
+      await putFlowcfgProblemDraft({
+        problemId: existingId,
+        title: input.title,
+        statement: input.statement,
+        tags: input.tags,
+        starting_canvas: input.startingCanvas,
+        apiKey,
+      });
+      return publishFlowcfgProblem({
+        problemId: existingId,
+        apiKey,
+        correction: input.correction,
+        expected_base_version: input.expectedBaseVersion,
+      });
+    }
     throw new Error("Catalog problem was not found.");
   }
-  return createFlowcfgCatalogProblem({
+  const created = await createFlowcfgCatalogProblem({
     title: input.title,
     statement: input.statement,
+    tags: input.tags,
+    starting_canvas: input.startingCanvas,
+    visibility: "org",
+    draft_only: true,
+    external_ref: text(input.externalRef) || undefined,
     ...(input.professorRaw ? { raw: input.professorRaw } : {}),
+    apiKey,
+  });
+  if (input.draftOnly) return created;
+  return publishFlowcfgProblem({
+    problemId: created.id,
+    apiKey,
+    correction: input.correction,
+    expected_base_version: input.expectedBaseVersion,
   });
 }
 
@@ -121,6 +161,8 @@ export async function prepareProblem(input: {
   flow: VerificationFlow;
   embeddingsProblemId?: string | null;
   professorRaw?: FlowEmbeddingRaw | null;
+  draftOnly?: boolean;
+  correction?: boolean;
 }): Promise<PrepareProblemResult> {
   const failed = (error: string): PrepareProblemResult => ({
     embeddingsProblemId: text(input.embeddingsProblemId) || text(input.flow.embeddingsProblemId) || null,
@@ -130,20 +172,29 @@ export async function prepareProblem(input: {
     status: "failed",
     error,
   });
-  if (!flowcfgEmbeddingsConfigured()) {
-    return failed("Embeddings host is not configured.");
-  }
   try {
+    const apiKey = await resolveOrgEmbeddingsApiKey(input.flow.organizationId);
+    if (!apiKey) {
+      return failed("Embeddings host is not configured.");
+    }
     const title = text(input.flow.name) || text(input.flow.topic) || "Problem";
     const statement = text(input.flow.topic) || title;
     const problem = await ensureHostProblem({
       embeddingsProblemId: input.embeddingsProblemId || input.flow.embeddingsProblemId,
       title,
       statement,
+      tags: input.flow.embeddingsTags,
+      startingCanvas: input.flow.openingCanvasScene ?? input.flow.embeddingsStartingCanvas,
+      externalRef: input.flow.id,
       professorRaw: input.professorRaw ?? null,
+      apiKey: apiKey || undefined,
+      draftOnly: input.draftOnly === true,
+      correction: input.correction === true,
+      expectedBaseVersion: input.flow.embeddingsProblemVersion,
     });
     const stored = await persistEmbeddingsProblemId(input.flow, problem.id);
-    const tree = await getFlowcfgProblemUncertaintyTree(problem.id);
+    await writeVerifyFlowMirrorColumns({ flowId: stored.id, problem });
+    const tree = await getFlowcfgProblemUncertaintyTree(problem.id, { apiKey: apiKey || undefined });
     if (!tree.ok) {
       return {
         embeddingsProblemId: problem.id,

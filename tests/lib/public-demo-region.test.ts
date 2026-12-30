@@ -152,7 +152,7 @@ describe("public demo knowledge region allowlist", () => {
     expect(visual).toContain("data-knowledge-region-figure-projection");
     expect(visual).toContain('data-knowledge-region-figure-projection-option={option.id}');
     expect(visual).toContain('data-knowledge-region-view-option="drift"');
-    expect(visual).toContain("Class drift");
+    expect(visual).toContain("Group drift");
     expect(visual).toContain("KnowledgeRegionClassDrift");
     expect(visual).not.toContain("data-projection-algorithm-select");
     expect(visual).not.toMatch(/\b(skill|scoring|profiling|landed|anonymous|cheat|proctoring)\b/i);

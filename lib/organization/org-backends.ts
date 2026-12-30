@@ -32,6 +32,7 @@ export const ORG_SECRET_COLUMNS = [
   "xai_api_key_ciphertext",
   "llm_api_key_ciphertext",
   "blob_api_key_ciphertext",
+  "embeddings_host_api_key_ciphertext",
 ] as const;
 
 export type OrgBackendRecord = {

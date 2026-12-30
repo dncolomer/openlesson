@@ -18,6 +18,7 @@ import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
+import { TagChips } from "@/components/activity-editor/tag-chips";
 import { UncertaintyTreePanel } from "@/components/uncertainty-tree/uncertainty-tree-panel";
 import {
   activityEditorAuthorFieldsFrom,
@@ -79,6 +80,10 @@ type CatalogHostProblem = {
   id: string;
   name: string;
   challenge?: string;
+  tags?: string[];
+  version?: number | null;
+  visibility?: string | null;
+  draftDiffers?: boolean;
 };
 
 function formBody(form: HTMLFormElement): Record<string, string> {
@@ -128,7 +133,11 @@ export type ActivityEditorProps = {
   handoffToken?: string;
   handoffId?: string;
   initialReuseOpen?: boolean;
+  initialCatalogOpen?: boolean;
   initialCommandsJson?: string;
+  initialCatalogProblems?: CatalogHostProblem[];
+  initialAvailableTags?: string[];
+  initialStep?: ActivityEditorWizardStepId;
 };
 
 export function ActivityEditor({
@@ -137,7 +146,11 @@ export function ActivityEditor({
   handoffToken,
   handoffId,
   initialReuseOpen = false,
+  initialCatalogOpen = false,
   initialCommandsJson = "",
+  initialCatalogProblems,
+  initialAvailableTags,
+  initialStep,
 }: ActivityEditorProps) {
   const terms = useTerms();
   const audience = useAudience();
@@ -146,14 +159,23 @@ export function ActivityEditor({
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<ActivityEditorWizardStepId>(1);
-  const [maxReached, setMaxReached] = useState<ActivityEditorWizardStepId>(1);
+  const [step, setStep] = useState<ActivityEditorWizardStepId>(
+    activityEditorWizardStep(initialStep || 1),
+  );
+  const [maxReached, setMaxReached] = useState<ActivityEditorWizardStepId>(
+    activityEditorWizardStep(initialStep || 1),
+  );
   const [protocols, setProtocols] = useState<CatalogProtocol[]>([]);
-  const [catalogProblems, setCatalogProblems] = useState<CatalogHostProblem[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogProblems, setCatalogProblems] = useState<CatalogHostProblem[]>(
+    initialCatalogProblems || [],
+  );
+  const [catalogLoading, setCatalogLoading] = useState(!initialCatalogProblems);
+  const [catalogQuery, setCatalogQuery] = useState("");
+  const [catalogTag, setCatalogTag] = useState("");
+  const [availableTags, setAvailableTags] = useState<string[]>(initialAvailableTags || []);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [viewedProblemId, setViewedProblemId] = useState<string | null>(null);
-  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(initialCatalogOpen);
   const [reuseOpen, setReuseOpen] = useState(initialReuseOpen);
   const [draft, setDraft] = useState<ActivityEditorDraftPayload>(
     initialDraft ||
@@ -274,7 +296,11 @@ export function ActivityEditor({
   useEffect(() => {
     const headers: HeadersInit = {};
     if (resolvedHandoff) headers.Authorization = `Bearer ${resolvedHandoff}`;
-    void fetch("/api/lti/catalog", {
+    const params = new URLSearchParams();
+    if (catalogQuery.trim()) params.set("q", catalogQuery.trim());
+    if (catalogTag.trim()) params.set("tags", catalogTag.trim());
+    const query = params.toString();
+    void fetch(`/api/lti/catalog${query ? `?${query}` : ""}`, {
       headers,
       credentials: resolvedHandoff ? "omit" : "same-origin",
     })
@@ -283,16 +309,25 @@ export function ActivityEditor({
         if (!response.ok) {
           if (response.status === 403 && !resolvedHandoff) {
             setProtocols([]);
+            setCatalogProblems([]);
             return;
           }
           throw new Error(payload?.error?.message || "Could not load catalog");
         }
         setProtocols(Array.isArray(payload.protocols) ? payload.protocols : []);
         setCatalogProblems(Array.isArray(payload.catalogProblems) ? payload.catalogProblems : []);
+        const tags = Array.isArray(payload.tags)
+          ? payload.tags
+              .map((row: { tag?: string } | string) =>
+                typeof row === "string" ? row : String(row.tag || ""),
+              )
+              .filter(Boolean)
+          : [];
+        setAvailableTags(tags);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load catalog"))
       .finally(() => setCatalogLoading(false));
-  }, [resolvedHandoff]);
+  }, [resolvedHandoff, catalogQuery, catalogTag]);
 
   useEffect(() => {
     if (!token) return;
@@ -331,6 +366,7 @@ export function ActivityEditor({
       name: live.name,
       problem: live.problem,
       note: live.note,
+      tags: currentDraft.tags,
       commands: live.commands || body.commands || currentDraft.commands || "",
       durationMinutes: live.durationMinutes || currentDraft.durationMinutes || "15",
       conversationLanguage: languageRef.current,
@@ -705,6 +741,22 @@ export function ActivityEditor({
             </div>
             {!editing && catalogOpen ? (
               <div className="mt-4" data-lti-public-catalog-list="">
+                <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    className={AE_FIELD}
+                    value={catalogQuery}
+                    onChange={(event) => setCatalogQuery(event.target.value)}
+                    placeholder="Search problems"
+                    aria-label="Search problems"
+                  />
+                  <input
+                    className={AE_FIELD}
+                    value={catalogTag}
+                    onChange={(event) => setCatalogTag(event.target.value)}
+                    placeholder="Filter by tag"
+                    aria-label="Filter by tag"
+                  />
+                </div>
                 {catalogLoading ? (
                   <p className={AE_HINT}>Loading catalog…</p>
                 ) : catalogProblems.length === 0 ? (
@@ -732,6 +784,13 @@ export function ActivityEditor({
                           {problem.challenge ? (
                             <p className="truncate text-xs text-[var(--kr-ink-muted)]">{problem.challenge}</p>
                           ) : null}
+                          <p
+                            className="text-xs text-[var(--kr-ink-muted)]"
+                            data-catalog-problem-version={problem.version ?? "draft"}
+                          >
+                            {problem.version ? `v${problem.version}` : "draft"}
+                            {problem.tags?.length ? ` · ${problem.tags.join(", ")}` : ""}
+                          </p>
                         </div>
                         <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
                           <button
@@ -811,6 +870,28 @@ export function ActivityEditor({
                 data-activity-editor-field="problem"
               />
             </label>
+            <div className="mt-4">
+              <span className={AE_LABEL}>Tags</span>
+              <TagChips
+                tags={draft.tags}
+                suggestions={availableTags}
+                onChange={(tags) => {
+                  setDraft((current) => ({ ...current, tags }));
+                  void persistPatch({ ...snapshotForm(), tags }).catch(() => setSaveState("error"));
+                }}
+              />
+            </div>
+            {draft.embeddingsProblemId ? (
+              <p className={`${AE_HINT} mt-3`} data-activity-problem-version="">
+                {draft.publishedVersion
+                  ? `Published version ${draft.publishedVersion}`
+                  : "Draft (not published yet)"}
+                {draft.draftDiffers ? " · unpublished edits" : ""}
+                {draft.versions.length
+                  ? ` · versions ${draft.versions.map((row) => row.version).join(", ")}`
+                  : ""}
+              </p>
+            ) : null}
             <label className="mt-4 block">
               <span className={AE_LABEL}>{terms.instructionsForUsers}</span>
               <textarea
@@ -917,6 +998,18 @@ export function ActivityEditor({
               data-activity-wizard-summary=""
             >
               <p className={AE_LABEL}>Summary</p>
+              {draft.embeddingsProblemId ? (
+                <p className={`${AE_HINT} mt-2`} data-activity-problem-version-summary="">
+                  {draft.publishedVersion
+                    ? `Published version ${draft.publishedVersion}`
+                    : "Draft (not published yet)"}
+                  {draft.draftDiffers ? " · unpublished edits" : ""}
+                </p>
+              ) : null}
+              <label className="mt-3 flex items-center gap-2 text-sm">
+                <input type="checkbox" name="correction" value="1" />
+                Title or typo correction (reuse the same references)
+              </label>
               <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <dt className={AE_LABEL}>Title</dt>
@@ -939,7 +1032,7 @@ export function ActivityEditor({
           </div>
 
           <div
-            className="sticky bottom-0 z-10 mt-8 -mb-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--kr-border)] bg-[var(--kr-surface)] py-3"
+            className="relative z-0 mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--kr-border)] bg-[var(--kr-surface)] py-3"
             data-lti-deep-link-publish=""
             data-activity-wizard-footer=""
           >

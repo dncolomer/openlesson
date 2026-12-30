@@ -58,7 +58,7 @@ describe("audience terminology", () => {
     const lti = termsFor("lti");
     const signed = termsFor("signed");
     expect(lti.whatUsersSolve).toBe("What students solve");
-    expect(lti.overviewTitle).toBe("Class overview");
+    expect(lti.overviewTitle).toBe("Group overview");
     expect(lti.giveStartingPoint).toBe("Reference solve");
     expect(lti.addActivity).toBe("Add to course");
     expect(lti.canvasNeedCodeTitle).toBe("Open this from your course link");
@@ -96,9 +96,9 @@ describe("audience terminology", () => {
     expect(parseSignedLaunchRole("author")).toBe("author");
   });
 
-  it("uses typical-path feedback on signed launches and class-path text for LTI", () => {
+  it("uses typical-path feedback on signed launches and group-path text for LTI", () => {
     const scores = { latest: 0, average: 0, observationCount: 1, scoredCount: 1 };
-    expect(ltiAgsComment(scores)).toContain("the class's typical path");
+    expect(ltiAgsComment(scores)).toContain("the group's typical path");
     expect(ltiAgsComment(scores, "signed")).toContain("On track. This work sits on the typical path.");
     expect(ltiAgsComment(scores, "signed")).not.toMatch(/\bclass\b/i);
     expect(ltiAgsComment({ latest: 80, average: 70, observationCount: 2, scoredCount: 2 }, "signed")).toContain(

@@ -38,6 +38,15 @@ describe("activity editor wizard", () => {
     expect(html).toContain("data-activity-language-select");
     expect(html).toContain("data-activity-wizard-summary");
     expect(html).toContain("data-activity-editor-save");
+    expect(html).toContain("data-activity-tags");
+    expect(html).toContain("Add a tag");
+    expect(html).toContain("Title or typo correction");
+    expect(html).toContain('name="correction"');
+    const source = read("components/activity-editor/activity-editor.tsx");
+    expect(source).toContain('placeholder="Search problems"');
+    expect(source).toContain('placeholder="Filter by tag"');
+    expect(source).toContain("data-activity-wizard-footer");
+    expect(source).not.toContain("sticky bottom-0");
     expect(html).toContain("data-activity-editor-field=\"name\"");
     expect(html).toContain("data-activity-editor-field=\"problem\"");
     expect(html).toContain("data-activity-editor-field=\"note\"");

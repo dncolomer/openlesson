@@ -70,8 +70,13 @@ export type VerificationFlow = {
   /** 4, 8, or 16 actions on the unsys model. */
   actionCatalog: LearningModelSize;
   unsysModelSeed?: AuthorUnsysModelSeed | null;
-  /** Host catalog problem id. Column already exists on verify_flows. */
+  /** Host catalog problem id. Content lives on the embeddings service. */
   embeddingsProblemId?: string | null;
+  /** Cached latest published version. Refresh from the embeddings service. */
+  embeddingsProblemVersion?: number | null;
+  embeddingsTags?: string[];
+  embeddingsStartingCanvas?: unknown;
+  embeddingsVisibility?: string | null;
   commands?: ProblemCommandsConfig | null;
   enforcedChannels: FlowEnforcedChannels;
   /** Named protocol setting. Null uses the organization default at run time. */

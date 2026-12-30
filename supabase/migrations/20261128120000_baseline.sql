@@ -620,6 +620,9 @@ CREATE TABLE public.organizations (
     blob_api_key_ciphertext text,
     blob_api_key_last_four text,
     sidebar_style jsonb,
+    embeddings_host_api_key_ciphertext text,
+    embeddings_host_api_key_last_four text,
+    embeddings_host_org_id text,
     CONSTRAINT organizations_blob_backend_check CHECK ((blob_backend = ANY (ARRAY['platform'::text, 'custom'::text]))),
     CONSTRAINT organizations_blob_provider_check CHECK (((blob_provider IS NULL) OR (blob_provider = ANY (ARRAY['xai'::text, 'openai-compatible'::text])))),
     CONSTRAINT organizations_kind_check CHECK ((kind = ANY (ARRAY['personal'::text, 'team'::text, 'partner'::text]))),
@@ -634,6 +637,27 @@ CREATE TABLE public.organizations (
 --
 
 COMMENT ON COLUMN public.organizations.sidebar_style IS 'Prompt-built tokens and still for the 16rem session canvas sidebar.';
+
+
+--
+-- Name: COLUMN organizations.embeddings_host_api_key_ciphertext; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.organizations.embeddings_host_api_key_ciphertext IS 'Sealed embeddings-service org key (emb_…). Server-only. Never send to the browser or log.';
+
+
+--
+-- Name: COLUMN organizations.embeddings_host_api_key_last_four; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.organizations.embeddings_host_api_key_last_four IS 'Last four characters of the embeddings-service org key for operator display.';
+
+
+--
+-- Name: COLUMN organizations.embeddings_host_org_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.organizations.embeddings_host_org_id IS 'Optional embeddings-service organization id this app org is paired with.';
 
 
 --
@@ -874,6 +898,8 @@ CREATE TABLE public.sessions (
     public_token text,
     access_mode text,
     guest_link jsonb DEFAULT '{}'::jsonb NOT NULL,
+    embeddings_problem_id text,
+    embeddings_problem_version integer,
     CONSTRAINT sessions_kind_check CHECK ((kind = 'verify'::text)),
     CONSTRAINT sessions_status_check CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text, 'pending'::text, 'in_progress'::text, 'revoked'::text, 'archived'::text, 'ended'::text, 'expired'::text])))
 );
@@ -908,6 +934,20 @@ COMMENT ON COLUMN public.sessions.guest_link IS 'TAP/ILE link fields dual-writte
 
 
 --
+-- Name: COLUMN sessions.embeddings_problem_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.sessions.embeddings_problem_id IS 'Embeddings-service problem id pinned when this session started.';
+
+
+--
+-- Name: COLUMN sessions.embeddings_problem_version; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.sessions.embeddings_problem_version IS 'Published problem version pinned when this session started. Later publishes do not change it.';
+
+
+--
 -- Name: verify_flows; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -935,7 +975,14 @@ CREATE TABLE public.verify_flows (
     protocol_setting_id uuid,
     require_study_code boolean DEFAULT false NOT NULL,
     embeddings_problem_id text,
-    content_revision integer DEFAULT 1 NOT NULL
+    content_revision integer DEFAULT 1 NOT NULL,
+    embeddings_problem_version integer,
+    embeddings_content_hash text,
+    embeddings_published_at timestamp with time zone,
+    embeddings_draft_hash text,
+    embeddings_visibility text,
+    embeddings_tags text[] DEFAULT '{}'::text[] NOT NULL,
+    embeddings_starting_canvas jsonb
 );
 
 
@@ -1026,6 +1073,27 @@ COMMENT ON COLUMN public.verify_flows.embeddings_problem_id IS
 --
 
 COMMENT ON COLUMN public.verify_flows.content_revision IS 'Author save counter. Starts at 1. User runs store the revision they ran.';
+
+
+--
+-- Name: COLUMN verify_flows.embeddings_problem_version; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.verify_flows.embeddings_problem_version IS 'Cached latest published embeddings-service problem version. Refresh from the service. Not the authority.';
+
+
+--
+-- Name: COLUMN verify_flows.embeddings_content_hash; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.verify_flows.embeddings_content_hash IS 'Cached content hash of the latest published version.';
+
+
+--
+-- Name: COLUMN verify_flows.embeddings_starting_canvas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.verify_flows.embeddings_starting_canvas IS 'Cached starting canvas from the latest published embeddings-service version.';
 
 
 --
@@ -1678,6 +1746,13 @@ CREATE INDEX region_simulation_jobs_lease_idx ON public.region_simulation_jobs U
 --
 
 CREATE INDEX region_simulation_jobs_owner_status_idx ON public.region_simulation_jobs USING btree (owner_user_id, status, created_at DESC);
+
+
+--
+-- Name: sessions_embeddings_problem_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX sessions_embeddings_problem_idx ON public.sessions USING btree (embeddings_problem_id, embeddings_problem_version);
 
 
 --

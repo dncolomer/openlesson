@@ -4,10 +4,13 @@
  */
 
 import { parseProfessorPathRaw } from "@/lib/activity-editor/reference-trace";
+import { resolveOrgEmbeddingsApiKey } from "@/lib/embeddings/org-keys";
 import {
   getFlowcfgCatalogProblem,
   getFlowcfgProblemUncertaintyTree,
+  listFlowcfgProblems,
   listReadyFlowcfgCatalogProblems,
+  type FlowcfgCatalogProblem,
   type FlowcfgReadyCatalogProblem,
   type FlowcfgReferenceSource,
 } from "@/lib/flowcfg-embeddings-api";
@@ -38,6 +41,7 @@ export type JourneyProtocol = {
   id: string;
   embeddings_problem_id?: string | null;
   organization_id?: string | null;
+  tags?: string[];
 };
 
 export const TREE_AUTHORSHIP_REJECTED =
@@ -48,7 +52,11 @@ export type PresentedCatalogProblem = {
   title: string;
   statement: string;
   slug: string | null;
-  ready: true;
+  tags: string[];
+  version: number | null;
+  visibility: string | null;
+  starting_canvas: unknown;
+  ready: boolean;
   reference_count: number;
   labelled_count: number;
   has_tree: boolean;
@@ -131,22 +139,38 @@ export function professorTraceFromBody(body: Record<string, unknown>) {
 }
 
 export function presentCatalogProblem(
-  row: FlowcfgReadyCatalogProblem,
+  row: FlowcfgReadyCatalogProblem | FlowcfgCatalogProblem,
 ): PresentedCatalogProblem {
+  const ready = "labelled_count" in row;
   return {
     id: row.id,
-    title: row.title,
-    statement: row.statement,
+    title: row.title || row.id,
+    statement: row.statement || "",
     slug: row.slug ?? null,
-    ready: true,
-    reference_count: row.reference_count,
-    labelled_count: row.labelled_count,
-    has_tree: true,
+    tags: row.tags ?? [],
+    version: "published_version" in row ? row.published_version ?? row.version : row.version,
+    visibility: "visibility" in row ? row.visibility ?? null : null,
+    starting_canvas: row.starting_canvas ?? null,
+    ready: ready ? true : (row.reference_count ?? 0) > 0,
+    reference_count: row.reference_count ?? 0,
+    labelled_count: ready ? row.labelled_count : 0,
+    has_tree: ready ? row.has_tree : true,
   };
 }
 
-export async function listAgentCatalogProblems(): Promise<PresentedCatalogProblem[]> {
-  const rows = await listReadyFlowcfgCatalogProblems();
+export async function listAgentCatalogProblems(input?: {
+  organizationId?: string | null;
+  tags?: string[];
+  q?: string;
+}): Promise<PresentedCatalogProblem[]> {
+  const apiKey = await resolveOrgEmbeddingsApiKey(input?.organizationId);
+  const listed = await listFlowcfgProblems({
+    apiKey: apiKey || undefined,
+    tags: input?.tags,
+    q: input?.q,
+  });
+  if (listed.length) return listed.map(presentCatalogProblem);
+  const rows = await listReadyFlowcfgCatalogProblems({ apiKey: apiKey || undefined });
   return rows.map(presentCatalogProblem);
 }
 
@@ -165,13 +189,18 @@ export async function prepareAgentProtocol(input: {
   protocol: JourneyProtocol;
   catalogProblemId?: string | null;
   professorRaw?: ReturnType<typeof parseProfessorPathRaw>;
+  draftOnly?: boolean;
 }): Promise<PresentedPrepareProblem> {
   const flow = await getVerificationFlowById(input.protocol.id);
   if (!flow) throw new Error("Protocol not found.");
   const result = await prepareProblem({
-    flow,
+    flow: {
+      ...flow,
+      embeddingsTags: input.protocol.tags ?? flow.embeddingsTags,
+    },
     embeddingsProblemId: input.catalogProblemId ?? flow.embeddingsProblemId,
     professorRaw: input.professorRaw ?? null,
+    draftOnly: input.draftOnly === true,
   });
   return presentPrepareProblem(result);
 }

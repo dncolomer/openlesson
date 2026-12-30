@@ -2416,7 +2416,7 @@ export function KnowledgeRegionPage({
                           data-knowledge-region-view-option="drift"
                           onClick={() => setRegionView("drift")}
                         >
-                          Class drift
+                          Group drift
                         </button>
                       </div>
                     ) : null}

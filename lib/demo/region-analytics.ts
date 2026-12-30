@@ -24,7 +24,7 @@ export type DemoTabId =
 
 export const DEMO_TABS: ReadonlyArray<{ id: DemoTabId; label: string }> = [
   { id: "overview", label: "Overview" },
-  { id: "drift", label: "Class drift" },
+  { id: "drift", label: "Group drift" },
   { id: "ai_use", label: "AI use" },
   { id: "paths", label: "Learner paths" },
   { id: "map", label: "Region map" },
@@ -66,9 +66,9 @@ export function publicDemoRegionTitle(
   const key = String(regionPathOrSlug || "").toLowerCase();
   const name = String(fallbackName || "").trim();
   if (key.includes("rookmere") || name.toLowerCase().includes("rookmere")) {
-    return "University of Rookmere · Class overview";
+    return "University of Rookmere · Group overview";
   }
-  return name || "Class overview";
+  return name || "Group overview";
 }
 
 function median(values: readonly number[]): number | null {

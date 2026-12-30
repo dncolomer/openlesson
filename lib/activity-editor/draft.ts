@@ -62,6 +62,12 @@ export type ActivityEditorDraftPayload = {
   handoffId: string;
   organizationId: string;
   theme: LtiColorScheme | null;
+  tags: string[];
+  embeddingsProblemId: string;
+  embeddingsVersion: number | null;
+  versions: Array<{ version: number; title?: string; is_correction?: boolean }>;
+  draftDiffers: boolean;
+  publishedVersion: number | null;
 };
 
 export type ActivityEditorDraftRecord = {
@@ -87,6 +93,25 @@ function asStatus(value: unknown): ActivityCanvasWorkStatus {
 
 function asTheme(value: unknown): LtiColorScheme | null {
   return value === "light" || value === "dark" ? value : null;
+}
+
+function parseDraftVersions(
+  value: unknown,
+): ActivityEditorDraftPayload["versions"] {
+  if (!Array.isArray(value)) return [];
+  const versions: ActivityEditorDraftPayload["versions"] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const version = Number(rec.version);
+    if (!Number.isInteger(version) || version < 1) continue;
+    versions.push({
+      version,
+      title: text(rec.title) || undefined,
+      is_correction: rec.is_correction === true,
+    });
+  }
+  return versions;
 }
 
 export function liveCanvasItemCount(scene: IleWorkCanvasScene | null | undefined): number {
@@ -157,6 +182,12 @@ export function emptyActivityEditorDraft(
     handoffId: "",
     organizationId: "",
     theme: null,
+    tags: [],
+    embeddingsProblemId: "",
+    embeddingsVersion: null,
+    versions: [],
+    draftDiffers: false,
+    publishedVersion: null,
     ...overrides,
   };
 }
@@ -189,6 +220,20 @@ export function parseActivityEditorDraftPayload(value: unknown): ActivityEditorD
     handoffId: text(row.handoffId),
     organizationId: text(row.organizationId),
     theme: asTheme(row.theme),
+    tags: Array.isArray(row.tags)
+      ? row.tags.map((item) => text(item).trim().toLowerCase()).filter(Boolean)
+      : [],
+    embeddingsProblemId: text(row.embeddingsProblemId),
+    embeddingsVersion:
+      Number.isInteger(Number(row.embeddingsVersion)) && Number(row.embeddingsVersion) > 0
+        ? Number(row.embeddingsVersion)
+        : null,
+    versions: parseDraftVersions(row.versions),
+    draftDiffers: row.draftDiffers === true,
+    publishedVersion:
+      Number.isInteger(Number(row.publishedVersion)) && Number(row.publishedVersion) > 0
+        ? Number(row.publishedVersion)
+        : null,
   });
 }
 
@@ -341,6 +386,7 @@ export function activityEditorPublishBody(
   if (payload.board.scene) {
     merged.openingCanvasScene = JSON.stringify(payload.board.scene);
   }
+  if (payload.tags.length) merged.tags = payload.tags.join(",");
   if (canvasWorkIsReady(payload.reference) && payload.reference.scene) {
     const raw = professorPathRawFromCanvas({
       title: payload.name || merged.name,

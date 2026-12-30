@@ -233,6 +233,6 @@ export function presentClassDriftView(input: {
     band,
     students: ordered,
     caption: classDriftCaption({ consecutiveWeeks, upperPercentile }),
-    bandLegend: `Class band (${classDriftOrdinal(CLASS_DRIFT_LOWER_PERCENTILE)} to ${classDriftOrdinal(upperPercentile)} percentile)`,
+    bandLegend: `Group band (${classDriftOrdinal(CLASS_DRIFT_LOWER_PERCENTILE)} to ${classDriftOrdinal(upperPercentile)} percentile)`,
   };
 }

@@ -82,10 +82,10 @@ describe("lti alignment mapping", () => {
 describe("lti AGS feedback formatter", () => {
   it("explains on track with one attempt in plain language", () => {
     const text = ltiAgsComment({ latest: 0, average: 0, observationCount: 1, scoredCount: 1 });
-    expect(text).toContain("On track. This work sits on the class's typical path.");
+    expect(text).toContain("On track. This work sits on the group's typical path.");
     expect(text).toContain(`On track ${ltiAlignmentBar(100)} far off`);
     expect(text).toContain("[##########]");
-    expect(text).toContain("This is how close this attempt sits to the class path, from 0 to 100.");
+    expect(text).toContain("This is how close this attempt sits to the group path, from 0 to 100.");
     expect(text).not.toMatch(/\bscore\b/i);
     expect(text).toContain("Based on 1 attempt.");
     expect(text).not.toMatch(/Latest|Average/);
@@ -107,20 +107,20 @@ describe("lti AGS feedback formatter", () => {
       observationCount: 4,
       scoredCount: 4,
     });
-    expect(text).toContain("Drifting. This work sits a little off the class's typical path.");
+    expect(text).toContain("Drifting. This work sits a little off the group's typical path.");
     expect(text).toContain(ltiAlignmentBar(75));
     expect(text).toContain("Based on 4 attempts.");
     expect(text).not.toContain("With only one attempt");
   });
 
-  it("explains well off the class path", () => {
+  it("explains well off the group path", () => {
     const text = ltiAgsComment({
       latest: 80,
       average: 70,
       observationCount: 2,
       scoredCount: 2,
     });
-    expect(text).toContain("Well off the class path. This work sits far from the class's typical path.");
+    expect(text).toContain("Well off the group path. This work sits far from the group's typical path.");
     expect(text).toContain(ltiAlignmentBar(20));
     expect(text).toContain("[##--------]");
   });

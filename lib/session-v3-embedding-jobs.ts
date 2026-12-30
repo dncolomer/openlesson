@@ -176,8 +176,9 @@ function asJson(value: unknown): Json {
   return value as Json;
 }
 
-async function loadFlowAndRegion(flowId: string | null): Promise<{
+async function loadFlowAndRegion(flowId: string | null, sessionId?: string | null): Promise<{
   catalogProblemId: string | null;
+  catalogProblemVersion: number | null;
   flowSnapshot: Record<string, unknown> | null;
   regionSnapshot: Record<string, unknown> | null;
   regionId: string | null;
@@ -186,6 +187,7 @@ async function loadFlowAndRegion(flowId: string | null): Promise<{
   const id = text(flowId);
   const empty = {
     catalogProblemId: rememberedEmbeddingsProblemId(id),
+    catalogProblemVersion: null as number | null,
     flowSnapshot: null as Record<string, unknown> | null,
     regionSnapshot: null as Record<string, unknown> | null,
     regionId: null as string | null,
@@ -197,12 +199,30 @@ async function loadFlowAndRegion(flowId: string | null): Promise<{
   const supabase = createAdminClient();
   const { data: flow } = await supabase
     .from("verify_flows")
-    .select("id, name, topic, owner_user_id, organization_id, embeddings_problem_id")
+    .select(
+      "id, name, topic, owner_user_id, organization_id, embeddings_problem_id, embeddings_problem_version",
+    )
     .eq("id", id)
     .maybeSingle();
   const flowRow = (flow ?? null) as Record<string, unknown> | null;
-  const catalogProblemId =
+  let catalogProblemId =
     text(flowRow?.embeddings_problem_id) || rememberedEmbeddingsProblemId(id);
+  let catalogProblemVersion = Number.isInteger(Number(flowRow?.embeddings_problem_version))
+    ? Number(flowRow?.embeddings_problem_version)
+    : null;
+  const runId = text(sessionId);
+  if (runId) {
+    const { data: session } = await supabase
+      .from("sessions")
+      .select("embeddings_problem_id, embeddings_problem_version, metadata, result, guest_link")
+      .eq("id", runId)
+      .maybeSingle();
+    const sessionRow = (session ?? null) as Record<string, unknown> | null;
+    const pinnedId = text(sessionRow?.embeddings_problem_id);
+    const pinnedVersion = Number(sessionRow?.embeddings_problem_version);
+    if (pinnedId) catalogProblemId = pinnedId;
+    if (Number.isInteger(pinnedVersion) && pinnedVersion > 0) catalogProblemVersion = pinnedVersion;
+  }
   const { data: regions } = await supabase
     .from("knowledge_regions")
     .select("id, name, description, verify_flow_id, embedding_model_id, organization_id, subject_count")
@@ -212,6 +232,7 @@ async function loadFlowAndRegion(flowId: string | null): Promise<{
   const regionRow = (regions?.[0] ?? null) as Record<string, unknown> | null;
   return {
     catalogProblemId,
+    catalogProblemVersion,
     flowSnapshot: flowRow,
     regionSnapshot: regionRow,
     regionId: text(regionRow?.id) || null,
@@ -245,6 +266,7 @@ function queuedJob(input: {
     },
     reference_embeddings_sent: {
       catalog_problem_id: input.snapshots.catalogProblemId,
+      version: input.snapshots.catalogProblemVersion,
       session_raw: flowcfgEmbedRawBody(input.stored.raw),
     },
     reference_embeddings_returned: null,
@@ -490,10 +512,17 @@ export async function runSessionV3EmbeddingJob(
       raw: flowcfgEmbedRawBody(next.session_raw),
     };
     next.embed_request = embedRequest;
+    const pinnedVersion = Number(
+      (next.reference_embeddings_sent as { version?: unknown } | null)?.version,
+    );
+    const version =
+      Number.isInteger(pinnedVersion) && pinnedVersion > 0 ? pinnedVersion : undefined;
     const encoded = await requestV3FlowcfgEmbedding(next.session_raw, {
       model: next.embedding_model_id,
       apiKey: options?.apiKey,
       timeoutMs: options?.timeoutMs,
+      problem_id: text(next.catalog_problem_id) || undefined,
+      version,
     });
     next.embed_response = encoded.host_response;
     next.reference_embeddings_sent = {
@@ -537,6 +566,7 @@ export async function runSessionV3EmbeddingJob(
       model: next.embedding_model_id,
       raw: next.session_raw,
       embedding: encoded.embedding,
+      version,
       apiKey: options?.apiKey,
       timeoutMs: options?.timeoutMs,
     });
@@ -582,7 +612,10 @@ export async function enqueueAndRunV3EmbeddingJobs(input: {
   apiKey?: string | null;
   timeoutMs?: number;
 }): Promise<SessionV3EmbeddingJobRow[]> {
-  const snapshots = await loadFlowAndRegion(input.stored.flow_id);
+  const snapshots = await loadFlowAndRegion(
+    input.stored.flow_id,
+    input.stored.run_id || input.stored.id,
+  );
   const jobs = FLOW_EMBEDDING_V3_MODEL_IDS.filter(isFlowEmbeddingV3ModelId).map((model) =>
     queuedJob({ stored: input.stored, model, snapshots }),
   );

@@ -66,20 +66,20 @@ describe("prepare-problem", () => {
     expect(listed.flow?.unsysModelSeed?.model?.branches?.length).toBeGreaterThan(0);
   });
 
-  it("sends professor Path raw so the host marks reference_source professor", async () => {
+  it("sends Path raw so the host marks reference_source reference", async () => {
     resetVerificationFlowRepository();
     const created = await runVerificationCommand({
       type: "create",
       ownerUserId: "owner-prep",
       organizationId: "org-prep",
-      name: "Professor trace",
-      topic: "A unique professor-trace statement.",
+      name: "Reference trace",
+      topic: "A unique reference-trace statement.",
       publicToken: "prep-token-2",
     });
     expect(created.ok).toBe(true);
     if (!created.ok || !created.flow) return;
     const ready = await prepareProblem({ flow: created.flow, professorRaw: PROFESSOR_RAW });
     expect(ready.status).toBe("ready");
-    expect(ready.referenceSource).toBe("professor");
+    expect(ready.referenceSource).toBe("reference");
   });
 });

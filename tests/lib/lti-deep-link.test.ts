@@ -77,7 +77,7 @@ describe("lti deep linking", () => {
       label: "Ohm",
       resourceId: "tok",
       tag: LTI_AGS_TAG_PATH,
-      submissionReview: { label: "Class view" },
+      submissionReview: { label: "Group view" },
     });
     const item = deepLinkContentItem("https://uncertain.systems", {
       type: "protocol",

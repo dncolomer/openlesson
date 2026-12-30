@@ -52,13 +52,20 @@ export function LtiCommandsAuthoring({
   getTitle,
   getProblem,
   initialJson = "",
+  onJsonChange,
 }: {
   getTitle: () => string;
   getProblem: () => string;
   initialJson?: string;
+  onJsonChange?: (json: string) => void;
 }) {
   const terms = useTerms();
   const [json, setJson] = useState(initialJson);
+
+  function commitJson(next: string) {
+    setJson(next);
+    onJsonChange?.(next);
+  }
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -84,7 +91,7 @@ export function LtiCommandsAuthoring({
   }) {
     const nextChoices = input.choiceOptions ?? choiceOptions;
     setChoiceOptions([...nextChoices]);
-    setJson(
+    commitJson(
       commandsJsonFromStudentTools({
         presetIds: input.presetIds,
         powerToolIds: input.powerToolIds ?? selection.powerToolIds,
@@ -133,7 +140,7 @@ export function LtiCommandsAuthoring({
         ? studentChoiceOptionsFromConfig(draftedConfig)
         : choiceOptions;
       setChoiceOptions(nextChoices);
-      setJson(
+      commitJson(
         commandsJsonFromStudentTools({
           presetIds: drafted.presetIds,
           powerToolIds: selection.powerToolIds,
@@ -293,7 +300,7 @@ export function LtiCommandsAuthoring({
           <textarea
             className={`${LTI_FIELD} min-h-28 resize-y font-mono text-xs`}
             value={json}
-            onChange={(event) => setJson(event.target.value)}
+            onChange={(event) => commitJson(event.target.value)}
             placeholder='{ "version": 1, "commands": [] }'
             spellCheck={false}
             data-lti-commands-json=""

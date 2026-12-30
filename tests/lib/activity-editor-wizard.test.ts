@@ -37,6 +37,10 @@ describe("activity editor wizard", () => {
     expect(html).toContain("Time limit");
     expect(html).toContain("data-activity-language-select");
     expect(html).toContain("data-activity-wizard-summary");
+    expect(html).toContain("data-activity-editor-save");
+    expect(html).toContain("data-activity-editor-field=\"name\"");
+    expect(html).toContain("data-activity-editor-field=\"problem\"");
+    expect(html).toContain("data-activity-editor-field=\"note\"");
     expect(html).not.toContain("data-lti-class-map");
     expect(html).not.toContain("data-uncertainty-tree-panel");
     expect(html).not.toMatch(/openlesson/i);
@@ -44,6 +48,20 @@ describe("activity editor wizard", () => {
     expect(html).not.toMatch(/full privacy/i);
     expect(html).not.toContain("\u2014");
     expect(ACTIVITY_EDITOR_WIZARD_STEPS).toHaveLength(3);
+  });
+
+  it("keeps task fields controlled so poll and autosave cannot reset typing", () => {
+    const source = read("components/activity-editor/activity-editor.tsx");
+    expect(source).toContain('value={fields.name}');
+    expect(source).toContain('value={fields.problem}');
+    expect(source).toContain('value={fields.note}');
+    expect(source).toContain("applyRemoteActivityEditorDraft");
+    expect(source).toContain("incomingActivityEditorDraftIsStale");
+    expect(source).toContain("ACTIVITY_EDITOR_AUTOSAVE_MS");
+    expect(source).not.toContain("applyDraftToForm");
+    expect(source).not.toContain("defaultValue={draft.name}");
+    expect(source).not.toContain("defaultValue={draft.problem}");
+    expect(source).not.toContain("defaultValue={draft.note}");
   });
 
   it("keeps language options on the shared locale helper", () => {

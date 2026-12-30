@@ -1,5 +1,6 @@
 export const ACTIVITY_EDITOR_MESSAGE_TYPE = "us-activity-editor";
 export const ACTIVITY_EDITOR_POLL_MS = 1500;
+export const ACTIVITY_EDITOR_AUTOSAVE_MS = 500;
 
 export type ActivityEditorSyncEvent =
   | "updated"

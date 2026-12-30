@@ -22,7 +22,8 @@ export default async function VerificationFlowPublicPage({ params, searchParams 
       prepopulatedIdentity={prepopulatedIdentity}
       lti={lti}
       ltiTheme={session?.theme ?? null}
-      returnUrl={session?.signedLaunch?.returnUrl || null}
+      returnUrl={session?.signedLaunch?.returnUrl || session?.returnUrl || null}
+      returnLabel={session?.signedLaunch?.returnLabel || session?.returnLabel || null}
       audience={audienceFromSession(session)}
     />
   );

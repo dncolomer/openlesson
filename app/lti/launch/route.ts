@@ -67,6 +67,12 @@ export async function POST(req: NextRequest) {
       messageType: launch.messageType,
       source: "lti",
       ...(launch.theme ? { theme: launch.theme } : {}),
+      ...(launch.partnerReturn
+        ? {
+            returnUrl: launch.partnerReturn.url,
+            returnLabel: launch.partnerReturn.label,
+          }
+        : {}),
     };
     session = launchSessionFromTarget(session, launch.target);
 

@@ -23,6 +23,7 @@ describe("tap-link-config", () => {
   it("validates redirect URLs", () => {
     expect(normalizeRedirectUrl("https://example.com/thanks")).toBe("https://example.com/thanks");
     expect(normalizeRedirectUrl("ftp://example.com")).toBeNull();
+    expect(normalizeRedirectUrl("javascript:alert(1)")).toBeNull();
     expect(normalizeRedirectUrl("not-a-url")).toBeNull();
   });
 

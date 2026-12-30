@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import { PROTOCOL_LABEL } from "@/lib/product-flow";
 
 export function ProductFlowIdentityForm({
@@ -43,6 +44,10 @@ export function ProductFlowIdentityForm({
         <button type="submit" disabled={busy} className="lti-btn px-3 py-2 text-sm font-medium disabled:opacity-40">
           Continue
         </button>
+        <LaunchReturnButton
+          mode="leave"
+          className="lti-btn-secondary px-3 py-2 text-sm font-medium"
+        />
       </form>
     </main>
   );

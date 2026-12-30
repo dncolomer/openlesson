@@ -1,5 +1,7 @@
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
 import { normalizePartnerReturnUrl, normalizeWebhookUrl } from "@/lib/pow-api/tap-link-config";
+import { normalizePartnerReturnLabel } from "@/lib/signed-launch/partner-return";
+import { returnUrlMatchesOrgFrameAncestors } from "@/lib/signed-launch/return-url-allowlist";
 import {
   parseSignedLaunchRole,
   signedLaunchExpiresInError,
@@ -78,6 +80,16 @@ export async function createSignedLaunch(
   if ((role === "author" || role === "user") && !returnUrl) {
     return { ok: false, status: 400, message: "return_url is required for this role" };
   }
+  if (returnUrl && !(await returnUrlMatchesOrgFrameAncestors(input.organizationId, returnUrl))) {
+    return {
+      ok: false,
+      status: 400,
+      message: "return_url origin is not on this organization's allowed domain list",
+    };
+  }
+  const returnLabel = normalizePartnerReturnLabel(
+    field(input.body, "return_label", "returnLabel"),
+  );
   const webhookRaw = field(input.body, "webhook_url", "webhookUrl");
   const webhookUrl = webhookRaw == null || webhookRaw === "" ? null : normalizeWebhookUrl(webhookRaw);
   if (webhookRaw && !webhookUrl) {
@@ -108,6 +120,7 @@ export async function createSignedLaunch(
     externalContextId,
     activityId: activityId || null,
     returnUrl,
+    returnLabel,
     webhookUrl,
     ttlMs,
   });

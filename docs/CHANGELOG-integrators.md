@@ -2,6 +2,12 @@
 
 Product name: **Uncertain Systems**.
 
+## Partner return (Back)
+
+`POST /api/v3/launches` already accepted `return_url`. Optional `return_label` sets the hosted **Back** control (`Back to {label}`, or **Back** if omitted). The launch cookie keeps both values while the person moves between editor, canvas, and overview. Leaving through **Back** does not complete the activity and does not send `activity.completed`. `return_url` remains http(s) only. If the organization has `organization_frame_ancestors` rows, the URL origin must match one of them.
+
+LTI launches that include `launch_presentation.return_url` (or custom `return_url` / `return_label`) show the same control.
+
 ## v4.0.0 readings (no database migration)
 
 Live encode on `flowcfg-v3-skill-d96` and `flowcfg-v3-aiuse-d96` returns v4.0.0 fields. Session jobs still request those model ids. `host_response` stays JSONB.

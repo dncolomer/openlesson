@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
 import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
+import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import type { HostedResultsActivityOption } from "@/lib/lti/hosted-results-activities";
 import { hostedResultsGroupPath, type HostedResultsDoor } from "@/lib/lti/session";
 
@@ -176,6 +177,10 @@ export function HostedResultsChrome({
                 </a>
               ) : null}
               {toolbarExtra}
+              <LaunchReturnButton
+                mode="leave"
+                className="kr-control-btn inline-flex h-8 items-center px-2.5 text-xs font-medium"
+              />
               <HostedAppearanceToggle
                 className="hosted-appearance-toggle kr-seg-track"
                 inline

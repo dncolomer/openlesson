@@ -85,7 +85,8 @@ Creates a **single-use, short-lived** URL. The URL contains only the one-time to
 | `display_name` | No | Shown on reviewer surfaces |
 | `external_context_id` | Yes | Job, assessment, or course-section id in **your** system (stands in for the LTI context) |
 | `activity_id` | User and reviewer: yes. Author: optional | Existing Uncertain Systems activity (protocol) id |
-| `return_url` | Author and user: yes. Reviewer: optional | Public `https` URL in production. Local development also accepts `http` |
+| `return_url` | Author and user: yes. Reviewer: optional | Public `https` URL in production. Local development also accepts `http`. `javascript:` and other non-http(s) schemes are rejected. If the organization has `organization_frame_ancestors` origins, the URL origin must match one of them. |
+| `return_label` | No | Short button label, for example `PROVEN`. Shown as **Back to {label}**. Omit for a button that says **Back**. |
 | `webhook_url` | No | Public `https` URL; private/link-local hosts are rejected |
 | `expires_in` | No | Seconds. Minimum `60`, default `900`, max `3600`. A smaller value is an error |
 
@@ -118,6 +119,7 @@ curl -sS -X POST https://uncertain.systems/api/v3/launches \
     "display_name": "Alex Recruiter",
     "external_context_id": "job_88",
     "return_url": "https://app.example.com/jobs/88/activities",
+    "return_label": "Example",
     "webhook_url": "https://app.example.com/hooks/uncertain-systems"
   }'
 ```
@@ -137,6 +139,7 @@ async function createLaunch(input: {
   externalContextId: string;
   activityId?: string;
   returnUrl?: string;
+  returnLabel?: string;
   webhookUrl?: string;
 }) {
   const response = await fetch("https://uncertain.systems/api/v3/launches", {
@@ -153,6 +156,7 @@ async function createLaunch(input: {
       external_context_id: input.externalContextId,
       activity_id: input.activityId,
       return_url: input.returnUrl,
+      return_label: input.returnLabel,
       webhook_url: input.webhookUrl,
     }),
   });
@@ -199,6 +203,16 @@ Opens the **same canvas**. Identity is your `external_user_id` (no extra identif
 Opens the **same overview** for that activity (labelled Group overview on signed launches). Optional `return_url` is not required. People are grouped by your `external_context_id` the same way LTI groups by context, via the bound identity.
 
 ---
+
+## Back button
+
+When `return_url` is on the launch, the editor, canvas, and group overview show a **Back** control for the whole session (the launch cookie, not the first page query string). With `return_label` the control reads **Back to {label}**.
+
+- The button opens `return_url` in the top window when the screens are framed, and in the current tab otherwise.
+- It does not complete the activity and does not send `activity.completed`.
+- The editor saves the draft first when it can. The canvas asks for confirmation if the person is still working.
+
+If `return_url` is omitted (reviewer launches may omit it), the button is hidden.
 
 ## return_url and webhooks
 

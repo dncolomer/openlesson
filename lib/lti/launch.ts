@@ -33,6 +33,10 @@ import { studyCodeFromLtiCustom } from "@/lib/study-code";
 import { oidcStateIsFresh, type LtiOidcState } from "@/lib/lti/oidc";
 import { ltiResourceTarget, type LtiResourceTarget } from "@/lib/lti/resource-link";
 import { resolveLtiLaunchTheme, type LtiColorScheme } from "@/lib/lti/theme";
+import {
+  parseLtiPartnerReturn,
+  type LaunchReturnTarget,
+} from "@/lib/signed-launch/partner-return";
 
 export type LtiVerifiedLaunch = {
   iss: string;
@@ -57,6 +61,7 @@ export type LtiVerifiedLaunch = {
   deepLinking: LtiDeepLinkingSettings | null;
   launchPresentation: unknown;
   theme: LtiColorScheme | null;
+  partnerReturn: LaunchReturnTarget | null;
   payload: JWTPayload;
 };
 
@@ -144,6 +149,7 @@ export async function verifyLtiIdToken(
         custom,
         launchPresentation,
       }),
+      partnerReturn: parseLtiPartnerReturn({ custom, launchPresentation }),
       payload,
     },
   };

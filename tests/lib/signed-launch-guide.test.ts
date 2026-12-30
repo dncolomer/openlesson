@@ -28,5 +28,8 @@ describe("non-LTI integration guide", () => {
     expect(text).toContain("neutral wording");
     expect(text).toMatch(/alias of `user`/);
     expect(text).toContain("Group overview");
+    expect(text).toContain("return_label");
+    expect(text).toContain("Back to {label}");
+    expect(text).toContain("does not send `activity.completed`");
   });
 });

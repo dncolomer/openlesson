@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { audienceFromSession } from "@/lib/audience/session";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
+import { launchReturnFromSession } from "@/lib/signed-launch/partner-return";
 
 export const runtime = "nodejs";
 
@@ -19,10 +20,12 @@ export async function GET() {
       contextId: null,
       theme: null,
       returnUrl: null,
+      returnLabel: null,
       launchRole: null,
       audience: null,
     });
   }
+  const partnerReturn = launchReturnFromSession(session);
   return NextResponse.json({
     identity: session.studyCode || session.identity,
     studyCode: session.studyCode || null,
@@ -34,7 +37,8 @@ export async function GET() {
     action: null,
     contextId: session.contextId,
     theme: session.theme || null,
-    returnUrl: session.signedLaunch?.returnUrl || null,
+    returnUrl: partnerReturn?.url || null,
+    returnLabel: partnerReturn?.label || null,
     launchRole: session.signedLaunch?.role || null,
     audience: audienceFromSession(session),
   });

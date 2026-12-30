@@ -14,6 +14,7 @@ import {
 } from "@/components/activity-editor/authoring-chrome";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
+import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import { LtiActivityComparison } from "@/components/lti/lti-activity-comparison";
 import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
@@ -445,7 +446,13 @@ export function ActivityEditor({
               </h1>
               <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.addActivityDone}</p>
             </div>
-            <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              <LaunchReturnButton
+                mode="leave"
+                className={`${AE_BTN_SECONDARY} h-9 px-3 text-xs`}
+              />
+              <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+            </div>
           </header>
         </div>
       </main>
@@ -478,7 +485,18 @@ export function ActivityEditor({
             </h1>
             <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.editorIntro}</p>
           </div>
-          <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <LaunchReturnButton
+              mode="save"
+              className={`${AE_BTN_SECONDARY} h-9 px-3 text-xs`}
+              onSave={async () => {
+                if (!token) return true;
+                await persistPatch(snapshotForm());
+                return true;
+              }}
+            />
+            <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+          </div>
         </header>
 
         <div className={`${AE_CARD} p-0 sm:p-0 lg:p-0`}>

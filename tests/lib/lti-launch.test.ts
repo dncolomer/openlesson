@@ -76,6 +76,33 @@ describe("verifyLtiIdToken", () => {
     expect(result.launch.ags?.lineitems).toContain("lineitems");
     expect(result.launch.instructor).toBe(false);
     expect(result.launch.theme).toBeNull();
+    expect(result.launch.partnerReturn).toBeNull();
+  });
+
+  it("reads launch_presentation return_url and custom return_label", async () => {
+    const { jwt, jwks } = await platformJwt({
+      claims: {
+        [LTI_CUSTOM_CLAIM]: { flow_token: "flow-tok", return_label: "Course" },
+        [LTI_LAUNCH_PRESENTATION_CLAIM]: {
+          document_target: "iframe",
+          return_url: "https://lms.example/return",
+        },
+      },
+    });
+    const result = await verifyLtiIdToken({
+      idToken: jwt,
+      jwks,
+      issuer: "https://school.brightspace.com",
+      clientId: "cid",
+      nonce: "nonce-1",
+      deploymentIds: ["dep-1"],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.launch.partnerReturn).toEqual({
+      url: "https://lms.example/return",
+      label: "Course",
+    });
   });
 
   it("reads theme from custom claims, not document_target", async () => {

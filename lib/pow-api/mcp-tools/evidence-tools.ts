@@ -790,6 +790,7 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         activity_id: { type: "string" },
         protocol_id: { type: "string" },
         return_url: { type: "string" },
+        return_label: { type: "string" },
         webhook_url: { type: "string" },
         expires_in: { type: "number" },
       },

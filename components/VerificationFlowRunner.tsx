@@ -24,6 +24,7 @@ import { learnerCanvasDisplayName } from "@/lib/session-participant-identity";
 import { LtiThemeShell } from "@/components/lti/lti-theme-shell";
 import { parseProductAudience, termsFor, type ProductAudience } from "@/lib/audience/terminology";
 import type { LtiColorScheme } from "@/lib/lti/theme";
+import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import { OrgLogoProvider } from "@/components/session-view/canvas-org-logo";
 
 type Phase = "identity" | "claiming" | "pick" | "empty" | "need-code";
@@ -34,6 +35,7 @@ export function VerificationFlowRunner({
   lti = false,
   ltiTheme = null,
   returnUrl = null,
+  returnLabel = null,
   audience = "lti",
 }: {
   token: string;
@@ -41,6 +43,7 @@ export function VerificationFlowRunner({
   lti?: boolean;
   ltiTheme?: LtiColorScheme | null;
   returnUrl?: string | null;
+  returnLabel?: string | null;
   audience?: ProductAudience | null;
 }) {
   const copy = termsFor(parseProductAudience(audience));
@@ -210,7 +213,12 @@ export function VerificationFlowRunner({
         data-verification-tap-session
         {...(lti ? { "data-lti-start": "" } : {})}
       >
-        <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+        <LtiThemeShell
+          theme={ltiTheme}
+          audience={shellAudience}
+          returnUrl={returnUrl}
+          returnLabel={returnLabel}
+        >
           <OrgLogoProvider logoUrl={logoUrl}>
             <TapScoreClient
               presetStartingTopics={presetTopics}
@@ -253,11 +261,20 @@ export function VerificationFlowRunner({
           <p className="mt-2 text-sm text-[var(--lti-muted)]">
             This verification flow has an empty question pool, so it does not offer generated topics.
           </p>
+          <LaunchReturnButton
+            mode="leave"
+            className="lti-btn-secondary mt-4 px-3 py-2 text-sm font-medium"
+          />
         </section>
       </main>
     );
     return (
-      <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+      <LtiThemeShell
+        theme={ltiTheme}
+        audience={shellAudience}
+        returnUrl={returnUrl}
+        returnLabel={returnLabel}
+      >
         {empty}
       </LtiThemeShell>
     );
@@ -271,11 +288,20 @@ export function VerificationFlowRunner({
           <p className="text-sm text-[var(--lti-muted)]">
             {copy.canvasNeedCodeBody}
           </p>
+          <LaunchReturnButton
+            mode="leave"
+            className="lti-btn-secondary px-3 py-2 text-sm font-medium"
+          />
         </section>
       </main>
     );
     return (
-      <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+      <LtiThemeShell
+        theme={ltiTheme}
+        audience={shellAudience}
+        returnUrl={returnUrl}
+        returnLabel={returnLabel}
+      >
         {missing}
       </LtiThemeShell>
     );
@@ -304,7 +330,12 @@ export function VerificationFlowRunner({
       </main>
     );
     return (
-      <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+      <LtiThemeShell
+        theme={ltiTheme}
+        audience={shellAudience}
+        returnUrl={returnUrl}
+        returnLabel={returnLabel}
+      >
         {starting}
       </LtiThemeShell>
     );
@@ -321,7 +352,12 @@ export function VerificationFlowRunner({
     />
   );
   return (
-    <LtiThemeShell theme={ltiTheme} audience={shellAudience}>
+    <LtiThemeShell
+      theme={ltiTheme}
+      audience={shellAudience}
+      returnUrl={returnUrl}
+      returnLabel={returnLabel}
+    >
       {identityForm}
     </LtiThemeShell>
   );

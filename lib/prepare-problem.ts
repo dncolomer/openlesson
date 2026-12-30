@@ -10,7 +10,6 @@ import { explorationStrategyById } from "@/lib/regions/region-simulation";
 import { resolveOrgEmbeddingsApiKey } from "@/lib/embeddings/org-keys";
 import {
   createFlowcfgCatalogProblem,
-  flowcfgEmbeddingsConfigured,
   getFlowcfgCatalogDataset,
   getFlowcfgCatalogProblem,
   getFlowcfgProblemUncertaintyTree,
@@ -175,13 +174,8 @@ export async function prepareProblem(input: {
   });
   try {
     const apiKey = await resolveOrgEmbeddingsApiKey(input.flow.organizationId);
-    const testFallback = Boolean(process.env.VITEST) && flowcfgEmbeddingsConfigured();
-    if (!apiKey && !testFallback) {
-      return failed(
-        flowcfgEmbeddingsConfigured()
-          ? "This organization has no embeddings-service key."
-          : "Embeddings host is not configured.",
-      );
+    if (!apiKey) {
+      return failed("Embeddings host is not configured.");
     }
     const title = text(input.flow.name) || text(input.flow.topic) || "Problem";
     const statement = text(input.flow.topic) || title;

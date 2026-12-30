@@ -1032,7 +1032,7 @@ export function ActivityEditor({
           </div>
 
           <div
-            className="sticky bottom-0 z-10 mt-8 -mb-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--kr-border)] bg-[var(--kr-surface)] py-3"
+            className="relative z-0 mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--kr-border)] bg-[var(--kr-surface)] py-3"
             data-lti-deep-link-publish=""
             data-activity-wizard-footer=""
           >

@@ -64,6 +64,9 @@ describe("problem catalog v2 wiring", () => {
     expect(admin).not.toMatch(/console\.(log|info|debug).*secret/i);
     expect(readFileSync(join(ROOT, "lib/embeddings/org-host-key.ts"), "utf8")).toContain("sealString");
     expect(readFileSync(join(ROOT, "lib/prepare-problem.ts"), "utf8")).toContain("publishFlowcfgProblem");
+    expect(readFileSync(join(ROOT, "lib/embeddings/org-keys.ts"), "utf8")).toContain(
+      "platformEmbeddingsApiKey",
+    );
     expect(readFileSync(join(ROOT, "lib/pow-api/agent-flow-management.ts"), "utf8")).toContain("draft_only");
   });
 

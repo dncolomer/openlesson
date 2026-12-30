@@ -18,7 +18,7 @@ export type LtiDeepLinkCatalogItem = LtiDeepLinkCatalogProtocol;
 export function deepLinkActivityText(item: { name?: string; text?: string }): string {
   const description = String(item.text || "").trim();
   if (description) return description;
-  return String(item.name || "").trim() || "Class activity";
+  return String(item.name || "").trim() || "Group activity";
 }
 
 export function catalogItemFromFields(

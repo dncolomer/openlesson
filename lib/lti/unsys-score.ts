@@ -4,14 +4,14 @@ import { knowledgeRegionUnsysDistance } from "@/lib/regions/knowledge-region-fig
 /** Shared fallback line items (no resource lineitem). Alignment is scaled to this max. */
 export const LTI_UNSYS_SCORE_MAXIMUM = 1000;
 
-/** Activity column scale. On the class path = 100; farther from the typical path = lower. */
+/** Activity column scale. On the group path = 100; farther from the typical path = lower. */
 export const LTI_ACTIVITY_SCORE_MAXIMUM = 100;
 
 export const LTI_AGS_TAG_LATEST = "unsys_distance";
 export const LTI_AGS_TAG_AVERAGE = "unsys_average";
 export const LTI_AGS_TAG_PATH = "path_alignment";
 
-/** Distance at or below this (after 0–100 clamp) reads as on the class path. */
+/** Distance at or below this (after 0–100 clamp) reads as on the group path. */
 export const LTI_PATH_ON_TRACK_MAX = 15;
 /** Distance above on-track and at or below this reads as drifting. */
 export const LTI_PATH_DRIFTING_MAX = 50;
@@ -52,7 +52,7 @@ export function ltiUnsysScores(input: {
 
 /**
  * 0–100 alignment for the LMS activity column and teacher-facing grade.
- * Distance 0 (on the class's typical path) maps to 100. Distance is clamped at 100.
+ * Distance 0 (on the group's typical path) maps to 100. Distance is clamped at 100.
  */
 export function ltiActivityScoreGiven(distance: number | null): number | null {
   if (distance == null || !Number.isFinite(distance)) return null;
@@ -121,7 +121,7 @@ export function ltiAgsComment(
   lines.push(
     audience === "signed"
       ? "This is how close this attempt sits to the typical path, from 0 to 100."
-      : "This is how close this attempt sits to the class path, from 0 to 100.",
+      : "This is how close this attempt sits to the group path, from 0 to 100.",
   );
   const attempts = Math.max(0, Math.floor(scores.observationCount) || 0);
   lines.push(attempts <= 1 ? "Based on 1 attempt." : `Based on ${attempts} attempts.`);

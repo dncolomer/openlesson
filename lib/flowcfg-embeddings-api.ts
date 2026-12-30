@@ -57,6 +57,14 @@ function requireHost(options?: { apiKey?: string | null }): { origin: string; ke
   return { origin, key };
 }
 
+function hostLacksCatalogV2(status: number): boolean {
+  return status === 404 || status === 405 || status === 501;
+}
+
+function hostRejectsUnknownField(status: number): boolean {
+  return status === 400 || hostLacksCatalogV2(status);
+}
+
 function hostErrorMessage(payload: unknown, status: number, label: string): string {
   const error =
     payload && typeof payload === "object" && !Array.isArray(payload)
@@ -97,25 +105,22 @@ export type RequestFlowcfgEmbeddingsOptions = {
   version?: number | null;
 };
 
-export async function requestFlowcfgEmbeddings(
-  rawInput: FlowEmbeddingRaw | unknown,
-  options?: RequestFlowcfgEmbeddingsOptions,
-): Promise<FlowcfgEmbeddingsResult> {
-  const raw = asRaw(rawInput);
-  const requested = options?.model;
-  const { origin, key } = requireHost(options);
-  const timeoutMs = Number(options?.timeoutMs);
-  const body: Record<string, unknown> = {
-    pow_catalog_version: POW_CATALOG_VERSION,
-    pow_catalog_revision: POW_CATALOG_REVISION,
-    raw: embedRequestBody(raw),
-  };
-  if (requested) body.model = requested;
-  const problemId = optionalText(options?.problem_id);
-  if (problemId) body.problem_id = problemId;
-  if (options?.version != null && Number.isInteger(options.version) && options.version > 0) {
-    body.version = options.version;
-  }
+async function postFlowcfgEmbed(
+  origin: string,
+  key: string,
+  body: Record<string, unknown>,
+  timeoutMs: number,
+): Promise<{
+  response: Response;
+  payload: {
+    model?: unknown;
+    embedding?: unknown;
+    channel_vectors?: unknown;
+    data?: unknown;
+    object?: unknown;
+    error?: { message?: unknown };
+  } | null;
+}> {
   const response = await fetch(`${origin}/v1/embed`, {
     method: "POST",
     headers: {
@@ -140,6 +145,48 @@ export async function requestFlowcfgEmbeddings(
     object?: unknown;
     error?: { message?: unknown };
   } | null;
+  return { response, payload };
+}
+
+export async function requestFlowcfgEmbeddings(
+  rawInput: FlowEmbeddingRaw | unknown,
+  options?: RequestFlowcfgEmbeddingsOptions,
+): Promise<FlowcfgEmbeddingsResult> {
+  const raw = asRaw(rawInput);
+  const requested = options?.model;
+  const { origin, key } = requireHost(options);
+  const timeoutMs = Number(options?.timeoutMs);
+  const body: Record<string, unknown> = {
+    pow_catalog_version: POW_CATALOG_VERSION,
+    pow_catalog_revision: POW_CATALOG_REVISION,
+    raw: embedRequestBody(raw),
+  };
+  if (requested) body.model = requested;
+  const problemId = optionalText(options?.problem_id);
+  if (problemId) body.problem_id = problemId;
+  if (options?.version != null && Number.isInteger(options.version) && options.version > 0) {
+    body.version = options.version;
+  }
+  let { response, payload } = await postFlowcfgEmbed(origin, key, body, timeoutMs);
+  if (
+    !response.ok &&
+    response.status !== 422 &&
+    hostRejectsUnknownField(response.status) &&
+    (body.problem_id != null || body.version != null)
+  ) {
+    const retryBody = { ...body };
+    delete retryBody.version;
+    ({ response, payload } = await postFlowcfgEmbed(origin, key, retryBody, timeoutMs));
+    if (
+      !response.ok &&
+      response.status !== 422 &&
+      hostRejectsUnknownField(response.status) &&
+      retryBody.problem_id != null
+    ) {
+      delete retryBody.problem_id;
+      ({ response, payload } = await postFlowcfgEmbed(origin, key, retryBody, timeoutMs));
+    }
+  }
   if (payload && (payload.object !== undefined || payload.data !== undefined)) {
     throw new Error("flowcfg embeddings: OpenAI envelope is not supported");
   }
@@ -229,23 +276,26 @@ export async function requestV3FlowcfgEmbedding(
   if (options.version != null && Number.isInteger(options.version) && options.version > 0) {
     body.version = options.version;
   }
-  const response = await fetch(`${origin}/v1/embed`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-    ...(Number.isFinite(timeoutMs) && timeoutMs > 0
-      ? { signal: AbortSignal.timeout(timeoutMs) }
-      : {}),
-  }).catch((error) => {
-    if (error instanceof Error && error.name === "TimeoutError") {
-      throw new Error(`flowcfg embeddings: timed out after ${timeoutMs}ms`);
+  let { response, payload } = await postFlowcfgEmbed(origin, key, body, timeoutMs);
+  if (
+    !response.ok &&
+    response.status !== 422 &&
+    hostRejectsUnknownField(response.status) &&
+    (body.problem_id != null || body.version != null)
+  ) {
+    const retryBody = { ...body };
+    delete retryBody.version;
+    ({ response, payload } = await postFlowcfgEmbed(origin, key, retryBody, timeoutMs));
+    if (
+      !response.ok &&
+      response.status !== 422 &&
+      hostRejectsUnknownField(response.status) &&
+      retryBody.problem_id != null
+    ) {
+      delete retryBody.problem_id;
+      ({ response, payload } = await postFlowcfgEmbed(origin, key, retryBody, timeoutMs));
     }
-    throw error;
-  });
-  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  }
   if (payload && (payload.object !== undefined || payload.data !== undefined)) {
     throw new Error("flowcfg embeddings: OpenAI envelope is not supported");
   }
@@ -271,16 +321,17 @@ export async function requestV3FlowcfgEmbedding(
       `flowcfg embeddings: host answered with model '${reported || "(missing)"}'`,
     );
   }
+  const extra = (payload ?? {}) as Record<string, unknown>;
   const modelVersion =
-    typeof payload?.model_version === "string" && payload.model_version.trim()
-      ? payload.model_version.trim()
+    typeof extra.model_version === "string" && extra.model_version.trim()
+      ? extra.model_version.trim()
       : null;
   return {
     embedding,
     model: reported,
     model_version: modelVersion,
-    taxonomies: payload?.taxonomies ?? null,
-    host_response: payload ?? {},
+    taxonomies: extra.taxonomies ?? null,
+    host_response: extra,
   };
 }
 
@@ -751,12 +802,23 @@ function problemsQuery(options?: ListFlowcfgProblemsOptions): string {
 export async function listFlowcfgProblems(
   options?: ListFlowcfgProblemsOptions,
 ): Promise<FlowcfgCatalogProblem[]> {
-  const { ok, payload } = await hostJson(`${FLOWCFG_PROBLEMS_PATH}${problemsQuery(options)}`, {
+  const query = problemsQuery(options);
+  let { ok, payload } = await hostJson(`${FLOWCFG_PROBLEMS_PATH}${query}`, {
     method: "GET",
     apiKey: options?.apiKey,
     timeoutMs: options?.timeoutMs,
     label: "flowcfg catalog problems",
   });
+  if ((!ok || !payload) && query) {
+    const retry = await hostJson(FLOWCFG_PROBLEMS_PATH, {
+      method: "GET",
+      apiKey: options?.apiKey,
+      timeoutMs: options?.timeoutMs,
+      label: "flowcfg catalog problems",
+    });
+    ok = retry.ok;
+    payload = retry.payload;
+  }
   if (!ok || !payload) return [];
   const rows = Array.isArray(payload.problems) ? payload.problems : [];
   return rows
@@ -819,13 +881,39 @@ export async function createFlowcfgCatalogProblem(
   if (input.raw !== undefined) {
     body.raw = flowcfgEmbedRawBody(asRaw(input.raw));
   }
-  const { ok, status, payload } = await hostJson(FLOWCFG_PROBLEMS_PATH, {
+  let { ok, status, payload } = await hostJson(FLOWCFG_PROBLEMS_PATH, {
     method: "POST",
     body,
     apiKey: input.apiKey,
     timeoutMs: input.timeoutMs,
     label: "flowcfg create problem",
   });
+  if (
+    (!ok || !payload) &&
+    hostRejectsUnknownField(status) &&
+    (body.draft_only != null ||
+      body.tags != null ||
+      body.starting_canvas !== undefined ||
+      body.correction != null ||
+      body.expected_base_version != null)
+  ) {
+    const legacy: Record<string, unknown> = { title, statement };
+    if (slug) legacy.slug = slug;
+    if (id) legacy.id = id;
+    if (source) legacy.source = source;
+    if (externalRef) legacy.external_ref = externalRef;
+    if (input.raw !== undefined) legacy.raw = body.raw;
+    const retry = await hostJson(FLOWCFG_PROBLEMS_PATH, {
+      method: "POST",
+      body: legacy,
+      apiKey: input.apiKey,
+      timeoutMs: input.timeoutMs,
+      label: "flowcfg create problem",
+    });
+    ok = retry.ok;
+    status = retry.status;
+    payload = retry.payload;
+  }
   if (!ok || !payload) {
     throw new Error(hostErrorMessage(payload, status, "flowcfg create problem"));
   }
@@ -856,7 +944,7 @@ export async function putFlowcfgProblemDraft(input: {
   if (input.starting_canvas !== undefined) body.starting_canvas = input.starting_canvas;
   if (input.activity_settings) body.activity_settings = input.activity_settings;
   if (input.expected_base_version != null) body.expected_base_version = input.expected_base_version;
-  const { ok, status, payload } = await hostJson(
+  let { ok, status, payload } = await hostJson(
     `${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(problemId)}/draft`,
     {
       method: "PUT",
@@ -866,6 +954,21 @@ export async function putFlowcfgProblemDraft(input: {
       label: "flowcfg problem draft",
     },
   );
+  if ((!ok || !payload) && hostLacksCatalogV2(status)) {
+    const legacy: Record<string, unknown> = {};
+    if (title) legacy.title = title;
+    if (statement) legacy.statement = statement;
+    const retry = await hostJson(`${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(problemId)}`, {
+      method: "PATCH",
+      body: legacy,
+      apiKey: input.apiKey,
+      timeoutMs: input.timeoutMs,
+      label: "flowcfg problem draft",
+    });
+    ok = retry.ok;
+    status = retry.status;
+    payload = retry.payload;
+  }
   if (!ok || !payload) {
     throw new Error(hostErrorMessage(payload, status, "flowcfg problem draft"));
   }
@@ -915,6 +1018,13 @@ export async function publishFlowcfgProblem(input: {
       label: "flowcfg publish problem",
     },
   );
+  if ((!ok || !payload) && hostLacksCatalogV2(status)) {
+    const existing = await getFlowcfgCatalogProblem(problemId, {
+      apiKey: input.apiKey,
+      timeoutMs: input.timeoutMs,
+    });
+    if (existing.ok) return existing.problem;
+  }
   if (!ok || !payload) {
     throw new Error(hostErrorMessage(payload, status, "flowcfg publish problem"));
   }
@@ -1221,26 +1331,39 @@ export async function postFlowcfgProblemDistance(
   if (!problemId) {
     return { ok: false, status: 400, unavailable: true, payload: { error: { message: "problem id is required" } }, request };
   }
-  const response = await fetch(
-    `${origin}${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(problemId)}/distance`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
+  const postDistance = async (payloadBody: Record<string, unknown>) => {
+    const response = await fetch(
+      `${origin}${FLOWCFG_PROBLEMS_PATH}/${encodeURIComponent(problemId)}/distance`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payloadBody),
+        ...(Number.isFinite(timeoutMs) && timeoutMs > 0
+          ? { signal: AbortSignal.timeout(timeoutMs) }
+          : {}),
       },
-      body: JSON.stringify(body),
-      ...(Number.isFinite(timeoutMs) && timeoutMs > 0
-        ? { signal: AbortSignal.timeout(timeoutMs) }
-        : {}),
-    },
-  ).catch((error) => {
-    if (error instanceof Error && error.name === "TimeoutError") {
-      throw new Error(`flowcfg problem distance: timed out after ${timeoutMs}ms`);
-    }
-    throw error;
-  });
-  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    ).catch((error) => {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new Error(`flowcfg problem distance: timed out after ${timeoutMs}ms`);
+      }
+      throw error;
+    });
+    const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    return { response, payload };
+  };
+  let { response, payload } = await postDistance(body);
+  if (
+    (!response.ok || !payload) &&
+    body.version != null &&
+    hostRejectsUnknownField(response.status)
+  ) {
+    const retryBody = { ...body };
+    delete retryBody.version;
+    ({ response, payload } = await postDistance(retryBody));
+  }
   if (!response.ok || !payload) {
     return {
       ok: false,

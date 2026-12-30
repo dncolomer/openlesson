@@ -23,9 +23,9 @@ This is the same product surface as LTI 1.3. Do not build a parallel editor or c
 
 - An **activity editor** where an author defines work, reuses an existing activity, prepares a starting board, and can record a reference attempt. Board preparation and reference recording open in separate tabs; the editor shows status for those tabs.
 - A **canvas** where a user does the work.
-- A **group overview** where a reviewer sees class-level readings (Reference Proximity, Mental Model Maturity, AI use, and Skills Model), plus the same plain-language feedback text sent on completion.
+- A **group overview** where a reviewer sees group-level readings (Reference Proximity, Mental Model Maturity, AI use, and Skills Model), plus the same plain-language feedback text sent on completion.
 
-On signed launches the screens use this **neutral wording** (author, user, reviewer; Overview / Group overview instead of Class overview). LTI launches and the ordinary web app keep university wording.
+On signed launches the screens use this **neutral wording** (author, user, reviewer; Overview / Group overview). LTI launches keep university wording (student, course, instructor) and the same group view labels.
 
 Results are **path alignment** (how close the work is to the typical path, 0–100, higher is closer) and **feedback text**. They are not a gradebook column unless you map them that way.
 
@@ -313,7 +313,7 @@ Returns every completion for that person on that activity, newest first. `result
     "external_user_id": "cand_9",
     "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9",
     "path_alignment": 82.5,
-    "feedback_text": "On track. This work sits on the class's typical path.\n…",
+    "feedback_text": "On track. This work sits on the group's typical path.\n…",
     "created_at": "2026-12-14T18:22:01.000Z"
   },
   "runs": [
@@ -326,7 +326,7 @@ Returns every completion for that person on that activity, newest first. `result
       "identity": "lti:https://signed.uncertain.systems/org_test_your_org_id_here:cand_9",
       "origin": "human",
       "path_alignment": 82.5,
-      "feedback_text": "On track. This work sits on the class's typical path.\n…",
+      "feedback_text": "On track. This work sits on the group's typical path.\n…",
       "created_at": "2026-12-14T18:22:01.000Z"
     }
   ]

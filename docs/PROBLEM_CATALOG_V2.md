@@ -18,8 +18,12 @@ For each app organization, mint an `emb_…` key on the embeddings service
 
 The secret is sealed with `ORG_SECRETS_ENCRYPTION_KEY`. It is never sent to
 the browser and is not logged. Org-scoped calls to the embeddings service use
-that key. `FLOWCFG_EMBEDDINGS_API_KEY` remains the platform key for
-admin/maintenance (for example marking a problem public).
+that key when it is stored. If an organization has no stored embeddings key
+yet, every host call (create, edit, publish, picker, tags, embed, distance,
+`create_protocol`) falls back to `FLOWCFG_EMBEDDINGS_API_KEY`, same as today.
+Problems created that way are owned by the platform key. Daniel can store a
+per-org `emb_…` key later. `FLOWCFG_EMBEDDINGS_API_KEY` is also the platform
+key for admin/maintenance (for example marking a problem public).
 
 `POST /api/internal/embeddings/authorize` stays until migration. It is
 deprecated. The embeddings service should mint keys locally instead of calling
@@ -44,5 +48,5 @@ node scripts/backfill-problem-catalog-v2.mjs --target=staging
 node scripts/backfill-problem-catalog-v2.mjs --target=staging --apply
 ```
 
-It uses each owning org's stored embeddings key. Rows without a key are
-skipped. See the header comment in the script.
+It uses each owning org's stored embeddings key when present, otherwise
+`FLOWCFG_EMBEDDINGS_API_KEY`. See the header comment in the script.

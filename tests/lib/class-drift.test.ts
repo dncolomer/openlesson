@@ -70,7 +70,7 @@ describe("class drift percentile band and flags", () => {
     expect(view.caption).toBe(
       "Dot marks the week a student first spent two weeks in a row above the 90th percentile.",
     );
-    expect(view.bandLegend).toBe("Class band (10th to 90th percentile)");
+    expect(view.bandLegend).toBe("Group band (10th to 90th percentile)");
   });
 
   it("keeps the recoverer recovered when consecutive weeks is 1, and flags a late one-week drift", () => {
@@ -111,7 +111,7 @@ describe("class drift copy and wiring", () => {
     const page = read("components/product-flow/knowledge-region-page.tsx");
     expect(page).toContain("KnowledgeRegionClassDrift");
     expect(page).toContain('data-knowledge-region-view-option="drift"');
-    expect(page).toContain("Class drift");
+    expect(page).toContain("Group drift");
     expect(page).toContain('regionView === "map"');
     const chart = read("components/product-flow/knowledge-region-class-drift.tsx");
     expect(chart).toContain("terms.driftWhoHeading");

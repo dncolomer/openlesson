@@ -18,8 +18,9 @@
  *   4. Apply:
  *        node scripts/backfill-problem-catalog-v2.mjs --target=staging --apply
  *
- * Uses the owning org's embeddings host key when configured. Activities whose
- * org has no key are skipped. Already-linked rows are left alone.
+ * Uses the owning org's embeddings host key when configured. If an org has no
+ * stored key, uses FLOWCFG_EMBEDDINGS_API_KEY (platform) so production orgs
+ * without a minted host key still backfill. Already-linked rows are left alone.
  *
  * Secrets are never printed.
  */
@@ -142,6 +143,7 @@ async function main() {
   if (orgError) throw new Error(orgError.message);
 
   const keys = new Map();
+  const platformKey = String(cfg.env.FLOWCFG_EMBEDDINGS_API_KEY || "").trim();
   for (const org of orgs || []) {
     const sealed = String(org.embeddings_host_api_key_ciphertext || "");
     if (!sealed) continue;
@@ -169,7 +171,7 @@ async function main() {
 
   for (const flow of pending) {
     const orgId = String(flow.organization_id || "").trim();
-    const apiKey = keys.get(orgId);
+    const apiKey = keys.get(orgId) || platformKey;
     if (!apiKey) {
       summary.skipped_no_org_key += 1;
       console.log(JSON.stringify({ skip: flow.id, reason: "no_org_embeddings_key" }));

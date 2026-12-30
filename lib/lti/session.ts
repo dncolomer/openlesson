@@ -89,7 +89,7 @@ export function signedReviewerResultsPath(token: string): string {
   return hostedResultsGroupPath(token, "signed");
 }
 
-/** Course staff (or Moodle Grade / Canvas LMS submission review) open the class view, never the learner canvas. */
+/** Course staff (or Moodle Grade / Canvas LMS submission review) open the group view, never the learner canvas. */
 export function ltiLaunchOpensClassOverview(session: LtiLaunchSession): boolean {
   return session.instructor === true || session.messageType === LTI_MESSAGE_SUBMISSION_REVIEW;
 }

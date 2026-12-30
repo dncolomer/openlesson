@@ -131,7 +131,7 @@ export async function saveAuthoredDraft(input: {
   createIfMissing?: boolean;
 }): Promise<FlowcfgCatalogProblem> {
   const apiKey = await embeddingsApiKeyForOrg(input.organizationId);
-  if (!apiKey) throw new Error("This organization has no embeddings-service key.");
+  if (!apiKey) throw new Error("Embeddings host is not configured.");
   const existingId = text(input.embeddingsProblemId);
   const tags = normalizeFlowcfgTags(input.tags);
   if (existingId) {
@@ -175,7 +175,7 @@ export async function publishAuthoredProblem(input: {
   externalRef?: string | null;
 }): Promise<FlowcfgCatalogProblem> {
   const apiKey = await embeddingsApiKeyForOrg(input.organizationId);
-  if (!apiKey) throw new Error("This organization has no embeddings-service key.");
+  if (!apiKey) throw new Error("Embeddings host is not configured.");
   let problemId = text(input.embeddingsProblemId);
   if (!problemId) {
     const created = await createFlowcfgCatalogProblem({

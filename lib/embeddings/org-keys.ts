@@ -250,11 +250,17 @@ export async function authorizeEmbeddingsApiKey(input: {
   }
 }
 
+function platformEmbeddingsApiKey(): string | null {
+  const key = String(process.env.FLOWCFG_EMBEDDINGS_API_KEY || "").trim();
+  return key || null;
+}
+
 export async function resolveOrgEmbeddingsApiKey(
   organizationId: string | null | undefined,
 ): Promise<string | null> {
   const orgId = String(organizationId || "").trim();
-  if (!orgId || !isSupabaseAdminConfigured()) return null;
+  const platform = platformEmbeddingsApiKey();
+  if (!orgId || !isSupabaseAdminConfigured()) return platform;
   const hostKey = await resolveOrgEmbeddingsHostKey(orgId);
   if (hostKey) return hostKey;
   try {
@@ -268,19 +274,18 @@ export async function resolveOrgEmbeddingsApiKey(
       .limit(1)
       .maybeSingle();
     if (error || !data) {
-      if (error && isMissingEmbeddingsApiKeysTable(error)) return null;
-      return null;
+      return platform;
     }
     const sealed = String((data as { key_ciphertext?: unknown }).key_ciphertext || "");
-    if (!sealed) return null;
+    if (!sealed) return platform;
     try {
       const opened = openSealedString(sealed).trim();
-      return opened || null;
+      return opened || platform;
     } catch {
-      return null;
+      return platform;
     }
   } catch {
-    return null;
+    return platform;
   }
 }
 
@@ -289,7 +294,7 @@ export async function resolveEmbeddingsBearerForPersist(input: {
   flowId?: string | null;
   ownerUserId?: string | null;
 }): Promise<string | null> {
-  if (!isSupabaseAdminConfigured()) return null;
+  if (!isSupabaseAdminConfigured()) return platformEmbeddingsApiKey();
   let organizationId = String(input.organizationId || "").trim();
   try {
     const admin = createAdminClient();
@@ -310,8 +315,8 @@ export async function resolveEmbeddingsBearerForPersist(input: {
       organizationId = String((data as { organization_id?: unknown } | null)?.organization_id || "").trim();
     }
   } catch {
-    return null;
+    return platformEmbeddingsApiKey();
   }
-  if (!organizationId) return null;
+  if (!organizationId) return platformEmbeddingsApiKey();
   return resolveOrgEmbeddingsApiKey(organizationId);
 }

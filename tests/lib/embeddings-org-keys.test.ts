@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sealString } from "@/lib/crypto/seal";
+import * as orgHostKey from "@/lib/embeddings/org-host-key";
 import {
   DEFAULT_EMBEDDINGS_MONTHLY_LIMIT,
   EMBEDDINGS_API_KEY_PREFIX,
@@ -11,8 +12,10 @@ import {
   isMissingEmbeddingsApiKeysTable,
   isPlatformEmbeddingsApiKey,
   mintEmbeddingsApiKey,
+  resolveOrgEmbeddingsApiKey,
 } from "@/lib/embeddings/org-keys";
 import { requestFlowcfgEmbeddings } from "@/lib/flowcfg-embeddings-api";
+import * as admin from "@/lib/supabase/admin";
 
 const ROOT = join(__dirname, "../..");
 const FIXTURE_RAW = {
@@ -113,6 +116,42 @@ describe("org embeddings keys", () => {
         },
       }).ok,
     ).toBe(false);
+  });
+
+  it("falls back to the platform key when the org has no stored embeddings key", async () => {
+    process.env.FLOWCFG_EMBEDDINGS_API_KEY = "sk-platform-fallback-test";
+    vi.spyOn(orgHostKey, "resolveOrgEmbeddingsHostKey").mockResolvedValue(null);
+    vi.spyOn(admin, "isSupabaseAdminConfigured").mockReturnValue(true);
+    vi.spyOn(admin, "createAdminClient").mockReturnValue({
+      from() {
+        return {
+          select() {
+            return {
+              eq() {
+                return {
+                  eq() {
+                    return {
+                      order() {
+                        return {
+                          limit() {
+                            return {
+                              maybeSingle: async () => ({ data: null, error: null }),
+                            };
+                          },
+                        };
+                      },
+                    };
+                  },
+                };
+              },
+            };
+          },
+        };
+      },
+    } as never);
+    const key = await resolveOrgEmbeddingsApiKey("org-without-host-key");
+    expect(key).toBe("sk-platform-fallback-test");
+    expect(isPlatformEmbeddingsApiKey(key ?? "")).toBe(true);
   });
 
   it("treats the platform env key as break-glass and ignores garbage prefixes", () => {

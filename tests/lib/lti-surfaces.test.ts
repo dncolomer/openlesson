@@ -120,6 +120,7 @@ describe("lti surfaces", () => {
     expect(existsSync(join(ROOT, "app/launch/[token]/route.ts"))).toBe(true);
     expect(existsSync(join(ROOT, "app/api/v3/launches/route.ts"))).toBe(true);
     expect(read("app/launch/[token]/route.ts")).toContain("consumeSignedLaunch");
+    expect(read("components/activity-editor/activity-editor.tsx")).toContain("LaunchReturnButton");
     expect(read("components/activity-editor/activity-editor.tsx")).toContain("return_url");
     expect(read("components/activity-editor/activity-editor.tsx")).toContain("summary_url");
     expect(read("app/api/lti/deep-link/handoff/complete/route.ts")).toContain("summary_url");

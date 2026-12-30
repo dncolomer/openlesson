@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
 import {
   AE_BTN,
+  AE_BTN_SECONDARY,
   AE_CARD,
   AE_HINT,
   AE_LABEL,
 } from "@/components/activity-editor/authoring-chrome";
 import { CopyLinkRow } from "@/components/activity-editor/copy-link-row";
 import { HostedAppearanceToggle, useHostedAppearance } from "@/components/hosted-appearance-shell";
+import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import { activityEditorPath } from "@/lib/activity-editor/paths";
 import {
   activityAbsoluteUrl,
@@ -81,7 +83,13 @@ export function ActivityCreatedSummary({
             </h1>
             <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.activityReadyBody}</p>
           </div>
-          <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <LaunchReturnButton
+              mode="leave"
+              className={`${AE_BTN_SECONDARY} h-9 px-3 text-xs`}
+            />
+            <HostedAppearanceToggle className="hosted-appearance-toggle shrink-0" inline />
+          </div>
         </header>
 
         <section className={AE_CARD} data-activity-created-card="" data-activity-created-confirmation="">

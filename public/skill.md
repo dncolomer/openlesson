@@ -7389,6 +7389,7 @@ Mint a one-time signed launch URL. REST: POST /api/v3/launches.
 - `activity_id` (optional, string)
 - `protocol_id` (optional, string)
 - `return_url` (optional, string)
+- `return_label` (optional, string)
 - `webhook_url` (optional, string)
 - `expires_in` (optional, number)
 
@@ -7426,6 +7427,9 @@ Mint a one-time signed launch URL. REST: POST /api/v3/launches.
       "type": "string"
     },
     "return_url": {
+      "type": "string"
+    },
+    "return_label": {
       "type": "string"
     },
     "webhook_url": {

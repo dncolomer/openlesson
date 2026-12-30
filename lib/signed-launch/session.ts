@@ -32,6 +32,7 @@ export function signedLaunchSessionFromClaims(
     externalUserId: claims.externalUserId,
     externalContextId: claims.externalContextId,
     returnUrl: claims.returnUrl,
+    returnLabel: claims.returnLabel,
     webhookUrl: claims.webhookUrl,
     webhookSecret: extras?.webhookSecret || "",
     activityId: claims.activityId,
@@ -58,6 +59,8 @@ export function signedLaunchSessionFromClaims(
     messageType,
     source: "signed",
     signedLaunch,
+    returnUrl: claims.returnUrl,
+    returnLabel: claims.returnLabel,
   };
 }
 

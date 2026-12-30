@@ -129,6 +129,24 @@ describe("signed launch tokens", () => {
     expect(session.flowToken).toBe("pub-token");
     expect(session.signedLaunch?.role).toBe("reviewer");
     expect(session.identity).toContain("rev-1");
+    expect(session.returnUrl).toBeNull();
+  });
+
+  it("stores return_label on claims and the launch session", async () => {
+    const minted = await signSignedLaunchToken({
+      organizationId: "org-1",
+      role: "user",
+      externalUserId: "cand-9",
+      displayName: "Jordan",
+      externalContextId: "job-44",
+      activityId: "act-1",
+      returnUrl: "https://recruit.example/done",
+      returnLabel: "PROVEN",
+    });
+    expect(minted.claims.returnLabel).toBe("PROVEN");
+    const session = signedLaunchSessionFromClaims(minted.claims);
+    expect(session.returnLabel).toBe("PROVEN");
+    expect(session.signedLaunch?.returnLabel).toBe("PROVEN");
   });
 
   it("verifies webhook signatures", () => {

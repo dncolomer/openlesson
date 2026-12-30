@@ -40,6 +40,9 @@ export type LtiLaunchSession = {
   source?: "lti" | "signed";
   /** Present when this cookie was minted from a signed (non-LTI) launch. */
   signedLaunch?: SignedLaunchSessionExtras;
+  /** Partner/LMS return for a Back button. Not a completion. */
+  returnUrl?: string | null;
+  returnLabel?: string | null;
 };
 
 export function launchSessionFromTarget(

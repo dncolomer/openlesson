@@ -67,6 +67,7 @@ export async function signSignedLaunchToken(input: {
   externalContextId: string;
   activityId?: string | null;
   returnUrl?: string | null;
+  returnLabel?: string | null;
   webhookUrl?: string | null;
   now?: number;
   ttlMs?: number;
@@ -87,6 +88,7 @@ export async function signSignedLaunchToken(input: {
     externalContextId: text(input.externalContextId),
     activityId: text(input.activityId) || null,
     returnUrl: text(input.returnUrl) || null,
+    returnLabel: text(input.returnLabel) || null,
     webhookUrl: text(input.webhookUrl) || null,
     exp: Math.floor((now + ttlMs) / 1000),
   };
@@ -127,6 +129,7 @@ async function readSignedLaunchClaims(token: string): Promise<SignedLaunchClaims
       role,
       activityId: text(parsed.activityId) || null,
       returnUrl: text(parsed.returnUrl) || null,
+      returnLabel: text(parsed.returnLabel) || null,
       webhookUrl: text(parsed.webhookUrl) || null,
       displayName: text(parsed.displayName),
     };

@@ -34,6 +34,8 @@ New launches post one Assignment and Grade Services line item. The number is `pa
 
 The session cookie is `us_lti_launch` (`HttpOnly`, `SameSite=None`, `Secure`) with `source: lti`. Signed launches set `source: signed` on the same cookie.
 
+When the launch includes `https://purl.imsglobal.org/spec/lti/claim/launch_presentation` `return_url` (or custom `return_url` / `return_label`), the editor, canvas, and class overview show a **Back** control for the session. Custom `return_label` becomes **Back to {label}**. Leaving this way does not complete the activity. Deep Linking `deep_link_return_url` is not used for this control.
+
 Hosted pages send `frame-ancestors 'self'` plus each registered platform origin. Set `LTI_COOKIE_SECRET` so launch cookies are not signed with any other application secret.
 
 ## Filming the professor journey

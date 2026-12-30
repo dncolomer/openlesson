@@ -23,6 +23,7 @@ export type SignedLaunchClaims = {
   externalContextId: string;
   activityId: string | null;
   returnUrl: string | null;
+  returnLabel: string | null;
   webhookUrl: string | null;
   exp: number;
 };
@@ -32,6 +33,7 @@ export type SignedLaunchSessionExtras = {
   externalUserId: string;
   externalContextId: string;
   returnUrl: string | null;
+  returnLabel?: string | null;
   webhookUrl: string | null;
   webhookSecret: string;
   activityId: string | null;

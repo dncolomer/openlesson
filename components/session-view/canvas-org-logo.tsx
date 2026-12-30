@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { HostedAppearanceToggle } from "@/components/hosted-appearance-shell";
+import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import { BRAND_LOGO_PATH, BRAND_NAME } from "@/lib/brand";
 
 const OrgLogoContext = createContext<string | null>(null);
@@ -71,6 +72,10 @@ export function CanvasOrgLogoBar({
         >
           {timer}
         </div>
+        <LaunchReturnButton
+          mode="confirm"
+          className="hosted-appearance-toggle shrink-0 inline-flex h-7 items-center px-2 text-xs font-medium"
+        />
         <HostedAppearanceToggle
           compact
           className="hosted-appearance-toggle shrink-0"

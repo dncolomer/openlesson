@@ -5,6 +5,7 @@ import { getActivityEditorDraftByRaw } from "@/lib/activity-editor/draft-store";
 import { getAppOrigin } from "@/lib/app-url";
 import { audienceFromSession } from "@/lib/audience/session";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
+import { launchReturnFromSession } from "@/lib/signed-launch/partner-return";
 
 function draftTokenFromParam(raw: string): string {
   const value = String(raw || "").trim();
@@ -21,9 +22,16 @@ export async function ActivityReadyView({ draft }: { draft: string }) {
   const record = await getActivityEditorDraftByRaw(token);
   const published = record?.payload.published;
   if (!record || !published) notFound();
-  const audience = audienceFromSession(await readLtiLaunchSession());
+  const session = await readLtiLaunchSession();
+  const audience = audienceFromSession(session);
+  const partnerReturn = launchReturnFromSession(session);
   return (
-    <LtiThemeShell theme={record.payload.theme} audience={audience}>
+    <LtiThemeShell
+      theme={record.payload.theme}
+      audience={audience}
+      returnUrl={partnerReturn?.url}
+      returnLabel={partnerReturn?.label}
+    >
       <ActivityCreatedSummary
         summary={published}
         origin={getAppOrigin()}

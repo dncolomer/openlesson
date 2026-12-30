@@ -82,6 +82,8 @@ export type VerificationFlow = {
   createdAt: string;
   updatedAt: string;
   archivedAt?: string | null;
+  /** Author-facing revision. Starts at 1. Stored on user runs. */
+  contentRevision: number;
 };
 
 export type VerificationFlowResultSource = "runner" | "skill";
@@ -589,6 +591,7 @@ export type VerificationCommand =
       type: "update";
       ownerUserId?: string;
       flowId: string;
+      bumpContentRevision?: boolean;
       name?: string;
       topic?: string;
       problem?: string;
@@ -693,6 +696,7 @@ export function applyVerificationCommand(
       publicToken: token,
       createdAt: stamp,
       updatedAt: stamp,
+      contentRevision: 1,
     };
     return { ok: true, state: { ...state, flows: [...state.flows, flow] }, flow };
   }
@@ -757,6 +761,9 @@ export function applyVerificationCommand(
         command.requireStudyCode === undefined
           ? Boolean(current.requireStudyCode)
           : parseRequireStudyCode(command.requireStudyCode),
+      contentRevision: command.bumpContentRevision
+        ? Math.max(1, Math.round(Number(current.contentRevision) || 1)) + 1
+        : Math.max(1, Math.round(Number(current.contentRevision) || 1)),
       updatedAt: nowIso(),
     };
     return {

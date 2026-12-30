@@ -71,6 +71,7 @@ export async function pullSignedLaunchResult(input: {
       path_alignment: ltiActivityScoreGiven(scores.latest),
       feedback_text: ltiAgsComment(scores, "signed"),
       created_at: latest.created_at,
+      activity_revision: latest.activity_revision,
     },
     runs,
   };

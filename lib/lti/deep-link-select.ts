@@ -5,7 +5,7 @@ import { parseProfessorPathRaw } from "@/lib/activity-editor/reference-trace";
 import { getActivityEditorDraftByRaw } from "@/lib/activity-editor/draft-store";
 import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
 import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map-persist";
-import { createLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
+import { createLtiAuthoredProtocol, updateLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
 import { catalogItemFromFields, type LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
 import { getFlowcfgCatalogProblem } from "@/lib/flowcfg-embeddings-api";
 import { prepareProblem } from "@/lib/prepare-problem";
@@ -113,6 +113,64 @@ async function createProtocolFromFields(input: {
   };
 }
 
+function existingActivityId(fields: Record<string, string>): string {
+  return String(
+    fields.activity_id || fields.activityId || fields.sourceActivityId || "",
+  ).trim();
+}
+
+async function updateProtocolFromFields(input: {
+  fields: Record<string, string>;
+  organizationId: string;
+  audience?: ProductAudience | null;
+  activityId: string;
+}): Promise<DeepLinkSelectResult> {
+  const ownerUserId = await organizationAdminUserId(input.organizationId);
+  if (!ownerUserId) return { ok: false, status: 400, message: "Organization has no owner" };
+  const comparison = parseActivityComparisonFields(input.fields);
+  const updated = await updateLtiAuthoredProtocol({
+    ownerUserId,
+    organizationId: input.organizationId,
+    activityId: input.activityId,
+    title: String(input.fields.name || "").trim(),
+    problem: String(input.fields.problem || "").trim(),
+    note: String(input.fields.note || "").trim(),
+    commands: input.fields.commands || undefined,
+    durationMinutes: comparison.durationMinutes,
+    openingCanvasScene: input.fields.openingCanvasScene,
+  });
+  if (!updated.ok) {
+    if (updated.reason === "not_found") {
+      return { ok: false, status: 404, message: "Activity not found in this organization" };
+    }
+    const message =
+      updated.reason === "name_required"
+        ? "Title is required"
+        : updated.reason === "challenge_required"
+          ? termsFor(input.audience).challengeRequired
+          : "Could not save the activity";
+    return { ok: false, status: 400, message };
+  }
+  const professorRaw = parseProfessorPathRaw(input.fields.referenceRaw);
+  scheduleDeepLinkFollowUp(() =>
+    prepareProblem({
+      flow: updated.flow,
+      embeddingsProblemId: updated.flow.embeddingsProblemId,
+      professorRaw,
+    }),
+  );
+  return {
+    ok: true,
+    item: {
+      type: "protocol",
+      id: updated.flow.id,
+      name: updated.flow.name,
+      publicToken: updated.flow.publicToken,
+      text: String(updated.flow.topic || updated.flow.name || "").trim(),
+    },
+  };
+}
+
 export async function resolveDeepLinkSelection(
   body: Record<string, string>,
   organizationId: string,
@@ -136,6 +194,18 @@ export async function resolveDeepLinkSelection(
     });
     if (!created.ok) return created;
     item = created.item;
+  }
+  const activityId = existingActivityId(fields);
+  if (!item && (type === "update_protocol" || (type === "create_protocol" && activityId))) {
+    if (!activityId) return { ok: false, status: 400, message: "activity_id is required to edit" };
+    const updated = await updateProtocolFromFields({
+      fields,
+      organizationId,
+      audience,
+      activityId,
+    });
+    if (!updated.ok) return updated;
+    item = updated.item;
   }
   if (!item && type === "create_protocol") {
     const created = await createProtocolFromFields({ fields, organizationId, audience });

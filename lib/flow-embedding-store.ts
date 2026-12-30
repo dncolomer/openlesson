@@ -31,6 +31,11 @@ import { resolveEmbeddingsBearerForPersist } from "@/lib/embeddings/org-keys";
 import { normalizeFlowLinkLabel } from "@/lib/protocols/flow-links";
 import type { SessionBranchModel } from "@/lib/session-branch-model";
 import { normalizeStudyCode } from "@/lib/study-code";
+import {
+  activityRevisionFromStoredRaw,
+  stampActivityRevisionOnRaw,
+} from "@/lib/activity-editor/revision";
+import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
 
 const FLOW_EMBEDDING_GLOBAL = "__openlessonFlowEmbeddingStore";
 
@@ -228,6 +233,16 @@ async function saveExtraModelVectors(
   if (error) console.warn("[flow-embedding-store] session_embedding_vectors write failed:", error.message);
 }
 
+function withStoredActivityRevision(
+  recovered: FlowEmbeddingRaw,
+  original: unknown,
+): FlowEmbeddingRaw {
+  return stampActivityRevisionOnRaw(
+    recovered,
+    activityRevisionFromStoredRaw(original),
+  ) as FlowEmbeddingRaw;
+}
+
 function mapRow(row: Record<string, unknown>): StoredFlowEmbedding | null {
   const raw = recoverFlowEmbeddingRaw(row.raw);
   if (!raw) return null;
@@ -254,7 +269,7 @@ function mapRow(row: Record<string, unknown>): StoredFlowEmbedding | null {
     vector: channel_vectors.path,
     vector_path_text: channel_vectors.path,
     channel_vectors,
-    raw,
+    raw: withStoredActivityRevision(raw, row.raw),
     created_at: String(row.created_at || new Date().toISOString()),
   };
 }
@@ -270,7 +285,7 @@ export function presentFlowEmbedding(row: StoredFlowEmbedding): StoredFlowEmbedd
       vector: storedChannels.path,
       vector_path_text: storedChannels.path,
       channel_vectors: storedChannels,
-      raw: recovered ?? row.raw,
+      raw: recovered ? withStoredActivityRevision(recovered, row.raw) : row.raw,
     };
   }
   if (!isFlowEmbeddingVector(row.vector)) {
@@ -332,6 +347,12 @@ export async function persistCompletedFlowEmbedding(
     }),
   ]);
   const extra: FlowEmbeddingModelVectors = preferred ? { [preferred.model]: preferred.embedding } : {};
+  const flowId = text(input.flowId);
+  const flow = flowId ? await getVerificationFlowById(flowId) : null;
+  const stampedRaw = stampActivityRevisionOnRaw(
+    raw,
+    flow?.contentRevision ?? 1,
+  ) as FlowEmbeddingRaw;
   const stored: StoredFlowEmbedding = {
     id: text(input.id) || makeId(),
     owner_user_id: ownerUserId,
@@ -347,7 +368,7 @@ export async function persistCompletedFlowEmbedding(
     vector: encoded.embedding,
     vector_path_text: encoded.embedding,
     channel_vectors: encoded.channel_vectors,
-    raw,
+    raw: stampedRaw,
     created_at: new Date().toISOString(),
     model_vectors: { ...extra, [encoded.model]: encoded.embedding },
   };

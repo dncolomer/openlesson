@@ -1355,6 +1355,7 @@ export type Database = {
           protocol_setting_id: string | null;
           require_study_code: boolean;
           embeddings_problem_id: string | null;
+          content_revision: number;
         };
         Insert: {
           id?: string;
@@ -1380,6 +1381,7 @@ export type Database = {
           protocol_setting_id?: string | null;
           require_study_code?: boolean;
           embeddings_problem_id?: string | null;
+          content_revision?: number;
         };
         Update: {
           id?: string;
@@ -1405,6 +1407,7 @@ export type Database = {
           protocol_setting_id?: string | null;
           require_study_code?: boolean;
           embeddings_problem_id?: string | null;
+          content_revision?: number;
         };
         Relationships: [];
       };

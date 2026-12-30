@@ -145,6 +145,7 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
     createdAt: String(row.created_at || ""),
     updatedAt: String(row.updated_at || ""),
     archivedAt: flowArchivedAtFromRow(row),
+    contentRevision: Math.max(1, Math.round(Number(row.content_revision) || 1)),
   };
 }
 
@@ -242,6 +243,7 @@ async function persistCommand(
       public_token: value.flow.publicToken,
       created_at: value.flow.createdAt,
       updated_at: value.flow.updatedAt,
+      content_revision: value.flow.contentRevision,
     });
     if (error) throw new Error(error.message);
     return;
@@ -263,6 +265,7 @@ async function persistCommand(
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
       require_study_code: Boolean(value.flow.requireStudyCode),
+      content_revision: value.flow.contentRevision,
       updated_at: value.flow.updatedAt,
     });
     if (error) throw new Error(error.message);
@@ -316,6 +319,7 @@ async function persistCommand(
                   ? { openingCanvasScene: mapped.openingCanvasScene }
                   : {}),
                 ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
+                activity_revision: mapped?.contentRevision ?? 1,
               },
               {
                 id: command.flowLinkId,
@@ -496,6 +500,7 @@ async function writeVerificationFlow(
       "canvas_capture",
       "protocol_setting_id",
       "require_study_code",
+      "content_revision",
     ],
   );
 }

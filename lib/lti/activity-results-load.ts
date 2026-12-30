@@ -33,6 +33,7 @@ import {
   type LtiLaunchSession,
 } from "@/lib/lti/session";
 import { presentHostedOrgActivities } from "@/lib/lti/hosted-results-activities";
+import { sessionCanAuthorActivities } from "@/lib/activity-editor/author-session";
 import { listLtiLaunchesForFlow, organizationMemberIds } from "@/lib/lti/store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
 import {
@@ -358,6 +359,8 @@ export async function loadLtiActivityResults(input: {
       protocolName: loaded.flow.name || "Group activity",
       previewHref: ltiLearnerPreviewPath(loaded.token),
       publicToken: loaded.token,
+      activityId: loaded.flow.id,
+      canEdit: sessionCanAuthorActivities(loaded.session),
       resultsBasePath: hostedResultsGroupPath(loaded.token, door),
       door,
       orgActivities,

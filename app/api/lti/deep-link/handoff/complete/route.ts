@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       });
       const saved = await updateActivityEditorDraft({
         token: draftToken,
-        patch: { published },
+        patch: { published, sourceActivityId: selected.item.id },
       });
       if (saved?.payload.published) {
         summaryUrl = activityEditorReadyPath(draftToken);

@@ -31,5 +31,9 @@ describe("non-LTI integration guide", () => {
     expect(text).toContain("return_label");
     expect(text).toContain("Back to {label}");
     expect(text).toContain("does not send `activity.completed`");
+    expect(text).toContain("reopens that activity");
+    expect(text).toContain("activity_revision");
+    expect(text).toContain("content_revision");
+    expect(text).toContain("Edit activity");
   });
 });

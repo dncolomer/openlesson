@@ -30,7 +30,7 @@ describe("activity editor wizard", () => {
     expect(html).toContain("data-activity-wizard-stepper");
     expect(html).toContain("Task &amp; timing");
     expect(html).toContain("Canvas, tools &amp; language");
-    expect(html).toContain("Reference solve &amp; create");
+    expect(html).toContain("Reference solve");
     expect(html).toContain("data-activity-wizard-next");
     expect(html).toContain("data-activity-wizard-back");
     expect(html).toContain("data-hosted-appearance-toggle-inline");

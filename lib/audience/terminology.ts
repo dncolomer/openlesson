@@ -15,7 +15,11 @@ export type ProductTerms = {
   addActivity: string;
   addActivityError: string;
   addActivityDone: string;
+  editActivity: string;
+  saveActivity: string;
+  saveActivityError: string;
   editorIntro: string;
+  editorEditIntro: string;
   reuseHint: string;
   prepareCanvasHint: string;
   whatUsersSolve: string;
@@ -111,8 +115,13 @@ const LTI: ProductTerms = {
   addActivityError: "Could not add this to the course",
   addActivityDone:
     "The course window will finish adding the activity. Uncertain Systems then gets the problem ready. Students work on the canvas. Open the activity later for the class view.",
+  editActivity: "Edit activity",
+  saveActivity: "Save changes",
+  saveActivityError: "Could not save this activity",
   editorIntro:
     "Pick a ready catalog problem, or create a new one. You may solve it once on the canvas. After you add it, Uncertain Systems gets the problem ready. Students work on the canvas. Open the activity later for the class view.",
+  editorEditIntro:
+    "Change the task text, time, tools, starting board, or reference. Saving updates this activity. People who already completed it keep the revision they ran.",
   reuseHint: "Opens a compact list. Use Select on a row to add it to the course.",
   prepareCanvasHint:
     "Optional starting board. Students begin from this board if you draw one.",
@@ -225,8 +234,13 @@ const SIGNED: ProductTerms = {
   addActivityError: "Could not add this activity",
   addActivityDone:
     "The window that opened this will finish adding the activity. Uncertain Systems then gets the problem ready. Users work on the canvas. Open the activity later for the group view.",
+  editActivity: "Edit activity",
+  saveActivity: "Save changes",
+  saveActivityError: "Could not save this activity",
   editorIntro:
     "Pick a ready catalog problem, or create a new one. You may solve it once on the canvas. After you add it, Uncertain Systems gets the problem ready. Users work on the canvas. Open the activity later for the group view.",
+  editorEditIntro:
+    "Change the task text, time, tools, starting board, or reference. Saving updates this activity. People who already completed it keep the revision they ran.",
   reuseHint: "Opens a compact list. Use Select on a row to add it.",
   prepareCanvasHint:
     "Optional starting board. Users begin from this board if you draw one.",

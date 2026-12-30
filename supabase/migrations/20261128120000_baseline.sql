@@ -934,7 +934,8 @@ CREATE TABLE public.verify_flows (
     organization_id uuid,
     protocol_setting_id uuid,
     require_study_code boolean DEFAULT false NOT NULL,
-    embeddings_problem_id text
+    embeddings_problem_id text,
+    content_revision integer DEFAULT 1 NOT NULL
 );
 
 

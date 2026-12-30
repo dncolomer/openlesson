@@ -2,6 +2,7 @@ import {
   coerceActivityEditorLocale,
   type ActivityEditorLocale,
 } from "@/lib/activity-editor/languages";
+import { parseActivityRevision } from "@/lib/activity-editor/revision";
 import {
   parseActivityPublishedSummary,
   type ActivityPublishedSummary,
@@ -53,6 +54,9 @@ export type ActivityEditorDraftPayload = {
   board: ActivityCanvasWorkState;
   reference: ActivityCanvasWorkState;
   published: ActivityPublishedSummary | null;
+  /** Existing activity this draft will update on save. */
+  sourceActivityId: string;
+  contentRevision: number;
   handoffToken: string;
   handoffId: string;
   organizationId: string;
@@ -146,6 +150,8 @@ export function emptyActivityEditorDraft(
     board: emptyCanvasWorkState(),
     reference: emptyCanvasWorkState(),
     published: null,
+    sourceActivityId: "",
+    contentRevision: 1,
     handoffToken: "",
     handoffId: "",
     organizationId: "",
@@ -176,6 +182,8 @@ export function parseActivityEditorDraftPayload(value: unknown): ActivityEditorD
     board,
     reference,
     published: parseActivityPublishedSummary(row.published),
+    sourceActivityId: text(row.sourceActivityId).trim(),
+    contentRevision: parseActivityRevision(row.contentRevision),
     handoffToken: text(row.handoffToken),
     handoffId: text(row.handoffId),
     organizationId: text(row.organizationId),
@@ -255,6 +263,8 @@ export function applyRemoteActivityEditorDraft(
     board: remote.board,
     reference: remote.reference,
     published: remote.published,
+    sourceActivityId: remote.sourceActivityId || local.sourceActivityId,
+    contentRevision: remote.contentRevision || local.contentRevision,
     revision: remote.revision,
     handoffToken: remote.handoffToken || local.handoffToken,
     handoffId: remote.handoffId || local.handoffId,
@@ -299,6 +309,10 @@ export function canvasWorkStatusLabel(
     return kind === "board" ? formatBoardSummary(work) : formatReferenceSummary(work);
   }
   return "not started";
+}
+
+export function activityEditorSourceActivityId(payload: ActivityEditorDraftPayload): string {
+  return String(payload.sourceActivityId || payload.published?.activityId || "").trim();
 }
 
 export function activityEditorHasChallenge(payload: ActivityEditorDraftPayload): boolean {

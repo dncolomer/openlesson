@@ -20,13 +20,16 @@ Moodle and Canvas LMS share this LTI 1.3 stack. Launches never open knowledge-re
 | Launch | Page |
 | --- | --- |
 | Deep linking (instructor) | `/lti/deep-link` (Add activity), then the editor at `/author/{draft}` |
+| Edit an existing activity | Class view **Edit activity**, or a signed author launch with `activity_id`. Saves update that protocol. |
 | Learner resource link | `/a/{token}?lti=1` (canvas) |
 | Instructor or Submission Review | `/lti/results/{token}` (class view: Reference Proximity, Mental Model Maturity, Skills, AI use). One person: `/lti/results/{token}/people/{external_user_id}` |
 | Resource link with no protocol | Instructors return to `/lti/deep-link`. Learners get 400. |
 
 `/v/{token}` and `/editor/{draft}` still render the same pages. LTI results stay on `/lti/results/{token}`. Signed reviewers use `/results/{token}`. Leftover `/lti/regions/*` opens Add activity. Leftover `/regions/*` opens `/`. Leftover `/demo/region/*` and `/demo/canvas` open `/demo`. Presentation hub: `/demo` (canvas launch, visual results, Moodle walkthrough).
 
-Professor steps in both LMS: Add activity → pick or create a catalog problem (optional reference solve) → get the problem ready → read-only uncertainty tree → students on the canvas → class view.
+Professor steps in both LMS: Add activity → pick or create a catalog problem (optional reference solve) → get the problem ready → read-only uncertainty tree → students on the canvas → class view. Instructors can open **Edit activity** from the class view. That reopens the editor for the same protocol in the same organization. Saving updates the activity; it does not mint a second resource. People who already completed a run keep `activity_revision` for the version they ran.
+
+Signed author launches with `activity_id` are the same edit path outside an LMS. The Thank You page after save also has **Edit activity**.
 
 ## One result
 

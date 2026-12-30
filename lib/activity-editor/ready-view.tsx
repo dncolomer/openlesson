@@ -36,6 +36,7 @@ export async function ActivityReadyView({ draft }: { draft: string }) {
         summary={published}
         origin={getAppOrigin()}
         audience={audience}
+        draftToken={token}
       />
     </LtiThemeShell>
   );

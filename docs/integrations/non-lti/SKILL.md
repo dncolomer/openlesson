@@ -84,7 +84,7 @@ Creates a **single-use, short-lived** URL. The URL contains only the one-time to
 | `external_user_id` | Yes | Stable id in **your** system |
 | `display_name` | No | Shown on reviewer surfaces |
 | `external_context_id` | Yes | Job, assessment, or course-section id in **your** system (stands in for the LTI context) |
-| `activity_id` | User and reviewer: yes. Author: optional | Existing Uncertain Systems activity (protocol) id |
+| `activity_id` | User and reviewer: yes. Author: optional | Existing Uncertain Systems activity (protocol) id. On an **author** launch this **reopens that activity** in the editor (title, what users solve, instructions, time, tools, starting board, reference status). Saving updates the same id. Omit it to create a new activity. |
 | `return_url` | Author and user: yes. Reviewer: optional | Public `https` URL in production. Local development also accepts `http`. `javascript:` and other non-http(s) schemes are rejected. If the organization has `organization_frame_ancestors` origins, the URL origin must match one of them. |
 | `return_label` | No | Short button label, for example `PROVEN`. Shown as **Back to {label}**. Omit for a button that says **Back**. |
 | `webhook_url` | No | Public `https` URL; private/link-local hosts are rejected |
@@ -183,6 +183,10 @@ Send the person to `launch.launch_url` (redirect or iframe `src`). Opening the U
 
 Opens the **same activity editor** as LTI. The author can define a new activity, reuse one, prepare a starting board, and record a reference in separate tabs.
 
+To **edit** an activity you already stored, send that `activity_id` on the author launch. Consume opens `/author/{draft}` with `GET /api/editor/{draft}` filled from that activity (not a blank draft). Save keeps the same `activity_id`. If `activity_id` is missing from the organization, consume is HTTP 404.
+
+The hosted Thank You page has **Edit activity** (same draft, same org cookie). Group overview has the same control for authors.
+
 On save, Uncertain Systems redirects to `return_url` with:
 
 - `activity_id`
@@ -192,7 +196,15 @@ On save, Uncertain Systems redirects to `return_url` with:
 
 If you set `webhook_url`, you also receive `activity.saved`.
 
-Store `activity_id`. User and reviewer launches need it.
+Store `activity_id`. User and reviewer launches need it. Author launches that omit it create a new activity.
+
+### Edits after people have run the activity
+
+Authors may change task text, time, tools, starting board, and reference after users have completed runs. Uncertain Systems does not freeze the activity.
+
+Each save raises `content_revision` on the activity (starts at 1). Each run stores `activity_revision` (the revision in force when that person completed). `GET /api/v3/launches/results` returns `activity_revision` on `result` and on each item in `runs`. Older runs stay comparable to the revision they used; newer runs use the current text and board.
+
+A missing `activity_revision` on an older row is treated as revision 1.
 
 ### User
 
@@ -399,7 +411,7 @@ Tokens are bound to the organization that minted them. Do not put the API key in
 
 1. Recruiter clicks **Add work sample** on job `job_88`.
 2. Your backend, with `sk_test_your_org_key_here`, `POST /api/v3/launches` as `author` with `external_context_id=job_88` and `return_url` to that job.
-3. Redirect (or iframe) to `launch_url`. The author opens the editor, defines or reuses an activity, can prepare a board and record a reference in other tabs, then saves.
+3. Redirect (or iframe) to `launch_url`. The author opens the editor, defines or reuses an activity, can prepare a board and record a reference in other tabs, then saves. To change an existing activity, send its `activity_id` on this author launch.
 4. Uncertain Systems returns to `return_url` with `activity_id`. You store it on the job.
 5. For each applicant, `POST /api/v3/launches` as `user` with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `activity.completed` as a completion signal. Then pull `GET /api/v3/launches/results` for that person's runs.
 6. Hiring manager opens a `reviewer` launch for the same `activity_id` and sees the group overview.

@@ -85,6 +85,7 @@ export type PresentedAgentProtocol = {
   prepare_problem?: PresentedPrepareProblem;
   created_at: string;
   updated_at: string;
+  content_revision: number;
 };
 
 /** @deprecated Use PresentedAgentProtocol. */
@@ -182,6 +183,7 @@ export function presentAgentProtocol(flow: {
   organizationId?: string;
   createdAt: string;
   updatedAt: string;
+  contentRevision?: number;
 }): PresentedAgentProtocol {
   const challenge = String(flow.topic || "").trim();
   return {
@@ -202,6 +204,7 @@ export function presentAgentProtocol(flow: {
     embeddings_problem_id: String(flow.embeddingsProblemId || "").trim() || null,
     created_at: flow.createdAt,
     updated_at: flow.updatedAt,
+    content_revision: Math.max(1, Math.round(Number(flow.contentRevision) || 1)),
   };
 }
 

@@ -934,7 +934,8 @@ CREATE TABLE public.verify_flows (
     organization_id uuid,
     protocol_setting_id uuid,
     require_study_code boolean DEFAULT false NOT NULL,
-    embeddings_problem_id text
+    embeddings_problem_id text,
+    content_revision integer DEFAULT 1 NOT NULL
 );
 
 
@@ -1018,6 +1019,13 @@ COMMENT ON COLUMN public.verify_flows.protocol_setting_id IS 'Named protocol set
 
 COMMENT ON COLUMN public.verify_flows.embeddings_problem_id IS
   'Optional embeddings-service catalog problem id used for POST /v1/problems/{id}/distance. Null falls back to this flow id.';
+
+
+--
+-- Name: COLUMN verify_flows.content_revision; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.verify_flows.content_revision IS 'Author save counter. Starts at 1. User runs store the revision they ran.';
 
 
 --

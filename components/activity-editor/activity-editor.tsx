@@ -22,6 +22,7 @@ import { UncertaintyTreePanel } from "@/components/uncertainty-tree/uncertainty-
 import {
   activityEditorAuthorFieldsFrom,
   activityEditorHasChallenge,
+  activityEditorSourceActivityId,
   applyRemoteActivityEditorDraft,
   canvasWorkIsReady,
   emptyActivityEditorDraft,
@@ -121,6 +122,15 @@ function authorSaveLabel(state: AuthorSaveState): string {
   return "";
 }
 
+export type ActivityEditorProps = {
+  draftToken?: string;
+  initialDraft?: ActivityEditorDraftPayload;
+  handoffToken?: string;
+  handoffId?: string;
+  initialReuseOpen?: boolean;
+  initialCommandsJson?: string;
+};
+
 export function ActivityEditor({
   draftToken,
   initialDraft,
@@ -128,14 +138,7 @@ export function ActivityEditor({
   handoffId,
   initialReuseOpen = false,
   initialCommandsJson = "",
-}: {
-  draftToken?: string;
-  initialDraft?: ActivityEditorDraftPayload;
-  handoffToken?: string;
-  handoffId?: string;
-  initialReuseOpen?: boolean;
-  initialCommandsJson?: string;
-} = {}) {
+}: ActivityEditorProps) {
   const terms = useTerms();
   const audience = useAudience();
   const hosted = audience === "signed";
@@ -191,7 +194,9 @@ export function ActivityEditor({
   const token = String(draftToken || "").trim();
   const resolvedHandoff = handoffToken || draft.handoffToken;
   const resolvedHandoffId = handoffId || draft.handoffId;
-  const editor = Boolean(resolvedHandoff);
+  const sourceActivityId = activityEditorSourceActivityId(draft);
+  const editing = Boolean(sourceActivityId);
+  const editor = Boolean(resolvedHandoff) || Boolean(token);
 
   const persistChainRef = useRef(Promise.resolve());
   const persistPatch = useCallback(
@@ -442,7 +447,6 @@ export function ActivityEditor({
   }
 
   async function submitViaHandoff(event: FormEvent<HTMLFormElement>) {
-    if (!resolvedHandoff) return;
     event.preventDefault();
     const body = formBody(event.currentTarget);
     if (!activityEditorHasChallenge({ ...draft, problem: body.problem || fields.problem })) {
@@ -461,18 +465,34 @@ export function ActivityEditor({
       if (token) {
         await persistPatch(snapshotForm());
       }
-      const response = await fetch("/api/lti/deep-link/handoff/complete", {
-        method: "POST",
-        credentials: "omit",
-        headers: {
-          Authorization: `Bearer ${resolvedHandoff}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ ...body, draftToken: token, conversationLanguage: language }),
-      });
+      const payloadBody = {
+        ...body,
+        draftToken: token,
+        conversationLanguage: language,
+        ...(sourceActivityId
+          ? { type: "update_protocol", activity_id: sourceActivityId }
+          : { type: "create_protocol" }),
+      };
+      const response = resolvedHandoff
+        ? await fetch("/api/lti/deep-link/handoff/complete", {
+            method: "POST",
+            credentials: "omit",
+            headers: {
+              Authorization: `Bearer ${resolvedHandoff}`,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify(payloadBody),
+          })
+        : await fetch(token ? `${activityEditorApiPath(token)}/publish` : "/api/editor/missing/publish", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payloadBody),
+          });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload?.error?.message || terms.addActivityError);
+        throw new Error(
+          payload?.error?.message || (editing ? terms.saveActivityError : terms.addActivityError),
+        );
       }
       const item = payload.item as LtiDeepLinkCatalogItem | undefined;
       if (resolvedHandoffId && item) notifyHandoffComplete(resolvedHandoffId, item);
@@ -503,7 +523,7 @@ export function ActivityEditor({
         }
       }, 400);
     } catch (err) {
-      setError(err instanceof Error ? err.message : terms.addActivityError);
+      setError(err instanceof Error ? err.message : editing ? terms.saveActivityError : terms.addActivityError);
     } finally {
       setBusy(false);
     }
@@ -566,15 +586,18 @@ export function ActivityEditor({
       data-activity-wizard=""
       data-activity-wizard-step={step}
       data-lti-deep-link-editor={editor ? "" : undefined}
+      data-activity-editor-editing={editing ? "" : undefined}
     >
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:gap-10 lg:px-8 lg:py-20">
         <header className="flex items-start justify-between gap-4 sm:gap-6">
           <div className="min-w-0 max-w-3xl">
             <p className={AE_LABEL}>Uncertain Systems</p>
             <h1 className="mt-2 font-serif text-4xl text-[var(--kr-ink)] sm:text-5xl">
-              Pick or create a catalog problem
+              {editing ? "Edit this activity" : "Pick or create a catalog problem"}
             </h1>
-            <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">{terms.editorIntro}</p>
+            <p className="mt-3 text-base text-[var(--kr-ink-secondary)]">
+              {editing ? terms.editorEditIntro : terms.editorIntro}
+            </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
             <LaunchReturnButton
@@ -622,13 +645,20 @@ export function ActivityEditor({
             }
           }}
         >
-          <input type="hidden" name="type" value="create_protocol" />
+          <input type="hidden" name="type" value={editing ? "update_protocol" : "create_protocol"} />
+          {sourceActivityId ? (
+            <input type="hidden" name="activity_id" value={sourceActivityId} />
+          ) : null}
           {token ? <input type="hidden" name="draftToken" value={token} /> : null}
           <input type="hidden" name="conversationLanguage" value={language} />
 
           <div hidden={step !== 1} data-activity-wizard-panel="1">
-            <p className={AE_LABEL}>Start from an existing activity</p>
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" data-lti-start-options="">
+            {editing ? null : <p className={AE_LABEL}>Start from an existing activity</p>}
+            <div
+              className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
+              data-lti-start-options=""
+              hidden={editing}
+            >
               <button
                 type="button"
                 className={`flex min-h-24 flex-col justify-center gap-1 border px-3 py-3 text-left ${
@@ -669,7 +699,7 @@ export function ActivityEditor({
                 <span className="text-xs leading-5 text-[var(--kr-ink-muted)]">{terms.reuseHint}</span>
               </button>
             </div>
-            {catalogOpen ? (
+            {!editing && catalogOpen ? (
               <div className="mt-4" data-lti-public-catalog-list="">
                 {catalogLoading ? (
                   <p className={AE_HINT}>Loading catalog…</p>
@@ -727,7 +757,7 @@ export function ActivityEditor({
                 )}
               </div>
             ) : null}
-            {reuseOpen ? (
+            {!editing && reuseOpen ? (
               <div className="mt-4" data-lti-reuse-panel="">
                 <LtiActivityReuseList
                   activities={protocols}
@@ -748,7 +778,7 @@ export function ActivityEditor({
               </div>
             ) : null}
 
-            <p className={`${AE_LABEL} mt-6`}>Create a new activity</p>
+            <p className={`${AE_LABEL} mt-6`}>{editing ? "Activity" : "Create a new activity"}</p>
             <h2 className="mt-2 font-serif text-xl text-[var(--kr-ink)]">The task</h2>
             <p className={AE_HINT}>Text only; voice, camera and file uploads stay off.</p>
             <label className="mt-4 block">
@@ -943,7 +973,7 @@ export function ActivityEditor({
               disabled={busy}
               data-activity-wizard-create=""
             >
-              {busy ? "Adding…" : terms.addActivity}
+              {busy ? (editing ? "Saving…" : "Adding…") : editing ? terms.saveActivity : terms.addActivity}
             </button>
           </div>
         </form>

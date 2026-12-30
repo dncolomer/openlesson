@@ -16,6 +16,54 @@ import type { LtiActivityPersonResultsModel } from "@/lib/lti/activity-results";
 const LABEL = "font-mono text-[10px] uppercase tracking-[2px] text-[var(--lti-subtle)]";
 const CARD = "console-copy rounded-none p-5 sm:p-6";
 
+function EditActivityToolbarButton({
+  activityId,
+  publicToken,
+}: {
+  activityId?: string | null;
+  publicToken?: string | null;
+}) {
+  const terms = useTerms();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function openEditor() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/editor", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          activity_id: activityId || undefined,
+          public_token: publicToken || undefined,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload?.error?.message || "Could not open the editor");
+      const nextUrl = String(payload.url || "").trim();
+      if (!nextUrl) throw new Error("Could not open the editor");
+      window.location.assign(nextUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open the editor");
+      setBusy(false);
+    }
+  }
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button
+        type="button"
+        className="kr-control-btn inline-flex h-8 items-center px-2.5 text-xs font-medium"
+        data-hosted-results-edit=""
+        disabled={busy}
+        onClick={() => void openEditor()}
+      >
+        {busy ? "Opening…" : terms.editActivity}
+      </button>
+      {error ? <span className="text-xs text-[var(--kr-warn)]">{error}</span> : null}
+    </span>
+  );
+}
+
 function formatWhen(value: string | null): string {
   if (!value) return "Not yet";
   const ms = Date.parse(value);
@@ -99,14 +147,22 @@ export function LtiActivityResultsView({
         personId={personId}
         previewHref={model.previewHref}
         toolbarExtra={
-          !isDemo && model.publicToken ? (
-            <HostedResultsSimulations
-              token={model.publicToken}
-              showSimulated={showSimulated}
-              onShowSimulatedChange={setShowSimulated}
-              hasSimulated={hasSimulated}
-            />
-          ) : null
+          <>
+            {model.canEdit && (model.activityId || model.publicToken) ? (
+              <EditActivityToolbarButton
+                activityId={model.activityId}
+                publicToken={model.publicToken}
+              />
+            ) : null}
+            {!isDemo && model.publicToken ? (
+              <HostedResultsSimulations
+                token={model.publicToken}
+                showSimulated={showSimulated}
+                onShowSimulatedChange={setShowSimulated}
+                hasSimulated={hasSimulated}
+              />
+            ) : null}
+          </>
         }
       >
         <div className="min-h-0 flex-1">

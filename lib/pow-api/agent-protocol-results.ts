@@ -35,6 +35,7 @@ import {
 } from "@/lib/readings/three-readings";
 import { resolveSkillsModel } from "@/lib/readings/skills-model";
 import type { SkillsInput } from "@/lib/readings/v4-axes";
+import { activityRevisionFromStoredRaw } from "@/lib/activity-editor/revision";
 
 export type ProtocolActivityRun = {
   run_id: string | null;
@@ -47,6 +48,7 @@ export type ProtocolActivityRun = {
   path_alignment: number | null;
   feedback_text: string;
   created_at: string;
+  activity_revision: number;
 };
 
 function text(value: unknown): string {
@@ -80,6 +82,7 @@ function presentRun(input: {
     path_alignment: ltiActivityScoreGiven(scores.latest),
     feedback_text: ltiAgsComment(scores, "signed"),
     created_at: input.row.created_at,
+    activity_revision: activityRevisionFromStoredRaw(input.row.raw),
   };
 }
 

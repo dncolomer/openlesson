@@ -28,10 +28,12 @@ export function ActivityCreatedSummary({
   summary,
   origin,
   audience,
+  draftToken,
 }: {
   summary: ActivityPublishedSummary;
   origin: string;
   audience: ProductAudience;
+  draftToken?: string;
 }) {
   const terms = useTerms();
   const { appearance } = useHostedAppearance();
@@ -152,9 +154,46 @@ export function ActivityCreatedSummary({
         {createError ? <p className="text-sm text-[var(--kr-warn)]">{createError}</p> : null}
 
         <div className="flex flex-wrap gap-3">
+          {draftToken || summary.activityId ? (
+            <button
+              type="button"
+              className={AE_BTN}
+              data-activity-created-edit=""
+              disabled={creatingAnother}
+              onClick={() => {
+                if (draftToken) {
+                  window.location.assign(activityEditorPath(draftToken));
+                  return;
+                }
+                void (async () => {
+                  setCreatingAnother(true);
+                  setCreateError("");
+                  try {
+                    const response = await fetch("/api/editor", {
+                      method: "POST",
+                      headers: { "content-type": "application/json" },
+                      body: JSON.stringify({ activity_id: summary.activityId }),
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                      throw new Error(payload?.error?.message || "Could not open the editor");
+                    }
+                    const nextUrl = String(payload.url || "").trim();
+                    if (!nextUrl) throw new Error("Could not open the editor");
+                    window.location.assign(nextUrl);
+                  } catch (err) {
+                    setCreateError(err instanceof Error ? err.message : "Could not open the editor");
+                    setCreatingAnother(false);
+                  }
+                })();
+              }}
+            >
+              {creatingAnother ? "Opening…" : terms.editActivity}
+            </button>
+          ) : null}
           <button
             type="button"
-            className={AE_BTN}
+            className={AE_BTN_SECONDARY}
             data-activity-created-another=""
             disabled={creatingAnother}
             onClick={() => void createAnother()}

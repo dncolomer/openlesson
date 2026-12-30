@@ -87,6 +87,8 @@ export type LtiActivityResultsModel = {
   previewHref: string;
   /** Public protocol token. Demo tokens may overlay labelled simulated class readings. */
   publicToken?: string | null;
+  activityId?: string | null;
+  canEdit?: boolean;
   resultsBasePath?: string;
   door?: HostedResultsDoor;
   /** Hosted (signed) org activities the reviewer may open. Empty for LTI. */

@@ -1,7 +1,4 @@
-import { createActivityEditorDraft } from "@/lib/activity-editor/draft-store";
-import { activityEditorPath } from "@/lib/activity-editor/paths";
-import { createDeepLinkHandoff } from "@/lib/lti/handoff-store";
-import { signDeepLinkHandoffToken } from "@/lib/lti/handoff";
+import { mintActivityEditorDraftForSession } from "@/lib/activity-editor/open-draft";
 import { ltiLearnerPreviewPath, signedReviewerResultsPath } from "@/lib/lti/session";
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
 import { readSignedLaunchRecord } from "@/lib/signed-launch/durable-store";
@@ -42,6 +39,9 @@ export async function consumeSignedLaunch(input: {
   if ((isSignedUserRole(claims.role) || claims.role === "reviewer") && !flowToken) {
     return { ok: false, status: 404, message: "Activity not found in this organization" };
   }
+  if (claims.role === "author" && claims.activityId && !flowToken) {
+    return { ok: false, status: 404, message: "Activity not found in this organization" };
+  }
   const stored = await readSignedLaunchRecord(claims.jti);
   const session = signedLaunchSessionFromClaims(claims, {
     flowToken,
@@ -52,24 +52,17 @@ export async function consumeSignedLaunch(input: {
     if (!session.deepLinking?.deep_link_return_url) {
       return { ok: false, status: 400, message: "return_url is required for author launches" };
     }
-    const handoff = await createDeepLinkHandoff(session);
-    const handoffToken = await signDeepLinkHandoffToken({
+    const minted = await mintActivityEditorDraftForSession({
       session,
-      handoffId: handoff.handoffId,
+      activityId: claims.activityId,
     });
-    const minted = await createActivityEditorDraft({
-      organizationId: session.organizationId,
-      payload: {
-        handoffToken,
-        handoffId: handoff.handoffId,
-        organizationId: session.organizationId,
-        theme: session.theme ?? null,
-      },
-    });
+    if (!minted.ok) {
+      return { ok: false, status: minted.status, message: minted.message };
+    }
     return {
       ok: true,
       session,
-      redirectPath: activityEditorPath(minted.token),
+      redirectPath: minted.url,
     };
   }
 

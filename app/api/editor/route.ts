@@ -1,31 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error-envelope";
-import { createActivityEditorDraft } from "@/lib/activity-editor/draft-store";
+import { mintActivityEditorDraftForSession } from "@/lib/activity-editor/open-draft";
 import { readLtiLaunchSession } from "@/lib/lti/request-session";
-import {
-  activityEditorBoardPath,
-  activityEditorPath,
-  activityEditorReferencePath,
-} from "@/lib/activity-editor/paths";
 
 export const runtime = "nodejs";
 
-export async function POST(_req: NextRequest) {
+export async function POST(req: NextRequest) {
   const session = await readLtiLaunchSession();
-  if (!session?.organizationId) {
-    return jsonError(401, "A signed launch or an LTI launch is required to open the editor");
-  }
-  const minted = await createActivityEditorDraft({
-    organizationId: session.organizationId,
-    payload: {
-      organizationId: session.organizationId,
-      theme: session.theme ?? null,
-    },
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const minted = await mintActivityEditorDraftForSession({
+    session,
+    activityId: String(body.activity_id || body.activityId || "").trim() || null,
+    publicToken: String(body.public_token || body.publicToken || "").trim() || null,
   });
+  if (!minted.ok) return jsonError(minted.status, minted.message);
   return NextResponse.json({
     token: minted.token,
-    url: activityEditorPath(minted.token),
-    boardUrl: activityEditorBoardPath(minted.token),
-    referenceUrl: activityEditorReferencePath(minted.token),
+    url: minted.url,
+    boardUrl: minted.boardUrl,
+    referenceUrl: minted.referenceUrl,
   });
 }

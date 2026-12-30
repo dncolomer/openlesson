@@ -79,6 +79,7 @@ function thankYouHtml(summary: ActivityPublishedSummary): string {
         summary,
         origin: "https://uncertain.systems",
         audience: "signed",
+        draftToken: "draft-ready",
       }),
     ) as ReactElement,
   );
@@ -160,6 +161,8 @@ describe("hosted authoring thank-you page", () => {
     expect(html).toContain("https://uncertain.systems/results/pub-1");
     expect(html).toContain("iframe src=");
     expect(html).toContain("Create another");
+    expect(html).toContain("data-activity-created-edit");
+    expect(html).toContain("Edit activity");
     expect(html).toContain("data-hosted-appearance-toggle-inline");
     expect(html).not.toMatch(/openlesson/i);
     expect(html).not.toMatch(BANNED);

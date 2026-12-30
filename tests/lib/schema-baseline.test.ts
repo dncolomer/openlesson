@@ -46,6 +46,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "20261216180000_session_v3_embedding_jobs.sql",
       "20261216200000_rename_unsys_model_seed.sql",
       "20261217120000_drop_xai_file_columns.sql",
+      "20261230120000_activity_content_revision.sql",
     ]);
   });
 
@@ -442,5 +443,31 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     expect(baseline).toContain("unsys_model_seed jsonb");
     expect(baseline).toContain("COMMENT ON COLUMN public.verify_flows.unsys_model_seed");
     expect(baseline).not.toContain("answers_model_seed");
+  });
+
+  it("ships an additive upgrade for verify_flows.content_revision", () => {
+    const migrationPath = join(
+      ROOT,
+      "supabase/migrations/20261230120000_activity_content_revision.sql",
+    );
+    const upgradePath = join(
+      ROOT,
+      "supabase/upgrade/20261230120000_activity_content_revision.sql",
+    );
+    expect(existsSync(migrationPath)).toBe(true);
+    expect(existsSync(upgradePath)).toBe(true);
+    for (const sqlPath of [migrationPath, upgradePath]) {
+      const sql = readFileSync(sqlPath, "utf8");
+      expect(sql).toContain("BEGIN;");
+      expect(sql).toContain("COMMIT;");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS content_revision integer");
+      expect(sql).not.toMatch(/\bDROP TABLE\b|\bDROP COLUMN\b|\bTRUNCATE\b/);
+    }
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("content_revision integer DEFAULT 1 NOT NULL");
+    expect(baseline).toContain("COMMENT ON COLUMN public.verify_flows.content_revision");
   });
 });

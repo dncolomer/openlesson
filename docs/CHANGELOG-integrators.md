@@ -2,6 +2,14 @@
 
 Product name: **Uncertain Systems**.
 
+## Author edit (activity_id)
+
+`POST /api/v3/launches` with `role: author` and `activity_id` now seeds the hosted editor from that activity (title, what users solve, instructions, time, tools, starting board, reference status). `GET /api/editor/{draft}` is no longer blank. Saving updates the same activity id. A missing activity in the organization is HTTP 404 on consume.
+
+Hosted Thank You and the group/class overview show **Edit activity** for authors and instructors. Reviewers do not get that control.
+
+Authors may edit text and board after people have run the activity. Each author save increments `content_revision`. Each run stores `activity_revision`. Pull `GET /api/v3/launches/results` (and activity people/run payloads) include `activity_revision` so older completions stay interpretable.
+
 ## Partner return (Back)
 
 `POST /api/v3/launches` already accepted `return_url`. Optional `return_label` sets the hosted **Back** control (`Back to {label}`, or **Back** if omitted). The launch cookie keeps both values while the person moves between editor, canvas, and overview. Leaving through **Back** does not complete the activity and does not send `activity.completed`. `return_url` remains http(s) only. If the organization has `organization_frame_ancestors` rows, the URL origin must match one of them.

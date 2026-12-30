@@ -83,7 +83,7 @@ export async function maybeDeliverSignedLaunchResult(input: {
 
 export function signedLaunchAuthorReturnUrl(
   session: LtiLaunchSession,
-  item: { id?: string; publicToken?: string; type?: string },
+  item: { id?: string; publicToken?: string; type?: string; version?: number | null },
 ): string | null {
   const extras = session.signedLaunch;
   const base = extras?.returnUrl || session.deepLinking?.deep_link_return_url || "";
@@ -93,6 +93,7 @@ export function signedLaunchAuthorReturnUrl(
     public_token: item.publicToken,
     external_context_id: extras.externalContextId,
     external_user_id: extras.externalUserId,
+    version: item.version != null ? String(item.version) : null,
   });
 }
 

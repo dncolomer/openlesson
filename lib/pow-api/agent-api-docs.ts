@@ -194,6 +194,8 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       generate_problem_on_open: false,
       opening_canvas_scene: null,
       embeddings_problem_id: "prb_…",
+      embeddings_problem_version: 1,
+      tags: ["bayes"],
       reference_source: "generated",
       enforced_channels: { audio: true },
       public_token: "vf_…",
@@ -222,6 +224,36 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
       has_tree: true,
     },
     tools: ["list_catalog_problems"],
+  },
+  {
+    id: "catalog_tags",
+    title: "catalog_tags",
+    kind: "response",
+    summary: "Tags this organization can see (own plus public).",
+    example: {
+      tags: [{ tag: "bayes", count: 4 }],
+    },
+    tools: ["list_catalog_tags"],
+  },
+  {
+    id: "protocol_versions",
+    title: "protocol_versions",
+    kind: "response",
+    summary: "Published versions for one activity.",
+    example: {
+      activity_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+      protocol_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
+      embeddings_problem_id: "prb_…",
+      versions: [
+        {
+          version: 1,
+          published_at: "2026-12-30T18:00:00.000Z",
+          content_hash: "h1",
+          title: "Linear systems",
+        },
+      ],
+    },
+    tools: ["list_protocol_versions"],
   },
   {
     id: "prepare_problem",
@@ -303,6 +335,8 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
         path_alignment: 82.5,
         feedback_text: "On track. This work sits on the group's typical path.",
         created_at: "2026-12-14T18:22:01.000Z",
+        activity_revision: 1,
+        problem_version: 1,
       },
       runs: [
         {
@@ -316,6 +350,8 @@ export const AGENT_API_SCHEMAS: readonly AgentApiSchemaDoc[] = [
           origin: "human",
           path_alignment: 82.5,
           created_at: "2026-12-14T18:22:01.000Z",
+          activity_revision: 1,
+          problem_version: 1,
         },
       ],
     },
@@ -1018,6 +1054,10 @@ function responseExampleForTool(name: string): unknown {
   switch (name) {
     case "list_catalog_problems":
       return { problems: [schemaExample("catalog_problem")] };
+    case "list_catalog_tags":
+      return schemaExample("catalog_tags");
+    case "list_protocol_versions":
+      return schemaExample("protocol_versions");
     case "list_protocols":
       return { protocols: [protocol] };
     case "create_protocol":

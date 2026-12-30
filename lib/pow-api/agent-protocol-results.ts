@@ -36,6 +36,12 @@ import {
 import { resolveSkillsModel } from "@/lib/readings/skills-model";
 import type { SkillsInput } from "@/lib/readings/v4-axes";
 import { activityRevisionFromStoredRaw } from "@/lib/activity-editor/revision";
+import {
+  parseProblemVersion,
+  parseResultsVersionFilter,
+  problemVersionFromStoredRaw,
+  type ResultsVersionFilter,
+} from "@/lib/problems/session-pin";
 
 export type ProtocolActivityRun = {
   run_id: string | null;
@@ -49,6 +55,7 @@ export type ProtocolActivityRun = {
   feedback_text: string;
   created_at: string;
   activity_revision: number;
+  problem_version: number | null;
 };
 
 function text(value: unknown): string {
@@ -83,7 +90,22 @@ function presentRun(input: {
     feedback_text: ltiAgsComment(scores, "signed"),
     created_at: input.row.created_at,
     activity_revision: activityRevisionFromStoredRaw(input.row.raw),
+    problem_version: problemVersionFromStoredRaw(input.row.raw),
   };
+}
+
+export function filterRunsByProblemVersion(
+  runs: ProtocolActivityRun[],
+  filter: ResultsVersionFilter,
+  latestPublished: number | null,
+): ProtocolActivityRun[] {
+  if (filter.kind === "all") return runs;
+  if (filter.kind === "latest") {
+    const latest = latestPublished ?? runs.find((run) => run.problem_version != null)?.problem_version;
+    if (latest == null) return runs;
+    return runs.filter((run) => run.problem_version === latest);
+  }
+  return runs.filter((run) => run.problem_version === filter.version);
 }
 
 export function readingsForEmbedding(
@@ -148,6 +170,8 @@ export function presentProtocolActivityRuns(input: {
   publicToken: string | null;
   organizationId: string;
   externalUserId: string;
+  version?: unknown;
+  latestPublishedVersion?: number | null;
 }): ProtocolActivityRun[] {
   const identity = signedLaunchParticipantIdentity(input.organizationId, input.externalUserId);
   const forUser = sortNewest(
@@ -160,7 +184,7 @@ export function presentProtocolActivityRuns(input: {
       );
     }),
   );
-  return forUser.map((row) =>
+  const runs = forUser.map((row) =>
     presentRun({
       row,
       protocolId: input.protocolId,
@@ -168,6 +192,11 @@ export function presentProtocolActivityRuns(input: {
       organizationId: input.organizationId,
       externalUserId: input.externalUserId,
     }),
+  );
+  return filterRunsByProblemVersion(
+    runs,
+    parseResultsVersionFilter(input.version),
+    parseProblemVersion(input.latestPublishedVersion),
   );
 }
 
@@ -213,6 +242,7 @@ export async function getAgentProtocolPerson(input: {
   protocolId: string;
   externalUserId: string;
   ownerUserId?: string;
+  version?: unknown;
 }) {
   const loaded = await loadOwnedProtocolEmbeddings(input);
   if (!loaded.ok) return loaded;
@@ -227,6 +257,8 @@ export async function getAgentProtocolPerson(input: {
     publicToken: loaded.protocol.public_token ? String(loaded.protocol.public_token) : null,
     organizationId: input.organizationId,
     externalUserId,
+    version: input.version,
+    latestPublishedVersion: loaded.protocol.embeddings_problem_version,
   });
   const probabilities: SkillsInput[] = [];
   for (const run of listed) {

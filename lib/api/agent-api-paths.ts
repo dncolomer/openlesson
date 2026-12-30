@@ -12,6 +12,9 @@ export const PROTOCOL_SETTINGS_API_BASE = "/api/v3/protocol-settings" as const;
 export const FLOW_API_BASE = PROTOCOL_API_BASE;
 export const FLOW_UNSYS_SEED_API_PATH = `${PROTOCOL_API_BASE}/unsys-seed` as const;
 export const CATALOG_PROBLEMS_API_PATH = "/api/v3/catalog/problems" as const;
+export const CATALOG_TAGS_API_PATH = "/api/v3/catalog/tags" as const;
+export const PROTOCOL_VERSIONS_API_PATH =
+  `${PROTOCOL_API_BASE}/{protocol_id}/versions` as const;
 export const PROTOCOL_PREPARE_PROBLEM_API_PATH =
   `${PROTOCOL_API_BASE}/{protocol_id}/prepare-problem` as const;
 export const PROTOCOL_UNCERTAINTY_TREE_API_PATH =

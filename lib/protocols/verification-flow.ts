@@ -585,6 +585,8 @@ export type VerificationCommand =
       actionCatalog?: number;
       unsysModelSeed?: unknown;
       embeddingsProblemId?: string | null;
+      embeddingsProblemVersion?: number | null;
+      embeddingsTags?: string[];
       commands?: unknown;
       enforcedChannels?: unknown;
       protocolSettingId?: string | null;
@@ -609,6 +611,8 @@ export type VerificationCommand =
       actionCatalog?: number;
       unsysModelSeed?: unknown;
       embeddingsProblemId?: string | null;
+      embeddingsProblemVersion?: number | null;
+      embeddingsTags?: string[];
       commands?: unknown;
       enforcedChannels?: unknown;
       protocolSettingId?: string | null;
@@ -694,6 +698,11 @@ export function applyVerificationCommand(
       actionCatalog: parseLearningModelSize(command.actionCatalog),
       unsysModelSeed: nextFlowUnsysSeed(null, command.unsysModelSeed),
       embeddingsProblemId: nextEmbeddingsProblemId(null, command.embeddingsProblemId),
+      embeddingsProblemVersion:
+        command.embeddingsProblemVersion === undefined
+          ? null
+          : command.embeddingsProblemVersion,
+      embeddingsTags: command.embeddingsTags ?? [],
       commands: commands.commands,
       enforcedChannels: parseFlowEnforcedChannels(command.enforcedChannels),
       protocolSettingId: parseProtocolSettingId(command.protocolSettingId),
@@ -753,6 +762,14 @@ export function applyVerificationCommand(
         current.embeddingsProblemId,
         command.embeddingsProblemId,
       ),
+      embeddingsProblemVersion:
+        command.embeddingsProblemVersion === undefined
+          ? current.embeddingsProblemVersion ?? null
+          : command.embeddingsProblemVersion,
+      embeddingsTags:
+        command.embeddingsTags === undefined
+          ? current.embeddingsTags ?? []
+          : command.embeddingsTags,
       commands: commands.commands,
       enforcedChannels: nextFlowEnforcedChannels(
         current.enforcedChannels,

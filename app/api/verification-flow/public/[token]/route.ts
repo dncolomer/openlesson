@@ -88,8 +88,12 @@ export async function POST(
     studyCode: studyCode || identityDecision.identity,
   });
   if (!claimed.ok) {
-    const status = claimed.reason === "not_found" ? 404 : 400;
-    return jsonError(status, claimed.reason);
+    const status =
+      claimed.reason === "not_found" ? 404 : claimed.reason === "unpublished" ? 409 : 400;
+    return jsonError(
+      status,
+      "message" in claimed && claimed.message ? claimed.message : claimed.reason,
+    );
   }
   const question = claimed.choices.question;
   const branding = await brandingForFlow(claimed.flow);

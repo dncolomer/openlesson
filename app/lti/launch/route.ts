@@ -13,15 +13,23 @@ import { consumeOidcState, findLtiPlatform, saveLtiLaunch } from "@/lib/lti/stor
 import { getVerificationFlowByToken } from "@/lib/protocols/verification-flow-repository";
 import { protocolInLaunchOrganization } from "@/lib/lti/resource-link";
 import { organizationMemberIds } from "@/lib/lti/store";
+import {
+  flowHasPublishedProblemVersion,
+  UNPUBLISHED_LEARNER_LAUNCH_MESSAGE,
+} from "@/lib/problems/session-pin";
+import { ltiLaunchOpensClassOverview } from "@/lib/lti/session";
 
 export const runtime = "nodejs";
 
-async function resolveFlow(
-  token: string,
-): Promise<{ ownerUserId: string | null; organizationId?: string } | null> {
+async function resolveFlow(token: string) {
   const flow = await getVerificationFlowByToken(token);
-  if (flow) return { ownerUserId: flow.ownerUserId || null, organizationId: flow.organizationId };
-  return null;
+  if (!flow) return null;
+  return {
+    ownerUserId: flow.ownerUserId || null,
+    organizationId: flow.organizationId,
+    embeddingsProblemId: flow.embeddingsProblemId,
+    embeddingsProblemVersion: flow.embeddingsProblemVersion,
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -89,6 +97,12 @@ export async function POST(req: NextRequest) {
         return jsonError(403, "Flow is not in this organization");
       }
       session = { ...session, flowKind: "verification" };
+      if (
+        !ltiLaunchOpensClassOverview(session) &&
+        !flowHasPublishedProblemVersion(resolved)
+      ) {
+        return jsonError(409, UNPUBLISHED_LEARNER_LAUNCH_MESSAGE);
+      }
     }
 
     await saveLtiLaunch(session);

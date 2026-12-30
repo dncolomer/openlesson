@@ -197,12 +197,14 @@ describe("API ↔ MCP surface contract (shipped code)", () => {
     const mcpNames = new Set<string>(MCP_EVIDENCE_TOOLS.map((t) => t.name));
     for (const name of [
       "list_catalog_problems",
+      "list_catalog_tags",
       "list_protocols",
       "create_protocol",
       "prepare_problem",
       "get_protocol_uncertainty_tree",
       "get_protocol_class_readings",
       "get_protocol",
+      "list_protocol_versions",
       "get_protocol_url",
       "update_protocol",
       "delete_protocol",

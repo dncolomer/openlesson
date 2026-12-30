@@ -5,6 +5,7 @@
 import { AGENT_COMPAT_REST_SURFACE, AGENT_TOOL_SURFACE } from "../agent-tool-surface";
 import {
   CATALOG_PROBLEMS_API_PATH,
+  CATALOG_TAGS_API_PATH,
   FLOW_UNSYS_SEED_API_PATH,
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
@@ -17,6 +18,7 @@ import {
   PROTOCOL_PERSON_API_PATH,
   PROTOCOL_SIMULATION_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
+  PROTOCOL_VERSIONS_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
   PROTOCOL_UNCERTAINTY_TREE_API_PATH,
 } from "@/lib/api/agent-api-paths";
@@ -290,6 +292,15 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
     },
     annotations: { readOnlyHint: true },
   },
+  list_catalog_tags: {
+    description: `List tags this organization can see (own plus public). REST: GET ${CATALOG_TAGS_API_PATH}.`,
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
   list_protocols: {
     description: `List knowledge verification protocols owned by this key. REST: GET ${PROTOCOL_API_BASE}. Do not send kind.`,
     inputSchema: {
@@ -335,6 +346,19 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
       type: "object",
       properties: {
         protocol_id: { type: "string" },
+      },
+      required: ["protocol_id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  list_protocol_versions: {
+    description: `List published versions for one activity. REST: GET ${PROTOCOL_VERSIONS_API_PATH}. Alias GET /api/v3/activities/{activity_id}/versions.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        protocol_id: { type: "string" },
+        activity_id: { type: "string", description: "Alias of protocol_id." },
       },
       required: ["protocol_id"],
       additionalProperties: false,
@@ -492,6 +516,11 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         activity_id: { type: "string", description: "Alias of protocol_id." },
         flow_id: { type: "string", description: "Alias of protocol_id." },
         external_user_id: { type: "string" },
+        version: {
+          type: "string",
+          description:
+            "Optional. Omit to return every run. `latest` keeps only the latest published version. A number keeps that version.",
+        },
       },
       required: ["protocol_id", "external_user_id"],
       additionalProperties: false,
@@ -828,6 +857,11 @@ const SCHEMAS: Record<string, Omit<McpTool, "name">> = {
         protocol_id: { type: "string", description: "Alias of activity_id." },
         flow_id: { type: "string", description: "Alias of activity_id." },
         external_user_id: { type: "string" },
+        version: {
+          type: "string",
+          description:
+            "Optional. Omit to return every run (default). `latest` keeps only the latest published version. A number keeps that version.",
+        },
       },
       required: ["activity_id", "external_user_id"],
       additionalProperties: false,

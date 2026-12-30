@@ -45,9 +45,12 @@ import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
 import { rememberInvokeSession } from "@/lib/extended-commands/invoke";
 import { writeFlowRowWithOptionalColumns } from "@/lib/protocols/flow-row-write";
 import {
+  flowHasPublishedProblemVersion,
   mergeProblemPinJson,
+  parseProblemVersion,
   pinFromFlow,
   sessionProblemPinFields,
+  UNPUBLISHED_LEARNER_LAUNCH_MESSAGE,
 } from "@/lib/problems/session-pin";
 import {
   normalizeStudyCode,
@@ -142,9 +145,7 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
     actionCatalog: parseLearningModelSize(row.action_catalog),
     unsysModelSeed: parseFlowUnsysSeed(row.unsys_model_seed),
     embeddingsProblemId: String(row.embeddings_problem_id || "").trim() || null,
-    embeddingsProblemVersion: Number.isInteger(Number(row.embeddings_problem_version))
-      ? Number(row.embeddings_problem_version)
-      : null,
+    embeddingsProblemVersion: parseProblemVersion(row.embeddings_problem_version),
     embeddingsTags: Array.isArray(row.embeddings_tags)
       ? row.embeddings_tags.filter((tag): tag is string => typeof tag === "string")
       : [],
@@ -249,6 +250,8 @@ async function persistCommand(
       action_catalog: value.flow.actionCatalog,
       unsys_model_seed: serializeFlowUnsysSeed(value.flow.unsysModelSeed),
       embeddings_problem_id: nullableId(value.flow.embeddingsProblemId),
+      embeddings_problem_version: value.flow.embeddingsProblemVersion ?? null,
+      embeddings_tags: value.flow.embeddingsTags ?? [],
       commands: serializeProblemCommandsConfig(value.flow.commands),
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
@@ -274,6 +277,8 @@ async function persistCommand(
       action_catalog: value.flow.actionCatalog,
       unsys_model_seed: serializeFlowUnsysSeed(value.flow.unsysModelSeed),
       embeddings_problem_id: nullableId(value.flow.embeddingsProblemId),
+      embeddings_problem_version: value.flow.embeddingsProblemVersion ?? null,
+      embeddings_tags: value.flow.embeddingsTags ?? [],
       commands: serializeProblemCommandsConfig(value.flow.commands),
       enforced_channels: serializeFlowEnforcedChannels(value.flow.enforcedChannels),
       protocol_setting_id: parseProtocolSettingId(value.flow.protocolSettingId),
@@ -635,6 +640,9 @@ export async function claimPublicIdentity(
 ) {
   const flow = await getVerificationFlowByToken(token);
   if (!flow) return { ok: false as const, reason: "not_found" };
+  if (!flowHasPublishedProblemVersion(flow)) {
+    return { ok: false as const, reason: "unpublished", message: UNPUBLISHED_LEARNER_LAUNCH_MESSAGE };
+  }
   const link = await getFlowLinkByToken(token);
   const studyCode = normalizeStudyCode(opts?.studyCode) || normalizeStudyCode(identity);
   const claimed = await runVerificationCommand({

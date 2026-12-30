@@ -38,6 +38,7 @@ import {
   type ProblemCommandsConfig,
 } from "@/lib/extended-commands";
 import { normalizeFlowcfgTags } from "@/lib/flowcfg-embeddings-api";
+import { parseProblemVersion } from "@/lib/problems/session-pin";
 import {
   assertNoTreeAuthorship,
   catalogProblemIdFromBody,
@@ -207,7 +208,7 @@ export function presentAgentProtocol(flow: {
     protocol_setting_id: parseProtocolSettingId(flow.protocolSettingId),
     require_study_code: flow.requireStudyCode === true,
     embeddings_problem_id: String(flow.embeddingsProblemId || "").trim() || null,
-    embeddings_problem_version: flow.embeddingsProblemVersion ?? null,
+    embeddings_problem_version: parseProblemVersion(flow.embeddingsProblemVersion),
     tags: flow.embeddingsTags ?? [],
     created_at: flow.createdAt,
     updated_at: flow.updatedAt,
@@ -463,23 +464,21 @@ export async function createAgentProtocol(
     throw new Error(created.ok ? "create_failed" : created.reason);
   }
   const draftOnly = body.draft_only === true || body.draftOnly === true;
+  const correction = body.correction === true;
   const tags = body.tags === undefined ? created.flow.embeddingsTags : normalizeFlowcfgTags(body.tags);
   const prepared = await prepareAgentProtocol({
     protocol: presentAgentProtocol({ ...created.flow, embeddingsTags: tags }),
     catalogProblemId: catalog?.id ?? null,
     professorRaw: professorTraceFromBody(body),
     draftOnly,
+    correction,
   });
-  const presented = presentAgentProtocol({
-    ...created.flow,
-    embeddingsProblemId: prepared.embeddings_problem_id ?? created.flow.embeddingsProblemId,
+  return presentPreparedProtocol({
+    protocolId: created.flow.id,
+    ownerUserId: owner,
+    organizationId,
+    prepared,
   });
-  return {
-    ...presented,
-    embeddings_problem_id: prepared.embeddings_problem_id,
-    reference_source: prepared.reference_source,
-    prepare_problem: prepared,
-  };
 }
 
 export async function createAgentFlow(
@@ -552,10 +551,19 @@ export async function updateAgentProtocol(
     }
   }
 
+  const draftOnly = body.draft_only === true || body.draftOnly === true;
+  const correction = body.correction === true;
+  const contentChanged =
+    name !== undefined ||
+    challenge !== undefined ||
+    openingCanvasScene !== undefined ||
+    body.tags !== undefined ||
+    correction;
   const updated = await runVerificationCommand({
     type: "update",
     ownerUserId: owner,
     flowId: protocolId,
+    bumpContentRevision: !draftOnly && contentChanged,
     name,
     topic: challenge,
     artifacts,
@@ -576,13 +584,6 @@ export async function updateAgentProtocol(
   if (!updated.ok || !updated.flow) {
     throw new Error(updated.ok ? "update_failed" : updated.reason);
   }
-  const draftOnly = body.draft_only === true || body.draftOnly === true;
-  const contentChanged =
-    name !== undefined ||
-    challenge !== undefined ||
-    openingCanvasScene !== undefined ||
-    body.tags !== undefined ||
-    body.correction === true;
   if (!contentChanged && updated.flow.embeddingsProblemId) {
     return presentAgentProtocol(updated.flow);
   }
@@ -591,15 +592,42 @@ export async function updateAgentProtocol(
     protocol: presentAgentProtocol({ ...updated.flow, embeddingsTags: tags }),
     professorRaw: professorTraceFromBody(body),
     draftOnly,
+    correction,
+  });
+  return presentPreparedProtocol({
+    protocolId: updated.flow.id,
+    ownerUserId: owner,
+    organizationId,
+    prepared,
+  });
+}
+
+async function presentPreparedProtocol(input: {
+  protocolId: string;
+  ownerUserId: string;
+  organizationId: string;
+  prepared: PresentedPrepareProblem;
+}): Promise<PresentedAgentProtocol> {
+  const latest =
+    (await getAgentProtocol(undefined, input.protocolId, input.ownerUserId, input.organizationId)) ??
+    null;
+  const base = latest ?? presentAgentProtocol({
+    id: input.protocolId,
+    name: "",
+    topic: "",
+    questions: [],
+    actionCatalog: 4,
+    publicToken: "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    embeddingsProblemId: input.prepared.embeddings_problem_id,
   });
   return {
-    ...presentAgentProtocol({
-      ...updated.flow,
-      embeddingsProblemId: prepared.embeddings_problem_id ?? updated.flow.embeddingsProblemId,
-    }),
-    embeddings_problem_id: prepared.embeddings_problem_id,
-    reference_source: prepared.reference_source,
-    prepare_problem: prepared,
+    ...base,
+    embeddings_problem_id: input.prepared.embeddings_problem_id ?? base.embeddings_problem_id,
+    embeddings_problem_version: parseProblemVersion(base.embeddings_problem_version),
+    reference_source: input.prepared.reference_source,
+    prepare_problem: input.prepared,
   };
 }
 

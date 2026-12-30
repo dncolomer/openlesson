@@ -160,11 +160,22 @@ async function updateProtocolFromFields(input: {
     return { ok: false, status: 400, message };
   }
   const professorRaw = parseProfessorPathRaw(input.fields.referenceRaw);
+  const tags = normalizeFlowcfgTags(
+    String(input.fields.tags || "")
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean),
+  );
+  const flow = {
+    ...updated.flow,
+    embeddingsTags: tags.length ? tags : updated.flow.embeddingsTags,
+  };
   scheduleDeepLinkFollowUp(() =>
     prepareProblem({
-      flow: updated.flow,
+      flow,
       embeddingsProblemId: updated.flow.embeddingsProblemId,
       professorRaw,
+      correction: input.fields.correction === "1",
     }),
   );
   return {
@@ -231,9 +242,17 @@ export async function resolveDeepLinkSelection(
       const flow = await getVerificationFlowByToken(publicToken);
       if (!ownerUserId || !flow) return;
       if (flow.embeddingsProblemId) {
+        const tags = normalizeFlowcfgTags(
+          String(fields.tags || "")
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        );
         await prepareProblem({
-          flow,
+          flow: { ...flow, embeddingsTags: tags.length ? tags : flow.embeddingsTags },
           embeddingsProblemId: flow.embeddingsProblemId,
+          professorRaw: parseProfessorPathRaw(fields.referenceRaw),
+          correction: fields.correction === "1",
         });
       }
       await attachActivityClassMap({

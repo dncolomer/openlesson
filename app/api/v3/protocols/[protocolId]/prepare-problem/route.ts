@@ -35,6 +35,8 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
       protocol,
       catalogProblemId: catalogProblemIdFromBody(body),
       professorRaw: professorTraceFromBody(body),
+      draftOnly: body.draft_only === true || body.draftOnly === true,
+      correction: body.correction === true,
     });
     return NextResponse.json({ protocol_id: protocol.id, prepare_problem: prepared });
   } catch (error) {

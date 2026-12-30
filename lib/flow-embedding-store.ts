@@ -36,6 +36,7 @@ import {
   stampActivityRevisionOnRaw,
 } from "@/lib/activity-editor/revision";
 import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
+import { mergeProblemPinJson, parseProblemVersion } from "@/lib/problems/session-pin";
 
 const FLOW_EMBEDDING_GLOBAL = "__openlessonFlowEmbeddingStore";
 
@@ -359,9 +360,13 @@ export async function persistCompletedFlowEmbedding(
   const extra: FlowEmbeddingModelVectors = preferred ? { [preferred.model]: preferred.embedding } : {};
   const flowId = text(input.flowId);
   const flow = flowId ? await getVerificationFlowById(flowId) : null;
-  const stampedRaw = stampActivityRevisionOnRaw(
-    raw,
-    flow?.contentRevision ?? 1,
+  const stampedRaw = mergeProblemPinJson(
+    stampActivityRevisionOnRaw(raw, flow?.contentRevision ?? 1),
+    {
+      embeddingsProblemId: problemId || text(flow?.embeddingsProblemId),
+      embeddingsProblemVersion:
+        version ?? parseProblemVersion(flow?.embeddingsProblemVersion),
+    },
   ) as FlowEmbeddingRaw;
   const stored: StoredFlowEmbedding = {
     id: text(input.id) || makeId(),

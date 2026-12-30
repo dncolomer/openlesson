@@ -1,6 +1,11 @@
 import { mintActivityEditorDraftForSession } from "@/lib/activity-editor/open-draft";
 import { ltiLearnerPreviewPath, signedReviewerResultsPath } from "@/lib/lti/session";
 import { getAgentProtocol } from "@/lib/pow-api/agent-flow-management";
+import {
+  flowHasPublishedProblemVersion,
+  UNPUBLISHED_LEARNER_LAUNCH_MESSAGE,
+} from "@/lib/problems/session-pin";
+import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
 import { readSignedLaunchRecord } from "@/lib/signed-launch/durable-store";
 import { classifySignedLaunchConsume, isSignedUserRole } from "@/lib/signed-launch/token";
 import { signedLaunchSessionFromClaims } from "@/lib/signed-launch/session";
@@ -71,6 +76,16 @@ export async function consumeSignedLaunch(input: {
   }
   if (claims.role === "reviewer") {
     return { ok: true, session, redirectPath: signedReviewerResultsPath(flowToken) };
+  }
+  const flow = claims.activityId
+    ? await getVerificationFlowById(claims.activityId)
+    : null;
+  if (flow && !flowHasPublishedProblemVersion(flow)) {
+    return {
+      ok: false,
+      status: 409,
+      message: UNPUBLISHED_LEARNER_LAUNCH_MESSAGE,
+    };
   }
   return { ok: true, session, redirectPath: ltiLearnerPreviewPath(flowToken) };
 }

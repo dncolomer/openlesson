@@ -2,6 +2,25 @@
 
 Product name: **Uncertain Systems**.
 
+## Catalog versions on the public API
+
+Create and update (`POST`/`PATCH /api/v3/protocols`, MCP `create_protocol` / `update_protocol`) publish through the same host path as the editor: PUT draft, then POST publish, then bump `content_revision`. Send `draft_only: true` to save a catalog draft without publishing and without changing live published content or `content_revision`. `correction: true` is forwarded on create, update, editor republish, and prepare-problem. Tag changes on republish reach the published version.
+
+Responses include fresh `embeddings_problem_version` and `tags`. An unpublished activity returns `embeddings_problem_version: null` (never `0`).
+
+Results (`GET /api/v3/launches/results`, `GET /api/v3/protocols/{id}/people/{external_user_id}`, MCP `get_launch_result` / `get_protocol_person`) include `problem_version` and `activity_revision` on `result` and each run. Query `version` is optional: omit it to return every run (same as today, plus the version field). `version=latest` keeps the latest published version. A number keeps that version.
+
+New reads:
+
+- `GET /api/v3/catalog/tags` (MCP `list_catalog_tags`): tags this organization can see (own plus public).
+- `GET /api/v3/protocols/{protocol_id}/versions` (alias `/api/v3/activities/{activity_id}/versions`, MCP `list_protocol_versions`): published versions (`version`, `published_at`, `content_hash`, `title`).
+
+Catalog search with `tags` or `q` that matches nothing returns an empty list. It does not fall back to the unfiltered catalog.
+
+Learner launches (signed `user`, public identity claim, LTI student) on an activity with a catalog problem id and no published version are refused with HTTP 409. Authors can still preview a draft.
+
+After a signed author publish, the summary page stays. **Back** opens `return_url` with `activity_id` and `version` query parameters so you can store the result without the webhook.
+
 ## Author edit (activity_id)
 
 `POST /api/v3/launches` with `role: author` and `activity_id` now seeds the hosted editor from that activity (title, what users solve, instructions, time, tools, starting board, reference status). `GET /api/editor/{draft}` is no longer blank. Saving updates the same activity id. A missing activity in the organization is HTTP 404 on consume.

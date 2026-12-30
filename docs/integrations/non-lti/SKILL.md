@@ -187,14 +187,15 @@ To **edit** an activity you already stored, send that `activity_id` on the autho
 
 The hosted Thank You page has **Edit activity** (same draft, same org cookie). Group overview has the same control for authors.
 
-On save, Uncertain Systems redirects to `return_url` with:
+On save, Uncertain Systems keeps the summary page. **Back** opens `return_url` with:
 
 - `activity_id`
+- `version` (published catalog version; omitted when unpublished)
 - `public_token` (canvas token)
 - `external_context_id`
 - `external_user_id`
 
-If you set `webhook_url`, you also receive `activity.saved`.
+If you set `webhook_url`, you also receive `activity.saved`. You can store `activity_id` and `version` from the Back URL without the webhook.
 
 Store `activity_id`. User and reviewer launches need it. Author launches that omit it create a new activity.
 
@@ -221,6 +222,7 @@ Opens the **same overview** for that activity (labelled Group overview on signed
 When `return_url` is on the launch, the editor, canvas, and group overview show a **Back** control for the whole session (the launch cookie, not the first page query string). With `return_label` the control reads **Back to {label}**.
 
 - The button opens `return_url` in the top window when the screens are framed, and in the current tab otherwise.
+- After author publish, that URL includes `activity_id` and `version` query parameters.
 - It does not complete the activity and does not send `activity.completed`.
 - The editor saves the draft first when it can. The canvas asks for confirmation if the person is still working.
 
@@ -231,7 +233,7 @@ If `return_url` is omitted (reviewer launches may omit it), the button is hidden
 ### Author redirect query
 
 ```
-https://app.example.com/jobs/88/activities?activity_id=…&public_token=…&external_context_id=job_88&external_user_id=recruiter_21
+https://app.example.com/jobs/88/activities?activity_id=…&version=1&public_token=…&external_context_id=job_88&external_user_id=recruiter_21
 ```
 
 ### Webhook headers
@@ -412,7 +414,7 @@ Tokens are bound to the organization that minted them. Do not put the API key in
 1. Recruiter clicks **Add work sample** on job `job_88`.
 2. Your backend, with `sk_test_your_org_key_here`, `POST /api/v3/launches` as `author` with `external_context_id=job_88` and `return_url` to that job.
 3. Redirect (or iframe) to `launch_url`. The author opens the editor, defines or reuses an activity, can prepare a board and record a reference in other tabs, then saves. To change an existing activity, send its `activity_id` on this author launch.
-4. Uncertain Systems returns to `return_url` with `activity_id`. You store it on the job.
+4. The author sees a summary page. **Back** returns to `return_url` with `activity_id` and `version`. You store those on the job.
 5. For each applicant, `POST /api/v3/launches` as `user` with that `activity_id`, their `external_user_id`, and a `return_url` back to your application flow. Optional `webhook_url` receives `activity.completed` as a completion signal. Then pull `GET /api/v3/launches/results` for that person's runs.
 6. Hiring manager opens a `reviewer` launch for the same `activity_id` and sees the group overview.
 

@@ -9,10 +9,14 @@ import {
   getFlowcfgCatalogProblem,
   getFlowcfgProblemUncertaintyTree,
   listFlowcfgProblems,
+  listFlowcfgProblemVersions,
+  listFlowcfgTags,
   listReadyFlowcfgCatalogProblems,
   type FlowcfgCatalogProblem,
+  type FlowcfgProblemVersionSummary,
   type FlowcfgReadyCatalogProblem,
   type FlowcfgReferenceSource,
+  type FlowcfgTagCount,
 } from "@/lib/flowcfg-embeddings-api";
 import { listFlowEmbeddingsForOwner } from "@/lib/flow-embedding-store";
 import { productFlowEmbeddingKind } from "@/lib/product-flow";
@@ -164,14 +168,60 @@ export async function listAgentCatalogProblems(input?: {
   q?: string;
 }): Promise<PresentedCatalogProblem[]> {
   const apiKey = await resolveOrgEmbeddingsApiKey(input?.organizationId);
+  const tags = (input?.tags ?? []).map((tag) => tag.trim()).filter(Boolean);
+  const q = text(input?.q);
+  const filtered = tags.length > 0 || Boolean(q);
   const listed = await listFlowcfgProblems({
     apiKey: apiKey || undefined,
-    tags: input?.tags,
-    q: input?.q,
+    tags,
+    q: q || undefined,
   });
-  if (listed.length) return listed.map(presentCatalogProblem);
+  if (listed.length || filtered) return listed.map(presentCatalogProblem);
   const rows = await listReadyFlowcfgCatalogProblems({ apiKey: apiKey || undefined });
   return rows.map(presentCatalogProblem);
+}
+
+export async function listAgentCatalogTags(input?: {
+  organizationId?: string | null;
+}): Promise<FlowcfgTagCount[]> {
+  const apiKey = await resolveOrgEmbeddingsApiKey(input?.organizationId);
+  return listFlowcfgTags({ apiKey: apiKey || undefined, scope: "all" });
+}
+
+export type PresentedProtocolVersion = {
+  version: number;
+  published_at: string | null;
+  content_hash: string | null;
+  title: string | null;
+};
+
+function presentProtocolVersion(row: FlowcfgProblemVersionSummary): PresentedProtocolVersion {
+  let publishedAt: string | null = null;
+  if (typeof row.published_at === "number" && Number.isFinite(row.published_at)) {
+    const ms = row.published_at < 1e12 ? row.published_at * 1000 : row.published_at;
+    publishedAt = new Date(ms).toISOString();
+  } else if (typeof row.published_at === "string" && row.published_at.trim()) {
+    const parsed = Date.parse(row.published_at);
+    publishedAt = Number.isFinite(parsed) ? new Date(parsed).toISOString() : row.published_at.trim();
+  }
+  return {
+    version: row.version,
+    published_at: publishedAt,
+    content_hash: row.content_hash ?? null,
+    title: row.title ?? null,
+  };
+}
+
+export async function listAgentProtocolVersions(input: {
+  organizationId?: string | null;
+  embeddingsProblemId?: string | null;
+}): Promise<PresentedProtocolVersion[]> {
+  const problemId = text(input.embeddingsProblemId);
+  if (!problemId) return [];
+  const versions = await listFlowcfgProblemVersions(problemId, {
+    apiKey: (await resolveOrgEmbeddingsApiKey(input.organizationId)) || undefined,
+  });
+  return versions.map(presentProtocolVersion);
 }
 
 export function presentPrepareProblem(result: PrepareProblemResult): PresentedPrepareProblem {
@@ -190,6 +240,7 @@ export async function prepareAgentProtocol(input: {
   catalogProblemId?: string | null;
   professorRaw?: ReturnType<typeof parseProfessorPathRaw>;
   draftOnly?: boolean;
+  correction?: boolean;
 }): Promise<PresentedPrepareProblem> {
   const flow = await getVerificationFlowById(input.protocol.id);
   if (!flow) throw new Error("Protocol not found.");
@@ -201,6 +252,7 @@ export async function prepareAgentProtocol(input: {
     embeddingsProblemId: input.catalogProblemId ?? flow.embeddingsProblemId,
     professorRaw: input.professorRaw ?? null,
     draftOnly: input.draftOnly === true,
+    correction: input.correction === true,
   });
   return presentPrepareProblem(result);
 }

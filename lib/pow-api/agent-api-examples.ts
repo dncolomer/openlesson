@@ -61,6 +61,8 @@ function exampleQueryAndBody(name: string): {
 } {
   switch (name) {
     case "list_catalog_problems":
+    case "list_catalog_tags":
+    case "list_protocol_versions":
     case "list_protocols":
     case "get_protocol":
     case "delete_protocol":
@@ -94,6 +96,7 @@ function exampleQueryAndBody(name: string): {
         query: withOrgQuery({
           activity_id: AGENT_API_EXAMPLE_PROTOCOL_ID,
           external_user_id: "cand_9",
+          version: "latest",
         }),
         body: null,
       };
@@ -125,7 +128,7 @@ function exampleQueryAndBody(name: string): {
     case "update_protocol":
       return {
         query: withOrgQuery(),
-        body: withOrgBody({ name: "Linear systems (revised)" }),
+        body: withOrgBody({ name: "Linear systems (revised)", tags: ["bayes"] }),
       };
     case "create_protocol_link":
       return {

@@ -6,14 +6,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ActivityEditor } from "@/components/activity-editor/activity-editor";
 import { CanvasStatusCard } from "@/components/activity-editor/canvas-status-card";
 import {
+  activityEditorAuthorFieldsFrom,
   activityEditorHasChallenge,
   activityEditorPublishBody,
+  applyRemoteActivityEditorDraft,
   canvasWorkIsReady,
   canvasWorkStatusLabel,
   emptyActivityEditorDraft,
   emptyCanvasWorkState,
   formatBoardSummary,
   formatReferenceSummary,
+  incomingActivityEditorDraftIsStale,
   liveCanvasItemCount,
   mergeActivityEditorDraft,
 } from "@/lib/activity-editor/draft";
@@ -83,6 +86,43 @@ describe("activity editor draft sync", () => {
     expect(opened.revision).toBe(1);
     expect(opened.board.status).toBe("open");
     expect(opened.board.scene?.elements.some((item) => item.id === "t1")).toBe(true);
+  });
+
+  it("keeps live title and challenge text when a stale poll or canvas tab returns", () => {
+    const local = emptyActivityEditorDraft({
+      revision: 2,
+      name: "MultiplicaTest",
+      problem: "Prove that the user knows how to multiply numbers. more",
+      note: "work on the canvas and show your steps. extra",
+      durationMinutes: "20",
+    });
+    const remote = emptyActivityEditorDraft({
+      revision: 1,
+      name: "Multiplication",
+      problem: "",
+      note: "",
+      durationMinutes: "15",
+      board: {
+        status: "open",
+        scene: null,
+        itemCount: 0,
+        elapsedSeconds: 0,
+        durationMinutes: null,
+        updatedAt: null,
+      },
+    });
+    expect(incomingActivityEditorDraftIsStale(remote.revision, local.revision)).toBe(true);
+    const merged = applyRemoteActivityEditorDraft(
+      local,
+      { ...remote, revision: 3 },
+      activityEditorAuthorFieldsFrom(local),
+    );
+    expect(merged.revision).toBe(3);
+    expect(merged.name).toBe("MultiplicaTest");
+    expect(merged.problem).toContain("more");
+    expect(merged.note).toContain("extra");
+    expect(merged.durationMinutes).toBe("20");
+    expect(merged.board.status).toBe("open");
   });
 });
 

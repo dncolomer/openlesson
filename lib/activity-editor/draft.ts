@@ -212,6 +212,65 @@ export function mergeActivityEditorDraft(
   return next;
 }
 
+/** Text the host types on the wizard. Polls and canvas-tab sync must not replace these. */
+export type ActivityEditorAuthorFields = {
+  name: string;
+  problem: string;
+  note: string;
+  commands: string;
+  durationMinutes: string;
+  conversationLanguage: ActivityEditorLocale;
+};
+
+export function activityEditorAuthorFieldsFrom(
+  payload: ActivityEditorDraftPayload,
+): ActivityEditorAuthorFields {
+  return {
+    name: payload.name,
+    problem: payload.problem,
+    note: payload.note,
+    commands: payload.commands,
+    durationMinutes: payload.durationMinutes || "15",
+    conversationLanguage: payload.conversationLanguage,
+  };
+}
+
+/**
+ * Remote GET/PATCH bodies can lag the focused form. Keep the live author fields
+ * and take only revision plus canvas/handoff state from the server.
+ */
+export function applyRemoteActivityEditorDraft(
+  local: ActivityEditorDraftPayload,
+  remote: ActivityEditorDraftPayload,
+  author: ActivityEditorAuthorFields,
+): ActivityEditorDraftPayload {
+  return {
+    ...remote,
+    name: author.name,
+    problem: author.problem,
+    note: author.note,
+    commands: author.commands,
+    durationMinutes: author.durationMinutes || remote.durationMinutes || "15",
+    conversationLanguage: author.conversationLanguage,
+    board: remote.board,
+    reference: remote.reference,
+    published: remote.published,
+    revision: remote.revision,
+    handoffToken: remote.handoffToken || local.handoffToken,
+    handoffId: remote.handoffId || local.handoffId,
+    organizationId: remote.organizationId || local.organizationId,
+    theme: remote.theme ?? local.theme,
+  };
+}
+
+/** Drop in-flight GETs that started before a newer local write. */
+export function incomingActivityEditorDraftIsStale(
+  incomingRevision: number,
+  lastAppliedRevision: number,
+): boolean {
+  return incomingRevision < lastAppliedRevision;
+}
+
 export function canvasWorkIsReady(work: ActivityCanvasWorkState): boolean {
   return work.status === "saved" && (work.itemCount > 0 || flowOpeningCanvasHasContent(work.scene));
 }

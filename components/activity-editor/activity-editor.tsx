@@ -19,12 +19,16 @@ import { LtiActivityReuseList } from "@/components/lti/lti-activity-reuse-list";
 import { LtiCommandsAuthoring } from "@/components/lti/lti-commands-authoring";
 import { UncertaintyTreePanel } from "@/components/uncertainty-tree/uncertainty-tree-panel";
 import {
+  activityEditorAuthorFieldsFrom,
   activityEditorHasChallenge,
+  applyRemoteActivityEditorDraft,
   canvasWorkIsReady,
   emptyActivityEditorDraft,
   emptyCanvasWorkState,
+  incomingActivityEditorDraftIsStale,
   parseActivityEditorDraftPayload,
   type ActivityCanvasWorkKind,
+  type ActivityEditorAuthorFields,
   type ActivityEditorDraftPayload,
 } from "@/lib/activity-editor/draft";
 import { coerceActivityEditorLocale } from "@/lib/activity-editor/languages";
@@ -40,6 +44,7 @@ import {
   activityEditorToolsSummary,
 } from "@/lib/activity-editor/summary";
 import {
+  ACTIVITY_EDITOR_AUTOSAVE_MS,
   ACTIVITY_EDITOR_POLL_MS,
   activityEditorChannelName,
   activityEditorSyncMessage,
@@ -106,22 +111,13 @@ function notifyHandoffComplete(handoffId: string, item: LtiDeepLinkCatalogItem) 
   }
 }
 
-function applyDraftToForm(form: HTMLFormElement | null, draft: ActivityEditorDraftPayload) {
-  if (!form) return;
-  const set = (name: string, value: string) => {
-    const field = form.elements.namedItem(name);
-    if (field && "value" in field && !("length" in field && typeof field !== "string")) {
-      (field as { value: string }).value = value;
-    }
-  };
-  if (draft.name) set("name", draft.name);
-  if (draft.problem) set("problem", draft.problem);
-  if (draft.note) set("note", draft.note);
-  if (draft.durationMinutes) set("durationMinutes", draft.durationMinutes);
-  if (draft.conversationLanguage) set("conversationLanguage", draft.conversationLanguage);
-  if (draft.reference.durationMinutes != null) {
-    set("referenceDurationMinutes", String(draft.reference.durationMinutes));
-  }
+type AuthorSaveState = "idle" | "pending" | "saving" | "saved" | "error";
+
+function authorSaveLabel(state: AuthorSaveState): string {
+  if (state === "pending" || state === "saving") return "Saving…";
+  if (state === "saved") return "Saved";
+  if (state === "error") return "Could not save";
+  return "";
 }
 
 export function ActivityEditor({
@@ -163,14 +159,34 @@ export function ActivityEditor({
         commands: initialCommandsJson,
       }),
   );
+  const [fields, setFields] = useState<ActivityEditorAuthorFields>(() =>
+    activityEditorAuthorFieldsFrom(
+      initialDraft ||
+        emptyActivityEditorDraft({
+          handoffToken: handoffToken || "",
+          handoffId: handoffId || "",
+          commands: initialCommandsJson,
+        }),
+    ),
+  );
   const [language, setLanguage] = useState(() =>
     coerceActivityEditorLocale(initialDraft?.conversationLanguage),
   );
+  const [saveState, setSaveState] = useState<AuthorSaveState>("idle");
   const [blocked, setBlocked] = useState<{ board: boolean; reference: boolean }>({
     board: false,
     reference: false,
   });
   const createFormRef = useRef<HTMLFormElement | null>(null);
+  const fieldsRef = useRef(fields);
+  const languageRef = useRef(language);
+  const draftRef = useRef(draft);
+  const lastAppliedRevisionRef = useRef(draft.revision);
+  const refreshGenerationRef = useRef(0);
+  const saveTimerRef = useRef<number | null>(null);
+  fieldsRef.current = fields;
+  languageRef.current = language;
+  draftRef.current = draft;
   const token = String(draftToken || "").trim();
   const resolvedHandoff = handoffToken || draft.handoffToken;
   const resolvedHandoffId = handoffId || draft.handoffId;
@@ -180,10 +196,23 @@ export function ActivityEditor({
   const persistPatch = useCallback(
     async (patch: Record<string, unknown>, event: "updated" | "saved-board" | "saved-reference" | "discarded" = "updated") => {
       const run = async () => {
+        const liveAuthor = () => ({
+          ...fieldsRef.current,
+          conversationLanguage: languageRef.current,
+        });
         if (!token) {
-          setDraft((current) => ({ ...current, ...parseActivityEditorDraftPayload({ ...current, ...patch }) }));
+          setDraft((current) =>
+            applyRemoteActivityEditorDraft(
+              current,
+              parseActivityEditorDraftPayload({ ...current, ...patch }),
+              liveAuthor(),
+            ),
+          );
+          if (saveTimerRef.current == null) setSaveState("saved");
           return null;
         }
+        setSaveState("saving");
+        refreshGenerationRef.current += 1;
         const response = await fetch(activityEditorApiPath(token), {
           method: "PATCH",
           headers: { "content-type": "application/json" },
@@ -192,13 +221,23 @@ export function ActivityEditor({
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload?.error?.message || "Could not save the draft");
         const next = parseActivityEditorDraftPayload(payload.draft);
-        setDraft(next);
+        lastAppliedRevisionRef.current = Math.max(lastAppliedRevisionRef.current, next.revision);
+        setDraft((current) => applyRemoteActivityEditorDraft(current, next, liveAuthor()));
         publishActivityEditorSync(
           activityEditorSyncMessage({ draftToken: token, revision: next.revision, event }),
         );
+        if (saveTimerRef.current == null) setSaveState("saved");
         return next;
       };
-      const pending = persistChainRef.current.then(run, run);
+      const guarded = async () => {
+        try {
+          return await run();
+        } catch (err) {
+          setSaveState("error");
+          throw err;
+        }
+      };
+      const pending = persistChainRef.current.then(guarded, guarded);
       persistChainRef.current = pending.then(
         () => undefined,
         () => undefined,
@@ -210,13 +249,20 @@ export function ActivityEditor({
 
   const refreshDraft = useCallback(async () => {
     if (!token) return;
+    const generation = refreshGenerationRef.current + 1;
+    refreshGenerationRef.current = generation;
     const response = await fetch(activityEditorApiPath(token));
+    if (generation !== refreshGenerationRef.current) return;
     if (!response.ok) return;
     const payload = await response.json().catch(() => ({}));
     const next = parseActivityEditorDraftPayload(payload.draft);
-    setDraft(next);
-    setLanguage(coerceActivityEditorLocale(next.conversationLanguage));
-    applyDraftToForm(createFormRef.current, next);
+    if (incomingActivityEditorDraftIsStale(next.revision, lastAppliedRevisionRef.current)) return;
+    lastAppliedRevisionRef.current = Math.max(lastAppliedRevisionRef.current, next.revision);
+    const author = {
+      ...fieldsRef.current,
+      conversationLanguage: languageRef.current,
+    };
+    setDraft((current) => applyRemoteActivityEditorDraft(current, next, author));
   }, [token]);
 
   useEffect(() => {
@@ -270,19 +316,20 @@ export function ActivityEditor({
 
   function snapshotForm(): Record<string, unknown> {
     const form = createFormRef.current;
-    if (!form) return { conversationLanguage: language };
-    const body = formBody(form);
+    const body = form ? formBody(form) : {};
+    const live = fieldsRef.current;
+    const currentDraft = draftRef.current;
     const referenceDurationRaw = String(body.referenceDurationMinutes || "").trim();
     const referenceDurationMinutes = referenceDurationRaw ? Number(referenceDurationRaw) : null;
     return {
-      name: body.name || "",
-      problem: body.problem || "",
-      note: body.note || "",
-      commands: body.commands || "",
-      durationMinutes: body.durationMinutes || draft.durationMinutes || "15",
-      conversationLanguage: language,
+      name: live.name,
+      problem: live.problem,
+      note: live.note,
+      commands: live.commands || body.commands || currentDraft.commands || "",
+      durationMinutes: live.durationMinutes || currentDraft.durationMinutes || "15",
+      conversationLanguage: languageRef.current,
       reference: {
-        ...draft.reference,
+        ...currentDraft.reference,
         durationMinutes:
           referenceDurationMinutes != null && Number.isFinite(referenceDurationMinutes)
             ? referenceDurationMinutes
@@ -295,8 +342,51 @@ export function ActivityEditor({
     return parseActivityEditorDraftPayload({
       ...draft,
       ...snapshotForm(),
-      conversationLanguage: language,
+      conversationLanguage: languageRef.current,
     });
+  }
+
+  const flushSave = useCallback(() => {
+    if (saveTimerRef.current != null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (!token) {
+      setSaveState("saved");
+      return;
+    }
+    void persistPatch(snapshotForm()).catch(() => setSaveState("error"));
+  }, [persistPatch, token]);
+
+  const scheduleSave = useCallback(() => {
+    setSaveState("pending");
+    if (saveTimerRef.current != null) window.clearTimeout(saveTimerRef.current);
+    if (!token) {
+      setSaveState("saved");
+      return;
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      flushSave();
+    }, ACTIVITY_EDITOR_AUTOSAVE_MS);
+  }, [flushSave, token]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current != null) window.clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  function updateAuthorField<K extends keyof ActivityEditorAuthorFields>(
+    key: K,
+    value: ActivityEditorAuthorFields[K],
+  ) {
+    setFields((current) => {
+      const next = { ...current, [key]: value };
+      fieldsRef.current = next;
+      return next;
+    });
+    scheduleSave();
   }
 
   function step1Issue(): string {
@@ -307,6 +397,7 @@ export function ActivityEditor({
   }
 
   function goToStep(next: ActivityEditorWizardStepId) {
+    flushSave();
     if (next > step) {
       const issue = step1Issue();
       if (issue) {
@@ -353,12 +444,12 @@ export function ActivityEditor({
     if (!resolvedHandoff) return;
     event.preventDefault();
     const body = formBody(event.currentTarget);
-    if (!activityEditorHasChallenge({ ...draft, problem: body.problem || draft.problem })) {
+    if (!activityEditorHasChallenge({ ...draft, problem: body.problem || fields.problem })) {
       setError(terms.challengeRequired);
       setStep(1);
       return;
     }
-    if (!String(body.name || draft.name || "").trim()) {
+    if (!String(body.name || fields.name || "").trim()) {
       setError("Activity title is required.");
       setStep(1);
       return;
@@ -498,9 +589,19 @@ export function ActivityEditor({
           className={`${AE_CARD} flex min-w-0 flex-col`}
           data-lti-deep-link-create-problem=""
           onSubmit={onCreateFormSubmit}
-          onBlur={() => {
-            if (!token) return;
-            void persistPatch(snapshotForm()).catch(() => undefined);
+          onBlur={(event) => {
+            const next = event.relatedTarget;
+            if (next instanceof Node && event.currentTarget.contains(next)) return;
+            flushSave();
+          }}
+          onChange={(event) => {
+            const target = event.target;
+            if (
+              target instanceof HTMLSelectElement &&
+              target.name === "referenceDurationMinutes"
+            ) {
+              scheduleSave();
+            }
           }}
         >
           <input type="hidden" name="type" value="create_protocol" />
@@ -639,8 +740,10 @@ export function ActivityEditor({
                 name="name"
                 required={step === 1}
                 maxLength={200}
-                defaultValue={draft.name}
+                value={fields.name}
+                onChange={(event) => updateAuthorField("name", event.target.value)}
                 placeholder="Medical test Bayes"
+                data-activity-editor-field="name"
               />
             </label>
             <label className="mt-4 block">
@@ -650,8 +753,10 @@ export function ActivityEditor({
                 name="problem"
                 required={problemRequired && step === 1}
                 maxLength={8000}
-                defaultValue={draft.problem}
+                value={fields.problem}
+                onChange={(event) => updateAuthorField("problem", event.target.value)}
                 placeholder="A test is 99% accurate. Prevalence is 0.5%. What is P(disease | positive)?"
+                data-activity-editor-field="problem"
               />
             </label>
             <label className="mt-4 block">
@@ -660,8 +765,10 @@ export function ActivityEditor({
                 className={`${AE_FIELD} min-h-20 resize-y`}
                 name="note"
                 maxLength={500}
-                defaultValue={draft.note}
+                value={fields.note}
+                onChange={(event) => updateAuthorField("note", event.target.value)}
                 placeholder="Work on the canvas. Write the steps you take."
+                data-activity-editor-field="note"
               />
             </label>
             <section className="mt-6 space-y-3" data-activity-exercise-time="">
@@ -673,8 +780,9 @@ export function ActivityEditor({
                 <select
                   className={AE_FIELD}
                   name="durationMinutes"
-                  defaultValue={draft.durationMinutes || "15"}
+                  value={fields.durationMinutes || "15"}
                   required={step === 1}
+                  onChange={(event) => updateAuthorField("durationMinutes", event.target.value)}
                 >
                   {FLOW_COUNTDOWN_MINUTES.map((minutes) => (
                     <option key={minutes} value={minutes}>
@@ -712,23 +820,31 @@ export function ActivityEditor({
                 value={language}
                 onChange={(locale) => {
                   setLanguage(locale);
+                  languageRef.current = locale;
+                  setFields((current) => {
+                    const next = { ...current, conversationLanguage: locale };
+                    fieldsRef.current = next;
+                    return next;
+                  });
                   void persistPatch({ ...snapshotForm(), conversationLanguage: locale }).catch(
-                    () => undefined,
+                    () => setSaveState("error"),
                   );
                 }}
               />
             </div>
             <div className="mt-8">
               <LtiCommandsAuthoring
-                getTitle={() => {
-                  const field = createFormRef.current?.elements.namedItem("name");
-                  return field && "value" in field ? String(field.value) : "";
-                }}
-                getProblem={() => {
-                  const field = createFormRef.current?.elements.namedItem("problem");
-                  return field && "value" in field ? String(field.value) : "";
-                }}
+                getTitle={() => fieldsRef.current.name}
+                getProblem={() => fieldsRef.current.problem}
                 initialJson={initialCommandsJson || draft.commands}
+                onJsonChange={(json) => {
+                  setFields((current) => {
+                    const next = { ...current, commands: json };
+                    fieldsRef.current = next;
+                    return next;
+                  });
+                  scheduleSave();
+                }}
               />
             </div>
           </div>
@@ -775,15 +891,24 @@ export function ActivityEditor({
             data-lti-deep-link-publish=""
             data-activity-wizard-footer=""
           >
-            <button
-              type="button"
-              className={AE_BTN_SECONDARY}
-              disabled={step === 1}
-              data-activity-wizard-back=""
-              onClick={() => goToStep(activityEditorWizardStep(step - 1))}
-            >
-              Back
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                className={AE_BTN_SECONDARY}
+                disabled={step === 1}
+                data-activity-wizard-back=""
+                onClick={() => goToStep(activityEditorWizardStep(step - 1))}
+              >
+                Back
+              </button>
+              <p
+                className="text-xs text-[var(--kr-ink-muted)]"
+                data-activity-editor-save={saveState}
+                aria-live="polite"
+              >
+                {authorSaveLabel(saveState)}
+              </p>
+            </div>
             <button
               type="button"
               className={AE_BTN}

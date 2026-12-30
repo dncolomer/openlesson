@@ -468,5 +468,6 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "utf8",
     );
     expect(baseline).toContain("content_revision integer DEFAULT 1 NOT NULL");
+    expect(baseline).toContain("COMMENT ON COLUMN public.verify_flows.content_revision");
   });
 });

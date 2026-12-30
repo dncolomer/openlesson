@@ -1022,6 +1022,13 @@ COMMENT ON COLUMN public.verify_flows.embeddings_problem_id IS
 
 
 --
+-- Name: COLUMN verify_flows.content_revision; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.verify_flows.content_revision IS 'Author save counter. Starts at 1. User runs store the revision they ran.';
+
+
+--
 -- Name: agent_api_keys agent_api_keys_key_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 

@@ -330,7 +330,7 @@ export function TapScoreClient({
     flushSpeechSegment,
     resetSpeechTracking,
   } = useTapSpeechProofOfWork(
-    phase === "live" && enforcedChannels.audio,
+    phase === "live" && dictateActive,
     idlePowContext,
   );
 
@@ -353,7 +353,7 @@ export function TapScoreClient({
   const tapThoughtSpeech = useSessionThoughtInterface({
     enabled:
       isTapLiveThoughtSpeechEnabled(phase) &&
-      (enforcedChannels.audio || dictateActive),
+      dictateActive,
     speechLang,
     sessionId: tapSessionId || sessionId || undefined,
     captureKeys: false,

@@ -38,7 +38,8 @@ describe("enforced channel purity", () => {
     expect(tap).toContain("enforcedChannelsRef.current");
     expect(tap).toContain("enforcedChannelsKey");
     expect(tap).toContain("onDictateActive={setDictateActive}");
-    expect(tap).toContain("enforcedChannels.audio || dictateActive");
+    expect(tap).toContain("dictateActive");
+    expect(tap).not.toContain("enforcedChannels.audio || dictateActive");
     expect(read("components/VerificationFlowRunner.tsx")).toContain(
       "enforcedChannels={enforcedChannels}",
     );

@@ -223,8 +223,10 @@ describe("session sidebar mode configuration", () => {
     expect(mountEffect).not.toContain("getUserMedia");
     expect(mountEffect).not.toContain("getDisplay" + "Media");
     expect(signals).toContain("captureAudio");
-    expect(signals).toContain("if (!wantAudio) return;");
+    expect(signals).not.toContain("if (!wantAudio) return;");
     expect(signals).toContain("void openMic()");
+    expect(signals).toContain("onEnableAudio");
+    expect(mountEffect).not.toContain("openMic");
     expect(readFileSync(join(ROOT, "components/thought-ui/ThoughtMemoryPanel.tsx"), "utf8")).not.toContain(
       "Search traces",
     );

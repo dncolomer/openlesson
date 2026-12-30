@@ -920,7 +920,7 @@ export function ileWorkCanvasNoteLabel(kind?: string | null): string {
     case "subdivide":
       return "Subdivide";
     case "dictate":
-      return "Dictate";
+      return "Voice";
     default:
       return BOARD_INSTRUCTION_NOTE_LABEL;
   }

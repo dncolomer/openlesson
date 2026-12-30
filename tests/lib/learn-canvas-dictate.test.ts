@@ -78,7 +78,7 @@ describe("canvas dictate live text", () => {
     expect(opened.changed).toBe(true);
     expect(opened.elementId).toBeTruthy();
     expect(String(dictateLabel(opened.scene)?.originalText || dictateLabel(opened.scene)?.text || "")).toBe(
-      "Dictate",
+      "Voice",
     );
     expect(String(dictateBodyText(opened.scene, opened.elementId)?.originalText || "")).toBe("");
     expect(opened.scene.elements.some((el) => el.customData?.[BOARD_INSTRUCTION_NOTE_KEY] === "body")).toBe(
@@ -170,7 +170,7 @@ describe("canvas dictate text element", () => {
     expect(text?.customData).toMatchObject({ author: ILE_CANVAS_DICTATE_AUTHOR });
     expect(text?.customData).not.toMatchObject({ ileXaiTurn: true });
     expect(String(dictateLabel(placed.scene)?.originalText || dictateLabel(placed.scene)?.text || "")).toBe(
-      "Dictate",
+      "Voice",
     );
     expect(placed.scene.elements.length).toBeGreaterThan(2);
     const textRect = ileWorkCanvasElementRect(body ?? text!);

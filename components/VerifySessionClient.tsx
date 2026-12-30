@@ -854,6 +854,7 @@ export function TapScoreClient({
       bgImage={bgImage}
       t={t}
       workspaceTitle={workspaceTitle}
+      flowName={flowName}
       minutes={minutes}
       setMinutes={setMinutes}
       conversationLanguage={conversationLanguage}

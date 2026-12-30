@@ -23,6 +23,7 @@ import "unsys-canvas/styles.css";
 import { SelectedToolsCanvasFrame } from "@/components/unsys-canvas/selected-tools-canvas-frame";
 import { SessionPowLogOverlay } from "@/components/session-view/session-pow-log-overlay";
 import { configHasSelectedPowerTools } from "@/lib/lti/student-tools";
+import { commandsConfigHasSubmitTab } from "@/lib/session-assignment";
 import {
   usePublishSessionProof,
   useSessionBranchSlot,
@@ -369,8 +370,11 @@ export function UnsysCanvasHost({
       data-unsys-canvas-host=""
       className="relative h-full min-h-0 w-full overflow-hidden"
     >
-      {restrictBuiltinCatalog ? (
-        <SelectedToolsCanvasFrame hideCommandsTab={!configHasSelectedPowerTools(commandsConfig)}>
+      {restrictBuiltinCatalog || commandsConfigHasSubmitTab(commandsConfig) ? (
+        <SelectedToolsCanvasFrame
+          hideCommandsTab={restrictBuiltinCatalog && !configHasSelectedPowerTools(commandsConfig)}
+          preferSubmit={commandsConfigHasSubmitTab(commandsConfig)}
+        >
           {canvas}
         </SelectedToolsCanvasFrame>
       ) : (

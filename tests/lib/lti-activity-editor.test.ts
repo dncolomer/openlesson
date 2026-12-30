@@ -17,6 +17,7 @@ import {
   commandFromPowerTool,
   commandFromStudentToolPreset,
   commandsJsonFromStudentTools,
+  defaultStudentInputCommandsJson,
   STUDENT_TOOL_PRESETS,
   studentChoiceIssues,
   studentToolsFromCommandsJson,
@@ -36,6 +37,13 @@ describe("lti student tools", () => {
     expect(selection.presetIds).toEqual(["answer_box", "number_input"]);
     expect(selection.powerToolIds).toEqual([]);
     expect(selection.extra).toEqual([]);
+  });
+
+  it("keeps empty JSON as none and starts new drafts with Answer box", () => {
+    expect(studentToolsFromCommandsJson("").presetIds).toEqual([]);
+    expect(studentToolsFromCommandsJson(defaultStudentInputCommandsJson()).presetIds).toEqual([
+      "answer_box",
+    ]);
   });
 
   it("defaults student input to none and writes canvas power tools as builtin commands", () => {

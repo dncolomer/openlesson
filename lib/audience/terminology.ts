@@ -150,7 +150,7 @@ const LTI: ProductTerms = {
   userToolsHeading: "What can students use while they work?",
   userInput: "Student input",
   userInputHint:
-    "The default is None: students just work on the canvas. Switch on optional ways to hand something in.",
+    "Answer box is on by default. Students type the result on the Submit tab. Pick None if they should only work on the canvas.",
   userInputNone: "Students just work on the canvas.",
   powerToolsHint: "These tools use AI on the board, on the spot, to help the student break things down.",
   exerciseTimeLimit: "Time for students",
@@ -269,7 +269,7 @@ const SIGNED: ProductTerms = {
   userToolsHeading: "What can users use while they work?",
   userInput: "User input",
   userInputHint:
-    "The default is None: users just work on the canvas. Switch on optional ways to hand something in.",
+    "Answer box is on by default. Users type the result on the Submit tab. Pick None if they should only work on the canvas.",
   userInputNone: "Users just work on the canvas.",
   powerToolsHint: "These tools use AI on the board, on the spot, to help the user break things down.",
   exerciseTimeLimit: "Time for users",

@@ -417,25 +417,29 @@ export function ActivityEditor({
     setMaxReached((current) => (next > current ? next : current));
   }
 
-  function openWork(kind: ActivityCanvasWorkKind, redo = false) {
+  async function openWork(kind: ActivityCanvasWorkKind, redo = false) {
     if (!token) {
       setError("This editor needs a saved draft before the canvas can open in another tab.");
       return;
     }
     const href = kind === "board" ? activityEditorBoardPath(token) : activityEditorReferencePath(token);
-    const opened = window.open(href, `us-activity-${kind}-${token}`);
-    setBlocked((current) => ({ ...current, [kind]: !opened }));
     if (kind === "board") goToStep(2);
-    void persistPatch(
-      {
-        ...snapshotForm(),
-        [kind]: {
-          ...(redo ? emptyCanvasWorkState() : draft[kind]),
-          status: "open",
+    try {
+      await persistPatch(
+        {
+          ...snapshotForm(),
+          [kind]: {
+            ...(redo ? emptyCanvasWorkState() : draft[kind]),
+            status: "open",
+          },
         },
-      },
-      "updated",
-    ).catch((err) => setError(err instanceof Error ? err.message : "Could not open the canvas"));
+        "updated",
+      );
+      const opened = window.open(href, `us-activity-${kind}-${token}`);
+      setBlocked((current) => ({ ...current, [kind]: !opened }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open the canvas");
+    }
   }
 
   async function removeWork(kind: ActivityCanvasWorkKind) {
@@ -857,8 +861,8 @@ export function ActivityEditor({
                   work={draft.board}
                   href={boardHref}
                   blocked={blocked.board}
-                  onOpen={() => openWork("board")}
-                  onRedo={() => openWork("board", true)}
+                  onOpen={() => void openWork("board")}
+                  onRedo={() => void openWork("board", true)}
                   onRemove={() => void removeWork("board")}
                 />
               </div>
@@ -903,8 +907,8 @@ export function ActivityEditor({
                 referenceWork={draft.reference}
                 referenceHref={referenceHref}
                 referenceBlocked={blocked.reference}
-                onOpenReference={() => openWork("reference")}
-                onRedoReference={() => openWork("reference", true)}
+                onOpenReference={() => void openWork("reference")}
+                onRedoReference={() => void openWork("reference", true)}
                 onRemoveReference={() => void removeWork("reference")}
               />
             </div>

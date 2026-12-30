@@ -392,6 +392,11 @@ describe("Unsys Canvas host wiring", () => {
     expect(host).toContain("commandsConfig");
     expect(host).toContain("restrictBuiltinCatalog");
     expect(host).toContain("SelectedToolsCanvasFrame");
+    expect(host).toContain("preferSubmit");
+    expect(host).toContain("commandsConfigHasSubmitTab");
+    expect(read("components/unsys-canvas/selected-tools-canvas-frame.tsx")).toContain(
+      "data-unsys-canvas-prefer-submit",
+    );
     expect(host).toContain("commandBridge");
     expect(host).toContain("createHostCommandBridge");
     expect(host).toContain("canvasRef");

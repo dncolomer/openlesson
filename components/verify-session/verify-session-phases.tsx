@@ -44,7 +44,12 @@ import { useSessionSidebarStyle } from "@/lib/use-session-sidebar-style";
 import { TapLiveClock } from "@/components/verify-session/verify-live-clock";
 import { TapThoughtButton } from "@/components/verify-session/verify-thought-button";
 import { TapAestheticSection } from "@/components/verify-session/verify-aesthetic-section";
+import { AssignmentPanel } from "@/components/session-view/assignment-panel";
 import { SessionTopicCardTimerProvider, SessionTopicChapter } from "@/components/session-view/work-canvas-dock-bar";
+import {
+  sessionAssignmentFinishFromCommands,
+  sessionAssignmentFrom,
+} from "@/lib/session-assignment";
 import { TapSessionSignals } from "@/components/session-view/session-signals";
 import { SessionStartBackButton } from "@/components/session-view/session-start-back-button";
 import { FLOW_END_KICKERS } from "@/lib/session-stage-progress";
@@ -116,6 +121,7 @@ export function TapScorePhases(props: {
   bgImage: string | null;
   t: Translate;
   workspaceTitle: string;
+  flowName?: string | null;
   minutes: number;
   setMinutes: (n: number) => void;
   conversationLanguage: SpokenLocale;
@@ -212,6 +218,7 @@ export function TapScorePhases(props: {
     bgImage,
     t,
     workspaceTitle,
+    flowName = null,
     minutes,
     setMinutes,
     conversationLanguage,
@@ -290,6 +297,18 @@ export function TapScorePhases(props: {
       }
     />
   );
+  const assignment = sessionAssignmentFrom({
+    title: flowName || workspaceTitle,
+    problem:
+      canvasProblem ||
+      startingTopics.find((topic) => topic.id === startingTopicId)?.openingQuestion ||
+      startingTopics.find((topic) => topic.id === startingTopicId)?.title ||
+      "",
+  });
+  const assignmentFinish = sessionAssignmentFinishFromCommands({
+    commandsConfig,
+    finishAction: "end_session",
+  }).hint;
 
   const [pendingStart, setPendingStart] = useState<{ topic: TapStartingTopic } | null>(null);
   const passGuard = useRef(false);
@@ -939,6 +958,7 @@ export function TapScorePhases(props: {
                       }
                     >
                       {liveTopicChapter}
+                      <AssignmentPanel assignment={assignment} finishHint={assignmentFinish} />
                     </SessionTopicCardTimerProvider>
                   ),
                   footer: (

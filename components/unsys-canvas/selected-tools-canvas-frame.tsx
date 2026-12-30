@@ -23,24 +23,36 @@ function activateFallbackTab(root: HTMLElement) {
   next?.click();
 }
 
+function activateSubmitTab(root: HTMLElement) {
+  const submit = root.querySelector<HTMLButtonElement>("[data-unsys-canvas-guide-tab='submit']");
+  if (!submit || submit.getAttribute("aria-selected") === "true") return;
+  submit.click();
+}
+
 /**
  * unsys-canvas 0.6.0 always paints the full builtin Commands catalog.
  * Host CSS hides those tiles so only teacher-selected extended commands remain.
  */
 export function SelectedToolsCanvasFrame({
   hideCommandsTab,
+  preferSubmit = false,
   children,
 }: {
   hideCommandsTab: boolean;
+  preferSubmit?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || !hideCommandsTab) return;
-    activateFallbackTab(root);
-    const observer = new MutationObserver(() => activateFallbackTab(root));
+    if (!root) return;
+    const sync = () => {
+      if (preferSubmit) activateSubmitTab(root);
+      if (hideCommandsTab) activateFallbackTab(root);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
     observer.observe(root, {
       subtree: true,
       attributes: true,
@@ -48,7 +60,7 @@ export function SelectedToolsCanvasFrame({
       childList: true,
     });
     return () => observer.disconnect();
-  }, [hideCommandsTab]);
+  }, [hideCommandsTab, preferSubmit]);
 
   return (
     <div
@@ -56,6 +68,7 @@ export function SelectedToolsCanvasFrame({
       className="h-full min-h-0 w-full"
       data-unsys-canvas-selected-tools-only=""
       data-unsys-canvas-hide-commands-tab={hideCommandsTab ? "" : undefined}
+      data-unsys-canvas-prefer-submit={preferSubmit ? "" : undefined}
     >
       <style>{SELECTED_TOOLS_CSS}</style>
       {children}

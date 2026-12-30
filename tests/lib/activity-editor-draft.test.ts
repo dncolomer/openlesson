@@ -252,10 +252,13 @@ describe("activity editor board save/load", () => {
 
   it("records live TAP actions on the reference canvas and themes ink", () => {
     const page = readFileSync(join(__dirname, "../../components/activity-editor/canvas-work-page.tsx"), "utf8");
-    expect(page).toContain("onEvent");
+    expect(page).toContain("onCanvasPowActions");
     expect(page).toContain("actionsRef");
     expect(page).toContain("unsysCanvasInkChrome");
-    expect(page).toContain("UnsysCanvasPowAdapter");
+    expect(page).toContain("UnsysCanvasHost");
+    expect(page).toContain("AssignmentPanel");
+    expect(page).toContain("activitySolveOpeningScene");
+    expect(page).toContain("commandsConfig");
     expect(page).toContain("actions: kind === \"reference\" ? actionsRef.current : []");
     expect(page).toContain("Recording canvas work. Microphone stays off until you press Dictate.");
     expect(page).not.toContain("Recording…");

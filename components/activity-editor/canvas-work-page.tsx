@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTerms } from "@/components/audience/audience-provider";
-import { UnsysCanvas } from "unsys-canvas";
-import type { UnsysCanvasEvent, UnsysCanvasScene } from "unsys-canvas";
-import "unsys-canvas/styles.css";
+import { AssignmentPanel } from "@/components/session-view/assignment-panel";
+import { UnsysCanvasHost } from "@/components/unsys-canvas/unsys-canvas-host";
 import {
   LTI_BTN,
   LTI_BTN_SECONDARY,
@@ -19,6 +18,12 @@ import {
   type ActivityCanvasWorkKind,
   type ActivityEditorDraftPayload,
 } from "@/lib/activity-editor/draft";
+import { parsedCommandsFromJson } from "@/lib/lti/student-tools";
+import {
+  activitySolveOpeningScene,
+  sessionAssignmentFinishFromCommands,
+  sessionAssignmentFromDraft,
+} from "@/lib/session-assignment";
 import {
   activityEditorSyncMessage,
   publishActivityEditorSync,
@@ -27,8 +32,6 @@ import {
   sessionSidebarStyleToUnsysCanvasStyle,
   unsysCanvasInkChrome,
 } from "@/lib/unsys-canvas/unsys-canvas-style";
-import { UnsysCanvasPowAdapter } from "@/lib/unsys-canvas/unsys-canvas-pow-adapter";
-import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import { openCanvasScene } from "@/lib/work-canvas/work-canvas-open-scene";
 import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 import type { IleWorkCanvasScene } from "@/lib/work-canvas/work-canvas";
@@ -53,14 +56,11 @@ export function ActivityCanvasWorkPage({
 }) {
   const startedAt = useRef(Date.now());
   const liveRef = useRef<IleWorkCanvasScene>(
-    parseFlowOpeningCanvasScene(
-      kind === "board" ? initialDraft.board.scene : initialDraft.reference.scene,
-    ) || (EMPTY_SCENE as IleWorkCanvasScene),
+    activitySolveOpeningScene(kind, initialDraft) || (EMPTY_SCENE as IleWorkCanvasScene),
   );
   const actionsRef = useRef<IleWorkCanvasPowEvent[]>(
     kind === "reference" ? [...(initialDraft.reference.actions ?? [])] : [],
   );
-  const adapterRef = useRef(new UnsysCanvasPowAdapter());
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -78,14 +78,20 @@ export function ActivityCanvasWorkPage({
     () => openCanvasScene(liveRef.current, true, inkChrome),
     [inkChrome],
   );
+  const assignment = sessionAssignmentFromDraft(initialDraft);
+  const commandsConfig = useMemo(
+    () => (kind === "reference" ? parsedCommandsFromJson(initialDraft.commands) : null),
+    [initialDraft.commands, kind],
+  );
+  const finishHint = sessionAssignmentFinishFromCommands({
+    commandsJson: initialDraft.commands,
+    commandsConfig,
+    finishAction: "save",
+  }).hint;
   const limitMinutes =
     kind === "reference" && initialDraft.reference.durationMinutes
       ? initialDraft.reference.durationMinutes
       : null;
-
-  useEffect(() => {
-    adapterRef.current.reset(liveRef.current);
-  }, []);
 
   useEffect(() => {
     void fetch(activityEditorApiPath(draftToken), {
@@ -264,20 +270,31 @@ export function ActivityCanvasWorkPage({
       </header>
       {message ? <p className="px-4 py-2 text-sm text-[var(--lti-danger)]">{message}</p> : null}
       <div className="min-h-0 flex-1" data-activity-canvas-host="">
-        <UnsysCanvas
+        <UnsysCanvasHost
           boardId={`activity-${kind}`}
-          initialScene={openedScene as UnsysCanvasScene}
-          style={packageStyle}
+          initialScene={openedScene}
+          sidebarStyle={style}
+          liveCanvasChrome
+          restrictBuiltinCatalog={kind === "reference"}
+          commandsConfig={commandsConfig}
+          commandPreview
+          commandActor={{ id: "author", label: "Author" }}
           onSceneChange={(scene) => {
-            liveRef.current = scene as IleWorkCanvasScene;
+            liveRef.current = scene;
           }}
-          onEvent={(events: UnsysCanvasEvent[]) => {
+          onCanvasPowActions={(events) => {
             if (kind !== "reference" || !events.length) return;
-            const pow = adapterRef.current.ingest(events, liveRef.current);
-            if (pow.length) actionsRef.current = [...actionsRef.current, ...pow];
+            actionsRef.current = [...actionsRef.current, ...events];
           }}
           onAsk={async () => ({ text: "" })}
-          actor={{ id: "author", label: "Author" }}
+          slots={{
+            topic: (
+              <AssignmentPanel
+                assignment={assignment}
+                finishHint={kind === "reference" ? finishHint : undefined}
+              />
+            ),
+          }}
         />
       </div>
     </main>

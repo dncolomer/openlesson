@@ -12,6 +12,7 @@ import {
 } from "@/lib/activity-editor/reference-trace";
 import type { IleWorkCanvasPowEvent } from "@/lib/work-canvas/work-canvas-pow";
 import { parseClassApproachIds, type ClassApproachId } from "@/lib/lti/activity-comparison";
+import { defaultStudentInputCommandsJson } from "@/lib/lti/student-tools";
 import type { LtiColorScheme } from "@/lib/lti/theme";
 import {
   flowOpeningCanvasHasContent,
@@ -136,7 +137,7 @@ export function emptyActivityEditorDraft(
     name: "",
     problem: "",
     note: "",
-    commands: "",
+    commands: defaultStudentInputCommandsJson(),
     simulateClass: false,
     classSize: "24",
     approaches: ["methodical", "trial_and_error", "shortcut_seeking", "gets_stuck_early"],

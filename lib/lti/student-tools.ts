@@ -453,6 +453,11 @@ export function commandsConfigFromStudentTools(input: {
   };
 }
 
+/** New activities start with Answer box so the Submit tab is present. Authors can still pick None. */
+export function defaultStudentInputCommandsJson(): string {
+  return commandsJsonFromStudentTools({ presetIds: ["answer_box"] });
+}
+
 export function commandsJsonFromStudentTools(input: {
   presetIds: readonly string[];
   powerToolIds?: readonly string[];

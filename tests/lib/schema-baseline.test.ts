@@ -47,6 +47,7 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       "20261216200000_rename_unsys_model_seed.sql",
       "20261217120000_drop_xai_file_columns.sql",
       "20261230120000_activity_content_revision.sql",
+      "20261230130000_problem_catalog_v2.sql",
     ]);
   });
 
@@ -469,5 +470,26 @@ describe("verification-only database schema baseline & upgrade contract", () => 
     );
     expect(baseline).toContain("content_revision integer DEFAULT 1 NOT NULL");
     expect(baseline).toContain("COMMENT ON COLUMN public.verify_flows.content_revision");
+  });
+
+  it("ships additive problem catalog v2 columns for host keys, mirrors, and session pins", () => {
+    const migrationPath = join(ROOT, "supabase/migrations/20261230130000_problem_catalog_v2.sql");
+    const upgradePath = join(ROOT, "supabase/upgrade/20261230130000_problem_catalog_v2.sql");
+    expect(existsSync(migrationPath)).toBe(true);
+    expect(existsSync(upgradePath)).toBe(true);
+    for (const sqlPath of [migrationPath, upgradePath]) {
+      const sql = readFileSync(sqlPath, "utf8");
+      expect(sql).toContain("BEGIN;");
+      expect(sql).toContain("COMMIT;");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_host_api_key_ciphertext text");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_host_api_key_last_four text");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_host_org_id text");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_problem_version integer");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_tags text[]");
+      expect(sql).toContain("ADD COLUMN IF NOT EXISTS embeddings_starting_canvas jsonb");
+      expect(sql).toContain("sessions_embeddings_problem_idx");
+      expect(sql).not.toContain("DROP TABLE");
+      expect(sql).not.toContain("DROP COLUMN");
+    }
   });
 });

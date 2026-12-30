@@ -87,7 +87,23 @@ type StubCatalogProblem = {
   slug: string;
   title: string;
   statement: string;
-  references: Array<{ id: string; reference_source: "professor" | "generated"; title: string; created_at: number }>;
+  tags: string[];
+  starting_canvas: unknown;
+  visibility: "org" | "public" | "key";
+  published_version: number | null;
+  draft: {
+    exists: boolean;
+    title: string;
+    statement: string;
+    tags: string[];
+    starting_canvas: unknown;
+    updated_at: number;
+    base_version: number | null;
+    content_hash: string;
+    differs_from_published: boolean;
+  } | null;
+  versions: Array<{ version: number; title: string; is_correction: boolean; content_hash: string }>;
+  references: Array<{ id: string; reference_source: "reference" | "generated"; title: string; created_at: number }>;
   tree: ReturnType<typeof scriptedUncertaintyModel> | null;
   labelled: Array<Record<string, unknown>>;
   published: boolean;
@@ -103,8 +119,14 @@ function seedStubCatalog() {
     title: "PI-201 · P(sick | +)",
     statement:
       "1% of people have the disease. The test finds it 90% of the time when someone is sick, and gives a false positive 5% of the time when someone is healthy. If a person tests positive, what is P(sick | +)?",
+    tags: ["bayes"],
+    starting_canvas: null,
+    visibility: "public",
+    published_version: 1,
+    draft: null,
+    versions: [{ version: 1, title: "PI-201 · P(sick | +)", is_correction: false, content_hash: "h1" }],
     references: [
-      { id: "rsol_stub_ready", reference_source: "professor", title: "Professor reference", created_at: Date.now() },
+      { id: "rsol_stub_ready", reference_source: "reference", title: "Reference", created_at: Date.now() },
     ],
     tree: scriptedUncertaintyModel("P(sick | +)"),
     labelled: [
@@ -122,8 +144,22 @@ function stubProblemSummary(row: StubCatalogProblem) {
     slug: row.slug,
     title: row.title,
     statement: row.statement,
+    tags: row.tags,
+    starting_canvas: row.starting_canvas,
+    visibility: row.visibility,
+    version: row.published_version,
+    published_version: row.published_version,
+    draft: row.draft
+      ? {
+          exists: row.draft.exists,
+          updated_at: row.draft.updated_at,
+          base_version: row.draft.base_version,
+          content_hash: row.draft.content_hash,
+          differs_from_published: row.draft.differs_from_published,
+        }
+      : { exists: false, differs_from_published: false, updated_at: null, base_version: row.published_version, content_hash: null },
     reference_count: row.references.length,
-    has_professor_reference: row.references.some((item) => item.reference_source === "professor"),
+    has_professor_reference: row.references.some((item) => item.reference_source === "reference"),
     reference_embeddings: row.references,
     references: row.references,
   };
@@ -322,6 +358,17 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       model,
     });
   }
+  const tagsUrl = `${origin}/v1/tags`;
+  if (url === tagsUrl || url.startsWith(`${tagsUrl}?`)) {
+    seedStubCatalog();
+    const counts = new Map<string, number>();
+    for (const row of stubCatalogProblems.values()) {
+      for (const tag of row.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+    return Response.json({
+      tags: [...counts.entries()].map(([tag, count]) => ({ tag, count })),
+    });
+  }
   const problemsBase = `${origin}/v1/problems`;
   const catalogBase = `${origin}/v1/catalog/problems`;
   const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
@@ -350,8 +397,22 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       }
       return Response.json({ problem_id: row.id, total: row.labelled.length, records: row.labelled });
     }
-    if (url === problemsBase && method === "GET") {
-      return Response.json({ problems: [...stubCatalogProblems.values()].map(stubProblemSummary) });
+    if ((url === problemsBase || url.startsWith(`${problemsBase}?`)) && method === "GET") {
+      const parsedUrl = new URL(url);
+      const q = String(parsedUrl.searchParams.get("q") || "").trim().toLowerCase();
+      const tags = String(parsedUrl.searchParams.get("tags") || "")
+        .split(",")
+        .map((tag) => tag.trim().toLowerCase())
+        .filter(Boolean);
+      const problems = [...stubCatalogProblems.values()]
+        .filter((row) => row.published)
+        .filter((row) => {
+          if (q && !`${row.title} ${row.statement}`.toLowerCase().includes(q)) return false;
+          if (tags.length && !tags.every((tag) => row.tags.includes(tag))) return false;
+          return true;
+        })
+        .map(stubProblemSummary);
+      return Response.json({ problems, next_cursor: null, has_more: false });
     }
     if (url === problemsBase && method === "POST") {
       const parsed = JSON.parse(rawBody || "{}") as {
@@ -360,6 +421,10 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
         problem?: string;
         slug?: string;
         raw?: unknown;
+        tags?: unknown;
+        starting_canvas?: unknown;
+        visibility?: string;
+        draft_only?: boolean;
       };
       const title = String(parsed.title || "").trim();
       const statement = String(parsed.statement || parsed.problem || "").trim();
@@ -367,23 +432,45 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       if (!statement) return Response.json({ error: { message: "statement is required." } }, { status: 400 });
       const slug = slugifyStub(parsed.slug || title);
       const id = `rprob_${createHash("sha256").update(slug).digest("hex").slice(0, 10)}`;
-      const source = parsed.raw ? "professor" : "generated";
+      const source = parsed.raw ? "reference" : "generated";
+      const tags = Array.isArray(parsed.tags)
+        ? parsed.tags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.trim().toLowerCase())
+        : [];
+      const publishNow = parsed.draft_only !== true;
       const row: StubCatalogProblem = {
         id,
         slug,
         title,
         statement,
+        tags,
+        starting_canvas: parsed.starting_canvas ?? null,
+        visibility: parsed.visibility === "public" || parsed.visibility === "key" ? parsed.visibility : "org",
+        published_version: publishNow ? 1 : null,
+        draft: publishNow
+          ? null
+          : {
+              exists: true,
+              title,
+              statement,
+              tags,
+              starting_canvas: parsed.starting_canvas ?? null,
+              updated_at: Date.now(),
+              base_version: null,
+              content_hash: "draft",
+              differs_from_published: true,
+            },
+        versions: publishNow ? [{ version: 1, title, is_correction: false, content_hash: "h1" }] : [],
         references: [
           {
             id: `rsol_${id}`,
             reference_source: source,
-            title: source === "professor" ? "Professor reference" : "Generated reference",
+            title: source === "reference" ? "Reference" : "Generated reference",
             created_at: Date.now(),
           },
         ],
         tree: null,
         labelled: [],
-        published: false,
+        published: publishNow,
       };
       stubCatalogProblems.set(id, row);
       return Response.json(stubProblemSummary(row));
@@ -442,12 +529,113 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
         }
         row.references = [
           {
-            id: `rsol_${row.id}_prof`,
-            reference_source: "professor",
-            title: String(parsed.title || "Professor reference"),
+            id: `rsol_${row.id}_ref`,
+            reference_source: "reference",
+            title: String(parsed.title || "Reference"),
             created_at: Date.now(),
           },
         ];
+      }
+      return Response.json(stubProblemSummary(row));
+    }
+    const draftMatch = url.match(
+      new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)/draft$`),
+    );
+    if (draftMatch) {
+      const row = stubCatalogProblems.get(decodeURIComponent(draftMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      if (method === "PUT") {
+        const parsed = JSON.parse(rawBody || "{}") as {
+          title?: string;
+          statement?: string;
+          tags?: unknown;
+          starting_canvas?: unknown;
+        };
+        const title = String(parsed.title || row.title).trim();
+        const statement = String(parsed.statement || row.statement).trim();
+        const tags = Array.isArray(parsed.tags)
+          ? parsed.tags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.trim().toLowerCase())
+          : row.tags;
+        row.draft = {
+          exists: true,
+          title,
+          statement,
+          tags,
+          starting_canvas: parsed.starting_canvas ?? row.starting_canvas,
+          updated_at: Date.now(),
+          base_version: row.published_version,
+          content_hash: "draft",
+          differs_from_published: true,
+        };
+      }
+      const draft = row.draft;
+      return Response.json({
+        ...stubProblemSummary(row),
+        title: draft?.title ?? row.title,
+        statement: draft?.statement ?? row.statement,
+        tags: draft?.tags ?? row.tags,
+        starting_canvas: draft?.starting_canvas ?? row.starting_canvas,
+        draft: stubProblemSummary(row).draft,
+      });
+    }
+    const publishMatch = url.match(
+      new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)/publish$`),
+    );
+    if (publishMatch && method === "POST") {
+      const row = stubCatalogProblems.get(decodeURIComponent(publishMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      const parsed = JSON.parse(rawBody || "{}") as { correction?: boolean };
+      if (row.draft?.exists) {
+        row.title = row.draft.title;
+        row.statement = row.draft.statement;
+        row.tags = row.draft.tags;
+        row.starting_canvas = row.draft.starting_canvas;
+        row.draft = null;
+      }
+      const nextVersion = (row.published_version || 0) + (parsed.correction ? 0 : 1) || 1;
+      row.published_version = parsed.correction && row.published_version ? row.published_version : nextVersion;
+      row.published = true;
+      if (!parsed.correction) {
+        row.versions.push({
+          version: row.published_version,
+          title: row.title,
+          is_correction: false,
+          content_hash: `h${row.published_version}`,
+        });
+      }
+      return Response.json(stubProblemSummary(row));
+    }
+    const versionsMatch = url.match(
+      new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)/versions(?:/(\\d+))?$`),
+    );
+    if (versionsMatch && method === "GET") {
+      const row = stubCatalogProblems.get(decodeURIComponent(versionsMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      if (versionsMatch[2]) {
+        const version = Number(versionsMatch[2]);
+        const found = row.versions.find((item) => item.version === version);
+        if (!found) {
+          return Response.json({ error: { message: "Version not found.", code: "not_found" } }, { status: 404 });
+        }
+        return Response.json({ ...stubProblemSummary(row), version: found.version, title: found.title });
+      }
+      return Response.json({ versions: row.versions });
+    }
+    const patchMatch = url.match(new RegExp(`^${problemsBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}/([^/]+)$`));
+    if (patchMatch && method === "PATCH") {
+      const row = stubCatalogProblems.get(decodeURIComponent(patchMatch[1] || ""));
+      if (!row) {
+        return Response.json({ error: { message: "Problem not found.", code: "not_found" } }, { status: 404 });
+      }
+      const parsed = JSON.parse(rawBody || "{}") as { visibility?: string };
+      if (parsed.visibility === "public" || parsed.visibility === "org" || parsed.visibility === "key") {
+        row.visibility = parsed.visibility;
       }
       return Response.json(stubProblemSummary(row));
     }

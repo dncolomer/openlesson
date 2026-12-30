@@ -146,6 +146,9 @@ export function LtiActivityResultsView({
         orgActivities={model.orgActivities}
         personId={personId}
         previewHref={model.previewHref}
+        problemVersions={model.problemVersions}
+        selectedVersion={model.selectedVersion}
+        latestVersion={model.latestVersion}
         toolbarExtra={
           <>
             {model.canEdit && (model.activityId || model.publicToken) ? (
@@ -239,6 +242,9 @@ export function LtiActivityPersonResultsView({
         orgActivities={model.orgActivities}
         personId={model.externalUserId}
         previewHref={model.previewHref}
+        problemVersions={model.problemVersions}
+        selectedVersion={model.selectedVersion}
+        latestVersion={model.latestVersion}
         heading={model.displayName}
         extra={
           model.people.length > 0 ? (

@@ -7,7 +7,8 @@ import { parseActivityComparisonFields } from "@/lib/lti/activity-comparison";
 import { ensureLtiActivityClassMap } from "@/lib/lti/activity-class-map-persist";
 import { createLtiAuthoredProtocol, updateLtiAuthoredProtocol } from "@/lib/lti/deep-link-author";
 import { catalogItemFromFields, type LtiDeepLinkCatalogItem } from "@/lib/lti/deep-link";
-import { getFlowcfgCatalogProblem } from "@/lib/flowcfg-embeddings-api";
+import { resolveOrgEmbeddingsApiKey } from "@/lib/embeddings/org-keys";
+import { getFlowcfgCatalogProblem, normalizeFlowcfgTags } from "@/lib/flowcfg-embeddings-api";
 import { prepareProblem } from "@/lib/prepare-problem";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { createFlowLink } from "@/lib/protocols/flow-links";
@@ -93,12 +94,19 @@ async function createProtocolFromFields(input: {
     return { ok: false, status: 400, message };
   }
   const professorRaw = parseProfessorPathRaw(input.fields.referenceRaw);
-  const flow = created.flow;
+  const tags = normalizeFlowcfgTags(
+    String(input.fields.tags || "")
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean),
+  );
+  const flow = { ...created.flow, embeddingsTags: tags.length ? tags : created.flow.embeddingsTags };
   scheduleDeepLinkFollowUp(() =>
     prepareProblem({
       flow,
       embeddingsProblemId: input.embeddingsProblemId,
       professorRaw,
+      correction: input.fields.correction === "1",
     }),
   );
   return {
@@ -182,7 +190,10 @@ export async function resolveDeepLinkSelection(
   if (!item && type === "catalog_problem") {
     const embeddingsProblemId = String(fields.embeddingsProblemId || fields.id || "").trim();
     if (!embeddingsProblemId) return { ok: false, status: 400, message: "Select a catalog problem" };
-    const fetched = await getFlowcfgCatalogProblem(embeddingsProblemId);
+    const apiKey = await resolveOrgEmbeddingsApiKey(organizationId);
+    const fetched = await getFlowcfgCatalogProblem(embeddingsProblemId, {
+      apiKey: apiKey || undefined,
+    });
     if (!fetched.ok) return { ok: false, status: 400, message: "Catalog problem was not found" };
     const created = await createProtocolFromFields({
       fields,

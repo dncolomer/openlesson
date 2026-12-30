@@ -366,7 +366,7 @@ describe("flowcfg catalog problem client", () => {
       statement: "Compute PPV.",
       raw: FIXTURE_RAW,
     });
-    expect(created.reference_source).toBe("professor");
+    expect(created.reference_source).toBe("reference");
     const tree = await getFlowcfgProblemUncertaintyTree(created.id);
     expect(tree.ok).toBe(true);
     if (!tree.ok) return;

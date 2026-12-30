@@ -1,11 +1,13 @@
 /**
- * Per-org Path embeddings keys (`emb_`). Hash at rest, sealed plaintext so
- * OpenLesson can send the org key to the embeddings host. Monthly cap lives
- * on the row; invoices stay off-app.
+ * Legacy app-minted Path embeddings keys (`emb_`). Hash at rest, sealed
+ * plaintext so the app can still send them while the embeddings host uses the
+ * deprecated auth callback. New keys are minted on the embeddings service and
+ * stored on `organizations.embeddings_host_api_key_ciphertext`.
  */
 
 import crypto from "crypto";
 import { openSealedString, sealString } from "@/lib/crypto/seal";
+import { resolveOrgEmbeddingsHostKey } from "@/lib/embeddings/org-host-key";
 import { hashApiKey } from "@/lib/pow-api/api-key-hash";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 
@@ -253,6 +255,8 @@ export async function resolveOrgEmbeddingsApiKey(
 ): Promise<string | null> {
   const orgId = String(organizationId || "").trim();
   if (!orgId || !isSupabaseAdminConfigured()) return null;
+  const hostKey = await resolveOrgEmbeddingsHostKey(orgId);
+  if (hostKey) return hostKey;
   try {
     const admin = createAdminClient();
     const { data, error } = await admin

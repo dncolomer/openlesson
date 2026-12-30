@@ -1,5 +1,7 @@
 /**
- * Internal check for the Path embeddings host.
+ * Deprecated embeddings-host auth callback.
+ * The embeddings service now verifies `emb_` keys locally. Keep this route
+ * until callers migrate; do not mint new app-side embeddings keys for it.
  * POST { api_key: "emb_…" } with Bearer EMBEDDINGS_INTERNAL_SECRET.
  */
 import crypto from "crypto";
@@ -45,13 +47,20 @@ export async function POST(req: NextRequest) {
     if (!verdict.ok) {
       return jsonError(verdict.status, verdict.message, verdict.code);
     }
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       organization_id: verdict.organization_id,
       remaining: verdict.remaining,
       limit: verdict.limit,
       ...(verdict.platform ? { platform: true } : {}),
+      deprecated: true,
     });
+    response.headers.set("Deprecation", "true");
+    response.headers.set(
+      "Sunset",
+      "This callback is deprecated. Mint embeddings-service keys and store them on the app organization.",
+    );
+    return response;
   } catch (err) {
     console.error("[embeddings/authorize]", err);
     return jsonError(500, "Failed to authorize embeddings key");

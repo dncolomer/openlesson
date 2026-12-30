@@ -1466,7 +1466,7 @@ Each public tool has REST and MCP parity. REST bodies are snake_case. MCP argume
 
 List ready catalog problems (reference embeddings, uncertainty tree, small labelled set).
 
-List ready catalog problems. Each row already has reference embeddings, a service-generated uncertainty tree, and a small labelled set. REST: GET /api/v3/catalog/problems.
+List catalog problems this organization can see (own plus public). Filter with tags (all-of) and q. REST: GET /api/v3/catalog/problems.
 
 **Query**
 
@@ -1475,6 +1475,8 @@ List ready catalog problems. Each row already has reference embeddings, a servic
 **MCP / REST arguments**
 
 - `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `q` (optional, string · Search title and statement.)
+- `tags` (optional, array · All-of tag filter.)
 
 **Input JSON Schema**
 
@@ -1485,6 +1487,17 @@ List ready catalog problems. Each row already has reference embeddings, a servic
     "organization_id": {
       "type": "string",
       "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "q": {
+      "type": "string",
+      "description": "Search title and statement."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "All-of tag filter."
     }
   },
   "additionalProperties": false,
@@ -1791,7 +1804,10 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve.)
 - `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
 - `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
-- `reference_trace` (optional, object · Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
+- `tags` (optional, array · Free-form tags stored on the embeddings-service problem.)
+- `draft_only` (optional, boolean · If true, save a draft and do not publish a new version. Default false (publish immediately).)
+- `correction` (optional, boolean · If true, publish as a title or typo correction and reuse the same references.)
+- `reference_trace` (optional, object · Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source reference). Omit so the service generates a reference (generated).)
 - `professor_trace` (optional, object · Alias of reference_trace.)
 - `raw` (optional, object · Alias of reference_trace.)
 - `unsys_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
@@ -1869,9 +1885,24 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
       "type": "string",
       "description": "Alias of catalog_problem_id."
     },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Free-form tags stored on the embeddings-service problem."
+    },
+    "draft_only": {
+      "type": "boolean",
+      "description": "If true, save a draft and do not publish a new version. Default false (publish immediately)."
+    },
+    "correction": {
+      "type": "boolean",
+      "description": "If true, publish as a title or typo correction and reuse the same references."
+    },
     "reference_trace": {
       "type": "object",
-      "description": "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
+      "description": "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source reference). Omit so the service generates a reference (generated)."
     },
     "professor_trace": {
       "type": "object",
@@ -2502,7 +2533,10 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 - `opening_canvas_scene` (optional, object · Optional starting board. The Work canvas is the challenge. Takes priority over exact_problem_on_canvas. This is not the professor reference solve.)
 - `catalog_problem_id` (optional, string · Pick a ready catalog problem from list_catalog_problems. The protocol links to that host problem. Alias embeddings_problem_id.)
 - `embeddings_problem_id` (optional, string · Alias of catalog_problem_id.)
-- `reference_trace` (optional, object · Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated).)
+- `tags` (optional, array · Free-form tags stored on the embeddings-service problem.)
+- `draft_only` (optional, boolean · If true, save a draft and do not publish a new version. Default false (publish immediately).)
+- `correction` (optional, boolean · If true, publish as a title or typo correction and reuse the same references.)
+- `reference_trace` (optional, object · Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source reference). Omit so the service generates a reference (generated).)
 - `professor_trace` (optional, object · Alias of reference_trace.)
 - `raw` (optional, object · Alias of reference_trace.)
 - `unsys_model_seed` (optional, object · Rejected. Do not send a tree. Leftover shape { model } with priced parent to child edges, or nested { title, children, weight, nodes }. The service generates the uncertainty tree. Professors view it with get_protocol_uncertainty_tree.)
@@ -2583,9 +2617,24 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
       "type": "string",
       "description": "Alias of catalog_problem_id."
     },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Free-form tags stored on the embeddings-service problem."
+    },
+    "draft_only": {
+      "type": "boolean",
+      "description": "If true, save a draft and do not publish a new version. Default false (publish immediately)."
+    },
+    "correction": {
+      "type": "boolean",
+      "description": "If true, publish as a title or typo correction and reuse the same references."
+    },
     "reference_trace": {
       "type": "object",
-      "description": "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source professor). Omit so the service generates a reference (generated)."
+      "description": "Optional Path object from one canvas solve. Sent on create so the service embeds it as the reference (reference_source reference). Omit so the service generates a reference (generated)."
     },
     "professor_trace": {
       "type": "object",

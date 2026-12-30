@@ -16,13 +16,15 @@ import type { HostedResultsDoor } from "@/lib/lti/session";
 export async function HostedGroupResultsPage({
   token,
   door,
+  version,
 }: {
   token: string;
   door: HostedResultsDoor;
+  version?: string | null;
 }) {
   const session = await readLtiLaunchSession();
   const audience = audienceFromSession(session);
-  const loaded = await loadLtiActivityResults({ session, token, door });
+  const loaded = await loadLtiActivityResults({ session, token, door, version });
   if (!loaded.ok && loaded.status === 403) {
     return (
       <AudienceProvider audience={audience}>
@@ -42,10 +44,12 @@ export async function HostedPersonResultsPage({
   token,
   externalUserId,
   door,
+  version,
 }: {
   token: string;
   externalUserId: string;
   door: HostedResultsDoor;
+  version?: string | null;
 }) {
   const session = await readLtiLaunchSession();
   const audience = audienceFromSession(session);
@@ -54,6 +58,7 @@ export async function HostedPersonResultsPage({
     token,
     externalUserId,
     door,
+    version,
   });
   if (!loaded.ok && loaded.status === 403) {
     return (

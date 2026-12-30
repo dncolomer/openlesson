@@ -47,6 +47,9 @@ import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/adm
 import { parseProblemCommandsConfig } from "@/lib/extended-commands/parse";
 import { commandCohortTable, commandReviewRows } from "@/lib/extended-commands/review";
 import { listCommandTracesForSessions } from "@/lib/extended-commands/trace";
+import { parseProblemVersion, parseSessionProblemPin } from "@/lib/problems/session-pin";
+import { listFlowcfgProblemVersions } from "@/lib/flowcfg-embeddings-api";
+import { resolveOrgEmbeddingsApiKey } from "@/lib/embeddings/org-keys";
 
 export type LoadLtiActivityResultsResult =
   | { ok: true; model: LtiActivityResultsModel }
@@ -116,10 +119,17 @@ function matchesPerson(
   return stored === wanted;
 }
 
+function resultsVersionQuery(value: string | null | undefined): number | "all" | null {
+  const raw = String(value || "").trim().toLowerCase();
+  if (raw === "all") return "all";
+  return parseProblemVersion(raw);
+}
+
 async function loadHostedActivityContext(input: {
   session: LtiLaunchSession | null;
   token: string;
   door: HostedResultsDoor;
+  version?: string | null;
 }) {
   const blocked = authorizeHostedResults(input.session, input.door);
   if (blocked) return blocked;
@@ -144,10 +154,26 @@ async function loadHostedActivityContext(input: {
   const { data: sessionRows } = admin
     ? await admin
         .from("sessions")
-        .select("id, identity, organization_id, created_at, session_started_at, ended_at, metadata")
+        .select(
+          "id, identity, organization_id, created_at, session_started_at, ended_at, metadata, result, guest_link, embeddings_problem_id, embeddings_problem_version",
+        )
         .eq("kind", "verify")
         .eq("verify_flow_id", flow.id)
     : { data: [] as Array<Record<string, unknown>> };
+
+  const latestVersion = parseProblemVersion(flow.embeddingsProblemVersion);
+  const requested = resultsVersionQuery(input.version);
+  const selectedVersion: number | "all" = requested === "all" ? "all" : requested ?? latestVersion ?? "all";
+  const sessionVersion = (row: Record<string, unknown>): number | null => {
+    const pin = parseSessionProblemPin(row) || parseSessionProblemPin(row.metadata) || parseSessionProblemPin(row.result) || parseSessionProblemPin(row.guest_link);
+    return pin?.embeddingsProblemVersion ?? latestVersion;
+  };
+  const visibleSessionIds = new Set(
+    (sessionRows || [])
+      .filter((row) => selectedVersion === "all" || sessionVersion(row as Record<string, unknown>) === selectedVersion)
+      .map((row) => text((row as Record<string, unknown>).id))
+      .filter(Boolean),
+  );
 
   const launches = await listLtiLaunchesForFlow({
     platformId: session.platformId,
@@ -159,7 +185,9 @@ async function loadHostedActivityContext(input: {
     .filter(Boolean);
   const launchIdentities = launches.map((row) => row.identity).filter(Boolean);
 
-  const sessions: LtiActivitySessionRow[] = (sessionRows || []).map((row) => ({
+  const sessions: LtiActivitySessionRow[] = (sessionRows || [])
+    .filter((row) => selectedVersion === "all" || visibleSessionIds.has(text(row.id)))
+    .map((row) => ({
     id: text(row.id),
     identity: text(row.identity),
     organizationId: text(row.organization_id) || null,
@@ -168,13 +196,17 @@ async function loadHostedActivityContext(input: {
     endedAt: text(row.ended_at) || null,
   }));
 
-  const stored = ownerUserId
+  const storedAll = ownerUserId
     ? await listFlowEmbeddingsForOwner({
         ownerUserId,
         flowKind: productFlowEmbeddingKind(),
         flowId: flow.id,
       })
     : [];
+  const stored =
+    selectedVersion === "all"
+      ? storedAll
+      : storedAll.filter((row) => !row.run_id || visibleSessionIds.has(text(row.run_id)));
 
   const observations: LtiActivityObservation[] = [];
   for (const embedding of stored) {
@@ -292,9 +324,30 @@ async function loadHostedActivityContext(input: {
   }
 
   const commandConfig = parseProblemCommandsConfig(flow.commands, { strict: false });
+  const visibleRows = (sessionRows || []).filter(
+    (row) => selectedVersion === "all" || visibleSessionIds.has(text(row.id)),
+  );
   const commandInvocations = commandReviewRows(
-    listCommandTracesForSessions(sessionRows || []),
+    listCommandTracesForSessions(visibleRows),
     commandConfig,
+  );
+  const pinVersions = (sessionRows || [])
+    .map((row) => sessionVersion(row as Record<string, unknown>))
+    .filter((value): value is number => value != null);
+  let hostVersions: number[] = [];
+  const problemId = text(flow.embeddingsProblemId);
+  if (problemId) {
+    try {
+      const apiKey = await resolveOrgEmbeddingsApiKey(flow.organizationId);
+      hostVersions = (await listFlowcfgProblemVersions(problemId, { apiKey: apiKey || undefined })).map(
+        (row) => row.version,
+      );
+    } catch {
+      hostVersions = [];
+    }
+  }
+  const problemVersions = [...new Set([...hostVersions, ...pinVersions, ...(latestVersion ? [latestVersion] : [])])].sort(
+    (a, b) => b - a,
   );
 
   return {
@@ -309,6 +362,9 @@ async function loadHostedActivityContext(input: {
     observations,
     learners,
     commandInvocations,
+    problemVersions,
+    selectedVersion,
+    latestVersion,
   };
 }
 
@@ -347,6 +403,7 @@ export async function loadLtiActivityResults(input: {
   session: LtiLaunchSession | null;
   token: string;
   door?: HostedResultsDoor;
+  version?: string | null;
 }): Promise<LoadLtiActivityResultsResult> {
   const door = input.door ?? "lti";
   const loaded = await loadHostedActivityContext({ ...input, door });
@@ -377,6 +434,9 @@ export async function loadLtiActivityResults(input: {
       learnerTimelines: groupLtiLearnerTimelines(loaded.observations, learnerIds),
       commandInvocations: loaded.commandInvocations,
       commandCohort: commandCohortTable(loaded.commandInvocations),
+      problemVersions: loaded.problemVersions,
+      selectedVersion: loaded.selectedVersion,
+      latestVersion: loaded.latestVersion,
     },
   };
 }
@@ -386,6 +446,7 @@ export async function loadLtiActivityPersonResults(input: {
   token: string;
   externalUserId: string;
   door: HostedResultsDoor;
+  version?: string | null;
 }): Promise<LoadLtiActivityPersonResultsResult> {
   const loaded = await loadHostedActivityContext(input);
   if (!loaded.ok) return loaded;
@@ -455,6 +516,9 @@ export async function loadLtiActivityPersonResults(input: {
         }))
         .filter((row) => row.id),
       runs,
+      problemVersions: loaded.problemVersions,
+      selectedVersion: loaded.selectedVersion,
+      latestVersion: loaded.latestVersion,
       skillsModel:
         learner?.skillsModel ??
         (await resolveSkillsModel({

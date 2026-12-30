@@ -3,6 +3,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { mergeProblemPinJson, parseSessionProblemPin } from "@/lib/problems/session-pin";
 import {
   guestLinkFromRow,
   hydrateUnifiedGuestRow,
@@ -97,6 +98,7 @@ export async function insertGuestSession(
 ): Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }> {
   const userId = String(row.user_id || "");
   if (!userId) return { data: null, error: { message: "user_id is required" } };
+  const pin = parseSessionProblemPin(row);
   const result = await insertUnifiedSession(
     supabase,
     {
@@ -113,7 +115,9 @@ export async function insertGuestSession(
       public_token: (row.public_token as string | null) ?? null,
       access_mode: (row.access_mode as string | null) ?? null,
       identity: (row.identity as string | null) ?? null,
-      guest_link: guestLinkFromRow(row),
+      embeddings_problem_id: pin?.embeddingsProblemId ?? null,
+      embeddings_problem_version: pin?.embeddingsProblemVersion ?? null,
+      guest_link: mergeProblemPinJson(guestLinkFromRow(row), pin),
     },
     select,
   );
@@ -139,6 +143,8 @@ const SESSION_UPDATE_KEYS = new Set([
   "kind",
   "problem",
   "verify_flow_id",
+  "embeddings_problem_id",
+  "embeddings_problem_version",
 ]);
 
 /** Merge verification fields onto `sessions.guest_link` and live session columns. */

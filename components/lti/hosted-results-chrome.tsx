@@ -7,6 +7,51 @@ import { LaunchReturnButton } from "@/components/launch/launch-return-button";
 import type { HostedResultsActivityOption } from "@/lib/lti/hosted-results-activities";
 import { hostedResultsGroupPath, type HostedResultsDoor } from "@/lib/lti/session";
 
+function versionHref(basePath: string | undefined, version: number | "all"): string {
+  const base = String(basePath || "").trim();
+  if (!base) return "?version=all";
+  const url = base.includes("?") ? `${base}&` : `${base}?`;
+  return `${url}version=${encodeURIComponent(String(version))}`;
+}
+
+function VersionControl({
+  versions,
+  selected,
+  latest,
+  resultsBasePath,
+}: {
+  versions: readonly number[];
+  selected: number | "all";
+  latest: number | null;
+  resultsBasePath?: string;
+}) {
+  if (!versions.length && latest == null) return null;
+  const current = selected === "all" ? "all" : String(selected);
+  return (
+    <label className="mt-1 block min-w-0 max-w-full">
+      <span className="sr-only">Problem version</span>
+      <select
+        className="kr-select h-9 w-full max-w-[min(100%,14rem)] px-2 text-sm"
+        data-hosted-results-version-switch=""
+        defaultValue={current}
+        aria-label="Problem version"
+        onChange={(event) => {
+          const value = String(event.target.value || "").trim();
+          window.location.assign(versionHref(resultsBasePath, value === "all" ? "all" : Number(value)));
+        }}
+      >
+        {versions.map((version) => (
+          <option key={version} value={String(version)}>
+            Version {version}
+            {latest === version ? " (latest)" : ""}
+          </option>
+        ))}
+        <option value="all">All versions</option>
+      </select>
+    </label>
+  );
+}
+
 function firstPersonHref(
   resultsBasePath: string | undefined,
   personId: string | undefined,
@@ -80,6 +125,9 @@ export function HostedResultsChrome({
   heading,
   extra,
   toolbarExtra,
+  problemVersions,
+  selectedVersion,
+  latestVersion,
   children,
 }: {
   door: HostedResultsDoor;
@@ -93,6 +141,9 @@ export function HostedResultsChrome({
   heading?: string;
   extra?: ReactNode;
   toolbarExtra?: ReactNode;
+  problemVersions?: readonly number[];
+  selectedVersion?: number | "all";
+  latestVersion?: number | null;
   children?: ReactNode;
 }) {
   const terms = useTerms();
@@ -131,6 +182,12 @@ export function HostedResultsChrome({
                   protocolName={protocolName}
                   publicToken={token}
                   orgActivities={orgActivities ?? []}
+                />
+                <VersionControl
+                  versions={problemVersions ?? []}
+                  selected={selectedVersion ?? latestVersion ?? "all"}
+                  latest={latestVersion ?? null}
+                  resultsBasePath={resultsBasePath}
                 />
               </div>
             </div>

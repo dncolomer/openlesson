@@ -45,6 +45,11 @@ import { parseProtocolSettingId } from "@/lib/organization/protocol-settings";
 import { rememberInvokeSession } from "@/lib/extended-commands/invoke";
 import { writeFlowRowWithOptionalColumns } from "@/lib/protocols/flow-row-write";
 import {
+  mergeProblemPinJson,
+  pinFromFlow,
+  sessionProblemPinFields,
+} from "@/lib/problems/session-pin";
+import {
   normalizeStudyCode,
   parseRequireStudyCode,
   withStudyCodeMetadata,
@@ -137,6 +142,14 @@ function mapFlow(row: Record<string, unknown>): VerificationFlow {
     actionCatalog: parseLearningModelSize(row.action_catalog),
     unsysModelSeed: parseFlowUnsysSeed(row.unsys_model_seed),
     embeddingsProblemId: String(row.embeddings_problem_id || "").trim() || null,
+    embeddingsProblemVersion: Number.isInteger(Number(row.embeddings_problem_version))
+      ? Number(row.embeddings_problem_version)
+      : null,
+    embeddingsTags: Array.isArray(row.embeddings_tags)
+      ? row.embeddings_tags.filter((tag): tag is string => typeof tag === "string")
+      : [],
+    embeddingsStartingCanvas: row.embeddings_starting_canvas ?? null,
+    embeddingsVisibility: String(row.embeddings_visibility || "").trim() || null,
     commands: parseProblemCommandsConfig(row.commands, { strict: false }),
     enforcedChannels: parseFlowEnforcedChannels(row.enforced_channels),
     protocolSettingId: parseProtocolSettingId(row.protocol_setting_id),
@@ -292,6 +305,8 @@ async function persistCommand(
     const topic = String(mapped?.topic || "").trim();
     const privateToken = randomBytes(32).toString("hex");
     const privateTokenHash = hashPrivateToken(privateToken);
+    const pin = mapped ? pinFromFlow(mapped) : null;
+    const pinFields = sessionProblemPinFields(pin);
     const { data: inserted, error } = await supabase
       .from("sessions")
       .insert({
@@ -304,23 +319,31 @@ async function persistCommand(
         identity: value.identity,
         access_mode: "private",
         private_token_hash: privateTokenHash,
-        result: {
-          kind: "verify",
-          projectedPolicy: null,
-          knowledgeRegionId: null,
-          answers: [],
-        },
+        ...pinFields,
+        guest_link: mergeProblemPinJson({}, pin) as Json,
+        result: mergeProblemPinJson(
+          {
+            kind: "verify",
+            projectedPolicy: null,
+            knowledgeRegionId: null,
+            answers: [],
+          },
+          pin,
+        ) as Json,
         metadata: withStudyCodeMetadata(
           withEnforcedChannelsMetadata(
             withFlowLinkMetadata(
-              {
-                ...(mapped?.exactProblemOnCanvas ? { exactProblemOnCanvas: true } : {}),
-                ...(mapped?.openingCanvasScene
-                  ? { openingCanvasScene: mapped.openingCanvasScene }
-                  : {}),
-                ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
-                activity_revision: mapped?.contentRevision ?? 1,
-              },
+              mergeProblemPinJson(
+                {
+                  ...(mapped?.exactProblemOnCanvas ? { exactProblemOnCanvas: true } : {}),
+                  ...(mapped?.openingCanvasScene
+                    ? { openingCanvasScene: mapped.openingCanvasScene }
+                    : {}),
+                  ...(mapped?.generateProblemOnOpen ? { generateProblemOnOpen: true } : {}),
+                  activity_revision: mapped?.contentRevision ?? 1,
+                },
+                pin,
+              ),
               {
                 id: command.flowLinkId,
                 label: command.flowLinkLabel,
@@ -495,6 +518,13 @@ async function writeVerificationFlow(
       "generate_problem_on_open",
       "unsys_model_seed",
       "embeddings_problem_id",
+      "embeddings_problem_version",
+      "embeddings_content_hash",
+      "embeddings_published_at",
+      "embeddings_draft_hash",
+      "embeddings_visibility",
+      "embeddings_tags",
+      "embeddings_starting_canvas",
       "commands",
       "enforced_channels",
       "canvas_capture",

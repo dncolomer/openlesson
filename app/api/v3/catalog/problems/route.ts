@@ -11,7 +11,16 @@ export async function GET(req: NextRequest) {
   const org = await requireAgentRequestOrganization(req, result.auth);
   if (!org.ok) return org.response;
   try {
-    const problems = await listAgentCatalogProblems();
+    const url = new URL(req.url);
+    const tags = String(url.searchParams.get("tags") || "")
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    const problems = await listAgentCatalogProblems({
+      organizationId: org.organizationId,
+      q: url.searchParams.get("q") || undefined,
+      tags,
+    });
     return NextResponse.json({ problems });
   } catch (error) {
     return errorResponse(

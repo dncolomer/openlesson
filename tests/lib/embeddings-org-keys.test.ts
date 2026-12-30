@@ -151,6 +151,8 @@ describe("org embeddings keys", () => {
     expect(src).toContain("cmdAddUser");
     expect(src).toContain("cmdSetBackend");
     expect(src).toContain("cmdSetEmbeddingsCap");
+    expect(src).toContain("cmdSetEmbeddingsHostKey");
+    expect(src).toContain("embeddings_host_api_key_ciphertext");
     expect(src).toContain("cmdRotateKey");
     expect(src).toContain("cmdRevoke");
     expect(src).toContain("ORG_SECRETS_ENCRYPTION_KEY");

@@ -79,27 +79,34 @@ describe("LTI deep-link catalog", () => {
     expect(contentInLaunchOrganization(null, "org-a")).toBe(false);
   });
 
-  it("offers only ready host catalog problems", () => {
+  it("lists host catalog problems with tags and version", () => {
     const items = catalogHostProblemsForPicker([
       {
         id: "ready",
         title: "Bayes",
         statement: "Compute PPV.",
+        tags: ["bayes"],
+        version: 2,
+        published_version: 2,
+        visibility: "org",
+        starting_canvas: null,
+        references: [],
+        host_response: {},
         reference_count: 1,
         labelled_count: 3,
         has_tree: true,
       },
-      {
-        id: "no-labels",
-        title: "Skip",
-        statement: "Skip",
-        reference_count: 1,
-        labelled_count: 0,
-        has_tree: true,
-      },
     ]);
     expect(items).toEqual([
-      { type: "catalog_problem", id: "ready", name: "Bayes", challenge: "Compute PPV." },
+      {
+        type: "catalog_problem",
+        id: "ready",
+        name: "Bayes",
+        challenge: "Compute PPV.",
+        tags: ["bayes"],
+        version: 2,
+        visibility: "org",
+      },
     ]);
   });
 });

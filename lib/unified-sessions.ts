@@ -28,6 +28,8 @@ export type UnifiedSessionInsert = {
   guest_link?: Record<string, unknown> | null;
   metadata?: Record<string, unknown> | null;
   planning_prompt?: string | null;
+  embeddings_problem_id?: string | null;
+  embeddings_problem_version?: number | null;
 };
 
 export function guestLinkFromRow(row: Record<string, unknown>): Record<string, unknown> {
@@ -85,6 +87,12 @@ export function unifiedSessionInsertPayload(input: UnifiedSessionInsert): Record
     field_model: input.field_model ?? null,
     guest_link: input.guest_link ?? {},
     metadata: input.metadata ?? undefined,
+    ...(input.embeddings_problem_id
+      ? {
+          embeddings_problem_id: input.embeddings_problem_id,
+          embeddings_problem_version: input.embeddings_problem_version ?? null,
+        }
+      : {}),
   };
 }
 

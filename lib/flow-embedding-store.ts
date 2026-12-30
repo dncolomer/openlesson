@@ -83,6 +83,7 @@ export type PersistFlowEmbeddingInput = {
   organizationId?: string | null;
   /** Host catalog problem id. Distance jobs store against this, never the local flow id. */
   embeddingsProblemId?: string | null;
+  embeddingsProblemVersion?: number | null;
   /** Abort each embeddings host request after this many milliseconds. */
   embedTimeoutMs?: number;
 };
@@ -328,15 +329,24 @@ export async function persistCompletedFlowEmbedding(
   // stored beside it. A failed default encode leaves the row out of default-model
   // comparisons instead of failing the run.
   const embedTimeoutMs = input.embedTimeoutMs;
+  const problemId = text(input.embeddingsProblemId);
+  const version =
+    input.embeddingsProblemVersion != null && Number.isInteger(input.embeddingsProblemVersion)
+      ? input.embeddingsProblemVersion
+      : null;
   const [encoded, preferred] = await Promise.all([
     requestFlowcfgEmbeddings(raw, {
       apiKey: orgKey,
       model: FLOW_EMBEDDING_V1_MODEL_ID,
       timeoutMs: embedTimeoutMs,
+      problem_id: problemId || undefined,
+      version,
     }),
     requestFlowcfgEmbeddings(raw, {
       apiKey: orgKey,
       timeoutMs: embedTimeoutMs,
+      problem_id: problemId || undefined,
+      version,
     }).catch((error) => {
       if (isPowCatalogRejectedError(error)) throw error;
       console.warn(

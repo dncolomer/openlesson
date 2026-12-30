@@ -101,6 +101,9 @@ export type LtiActivityResultsModel = {
   learnerTimelines: Record<string, LtiLearnerTimelinePoint[]>;
   commandInvocations?: LtiCommandReviewRow[];
   commandCohort?: { participant_id: string; runs: number; last_command: string; last_time: string }[];
+  problemVersions?: number[];
+  selectedVersion?: number | "all";
+  latestVersion?: number | null;
 };
 
 export type LtiActivityPersonRun = {
@@ -129,6 +132,9 @@ export type LtiActivityPersonResultsModel = {
   people: LtiActivityPersonLink[];
   runs: LtiActivityPersonRun[];
   skillsModel?: SkillsModelReading | null;
+  problemVersions?: number[];
+  selectedVersion?: number | "all";
+  latestVersion?: number | null;
 };
 
 export function emptyLtiActivityCohort(): LtiActivityCohort {

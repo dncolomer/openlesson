@@ -86,7 +86,17 @@ export async function callMcpProofOfWorkTool(
 
   if (name === "list_catalog_problems") {
     requireScope(auth.scopes, "protocols:read");
-    const problems = await listAgentCatalogProblems();
+    const tags = Array.isArray(args.tags)
+      ? args.tags.filter((tag): tag is string => typeof tag === "string")
+      : String(args.tags || "")
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean);
+    const problems = await listAgentCatalogProblems({
+      organizationId,
+      q: typeof args.q === "string" ? args.q : undefined,
+      tags,
+    });
     return await evidenceToolResult({ problems }, { endpoint: "list_catalog_problems" });
   }
 

@@ -719,6 +719,9 @@ export type Database = {
           blob_api_key_ciphertext: string | null;
           blob_api_key_last_four: string | null;
           sidebar_style: Json | null;
+          embeddings_host_api_key_ciphertext: string | null;
+          embeddings_host_api_key_last_four: string | null;
+          embeddings_host_org_id: string | null;
         };
         Insert: {
           id?: string;
@@ -750,6 +753,9 @@ export type Database = {
           blob_api_key_ciphertext?: string | null;
           blob_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
+          embeddings_host_api_key_ciphertext?: string | null;
+          embeddings_host_api_key_last_four?: string | null;
+          embeddings_host_org_id?: string | null;
         };
         Update: {
           id?: string;
@@ -781,6 +787,9 @@ export type Database = {
           blob_api_key_ciphertext?: string | null;
           blob_api_key_last_four?: string | null;
           sidebar_style?: Json | null;
+          embeddings_host_api_key_ciphertext?: string | null;
+          embeddings_host_api_key_last_four?: string | null;
+          embeddings_host_org_id?: string | null;
         };
         Relationships: [];
       };
@@ -1279,6 +1288,8 @@ export type Database = {
           public_token: string | null;
           access_mode: string | null;
           guest_link: Json;
+          embeddings_problem_id: string | null;
+          embeddings_problem_version: number | null;
         };
         Insert: {
           id?: string;
@@ -1303,6 +1314,8 @@ export type Database = {
           public_token?: string | null;
           access_mode?: string | null;
           guest_link?: Json;
+          embeddings_problem_id?: string | null;
+          embeddings_problem_version?: number | null;
         };
         Update: {
           id?: string;
@@ -1327,6 +1340,8 @@ export type Database = {
           public_token?: string | null;
           access_mode?: string | null;
           guest_link?: Json;
+          embeddings_problem_id?: string | null;
+          embeddings_problem_version?: number | null;
         };
         Relationships: [];
       };
@@ -1356,6 +1371,13 @@ export type Database = {
           require_study_code: boolean;
           embeddings_problem_id: string | null;
           content_revision: number;
+          embeddings_problem_version: number | null;
+          embeddings_content_hash: string | null;
+          embeddings_published_at: string | null;
+          embeddings_draft_hash: string | null;
+          embeddings_visibility: string | null;
+          embeddings_tags: string[];
+          embeddings_starting_canvas: Json | null;
         };
         Insert: {
           id?: string;
@@ -1382,6 +1404,13 @@ export type Database = {
           require_study_code?: boolean;
           embeddings_problem_id?: string | null;
           content_revision?: number;
+          embeddings_problem_version?: number | null;
+          embeddings_content_hash?: string | null;
+          embeddings_published_at?: string | null;
+          embeddings_draft_hash?: string | null;
+          embeddings_visibility?: string | null;
+          embeddings_tags?: string[];
+          embeddings_starting_canvas?: Json | null;
         };
         Update: {
           id?: string;
@@ -1408,6 +1437,13 @@ export type Database = {
           require_study_code?: boolean;
           embeddings_problem_id?: string | null;
           content_revision?: number;
+          embeddings_problem_version?: number | null;
+          embeddings_content_hash?: string | null;
+          embeddings_published_at?: string | null;
+          embeddings_draft_hash?: string | null;
+          embeddings_visibility?: string | null;
+          embeddings_tags?: string[];
+          embeddings_starting_canvas?: Json | null;
         };
         Relationships: [];
       };

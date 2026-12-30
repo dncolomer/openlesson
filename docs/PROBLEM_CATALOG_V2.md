@@ -1,0 +1,48 @@
+# Problem catalog v2 (app)
+
+The embeddings service is the source of truth for authored problem content
+(title, statement, tags, starting canvas, reference solutions, versions).
+This app keeps delivery data on `verify_flows` (owner org, public token,
+LTI/share, capture/runner, archived) plus `embeddings_problem_id`.
+
+## Auth
+
+The app and the embeddings service are independent. Each has its own
+organizations and keys.
+
+For each app organization, mint an `emb_…` key on the embeddings service
+(platform admin there), then store it on the app organization:
+
+- Admin page: `/admin/embeddings-host-keys`
+- CLI: `node scripts/provision-org.mjs set-embeddings-host-key --target=staging --org-id=… --key=emb_…`
+
+The secret is sealed with `ORG_SECRETS_ENCRYPTION_KEY`. It is never sent to
+the browser and is not logged. Org-scoped calls to the embeddings service use
+that key. `FLOWCFG_EMBEDDINGS_API_KEY` remains the platform key for
+admin/maintenance (for example marking a problem public).
+
+`POST /api/internal/embeddings/authorize` stays until migration. It is
+deprecated. The embeddings service should mint keys locally instead of calling
+this callback (`EMBEDDINGS_AUTH_URL`).
+
+## Migration
+
+Additive SQL:
+
+- `supabase/migrations/20261230130000_problem_catalog_v2.sql`
+- `supabase/upgrade/20261230130000_problem_catalog_v2.sql` (same for live DBs)
+
+Do not apply these against production from an agent.
+
+## Backfill
+
+Existing `verify_flows` rows that have no `embeddings_problem_id` need a
+linked host problem (published version 1). The script is not auto-run:
+
+```bash
+node scripts/backfill-problem-catalog-v2.mjs --target=staging
+node scripts/backfill-problem-catalog-v2.mjs --target=staging --apply
+```
+
+It uses each owning org's stored embeddings key. Rows without a key are
+skipped. See the header comment in the script.

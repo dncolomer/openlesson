@@ -27,6 +27,7 @@ function usage(exit = 1) {
   node scripts/provision-org.mjs add-user --target=... --org-id=... --email=... [--password ...] [--admin]
   node scripts/provision-org.mjs set-backend --target=... --org-id=... [--llm-key] [--llm-base-url] [--llm-model] [--blob-key] [--blob-base-url]
   node scripts/provision-org.mjs set-embeddings-cap --target=... --org-id=... --cap=100000
+  node scripts/provision-org.mjs set-embeddings-host-key --target=... --org-id=... --key=emb_... [--host-org-id=org_...]
   node scripts/provision-org.mjs rotate-key --target=... --org-id=... --kind=protocol|embeddings [--user-id=...]
   node scripts/provision-org.mjs revoke --target=... --kind=protocol|embeddings --key-id=...
   node scripts/provision-org.mjs register-lti --target=... --org-id=... --issuer=... --client-id=... --auth-login-url=... --keyset-url=...
@@ -448,6 +449,34 @@ async function cmdSetBackend(args) {
   console.log(JSON.stringify({ ok: true, organization_id: orgId, updated: Object.keys(patch) }, null, 2));
 }
 
+async function cmdSetEmbeddingsHostKey(args) {
+  const target = requireArg(args, "target");
+  const orgId = requireArg(args, "org-id");
+  const secret = requireArg(args, "key");
+  if (!secret.startsWith("emb_")) throw new Error("--key must start with emb_");
+  const cfg = targetEnv(target);
+  const admin = adminClient(cfg);
+  const patch = {
+    embeddings_host_api_key_ciphertext: sealString(secret, cfg.sealSecret),
+    embeddings_host_api_key_last_four: lastFour(secret),
+    updated_at: new Date().toISOString(),
+  };
+  if (args["host-org-id"]) patch.embeddings_host_org_id = String(args["host-org-id"]).trim();
+  await must("set embeddings host key", await admin.from("organizations").update(patch).eq("id", orgId));
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        organization_id: orgId,
+        last_four: lastFour(secret),
+        embeddings_host_org_id: patch.embeddings_host_org_id || null,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
 async function cmdSetEmbeddingsCap(args) {
   const target = requireArg(args, "target");
   const orgId = requireArg(args, "org-id");
@@ -623,6 +652,7 @@ async function main() {
   else if (command === "add-user") await cmdAddUser(args);
   else if (command === "set-backend") await cmdSetBackend(args);
   else if (command === "set-embeddings-cap") await cmdSetEmbeddingsCap(args);
+  else if (command === "set-embeddings-host-key") await cmdSetEmbeddingsHostKey(args);
   else if (command === "rotate-key") await cmdRotateKey(args);
   else if (command === "revoke") await cmdRevoke(args);
   else if (command === "register-lti") await cmdRegisterLti(args);

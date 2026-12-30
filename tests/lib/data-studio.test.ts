@@ -128,8 +128,10 @@ describe("data studio overlay retired", () => {
     expect(existsSync(join(ROOT, "lib/data-studio-camera.ts"))).toBe(false);
     expect(existsSync(join(ROOT, "lib/data-studio-explainer.ts"))).toBe(false);
     expect(existsSync(join(ROOT, "app/api/workspace/data-studio/pow/route.ts"))).toBe(false);
-    expect(existsSync(join(ROOT, "app/admin"))).toBe(false);
-    expect(existsSync(join(ROOT, "app/api/admin"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/admin/data-studio"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/api/admin/data-studio"))).toBe(false);
+    expect(existsSync(join(ROOT, "app/admin/embeddings-host-keys/page.tsx"))).toBe(true);
+    expect(existsSync(join(ROOT, "app/api/admin/embeddings-host-keys/route.ts"))).toBe(true);
 
     expect(existsSync(join(ROOT, "components/knowledge-region/KnowledgeRegionInspect.tsx"))).toBe(true);
     expect(existsSync(join(ROOT, "components/knowledge-region/RegionMultiSelect.tsx"))).toBe(true);

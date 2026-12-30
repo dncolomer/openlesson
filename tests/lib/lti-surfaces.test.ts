@@ -83,7 +83,7 @@ describe("lti surfaces", () => {
     expect(read("components/VerificationFlowRunner.tsx")).toContain('"data-lti-start"');
     expect(read("components/VerificationFlowRunner.tsx")).toContain("restrictBuiltinCatalog={lti}");
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProtocolsForOrganization");
-    expect(read("app/api/lti/catalog/route.ts")).toContain("listReadyFlowcfgCatalogProblems");
+    expect(read("app/api/lti/catalog/route.ts")).toContain("listFlowcfgProblems");
     expect(read("app/api/lti/catalog/route.ts")).toContain("catalogProblems");
     expect(read("app/api/lti/catalog/route.ts")).not.toContain("catalogRegionsForOrganization");
     expect(read("app/api/lti/catalog/route.ts")).not.toContain("knowledge_regions");

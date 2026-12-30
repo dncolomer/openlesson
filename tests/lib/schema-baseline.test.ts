@@ -491,5 +491,12 @@ describe("verification-only database schema baseline & upgrade contract", () => 
       expect(sql).not.toContain("DROP TABLE");
       expect(sql).not.toContain("DROP COLUMN");
     }
+    const baseline = readFileSync(
+      join(ROOT, "supabase/migrations/20261128120000_baseline.sql"),
+      "utf8",
+    );
+    expect(baseline).toContain("embeddings_host_api_key_ciphertext text");
+    expect(baseline).toContain("embeddings_tags text[] DEFAULT '{}'::text[] NOT NULL");
+    expect(baseline).toContain("CREATE INDEX sessions_embeddings_problem_idx");
   });
 });

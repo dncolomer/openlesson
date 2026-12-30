@@ -28,7 +28,7 @@ async function openMic(): Promise<MediaStream | null> {
 
 /**
  * Data card for Prepare, Drill, conversational TAP, Verify, and Calibration.
- * Audio auto-starts when the flow requires think-aloud.
+ * The microphone opens only from the labelled control, never on mount.
  */
 export function TapSessionSignals({
   captureAudio = false,
@@ -61,20 +61,11 @@ export function TapSessionSignals({
   };
 
   useEffect(() => {
-    if (!wantAudio) return;
-    let cancelled = false;
-    void openMic().then((next) => {
-      if (cancelled || !next || audioRef.current) {
-        stopStream(next);
-        return;
-      }
-      setAudioNote(null);
-      audioRef.current = next;
-      setAudioStream(next);
-    });
-    return () => {
-      cancelled = true;
-    };
+    if (wantAudio) return;
+    stopStream(audioRef.current);
+    audioRef.current = null;
+    setAudioStream(null);
+    setAudioNote(null);
   }, [wantAudio]);
 
   return (
@@ -93,14 +84,10 @@ export function TapSessionSignals({
             replace(audioRef, setAudioStream, next);
           });
         }}
-        onDisableAudio={
-          channels.audio
-            ? undefined
-            : () => {
-                setAudioNote(null);
-                replace(audioRef, setAudioStream, null);
-              }
-        }
+        onDisableAudio={() => {
+          setAudioNote(null);
+          replace(audioRef, setAudioStream, null);
+        }}
       />
     </div>
   );

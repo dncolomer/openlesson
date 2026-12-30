@@ -95,7 +95,9 @@ export function isIleSpeechCaptureEnabled(input: {
   isPaused: boolean;
   showWelcomePanel: boolean;
   audioEnforced?: boolean;
+  dictateActive?: boolean;
 }): boolean {
+  if (input.dictateActive !== true) return false;
   if (input.audioEnforced === false) return false;
   return isIleSessionLive(input);
 }

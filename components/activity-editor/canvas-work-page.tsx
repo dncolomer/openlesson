@@ -235,7 +235,9 @@ export function ActivityCanvasWorkPage({
               {formatRemaining(remaining)}
             </p>
           ) : kind === "reference" ? (
-            <p className="text-sm text-[var(--lti-muted)]">Recording…</p>
+            <p className="text-sm text-[var(--lti-muted)]" data-activity-canvas-work-status="">
+              Recording canvas work. Microphone stays off until you press Dictate.
+            </p>
           ) : null}
           <button
             type="button"

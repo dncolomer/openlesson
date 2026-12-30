@@ -64,12 +64,20 @@ describe("formatSpeechTranscriptDisplay", () => {
 });
 
 describe("isIleSpeechCaptureEnabled", () => {
-  it("arms only when recording, not paused, and welcome not covering Helios", () => {
+  it("arms only after an explicit Dictate click during a live session", () => {
     expect(
       isIleSpeechCaptureEnabled({
         isRecording: true,
         isPaused: false,
         showWelcomePanel: false,
+      }),
+    ).toBe(false);
+    expect(
+      isIleSpeechCaptureEnabled({
+        isRecording: true,
+        isPaused: false,
+        showWelcomePanel: false,
+        dictateActive: true,
       }),
     ).toBe(true);
     expect(

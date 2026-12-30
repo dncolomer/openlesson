@@ -217,6 +217,8 @@ describe("activity editor board save/load", () => {
     expect(page).toContain("unsysCanvasInkChrome");
     expect(page).toContain("UnsysCanvasPowAdapter");
     expect(page).toContain("actions: kind === \"reference\" ? actionsRef.current : []");
+    expect(page).toContain("Recording canvas work. Microphone stays off until you press Dictate.");
+    expect(page).not.toContain("Recording…");
   });
 });
 

@@ -1,6 +1,7 @@
 {
   "name": "uncertain-systems",
   "version": "0.2.1",
+  "license": "AGPL-3.0-only",
   "private": true,
   "engines": {
     "node": ">=20.9.0"

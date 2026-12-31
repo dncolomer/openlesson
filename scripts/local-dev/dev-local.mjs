@@ -171,6 +171,7 @@ async function seedDemoData(env) {
           public_token: publicToken,
           duration_minutes: 10,
           embeddings_problem_id: "rprob_mock_ready",
+          embeddings_problem_version: 1,
         }),
       });
       console.log(`[dev:local] Seeded sample protocol -> http://localhost:3000/v/${publicToken}`);

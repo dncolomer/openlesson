@@ -1013,7 +1013,15 @@ export async function publishFlowcfgProblem(input: {
       apiKey: input.apiKey,
       timeoutMs: input.timeoutMs,
     });
-    if (existing.ok) return existing.problem;
+    if (existing.ok) {
+      const published =
+        existing.problem.published_version ?? existing.problem.version ?? 1;
+      return {
+        ...existing.problem,
+        published_version: published,
+        version: existing.problem.version ?? published,
+      };
+    }
   }
   if (!ok || !payload) {
     throw new Error(hostErrorMessage(payload, status, "flowcfg publish problem"));

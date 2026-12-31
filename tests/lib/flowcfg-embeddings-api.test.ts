@@ -451,7 +451,6 @@ describe("flowcfg catalog problem client", () => {
           id: "rprob_legacy",
           title: "Published",
           statement: "What is 1 + 1?",
-          version: 1,
         });
       }
       return Response.json({ error: { message: "unexpected" } }, { status: 500 });
@@ -464,6 +463,7 @@ describe("flowcfg catalog problem client", () => {
     expect(drafted.title).toBe("Patched");
     const published = await publishFlowcfgProblem({ problemId: "rprob_legacy" });
     expect(published.id).toBe("rprob_legacy");
+    expect(published.published_version).toBe(1);
   });
 
   it("lists ready published catalog problems that have references and a labelled set", async () => {

@@ -40,6 +40,8 @@ import {
   getAgentProtocolClassReadings,
   getAgentProtocolUncertaintyTree,
   listAgentCatalogProblems,
+  listAgentCatalogTags,
+  listAgentProtocolVersions,
   prepareAgentProtocol,
   professorTraceFromBody,
   catalogProblemIdFromBody,
@@ -100,6 +102,12 @@ export async function callMcpProofOfWorkTool(
     return await evidenceToolResult({ problems }, { endpoint: "list_catalog_problems" });
   }
 
+  if (name === "list_catalog_tags") {
+    requireScope(auth.scopes, "protocols:read");
+    const tags = await listAgentCatalogTags({ organizationId });
+    return await evidenceToolResult({ tags }, { endpoint: "list_catalog_tags" });
+  }
+
   if (name === "list_protocols") {
     requireScope(auth.scopes, "protocols:read");
     assertNoRetiredKind(args);
@@ -137,6 +145,33 @@ export async function callMcpProofOfWorkTool(
     );
     if (!protocol) throw new Error("Protocol not found.");
     return await evidenceToolResult({ protocol }, { endpoint: "get_protocol" });
+  }
+
+  if (name === "list_protocol_versions") {
+    requireScope(auth.scopes, "protocols:read");
+    const protocolId =
+      stringArg(args, "protocol_id") || stringArg(args, "activity_id") || stringArg(args, "flow_id");
+    if (!protocolId) throw new Error("protocol_id is required.");
+    const protocol = await getAgentProtocol(
+      undefined,
+      protocolId,
+      String(auth.user_id || ""),
+      organizationId,
+    );
+    if (!protocol) throw new Error("Protocol not found.");
+    const versions = await listAgentProtocolVersions({
+      organizationId,
+      embeddingsProblemId: protocol.embeddings_problem_id,
+    });
+    return await evidenceToolResult(
+      {
+        activity_id: protocol.id,
+        protocol_id: protocol.id,
+        embeddings_problem_id: protocol.embeddings_problem_id,
+        versions,
+      },
+      { endpoint: "list_protocol_versions" },
+    );
   }
 
   if (name === "get_protocol_url") {
@@ -234,6 +269,8 @@ export async function callMcpProofOfWorkTool(
       protocol,
       catalogProblemId: catalogProblemIdFromBody(args),
       professorRaw: professorTraceFromBody(args),
+      draftOnly: args.draft_only === true || args.draftOnly === true,
+      correction: args.correction === true,
     });
     return await evidenceToolResult(
       { protocol_id: protocol.id, prepare_problem: prepared },
@@ -301,6 +338,7 @@ export async function callMcpProofOfWorkTool(
       protocolId,
       externalUserId,
       ownerUserId: String(auth.user_id || ""),
+      version: args.version,
     });
     if (!listed.ok) throw new Error(listed.message);
     return await evidenceToolResult(listed.body, { endpoint: "get_protocol_person" });

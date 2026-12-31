@@ -8,6 +8,7 @@
 
 import {
   CATALOG_PROBLEMS_API_PATH,
+  CATALOG_TAGS_API_PATH,
   FLOW_UNSYS_SEED_API_PATH,
   KNOWLEDGE_REGION_API_BASE,
   KNOWLEDGE_REGION_JOBS_API_PATH,
@@ -19,6 +20,7 @@ import {
   PROTOCOL_PEOPLE_API_PATH,
   PROTOCOL_PERSON_API_PATH,
   PROTOCOL_PREPARE_PROBLEM_API_PATH,
+  PROTOCOL_VERSIONS_API_PATH,
   PROTOCOL_SETTINGS_API_BASE,
   PROTOCOL_SIMULATION_API_PATH,
   PROTOCOL_UNCERTAINTY_TREE_API_PATH,
@@ -46,6 +48,16 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: CATALOG_PROBLEMS_API_PATH,
+    },
+  },
+  {
+    name: "list_catalog_tags",
+    family: "protocol",
+    scope: "protocols:read",
+    summary: "List tags this organization can see (own plus public).",
+    rest: {
+      method: "GET",
+      path: CATALOG_TAGS_API_PATH,
     },
   },
   {
@@ -77,6 +89,16 @@ export const AGENT_TOOL_SURFACE = [
     rest: {
       method: "GET",
       path: `${PROTOCOL_API_BASE}/{protocol_id}`,
+    },
+  },
+  {
+    name: "list_protocol_versions",
+    family: "protocol",
+    scope: "protocols:read",
+    summary: "List published versions for one activity (number, published_at, content hash).",
+    rest: {
+      method: "GET",
+      path: PROTOCOL_VERSIONS_API_PATH,
     },
   },
   {

@@ -19,6 +19,7 @@ import {
   type FlowcfgReferenceSource,
 } from "@/lib/flowcfg-embeddings-api";
 import { writeVerifyFlowMirrorColumns } from "@/lib/problems/catalog";
+import { parseProblemVersion } from "@/lib/problems/session-pin";
 import { createSimulationJob, getSimulationJob } from "@/lib/flowcfg-simulate-api";
 import type { FlowEmbeddingRaw } from "@/lib/flow-embedding";
 import { persistProtocolUnsysModelFromTree } from "@/lib/protocols/ensure-unsys-model-seed";
@@ -58,16 +59,27 @@ function labelledStrategy() {
 
 async function persistEmbeddingsProblemId(
   flow: VerificationFlow,
-  embeddingsProblemId: string,
+  problem: FlowcfgCatalogProblem,
+  draftOnly?: boolean,
 ): Promise<VerificationFlow> {
+  const publishedVersion = parseProblemVersion(problem.published_version ?? problem.version);
   const updated = await runVerificationCommand({
     type: "update",
     ownerUserId: flow.ownerUserId,
     flowId: flow.id,
-    embeddingsProblemId,
+    embeddingsProblemId: problem.id,
+    embeddingsProblemVersion: draftOnly ? undefined : publishedVersion ?? undefined,
+    embeddingsTags: draftOnly ? undefined : problem.tags ?? [],
   });
   if (updated.ok && updated.flow) return updated.flow;
-  return { ...flow, embeddingsProblemId };
+  return {
+    ...flow,
+    embeddingsProblemId: problem.id,
+    embeddingsProblemVersion: draftOnly
+      ? parseProblemVersion(flow.embeddingsProblemVersion)
+      : publishedVersion,
+    embeddingsTags: draftOnly ? flow.embeddingsTags ?? [] : problem.tags ?? [],
+  };
 }
 
 async function ensureHostProblem(input: {
@@ -88,15 +100,16 @@ async function ensureHostProblem(input: {
   if (existingId) {
     const fetched = await getFlowcfgCatalogProblem(existingId, { apiKey });
     if (fetched.ok) {
-      if (input.draftOnly) return fetched.problem;
-      await putFlowcfgProblemDraft({
+      const drafted = await putFlowcfgProblemDraft({
         problemId: existingId,
         title: input.title,
         statement: input.statement,
         tags: input.tags,
         starting_canvas: input.startingCanvas,
+        expected_base_version: input.expectedBaseVersion,
         apiKey,
       });
+      if (input.draftOnly) return drafted;
       return publishFlowcfgProblem({
         problemId: existingId,
         apiKey,
@@ -192,8 +205,16 @@ export async function prepareProblem(input: {
       correction: input.correction === true,
       expectedBaseVersion: input.flow.embeddingsProblemVersion,
     });
-    const stored = await persistEmbeddingsProblemId(input.flow, problem.id);
-    await writeVerifyFlowMirrorColumns({ flowId: stored.id, problem });
+    const stored = await persistEmbeddingsProblemId(
+      input.flow,
+      problem,
+      input.draftOnly === true,
+    );
+    await writeVerifyFlowMirrorColumns({
+      flowId: stored.id,
+      problem,
+      draftOnly: input.draftOnly === true,
+    });
     const tree = await getFlowcfgProblemUncertaintyTree(problem.id, { apiKey: apiKey || undefined });
     if (!tree.ok) {
       return {

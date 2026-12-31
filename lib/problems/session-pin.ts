@@ -24,6 +24,33 @@ export function parseProblemVersion(value: unknown): number | null {
   return n;
 }
 
+export const UNPUBLISHED_LEARNER_LAUNCH_MESSAGE =
+  "This activity has no published version yet. Authors can preview a draft. People cannot start until a version is published.";
+
+export function flowHasPublishedProblemVersion(flow: {
+  embeddingsProblemId?: string | null;
+  embeddingsProblemVersion?: number | null;
+}): boolean {
+  if (!text(flow.embeddingsProblemId)) return true;
+  return parseProblemVersion(flow.embeddingsProblemVersion) != null;
+}
+
+export type ResultsVersionFilter = { kind: "all" } | { kind: "latest" } | { kind: "exact"; version: number };
+
+export function parseResultsVersionFilter(value: unknown): ResultsVersionFilter {
+  if (value == null) return { kind: "all" };
+  const raw = String(value).trim().toLowerCase();
+  if (!raw || raw === "all") return { kind: "all" };
+  if (raw === "latest") return { kind: "latest" };
+  const version = parseProblemVersion(raw);
+  if (!version) return { kind: "all" };
+  return { kind: "exact", version };
+}
+
+export function problemVersionFromStoredRaw(raw: unknown): number | null {
+  return parseSessionProblemPin(raw)?.embeddingsProblemVersion ?? null;
+}
+
 export function parseSessionProblemPin(source: unknown): SessionProblemPin | null {
   const rec =
     source && typeof source === "object" && !Array.isArray(source)

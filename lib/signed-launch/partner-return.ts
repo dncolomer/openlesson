@@ -1,6 +1,7 @@
 import { normalizeRedirectUrl } from "@/lib/pow-api/tap-link-config";
 import { customValue } from "@/lib/lti/resource-link";
 import type { LtiLaunchSession } from "@/lib/lti/session";
+import { appendReturnQuery } from "@/lib/signed-launch/urls";
 
 const RETURN_LABEL_MAX = 40;
 
@@ -34,6 +35,21 @@ export function launchReturnFromSession(
     normalizePartnerReturnLabel(session.returnLabel) ||
     null;
   return { url, label };
+}
+
+export function launchReturnWithActivity(input: {
+  target: LaunchReturnTarget | null;
+  activityId?: string | null;
+  version?: number | null;
+}): LaunchReturnTarget | null {
+  if (!input.target) return null;
+  return {
+    ...input.target,
+    url: appendReturnQuery(input.target.url, {
+      activity_id: input.activityId,
+      version: input.version != null ? String(input.version) : null,
+    }),
+  };
 }
 
 function record(value: unknown): Record<string, unknown> | null {

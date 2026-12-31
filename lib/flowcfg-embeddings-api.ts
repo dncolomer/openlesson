@@ -803,22 +803,12 @@ export async function listFlowcfgProblems(
   options?: ListFlowcfgProblemsOptions,
 ): Promise<FlowcfgCatalogProblem[]> {
   const query = problemsQuery(options);
-  let { ok, payload } = await hostJson(`${FLOWCFG_PROBLEMS_PATH}${query}`, {
+  const { ok, payload } = await hostJson(`${FLOWCFG_PROBLEMS_PATH}${query}`, {
     method: "GET",
     apiKey: options?.apiKey,
     timeoutMs: options?.timeoutMs,
     label: "flowcfg catalog problems",
   });
-  if ((!ok || !payload) && query) {
-    const retry = await hostJson(FLOWCFG_PROBLEMS_PATH, {
-      method: "GET",
-      apiKey: options?.apiKey,
-      timeoutMs: options?.timeoutMs,
-      label: "flowcfg catalog problems",
-    });
-    ok = retry.ok;
-    payload = retry.payload;
-  }
   if (!ok || !payload) return [];
   const rows = Array.isArray(payload.problems) ? payload.problems : [];
   return rows
@@ -1023,7 +1013,15 @@ export async function publishFlowcfgProblem(input: {
       apiKey: input.apiKey,
       timeoutMs: input.timeoutMs,
     });
-    if (existing.ok) return existing.problem;
+    if (existing.ok) {
+      const published =
+        existing.problem.published_version ?? existing.problem.version ?? 1;
+      return {
+        ...existing.problem,
+        published_version: published,
+        version: existing.problem.version ?? published,
+      };
+    }
   }
   if (!ok || !payload) {
     throw new Error(hostErrorMessage(payload, status, "flowcfg publish problem"));
@@ -1066,7 +1064,7 @@ export async function patchFlowcfgProblem(input: {
 export type FlowcfgProblemVersionSummary = {
   version: number;
   title?: string;
-  published_at?: number | null;
+  published_at?: number | string | null;
   is_correction?: boolean;
   content_hash?: string | null;
 };
@@ -1097,7 +1095,12 @@ export async function listFlowcfgProblemVersions(
     versions.push({
       version,
       title: optionalText(rec.title),
-      published_at: typeof rec.published_at === "number" ? rec.published_at : null,
+      published_at:
+        typeof rec.published_at === "number" && Number.isFinite(rec.published_at)
+          ? rec.published_at
+          : typeof rec.published_at === "string"
+            ? rec.published_at
+            : null,
       is_correction: rec.is_correction === true,
       content_hash: optionalText(rec.content_hash) ?? null,
     });

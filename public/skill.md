@@ -55,7 +55,7 @@ Content-Type: application/json
 
 **Tools (parity with REST):**
 
-`list_catalog_problems`, `list_protocols`, `create_protocol`, `get_protocol`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `list_protocol_people`, `get_protocol_person`, `get_protocol_simulation`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `delete_person`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
+`list_catalog_problems`, `list_catalog_tags`, `list_protocols`, `create_protocol`, `get_protocol`, `list_protocol_versions`, `get_protocol_url`, `update_protocol`, `delete_protocol`, `list_protocol_links`, `create_protocol_link`, `delete_protocol_link`, `prepare_problem`, `get_protocol_uncertainty_tree`, `get_protocol_class_readings`, `list_protocol_people`, `get_protocol_person`, `get_protocol_simulation`, `prepare_protocol_board`, `list_protocol_settings`, `create_protocol_setting`, `get_protocol_setting`, `update_protocol_setting`, `delete_protocol_setting`, `upload_protocol_setting_asset`, `preview_protocol_setting`, `get_account`, `update_account`, `list_knowledge_regions`, `get_knowledge_region_options`, `create_knowledge_region`, `get_knowledge_region`, `update_knowledge_region`, `delete_knowledge_region`, `simulate_knowledge_region`, `get_knowledge_region_job`, `list_activity_commands`, `create_launch`, `get_launch_result`, `delete_person`, `list_api_keys`, `create_api_key`, `revoke_api_key`, `update_api_key_scopes`
 
 **Partner agents:** `list_catalog_problems` → `create_protocol` (pick `catalog_problem_id` or write a challenge; optional `reference_trace`) → `prepare_problem` (also runs on create) → `get_protocol_uncertainty_tree` (view only) → `get_protocol` → `get_protocol_url` → students on canvas → `get_protocol_class_readings`. Optional `prepare_protocol_board` (starting board URL; not prepare-problem). Use `delete_protocol` when a protocol should be removed. Canvas logo: `update_account`. Protocol setting rows still exist; style fields are ignored on hosted screens. After a signed launch, `activity.completed` is a completion signal only; pull `get_launch_result` (all runs), `get_protocol_class_readings`, `list_protocol_people`, `get_protocol_person`, and `get_protocol_simulation` on that activity. Regions remain for creating labelled simulated sets: `get_knowledge_region_options` → `create_knowledge_region` → `get_knowledge_region_job` → `get_knowledge_region`. Class-level readings are `get_protocol_class_readings`, not leftover `get_knowledge_region_candidate`.
 
@@ -771,6 +771,10 @@ Used by: `create_protocol`, `get_protocol`, `update_protocol`, `list_protocols`
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
   "embeddings_problem_id": "prb_…",
+  "embeddings_problem_version": 1,
+  "tags": [
+    "bayes"
+  ],
   "reference_source": "generated",
   "enforced_channels": {
     "audio": true
@@ -800,6 +804,45 @@ Used by: `list_catalog_problems`
   "reference_count": 1,
   "labelled_count": 6,
   "has_tree": true
+}
+```
+
+### catalog_tags (response)
+
+Tags this organization can see (own plus public).
+
+Used by: `list_catalog_tags`
+
+```json
+{
+  "tags": [
+    {
+      "tag": "bayes",
+      "count": 4
+    }
+  ]
+}
+```
+
+### protocol_versions (response)
+
+Published versions for one activity.
+
+Used by: `list_protocol_versions`
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "embeddings_problem_id": "prb_…",
+  "versions": [
+    {
+      "version": 1,
+      "published_at": "2026-12-30T18:00:00.000Z",
+      "content_hash": "h1",
+      "title": "Linear systems"
+    }
+  ]
 }
 ```
 
@@ -917,7 +960,9 @@ Used by: `get_launch_result`
     "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
     "path_alignment": 82.5,
     "feedback_text": "On track. This work sits on the group's typical path.",
-    "created_at": "2026-12-14T18:22:01.000Z"
+    "created_at": "2026-12-14T18:22:01.000Z",
+    "activity_revision": 1,
+    "problem_version": 1
   },
   "runs": [
     {
@@ -929,7 +974,9 @@ Used by: `get_launch_result`
       "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
       "origin": "human",
       "path_alignment": 82.5,
-      "created_at": "2026-12-14T18:22:01.000Z"
+      "created_at": "2026-12-14T18:22:01.000Z",
+      "activity_revision": 1,
+      "problem_version": 1
     }
   ]
 }
@@ -1593,6 +1640,123 @@ response = requests.request(
 print(response.json())
 ```
 
+### list_catalog_tags
+
+- **MCP:** `list_catalog_tags`
+- **REST:** `GET /api/v3/catalog/tags`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List tags this organization can see (own plus public).
+
+List tags this organization can see (own plus public). REST: GET /api/v3/catalog/tags.
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "organization_id"
+  ]
+}
+```
+
+**Schemas**
+
+#### catalog_tags (response)
+
+Tags this organization can see (own plus public).
+
+```json
+{
+  "tags": [
+    {
+      "tag": "bayes",
+      "count": 4
+    }
+  ]
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "tags": [
+    {
+      "tag": "bayes",
+      "count": 4
+    }
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/catalog/tags?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/catalog/tags?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/catalog/tags?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
 ### list_protocols
 
 - **MCP:** `list_protocols`
@@ -1652,6 +1816,10 @@ Presented knowledge verification protocol.
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
   "embeddings_problem_id": "prb_…",
+  "embeddings_problem_version": 1,
+  "tags": [
+    "bayes"
+  ],
   "reference_source": "generated",
   "enforced_channels": {
     "audio": true
@@ -1683,6 +1851,10 @@ Presented knowledge verification protocol.
       "generate_problem_on_open": false,
       "opening_canvas_scene": null,
       "embeddings_problem_id": "prb_…",
+      "embeddings_problem_version": 1,
+      "tags": [
+        "bayes"
+      ],
       "reference_source": "generated",
       "enforced_channels": {
         "audio": true
@@ -2041,6 +2213,10 @@ Presented knowledge verification protocol.
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
   "embeddings_problem_id": "prb_…",
+  "embeddings_problem_version": 1,
+  "tags": [
+    "bayes"
+  ],
   "reference_source": "generated",
   "enforced_channels": {
     "audio": true
@@ -2085,6 +2261,10 @@ Prepare-problem result. Reference embeddings, the service-generated uncertainty 
     "generate_problem_on_open": false,
     "opening_canvas_scene": null,
     "embeddings_problem_id": "prb_…",
+    "embeddings_problem_version": 1,
+    "tags": [
+      "bayes"
+    ],
     "reference_source": "generated",
     "enforced_channels": {
       "audio": true
@@ -2243,6 +2423,10 @@ Presented knowledge verification protocol.
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
   "embeddings_problem_id": "prb_…",
+  "embeddings_problem_version": 1,
+  "tags": [
+    "bayes"
+  ],
   "reference_source": "generated",
   "enforced_channels": {
     "audio": true
@@ -2273,6 +2457,10 @@ Presented knowledge verification protocol.
     "generate_problem_on_open": false,
     "opening_canvas_scene": null,
     "embeddings_problem_id": "prb_…",
+    "embeddings_problem_version": 1,
+    "tags": [
+      "bayes"
+    ],
     "reference_source": "generated",
     "enforced_channels": {
       "audio": true
@@ -2328,6 +2516,147 @@ import requests
 response = requests.request(
     "GET",
     "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111?organization_id=00000000-0000-0000-0000-000000000000",
+    headers={
+        "Authorization": "Bearer sk_…",
+        "Content-Type": "application/json",
+    },
+)
+print(response.json())
+```
+
+### list_protocol_versions
+
+- **MCP:** `list_protocol_versions`
+- **REST:** `GET /api/v3/protocols/{protocol_id}/versions`
+- **Family:** Protocol API
+- **Scope:** `protocols:read`
+- **Auth:** `Authorization: Bearer <api_key>`
+- **Success:** HTTP 200
+
+List published versions for one activity (number, published_at, content hash).
+
+List published versions for one activity. REST: GET /api/v3/protocols/{protocol_id}/versions. Alias GET /api/v3/activities/{activity_id}/versions.
+
+**Path parameters**
+
+- `protocol_id` (string, required)
+
+**Query**
+
+- `organization_id` (required; also JSON body or `X-Organization-Id`)
+
+**MCP / REST arguments**
+
+- `organization_id` (required, string · Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId.)
+- `protocol_id` (required, string)
+- `activity_id` (optional, string · Alias of protocol_id.)
+
+**Input JSON Schema**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "Organization to target. Required. Users belong to multiple orgs. REST also accepts query organization_id or header X-Organization-Id. Alias organizationId."
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "activity_id": {
+      "type": "string",
+      "description": "Alias of protocol_id."
+    }
+  },
+  "required": [
+    "organization_id",
+    "protocol_id"
+  ],
+  "additionalProperties": false
+}
+```
+
+**Schemas**
+
+#### protocol_versions (response)
+
+Published versions for one activity.
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "embeddings_problem_id": "prb_…",
+  "versions": [
+    {
+      "version": 1,
+      "published_at": "2026-12-30T18:00:00.000Z",
+      "content_hash": "h1",
+      "title": "Linear systems"
+    }
+  ]
+}
+```
+
+**Response** (HTTP 200)
+
+```json
+{
+  "activity_id": "11111111-1111-1111-1111-111111111111",
+  "protocol_id": "11111111-1111-1111-1111-111111111111",
+  "embeddings_problem_id": "prb_…",
+  "versions": [
+    {
+      "version": 1,
+      "published_at": "2026-12-30T18:00:00.000Z",
+      "content_hash": "h1",
+      "title": "Linear systems"
+    }
+  ]
+}
+```
+
+**Errors**
+
+- `unauthorized` · HTTP 401 · Bearer key missing or invalid.
+- `key_revoked` · HTTP 401 · Key is inactive.
+- `key_expired` · HTTP 401 · Key past expires_at.
+- `forbidden` · HTTP 403 · Caller is not a member of the requested organization.
+- `organization_id_required` · HTTP 400 · Pass organization_id in JSON, query, or X-Organization-Id.
+- `rate_limit_exceeded` · HTTP 429 · 120 requests per minute per key.
+
+**Examples**
+
+#### curl
+
+```bash
+curl -sS -X GET 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/versions?organization_id=00000000-0000-0000-0000-000000000000' \
+  -H 'Authorization: Bearer sk_…' \
+  -H 'Content-Type: application/json'
+```
+
+#### JavaScript
+
+```javascript
+const response = await fetch("https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/versions?organization_id=00000000-0000-0000-0000-000000000000", {
+  method: "GET",
+  headers: {
+    Authorization: "Bearer sk_…",
+    "Content-Type": "application/json",
+  },
+});
+const data = await response.json();
+```
+
+#### Python
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://uncertain.systems/api/v3/protocols/11111111-1111-1111-1111-111111111111/versions?organization_id=00000000-0000-0000-0000-000000000000",
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",
@@ -2513,7 +2842,10 @@ Do not send kind. Create and list reject solve, calibration, calibrate, learn, m
 ```json
 {
   "organization_id": "00000000-0000-0000-0000-000000000000",
-  "name": "Linear systems (revised)"
+  "name": "Linear systems (revised)",
+  "tags": [
+    "bayes"
+  ]
 }
 ```
 
@@ -2774,6 +3106,10 @@ Presented knowledge verification protocol.
   "generate_problem_on_open": false,
   "opening_canvas_scene": null,
   "embeddings_problem_id": "prb_…",
+  "embeddings_problem_version": 1,
+  "tags": [
+    "bayes"
+  ],
   "reference_source": "generated",
   "enforced_channels": {
     "audio": true
@@ -2804,6 +3140,10 @@ Presented knowledge verification protocol.
     "generate_problem_on_open": false,
     "opening_canvas_scene": null,
     "embeddings_problem_id": "prb_…",
+    "embeddings_problem_version": 1,
+    "tags": [
+      "bayes"
+    ],
     "reference_source": "generated",
     "enforced_channels": {
       "audio": true
@@ -2839,7 +3179,10 @@ curl -sS -X PATCH 'https://uncertain.systems/api/v3/protocols/11111111-1111-1111
   -H 'Content-Type: application/json' \
   -d '{
     "organization_id": "00000000-0000-0000-0000-000000000000",
-    "name": "Linear systems (revised)"
+    "name": "Linear systems (revised)",
+    "tags": [
+      "bayes"
+    ]
   }'
 ```
 
@@ -2854,7 +3197,10 @@ const response = await fetch("https://uncertain.systems/api/v3/protocols/1111111
   },
   body: JSON.stringify({
     "organization_id": "00000000-0000-0000-0000-000000000000",
-    "name": "Linear systems (revised)"
+    "name": "Linear systems (revised)",
+    "tags": [
+      "bayes"
+    ]
   }),
 });
 const data = await response.json();
@@ -2874,7 +3220,10 @@ response = requests.request(
     },
     json={
         "organization_id": "00000000-0000-0000-0000-000000000000",
-        "name": "Linear systems (revised)"
+        "name": "Linear systems (revised)",
+        "tags": [
+            "bayes"
+        ]
     },
 )
 print(response.json())
@@ -4047,6 +4396,7 @@ All runs for one external_user_id on an activity, with stored Reference Proximit
 - `activity_id` (optional, string · Alias of protocol_id.)
 - `flow_id` (optional, string · Alias of protocol_id.)
 - `external_user_id` (required, string)
+- `version` (optional, string · Optional. Omit to return every run. `latest` keeps only the latest published version. A number keeps that version.)
 
 **Input JSON Schema**
 
@@ -4071,6 +4421,10 @@ All runs for one external_user_id on an activity, with stored Reference Proximit
     },
     "external_user_id": {
       "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "description": "Optional. Omit to return every run. `latest` keeps only the latest published version. A number keeps that version."
     }
   },
   "required": [
@@ -7564,6 +7918,7 @@ Read completions for one person on one activity. result is the latest; runs list
 - `organization_id` (required; also JSON body or `X-Organization-Id`)
 - `activity_id`
 - `external_user_id`
+- `version`
 
 **MCP / REST arguments**
 
@@ -7572,6 +7927,7 @@ Read completions for one person on one activity. result is the latest; runs list
 - `protocol_id` (optional, string · Alias of activity_id.)
 - `flow_id` (optional, string · Alias of activity_id.)
 - `external_user_id` (required, string)
+- `version` (optional, string · Optional. Omit to return every run (default). `latest` keeps only the latest published version. A number keeps that version.)
 
 **Input JSON Schema**
 
@@ -7596,6 +7952,10 @@ Read completions for one person on one activity. result is the latest; runs list
     },
     "external_user_id": {
       "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "description": "Optional. Omit to return every run (default). `latest` keeps only the latest published version. A number keeps that version."
     }
   },
   "required": [
@@ -7622,7 +7982,9 @@ Completions for one person on one activity. result is the latest; runs lists eve
     "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
     "path_alignment": 82.5,
     "feedback_text": "On track. This work sits on the group's typical path.",
-    "created_at": "2026-12-14T18:22:01.000Z"
+    "created_at": "2026-12-14T18:22:01.000Z",
+    "activity_revision": 1,
+    "problem_version": 1
   },
   "runs": [
     {
@@ -7634,7 +7996,9 @@ Completions for one person on one activity. result is the latest; runs lists eve
       "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
       "origin": "human",
       "path_alignment": 82.5,
-      "created_at": "2026-12-14T18:22:01.000Z"
+      "created_at": "2026-12-14T18:22:01.000Z",
+      "activity_revision": 1,
+      "problem_version": 1
     }
   ]
 }
@@ -7651,7 +8015,9 @@ Completions for one person on one activity. result is the latest; runs lists eve
     "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
     "path_alignment": 82.5,
     "feedback_text": "On track. This work sits on the group's typical path.",
-    "created_at": "2026-12-14T18:22:01.000Z"
+    "created_at": "2026-12-14T18:22:01.000Z",
+    "activity_revision": 1,
+    "problem_version": 1
   },
   "runs": [
     {
@@ -7663,7 +8029,9 @@ Completions for one person on one activity. result is the latest; runs lists eve
       "identity": "lti:https://signed.uncertain.systems/00000000-0000-0000-0000-000000000000:cand_9",
       "origin": "human",
       "path_alignment": 82.5,
-      "created_at": "2026-12-14T18:22:01.000Z"
+      "created_at": "2026-12-14T18:22:01.000Z",
+      "activity_revision": 1,
+      "problem_version": 1
     }
   ]
 }
@@ -7683,7 +8051,7 @@ Completions for one person on one activity. result is the latest; runs lists eve
 #### curl
 
 ```bash
-curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9' \
+curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9&version=latest' \
   -H 'Authorization: Bearer sk_…' \
   -H 'Content-Type: application/json'
 ```
@@ -7691,7 +8059,7 @@ curl -sS -X GET 'https://uncertain.systems/api/v3/launches/results?organization_
 #### JavaScript
 
 ```javascript
-const response = await fetch("https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9", {
+const response = await fetch("https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9&version=latest", {
   method: "GET",
   headers: {
     Authorization: "Bearer sk_…",
@@ -7708,7 +8076,7 @@ import requests
 
 response = requests.request(
     "GET",
-    "https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9",
+    "https://uncertain.systems/api/v3/launches/results?organization_id=00000000-0000-0000-0000-000000000000&activity_id=11111111-1111-1111-1111-111111111111&external_user_id=cand_9&version=latest",
     headers={
         "Authorization": "Bearer sk_…",
         "Content-Type": "application/json",

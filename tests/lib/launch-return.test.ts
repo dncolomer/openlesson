@@ -8,6 +8,7 @@ import { createSignedLaunch } from "@/lib/signed-launch/create";
 import {
   launchReturnButtonLabel,
   launchReturnFromSession,
+  launchReturnWithActivity,
   normalizePartnerReturnLabel,
   parseLtiPartnerReturn,
 } from "@/lib/signed-launch/partner-return";
@@ -101,6 +102,16 @@ describe("partner launch return", () => {
 
     const hidden = renderToStaticMarkup(createElement(LaunchReturnButton, { mode: "leave" }));
     expect(hidden).toBe("");
+  });
+
+  it("appends activity_id and version for author Back after publish", () => {
+    expect(
+      launchReturnWithActivity({
+        target: { url: "https://app.example/back", label: null },
+        activityId: "act-9",
+        version: 4,
+      })?.url,
+    ).toBe("https://app.example/back?activity_id=act-9&version=4");
   });
 
   it("leaves without completing: source uses top-window navigation and never posts activity.completed", () => {

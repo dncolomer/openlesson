@@ -155,7 +155,12 @@ const embedServer = http.createServer(async (req, res) => {
     });
   }
   const auth = String(req.headers.authorization || "");
-  if (url.pathname.startsWith("/v1/problems") || url.pathname.startsWith("/v1/catalog/problems")) {
+  if (
+    url.pathname === "/v1/tags" ||
+    url.pathname.startsWith("/v1/tags?") ||
+    url.pathname.startsWith("/v1/problems") ||
+    url.pathname.startsWith("/v1/catalog/problems")
+  ) {
     if (EXPECTED_EMBED_KEY && auth !== `Bearer ${EXPECTED_EMBED_KEY}`) {
       return sendJson(res, 401, { error: { message: "unauthorized" } });
     }
@@ -192,6 +197,18 @@ function seedMockCatalogProblem() {
       { learner_id: "sim-cam", source: "simulated", labels: { origin: "simulated" } },
     ],
     published: true,
+    tags: ["bayes"],
+    published_version: 1,
+    draft: null,
+    versions: [
+      {
+        version: 1,
+        title: "PI-201 · P(sick | +)",
+        is_correction: false,
+        content_hash: "h1",
+        published_at: Date.now(),
+      },
+    ],
   });
 }
 
@@ -204,6 +221,10 @@ function mockProblemSummary(row) {
     domain: row.domain || "",
     difficulty: row.difficulty || "",
     created_at: row.created_at,
+    tags: row.tags || [],
+    version: row.published_version ?? null,
+    published_version: row.published_version ?? null,
+    draft: row.draft ?? null,
     reference_count: row.references.length,
     has_professor_reference: row.references.some((item) => item.reference_source === "professor"),
     reference_embeddings: row.references,
@@ -222,6 +243,16 @@ function slugifyMock(value) {
 
 async function handleMockCatalog(req, res, url) {
   seedMockCatalogProblem();
+  if (url.pathname === "/v1/tags" && req.method === "GET") {
+    const counts = new Map();
+    for (const row of mockCatalogProblems.values()) {
+      for (const tag of row.tags || []) counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+    sendJson(res, 200, {
+      tags: [...counts.entries()].map(([tag, count]) => ({ tag, count })),
+    });
+    return true;
+  }
   const catalogList = /^\/v1\/catalog\/problems\/?$/.exec(url.pathname);
   if (catalogList && req.method === "GET") {
     const problems = [...mockCatalogProblems.values()]
@@ -267,6 +298,10 @@ async function handleMockCatalog(req, res, url) {
     const professorRaw = body.raw ?? body.reference_embedding?.raw ?? body.reference?.raw;
     const id = `rprob_mock${crypto.createHash("sha256").update(slug).digest("hex").slice(0, 10)}`;
     const source = professorRaw ? "professor" : "generated";
+    const tags = Array.isArray(body.tags)
+      ? body.tags.filter((tag) => typeof tag === "string").map((tag) => tag.trim().toLowerCase()).filter(Boolean)
+      : [];
+    const publishNow = body.draft_only !== true;
     const row = {
       id,
       slug,
@@ -275,6 +310,24 @@ async function handleMockCatalog(req, res, url) {
       domain: "",
       difficulty: "",
       created_at: Date.now(),
+      tags,
+      published_version: publishNow ? 1 : null,
+      draft: publishNow
+        ? null
+        : {
+            exists: true,
+            title,
+            statement,
+            tags,
+            starting_canvas: body.starting_canvas ?? null,
+            updated_at: Date.now(),
+            base_version: null,
+            content_hash: "draft",
+            differs_from_published: true,
+          },
+      versions: publishNow
+        ? [{ version: 1, title, is_correction: false, content_hash: "h1", published_at: Date.now() }]
+        : [],
       references: [
         {
           id: `rsol_${id}`,
@@ -285,10 +338,96 @@ async function handleMockCatalog(req, res, url) {
       ],
       tree: null,
       labelled: [],
-      published: false,
+      published: publishNow,
     };
     mockCatalogProblems.set(id, row);
     sendJson(res, 200, mockProblemSummary(row));
+    return true;
+  }
+  const problemDraft = /^\/v1\/problems\/([^/]+)\/draft$/.exec(url.pathname);
+  if (problemDraft) {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemDraft[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found.", code: "not_found" } });
+      return true;
+    }
+    if (req.method === "PUT") {
+      const body = JSON.parse((await readBody(req)) || "{}");
+      const title = String(body.title || row.title).trim();
+      const statement = String(body.statement || row.statement).trim();
+      const tags = Array.isArray(body.tags)
+        ? body.tags.filter((tag) => typeof tag === "string").map((tag) => tag.trim().toLowerCase())
+        : row.tags || [];
+      row.draft = {
+        exists: true,
+        title,
+        statement,
+        tags,
+        starting_canvas: body.starting_canvas ?? row.starting_canvas ?? null,
+        updated_at: Date.now(),
+        base_version: row.published_version,
+        content_hash: "draft",
+        differs_from_published: true,
+      };
+    }
+    const draft = row.draft;
+    sendJson(res, 200, {
+      ...mockProblemSummary(row),
+      title: draft?.title ?? row.title,
+      statement: draft?.statement ?? row.statement,
+      tags: draft?.tags ?? row.tags,
+    });
+    return true;
+  }
+  const problemPublish = /^\/v1\/problems\/([^/]+)\/publish$/.exec(url.pathname);
+  if (problemPublish && req.method === "POST") {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemPublish[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found.", code: "not_found" } });
+      return true;
+    }
+    const body = JSON.parse((await readBody(req)) || "{}");
+    if (row.draft?.exists) {
+      row.title = row.draft.title;
+      row.statement = row.draft.statement;
+      row.tags = row.draft.tags;
+      row.draft = null;
+    }
+    const correction = body.correction === true;
+    const nextVersion = (row.published_version || 0) + (correction ? 0 : 1) || 1;
+    row.published_version = correction && row.published_version ? row.published_version : nextVersion;
+    row.published = true;
+    if (!correction) {
+      row.versions = row.versions || [];
+      row.versions.push({
+        version: row.published_version,
+        title: row.title,
+        is_correction: false,
+        content_hash: `h${row.published_version}`,
+        published_at: Date.now(),
+      });
+    }
+    sendJson(res, 200, mockProblemSummary(row));
+    return true;
+  }
+  const problemVersions = /^\/v1\/problems\/([^/]+)\/versions(?:\/(\d+))?$/.exec(url.pathname);
+  if (problemVersions && req.method === "GET") {
+    const row = mockCatalogProblems.get(decodeURIComponent(problemVersions[1]));
+    if (!row) {
+      sendJson(res, 404, { error: { message: "Problem not found.", code: "not_found" } });
+      return true;
+    }
+    if (problemVersions[2]) {
+      const version = Number(problemVersions[2]);
+      const found = (row.versions || []).find((item) => item.version === version);
+      if (!found) {
+        sendJson(res, 404, { error: { message: "Version not found.", code: "not_found" } });
+        return true;
+      }
+      sendJson(res, 200, { ...mockProblemSummary(row), version: found.version, title: found.title });
+      return true;
+    }
+    sendJson(res, 200, { versions: row.versions || [] });
     return true;
   }
   const problemTree = /^\/v1\/problems\/([^/]+)\/uncertainty-tree$/.exec(url.pathname);

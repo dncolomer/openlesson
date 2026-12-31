@@ -11,6 +11,8 @@ import { handoffTokenFromRequest, verifyDeepLinkHandoffToken } from "@/lib/lti/h
 import { audienceFromSession } from "@/lib/audience/session";
 import { signedLaunchAuthorReturnUrl } from "@/lib/signed-launch/result";
 import { postSignedLaunchWebhook } from "@/lib/signed-launch/webhook";
+import { getVerificationFlowById } from "@/lib/protocols/verification-flow-repository";
+import { parseProblemVersion } from "@/lib/problems/session-pin";
 
 export const runtime = "nodejs";
 
@@ -36,7 +38,15 @@ export async function POST(req: NextRequest) {
       ? publicHandoffState(cached)
       : { handoffId: parsed.handoffId, status: "complete" as const, item: selected.item };
     const extras = parsed.session.signedLaunch;
-    const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, selected.item);
+    const publishedFlow =
+      selected.item.type === "protocol"
+        ? await getVerificationFlowById(selected.item.id)
+        : null;
+    const publishedVersion = parseProblemVersion(publishedFlow?.embeddingsProblemVersion);
+    const returnUrl = signedLaunchAuthorReturnUrl(parsed.session, {
+      ...selected.item,
+      version: publishedVersion,
+    });
     const draftToken = String(body.draftToken || "").trim();
     let summaryUrl: string | null = null;
     if (draftToken && selected.item.type === "protocol") {
@@ -54,7 +64,12 @@ export async function POST(req: NextRequest) {
       });
       const saved = await updateActivityEditorDraft({
         token: draftToken,
-        patch: { published, sourceActivityId: selected.item.id },
+        patch: {
+          published,
+          sourceActivityId: selected.item.id,
+          publishedVersion,
+          embeddingsVersion: publishedVersion,
+        },
       });
       if (saved?.payload.published) {
         summaryUrl = activityEditorReadyPath(draftToken);

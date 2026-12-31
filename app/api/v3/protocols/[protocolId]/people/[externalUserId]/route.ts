@@ -21,6 +21,7 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
     protocolId,
     externalUserId: decodeURIComponent(externalUserId),
     ownerUserId: String(auth.user_id || ""),
+    version: req.nextUrl.searchParams.get("version"),
   });
   if (!listed.ok) {
     return errorResponse(listed.status, "not_found", listed.message);

@@ -38,6 +38,16 @@ Additive SQL:
 
 Do not apply these against production from an agent.
 
+## Public integrator API
+
+App routes (Bearer, `organization_id` required):
+
+- `GET /api/v3/catalog/tags` (MCP `list_catalog_tags`) proxies `GET /v1/tags` for the caller org plus public tags.
+- `GET /api/v3/protocols/{id}/versions` (alias `/api/v3/activities/{id}/versions`, MCP `list_protocol_versions`) proxies `GET /v1/problems/{id}/versions`.
+- `POST`/`PATCH /api/v3/protocols` with `draft_only: true` call `PUT /v1/problems/{id}/draft` and do not publish. Without `draft_only`, they publish (`POST /v1/problems/{id}/publish`) and bump `content_revision`. `correction` is sent on that publish call, including editor republish.
+- Tag and text filtered `GET /api/v3/catalog/problems` returns an empty list when nothing matches.
+- Learner start is refused when the activity has a catalog problem id and no published version.
+
 ## Backfill
 
 Existing `verify_flows` rows that have no `embeddings_problem_id` need a

@@ -19,7 +19,7 @@ import {
 import type { FlowEmbeddingRaw } from "@/lib/flow-embedding";
 import { parseFlowOpeningCanvasScene } from "@/lib/work-canvas/flow-opening-canvas";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
-import type { Json } from "@/lib/supabase/database.types";
+import type { Json, TableUpdate } from "@/lib/supabase/database.types";
 import type { VerificationFlow } from "@/lib/protocols/verification-flow";
 import { runVerificationCommand } from "@/lib/protocols/verification-flow-repository";
 
@@ -96,25 +96,33 @@ export async function refreshVerifyFlowProblemMirror(input: {
 export async function writeVerifyFlowMirrorColumns(input: {
   flowId: string;
   problem: FlowcfgCatalogProblem;
+  draftOnly?: boolean;
 }): Promise<void> {
   if (!isSupabaseAdminConfigured()) return;
   const mirror = mirrorFromHostProblem(input.problem);
   const admin = createAdminClient();
+  const patch: Record<string, unknown> = {
+    embeddings_problem_id: mirror.embeddingsProblemId,
+    embeddings_draft_hash: mirror.draftHash,
+    updated_at: new Date().toISOString(),
+  };
+  if (input.draftOnly === true) {
+    await admin.from("verify_flows").update(patch as TableUpdate<"verify_flows">).eq("id", input.flowId);
+    return;
+  }
   await admin
     .from("verify_flows")
     .update({
-      embeddings_problem_id: mirror.embeddingsProblemId,
+      ...patch,
       embeddings_problem_version: mirror.version,
       embeddings_content_hash: mirror.contentHash,
-      embeddings_draft_hash: mirror.draftHash,
       embeddings_visibility: mirror.visibility,
       embeddings_tags: mirror.tags,
       embeddings_starting_canvas: (mirror.startingCanvas ?? null) as Json,
       ...(mirror.title ? { name: mirror.title } : {}),
       ...(mirror.statement ? { topic: mirror.statement } : {}),
       ...(mirror.startingCanvas != null ? { opening_canvas_scene: mirror.startingCanvas as Json } : {}),
-      updated_at: new Date().toISOString(),
-    })
+    } as TableUpdate<"verify_flows">)
     .eq("id", input.flowId);
 }
 

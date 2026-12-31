@@ -48,6 +48,8 @@ export async function pullSignedLaunchResult(input: {
     publicToken: protocol.public_token,
     organizationId: input.organizationId,
     externalUserId,
+    version: input.query.version,
+    latestPublishedVersion: protocol.embeddings_problem_version,
   });
   if (!runs.length) {
     return { ok: false, status: 404, message: "No result yet for this person" };
@@ -72,6 +74,7 @@ export async function pullSignedLaunchResult(input: {
       feedback_text: ltiAgsComment(scores, "signed"),
       created_at: latest.created_at,
       activity_revision: latest.activity_revision,
+      problem_version: latest.problem_version,
     },
     runs,
   };

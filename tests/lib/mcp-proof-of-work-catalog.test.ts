@@ -15,9 +15,11 @@ describe("MCP_PROOF_OF_WORK_TOOL_CATALOG", () => {
     const names = MCP_PROOF_OF_WORK_TOOL_CATALOG.map((tool) => tool.name);
     expect(names).toEqual([
       "list_catalog_problems",
+      "list_catalog_tags",
       "list_protocols",
       "create_protocol",
       "get_protocol",
+      "list_protocol_versions",
       "get_protocol_url",
       "update_protocol",
       "delete_protocol",

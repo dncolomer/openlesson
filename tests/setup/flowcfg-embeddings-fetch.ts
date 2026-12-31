@@ -102,7 +102,13 @@ type StubCatalogProblem = {
     content_hash: string;
     differs_from_published: boolean;
   } | null;
-  versions: Array<{ version: number; title: string; is_correction: boolean; content_hash: string }>;
+  versions: Array<{
+    version: number;
+    title: string;
+    is_correction: boolean;
+    content_hash: string;
+    published_at?: number;
+  }>;
   references: Array<{ id: string; reference_source: "reference" | "generated"; title: string; created_at: number }>;
   tree: ReturnType<typeof scriptedUncertaintyModel> | null;
   labelled: Array<Record<string, unknown>>;
@@ -124,7 +130,15 @@ function seedStubCatalog() {
     visibility: "public",
     published_version: 1,
     draft: null,
-    versions: [{ version: 1, title: "PI-201 · P(sick | +)", is_correction: false, content_hash: "h1" }],
+    versions: [
+      {
+        version: 1,
+        title: "PI-201 · P(sick | +)",
+        is_correction: false,
+        content_hash: "h1",
+        published_at: Date.now(),
+      },
+    ],
     references: [
       { id: "rsol_stub_ready", reference_source: "reference", title: "Reference", created_at: Date.now() },
     ],
@@ -378,7 +392,14 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       : input instanceof Request
         ? await input.clone().text()
         : "";
-  if (url === catalogBase || url.startsWith(`${catalogBase}/`) || url === problemsBase || url.startsWith(`${problemsBase}/`)) {
+  if (
+    url === catalogBase ||
+    url.startsWith(`${catalogBase}/`) ||
+    url.startsWith(`${catalogBase}?`) ||
+    url === problemsBase ||
+    url.startsWith(`${problemsBase}/`) ||
+    url.startsWith(`${problemsBase}?`)
+  ) {
     seedStubCatalog();
     if (url === catalogBase && method === "GET") {
       const problems = [...stubCatalogProblems.values()]
@@ -459,7 +480,9 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
               content_hash: "draft",
               differs_from_published: true,
             },
-        versions: publishNow ? [{ version: 1, title, is_correction: false, content_hash: "h1" }] : [],
+        versions: publishNow
+          ? [{ version: 1, title, is_correction: false, content_hash: "h1", published_at: Date.now() }]
+          : [],
         references: [
           {
             id: `rsol_${id}`,
@@ -605,6 +628,7 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
           title: row.title,
           is_correction: false,
           content_hash: `h${row.published_version}`,
+          published_at: Date.now(),
         });
       }
       return Response.json(stubProblemSummary(row));
